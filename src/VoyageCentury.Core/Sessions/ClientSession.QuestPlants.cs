@@ -9,10 +9,9 @@ namespace VoyageCentury.Core.Sessions;
 /// The wild plants a beginner's task asks for (746 "Collect Special Plants": 4 Jute and 4 Linen near the Athens suburb,
 /// levels 1-20). 0.70 limits growing: "You won't be able to grow crops if your skill level is below the level of the seeds"
 /// [client]; no source names a level for picking a wild plant ("a left click picks its seeds and crops", 17173 guide 14
-/// [high]). Our level gate on picking (GatheringRules.CanCollect) shut a beginner out of Jute (level 3 = Planting 21), and no shop sells it.
-/// So while such a task is open its plants can be picked by hand, without skill, study or hoe, and each pick gives the crop
-/// itself, up to what the task still lacks [Reborn addition]. Everything else, sowing and the Labour tasks above all, keeps
-/// its rules.
+/// [high]), and BBO live gave Jute (level 3) at Planting 10 and Reishi (level 8) at Planting 15: picking asks for the skill and a
+/// hoe that reaches the plant, sowing for the level. While such a task is open its plants can be picked by hand, without skill or
+/// hoe, up to what the task still lacks [Reborn addition]; the pick gives the crop and a seed like any other, but no work EXP.
 /// </summary>
 public sealed partial class ClientSession
 {
@@ -60,7 +59,7 @@ public sealed partial class ClientSession
         return GatherSpots.Where(spot => (scene == 0 || spot.Node.Scene == scene) && WildPlants.IsWildPlant(spot) && !wild.Gone(spot.Id)).Select(wild.Current);
     }
 
-    /// <summary>A plant picked by hand for a task: the crop, no seed and no work EXP.</summary>
+    /// <summary>A plant picked by hand for a task: the crop and a seed, no work EXP.</summary>
     private void PickTaskPlant(GatherSpot spot, CropKind kind)
     {
         if (!ReceiveIntoBag(kind.Crop, Context.Data.PhotoOf(kind.Crop), 1, "(picked for a task)"))
@@ -69,6 +68,7 @@ public sealed partial class ClientSession
             return;
         }
         AnnounceGain(kind.Crop, 1);
+        if (ReceiveFound(kind.Seed, WildPlants.SeedsPerPick, "(picked for a task)")) AnnounceGain(kind.Seed, WildPlants.SeedsPerPick);
         StopAutoGather();
         WildPlants.Of(Context).Picked(spot);
         RefreshLoad();
@@ -101,22 +101,17 @@ public sealed partial class ClientSession
     /// <summary>Highest plant level this hoe reaches.</summary>
     private int PlantLevelCap(ItemStack? hoe) => hoe != null && ToolLevelCap(hoe.Name) is > 0 and int max ? max : int.MaxValue;
 
-    private bool CanPick(CropKind kind, ItemStack? hoe)
-        => Gameplay.Gathering.CanCollect(kind.Level, SkillLevel(PlantingSkill), GatherStudyLevel(PlantingSkill), PlantLevelCap(hoe));
+    /// <summary>A hoe that reaches the plant is enough for a click on it (the skill itself: CannotGather); work without a clicked plant
+    /// still goes by the Planting level (GatheringRules.CanCollect).</summary>
+    private bool CanPick(CropKind kind, ItemStack? hoe) => kind.Level <= PlantLevelCap(hoe);
 
-    /// <summary>Why this plant cannot be picked: what it needs, what the worker has, and the best plant of the district that he
-    /// can pick.</summary>
+    /// <summary>Why this plant cannot be picked: the hoe does not reach it; and the best plant of the district that it does reach.</summary>
     private string CannotPickMessage(ResourceNode field, CropKind wanted, ItemStack? hoe)
     {
         string plant = ItemName(wanted.Crop);
         CropKind? fitting = Crops070.WildIn(field.Scene).Where(kind => CanPick(kind, hoe)).MaxBy(kind => kind.Level);
         string? other = fitting == null ? null : ItemName(fitting.Crop);
-        // picking goes by the Planting level (GatheringRules.CanCollect), sowing by Botany Study (CannotSow)
-        int need = 1 + (wanted.Level - 1) * Gameplay.Gathering.LevelsPerMaterialLevel, level = SkillLevel(PlantingSkill), cap = PlantLevelCap(hoe);
-        if (level < need)
-            return other == null
-                ? $"To pick {plant} you need Planting level {need}; yours is {level}. Picking and sowing easier plants raises it."
-                : $"To pick {plant} you need Planting level {need}; yours is {level}. You can pick {other} here.";
+        int cap = PlantLevelCap(hoe);
         return other == null
             ? $"Your {ItemLabel(hoe?.Name ?? "")} is good for plants up to level {cap}; {plant} is level {wanted.Level}. You need a better hoe."
             : $"Your {ItemLabel(hoe?.Name ?? "")} is good for plants up to level {cap}; {plant} is level {wanted.Level}. You need a better hoe. You can pick {other} here.";

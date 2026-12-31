@@ -260,7 +260,7 @@ public sealed class ItemPictureTests
         Assert.Equal(["CJ001272", "IDName00003835"], With(190162)); // both cloth
         Assert.Equal(190416, ClientSession.ItemProperties(new ItemStack { Name = "IDName00000967", Photo = 170318, Amount = 1 }, 1)["Photo"]);
         Assert.Equal(190641, ClientSession.ItemProperties(new ItemStack { Name = "IDName00000984", Photo = 190162, Amount = 1 }, 1)["Photo"]);
-        Assert.Equal(110511, ClientSession.ItemProperties(new ItemStack { Name = "IDName00003532", Photo = 170112, Amount = 1 }, 1)["Photo"]);
+        Assert.Equal(170616, ClientSession.ItemProperties(new ItemStack { Name = "IDName00003532", Photo = 170112, Amount = 1 }, 1)["Photo"]);
         Assert.Equal(191417, ClientSession.ItemProperties(new ItemStack { Name = "IDName_CJ002161", Photo = 191445, Amount = 1 }, 1)["Photo"]);
         Assert.Equal(110317, ClientSession.ItemProperties(new ItemStack { Name = "IDName_CJ002166", Photo = 191454, Amount = 1 }, 1)["Photo"]);
         Assert.Equal(191445, ClientSession.ItemProperties(new ItemStack { Name = "CJ001173", Photo = 191445, Amount = 1 }, 1)["Photo"]); // the crystals are its own

@@ -685,7 +685,8 @@ public sealed partial class TownSeatPlacementTests
                     List<PlacedSeat> good = old.Props.Where(s => t.Fault(s, byBoard: wanted == "prune" && boards.GetValueOrDefault(scene)?.Beside.Any(b => b.Prop == s.Prop && Distance(b.X, b.Z, s.X, s.Z) < 0.05f) == true).Length == 0).ToList();
                     return good.Where(s => t.GroundFault(s, good).Length == 0).ToList();
                 }
-                written[scene] = new SeatBoard.AuthoredScene { Name = names[scene].Name, Ledges = before.GetValueOrDefault(scene.ToString(System.Globalization.CultureInfo.InvariantCulture))?.Ledges ?? [], Props = wanted == "prune" ? Keep(town) : Place(town, boards.GetValueOrDefault(scene), Keep(town)) };
+                SeatBoard.AuthoredScene old = before.GetValueOrDefault(scene.ToString(System.Globalization.CultureInfo.InvariantCulture)) ?? new();
+                written[scene] = new SeatBoard.AuthoredScene { Name = names[scene].Name, Ledges = old.Ledges, Add = old.Add, Real = old.Real, Remove = old.Remove, NoFound = old.NoFound, Props = wanted == "prune" ? Keep(town) : Place(town, boards.GetValueOrDefault(scene), Keep(town)) };
             });
             WriteSeats(file, written.Select(w => KeyValuePair.Create(w.Key.ToString(System.Globalization.CultureInfo.InvariantCulture), w.Value)));
         }
@@ -696,9 +697,13 @@ public sealed partial class TownSeatPlacementTests
         {
             if (!seats.TryGetValue(scene.ToString(System.Globalization.CultureInfo.InvariantCulture), out SeatBoard.AuthoredScene? own) || own.Props.Count == 0) { faults.Add($"{scene} {names[scene].Name}: no seats"); return; }
             Town town = known.TryGetValue(scene, out Town? t) ? t : Of(scene)!;
-            foreach (PlacedSeat seat in own.Props)
+            // the kegs of somebody who sits down to eat in the street belong to that person: beside him, whoever walks there walks to him
+            bool Theirs(PlacedSeat seat) => seat.Prop is "barrel" or "crate-meal" && CompanyBook.For(Settings).Companies.SelectMany(c => c.People).Any(p => p.Scene == scene && Distance(p.X, p.Z, seat.X, seat.Z) < 1.7f);
+            foreach (PlacedSeat seat in own.Props.Where(Theirs))
+                if (town.ShapeFault(seat, byBoard: true) is { Length: > 0 } wrong) faults.Add($"{scene} {names[scene].Name} {seat.Prop} at {seat.X},{seat.Z}: {wrong}");
+            foreach (PlacedSeat seat in own.Props.Where(s => !Theirs(s)))
                 if (town.GroundFault(seat, own.Props) is { Length: > 0 } wrong) faults.Add($"{scene} {names[scene].Name} {seat.Prop} at {seat.X},{seat.Z}: {wrong}");
-            foreach (PlacedSeat seat in own.Props)
+            foreach (PlacedSeat seat in own.Props.Where(s => !Theirs(s)))
                 if (town.Fault(seat, byBoard: boards.GetValueOrDefault(scene)?.Beside.Any(b => b.Prop == seat.Prop && Distance(b.X, b.Z, seat.X, seat.Z) < 0.05f) == true) is { Length: > 0 } fault) faults.Add($"{scene} {names[scene].Name} {seat.Prop} at {seat.X},{seat.Z}: {fault}");
             int count = own.Props.Sum(p => SeatProps.Of(p.Prop)!.Places.Length);
             if (count is < 4 or > MostSeats + 1) faults.Add($"{scene} {names[scene].Name}: {count} seats");

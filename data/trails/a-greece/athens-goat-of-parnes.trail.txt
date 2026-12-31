@@ -1,0 +1,74 @@
+# Athens 22, The Goat of Parnes: a ledge high up, late light, nothing on one side
+use ../pieces.txt
+trail 1991022 athens-goat-of-parnes
+title Her Ledge
+size 76 76
+seed 6151
+climate mediterranean
+hour 17.6
+haze 0.3
+music 1006_1.ogg
+sound SE4052 14 4 60
+state fight off|on|won
+hills 0.5 11
+slope 300 10
+hump -26 18 22 12
+hump -10 30 18 9
+hump 42 4 28 -18
+far 34
+level 0 6 11 soft=4
+layer turf SCENE/mahs027.bmp metres=5
+layer earth SCENE/JQ005.bmp metres=2.6 patch=8,0.4
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/bslnshi0002.bmp metres=6 slope=0.75,1.15 side=yes
+path 3 : 6 -44 | 5 -32 | 1 -20 | 0 -9 | 0 4
+wall SCENE/024/001/kxj030.bmp 0.6 0.9 tint=1.35,1.3,1.15 : -5 -7 | -9.4 -3 | -11.6 3 | -11.4 9
+set hollow -2.4 18 turn=172
+  arch SCENE/bslnshi0002.bmp SCENE/n03S100.bmp 0 -0.3 0.4 2.2 1.8 1.4 tint=0.12,0.1,0.1 stones=0.6
+end
+rock SCENE/bslnshi0002.bmp -5.4 18.6 3.2 flat=1 turn=30
+rock SCENE/bslnshi0002.bmp 0.8 18.8 3.4 flat=1 turn=100
+rock SCENE/bslnshi0002.bmp -2.2 20.8 4.6 flat=0.8 turn=150
+prop 4000822 -0.6 16 turn=180 scale=1.5
+set boots 8.8 -2 turn=40
+  box SCENE/wood_c0.bmp 0.25 0 0.00 0.11 0.1 0.28 turn=0 tint=0.4,0.5,0.52 metres=0.6 block=no
+  box SCENE/wood_c0.bmp 0.25 0.05 -0.08 0.11 0.26 0.12 turn=0 tint=0.4,0.5,0.52 metres=0.6 block=no
+  box SCENE/wood_c0.bmp -0.27 0 0.25 0.11 0.1 0.28 turn=47 tint=0.4,0.5,0.52 metres=0.6 block=no
+  box SCENE/wood_c0.bmp -0.33 0.05 0.20 0.11 0.26 0.12 turn=47 tint=0.4,0.5,0.52 metres=0.6 block=no
+  box SCENE/wood_c0.bmp 0.04 0 -0.49 0.11 0.1 0.28 turn=94 tint=0.4,0.5,0.52 metres=0.6 block=no
+  box SCENE/wood_c0.bmp -0.04 0.05 -0.48 0.11 0.26 0.12 turn=94 tint=0.4,0.5,0.52 metres=0.6 block=no
+  box SCENE/wood_c0.bmp 0.37 0 0.48 0.11 0.1 0.28 turn=141 tint=0.4,0.5,0.52 metres=0.6 block=no
+  box SCENE/wood_c0.bmp 0.32 0.05 0.55 0.11 0.26 0.12 turn=141 tint=0.4,0.5,0.52 metres=0.6 block=no
+  box SCENE/wood_c0.bmp -0.72 0 -0.13 0.11 0.1 0.28 turn=188 tint=0.4,0.5,0.52 metres=0.6 block=no
+  box SCENE/wood_c0.bmp -0.71 0.05 -0.05 0.11 0.26 0.12 turn=188 tint=0.4,0.5,0.52 metres=0.6 block=no
+  box SCENE/wood_c0.bmp 0.72 0 -0.46 0.11 0.1 0.28 turn=235 tint=0.4,0.5,0.52 metres=0.6 block=no
+  box SCENE/wood_c0.bmp 0.78 0.05 -0.41 0.11 0.26 0.12 turn=235 tint=0.4,0.5,0.52 metres=0.6 block=no
+  box SCENE/wood_c0.bmp -0.25 0 0.94 0.11 0.1 0.28 turn=282 tint=0.4,0.5,0.52 metres=0.6 block=no
+  box SCENE/wood_c0.bmp -0.17 0.05 0.92 0.11 0.26 0.12 turn=282 tint=0.4,0.5,0.52 metres=0.6 block=no
+  box SCENE/wood_c0.bmp -0.50 0 -0.97 0.11 0.1 0.28 turn=329 tint=0.4,0.5,0.52 metres=0.6 block=no
+  box SCENE/wood_c0.bmp -0.46 0.05 -1.04 0.11 0.26 0.12 turn=329 tint=0.4,0.5,0.52 metres=0.6 block=no
+  box SCENE/wood_c0.bmp 1.14 0 0.42 0.11 0.1 0.28 turn=376 tint=0.4,0.5,0.52 metres=0.6 block=no
+  box SCENE/wood_c0.bmp 1.11 0.05 0.34 0.11 0.26 0.12 turn=376 tint=0.4,0.5,0.52 metres=0.6 block=no
+  box SCENE/wood_c0.bmp -1.23 0 0.51 0.11 0.1 0.28 turn=423 tint=0.4,0.5,0.52 metres=0.6 block=no
+  box SCENE/wood_c0.bmp -1.30 0.05 0.47 0.11 0.26 0.12 turn=423 tint=0.4,0.5,0.52 metres=0.6 block=no
+  box SCENE/wood_c0.bmp 0.62 0 -1.31 0.11 0.1 0.28 turn=470 tint=0.4,0.5,0.52 metres=0.6 block=no
+  box SCENE/wood_c0.bmp 0.54 0.05 -1.29 0.11 0.26 0.12 turn=470 tint=0.4,0.5,0.52 metres=0.6 block=no
+end
+rocks SCENE/JQ008.bmp 60 0.3 1.3 0 0 38 keep=1 metres=1.6
+rocks SCENE/bslnshi0002.bmp 22 1.6 3.6 0 0 44 beyond=17 keep=3.5 metres=2.5
+scatter dark-fir 46 0 0 64 beyond=20 keep=4 apart=5 size=0.4,0.75
+scatter broom,shrub 28 0 0 40 beyond=14 keep=3 apart=2.5 size=0.5,1
+scatter 4000553,4000548,4000549 110 0 0 38 keep=2 apart=1 size=0.45,0.85 block=no
+grass 4 1.6 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,earth,cliff patch=6,0.6 tint=1.1,1.03,0.8
+place entrance 5 -31 -10
+place packmaster -2.6 -15.6 40
+place goat 0.4 11 180
+thing boots 7.8 -2.6 1.4 kind=look
+foe foe1 -5 10 160
+foe foe2 5.4 9.6 200
+fight 0 5 9
+danger charge1 0 6.8 2.6 dust
+danger charge2 -4.6 5.4 2.6 dust
+danger charge3 4.6 5.6 2.6 dust
+danger charge4 -2.4 0.6 2.6 dust
+danger charge5 3 0.4 2.6 dust

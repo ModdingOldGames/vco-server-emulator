@@ -1,0 +1,4276 @@
+{
+ "ChestPercent": {
+  "5": 10,
+  "10": 20,
+  "15": 30
+ },
+ "HardChestPercent": {
+  "15": 45
+ },
+ "SalePercent": 5,
+ "Values": {
+  "IDName00000385": {
+   "AddAT": 238,
+   "AddMaxHP": 675,
+   "Binding": 1
+  },
+  "IDName00000425": {
+   "AddAT": 231,
+   "AddMaxHP": 450,
+   "AddParry": 2,
+   "Binding": 1
+  },
+  "IDName00000430": {
+   "AddAT": 291,
+   "AddDamagePercent": 1,
+   "AddMaxHP": 514,
+   "Binding": 1
+  },
+  "IDName00000435": {
+   "AddAT": 264,
+   "AddMaxHP": 675,
+   "Binding": 1
+  },
+  "IDName00000477": {
+   "AddAT": 319,
+   "AddDamagePercent": 1,
+   "Binding": 1
+  },
+  "IDName00000482": {
+   "AddAT": 290,
+   "AddMaxHP": 500,
+   "AddParry": 4,
+   "Binding": 1
+  },
+  "IDName00000485": {
+   "AddAT": 110,
+   "AddMaxHP": 350,
+   "AddDodgeRatio": 2,
+   "Binding": 1
+  },
+  "IDName00000487": {
+   "AddAT": 182,
+   "AddHitRatio": 53,
+   "AddMaxHP": 450,
+   "AddCritical": 3,
+   "Binding": 1
+  },
+  "IDName00000489": {
+   "AddAT": 100,
+   "AddDamagePercent": 3,
+   "AddMaxHP": 300,
+   "Binding": 1
+  },
+  "IDName00000490": {
+   "AddAT": 108,
+   "AddMaxHP": 300,
+   "AddCritical": 1,
+   "Binding": 1
+  },
+  "IDName00000491": {
+   "AddAT": 171,
+   "AddHitRatio": 48,
+   "AddMaxHP": 400,
+   "AddCritical": 3,
+   "Binding": 1
+  },
+  "IDName00000492": {
+   "AddAT": 213,
+   "AddDamagePercent": 2,
+   "AddMaxHP": 450,
+   "Binding": 1
+  },
+  "IDName00000493": {
+   "AddAT": 264,
+   "AddHitRatio": 60,
+   "AddMaxHP": 500,
+   "AddCritical": 3,
+   "Binding": 1
+  },
+  "IDName00000494": {
+   "AddAT": 110,
+   "AddMaxHP": 300,
+   "AddParry": 5,
+   "Binding": 1
+  },
+  "IDName00000495": {
+   "AddAT": 141,
+   "AddDamagePercent": 2,
+   "AddMaxHP": 350,
+   "Binding": 1
+  },
+  "IDName00000496": {
+   "AddAT": 187,
+   "AddMaxHP": 400,
+   "AddCritical": 2,
+   "Binding": 1
+  },
+  "IDName00000498": {
+   "AddAT": 290,
+   "AddMaxHP": 500,
+   "AddReduction": 2,
+   "Binding": 1
+  },
+  "IDName00000561": {
+   "AddDF": 38,
+   "AddMaxHP": 370,
+   "Binding": 1
+  },
+  "IDName00000562": {
+   "AddDF": 43,
+   "AddMaxHP": 420,
+   "Binding": 1
+  },
+  "IDName00000563": {
+   "AddDF": 48,
+   "AddMaxHP": 475,
+   "Binding": 1
+  },
+  "IDName00000564": {
+   "AddDF": 53,
+   "AddMaxHP": 525,
+   "Binding": 1
+  },
+  "IDName00000566": {
+   "AddDF": 38,
+   "AddMaxHP": 370,
+   "Binding": 1
+  },
+  "IDName00000567": {
+   "AddDF": 43,
+   "AddMaxHP": 420,
+   "Binding": 1
+  },
+  "IDName00000568": {
+   "AddDF": 48,
+   "AddMaxHP": 475,
+   "Binding": 1
+  },
+  "IDName00000569": {
+   "AddDF": 53,
+   "AddMaxHP": 525,
+   "Binding": 1
+  },
+  "IDName00000713": {
+   "AddDF": 116,
+   "AddMaxHP": 301,
+   "AddAT": 11,
+   "AddDodgeRatio": 36,
+   "Binding": 1
+  },
+  "IDName00000714": {
+   "AddDF": 116,
+   "AddMaxHP": 301,
+   "AddAT": 11,
+   "AddDodgeRatio": 36,
+   "Binding": 1
+  },
+  "IDName00000725": {
+   "AddDF": 160,
+   "AddDodgeRatio": 40,
+   "Binding": 1
+  },
+  "IDName00000727": {
+   "AddDF": 170,
+   "AddMaxHP": 420,
+   "AddAT": 11,
+   "AddDodgeRatio": 46,
+   "Binding": 1
+  },
+  "IDName00000728": {
+   "AddDF": 170,
+   "AddMaxHP": 420,
+   "AddAT": 11,
+   "AddDodgeRatio": 46,
+   "Binding": 1
+  },
+  "IDName00000739": {
+   "AddDF": 174,
+   "AddMaxHP": 420,
+   "AddAT": 11,
+   "AddDodgeRatio": 46,
+   "Binding": 1
+  },
+  "IDName00000740": {
+   "AddDF": 174,
+   "AddMaxHP": 420,
+   "AddAT": 11,
+   "AddDodgeRatio": 46,
+   "Binding": 1
+  },
+  "IDName00000749": {
+   "AddDF": 203,
+   "AddMaxHP": 470,
+   "AddAT": 11,
+   "AddDodgeRatio": 51,
+   "Binding": 1
+  },
+  "IDName00000750": {
+   "AddDF": 203,
+   "AddMaxHP": 470,
+   "AddAT": 11,
+   "AddDodgeRatio": 51,
+   "Binding": 1
+  },
+  "IDName00000751": {
+   "AddDF": 203,
+   "AddMaxHP": 470,
+   "AddAT": 11,
+   "AddDodgeRatio": 51,
+   "Binding": 1
+  },
+  "IDName00000752": {
+   "AddDF": 203,
+   "AddMaxHP": 470,
+   "AddAT": 11,
+   "AddDodgeRatio": 51,
+   "Binding": 1
+  },
+  "IDName00003579": {
+   "AddAT": 142,
+   "AddDamagePercent": 2,
+   "AddMaxHP": 300,
+   "Binding": 1
+  },
+  "IDName00003580": {
+   "AddAT": 166,
+   "AddDamagePercent": 3,
+   "AddHitRatio": 41,
+   "AddMaxHP": 350,
+   "Binding": 1
+  },
+  "IDName00003581": {
+   "AddAT": 202,
+   "AddHitRatio": 48,
+   "AddMaxHP": 400,
+   "AddCritical": 3,
+   "Binding": 1
+  },
+  "IDName00003582": {
+   "AddAT": 244,
+   "AddMaxHP": 450,
+   "AddCritical": 2,
+   "Binding": 1
+  },
+  "IDName00003583": {
+   "AddAT": 326,
+   "AddDamagePercent": 2,
+   "AddMaxHP": 500,
+   "Binding": 1
+  },
+  "IDName_XZB000066": {
+   "AddAT": 326,
+   "AddDamagePercent": 2,
+   "AddHitRatio": 50,
+   "AddMaxHP": 500,
+   "Binding": 1
+  },
+  "IDName_XZB000067": {
+   "AddAT": 326,
+   "AddHitRatio": 50,
+   "AddMaxHP": 500,
+   "AddCritical": 2,
+   "Binding": 1
+  },
+  "IDName_XZB001033": {
+   "AddDF": 120,
+   "AddAT": 11,
+   "AddDodgeRatio": 36,
+   "Binding": 1
+  },
+  "IDName_XZB001034": {
+   "AddDF": 120,
+   "AddAT": 11,
+   "AddDodgeRatio": 36,
+   "Binding": 1
+  }
+ },
+ "Points": {
+  "OVR1001": {
+   "10": {
+    "AddAT": 1,
+    "AddDamagePercent": 1,
+    "AddMaxHP": 25
+   },
+   "15": {
+    "AddAT": 2,
+    "AddDamagePercent": 1,
+    "AddMaxHP": 25,
+    "AddReduction": 1
+   }
+  },
+  "OVR1002": {
+   "10": {
+    "AddAT": 1,
+    "AddCritical": 1,
+    "AddDodgeRatio": 2
+   },
+   "15": {
+    "AddAT": 2,
+    "AddCritical": 1,
+    "AddDodgeRatio": 2,
+    "AddMaxHP": 25
+   }
+  },
+  "OVR1003": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR1004": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR1005": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR12501": {
+   "10": {
+    "AddAT": 2,
+    "AddCritical": 1,
+    "AddHitRatio": 2,
+    "AddParry": 4
+   },
+   "15": {
+    "AddAT": 5,
+    "AddCritical": 2,
+    "AddHitRatio": 4,
+    "AddParry": 4,
+    "AddReduction": 2
+   }
+  },
+  "OVR12502": {
+   "10": {
+    "AddAT": 3,
+    "AddReduction": 1,
+    "AddParry": 4
+   },
+   "15": {
+    "AddAT": 5,
+    "AddReduction": 1,
+    "AddParry": 4,
+    "AddDamagePercent": 2
+   }
+  },
+  "OVR12503": {
+   "10": {
+    "AddDF": 2
+   },
+   "15": {
+    "AddDF": 5
+   }
+  },
+  "OVR12504": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR1301": {
+   "10": {
+    "AddAT": 1,
+    "AddHitRatio": 2,
+    "AddDodgeRatio": 1
+   },
+   "15": {
+    "AddAT": 2,
+    "AddCritical": 1,
+    "AddHitRatio": 4,
+    "AddDodgeRatio": 1,
+    "AddSpRecovery": 10
+   }
+  },
+  "OVR1302": {
+   "10": {
+    "AddAT": 1,
+    "AddMaxHP": 50
+   },
+   "15": {
+    "AddAT": 2,
+    "AddMaxHP": 95,
+    "AddSpRecovery": 10
+   }
+  },
+  "OVR1304": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR1305": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR11201": {
+   "10": {
+    "AddAT": 1,
+    "AddReduction": 1,
+    "AddMaxHP": 55
+   },
+   "15": {
+    "AddAT": 3,
+    "AddReduction": 2,
+    "AddMaxHP": 55,
+    "AddDamagePercent": 2
+   }
+  },
+  "OVR11202": {
+   "10": {
+    "AddAT": 1,
+    "AddDodgeRatio": 1,
+    "AddParry": 4
+   },
+   "15": {
+    "AddAT": 3,
+    "AddDodgeRatio": 2,
+    "AddParry": 4,
+    "AddCritical": 2
+   }
+  },
+  "OVR11203": {
+   "10": {
+    "AddDF": 3
+   },
+   "15": {
+    "AddDF": 5
+   }
+  },
+  "OVR11204": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR1601": {
+   "10": {
+    "AddAT": 1,
+    "AddCritical": 1,
+    "AddHitRatio": 2,
+    "AddDodgeRatio": 2
+   },
+   "15": {
+    "AddAT": 2,
+    "AddCritical": 1,
+    "AddHitRatio": 4,
+    "AddDodgeRatio": 4,
+    "AddSpRecovery": 10
+   }
+  },
+  "OVR1602": {
+   "10": {
+    "AddAT": 1,
+    "AddMaxHP": 75
+   },
+   "15": {
+    "AddAT": 2,
+    "AddMaxHP": 135,
+    "AddMaxSP": 25
+   }
+  },
+  "OVR1603": {
+   "10": {
+    "AddDF": 2
+   },
+   "15": {
+    "AddDF": 4
+   }
+  },
+  "OVR1604": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR1201": {
+   "10": {
+    "AddAT": 1,
+    "AddCritical": 1,
+    "AddHpRecovery": 10
+   },
+   "15": {
+    "AddAT": 2,
+    "AddCritical": 1,
+    "AddHpRecovery": 10,
+    "AddDodgeRatio": 3
+   }
+  },
+  "OVR1202": {
+   "10": {
+    "AddAT": 1,
+    "AddCritical": 1,
+    "AddDamagePercent": 2
+   },
+   "15": {
+    "AddAT": 2,
+    "AddCritical": 1,
+    "AddDamagePercent": 3,
+    "AddParry": 4
+   }
+  },
+  "OVR1204": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR1205": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR11101": {
+   "10": {
+    "AddAT": 2,
+    "AddCritical": 2,
+    "AddHpRecovery": 10
+   },
+   "15": {
+    "AddAT": 3,
+    "AddCritical": 2,
+    "AddHpRecovery": 10,
+    "AddDamagePercent": 4
+   }
+  },
+  "OVR11102": {
+   "10": {
+    "AddAT": 2,
+    "AddCritical": 1,
+    "AddParry": 4
+   },
+   "15": {
+    "AddAT": 3,
+    "AddCritical": 2,
+    "AddParry": 8,
+    "AddMaxSP": 30
+   }
+  },
+  "OVR11103": {
+   "10": {
+    "AddDF": 2
+   },
+   "15": {
+    "AddDF": 5
+   }
+  },
+  "OVR11104": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR12401": {
+   "10": {
+    "AddAT": 2,
+    "AddDamagePercent": 1,
+    "AddHitRatio": 2,
+    "AddMaxHP": 65
+   },
+   "15": {
+    "AddAT": 5,
+    "AddDamagePercent": 2,
+    "AddHitRatio": 4,
+    "AddMaxHP": 65,
+    "AddCritical": 2
+   }
+  },
+  "OVR12402": {
+   "10": {
+    "AddAT": 2,
+    "AddMaxHP": 25,
+    "AddParry": 4
+   },
+   "15": {
+    "AddAT": 5,
+    "AddMaxHP": 50,
+    "AddParry": 4,
+    "AddReduction": 2
+   }
+  },
+  "OVR12403": {
+   "10": {
+    "AddDF": 2
+   },
+   "15": {
+    "AddDF": 5
+   }
+  },
+  "OVR12404": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR1501": {
+   "10": {
+    "AddAT": 1,
+    "AddMaxHP": 70
+   },
+   "15": {
+    "AddAT": 2,
+    "AddMaxHP": 85,
+    "AddReduction": 3
+   }
+  },
+  "OVR1502": {
+   "10": {
+    "AddAT": 2,
+    "AddCritical": 1,
+    "AddDamagePercent": 2,
+    "AddHitRatio": 3
+   },
+   "15": {
+    "AddAT": 3,
+    "AddCritical": 1,
+    "AddDamagePercent": 3,
+    "AddHitRatio": 3,
+    "AddMaxHP": 40
+   }
+  },
+  "OVR1503": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 3
+   }
+  },
+  "OVR1504": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR11401": {
+   "10": {
+    "AddAT": 2,
+    "AddParry": 2,
+    "AddMaxHP": 70
+   },
+   "15": {
+    "AddAT": 4,
+    "AddParry": 2,
+    "AddMaxHP": 100,
+    "AddHpRecovery": 10
+   }
+  },
+  "OVR11402": {
+   "10": {
+    "AddAT": 2,
+    "AddDamagePercent": 2,
+    "AddSpRecovery": 10
+   },
+   "15": {
+    "AddAT": 5,
+    "AddDamagePercent": 2,
+    "AddSpRecovery": 10,
+    "AddMaxHP": 70
+   }
+  },
+  "OVR11403": {
+   "10": {
+    "AddDF": 3
+   },
+   "15": {
+    "AddDF": 5
+   }
+  },
+  "OVR11404": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR1101": {
+   "10": {
+    "AddAT": 1,
+    "AddDodgeRatio": 1,
+    "AddCritical": 2
+   },
+   "15": {
+    "AddAT": 2,
+    "AddDodgeRatio": 2,
+    "AddCritical": 2,
+    "AddHpRecovery": 10
+   }
+  },
+  "OVR1102": {
+   "10": {
+    "AddAT": 1,
+    "AddReduction": 1,
+    "AddDamagePercent": 2
+   },
+   "15": {
+    "AddAT": 2,
+    "AddReduction": 2,
+    "AddDamagePercent": 2,
+    "AddMaxHP": 30
+   }
+  },
+  "OVR1104": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR1105": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR1901": {
+   "10": {
+    "AddAT": 2,
+    "AddDodgeRatio": 1,
+    "AddCritical": 2
+   },
+   "15": {
+    "AddAT": 4,
+    "AddDodgeRatio": 2,
+    "AddCritical": 2,
+    "AddHpRecovery": 10
+   }
+  },
+  "OVR1902": {
+   "10": {
+    "AddAT": 2,
+    "AddCritical": 2,
+    "AddHpRecovery": 10
+   },
+   "15": {
+    "AddAT": 5,
+    "AddCritical": 2,
+    "AddHpRecovery": 10,
+    "AddDodgeRatio": 2
+   }
+  },
+  "OVR1903": {
+   "10": {
+    "AddDF": 2
+   },
+   "15": {
+    "AddDF": 3
+   }
+  },
+  "OVR1904": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR1801": {
+   "10": {
+    "AddAT": 1,
+    "AddDamagePercent": 1,
+    "AddReduction": 2
+   },
+   "15": {
+    "AddAT": 3,
+    "AddDamagePercent": 1,
+    "AddReduction": 3,
+    "AddMaxHP": 22
+   }
+  },
+  "OVR1802": {
+   "10": {
+    "AddAT": 2,
+    "AddMaxHP": 45
+   },
+   "15": {
+    "AddAT": 3,
+    "AddMaxHP": 105,
+    "AddSpRecovery": 10
+   }
+  },
+  "OVR1803": {
+   "10": {
+    "AddDF": 2
+   },
+   "15": {
+    "AddDF": 3
+   }
+  },
+  "OVR1804": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR11301": {
+   "10": {
+    "AddAT": 3,
+    "AddCritical": 2,
+    "AddHitRatio": 2,
+    "AddMaxSP": 35
+   },
+   "15": {
+    "AddAT": 7,
+    "AddCritical": 3,
+    "AddHitRatio": 4,
+    "AddMaxSP": 35,
+    "AddDodgeRatio": 2
+   }
+  },
+  "OVR11302": {
+   "10": {
+    "AddAT": 2,
+    "AddParry": 4,
+    "AddHitRatio": 2,
+    "AddHpRecovery": 10
+   },
+   "15": {
+    "AddAT": 5,
+    "AddParry": 4,
+    "AddHitRatio": 4,
+    "AddHpRecovery": 10,
+    "AddMaxHP": 70
+   }
+  },
+  "OVR11303": {
+   "10": {
+    "AddDF": 2
+   },
+   "15": {
+    "AddDF": 5
+   }
+  },
+  "OVR11304": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR11001": {
+   "10": {
+    "AddAT": 2,
+    "AddDamagePercent": 1,
+    "AddCritical": 2
+   },
+   "15": {
+    "AddAT": 4,
+    "AddDamagePercent": 1,
+    "AddCritical": 5,
+    "AddSpRecovery": 10
+   }
+  },
+  "OVR11002": {
+   "10": {
+    "AddAT": 2,
+    "AddCritical": 1,
+    "AddHitRatio": 2,
+    "AddDamagePercent": 2
+   },
+   "15": {
+    "AddAT": 4,
+    "AddCritical": 2,
+    "AddHitRatio": 4,
+    "AddDamagePercent": 2,
+    "AddMaxHP": 50
+   }
+  },
+  "OVR11003": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 3
+   }
+  },
+  "OVR11004": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR11501": {
+   "10": {
+    "AddAT": 2,
+    "AddCritical": 1,
+    "AddDodgeRatio": 1
+   },
+   "15": {
+    "AddAT": 6,
+    "AddCritical": 2,
+    "AddDodgeRatio": 1,
+    "AddMaxHP": 45
+   }
+  },
+  "OVR11502": {
+   "10": {
+    "AddAT": 3,
+    "AddReduction": 1,
+    "AddParry": 3
+   },
+   "15": {
+    "AddAT": 6,
+    "AddReduction": 2,
+    "AddParry": 3,
+    "AddMaxHP": 45
+   }
+  },
+  "OVR11503": {
+   "10": {
+    "AddDF": 2
+   },
+   "15": {
+    "AddDF": 5
+   }
+  },
+  "OVR11504": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR11601": {
+   "10": {
+    "AddAT": 2,
+    "AddMaxHP": 30,
+    "AddReduction": 2
+   },
+   "15": {
+    "AddAT": 5,
+    "AddMaxHP": 60,
+    "AddReduction": 2,
+    "AddHpRecovery": 10
+   }
+  },
+  "OVR11602": {
+   "10": {
+    "AddAT": 3,
+    "AddCritical": 2
+   },
+   "15": {
+    "AddAT": 7,
+    "AddDodgeRatio": 1,
+    "AddCritical": 2,
+    "AddSpRecovery": 10
+   }
+  },
+  "OVR11603": {
+   "10": {
+    "AddDF": 3
+   },
+   "15": {
+    "AddDF": 6
+   }
+  },
+  "OVR11604": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR11801": {
+   "10": {
+    "AddAT": 1,
+    "AddMaxHP": 50
+   },
+   "15": {
+    "AddAT": 2,
+    "AddMaxHP": 110,
+    "AddHpRecovery": 10
+   }
+  },
+  "OVR11802": {
+   "10": {
+    "AddAT": 1,
+    "AddDodgeRatio": 2
+   },
+   "15": {
+    "AddAT": 2,
+    "AddDodgeRatio": 4,
+    "AddMaxSP": 20
+   }
+  },
+  "OVR11804": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 3
+   }
+  },
+  "OVR11805": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR1401": {
+   "10": {
+    "AddAT": 1,
+    "AddHitRatio": 2,
+    "AddMaxSP": 20
+   },
+   "15": {
+    "AddAT": 2,
+    "AddHitRatio": 4,
+    "AddMaxSP": 20,
+    "AddDodgeRatio": 5
+   }
+  },
+  "OVR1402": {
+   "10": {
+    "AddAT": 1,
+    "AddDodgeRatio": 2,
+    "AddHpRecovery": 10
+   },
+   "15": {
+    "AddAT": 2,
+    "AddDodgeRatio": 3,
+    "AddHpRecovery": 10,
+    "AddMaxHP": 40
+   }
+  },
+  "OVR1403": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 3
+   }
+  },
+  "OVR1404": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "IDName00000385": {
+   "10": {
+    "AddAT": 5,
+    "AddMaxHP": 70,
+    "AddDamagePercent": 1
+   },
+   "15": {
+    "AddAT": 12,
+    "AddMaxHP": 140,
+    "AddDamagePercent": 1,
+    "AddCritical": 1
+   }
+  },
+  "IDName00000425": {
+   "10": {
+    "AddAT": 1,
+    "AddParry": 1,
+    "AddMaxHP": 80
+   },
+   "15": {
+    "AddAT": 2,
+    "AddParry": 2,
+    "AddMaxHP": 80,
+    "AddCritical": 1
+   }
+  },
+  "IDName00000430": {
+   "10": {
+    "AddAT": 1,
+    "AddDamagePercent": 1
+   },
+   "15": {
+    "AddAT": 2,
+    "AddDamagePercent": 1,
+    "AddCritical": 1
+   }
+  },
+  "IDName00000435": {
+   "10": {
+    "AddAT": 5,
+    "AddMaxHP": 70,
+    "AddCritical": 1
+   },
+   "15": {
+    "AddAT": 13,
+    "AddMaxHP": 140,
+    "AddCritical": 1,
+    "AddParry": 3
+   }
+  },
+  "IDName00000477": {
+   "10": {
+    "AddAT": 1,
+    "AddMaxHP": 60
+   },
+   "15": {
+    "AddAT": 2,
+    "AddDamagePercent": 1,
+    "AddMaxHP": 60
+   }
+  },
+  "IDName00000482": {
+   "10": {
+    "AddAT": 6,
+    "AddParry": 1,
+    "AddDamagePercent": 1
+   },
+   "15": {
+    "AddAT": 14,
+    "AddParry": 2,
+    "AddDamagePercent": 1,
+    "AddMaxHP": 105
+   }
+  },
+  "IDName00000485": {
+   "10": {
+    "AddAT": 6,
+    "AddCritical": 1
+   },
+   "15": {
+    "AddAT": 7,
+    "AddDodgeRatio": 1,
+    "AddCritical": 1,
+    "AddParry": 3
+   }
+  },
+  "IDName00000487": {
+   "10": {
+    "AddAT": 12,
+    "AddCritical": 1,
+    "AddHitRatio": 2,
+    "AddDamagePercent": 1
+   },
+   "15": {
+    "AddAT": 13,
+    "AddCritical": 1,
+    "AddHitRatio": 4,
+    "AddDamagePercent": 1,
+    "AddDodgeRatio": 1
+   }
+  },
+  "IDName00000489": {
+   "10": {
+    "AddAT": 2,
+    "AddDamagePercent": 1,
+    "AddMaxHP": 45
+   },
+   "15": {
+    "AddAT": 6,
+    "AddDamagePercent": 2,
+    "AddMaxHP": 45,
+    "AddReduction": 2
+   }
+  },
+  "IDName00000490": {
+   "10": {
+    "AddAT": 1,
+    "AddCritical": 1,
+    "AddParry": 3
+   },
+   "15": {
+    "AddAT": 2,
+    "AddCritical": 2,
+    "AddParry": 3,
+    "AddDodgeRatio": 1
+   }
+  },
+  "IDName00000491": {
+   "10": {
+    "AddAT": 12,
+    "AddHitRatio": 2,
+    "AddDamagePercent": 1
+   },
+   "15": {
+    "AddAT": 13,
+    "AddCritical": 1,
+    "AddHitRatio": 4,
+    "AddDamagePercent": 1,
+    "AddMaxHP": 70
+   }
+  },
+  "IDName00000492": {
+   "10": {
+    "AddAT": 8,
+    "AddDamagePercent": 1,
+    "AddCritical": 1
+   },
+   "15": {
+    "AddAT": 10,
+    "AddDamagePercent": 3,
+    "AddCritical": 1,
+    "AddHpRecovery": 10,
+    "AddMaxHP": 265,
+    "AddHitRatio": 4
+   }
+  },
+  "IDName00000493": {
+   "10": {
+    "AddAT": 5,
+    "AddCritical": 1,
+    "AddHitRatio": 2,
+    "AddParry": 3
+   },
+   "15": {
+    "AddAT": 13,
+    "AddCritical": 2,
+    "AddHitRatio": 4,
+    "AddParry": 3,
+    "AddMaxHP": 105
+   }
+  },
+  "IDName00000494": {
+   "10": {
+    "AddAT": 3,
+    "AddParry": 1,
+    "AddMaxHP": 45
+   },
+   "15": {
+    "AddAT": 7,
+    "AddParry": 2,
+    "AddMaxHP": 45,
+    "AddReduction": 2
+   }
+  },
+  "IDName00000495": {
+   "10": {
+    "AddAT": 5,
+    "AddDamagePercent": 1,
+    "AddCritical": 2
+   },
+   "15": {
+    "AddAT": 6,
+    "AddDamagePercent": 2,
+    "AddCritical": 2,
+    "AddMaxHP": 60
+   }
+  },
+  "IDName00000496": {
+   "10": {
+    "AddAT": 8,
+    "AddCritical": 1,
+    "AddDamagePercent": 1
+   },
+   "15": {
+    "AddAT": 9,
+    "AddCritical": 3,
+    "AddDamagePercent": 1,
+    "AddHpRecovery": 10
+   }
+  },
+  "IDName00000498": {
+   "10": {
+    "AddAT": 6,
+    "AddReduction": 1,
+    "AddDamagePercent": 1
+   },
+   "15": {
+    "AddAT": 14,
+    "AddReduction": 2,
+    "AddDamagePercent": 1,
+    "AddMaxHP": 105
+   }
+  },
+  "IDName00000561": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "IDName00000562": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "IDName00000563": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "IDName00000564": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "IDName00000566": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "IDName00000567": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "IDName00000568": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "IDName00000569": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "IDName00000713": {
+   "10": {
+    "AddDF": 2
+   },
+   "15": {
+    "AddDF": 5
+   }
+  },
+  "IDName00000714": {
+   "10": {
+    "AddDF": 2
+   },
+   "15": {
+    "AddDF": 5
+   }
+  },
+  "IDName00000725": {
+   "10": {
+    "AddDF": 3
+   },
+   "15": {
+    "AddDF": 8
+   }
+  },
+  "IDName00000727": {
+   "10": {
+    "AddDF": 4
+   },
+   "15": {
+    "AddDF": 9
+   }
+  },
+  "IDName00000728": {
+   "10": {
+    "AddDF": 4
+   },
+   "15": {
+    "AddDF": 9
+   }
+  },
+  "IDName00000739": {
+   "10": {
+    "AddDF": 3
+   },
+   "15": {
+    "AddDF": 8
+   }
+  },
+  "IDName00000740": {
+   "10": {
+    "AddDF": 3
+   },
+   "15": {
+    "AddDF": 8
+   }
+  },
+  "IDName00000749": {
+   "10": {
+    "AddDF": 4
+   },
+   "15": {
+    "AddDF": 10
+   }
+  },
+  "IDName00000750": {
+   "10": {
+    "AddDF": 4
+   },
+   "15": {
+    "AddDF": 10
+   }
+  },
+  "IDName00000751": {
+   "10": {
+    "AddDF": 4
+   },
+   "15": {
+    "AddDF": 10
+   }
+  },
+  "IDName00000752": {
+   "10": {
+    "AddDF": 4
+   },
+   "15": {
+    "AddDF": 10
+   }
+  },
+  "OVR15003": {
+   "10": {
+    "AddDF": 4
+   },
+   "15": {
+    "AddDF": 10
+   }
+  },
+  "IDName00003579": {
+   "10": {
+    "AddAT": 3,
+    "AddDamagePercent": 1,
+    "AddDodgeRatio": 1
+   },
+   "15": {
+    "AddAT": 8,
+    "AddDamagePercent": 2,
+    "AddDodgeRatio": 1,
+    "AddMaxHP": 45
+   }
+  },
+  "IDName00003580": {
+   "10": {
+    "AddAT": 4,
+    "AddDamagePercent": 1,
+    "AddHitRatio": 2,
+    "AddMaxHP": 60
+   },
+   "15": {
+    "AddAT": 8,
+    "AddDamagePercent": 2,
+    "AddHitRatio": 4,
+    "AddMaxHP": 60,
+    "AddSpRecovery": 10
+   }
+  },
+  "IDName00003581": {
+   "10": {
+    "AddAT": 4,
+    "AddCritical": 1,
+    "AddHitRatio": 2,
+    "AddDodgeRatio": 1
+   },
+   "15": {
+    "AddAT": 10,
+    "AddCritical": 2,
+    "AddHitRatio": 4,
+    "AddDodgeRatio": 1,
+    "AddMaxSP": 50
+   }
+  },
+  "IDName00003582": {
+   "10": {
+    "AddAT": 4,
+    "AddCritical": 1,
+    "AddDodgeRatio": 1
+   },
+   "15": {
+    "AddAT": 11,
+    "AddCritical": 2,
+    "AddDodgeRatio": 1,
+    "AddSpRecovery": 10
+   }
+  },
+  "IDName00003583": {
+   "10": {
+    "AddAT": 6,
+    "AddDamagePercent": 1,
+    "AddMaxHP": 105
+   },
+   "15": {
+    "AddAT": 16,
+    "AddDamagePercent": 2,
+    "AddMaxHP": 105
+   }
+  },
+  "IDName_XZB000066": {
+   "10": {
+    "AddAT": 6,
+    "AddDamagePercent": 1,
+    "AddReduction": 1
+   },
+   "15": {
+    "AddAT": 16,
+    "AddDamagePercent": 2,
+    "AddReduction": 1,
+    "AddMaxHP": 60
+   }
+  },
+  "IDName_XZB000067": {
+   "10": {
+    "AddAT": 6,
+    "AddCritical": 1,
+    "AddMaxHP": 105
+   },
+   "15": {
+    "AddAT": 16,
+    "AddCritical": 2,
+    "AddMaxHP": 105,
+    "AddSpRecovery": 10
+   }
+  },
+  "OVR15001": {
+   "10": {
+    "AddDF": 2
+   },
+   "15": {
+    "AddDF": 6
+   }
+  },
+  "OVR15002": {
+   "10": {
+    "AddDF": 2
+   },
+   "15": {
+    "AddDF": 6
+   }
+  },
+  "IDName_XZB001033": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 3
+   }
+  },
+  "IDName_XZB001034": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 3
+   }
+  },
+  "OVR12101": {
+   "10": {
+    "AddAT": 2,
+    "AddCritical": 1,
+    "AddSpRecovery": 10
+   },
+   "15": {
+    "AddAT": 5,
+    "AddCritical": 2,
+    "AddSpRecovery": 10,
+    "AddDodgeRatio": 1
+   }
+  },
+  "OVR12102": {
+   "10": {
+    "AddAT": 2,
+    "AddParry": 1,
+    "AddReduction": 2
+   },
+   "15": {
+    "AddAT": 5,
+    "AddParry": 2,
+    "AddReduction": 2,
+    "AddMaxHP": 50
+   }
+  },
+  "OVR12104": {
+   "10": {
+    "AddDF": 2
+   },
+   "15": {
+    "AddDF": 5
+   }
+  },
+  "OVR12105": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR11901": {
+   "10": {
+    "AddAT": 1,
+    "AddDodgeRatio": 1,
+    "AddCritical": 2
+   },
+   "15": {
+    "AddAT": 2,
+    "AddDodgeRatio": 2,
+    "AddCritical": 2,
+    "AddMaxHP": 35
+   }
+  },
+  "OVR11902": {
+   "10": {
+    "AddAT": 1,
+    "AddMaxHP": 50
+   },
+   "15": {
+    "AddAT": 2,
+    "AddMaxHP": 95,
+    "AddSpRecovery": 10
+   }
+  },
+  "OVR11904": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 3
+   }
+  },
+  "OVR11905": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR11701": {
+   "10": {
+    "AddAT": 6,
+    "AddDamagePercent": 1,
+    "AddMaxHP": 50
+   },
+   "15": {
+    "AddAT": 7,
+    "AddDamagePercent": 2,
+    "AddMaxHP": 245,
+    "AddCritical": 2,
+    "AddHitRatio": 3
+   }
+  },
+  "OVR11702": {
+   "10": {
+    "AddAT": 7,
+    "AddDodgeRatio": 1
+   },
+   "15": {
+    "AddAT": 8,
+    "AddReduction": 1,
+    "AddDodgeRatio": 1,
+    "AddHpRecovery": 10,
+    "AddMaxHP": 175,
+    "AddHitRatio": 5
+   }
+  },
+  "OVR11703": {
+   "10": {
+    "AddDF": 2
+   },
+   "15": {
+    "AddDF": 5
+   }
+  },
+  "OVR11704": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR1701": {
+   "10": {
+    "AddDF": 2
+   },
+   "15": {
+    "AddDF": 4
+   }
+  },
+  "OVR1702": {
+   "10": {
+    "AddAT": 1,
+    "AddMaxHP": 65
+   },
+   "15": {
+    "AddAT": 2,
+    "AddMaxHP": 85,
+    "AddCritical": 3
+   }
+  },
+  "OVR1703": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR1706": {
+   "10": {
+    "AddAT": 2,
+    "AddCritical": 1,
+    "AddParry": 4
+   },
+   "15": {
+    "AddAT": 3,
+    "AddCritical": 1,
+    "AddParry": 6,
+    "AddMaxHP": 45
+   }
+  },
+  "OVR12001": {
+   "10": {
+    "AddAT": 1,
+    "AddCritical": 2,
+    "AddHitRatio": 2,
+    "AddHpRecovery": 10
+   },
+   "15": {
+    "AddAT": 3,
+    "AddCritical": 2,
+    "AddHitRatio": 4,
+    "AddHpRecovery": 10,
+    "AddDodgeRatio": 3
+   }
+  },
+  "OVR12002": {
+   "10": {
+    "AddAT": 1,
+    "AddDamagePercent": 1,
+    "AddReduction": 2
+   },
+   "15": {
+    "AddAT": 3,
+    "AddDamagePercent": 1,
+    "AddReduction": 2,
+    "AddMaxHP": 55
+   }
+  },
+  "OVR12004": {
+   "10": {
+    "AddDF": 2
+   },
+   "15": {
+    "AddDF": 4
+   }
+  },
+  "OVR12005": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR13001": {
+   "10": {
+    "AddAT": 9,
+    "AddParry": 1,
+    "AddCritical": 1
+   },
+   "15": {
+    "AddAT": 10,
+    "AddParry": 2,
+    "AddCritical": 1,
+    "AddMaxHP": 55
+   }
+  },
+  "OVR13002": {
+   "10": {
+    "AddAT": 9,
+    "AddDamagePercent": 1,
+    "AddDodgeRatio": 1
+   },
+   "15": {
+    "AddAT": 10,
+    "AddDamagePercent": 2,
+    "AddDodgeRatio": 1,
+    "AddSpRecovery": 10
+   }
+  },
+  "OVR13003": {
+   "10": {
+    "AddDF": 3
+   },
+   "15": {
+    "AddDF": 6
+   }
+  },
+  "OVR13004": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR12601": {
+   "10": {
+    "AddAT": 4,
+    "AddCritical": 1,
+    "AddParry": 3
+   },
+   "15": {
+    "AddAT": 9,
+    "AddCritical": 2,
+    "AddParry": 3,
+    "AddMaxHP": 45
+   }
+  },
+  "OVR12602": {
+   "10": {
+    "AddAT": 3,
+    "AddMaxHP": 30,
+    "AddDamagePercent": 2
+   },
+   "15": {
+    "AddAT": 6,
+    "AddMaxHP": 60,
+    "AddDamagePercent": 2,
+    "AddReduction": 2
+   }
+  },
+  "OVR12603": {
+   "10": {
+    "AddDF": 2
+   },
+   "15": {
+    "AddDF": 5
+   }
+  },
+  "OVR12604": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR12701": {
+   "10": {
+    "AddAT": 2,
+    "AddDodgeRatio": 1,
+    "AddReduction": 2
+   },
+   "15": {
+    "AddAT": 5,
+    "AddDodgeRatio": 1,
+    "AddReduction": 2,
+    "AddMaxHP": 45
+   }
+  },
+  "OVR12702": {
+   "10": {
+    "AddAT": 2,
+    "AddDamagePercent": 1,
+    "AddMaxHP": 45
+   },
+   "15": {
+    "AddAT": 5,
+    "AddDamagePercent": 2,
+    "AddMaxHP": 75,
+    "AddHpRecovery": 10
+   }
+  },
+  "OVR12703": {
+   "10": {
+    "AddDF": 2
+   },
+   "15": {
+    "AddDF": 6
+   }
+  },
+  "OVR12704": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR12801": {
+   "10": {
+    "AddAT": 6,
+    "AddCritical": 1,
+    "AddParry": 3
+   },
+   "15": {
+    "AddAT": 7,
+    "AddCritical": 2,
+    "AddParry": 3,
+    "AddMaxHP": 60
+   }
+  },
+  "OVR12802": {
+   "10": {
+    "AddAT": 5,
+    "AddReduction": 1,
+    "AddDodgeRatio": 1
+   },
+   "15": {
+    "AddAT": 6,
+    "AddReduction": 2,
+    "AddDodgeRatio": 1,
+    "AddMaxHP": 60
+   }
+  },
+  "OVR12803": {
+   "10": {
+    "AddDF": 2
+   },
+   "15": {
+    "AddDF": 6
+   }
+  },
+  "OVR12804": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR12201": {
+   "10": {
+    "AddAT": 4,
+    "AddCritical": 1,
+    "AddSpRecovery": 10
+   },
+   "15": {
+    "AddAT": 8,
+    "AddCritical": 2,
+    "AddSpRecovery": 10,
+    "AddDodgeRatio": 1,
+    "AddMaxHP": 130,
+    "AddHitRatio": 6
+   }
+  },
+  "OVR12202": {
+   "10": {
+    "AddAT": 6,
+    "AddDamagePercent": 1,
+    "AddMaxHP": 60
+   },
+   "15": {
+    "AddAT": 7,
+    "AddDamagePercent": 2,
+    "AddMaxHP": 225,
+    "AddHpRecovery": 10,
+    "AddHitRatio": 5
+   }
+  },
+  "OVR12204": {
+   "10": {
+    "AddDF": 2
+   },
+   "15": {
+    "AddDF": 6
+   }
+  },
+  "OVR12205": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR13501": {
+   "10": {
+    "AddDF": 3
+   },
+   "15": {
+    "AddDF": 8
+   }
+  },
+  "OVR13502": {
+   "10": {
+    "AddAT": 8,
+    "AddCritical": 1,
+    "AddDodgeRatio": 1
+   },
+   "15": {
+    "AddAT": 10,
+    "AddCritical": 2,
+    "AddDodgeRatio": 1,
+    "AddMaxHP": 80
+   }
+  },
+  "OVR13503": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR13506": {
+   "10": {
+    "AddAT": 10,
+    "AddDamagePercent": 1,
+    "AddReduction": 1
+   },
+   "15": {
+    "AddAT": 12,
+    "AddDamagePercent": 2,
+    "AddReduction": 1,
+    "AddMaxHP": 80
+   }
+  },
+  "OVR12301": {
+   "10": {
+    "AddAT": 5,
+    "AddCritical": 1,
+    "AddSpRecovery": 10
+   },
+   "15": {
+    "AddAT": 6,
+    "AddCritical": 2,
+    "AddSpRecovery": 10,
+    "AddReduction": 2
+   }
+  },
+  "OVR12302": {
+   "10": {
+    "AddAT": 7,
+    "AddDodgeRatio": 1
+   },
+   "15": {
+    "AddAT": 8,
+    "AddDamagePercent": 1,
+    "AddDodgeRatio": 1,
+    "AddMaxHP": 60
+   }
+  },
+  "OVR12304": {
+   "10": {
+    "AddDF": 2
+   },
+   "15": {
+    "AddDF": 6
+   }
+  },
+  "OVR12305": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR12901": {
+   "10": {
+    "AddAT": 3,
+    "AddCritical": 1,
+    "AddHitRatio": 2,
+    "AddParry": 3
+   },
+   "15": {
+    "AddAT": 7,
+    "AddCritical": 2,
+    "AddHitRatio": 4,
+    "AddParry": 3,
+    "AddMaxHP": 60
+   }
+  },
+  "OVR12902": {
+   "10": {
+    "AddAT": 6,
+    "AddReduction": 1,
+    "AddDamagePercent": 2
+   },
+   "15": {
+    "AddAT": 7,
+    "AddReduction": 2,
+    "AddDamagePercent": 2,
+    "AddMaxHP": 60
+   }
+  },
+  "OVR12903": {
+   "10": {
+    "AddDF": 2
+   },
+   "15": {
+    "AddDF": 6
+   }
+  },
+  "OVR12904": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR13601": {
+   "10": {
+    "AddDF": 4
+   },
+   "15": {
+    "AddDF": 10
+   }
+  },
+  "OVR13602": {
+   "10": {
+    "AddAT": 12,
+    "AddParry": 3
+   },
+   "15": {
+    "AddAT": 13,
+    "AddDamagePercent": 1,
+    "AddParry": 3,
+    "AddMaxHP": 405,
+    "AddHitRatio": 7
+   }
+  },
+  "OVR13603": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR13606": {
+   "10": {
+    "AddAT": 8,
+    "AddCritical": 1,
+    "AddHpRecovery": 10
+   },
+   "15": {
+    "AddAT": 10,
+    "AddCritical": 3,
+    "AddHpRecovery": 10,
+    "AddReduction": 1,
+    "AddMaxHP": 320,
+    "AddHitRatio": 4
+   }
+  },
+  "OVR13101": {
+   "10": {
+    "AddAT": 12,
+    "AddParry": 3
+   },
+   "15": {
+    "AddAT": 13,
+    "AddCritical": 1,
+    "AddParry": 3,
+    "AddMaxHP": 65
+   }
+  },
+  "OVR13102": {
+   "10": {
+    "AddAT": 4,
+    "AddDamagePercent": 1,
+    "AddSpRecovery": 10
+   },
+   "15": {
+    "AddAT": 10,
+    "AddDamagePercent": 2,
+    "AddSpRecovery": 10,
+    "AddMaxHP": 65
+   }
+  },
+  "OVR13103": {
+   "10": {
+    "AddDF": 3
+   },
+   "15": {
+    "AddDF": 7
+   }
+  },
+  "OVR13104": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR13201": {
+   "10": {
+    "AddAT": 8,
+    "AddDamagePercent": 1,
+    "AddParry": 3
+   },
+   "15": {
+    "AddAT": 9,
+    "AddDamagePercent": 2,
+    "AddParry": 3,
+    "AddMaxHP": 70
+   }
+  },
+  "OVR13202": {
+   "10": {
+    "AddAT": 9,
+    "AddCritical": 1
+   },
+   "15": {
+    "AddAT": 10,
+    "AddDodgeRatio": 1,
+    "AddCritical": 1,
+    "AddMaxHP": 70
+   }
+  },
+  "OVR13203": {
+   "10": {
+    "AddDF": 4
+   },
+   "15": {
+    "AddDF": 9
+   }
+  },
+  "OVR13204": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR13701": {
+   "10": {
+    "AddDF": 4
+   },
+   "15": {
+    "AddDF": 10
+   }
+  },
+  "OVR13702": {
+   "10": {
+    "AddAT": 4,
+    "AddCritical": 1,
+    "AddHitRatio": 2,
+    "AddParry": 3
+   },
+   "15": {
+    "AddAT": 11,
+    "AddCritical": 2,
+    "AddHitRatio": 4,
+    "AddParry": 3,
+    "AddMaxHP": 300
+   }
+  },
+  "OVR13703": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR13706": {
+   "10": {
+    "AddAT": 7,
+    "AddCritical": 1
+   },
+   "15": {
+    "AddAT": 10,
+    "AddDodgeRatio": 1,
+    "AddCritical": 1,
+    "AddHpRecovery": 10,
+    "AddMaxHP": 430,
+    "AddHitRatio": 4
+   }
+  },
+  "OVR14401": {
+   "10": {
+    "AddAT": 8,
+    "AddCritical": 2
+   },
+   "15": {
+    "AddAT": 9,
+    "AddCritical": 2,
+    "AddDodgeRatio": 1,
+    "AddMaxHP": 30
+   }
+  },
+  "OVR14402": {
+   "10": {
+    "AddAT": 6,
+    "AddDamagePercent": 2
+   },
+   "15": {
+    "AddAT": 7,
+    "AddDamagePercent": 3,
+    "AddParry": 2,
+    "AddMaxHP": 30
+   }
+  },
+  "OVR14403": {
+   "10": {
+    "AddDF": 6
+   },
+   "15": {
+    "AddDF": 7
+   }
+  },
+  "OVR14404": {
+   "10": {
+    "AddDF": 9
+   },
+   "15": {
+    "AddDF": 10
+   }
+  },
+  "OVR13301": {
+   "10": {
+    "AddAT": 7,
+    "AddDamagePercent": 1,
+    "AddReduction": 1
+   },
+   "15": {
+    "AddAT": 9,
+    "AddDamagePercent": 2,
+    "AddReduction": 1,
+    "AddMaxHP": 70
+   }
+  },
+  "OVR13302": {
+   "10": {
+    "AddAT": 10,
+    "AddCritical": 1,
+    "AddParry": 3
+   },
+   "15": {
+    "AddAT": 11,
+    "AddCritical": 2,
+    "AddParry": 3,
+    "AddMaxHP": 70
+   }
+  },
+  "OVR13303": {
+   "10": {
+    "AddDF": 4
+   },
+   "15": {
+    "AddDF": 9
+   }
+  },
+  "OVR13304": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR14101": {
+   "10": {
+    "AddAT": 5,
+    "AddDamagePercent": 1,
+    "AddReduction": 1
+   },
+   "15": {
+    "AddAT": 6,
+    "AddDamagePercent": 2,
+    "AddReduction": 1,
+    "AddMaxHP": 60
+   }
+  },
+  "OVR14102": {
+   "10": {
+    "AddAT": 1,
+    "AddCritical": 1,
+    "AddDodgeRatio": 1
+   },
+   "15": {
+    "AddAT": 2,
+    "AddCritical": 2,
+    "AddDodgeRatio": 1,
+    "AddMaxHP": 30
+   }
+  },
+  "OVR14103": {
+   "10": {
+    "AddDF": 4
+   },
+   "15": {
+    "AddDF": 10
+   }
+  },
+  "OVR14104": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 3
+   }
+  },
+  "OVR13801": {
+   "10": {
+    "AddDF": 4
+   },
+   "15": {
+    "AddDF": 10
+   }
+  },
+  "OVR13802": {
+   "10": {
+    "AddAT": 9,
+    "AddDodgeRatio": 1
+   },
+   "15": {
+    "AddAT": 12,
+    "AddCritical": 1,
+    "AddDodgeRatio": 1,
+    "AddHitRatio": 5,
+    "AddMaxHP": 190
+   }
+  },
+  "OVR13803": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR13806": {
+   "10": {
+    "AddAT": 11,
+    "AddDamagePercent": 1,
+    "AddReduction": 1
+   },
+   "15": {
+    "AddAT": 12,
+    "AddDamagePercent": 2,
+    "AddReduction": 1,
+    "AddMaxHP": 150
+   }
+  },
+  "OVR14201": {
+   "10": {
+    "AddAT": 2,
+    "AddHitRatio": 2
+   },
+   "15": {
+    "AddAT": 3,
+    "AddHitRatio": 4
+   }
+  },
+  "OVR14202": {
+   "10": {
+    "AddAT": 4
+   },
+   "15": {
+    "AddAT": 6
+   }
+  },
+  "OVR14203": {
+   "10": {
+    "AddDF": 5
+   },
+   "15": {
+    "AddDF": 12
+   }
+  },
+  "OVR14204": {
+   "10": {
+    "AddDF": 2
+   },
+   "15": {
+    "AddDF": 3
+   }
+  },
+  "OVR14001": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR14002": {
+   "10": {
+    "AddAT": 5,
+    "AddDodgeRatio": 1,
+    "AddCritical": 1
+   },
+   "15": {
+    "AddAT": 6,
+    "AddDodgeRatio": 1,
+    "AddCritical": 1,
+    "AddMaxHP": 85
+   }
+  },
+  "OVR14003": {
+   "10": {
+    "AddDF": 4
+   },
+   "15": {
+    "AddDF": 10
+   }
+  },
+  "OVR14006": {
+   "10": {
+    "AddAT": 1,
+    "AddCritical": 1,
+    "AddDodgeRatio": 1
+   },
+   "15": {
+    "AddAT": 2,
+    "AddCritical": 2,
+    "AddDodgeRatio": 1,
+    "AddMaxHP": 85
+   }
+  },
+  "OVR13901": {
+   "10": {
+    "AddDF": 4
+   },
+   "15": {
+    "AddDF": 10
+   }
+  },
+  "OVR13902": {
+   "10": {
+    "AddAT": 6,
+    "AddCritical": 1,
+    "AddDodgeRatio": 1
+   },
+   "15": {
+    "AddAT": 10,
+    "AddCritical": 2,
+    "AddDodgeRatio": 1,
+    "AddHitRatio": 5,
+    "AddMaxHP": 200
+   }
+  },
+  "OVR13903": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR13906": {
+   "10": {
+    "AddAT": 8,
+    "AddDamagePercent": 1,
+    "AddReduction": 1
+   },
+   "15": {
+    "AddAT": 12,
+    "AddDamagePercent": 2,
+    "AddReduction": 1,
+    "AddHitRatio": 5,
+    "AddMaxHP": 240
+   }
+  },
+  "OVR14601": {
+   "10": {
+    "AddAT": 10,
+    "AddCritical": 1,
+    "AddDodgeRatio": 1
+   },
+   "15": {
+    "AddAT": 12,
+    "AddCritical": 2,
+    "AddDodgeRatio": 1,
+    "AddMaxHP": 30
+   }
+  },
+  "OVR14602": {
+   "10": {
+    "AddAT": 14,
+    "AddCritical": 1,
+    "AddParry": 2
+   },
+   "15": {
+    "AddAT": 15,
+    "AddCritical": 2,
+    "AddParry": 2,
+    "AddMaxHP": 30
+   }
+  },
+  "OVR14603": {
+   "10": {
+    "AddDF": 6
+   },
+   "15": {
+    "AddDF": 7
+   }
+  },
+  "OVR14604": {
+   "10": {
+    "AddDF": 9
+   },
+   "15": {
+    "AddDF": 10
+   }
+  },
+  "OVR14501": {
+   "10": {
+    "AddAT": 10,
+    "AddCritical": 1
+   },
+   "15": {
+    "AddAT": 12,
+    "AddCritical": 2,
+    "AddParry": 2,
+    "AddMaxHP": 30
+   }
+  },
+  "OVR14502": {
+   "10": {
+    "AddAT": 14
+   },
+   "15": {
+    "AddAT": 15,
+    "AddDamagePercent": 1,
+    "AddReduction": 1,
+    "AddMaxHP": 30
+   }
+  },
+  "OVR14503": {
+   "10": {
+    "AddDF": 6
+   },
+   "15": {
+    "AddDF": 7
+   }
+  },
+  "OVR14504": {
+   "10": {
+    "AddDF": 9
+   },
+   "15": {
+    "AddDF": 10
+   }
+  },
+  "OVR14801": {
+   "10": {
+    "AddAT": 5,
+    "AddDamagePercent": 1
+   },
+   "15": {
+    "AddAT": 10,
+    "AddDamagePercent": 2
+   }
+  },
+  "OVR14802": {
+   "10": {
+    "AddAT": 6,
+    "AddCritical": 1,
+    "AddParry": 2
+   },
+   "15": {
+    "AddAT": 14,
+    "AddCritical": 2,
+    "AddParry": 3
+   }
+  },
+  "OVR14803": {
+   "10": {
+    "AddDF": 8
+   },
+   "15": {
+    "AddDF": 9
+   }
+  },
+  "OVR14804": {
+   "10": {
+    "AddDF": 8
+   },
+   "15": {
+    "AddDF": 9
+   }
+  },
+  "OVR14901": {
+   "10": {
+    "AddAT": 5,
+    "AddDamagePercent": 1
+   },
+   "15": {
+    "AddAT": 10,
+    "AddDamagePercent": 2
+   }
+  },
+  "OVR14902": {
+   "10": {
+    "AddAT": 6,
+    "AddCritical": 1,
+    "AddParry": 2
+   },
+   "15": {
+    "AddAT": 14,
+    "AddCritical": 2,
+    "AddParry": 3
+   }
+  },
+  "OVR14903": {
+   "10": {
+    "AddDF": 8
+   },
+   "15": {
+    "AddDF": 9
+   }
+  },
+  "OVR14904": {
+   "10": {
+    "AddDF": 8
+   },
+   "15": {
+    "AddDF": 9
+   }
+  },
+  "OVR14301": {
+   "10": {
+    "AddAT": 2
+   },
+   "15": {
+    "AddAT": 5,
+    "AddMaxHP": 40
+   }
+  },
+  "OVR14302": {
+   "10": {
+    "AddAT": 2
+   },
+   "15": {
+    "AddAT": 6
+   }
+  },
+  "OVR14303": {
+   "10": {
+    "AddDF": 4
+   },
+   "15": {
+    "AddDF": 6
+   }
+  },
+  "OVR14304": {
+   "10": {
+    "AddDF": 2
+   },
+   "15": {
+    "AddDF": 3
+   }
+  },
+  "OVR13401": {
+   "10": {
+    "AddAT": 7,
+    "AddCritical": 1,
+    "AddParry": 3
+   },
+   "15": {
+    "AddAT": 8,
+    "AddCritical": 2,
+    "AddParry": 3,
+    "AddMaxHP": 70
+   }
+  },
+  "OVR13402": {
+   "10": {
+    "AddAT": 9,
+    "AddCritical": 1
+   },
+   "15": {
+    "AddAT": 10,
+    "AddDodgeRatio": 1,
+    "AddCritical": 1,
+    "AddMaxHP": 70
+   }
+  },
+  "OVR13403": {
+   "10": {
+    "AddDF": 4
+   },
+   "15": {
+    "AddDF": 9
+   }
+  },
+  "OVR13404": {
+   "10": {
+    "AddDF": 1
+   },
+   "15": {
+    "AddDF": 2
+   }
+  },
+  "OVR14701": {
+   "10": {
+    "AddDF": 8
+   },
+   "15": {
+    "AddDF": 9
+   }
+  },
+  "OVR14702": {
+   "10": {
+    "AddAT": 6,
+    "AddCritical": 1,
+    "AddParry": 2
+   },
+   "15": {
+    "AddAT": 14,
+    "AddCritical": 2,
+    "AddParry": 3
+   }
+  },
+  "OVR14703": {
+   "10": {
+    "AddAT": 5,
+    "AddDamagePercent": 1
+   },
+   "15": {
+    "AddAT": 10,
+    "AddDamagePercent": 2
+   }
+  },
+  "OVR14705": {
+   "10": {
+    "AddDF": 8
+   },
+   "15": {
+    "AddDF": 9
+   }
+  },
+  "OVR11820": {
+   "10": {
+    "AddDF": 1,
+    "AddHpRecovery": 5
+   },
+   "15": {
+    "AddDF": 2,
+    "AddHpRecovery": 5,
+    "AddReduction": 1
+   }
+  },
+  "OVR1520": {
+   "10": {
+    "AddDF": 1,
+    "AddReduction": 1
+   },
+   "15": {
+    "AddDF": 2,
+    "AddReduction": 1,
+    "AddParry": 2
+   }
+  },
+  "OVR1620": {
+   "10": {
+    "AddDF": 1,
+    "AddSpRecovery": 5
+   },
+   "15": {
+    "AddDF": 2,
+    "AddSpRecovery": 5,
+    "AddHpRecovery": 5
+   }
+  },
+  "OVR1720": {
+   "10": {
+    "AddAT": 1,
+    "AddDamagePercent": 1
+   },
+   "15": {
+    "AddAT": 2,
+    "AddDamagePercent": 1,
+    "AddDodgeRatio": 1
+   }
+  },
+  "OVR11020": {
+   "10": {
+    "AddDF": 1,
+    "AddHpRecovery": 5
+   },
+   "15": {
+    "AddDF": 2,
+    "AddHpRecovery": 5,
+    "AddSpRecovery": 5
+   }
+  },
+  "OVR11120": {
+   "10": {
+    "AddAT": 1,
+    "AddCritical": 1
+   },
+   "15": {
+    "AddAT": 2,
+    "AddCritical": 1,
+    "AddHpRecovery": 5
+   }
+  },
+  "OVR12020": {
+   "10": {
+    "AddDF": 1,
+    "AddParry": 1
+   },
+   "15": {
+    "AddDF": 2,
+    "AddParry": 1,
+    "AddSpRecovery": 5
+   }
+  },
+  "OVR12620": {
+   "10": {
+    "AddDF": 1,
+    "AddDodgeRatio": 1
+   },
+   "15": {
+    "AddDF": 2,
+    "AddDodgeRatio": 1,
+    "AddHpRecovery": 5
+   }
+  },
+  "OVR11620": {
+   "10": {
+    "AddAT": 1,
+    "AddDamagePercent": 1
+   },
+   "15": {
+    "AddAT": 2,
+    "AddDamagePercent": 1,
+    "AddReduction": 1
+   }
+  },
+  "OVR12820": {
+   "10": {
+    "AddDF": 1,
+    "AddReduction": 1
+   },
+   "15": {
+    "AddDF": 2,
+    "AddReduction": 1,
+    "AddHpRecovery": 5
+   }
+  },
+  "OVR13120": {
+   "10": {
+    "AddDF": 1,
+    "AddParry": 1
+   },
+   "15": {
+    "AddDF": 2,
+    "AddParry": 1,
+    "AddCritical": 1
+   }
+  },
+  "OVR13820": {
+   "10": {
+    "AddAT": 1,
+    "AddCritical": 1
+   },
+   "15": {
+    "AddAT": 2,
+    "AddCritical": 1,
+    "AddDodgeRatio": 1
+   }
+  },
+  "OVR14620": {
+   "10": {
+    "AddDF": 1,
+    "AddReduction": 1
+   },
+   "15": {
+    "AddDF": 2,
+    "AddReduction": 1,
+    "AddSpRecovery": 5
+   }
+  },
+  "OVR14720": {
+   "10": {
+    "AddDF": 1,
+    "AddParry": 1
+   },
+   "15": {
+    "AddDF": 2,
+    "AddParry": 1,
+    "AddHpRecovery": 5
+   }
+  },
+  "OVR14820": {
+   "10": {
+    "AddAT": 1,
+    "AddDamagePercent": 1
+   },
+   "15": {
+    "AddAT": 2,
+    "AddDamagePercent": 1,
+    "AddCritical": 1
+   }
+  },
+  "OVR14920": {
+   "10": {
+    "AddAT": 1,
+    "AddCritical": 1
+   },
+   "15": {
+    "AddAT": 2,
+    "AddCritical": 1,
+    "AddReduction": 1
+   }
+  }
+ },
+ "Found": {
+  "accra": [
+   {
+    "Item": "PetArm2605",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm4605",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm6605",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "aden": [
+   {
+    "Item": "IDName00000490",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "PetArm0607",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm0307",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm4607",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm6307",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "alexandria": [
+   {
+    "Item": "PetArm0602",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm2602",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm4602",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm6602",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "algiers": [
+   {
+    "Item": "PetArm0603",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm2603",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm6603",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "amsterdam": [
+   {
+    "Item": "PetArm0605",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm2605",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm4605",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "athens": [
+   {
+    "Item": "PetArm0601",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm2601",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm4601",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm0602",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm6602",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "barcelona": [
+   {
+    "Item": "OVR1620",
+    "Weight": 2,
+    "Why": "the city's jewel"
+   },
+   {
+    "Item": "PetArm2603",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm4603",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "basra": [
+   {
+    "Item": "IDName00000485",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "OVR15001",
+    "Weight": 2,
+    "Why": "a worn or later-made copy; the original stays without a source"
+   },
+   {
+    "Item": "OVR15002",
+    "Weight": 2,
+    "Why": "a worn or later-made copy; the original stays without a source"
+   },
+   {
+    "Item": "PetArm2307",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm6607",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "beijing": [
+   {
+    "Item": "IDName00000385",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000435",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000482",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "OVR15003",
+    "Weight": 2,
+    "Why": "a worn or later-made copy; the original stays without a source"
+   },
+   {
+    "Item": "PetArm2310",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "beirut": [
+   {
+    "Item": "PetArm0601",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm2601",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm4601",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm4602",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "bombay": [
+   {
+    "Item": "IDName00000485",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000562",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000567",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName_XZB001033",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName_XZB001034",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "PetArm2608",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm4308",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "bordeaux": [
+   {
+    "Item": "OVR11120",
+    "Weight": 2,
+    "Why": "the city's jewel"
+   },
+   {
+    "Item": "PetArm2604",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm4604",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "cape-town": [
+   {
+    "Item": "IDName00000494",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00003579",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "OVR12620",
+    "Weight": 2,
+    "Why": "the city's jewel"
+   },
+   {
+    "Item": "PetArm2606",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm6606",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "cruz": [
+   {
+    "Item": "IDName00000477",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000493",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000751",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000752",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName_XZB000066",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   }
+  ],
+  "dakar": [
+   {
+    "Item": "PetArm0605",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm2605",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm6605",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "edo": [
+   {
+    "Item": "IDName00000492",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000564",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000569",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00003582",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "PetArm0610",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm2610",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm6610",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "genoa": [
+   {
+    "Item": "OVR1520",
+    "Weight": 2,
+    "Why": "the city's jewel"
+   },
+   {
+    "Item": "PetArm0603",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm4603",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "hamburg": [
+   {
+    "Item": "PetArm0606",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm0306",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm2606",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm4306",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "istanbul": [
+   {
+    "Item": "PetArm0601",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm2601",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm4601",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm2602",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "jejudo": [
+   {
+    "Item": "IDName00000425",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000563",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000568",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000739",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000740",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "PetArm0610",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm0310",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm6610",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "las-palmas": [
+   {
+    "Item": "PetArm0604",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm4604",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm6604",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "lisbon": [
+   {
+    "Item": "PetArm0604",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm2604",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm6604",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "london": [
+   {
+    "Item": "PetArm0605",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm4605",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm6605",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "luanda": [
+   {
+    "Item": "IDName00000495",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "OVR15001",
+    "Weight": 2,
+    "Why": "a worn or later-made copy; the original stays without a source"
+   },
+   {
+    "Item": "OVR15002",
+    "Weight": 2,
+    "Why": "a worn or later-made copy; the original stays without a source"
+   },
+   {
+    "Item": "OVR12820",
+    "Weight": 2,
+    "Why": "the city's jewel"
+   },
+   {
+    "Item": "PetArm2607",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm6607",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "madeira": [
+   {
+    "Item": "OVR11020",
+    "Weight": 2,
+    "Why": "the city's jewel"
+   },
+   {
+    "Item": "PetArm0604",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm4604",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "magellan": [
+   {
+    "Item": "IDName00000430",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "OVR14620",
+    "Weight": 2,
+    "Why": "the city's jewel"
+   }
+  ],
+  "malacca": [
+   {
+    "Item": "IDName00000491",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000562",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000567",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00003581",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "PetArm2308",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm6608",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "mogadishu": [
+   {
+    "Item": "IDName00000490",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000494",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "PetArm4606",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm6306",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "mozambique": [
+   {
+    "Item": "IDName00000495",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00003580",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "PetArm0608",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm0308",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm4608",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "muscat": [
+   {
+    "Item": "IDName00000561",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000566",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000713",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000714",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "PetArm2607",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm4307",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "nagasaki": [
+   {
+    "Item": "IDName00000492",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000563",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000568",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "PetArm0609",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm4609",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm6309",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "oslo": [
+   {
+    "Item": "IDName00000489",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "PetArm0606",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm2306",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm6606",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "quanzhou": [
+   {
+    "Item": "IDName00000563",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000568",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000727",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000728",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000739",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000740",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "PetArm2309",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm6609",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "reykjavik": [
+   {
+    "Item": "IDName00000561",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000566",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000713",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000714",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "PetArm0607",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm4607",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "salinas": [
+   {
+    "Item": "IDName00000477",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000498",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00003583",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName_XZB000067",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   }
+  ],
+  "san-diego": [
+   {
+    "Item": "OVR14720",
+    "Weight": 2,
+    "Why": "the city's jewel"
+   }
+  ],
+  "san-francisco": [
+   {
+    "Item": "OVR14820",
+    "Weight": 2,
+    "Why": "the city's jewel"
+   }
+  ],
+  "semarang": [
+   {
+    "Item": "IDName00000491",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000496",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000727",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000728",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "PetArm4608",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm6308",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "seoul": [
+   {
+    "Item": "IDName00000487",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000739",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000740",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "PetArm0309",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm4609",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "seville": [
+   {
+    "Item": "OVR1720",
+    "Weight": 2,
+    "Why": "the city's jewel"
+   },
+   {
+    "Item": "PetArm2603",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm6603",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "seward": [
+   {
+    "Item": "OVR14920",
+    "Weight": 2,
+    "Why": "the city's jewel"
+   }
+  ],
+  "sri-lanka": [
+   {
+    "Item": "IDName00003580",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName_XZB001033",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName_XZB001034",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "OVR13120",
+    "Weight": 2,
+    "Why": "the city's jewel"
+   },
+   {
+    "Item": "PetArm0608",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm2608",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm6608",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "stockholm": [
+   {
+    "Item": "IDName00000489",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00003579",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "OVR11620",
+    "Weight": 2,
+    "Why": "the city's jewel"
+   },
+   {
+    "Item": "PetArm4606",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "suez": [
+   {
+    "Item": "OVR12020",
+    "Weight": 2,
+    "Why": "the city's jewel"
+   },
+   {
+    "Item": "PetArm2604",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm6604",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "tortue": [
+   {
+    "Item": "IDName00000430",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000493",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000498",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000749",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000750",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000751",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000752",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00003583",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   }
+  ],
+  "tourane": [
+   {
+    "Item": "IDName00000496",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00003581",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "PetArm0609",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm2609",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm6609",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "tripoli": [
+   {
+    "Item": "OVR11820",
+    "Weight": 2,
+    "Why": "the city's jewel"
+   },
+   {
+    "Item": "PetArm0602",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm2602",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm4602",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm6602",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "ulleung": [
+   {
+    "Item": "IDName00000487",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00003582",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "OVR13820",
+    "Weight": 2,
+    "Why": "the city's jewel"
+   },
+   {
+    "Item": "PetArm2609",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm4309",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "venice": [
+   {
+    "Item": "PetArm0603",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm4603",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm6603",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ],
+  "zhigu": [
+   {
+    "Item": "IDName00000425",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000564",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000569",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000749",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "IDName00000750",
+    "Weight": 2,
+    "Why": "had no source left; fits the level"
+   },
+   {
+    "Item": "OVR15003",
+    "Weight": 2,
+    "Why": "a worn or later-made copy; the original stays without a source"
+   },
+   {
+    "Item": "PetArm2610",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   },
+   {
+    "Item": "PetArm6310",
+    "Weight": 1,
+    "Why": "pet gear without another source"
+   }
+  ]
+ }
+}

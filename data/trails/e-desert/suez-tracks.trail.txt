@@ -1,0 +1,180 @@
+# Suez 5: a wide wadi with one great rock, split down the middle; in the gap lie water skins in the shade, and careful footprints lead away from it
+use ../pieces.txt
+use pieces.txt
+trail 1993005 suez-tracks
+title The Split Rock
+size 58 58
+seed 8335
+climate north-africa
+hour 14.6
+haze 0.16
+shadow 0.85
+tint tint=1.0,0.86,0.72
+music 1006_1.ogg
+sound SE4055 0 0 40
+state fight off|on|won
+state skins here|gone
+hills 0.28 14
+gorge 38 8 soft=12 : -4 -50 | 0 -20 | 0 14 | -8 34 | -14 50
+far 16
+level 0 4 12 soft=6
+layer sand SCENE/assd004.bmp metres=6
+layer gravel SCENE/di01.bmp metres=4 patch=10,0.4
+layer path SCENE/assd004.bmp metres=3
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.75,1.15 side=yes
+path 3.4 : -3 -44 | -2 -24 | -1 -12 | 0 -2
+set rock 1 13.6 turn=0
+  rock SCENE/JQ008.bmp -3.7 0 6.9 flat=1.75 turn=20 metres=2.6 tint=1.3,1.0,0.77
+  rock SCENE/JQ008.bmp 4.6 0.2 7.6 flat=1.75 turn=140 metres=2.6 tint=1.3,1.0,0.77
+  rock SCENE/JQ008.bmp -7.6 1 4.4 flat=1 turn=70 metres=2.6 tint=1.3,1.0,0.77
+  rock SCENE/JQ008.bmp 8.6 1.4 4.2 flat=0.9 turn=110 metres=2.6 tint=1.3,1.0,0.77
+end
+set skins 1.5 10.6 turn=0
+  lathe SCENE/026/001/y002.bmp -0.8 -0.02 0 sides=10 metres=0.6 tint=0.62,0.45,0.33 when=skins=here block=no : 0.2 0 | 0.29 0.12 | 0.27 0.3 | 0.12 0.5 | 0.06 0.56 | 0.09 0.64 | 0 0.62
+  lathe SCENE/026/001/y002.bmp -0.25 -0.02 0.3 sides=10 metres=0.6 tint=0.5,0.36,0.27 when=skins=here block=no : 0.2 0 | 0.29 0.12 | 0.27 0.3 | 0.12 0.5 | 0.06 0.56 | 0.09 0.64 | 0 0.62
+  lathe SCENE/026/001/y002.bmp 0.3 -0.02 0 sides=10 metres=0.6 tint=0.62,0.45,0.33 when=skins=here block=no : 0.2 0 | 0.29 0.12 | 0.27 0.3 | 0.12 0.5 | 0.06 0.56 | 0.09 0.64 | 0 0.62
+  lathe SCENE/026/001/y002.bmp 0.85 -0.02 0.3 sides=10 metres=0.6 tint=0.5,0.36,0.27 when=skins=here block=no : 0.2 0 | 0.29 0.12 | 0.27 0.3 | 0.12 0.5 | 0.06 0.56 | 0.09 0.64 | 0 0.62
+  disc SCENE/JQ005.bmp 0 0.03 0 1.1 metres=1 tint=0.62,0.5,0.4
+end
+set pr0 -4.692 -5.2 turn=19
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr1 -4.238 -4.84 turn=18
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr2 -4.392 -4.48 turn=12
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr3 -3.973 -4.12 turn=12
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr4 -4.15 -3.76 turn=16
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr5 -3.749 -3.4 turn=12
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr6 -3.919 -3.04 turn=19
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr7 -3.47 -2.68 turn=16
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr8 -3.659 -2.32 turn=22
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr9 -3.193 -1.96 turn=24
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr10 -3.38 -1.6 turn=21
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr11 -2.922 -1.24 turn=20
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr12 -3.08 -0.88 turn=15
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr13 -2.664 -0.52 turn=14
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr14 -2.842 -0.16 turn=18
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr15 -2.437 0.2 turn=21
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr16 -2.612 0.56 turn=23
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr17 -2.159 0.92 turn=24
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr18 -2.315 1.28 turn=12
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr19 -1.875 1.64 turn=19
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr20 -2.041 2 turn=18
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr21 -1.668 2.36 turn=16
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr22 -1.804 2.72 turn=22
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr23 -1.382 3.08 turn=20
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr24 -1.561 3.44 turn=23
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr25 -1.101 3.8 turn=12
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr26 -1.281 4.16 turn=16
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr27 -0.837 4.52 turn=18
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr28 -1.059 4.88 turn=23
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set pr29 -0.611 5.24 turn=23
+  disc SCENE/JQ005.bmp 0 0.022 0.07 0.075 metres=1 tint=0.75,0.58,0.44
+  disc SCENE/JQ005.bmp 0 0.02 -0.08 0.055 metres=1 tint=1.05,0.82,0.62
+end
+set sacks 5.4 8.4 turn=20
+  lathe SCENE/assd004.bmp 0 0 0 sides=9 metres=0.8 tint=0.95,0.82,0.62 block=no : 0.32 0 | 0.42 0.28 | 0.36 0.6 | 0.13 0.82 | 0.18 0.92 | 0 0.9
+  lathe SCENE/assd004.bmp 0.95 0 0.2 sides=9 metres=0.8 tint=0.85,0.72,0.55 block=no : 0.32 0 | 0.42 0.28 | 0.36 0.6 | 0.13 0.82 | 0.18 0.92 | 0 0.9
+  lathe SCENE/assd004.bmp 0.4 0 0.9 sides=9 metres=0.8 tint=0.95,0.82,0.62 block=no : 0.32 0 | 0.42 0.28 | 0.36 0.6 | 0.13 0.82 | 0.18 0.92 | 0 0.9
+  lathe SCENE/assd004.bmp 1.4 0 1 sides=9 metres=0.8 tint=0.9,0.76,0.58 block=no : 0.32 0 | 0.42 0.28 | 0.36 0.6 | 0.13 0.82 | 0.18 0.92 | 0 0.9
+  box SCENE/ays004.bmp -0.7 0 -0.3 0.5 0.1 0.36 turn=20 metres=0.5 tint=0.85,0.4,0.32 block=no
+end
+rocks SCENE/JQ008.bmp 40 0.2 1.1 0 0 30 keep=1.2 metres=1.6 tint=1.0,0.8,0.62
+scatter broom,4000553 18 0 0 32 beyond=12 keep=2.5 apart=2.2 size=0.4,0.8 tint=0.95,0.95,0.75
+scatter acacia 5 0 0 44 beyond=21 keep=5 apart=9 size=0.22,0.34
+place entrance -2 -23 5
+place packmaster -4.8 -11 35
+place clerk -4.6 -2.6 70
+place ziyad 0 6.4 185
+foe ziyad 0 6.4 185
+foe foe2 3 7 205
+foe foe3 -3 6.6 160
+foe foe4 5.2 4 230
+foe foe5 -5.4 4.4 130
+thing prints -2.6 .6 1.2 kind=look
+thing skins 1.5 9.2 1 kind=look
+fight 0 1.5 9

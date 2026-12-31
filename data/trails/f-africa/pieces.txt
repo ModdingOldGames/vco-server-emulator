@@ -1,0 +1,22 @@
+# Things cut out of 0.70 scenes for region f, Africa.
+# a flat-topped thorn tree: small (0.3 to 0.45) it is the acacia of the savanna
+piece acacia      scene/043/999/tree.gm 58.79 25.08 104.91 19.07 21.69 18.62   folders=SCENE/043/999;SCENE/043/001;SCENE trunk=0.6 sink=0.3
+# palms of the coast
+piece palm        scene/038/002/tree.gm 39.96 9.7 45.33     15.92 20.86 17.04  folders=SCENE/038/002;SCENE/038/001;SCENE trunk=0.5 sink=0.3
+piece palm-pair   scene/038/002/tree.gm 46.89 7.7 60.33     11.3 15.26 13.63   folders=SCENE/038/002;SCENE/038/001;SCENE trunk=0.4 sink=0.3
+piece palm-low    scene/038/002/tree.gm 11.6 5.71 97.93     5.22 9.97 4.91     folders=SCENE/038/002;SCENE/038/001;SCENE trunk=0.3 sink=0.2
+piece greenbush   scene/038/002/tree.gm -31.61 3.44 93.05   1.87 2.08 1.82     folders=SCENE/038/002;SCENE/038/001;SCENE sink=0.05
+# the leaves of a broad tree without its trunk, for the crown of a baobab in the rains
+piece crown       scene/012/999/tree.gm 114.4 17.2 169.53     17.37 8.6 17.37    folders=SCENE/012/999;SCENE/012/001;SCENE trunk=0.01 sink=0
+# two sun sails on poles, a tuft of long grass, a patterned water jar
+piece awning      scene/042/002/tree.gm -72.96 15.38 91.57  10.68 6.07 11.5    folders=SCENE/042/001;SCENE trunk=0.01 sink=0.2
+piece tuft        scene/038/002/small.gm -41.41 2.68 71.26  0.78 0.43 0.7      folders=SCENE/038/002;SCENE/038/001;SCENE trunk=0.01 sink=0.02
+piece jar         scene/038/020/tree.gm 125.22 -0.03 56.4   0.9 0.75 0.9       folders=SCENE/038/020;SCENE/038/001;SCENE trunk=0.3 sink=0.02
+# the rain forest behind Accra: tall trees, a pair of oil palms, a broad shade tree with bushes at its foot, a banana plant, a fan palm, undergrowth
+piece jungle      scene/041/999/tree.gm -2.92 34.29 -24.32    22.78 43.03 22.84  folders=SCENE/041/999;SCENE/041/001;SCENE trunk=0.9 sink=0.5
+piece jungle-low  scene/040/999/tree.gm 44.4 14.6 -37.75      23.84 27.4 22.06   folders=SCENE/040/999;SCENE/040/001;SCENE trunk=0.8 sink=0.4
+piece oil-palms   scene/041/999/tree.gm 10.28 29.05 69.46     22.24 35.95 23.92  folders=SCENE/041/999;SCENE/041/001;SCENE trunk=0.6 sink=0.4
+piece shade-tree  scene/039/002/tree.gm 39.22 14.78 13.72     23.72 23.66 23.04  folders=SCENE/039/002;SCENE/039/001;SCENE trunk=1.0 sink=0.3
+piece banana      scene/039/002/tree.gm -62.45 7.97 27.87     4.24 4.35 4.09     folders=SCENE/039/002;SCENE/039/001;SCENE trunk=0.2 sink=0.1
+piece fan-palm    scene/039/002/tree.gm -32.93 5.73 24.75     2.53 1.65 3.67     folders=SCENE/039/002;SCENE/039/001;SCENE trunk=0.05 sink=0.05
+piece thicket-low scene/039/002/tree.gm -42.09 5.92 -63.35    5.8 3.66 5.99      folders=SCENE/039/002;SCENE/039/001;SCENE sink=0.1

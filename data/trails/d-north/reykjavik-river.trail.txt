@@ -1,0 +1,152 @@
+# Reykjavik 4: a wide glacier river the colour of dishwater between black sand and gravel banks, a tent of three sails, four saddles, a measuring stick
+use ../pieces.txt
+use pieces.txt
+trail 1992704 reykjavik-river
+title The Grey River
+size 66 66
+seed 9833
+climate iceland
+hour 15.4
+haze 0.45
+music 1004_1.ogg
+state fight off|on|won
+state water high|low
+wade water high
+through water high
+wade water low
+sound SE4066 0 14 60
+hills 0.35 13
+hump -36 -8 24 5
+hump 38 -10 24 5
+level 0 -1 9 soft=5
+hump -72 18 15 -0.42
+hump -63 18.836 15 -0.42
+hump -54 19.426 15 -0.42
+hump -45 19.595 15 -0.42
+hump -36 19.294 15 -0.42
+hump -27 18.611 15 -0.42
+hump -18 17.748 15 -0.42
+hump -9 16.959 15 -0.42
+hump 0 16.477 15 -0.42
+hump 9 16.445 15 -0.42
+hump 18 16.871 15 -0.42
+hump 27 17.63 15 -0.42
+hump 36 18.498 15 -0.42
+hump 45 19.22 15 -0.42
+hump 54 19.581 15 -0.42
+hump 63 19.476 15 -0.42
+hump 72 18.936 15 -0.42
+far 3
+tint 0.37,0.39,0.44
+layer sand SCENE/ays004.bmp metres=5
+layer lava SCENE/JQ015.bmp metres=7 slope=0.6,1.0 patch=16,0.3
+layer turf SCENE/mahs027.bmp metres=5 patch=15,0.12
+path 3 : -3 -46 | -2 -28 | 0 -13 | 1 -2 | 1 6
+set hi 0 18 turn=0 when=water=high
+  box SCENE/water2.bmp -68 0.53 0 19 0.05 19 turn=-4 metres=9 tint=0.72,0.6,0.66 block=no
+  box SCENE/water2.bmp -51 0.53 1.069 19 0.05 19 turn=-0.843 metres=9 tint=0.72,0.6,0.66 block=no
+  box SCENE/water2.bmp -34 0.53 0.97 19 0.05 19 turn=-1.865 metres=9 tint=0.72,0.6,0.66 block=no
+  box SCENE/water2.bmp -17 0.53 -0.189 19 0.05 19 turn=-0.992 metres=9 tint=0.72,0.6,0.66 block=no
+  box SCENE/water2.bmp 0 0.53 -1.142 19 0.05 19 turn=0.786 metres=9 tint=0.72,0.6,0.66 block=no
+  box SCENE/water2.bmp 17 0.53 -0.847 19 0.05 19 turn=1.255 metres=9 tint=0.72,0.6,0.66 block=no
+  box SCENE/water2.bmp 34 0.53 0.374 19 0.05 19 turn=-2.871 metres=9 tint=0.72,0.6,0.66 block=no
+  box SCENE/water2.bmp 51 0.53 1.186 19 0.05 19 turn=-3.707 metres=9 tint=0.72,0.6,0.66 block=no
+  box SCENE/water2.bmp 68 0.53 0.702 19 0.05 19 turn=-3.697 metres=9 tint=0.72,0.6,0.66 block=no
+end
+set lo 0 18 turn=0 when=water=low
+  box SCENE/water2.bmp -68 0.311 0 19 0.05 14 turn=-4 metres=9 tint=0.72,0.6,0.66 block=no
+  box SCENE/water2.bmp -51 0.311 1.069 19 0.05 14 turn=0.209 metres=9 tint=0.72,0.6,0.66 block=no
+  box SCENE/water2.bmp -34 0.311 0.97 19 0.05 14 turn=-3.821 metres=9 tint=0.72,0.6,0.66 block=no
+  box SCENE/water2.bmp -17 0.311 -0.189 19 0.05 14 turn=2.677 metres=9 tint=0.72,0.6,0.66 block=no
+  box SCENE/water2.bmp 0 0.311 -1.142 19 0.05 14 turn=-2.951 metres=9 tint=0.72,0.6,0.66 block=no
+  box SCENE/water2.bmp 17 0.311 -0.847 19 0.05 14 turn=3.007 metres=9 tint=0.72,0.6,0.66 block=no
+  box SCENE/water2.bmp 34 0.311 0.374 19 0.05 14 turn=-2.495 metres=9 tint=0.72,0.6,0.66 block=no
+  box SCENE/water2.bmp 51 0.311 1.186 19 0.05 14 turn=1.724 metres=9 tint=0.72,0.6,0.66 block=no
+  box SCENE/water2.bmp 68 0.311 0.702 19 0.05 14 turn=1.737 metres=9 tint=0.72,0.6,0.66 block=no
+end
+set ripples 0 18 turn=0 when=water=high
+  box SCENE/assd004.bmp -46.5 0.58 -5 1.2 0.03 0.12 turn=-8 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp -43.4 0.58 2.4 1.6 0.03 0.12 turn=-1 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp -40.3 0.58 -0.2 2 0.03 0.12 turn=6 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp -37.2 0.58 -2.8 2.4 0.03 0.12 turn=-3 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp -34.1 0.58 4.6 1.2 0.03 0.12 turn=4 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp -31 0.58 2 1.6 0.03 0.12 turn=-5 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp -27.9 0.58 -0.6 2 0.03 0.12 turn=2 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp -24.8 0.58 -3.2 2.4 0.03 0.12 turn=-7 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp -21.7 0.58 4.2 1.2 0.03 0.12 turn=0 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp -18.6 0.58 1.6 1.6 0.03 0.12 turn=7 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp -15.5 0.58 -1 2 0.03 0.12 turn=-2 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp -12.4 0.58 -3.6 2.4 0.03 0.12 turn=5 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp -9.3 0.58 3.8 1.2 0.03 0.12 turn=-4 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp -6.2 0.58 1.2 1.6 0.03 0.12 turn=3 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp -3.1 0.58 -1.4 2 0.03 0.12 turn=-6 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp 0 0.58 -4 2.4 0.03 0.12 turn=1 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp 3.1 0.58 3.4 1.2 0.03 0.12 turn=-8 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp 6.2 0.58 0.8 1.6 0.03 0.12 turn=-1 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp 9.3 0.58 -1.8 2 0.03 0.12 turn=6 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp 12.4 0.58 -4.4 2.4 0.03 0.12 turn=-3 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp 15.5 0.58 3 1.2 0.03 0.12 turn=4 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp 18.6 0.58 0.4 1.6 0.03 0.12 turn=-5 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp 21.7 0.58 -2.2 2 0.03 0.12 turn=2 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp 24.8 0.58 -4.8 2.4 0.03 0.12 turn=-7 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp 27.9 0.58 2.6 1.2 0.03 0.12 turn=0 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp 31 0.58 0 1.6 0.03 0.12 turn=7 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp 34.1 0.58 -2.6 2 0.03 0.12 turn=-2 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp 37.2 0.58 4.8 2.4 0.03 0.12 turn=5 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp 40.3 0.58 2.2 1.2 0.03 0.12 turn=-4 rough=0.02 tint=0.95,0.98,1.05 block=no
+  box SCENE/assd004.bmp 43.4 0.58 -0.4 1.6 0.03 0.12 turn=3 rough=0.02 tint=0.95,0.98,1.05 block=no
+end
+set tent -8 5.4 turn=120
+  box SCENE/assd004.bmp 0 1.02 0.72 3.4 0.06 2.5 lean=52 metres=1.8 tint=0.85,0.95,1.05 block=no
+  box SCENE/assd004.bmp 0 1.02 -0.72 3.4 0.06 2.5 lean=-52 metres=1.8 tint=0.7,0.6,0.55 block=no
+  box SCENE/assd004.bmp 0.9 1.12 0.78 1.1 0.06 1.5 lean=52 metres=1.2 tint=0.4,0.46,0.5 block=no
+  box SCENE/br018.bmp 0 1.95 0 3.8 0.09 0.09 tint=0.94,0.92,0.87 block=no
+  box SCENE/br018.bmp 1.75 0 0 0.1 2 0.1 tint=0.94,0.92,0.87 block=no
+  box SCENE/br018.bmp -1.75 0 0 0.1 2 0.1 tint=0.94,0.92,0.87 block=no
+  box SCENE/JQ004.bmp -1.5 0 0 0.05 1.3 1.5 tint=0.07,0.07,0.08 block=no
+  block 0 0 3.4 2.6 1.6
+end
+set saddles -5.4 3 turn=20
+  lathe SCENE/JQ004.bmp -1.275 0.22 -0.3 sides=9 lie=yes metres=0.7 tint=0.45,0.28,0.2 block=no : 0 0 | 0.24 0 | 0.17 0.3 | 0.24 0.6 | 0 0.6
+  box SCENE/assd004.bmp -1.275 0 0 0.62 0.3 0.5 rough=0.05 metres=1 tint=0.4,0.36,0.32 block=no
+  lathe SCENE/JQ004.bmp -0.425 0.22 -0.3 sides=9 lie=yes metres=0.7 tint=0.45,0.28,0.2 block=no : 0 0 | 0.24 0 | 0.17 0.3 | 0.24 0.6 | 0 0.6
+  box SCENE/assd004.bmp -0.425 0 0 0.62 0.3 0.5 rough=0.05 metres=1 tint=0.4,0.36,0.32 block=no
+  lathe SCENE/JQ004.bmp 0.425 0.22 -0.3 sides=9 lie=yes metres=0.7 tint=0.45,0.28,0.2 block=no : 0 0 | 0.24 0 | 0.17 0.3 | 0.24 0.6 | 0 0.6
+  box SCENE/assd004.bmp 0.425 0 0 0.62 0.3 0.5 rough=0.05 metres=1 tint=0.4,0.36,0.32 block=no
+  lathe SCENE/JQ004.bmp 1.275 0.22 -0.3 sides=9 lie=yes metres=0.7 tint=0.45,0.28,0.2 block=no : 0 0 | 0.24 0 | 0.17 0.3 | 0.24 0.6 | 0 0.6
+  box SCENE/assd004.bmp 1.275 0 0 0.62 0.3 0.5 rough=0.05 metres=1 tint=0.4,0.36,0.32 block=no
+end
+set stick 3.4 6.6 turn=0
+  box SCENE/br018.bmp 0 -0.7 0 0.07 1.9 0.07 tint=0.94,0.92,0.87 block=no
+  box SCENE/JQ004.bmp 0 -0.2 0 0.08 0.55 0.08 tint=0.3,0.26,0.24 block=no
+end
+set r0 14 3 turn=148
+  box SCENE/JQ015.bmp 0 -0.56 0 2.6 1.6 2 turn=0.885 lean=-3.454 rough=0.208 metres=3 tint=0.8,0.8,0.82
+  box SCENE/JQ015.bmp 0.054 -0.56 0.301 1.894 0.727 1.457 turn=12.157 lean=-3.675 rough=0.208 metres=3 tint=0.8,0.8,0.82 block=no
+  box SCENE/JQ015.bmp 0.957 -0.56 -0.701 1.967 1.213 1.513 turn=47.11 lean=-0.943 rough=0.208 metres=3 tint=0.8,0.8,0.82 block=no
+  box SCENE/JQ015.bmp 0.78 -0.56 0.216 1.353 1.047 1.041 turn=85.813 lean=-10.545 rough=0.208 metres=3 tint=0.8,0.8,0.82 block=no
+end
+set r1 -18 2 turn=42
+  box SCENE/JQ015.bmp 0 -0.7 0 3.4 2 2.6 turn=1.326 lean=4.084 rough=0.272 metres=3 tint=0.8,0.8,0.82
+  box SCENE/JQ015.bmp 0.423 -0.7 -0.623 2.488 0.97 1.902 turn=52.651 lean=-4.35 rough=0.272 metres=3 tint=0.8,0.8,0.82 block=no
+  box SCENE/JQ015.bmp -1.448 -0.7 -0.76 1.667 0.755 1.275 turn=63.697 lean=-8.816 rough=0.272 metres=3 tint=0.8,0.8,0.82 block=no
+  box SCENE/JQ015.bmp -0.228 -0.7 0.571 2.325 1.146 1.778 turn=87.45 lean=8.007 rough=0.272 metres=3 tint=0.8,0.8,0.82 block=no
+end
+set r2 20 26 turn=153
+  box SCENE/JQ015.bmp 0 -0.84 0 4 2.4 3 turn=1.988 lean=-6.608 rough=0.32 metres=3 tint=0.8,0.8,0.82
+  box SCENE/JQ015.bmp -0.682 -0.84 -0.074 2.246 1.815 1.684 turn=68.392 lean=5.637 rough=0.32 metres=3 tint=0.8,0.8,0.82 block=no
+  box SCENE/JQ015.bmp 0.732 -0.84 -0.617 3.164 1.696 2.373 turn=88.579 lean=1.375 rough=0.32 metres=3 tint=0.8,0.8,0.82 block=no
+  box SCENE/JQ015.bmp 1.13 -0.84 1.161 3.016 1.622 2.262 turn=89.907 lean=2.833 rough=0.32 metres=3 tint=0.8,0.8,0.82 block=no
+end
+scatter 4000553,4000549,broom 18 0 0 26 keep=2.4 apart=1.4 size=0.3,0.6 block=no 
+place entrance -1.4 -20 4
+place packmaster -4.6 -10 30
+place priest 6 -.6 210
+place ketil .4 4.4 180
+thing stick 3 5.6 1 kind=look
+thing tent -5.8 1.8 1.2 kind=look
+fight 0 -1 9
+foe ketil .4 4.4 180
+foe foe1 -2.4 3.4 170
+foe foe2 -5 .6 130
+foe foe3 3.6 3.4 200

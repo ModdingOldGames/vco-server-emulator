@@ -5,6 +5,7 @@ using System.Linq;
 using OpenVCO.Bots.Knowledge;
 using OpenVCO.Bots.Perception;
 using OpenVCO.Client;
+using OpenVCO.Formats.Scenes;
 using OpenVCO.Client.World;
 using OpenVCO.Formats.Navigation;
 using OpenVCO.Protocol;
@@ -21,6 +22,7 @@ namespace OpenVCO.Bots.Navigation
         GuildOfficials,
         QuestGivers,
         Tavern,
+        Companies,
         Others,
     }
 
@@ -46,6 +48,8 @@ namespace OpenVCO.Bots.Navigation
         /// <summary>Walk distance from the player along the atlas route (straight legs between exits); negative = no route.</summary>
         public float Distance { get; set; } = -1f;
         public bool Reachable => Distance >= 0f;
+        /// <summary>No way on foot, but one by ship (Sandy on Mallorca Beach, seen from the island's other quarters).</summary>
+        public bool BySea { get; set; }
         /// <summary>An accepted journal quest is handed in to / targets this NPC (its name is in <see cref="JournalQuest"/>).</summary>
         public bool InJournal { get; set; }
         public string JournalQuest { get; set; } = "";
@@ -67,6 +71,8 @@ namespace OpenVCO.Bots.Navigation
         /// <summary><see cref="QuestMarks.Available"/> or <see cref="QuestMarks.Ready"/>.</summary>
         public int State { get; set; }
         public string Name { get; set; } = "";
+        /// <summary>The number of the task's answer in the NPC's dialogue; 0 from an older server.</summary>
+        public int Option { get; set; }
     }
 
     /// <summary>
@@ -96,6 +102,7 @@ namespace OpenVCO.Bots.Navigation
                         Quest = Convert.ToInt32(row[1], CultureInfo.InvariantCulture),
                         State = Convert.ToInt32(row[2], CultureInfo.InvariantCulture),
                         Name = row.Length > 3 ? Convert.ToString(row[3], CultureInfo.InvariantCulture) ?? "" : "",
+                        Option = row.Length > 4 ? Convert.ToInt32(row[4], CultureInfo.InvariantCulture) : 0,
                     });
                 }
                 catch (FormatException) { }
@@ -137,6 +144,8 @@ namespace OpenVCO.Bots.Navigation
         /// <summary>His personal name and title (docs/npc-names.md); "" when the server sends none.</summary>
         public string PersonalName { get; set; } = "";
         public string Title { get; set; } = "";
+        /// <summary>The company he belongs to ("Astrolabe Society"); "" = none, or an older server.</summary>
+        public string Company { get; set; } = "";
         /// <summary>His dialogue options ("Trade", "Sail", "Bank", ...), as the atlas names them.</summary>
         public HashSet<string> Options { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     }
@@ -173,6 +182,7 @@ namespace OpenVCO.Bots.Navigation
                     string options = row.Length > 5 ? Convert.ToString(row[5], CultureInfo.InvariantCulture) ?? "" : "";
                     place.PersonalName = row.Length > 6 ? Convert.ToString(row[6], CultureInfo.InvariantCulture) ?? "" : "";
                     place.Title = row.Length > 7 ? Convert.ToString(row[7], CultureInfo.InvariantCulture) ?? "" : "";
+                    place.Company = row.Length > 8 ? Convert.ToString(row[8], CultureInfo.InvariantCulture) ?? "" : "";
                     foreach (string option in options.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries)) place.Options.Add(option.Trim());
                     places.Add(place);
                 }
@@ -214,6 +224,17 @@ namespace OpenVCO.Bots.Navigation
         private static bool SameName(string a, string b) => string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>A mark of a company on a city's map (<see cref="NpcDirectory.CompanyMarks"/>).</summary>
+    public sealed class CompanyMark
+    {
+        public string Company { get; set; } = "";
+        public float X { get; set; }
+        public float Z { get; set; }
+        /// <summary>The door of its own house; else the person, or the door of the tavern he sits in.</summary>
+        public bool House { get; set; }
+        public List<NpcListing> People { get; } = new List<NpcListing>();
+    }
+
     /// <summary>
     /// The NPCs of a city group for "Find NPC" (OpenVCO feature): every NPC of the scenes sharing the current scene's
     /// place group (<see cref="WorldAtlas.PortOf"/>: the city, its port, suburbs/outskirts and interiors; sea scenes and
@@ -231,6 +252,7 @@ namespace OpenVCO.Bots.Navigation
             NpcGroup.GuildOfficials => "Guild / Officials / Nobility",
             NpcGroup.QuestGivers => "Quest Givers",
             NpcGroup.Tavern => "Tavern",
+            NpcGroup.Companies => "Companies",
             _ => "Others",
         };
 
@@ -322,13 +344,15 @@ namespace OpenVCO.Bots.Navigation
                 if (into == null || into.ContainsKey(mark.Npc)) continue;
                 into[mark.Npc] = mark.Name.Length > 0 ? mark.Name : atlas.Quests.TryGetValue(mark.Quest, out AtlasQuest? q) ? q.Name : "a task";
             }
+            var companies = (places ?? Array.Empty<NpcPlace>()).Where(p => p.Company.Length > 0).GroupBy(p => p.Id).ToDictionary(g => g.Key, g => g.First().Company);
             var list = new List<NpcListing>();
+            var bySea = new Dictionary<int, bool>();
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (AtlasNpc npc in npcs)
             {
                 if (!scenes.Contains(npc.Scene) || string.IsNullOrWhiteSpace(npc.Name)) continue;
                 if (!seen.Add(npc.Scene + "|" + npc.Name + "|" + Math.Round(npc.X) + "|" + Math.Round(npc.Z))) continue;
-                (NpcGroup group, string service) = Classify(npc);
+                (NpcGroup group, string service) = companies.TryGetValue(npc.Id, out string? company) ? (NpcGroup.Companies, company) : Classify(npc);
                 var listing = new NpcListing
                 {
                     Npc = npc,
@@ -337,6 +361,11 @@ namespace OpenVCO.Bots.Navigation
                     SceneName = atlas.NameOf(npc.Scene),
                     Distance = WalkDistance(atlas, scene, x, z, npc.Scene, npc.X, npc.Z),
                 };
+                if (!listing.Reachable)
+                {
+                    if (!bySea.TryGetValue(npc.Scene, out bool sail)) bySea[npc.Scene] = sail = atlas.Route(scene, npc.Scene) != null;
+                    listing.BySea = sail;
+                }
                 if (journal.TryGetValue(npc.Id, out string? jq)) { listing.InJournal = true; listing.JournalQuest = jq; }
                 if (offers.TryGetValue(npc.Id, out string? aq)) { listing.QuestAvailable = true; listing.AvailableQuest = aq; }
                 if (ready.TryGetValue(npc.Id, out string? rq)) { listing.QuestReady = true; listing.ReadyQuest = rq; }
@@ -354,6 +383,35 @@ namespace OpenVCO.Bots.Navigation
                 return c != 0 ? c : string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase);
             });
             return list;
+        }
+
+        /// <summary>
+        /// The companies' people for the map of one scene: a company's house as one mark at its door with everybody inside; where it has
+        /// none, who stands there, each at his spot. The first of People is the one a click walks to (who has or wants something first).
+        /// </summary>
+        public static List<CompanyMark> CompanyMarks(WorldAtlas atlas, int scene, IEnumerable<NpcListing> listings)
+        {
+            var marks = new List<CompanyMark>();
+            List<NpcListing> people = listings.Where(n => n.Group == NpcGroup.Companies).ToList();
+            var houses = new HashSet<string>(people.Where(n => n.Scene != scene && RoomFile.IsRoom(n.Scene) && atlas.LinksFrom(scene).Any(link => link.TargetScene == n.Scene)).Select(n => n.Service));
+            foreach (IGrouping<(string Service, int Scene), NpcListing> house in people.GroupBy(n => (n.Service, n.Scene)))
+            {
+                if (house.Key.Scene == scene)
+                {
+                    // where the company has its house its mark is that door: Ruth Thorne, whom it owes a share, is no way to it
+                    if (houses.Contains(house.Key.Service)) continue;
+                    foreach (NpcListing n in house) marks.Add(new CompanyMark { Company = n.Service, X = n.X, Z = n.Z, People = { n } });
+                    continue;
+                }
+                // a house of their own, or a tavern one of them sits in; not the next quarter of the town
+                bool own = RoomFile.IsRoom(house.Key.Scene);
+                AtlasLink? door = own || atlas.KindOf(house.Key.Scene) == SceneKind.Interior ? atlas.Links.FirstOrDefault(link => link.Scene == scene && link.TargetScene == house.Key.Scene) : null;
+                if (door == null) continue;
+                var mark = new CompanyMark { Company = house.Key.Service, X = door.X, Z = door.Z, House = own };
+                mark.People.AddRange(house.OrderBy(n => n.QuestReady ? 0 : n.InJournal ? 1 : n.QuestAvailable ? 2 : 3).ThenBy(n => n.Id));
+                marks.Add(mark);
+            }
+            return marks;
         }
 
         /// <summary>Walk distance along the atlas route over walk-in exits only (straight legs); negative when unreachable on foot.</summary>
@@ -378,6 +436,9 @@ namespace OpenVCO.Bots.Navigation
             }
             return total;
         }
+
+        /// <summary>What Find NPC writes beside a name: the walk, else "by ship" or "no route".</summary>
+        public static string Way(NpcListing listing, float distance) => distance < 0f && listing.BySea ? "by ship" : Metres(distance);
 
         /// <summary>"35 m" / "1.2 km".</summary>
         public static string Metres(float distance)
@@ -431,6 +492,11 @@ namespace OpenVCO.Bots.Navigation
         public const float TalkDistance = 2.5f;
         /// <summary>Where the walk counts as beside the NPC: inside <see cref="TalkDistance"/> with room for the last step.</summary>
         public const float TalkReach = TalkDistance - 0.4f;
+        /// <summary>How far from the NPC his window stays open (metres). For the player it closes where it would not open. A script of the autopilot
+        /// (a trade route at a shop) ends its walk up to 2.6 m from him (NpcVisit), farther where he stands behind a counter: closing at 2.5 m
+        /// said goodbye to the server and emptied the shelves before anything was bought (Codex, 2026-12-30: "no provisions on sale here").
+        /// Less than the server's own reach, ClientSession.TalkReach 6 m.</summary>
+        public static float WindowReach(bool script) => script ? 5f : TalkDistance;
         /// <summary>Walks to a spot beside the NPC tried before giving up (the NPC stands where no open ground comes close).</summary>
         private const int ApproachTries = 4;
         private float _aimX, _aimZ;
@@ -641,7 +707,7 @@ namespace OpenVCO.Bots.Navigation
             }
             if (_see.SceneId != Target.Scene && _see.Atlas.Route(_see.SceneId, Target.Scene, allowSea: false) == null)
             {
-                why = "No way to " + Target.SceneName + " is known from here.";
+                why = Target.BySea ? Target.Shown + " can only be reached by ship." : "No way to " + Target.SceneName + " is known from here.";
                 return false;
             }
             return true;
@@ -699,8 +765,8 @@ namespace OpenVCO.Bots.Navigation
         private (float X, float Z) BesideNpc(float x, float z)
         {
             NavGrid? grid = _nav.Grid;
-            if (grid == null || grid.IsWalkable(x, z)) return (x, z);
             (float sx, float sz) = _see.Position;
+            if (grid == null || grid.IsWalkable(x, z) && grid.FindPath(sx, sz, x, z) != null) return (x, z);
             var spots = new List<(float X, float Z)>();
             for (float r = 0.8f; r <= TalkReach - 0.2f; r += 0.4f)
                 for (int k = 0; k < 16; k++)
@@ -826,7 +892,7 @@ namespace OpenVCO.Bots.Navigation
             if (!Busy) return;
             if (action.Kind != ServerMsg.AttackAction && action.Kind != ServerMsg.TimedAttackAction) return;
             Entity? actor = _see.World.Find(action.ObjectId);
-            if (actor == null || actor.Category != EntityCategory.Monster || !actor.Visible) return;
+            if (actor == null || !actor.IsFoe || !actor.Visible) return;
             if (_see.DistanceTo(actor) > 8f) return;
             Interrupt(FindNpcStop.Attacked, (string.IsNullOrEmpty(actor.Name) ? "A monster" : actor.Name) + " attacks you: Find NPC stopped.");
         }
@@ -834,7 +900,7 @@ namespace OpenVCO.Bots.Navigation
         private void OnSystem(SystemTextMessage message)
         {
             if (!Busy) return;
-            string text = message.Text ?? "";
+            string text = _client.Notice(message.Text);
             if (text.IndexOf("attacks you", StringComparison.OrdinalIgnoreCase) >= 0)
                 Interrupt(FindNpcStop.Attacked, Shorten(text) + " Find NPC stopped.");
         }

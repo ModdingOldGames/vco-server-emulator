@@ -70,6 +70,8 @@ public sealed class QuestOut
     public string Offer { get; set; } = "";
     public string Done { get; set; } = "";
     public string? OfferKey { get; set; }
+    /// <summary>Numbers of the offer that changed with the amounts (quest-amounts-reborn.json): was, is.</summary>
+    public Dictionary<string, string>? Numbers { get; set; }
     public string? DoneKey { get; set; }
     /// <summary>0.70 quest-log line of a story step ("task:5160150") and its cleaned text (QuestDefinition.JournalKey).</summary>
     public string? JournalKey { get; set; }

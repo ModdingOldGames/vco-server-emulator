@@ -183,6 +183,7 @@ public sealed partial class FarmDirectory
     {
         ["Name"] = Label(crop, stage),
         ["Model"] = ModelOf(crop, stage),
+        ["Photo"] = _context.Data.PhotoOf(crop.Kind.Crop), // the target frame's picture: 0.70 has none of a plant
         // MouseShape.ini [12] "can be picked up": the grab cursor with any ActionSet (the video's yellow hand, ripe or not)
         ["SelectState"] = ClientSession.PickUpSelectState,
         ["ActionSet"] = 0,

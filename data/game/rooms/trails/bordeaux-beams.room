@@ -1,0 +1,70 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1992110 bordeaux-beams trail
+place entrance 3 -0.01 -19 -10 0
+place packmaster -0.6 0.342 -10.6 40 0
+trigger beam1 use -4.6 1.37 3.4 1.2 - - keep - - look -
+trigger beam2 use 0.5 1.37 5 1.2 - - keep - - look -
+trigger beam3 use 4.4 1.37 3.3 1.2 - - keep - - look -
+trigger beam4 use -4 1.37 -1.1 1.2 - - keep - - look -
+trigger door use -2.4 1.37 8.6 1.2 - - keep - - look -
+trigger paint use 3 1.37 -0.8 1.2 - - keep - - look -
+block lathe -2.4 13 2.975 2.975 180 0.27 8.37 -
+block lathe -2.4 13 2.975 2.975 210 0.27 8.37 -
+block lathe -2.4 13 2.975 2.975 240 0.27 8.37 -
+block box 6 14.4 4.5 2.5 186 0.298 4.298 -
+block box -4.4 4.6 1.8 0.13 170 1.59 2.43 -
+block relief -4.376 4.462 1.65 0.01 170 1.61 2.41 -
+block box -3.12 4.826 0.06 0.45 170 1.47 2.09 -
+block box -5.68 4.374 0.06 0.45 170 1.47 2.09 -
+block box 0.4 6.4 1.8 0.13 184 1.59 2.43 -
+block relief 0.39 6.26 1.65 0.01 184 1.61 2.41 -
+block box 1.697 6.309 0.06 0.45 184 1.47 2.09 -
+block box -0.897 6.491 0.06 0.45 184 1.47 2.09 -
+block box 4.8 4.6 1.8 0.13 196 1.59 2.43 -
+block relief 4.761 4.465 1.65 0.01 196 1.61 2.41 -
+block box 6.05 4.242 0.06 0.45 196 1.47 2.09 -
+block box 3.55 4.958 0.06 0.45 196 1.47 2.09 -
+block box -3.6 0.2 1.8 0.13 160 1.59 2.43 -
+block relief -3.552 0.068 1.65 0.01 160 1.61 2.41 -
+block box -2.378 0.645 0.06 0.45 160 1.47 2.09 -
+block box -4.822 -0.245 0.06 0.45 160 1.47 2.09 -
+block box 3.4 0.6 0.4 0.3 20 1.37 1.94 -
+block lathe -9.6 7 0.831 0.831 0 0.554 2.204 -
+block lathe -9.6 7 0.831 0.831 30 0.554 2.204 -
+block lathe -9.6 7 0.831 0.831 60 0.554 2.204 -
+block box -10.45 7 0.06 0.06 0 1.654 3.854 -
+block box -8.75 7 0.06 0.06 0 1.654 3.854 -
+block wall -8.5 -7 0.3 4.61 282.529 -0.05 1.86 -
+block wall -14.5 -2 0.3 4.272 339.444 -0.05 1.83 -
+block wall -15.5 8 0.3 6.021 4.764 0.03 2.01 -
+block wall 10 -7 0.3 4.123 75.964 -0.3 1.79 -
+block wall 15 -2 0.3 4.123 14.036 -0.3 1.72 -
+block wall 15.5 7.5 0.3 5.523 354.806 -0.08 1.99 -
+block 4000617 11.6 6.8 0.807 0.834 80 0.955 1.667 -
+block oak -17.669 -9.969 0.36 0.36 0 -0.42 3.08 -
+block leafy 10.742 -11.857 0.35 0.35 0 -0.58 2.92 -
+block oak-broad 3.684 29.261 0.348 0.348 0 -0.441 3.059 -
+block oak-broad 35.248 -24.738 0.296 0.296 0 -0.658 2.842 -
+block leafy -24.115 -10.246 0.317 0.317 0 -0.53 2.97 -
+block oak-broad 32.44 -8.182 0.336 0.336 0 -0.406 3.094 -
+block oak-broad -39.714 4.445 0.27 0.27 0 -0.407 3.093 -
+block oak-broad 25.425 8.15 0.318 0.318 0 -0.655 2.845 -
+block leafy -17.512 29.229 0.361 0.361 0 -0.583 2.917 -
+block oak -47.502 -11.088 0.36 0.36 0 0.285 3.785 -
+block oak 23.635 -23.739 0.305 0.305 0 -0.662 2.838 -
+block oak -4.539 24.555 0.293 0.293 0 -0.136 3.364 -
+block leafy -7.131 -47.463 0.399 0.399 0 0.028 3.528 -
+block oak -34.726 -26.58 0.315 0.315 0 -0.429 3.071 -
+block oak -36.33 26.575 0.294 0.294 0 -0.435 3.065 -
+block oak-broad -36.148 -1.857 0.214 0.214 0 -0.603 2.897 -
+block oak-broad 26.813 -17.846 0.22 0.22 0 -0.582 2.918 -
+block leafy 32.538 -19.623 0.305 0.305 0 -0.552 2.948 -
+block leafy -22.024 8.625 0.363 0.363 0 -0.541 2.959 -
+block leafy -10.213 -29.227 0.3 0.3 0 -0.5 3 -
+block oak-broad 43.801 -19.423 0.246 0.246 0 -0.083 3.417 -
+block oak-broad -21.092 -29.559 0.258 0.258 0 -0.403 3.097 -
+block oak-broad -18.539 20.456 0.347 0.347 0 -0.322 3.178 -
+block oak-broad -46.759 20.455 0.307 0.307 0 0.473 3.973 -
+block oak 25.618 -37.474 0.289 0.289 0 -0.523 2.977 -
+block leafy -30.004 36.914 0.262 0.262 0 -0.482 3.018 -
+ground -24 -24 0.5 97 97 7VpJdtzKEQQKU6Ew98CWNt9X8BF8NB9NR9ER5L3fo19EZBbQJkX17m9QbFFgE51ROUVmJfitKIqiLPJ3XRZFEexV4guvsqzwjT/jthD48vvLSl+Hd3BXiX96D58xBF0Ge5v38NO28h4Cb9Ft+LXuAHDAO9pbyPfne/0aINo+Pl/h49Qk3+zyoWeGPwCURVEdrWLauY7S3zYC+RUBjtsJoSh1e9auLKWZ6SoTPSHwA7IQ9iGEsqoaqHDQlvKz/iacm9EH3bZPANo2YcIBgAZqqqbi+/u9oean5TZJzAKztvR19rvFBuUTgQAVFGiapipDXWeAYAAS6eFVHsCgTPkBQDuvQ217lfyqabqmKUPb1gcFzBSCyf9lZyBAn9xmANSiDnU2UQWADgB1Gx03YBMeLLuhFHKmgdnqKL+oDcA0cICm6jqYKH7U4ABgWnhC0kTPPoZ8SrYk4v1QwHxQP5lI0ag9mpiM8MQPhxyAaQiw6wUfIIQQp3XbZhNRvsXncywe7M7/TZjtu5Zpd5UFUDUgmro13zOdbP9ZA6VR5jT82CgrPLson5HopFNmAGSyALQ70oHRh0s8kJ/klQ00deqUawEQCiOGPYpIRQEA+/4y/VhYWYibGlS1KWsllu1/14AbzgBlQ0BqkAMuM7irZFnqAJDqyS8AbB+vA4AzacWfAO/OAwDVEkUpgbK53bfkPqcfbB7is3XNXW6gopB2yqmQa0ylBLVPHiMQq9LbeNVt3UKCsbSHWkkf8wdql6OeGhDddudEuBcu7GIHaNu2rUkQTtO6V1Rtu9yzFhmoJK9K+I4RbJ9BpNHCNTUwFwDA80iVxhwlADfyEYA5zl9CeU9y3yIvDYD8RhWyCc13AKgOAEacB4CGAFgMH9nDbgpWQkWgQMg+z7kjZ1opBP3yi+9bHYITFH45Dw56eoCFEOBksrTVGgPwhLJinruWUsKtlloY7XmwO1oERBUUpjuXmjpKN7gsM1kd6BsiKBWUp9nA9p8YAvlliaZt7FsxkymfyG8EwP2QDwBrOFwJJ20qgrbFtm5UagjO2VkdxKRXoKJERhSoEfJzdpJXqczezQeAVoznCB4CBTqrvXugTZusAdPZK7qnQAZgcYU8cwLF55DI5vImlQmCD8DH2UQkE3FdvlFEkU0nHyBdfFmlyA7x+khjtEUGULiCHJ3f9q7CadZMXSPhW3wTKx1+7fxvGV6HDGA12+gqt6kHKsjyCdACgt+eAPBPDPsURCikqHgIWGNfdeL0GYxmmSwFxBaQ32Zq2fOwqCpTnvGeXaC+r2qsyIrEmThsW3amCDVyuW2jIygVPEUtB/hJVlV0MvIBsQiALsdafVUQlil9nrFD+VoqDZKP3xhHWoVBHhuAyW+wZbZRfEkf0jUALDZryI+EqFvQkiVHbKNXiqok+VQdeknaHgC41vlBGph8simbOQv/to5YroGQY0x4z/OBEVN1fT/0HQG4/aZzwziAkRmTki9+awUQpQExU0pjinGv1uq1h2Gahp7JjM4bWHKtK+BnPwm2FIaJkgAQRqGuYxrH0QDUb1NA1w3DMi1T30kB2kvnwJ39FOcHACwokMxEUGic53lMKRp5WLPaNF0/TMu2LIM06DraiPL9wKi8862TJJAHMrjJT/M6r+OYPKYsV+GHbpiWZduI0AGh86Qg81XOE+wGdgUIAA2INq7rZZ1Twqngqdspy7Lp+2nbhAD5vVRw+U53ojfXwAEiWpC6HtfLbV1H2OeplxJPQodtu25LD4DeQirLdwRsllEko8AH3HEo6rjebrd1TnE/+D1pUfXDAoSpb7q+7+Hnvfr4ORnNkGtgZhdAEdr58na7zaOz3icI3bRs122begDARoZgbTHPmeAdy2HRNORHgI7r7e22jukT8xx02LbrdVn6bqAGZqS9r2fHL+OL4FrLtLaO6+XtdhnT7/ZvCMtyvcNKcoIDONmVqN6OEJ3nwEaxnS+3221O4rjfIjTDst3v98184F5wL6P1BUdnljMmjTFC/mUd45fyi6Lqpu36eNwnJEJn1Cc2tX7NCzGkKgNa+mF9e7usc2y/ll8UTb9dvz8eG+XLRNnRPBy1aHppIcRnYg63MY23b7fLPH5tIBqpW66P79+vPQHU6ymluZqSKcBCkyI4h0aKab19+zqCdhUGANwnEaqxa0boyixftEyEGGGh2ysKFEXVL/fv3x+LfKzqACjlQlPlCI0k5pRQ0OJ4ub1d5t+k8Gc2emy96g6GGiI+IsBEbFMiHGvMHyMAbusYX7AQIvUJgLzUd88AjFHKH0fSNQBesxCcsN0fj2vPugyAfkAxFWFUlexjFprHGZHELLjM8TWAalgEIATUuqHvkQ0ACJhhKbUAMMMLKabxcltfcwG9fH08tgHy8ep7IFjTyuOh6AEuQPUiwrwii18E6Jbr/bENiFOUNgCAN5RwoRTDtTFCAaowpjSu6/w6wLTd71cAoLDRxyo/aD+KDJDSOM/rOFMHlvqXAYbtet/ERn3f6UvEUXUBQyzzARSYDQH/vw6wXK/bgN2jGesNiDp0nNCISGGidXQVxjm9GkVdv2zbBtF97wgAAEIXCktj00C5kCJwXgMoy65HhwTJA/wLLxCL3IS+y6oYzDKPiWEEJ4yfNhMfAaqmH5Zl4faZAtBhgCochLahreFicDWtY4mwzmN6FaAblgWSh34CgkylbAtFYjfHWiCyg3iYa51fAkC2duiDseeBAJKPd7oqBgOgBty+uAiJkNrXAJqGOx+gwOQA0zShM04AYLMlFcRE8Acy7QUADtwaGh8LCP0AD0zTMgxdNbqJjgBKunVNf67IauYbmN/kS4VhmJZpGJoqhug+YD1gVYZDSHyp3R9x/E6+AZCAIH+aBDbpeNIWrJfatZzMpGNtmFPb2uTnawXYmiKGuGQveKXr0Bax4HDbqjcGBo+PETWt/IMCbN55ZJsmGsYAkGkcF9rBOyZkr/nAIZjM5R/kG4sOPQ9VWX7Xg4xCYcMJxObsGlB+ZNDaIPOr/ev8wdBZHMASGcN3a04VOqz5BkAEnhQ+R4B8tSgsMyjFNFEmDD1WAhnxfIDsQhTJHzy6AuUwSX0WzxM5ROuMSQT4GLsX5XFAAhP5aT6nAcyFmOUJXMPgZxCbyfNwKQUUScpksYTkcybM0RaaU9olFwdDwxHrMLnPD5okfwewas90YN/Csm8AODSL8dg5skeiP3QiP0zx/Ohi8iXeOiImGwwEDTSq4qAQwyt0F7ElD6nFYItkUxENSjTe0bRJExwTDAeoZSRjw1BqW/g8jfNJAcg2OoJkDbICHF5gEGpDOp+ByEAcKIhG0Xexs7N5hQbaOpHLIqygYg2dFmxeJACbiGvka520qSK+0DfrTTGq8Mmgd9nWR6bEnGNn7OMMOQFPdAzDddDLZfNI2+Sn13qOYOOc3KnytIwYJZFgtOODVAWoTjHeUHuuMYHZVhiAj5cxeNdDRkewHJAGyAUFsyDsuaMNo5TOIjwyhKLXxocaGe9jd50WEEd2XNZPzIU89xeA2UjfOc9Rz8hLjlFxDg9UxAxsTyms20YWZJvZNOcZwOVzZCcEmof5YaMKPUkxC9vDUrG3nZp9khqeATi68ckpOEl2AkdbXti0RSXR5/IZoeZRUKM7D1VtAADYcn4EbI9x7PQk+5An8vOww9NjPW/J89nsZY6BHYCdkDmZ01JOlndXGHFopsYIyn9roGGzj7AJkQH2JyIqAwDQQJmjZVPEaSlrUIUSVMGN2aM5WolCLbHtAeEnADZ9J3P4tNOthSdTfEABAP31yBEhq7Cn8v8D7CNxUp//bYTnt8/i/W9k8sMBG4dbI8AAFVX444o90Tyh7WmtP3ekHvlpwj6p9Cf9ilpPME3yWA3sgeQRwCS6fBvLCkCyn/6kQ5Fr6eq8l58x2wNv/ZmPjUfNv/ZAXpXIUi//IdG5znWuc53rXOc617nOda5znetc5zrXuc51rnOd61znOte5znWuc53rXOc617nOda5z/V3r/YXV7bf/PK/P67/l+t+4Ln9z/fH+f+n6n7j+8fH6U6zlqz38RaG8/vHu16H48V4+X9v9P9/LItr1r/fuv0u+fn//0/XP9/f3f9j1j/f//Ob6V74u/vqVP1sUv/DnoX+/v6TGH9f/AA==

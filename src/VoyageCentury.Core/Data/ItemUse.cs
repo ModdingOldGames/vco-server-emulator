@@ -22,6 +22,7 @@ public static class ItemUse
         PetCatalog pets = PetCatalog.For(settings);
         RecipeBook recipes = RecipeBook.For(settings);
         TreasureBook treasures = TreasureBook.For(settings);
+        PackAnimalCatalog packs = PackAnimalCatalog.For(settings);
         HashSet<string> flags = SeaContent.Load(settings).ProtectingFlags.Where(flag => flag.Value > 0).Select(flag => flag.Key).ToHashSet();
         _works = item => data.HealOf(item) > 0 || data.SpOf(item) > 0
             || item == LetterPaper.Name || item == ClientSession.ProvisionItem
@@ -31,8 +32,10 @@ public static class ItemUse
             || flags.Contains(item) || SeaWeapons.Mine(item) != null
             || data.Buffs.ForItem(item) != null
             || Crops070.BySeed(item) != null
+            || packs.Piece(item) != null // goes onto the pack animal
             || recipes.IsDrawing(item) || treasures.MapLevel(item) > 0
             || item is ClientSession.MagicalFlute or ClientSession.DevilsFlask
+            || ClientSession.IsSeaMermaid(item) // up at the bow and down again
             || ClientSession.Antidotes.Contains(item);
     }
 }

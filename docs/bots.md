@@ -41,7 +41,8 @@ Built from the client's `WorldState` and its event stream; brains never parse pa
 | Events | `Heard` (whispers = private-channel chat, lines said nearby), `Question` (team invitations: `ShowQBox`/`ShowRequest`), `TradeRequestFrom`, kills and looted gold, knock-outs, level-ups, equipment wear, crafting results (`MakingItemOK/Failed`, `MIRes`), shop answers (`BuyInfo`, `GoodsInfo`), tutor lesson prices (`laSkill`), sea-battle notices, damage taken (`3DA` floating text on self) |
 
 Two server facts the perception encodes: a whisper reaches the receiver as `c 5 <sender> <title> <text>` (private
-channel) while the sender gets `c 0 <receiver> <text>` as an echo; and chat lines are cut at 64 characters with a
+channel) while the sender gets `c 0 <receiver> <text>` as an echo; and a player's chat lines are cut at 64 characters
+(a bot's at 240, `BotContext.WholeLineLength`: a line must stay whole to be found in the language tables) with a
 minimum interval per channel (whisper 1 s, say 2 s). `BotContext.Whisper`/`Say` therefore queue, wrap and pace lines.
 
 ### Navigation (`Navigation/`)
@@ -383,19 +384,31 @@ are no Businessmen and gather as a second trade.
 - **Bots from before** keep profession, ship and gear. Lessons, points and the next rebuild follow the plan; a ship that is not fit for
   the new class yet goes on in its old one. They take up a fitting weapon only while their weapon skill is below 30.
 
-**Two weapons** (`ActivitySimulator.Pairs.cs`; owner decision 2026-12-26, docs/design/dual-wielding.md; Reborn's own). Of the
-Caribbean Pirates 30 % mean to hold a pistol beside their sword or falchion, of the Treasure Hunters 25 %, of the Royal Military
-Officers 10 %, of the others 8 % (`BotProfession.PairPercent`, fixed by the seed). A bot from before joins in only when it
-fights with a sword or falchion already.
+**Two weapons** (`ActivitySimulator.Pairs.cs`; owner decisions 2026-12-26 and 2026-12-29, docs/design/dual-wielding.md; Reborn's own). Of
+the Caribbean Pirates 30 % mean to hold a second weapon, of the Treasure Hunters 25 %, of the Royal Military Officers 10 %, of the others
+8 % (`BotProfession.PairPercent`, fixed by the seed); everybody else keeps to one weapon. A bot from before joins in only when it fights
+with a sword or falchion already. The choice is saved (`PopulationBot.Second`).
 
-- **Training.** From blade level 25 on such a bot goes hunting with a gun between two errands now and then, until Shooting is 40;
-  the blade waits in its warehouse meanwhile.
-- **The pistol.** Once both skills are 40 it takes a one-handed blade (at most 15 % weaker than a two-handed one it had) and the best
-  pistol its skills, a quarter of its silver and at least 40 % of the blade's attack allow: carried, from a shop, or from the auction
-  house, where bots leave the last 3 pistol lots to the players.
-- **Fighting.** The abstract tier counts the shot, the blade's and the armour's share and each weapon's training by the players' rules
-  (rules.json Combat). A bot near a player uses the special skills of both weapons: Sniping, and against players Wounding Shot,
-  right after the pistol has fired, because they start its loading again. After gathering it takes the blade up again, then the pistol.
+- **Which pair.** Beside a sword or falchion: half of the Officers, Guardians and Businessmen, a third of the pirates and a quarter of the
+  hunters hold a second blade (`BladePercents`), half of them of the main weapon's own kind, the others a pistol. Of the gunners who
+  mean to pair, half keep the pistol in the main hand (`PistolFirstPercent`), three in ten of these with a second pistol
+  (`TwoPistolsPercent`), the others with a blade. Of the axe fighters who mean to pair, half fight with a sword or falchion and take
+  the axe into the off hand (`AxeSecondPercent`).
+- **Training.** From main weapon level 25 on such a bot goes hunting with the second kind between two errands now and then, until that
+  skill is 40, for an axe 61: the first one-handed axe of the shops asks for that. The main weapon waits in its warehouse meanwhile. Two
+  of a kind need no second skill.
+- **The weapons.** Once both skills are there it takes a one-handed main weapon (at most 15 % weaker than a two-handed one it had) and the
+  best second one its skills, a quarter of its silver and at least 40 % of the main weapon's attack allow: carried, from a shop, or from
+  the auction house, where bots leave the last 3 lots to the players.
+- **Fighting.** The abstract tier counts the shares, both weapons' stats, the heavy weapons' 15 % and the shared experience by the players'
+  rules (rules.json Combat). A bot near a player uses the special skills of both weapons: Sniping, and against players Wounding Shot,
+  right after an off-hand pistol has fired, because they start its loading again. After gathering it takes the main weapon up again,
+  then the second.
+
+**Percent effects of gear** (`ActivitySimulator.GearEffects.cs`; docs/buffs.md "Effects of worn gear"). The abstract tier fights with
+the averages of what a player's gear gives. When a bot compares weapons, clothes or hats, an effect counts as the attack or defence
+that would change a fight with a monster of its level as much, less what its other pieces already give under the ceilings, and at
+most 10 % of the piece's own attack or defence, so that a clearly better piece always wins. Recovery only breaks a tie.
 
 A fitting weapon pays 45 % instead of 30 % of a kill's EXP to the profession. Bots are not to level faster for it, so a new
 bot's record keeps the profession and weapon it would have had before (`CharacterRecord.PaceRoute`, `PaceWeapon`), and its
@@ -476,6 +489,10 @@ promotion at sea on the world map.
 * party chat (team channel, leader only): `follow`, `stay`, `attack` (the leader's target or the monster nearest to the
   speaker), `assist`, `leave`, `status`, `help`; "all"/"bots"/the bot's name may come first; the loot words the bots
   name are the server's team-chat shortcuts (below), not bot orders;
+* `stay` on foot (owner, 2026-12-30; ours, no source has party bots): the bot holds its spot and strikes back at a monster that strikes it, as
+  far as its weapon reaches from there (server `ClientSession.Retort`, the 0.70 counter-attack switch, and `HoldsPlace` in `TickAutoAttack`); it
+  goes after nobody, joins no fight of the captain's and stays below 30 % health too, with food and potions as usual. Pushed off by more than
+  a metre it goes back. City guards and players it leaves alone, as before. `follow` and `attack` end it (until then `attack` did not);
 * holds a fixed place in a V behind the captain on foot. Team order assigns each place and the captain's heading
   sets the direction. At sea the ships spread out 14 m astern, on the world map 3.5 (ships are small there and sail about 1.6 a second). Summons
   use the same positions as following.
@@ -558,6 +575,7 @@ a promoted grinder walking past a player's stall bought a potion within 4 s.
 | Pacing | 0.6 | abstract progress multiplier |
 | IdleSpells | true | idle spells in town in the abstract tier ("Idle time and manners") |
 | ProfessionWeapons | true | new bots draw a profession and a weapon that mostly fits it, and all bots learn, spend points and sail by it ("Weapons and professions") |
+| HuntPeopleShapedMonsters | false | whether bots that hunt on their own choose monsters with people's models too (1,256 of 3,079 spots: skeletons, cavemen, Vikings, tigers). In a captain's party they fight them in any case, and every bot defends itself |
 | MaxFullBots / FullBots | 20 / true | full-tier budget, or abstract only |
 | DemoteGraceSeconds / FollowSummonSeconds | 45 / 40 | LOD timings |
 | MinBotsAroundPlayer / CrowdSpawnMin / CrowdSpawnMax | 5 / 55 / 110 | town crowd around real players (0 = off) |
@@ -686,16 +704,18 @@ lacks now falls back to the set 0 clip, as a local emote already did.
   with a chance of min(0.6, 1.5 x share). Idleness: grinder and pirate 0.10, trader 0.15, crafter and gatherer 0.17,
   adventurer 0.18, socialite 0.35 [estimate]. A host can make a spell due at once (Memory `Loiter.Due` = 0).
 * **Modes** (persona-weighted; chatty bots gather, traders, crafters and gatherers browse, grinders and pirates stand AFK,
-  evenings sit 1.5x more):
+  evenings, 17-21 h of the town's clock, sit 1.5x more):
   * **AFK**: 2-25 min (log-uniform; 0.5-4 min just after logging in) at a spot of the standing ground, facing a shop within
     20 m, the water on a dock (`IdleSpots.SeaFacing`: the direction where the walk grid ends soonest with nothing drawn
     above the quay beyond it [heuristic]) or down the street (`StandingGround.OpenFacing`); every 2-6 min a 50 % chance of
     one Alone emote (overlook_1 on docks).
-  * **Sit**: 1.5-12 min. The seat is the best of 120 random points within 15 m (a crowd bot: its anchor radius + 6 m) that
-    pass `StandingGround.Check` (on the walk grid, nothing crossing the body, room around the feet), no roof or awning
-    overhead, at least 3 m from other players and other bots' claimed spots; points next to "furniture" are preferred: a
-    ledge 0.3-1.1 m high within 1.6 m (bench, step, fountain rim, low wall; from the highest drawn geometry per metre,
-    `OpenGroundMap`), then a wall at the back. The bot faces the open side, sends `AskSit`, and stands up with a step.
+  * **Sit** (OpenVCO addition, all numbers ours): 1.5-12 min, on a real seat when there is one, see "Seats of loitering
+    bots" below. One time in six (`LoiterBehaviour.GroundShare`), or when no seat is to be had, on the ground: the best of 120
+    random points within 15 m (a crowd bot: its anchor radius + 6 m) that pass `StandingGround.Check` (on the walk grid, nothing
+    crossing the body, room around the feet), no roof or awning overhead, at least 3 m from other players and other bots'
+    claimed spots; points next to a ledge 0.3-1.1 m high within 1.6 m are preferred (from the highest drawn geometry per metre,
+    `OpenGroundMap`), then a wall at the back. The bot faces the open side, sends `AskSit`, and stands up with a step. In the
+    rain nobody sits down; the bot stands about instead.
   * **Browse**: walks to 2-3 merchants (atlas shops or Trade NPCs within 70 m), stands 15-50 s facing each (40 %: think,
     lookaround, nod or shakehead), walks on.
   * **Chat**: 1-5 min in a gathering of 2-4 bots (`SocialBoard`): the first bot picks a middle with room for the ring, the
@@ -716,6 +736,29 @@ lacks now falls back to the set 0 clip, as a local emote already did.
 * Tests and hosts can switch it off: `IdleBudget.Enabled` (default true) is the default of `LoiterBehaviour.Enabled` /
   `AcknowledgeReflex.Enabled`; the integration test assembly turns it off for every other test (their timings assume busy
   bots) and `BotSocialTests` opts its own brains in.
+
+### Seats of loitering bots (`OutdoorSeats`, 2026-12-27)
+
+OpenVCO addition. The bot asks the server once per spell for `TownLife Seats` and `TownLife Outdoor` (docs/city-life.md): the
+benches, stools, stumps, crates, quay edges and low walls that data/game/seats.json lists for the place. The guesses
+`SeatFinder` makes out of doors are left out: 88 of them were looked at, and nearly all are railings, carts, goods and tree tops.
+Suburbs, wilds and dungeons have no list, and the client draws no seats there, so bots sit on the ground.
+
+* **Which seat**: within 40 m (`Range`), the nearer the better with some chance in it, and gladly beside another bot, the more so
+  the chattier it is. Quay edges and low walls only from 5 to 21 h, in dry weather and not within 30 s of rain, like the
+  townsfolk.
+* **One each**: the bot claims the seat before it walks there (one lock for all bots of the process). A seat that a player, bot
+  or NPC has, stands before or walks to is left alone. The server refuses a second sitter in any case; the bot then tries
+  another seat, after three the ground.
+* **Room for players**: of the seats within 25 m of a player bots have at most half; seats within 12 m of one another are a
+  group, and its last free one stays free. A bench for two alone in its street takes one bot.
+* **Giving way**: when a player stands still before the seat for 5-9 s and has not just spoken there, the bot gets up and nods
+  or bows. In rain it gets up within a quarter of a minute.
+* **Company**: two bots within 1.6 m tell each other stories (`GroupTalk`) or nod every 25-60 s, within the limits of the
+  gatherings. One in twelve lights a pipe.
+* **Getting up** is a move to the point before the seat. A character that leaves the game seated (or whose server stops) is
+  saved at that point, not on the seat (`ClientSession.SnapshotPosition`), so nobody comes back over the water.
+* **Load**: two short commands per spell, and one look around per second while seated.
 
 ### Abstract tier (`ActivitySimulator.IdleSpell`)
 
@@ -749,10 +792,14 @@ the last 7 days). The report test asserts an idle share of 12-35 %.
   gather (1.7 m apart) and trade emotes, never two from one bot within 12 s; the watcher walks up and gets a wave, bow or
   nod; after the spell the sitters stand, every bot has gone on to something else and has its next spell ahead.
 
+Seats: `BotSeatTests.cs` (choice, one bot per seat, half free, last of a group free, rain, giving way to a player, saved while
+seated).
+
 ### Known gaps
 
-* Benches and steps are found from geometry heights, not from tagged furniture: a bot may sit beside a crate or a low
-  wall rather than on a bench, and sits on the ground (the 0.70 sit has no seat height).
+* On the ground, benches and steps are found from geometry heights, not from tagged furniture: a bot may sit beside a crate or
+  a low wall.
+* The seats of suburbs are not listed, and the client shows no seat height there.
 * Gatherings and spot claims are per process: bots of two hosts do not group.
 * There is no full-tier session end (a full bot is demoted, not logged off), so the log-off linger is abstract only.
 * Facing is done with a 0.25-0.4 m step (the protocol has no turn command), so a bot shuffles a little before an emote.
@@ -895,9 +942,8 @@ It says the template line instead when the model is late, fails, is busy, or wri
     is refused when the population host starts, and the log says why (`LocalModel local model disabled: ...`).
   - The HTTP client uses no system proxy and follows no redirects.
   - **A loopback proxy that forwards to the cloud defeats this.** Point the endpoint at the model server itself (Ollama
-    `:11434`, LM Studio `:1234`, llama.cpp `llama-server`), never at a LiteLLM or similar proxy. On this machine,
-    `C:/ai-office/litellm_config.yaml` (`:4000`) forwards to OpenRouter and has `success_callback: ["arize"]`, so it must
-    not be used.
+    `:11434`, LM Studio `:1234`, llama.cpp `llama-server`), never at a LiteLLM or similar proxy:
+    such a proxy can send the players' chat to a cloud service or a tracing service.
 - **Never blocks.**
   - The request runs on the thread pool and the bot loop only polls the task.
   - The bot waits at most `TimeoutMs` beyond its normal typing time, and the request is cancelled at `TimeoutMs`.
@@ -979,7 +1025,11 @@ template line, and memory surviving a restart.
     sinking someone, hold on").
   - It finishes the fight, then is placed ("Done, here now.").
   - A fight delays the summon by at most 45 s (`PartyReflex.SummonFightLimitSeconds`).
-- **Bots outside the population host** (BotRunner): they answer "Coming to you." and follow on foot.
+- **The server's fixed playerbots** (`PlayerBots.Count`: Marco, Helena, Diego, Ines): since 2026-12-30 the same summon and the same fetching
+  after FollowSummonSeconds, with the same limits (`PartyFetch`, `PlayerBotParties`), while a player is in their party. Ten seconds after it has
+  ended (a fight may delay it by 45 s), or when the server stops, they are put back where they were before it and go on with their own work.
+  Test: `PartySummonTests.A_fixed_playerbot_is_summoned_fetched_and_goes_back_to_its_place`.
+- **Bots of any other BotRunner:** they answer "Coming to you." and follow on foot.
 - **Abstract party bots:** none exist in practice. A bot in a team with a real player is kept in the full tier (the LOD
   treats `partyWithReal` as watched), and an invite promotes an abstract bot before it joins. So a summon always finds a
   full bot.

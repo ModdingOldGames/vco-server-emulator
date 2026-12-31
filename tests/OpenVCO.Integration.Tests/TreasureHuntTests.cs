@@ -152,6 +152,22 @@ public sealed class TreasureHuntTests
         Assert.Contains("guardians rise", await ExploreAsync(hunter));
     }
 
+    /// <summary>The magnifier in a mining district, held by somebody who has never mined: a search, no talk of a skill he lacks.</summary>
+    [ClientInstallFact]
+    public async Task The_magnifier_searches_where_the_player_has_no_trade()
+    {
+        _player = "Itscanner";
+        using GameClient hunter = await JoinAsync("itscanner");
+        ResourceNode ore = GameplayData.For(_fixture.Server!.Settings).Nodes.First(n => n.Skill == "SKILL_MINING" && n.Tools.Count > 0);
+        await GoAsync(hunter, ore.Scene);
+        await TeleportAsync(hunter, ore.X, ore.Z);
+        Assert.NotNull(OnServer(s => s.CannotGather(ore)));
+        int from = MessageCount;
+        hunter.Command("scan");
+        Assert.True(await hunter.PumpUntilAsync(() => HeardSince(from, "You search the area but find nothing"), Wait), "the magnifier did not search");
+        Assert.False(HeardSince(from, "You need"));
+    }
+
     [ClientInstallFact]
     public async Task Pieces_make_a_map_that_is_authenticated_explored_dug_up_guarded_and_paid_for()
     {
@@ -176,7 +192,7 @@ public sealed class TreasureHuntTests
         string made = await OptionAsync(hunter, hunterNpc.Id, ClientSession.FirstTreasureCombineOption + 1);
         _output.WriteLine("hunter: " + made);
         Assert.Contains("Here is your treasure map: level", made);
-        Assert.Equal(10_000_000 - 1500 * 15 * 15, OnServer(s => s.Money));
+        Assert.Equal(10_000_000 - 1500 * 15 * 15, OnServer(s => s.MoneyWithoutAchievements()));
         Assert.Equal(0, OnServer(s => s.Owned(slate)));
         TreasureMapRecord combined = OnServer(s => s.TreasureMaps.Single());
         Assert.InRange(combined.Level, 1, 2);
@@ -200,11 +216,11 @@ public sealed class TreasureHuntTests
         NpcDefinition reader = book.Npcs.Authenticators.Select(id => data.Npcs.GetValueOrDefault(id)).First(n => n != null)!;
         await GoAsync(hunter, reader.Scene);
         await TeleportAsync(hunter, reader.X + 1.5f, reader.Z);
-        int before = OnServer(s => s.Money);
+        long before = OnServer(s => s.MoneyWithoutAchievements());
         string read = await OptionAsync(hunter, reader.Id, ClientSession.TreasureAuthenticateOption);
         _output.WriteLine($"{reader.Name}: {read}");
         Assert.Contains("leads to", read);
-        Assert.Equal(before - book.Rules.AuthenticateCost, OnServer(s => s.Money));
+        Assert.Equal(before - book.Rules.AuthenticateCost, OnServer(s => s.MoneyWithoutAchievements()));
         Assert.True(OnServer(s => s.TreasureMaps.Single(m => m.Level == 3).Authenticated));
         Assert.True(await hunter.PumpUntilAsync(() => ScriptStarting("TreasureMap 3 ")?.EndsWith(" 1") == true, Wait), "the read map does not show its place");
 
@@ -216,6 +232,10 @@ public sealed class TreasureHuntTests
         Assert.Contains("Something is strange in the east", close);
         int sp = OnServer(s => s.Sp);
         Assert.Equal(OnServer(s => s.MaxSp) - book.Rules.ExploreSp, sp);
+        // the magnifier of the Command window does the same here, whatever district the place lies in
+        int scanned = MessageCount;
+        hunter.Command("scan");
+        Assert.True(await hunter.PumpUntilAsync(() => HeardSince(scanned, "Something is strange in the east"), Wait), "the magnifier gave no hint");
         await TeleportAsync(hunter, spot.X, spot.Z + 60f);
         string far = await ExploreAsync(hunter);
         Assert.True(far.Contains("Right location, try again") || far.Contains("Something is strange in the south"), far);
@@ -242,10 +262,10 @@ public sealed class TreasureHuntTests
         NpcDefinition identifier = data.Npcs.Values.Where(ClientSession.IsIdentifier).OrderBy(n => n.Id).First();
         await GoAsync(hunter, identifier.Scene);
         await TeleportAsync(hunter, identifier.X + 1.5f, identifier.Z);
-        (int money, int reputation) = OnServer(s => (s.Money, s.Character.Reputation));
+        (long money, int reputation) = OnServer(s => (s.MoneyWithoutAchievements(), s.Character.Reputation));
         hunter.Command("Authenticate");
         Assert.True(await hunter.PumpUntilAsync(() => OnServer(s => s.Owned(treasure.Key)) == 0, Wait), "treasure not authenticated");
-        Assert.Equal(money + treasure.Silver, OnServer(s => s.Money));
+        Assert.Equal(money + treasure.Silver, OnServer(s => s.MoneyWithoutAchievements()));
         Assert.Equal(reputation + treasure.Reputation, OnServer(s => s.Character.Reputation));
         _output.WriteLine($"{treasure.Name}: +{treasure.Reputation} reputation, +{treasure.Silver} silver at {identifier.Name}");
 
@@ -298,7 +318,17 @@ public sealed class TreasureHuntTests
         {
             rules.LandPieceDropPercent = 100;
             Assert.Contains(OnServer(s => s.RollLoot(fox)), d => rules.PieceItems.Contains(d.Item));
-            Assert.Contains(OnServer(s => s.RollLoot(goat)), d => rules.PieceItems.Contains(d.Item));
+            // four of one kind in a find, and strong monsters give them more often (BBO live)
+            Assert.Equal(4, Assert.Single(OnServer(s => s.RollLoot(goat)), d => rules.PieceItems.Contains(d.Item)).Amount);
+            Assert.Equal((100.0, 4.4), (rules.LandPiecePercent(59), rules.LandPiecePercent(60)));
+            double Of(string name) => rules.LandPiecePercent(data.Monsters.Values.First(m => m.Name == name && m.SummonedBy.Length == 0));
+            Assert.All(new[] { "Bewitched Mummy", "Giant Arm Mummy", "Dry Mummy", "Stinky Mummy" }, name => Assert.Equal(2.0, Of(name)));
+            Assert.All(new[] { "Black Spider", "Skeletal Knight", "Minotaur" }, name => Assert.Equal(4.4, Of(name)));
+            Assert.Equal((100.0, 100.0), (Of("Skeleton Swordsman"), Of("Anubis")));
+            Assert.All(rules.LandPieceKinds.SelectMany(k => k.Names), name => Assert.Contains(data.Monsters.Values, m => m.Name == name));
+            // the silver BBO's captains found on these two
+            (int, int) Silver(string name) => data.Monsters.Values.Where(m => m.Name == name && m.SummonedBy.Length == 0).Select(m => (m.Gold, m.GoldMax)).Distinct().Single();
+            Assert.Equal(((3300, 4100), (3660, 4260)), (Silver("Skeleton Swordsman"), Silver("Anubis")));
             await GoAsync(hunter, goat.Scene);
             OnServer(s => { s.SetHp(s.MaxHp); return 0; });
             int kills = 0;
@@ -319,11 +349,12 @@ public sealed class TreasureHuntTests
             Assert.True(kills > 0, "no goat killed");
             var spoils = OnServer(s => s.Spoils.ToList());
             _output.WriteLine($"{kills} goat(s), spoils: {string.Join(", ", spoils.Select(p => $"{p.Key}={p.Value.Item}"))}");
-            (int slot, (string piece, int _)) = spoils.First(p => rules.PieceItems.Contains(p.Value.Item));
+            (int slot, (string piece, int amount)) = spoils.First(p => rules.PieceItems.Contains(p.Value.Item));
             int had = Pieces();
             int from = MessageCount;
             hunter.ClickItem(25, slot);
-            Assert.True(await hunter.PumpUntilAsync(() => Pieces() > had, Wait), "the piece was not taken from the spoils window");
+            Assert.Equal(4, amount);
+            Assert.True(await hunter.PumpUntilAsync(() => Pieces() == had + 4, Wait), "the four pieces were not taken from the spoils window");
             Assert.True(await hunter.PumpUntilAsync(() => HeardSince(from, "[" + data.NameOf(piece) + "]"), Wait), "no [Gain] notice for the piece");
         }
         finally
@@ -352,7 +383,7 @@ public sealed class TreasureHuntTests
         Assert.True(await hunter.PumpUntilAsync(() => HeardSince(fromWreck, "You break up the Wreckage Drifters"), Wait), "no break-up line");
         Assert.True(wreck.Dead);
         Assert.InRange(Pieces() - beforeWreck, 1, 3);
-        Assert.True(HeardSince(fromWreck, "You receive"), "no [Gain] notice for the drifter's pieces");
+        Assert.True(await hunter.PumpUntilAsync(() => HeardSince(fromWreck, "You receive"), Wait), "no [Gain] notice for the drifter's pieces");
 
         // 3. the Treasure Hunter: too few, too poor, then 6 of one kind -> a level 1 map for 54,000
         string kind = rules.PieceItems.OrderByDescending(p => OnServer(s => s.Owned(p))).First();
@@ -377,10 +408,11 @@ public sealed class TreasureHuntTests
         Assert.Contains("costs", await OptionAsync(hunter, hunterNpc.Id, ClientSession.FirstTreasureCombineOption + index));
         Assert.Equal(six, OnServer(s => s.Owned(kind)));
         OnServer(s => { s.SetMoney((int)price + 1000); return 0; });
+        long earlier = OnServer(s => s.Money - s.MoneyWithoutAchievements()); // paid before the purse was set, so not in it
         string made = await OptionAsync(hunter, hunterNpc.Id, ClientSession.FirstTreasureCombineOption + index);
         _output.WriteLine("hunter: " + made);
         Assert.Contains("level 1", made);
-        Assert.Equal(1000, OnServer(s => s.Money));
+        Assert.Equal(1000, OnServer(s => s.MoneyWithoutAchievements()) + earlier);
         TreasureMapRecord map = OnServer(s => s.TreasureMaps.Single());
         Assert.True(map.Authenticated);
         Assert.Equal(index, map.Material);
@@ -389,7 +421,7 @@ public sealed class TreasureHuntTests
         await GoAsync(hunter, reader.Scene);
         await TeleportAsync(hunter, reader.X + 1.5f, reader.Z);
         Assert.Contains("need no reading", await OptionAsync(hunter, reader.Id, ClientSession.TreasureAuthenticateOption));
-        Assert.Equal(1000, OnServer(s => s.Money));
+        Assert.Equal(1000, OnServer(s => s.MoneyWithoutAchievements()) + earlier);
 
         // 4. the map's own place, shown at once; Explore at the cross digs (an unguarded level 1 art treasure in a town)
         TreasureSpot spot = book.Spots.Values.Where(s => !s.Guarded && s.Treasure.Length > 0 && book.ByKey[s.Treasure].Level == 1 && book.ByKey[s.Treasure].Kind == "art"
@@ -409,10 +441,10 @@ public sealed class TreasureHuntTests
         NpcDefinition identifier = data.Npcs.Values.Where(ClientSession.IsIdentifier).OrderBy(n => n.Id).First();
         await GoAsync(hunter, identifier.Scene);
         await TeleportAsync(hunter, identifier.X + 1.5f, identifier.Z);
-        (int money, int reputation) = OnServer(s => (s.Money, s.Character.Reputation));
+        (long money, int reputation) = OnServer(s => (s.MoneyWithoutAchievements(), s.Character.Reputation));
         hunter.Command("Authenticate");
         Assert.True(await hunter.PumpUntilAsync(() => OnServer(s => s.Owned(treasure.Key)) == 0, Wait), "treasure not authenticated");
-        Assert.Equal(money + treasure.Silver, OnServer(s => s.Money));
+        Assert.Equal(money + treasure.Silver, OnServer(s => s.MoneyWithoutAchievements()));
         Assert.Equal(reputation + treasure.Reputation, OnServer(s => s.Character.Reputation));
 
         // 5. the Magical Flute: monsters within 35 m walk up and fight; nothing farther comes

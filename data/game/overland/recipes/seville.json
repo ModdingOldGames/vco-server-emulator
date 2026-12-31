@@ -1,0 +1,50 @@
+[
+  {
+    "Name": "OVR1711",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 170102,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 14,
+    "Ingredients": [
+      {
+        "Name": "OVR1710",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003413",
+        "Amount": 2,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR1704",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): orange blossom loaf of Seville"
+  },
+  {
+    "Name": "OVR1712",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 170401,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 14,
+    "Ingredients": [
+      {
+        "Name": "IDName00003472",
+        "Amount": 2,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003440",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR1705",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): almond cakes of Seville"
+  }
+]

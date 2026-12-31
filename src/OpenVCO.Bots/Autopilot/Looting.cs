@@ -16,6 +16,7 @@ namespace OpenVCO.Bots.Autopilot
     /// leaves the item when the load is at the warning line (OTHER 6), when the bag is short of room in safe mode (OTHER 7;
     /// both: OTHER 8), when it is equipment (ItemType 10) of a filtered quality (0/1 white, 2 green, 3 purple), or when it has
     /// a weight and "Don't pick up the items that are heavy" is ticked; otherwise it sends "Select 25 0 &lt;slot&gt;".
+    /// Reborn: neither of the two weight settings holds back the four kinds of treasure map pieces (owner 2026-12-29).
     /// </summary>
     public sealed class Looting
     {
@@ -28,6 +29,8 @@ namespace OpenVCO.Bots.Autopilot
 
         private double _next;
         private readonly HashSet<string> _left = new HashSet<string>();
+        /// <summary>Spoils asked for that still lie there: how often, and when to ask again. A full bag leaves them until he leaves the area.</summary>
+        private readonly Dictionary<string, (int Times, double Next)> _asked = new Dictionary<string, (int, double)>();
 
         /// <summary>Spoils taken / left by the filters since the start (tests, status).</summary>
         public int Taken { get; private set; }
@@ -39,8 +42,8 @@ namespace OpenVCO.Bots.Autopilot
         public static string Reason(BotContext c, PickUpSettings s, ItemSlot item)
         {
             int type = item.Number("ItemType");
-            bool heavyLoad = false, noRoom = false;
-            if (s.LoadCheck)
+            bool heavyLoad = false, noRoom = false, piece = MapPieces.OfTreasureMaps(item.Name);
+            if (s.LoadCheck && !piece)
             {
                 int max = c.Self.Int("LoadMax");
                 heavyLoad = max > 0 && c.Self.Int("Load") * 100L >= (long)max * Math.Max(1, s.LoadLine);
@@ -61,7 +64,7 @@ namespace OpenVCO.Bots.Autopilot
                 if (s.SkipGreen && quality == 2) return "green gear left";
                 if (s.SkipPurple && quality == 3) return "purple gear left";
             }
-            if (s.SkipHeavy && Weight(item) > 0) return "heavy item left";
+            if (s.SkipHeavy && !piece && Weight(item) > 0) return "heavy item left";
             return "";
         }
 
@@ -83,6 +86,8 @@ namespace OpenVCO.Bots.Autopilot
             return Math.Max(0, capacity - (v?.Items.Count ?? 0));
         }
 
+        private static string Key(ItemSlot item) => item.Index + "|" + item.Name;
+
         /// <summary>Takes the allowed spoils (at most every 1.5 s); true when something was taken.</summary>
         public bool Tick(BotContext c, PickUpSettings s)
         {
@@ -90,10 +95,13 @@ namespace OpenVCO.Bots.Autopilot
             if (!(c.World.View(FarmBehaviour.SpoilsView) is { } spoils) || spoils.Items.Count == 0)
             {
                 _left.Clear();
+                _asked.Clear();
                 return false;
             }
             bool took = false;
-            foreach (ItemSlot item in c.See.Items(FarmBehaviour.SpoilsView).ToList())
+            List<ItemSlot> lying = c.See.Items(FarmBehaviour.SpoilsView).ToList();
+            foreach (string gone in _asked.Keys.Where(k => !lying.Any(i => Key(i) == k)).ToList()) _asked.Remove(gone);
+            foreach (ItemSlot item in lying)
             {
                 string why = Reason(c, s, item);
                 if (why.Length > 0)
@@ -106,6 +114,10 @@ namespace OpenVCO.Bots.Autopilot
                     }
                     continue;
                 }
+                // the bag may be full: after two tries only now and then, so that it goes on fighting
+                (int times, double next) = _asked.TryGetValue(Key(item), out var asked) ? asked : (0, 0.0);
+                if (c.Time < next) continue;
+                _asked[Key(item)] = (times + 1, c.Time + (times == 0 ? 0 : 10));
                 c.Client.ClickItem(FarmBehaviour.SpoilsView, item.Index);
                 Taken++;
                 took = true;

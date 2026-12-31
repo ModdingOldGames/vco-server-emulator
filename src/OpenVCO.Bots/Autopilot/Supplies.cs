@@ -34,6 +34,10 @@ namespace OpenVCO.Bots.Autopilot
                 case SupplyKind.Special: case SupplyKind.Other: return 0;
                 case SupplyKind.Hull:
                 {
+                    // ashore the hull stands on the ship's own sheet: the ratio on the captain is told at sea only, and a captain who
+                    // logged in with a worn ship passed the yard by
+                    if (!c.See.AtSea && c.See.Items(ViewId.Ship).FirstOrDefault(slot => slot.Index == 1) is { } ship && ship.Number("S/MaxHP") is > 0 and int most)
+                        return Math.Min(100, Pct(ship.Number("S/HP", most), most));
                     int max = self.Int("S/MaxHP");
                     return max > 0 && self.Properties.ContainsKey("S/HP") ? Pct(self.Int("S/HP"), max) : self.Int("RatioShipHP", 100);
                 }

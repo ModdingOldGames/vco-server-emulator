@@ -153,6 +153,9 @@ public sealed class FleetRules
     /// <summary>A docked ship sells for this share (percent) of the silver her purchase and rebuild steps cost
     /// (<see cref="ShipSale"/>). 0.70 has no ship sale: ours (owner's decision 2026-12-26).</summary>
     public int ShipSalePercent { get; set; } = 20;
+    /// <summary>Having a ship brought from another port costs this times her level times her level: BBO's Pierage at levels 1 to 4
+    /// and 10, by the same rule for the others (ours; owner's decision 2026-12-28). A starter ship counts as level 1.</summary>
+    public int BringShipFee { get; set; } = 10_000;
     public string Port { get; set; } = "Athens";
     public List<int> RebuildTiers { get; set; } = [1];
     public int AttributeLevelsPerTier { get; set; } = 10;

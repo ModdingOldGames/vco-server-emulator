@@ -1,0 +1,112 @@
+{
+  "Note": "Articles of the country behind Malacca, all our own (reborn additions, docs/design/expeditions.md 6). Like: the 0.70 article whose values it takes; Set lays ours over them.",
+  "Articles": {
+    "OVR13201": {
+      "Name": "The One Who Knocks",
+      "Like": "IDName00000467",
+      "Note": "An axe for camphor trees. In the forest it has got a different name. It's written here, because the forest is a long way off.",
+      "Set": {
+        "NeedSkill": "SKILL_AXE",
+        "NeedSkillLevel": 76,
+        "Binding": 1,
+        "AddAT": 187,
+        "AddDamagePercent": 2,
+        "AddHitRatio": 40,
+        "AddMaxHP": 400
+      }
+    },
+    "OVR13202": {
+      "Name": "Toll Rower's Straightened Sword",
+      "Like": "IDName00000373",
+      "Note": "It used to have nine waves in it, until somebody hammered it straight. The rower still swung it as if they were there.",
+      "Set": {
+        "NeedSkillLevel": 76,
+        "Binding": 1,
+        "AddAT": 141,
+        "AddDodgeRatio": 1,
+        "AddHitRatio": 40,
+        "AddMaxHP": 400
+      }
+    },
+    "OVR13203": {
+      "Name": "Nutmeg Gardener's Clothes",
+      "Like": "IDName00000727",
+      "Note": "Brown cotton, with one deep pocket for the nuts and one for the mace. The gentlemen far away believe that they grow separately.",
+      "Set": {
+        "NeedSkillLevel": 76,
+        "Binding": 1,
+        "AddDF": 170,
+        "AddMaxHP": 420,
+        "AddAT": 11,
+        "AddDodgeRatio": 46
+      }
+    },
+    "OVR13204": {
+      "Name": "Toll Boatman's Hat",
+      "Like": "IDName00000562",
+      "Note": "Palm leaf, sewn with rattan. The varnish ran out halfway round, so it's half gold and half grey. It keeps the sun off both halves.",
+      "Set": {
+        "NeedSkillLevel": 76,
+        "Binding": 1,
+        "AddDF": 43,
+        "AddMaxHP": 420
+      }
+    },
+    "OVR13205": {
+      "Name": "Recipe: Fish from the Thirtieth Sack",
+      "Photo": 190130,
+      "Price": 2200,
+      "Note": "Fish, grilled over the coals, in a sauce of crushed pepper and lemon. The pepper should be dry. If it's been in the river, one takes more of it.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13206": {
+      "Name": "Recipe: Peel of Eleven Trees",
+      "Photo": 190130,
+      "Price": 2200,
+      "Note": "The yellow peel round the nutmeg, boiled with sugar and lemon. It's the part that nobody has ever written a letter about.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13212": {
+      "Name": "Fish from the Thirtieth Sack",
+      "Photo": 110509,
+      "Price": 1520,
+      "Heal": 1520,
+      "Note": "Grilled fish in a black pepper sauce. One can hear people eating it.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR13213": {
+      "Name": "Peel of Eleven Trees",
+      "Photo": 170213,
+      "Price": 2280,
+      "Sp": 456,
+      "Note": "Pale yellow, sweet and sour. It's made from what's left over when the nut and the mace have been shipped.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

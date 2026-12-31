@@ -131,6 +131,7 @@ public sealed partial class ClientSession
     /// <summary>A task's page before it is taken: the giver's words, what is asked, the gate and the reward; Accept / Decline.</summary>
     public void ShowQuestDetails(int npc, QuestDefinition quest)
     {
+        if (quest.TalkAt == npc && QuestActive(quest.Id)) { TalkOver(npc, quest); return; }
         if (TalkPages && QuestActive(quest.Id) && (quest.Giver == npc || quest.ReturnTo == npc)) { ShowRunningPage(npc, quest, accepted: false); return; }
         if (quest.Giver != npc || !QuestAvailable(quest))
         {
@@ -152,6 +153,7 @@ public sealed partial class ClientSession
         }
         if (QuestReward(quest, own: true) is { Length: > 0 } reward) text += English ? $" Reward: {reward}." : Tr(" Reward: {0}.").Replace("{0}", reward);
         if (quest.Tip.Length > 0) text += English ? $" Tip: {quest.Tip}" : Tr(" Tip: {0}").Replace("{0}", Tr(quest.Tip));
+        if (AdviceText(quest) is { Length: > 0 } advice) text += " " + advice;
         if (quest.CooldownHours > 0) text += Tr($" Can be repeated every {quest.CooldownHours} hours.");
         else if (quest.Repeatable) text += Tr(" Can be repeated.");
         int accept = FirstAcceptOption + QuestBook.IndexOf(quest);
@@ -254,6 +256,9 @@ public sealed partial class ClientSession
                 QuestKind.Earn => Objective("have {0} silver coins with you", coins),
                 QuestKind.Deposit => Objective("keep at least {0} silver coins in the bank", coins),
                 QuestKind.Skill => Objective("raise {0} to level {1}", Named(QuestSkillName(quest.Skill)), count),
+                QuestKind.Hear => Objective("hear {0}", new ObjectivePart(Join(quest.Hear.Select(who => Person(who.Npc).English).ToList()), OwnList(quest.Hear.Select(who => Person(who.Npc).Own)))),
+                QuestKind.Join => Objective("sign the book with {0}", Person(quest.Target)),
+                QuestKind.Expedition => Objective("go on the expedition {0}", Named(quest.TargetName)),
                 QuestKind.Rank => Objective("hold noble rank {0}", count),
                 QuestKind.Learn when quest.TargetName.Length > 0 => Objective("learn {0} from a Skill Tutor", Named(QuestSkillName(quest.TargetName))),
                 QuestKind.Learn => Objective("learn a skill from a Skill Tutor"),
@@ -263,7 +268,8 @@ public sealed partial class ClientSession
             },
         };
         if (quest.Kind == QuestKind.Kill && quest.Requires.Count > 0) parts.Add(Amounts(" and bring {0} {1}", requires));
-        if (quest.Sailors > 0) parts.Add(Objective(" with {0} sailors aboard", Named(quest.Sailors.ToString())));
+        // a full crew does on a ship that holds fewer (751 asks for 50, the first ship holds 30)
+        if (quest.Sailors > 0) parts.Add(Objective(" with {0} sailors aboard", Named(Math.Min(quest.Sailors, FleetSailorsMax).ToString())));
         if (quest.Fee > 0 && quest.Kind != QuestKind.Earn) parts.Add(Objective(" and pay {0} silver coins", Named(Silver(quest.Fee))));
         if (quest.ExactSilver > 0) parts.Add(Objective(", with exactly {0} silver coins in your purse", Named(Silver(quest.ExactSilver))));
         if (quest.ReturnTo != 0 && quest.ReturnTo != quest.Target && quest.Kind is not (QuestKind.Talk or QuestKind.Deliver))
@@ -293,16 +299,21 @@ public sealed partial class ClientSession
         if (quest.Experience > 0) parts.Add(Exp(quest.Experience, quest.Skill));
         foreach ((string skill, int amount) in quest.SkillRewards)
             if (amount > 0) parts.Add(Exp(amount, skill));
+        // an article that asks for two skills says so before it is earned (the Voyage Log and the classic window have no tooltip)
+        string Asks(string item) => ItemCatalog.RequiredSkills(item) is [var one, var two]
+            ? " " + Said("(needs {0} {1} and {2} {3})").Replace("{0}", Said(QuestSkillName(one.Skill))).Replace("{1}", one.Level.ToString())
+                .Replace("{2}", Said(QuestSkillName(two.Skill))).Replace("{3}", two.Level.ToString()) : "";
         bool marked = quest.RewardItems.Any(item => item.Choice);
         List<QuestItem> articles = ItemsAlreadyGiven(quest) ? [] : quest.RewardItems;
         List<QuestItem> options = quest.RewardChoice ? articles.Where(item => !marked || item.Choice).ToList() : [];
-        foreach (QuestItem item in articles.Except(options)) parts.Add($"{Math.Max(1, item.Amount)} {Said(ItemName(item.Name))}");
+        foreach (QuestItem item in articles.Except(options)) parts.Add($"{Math.Max(1, item.Amount)} {Said(ItemName(item.Name))}{Asks(item.Name)}");
         if (options.Count > 0) parts.Add($"{Said("one of:")} {string.Join(" / ", options.Select(item => Said(ItemName(item.Name))))}");
         if (articles.Count > 0 && quest.ItemsOnce) parts[^1] += " " + Said("(the first time only)");
         foreach ((string nation, int amount) in QuestAmity(quest)) parts.Add($"{amount:+#;-#} amity with {nation}");
         if (quest.RewardTitle.Length > 0) parts.Add($"title: {ItemName(quest.RewardTitle)}");
         if (quest.Reputation > 0) parts.Add($"{quest.Reputation} reputation");
         if (quest.BagSlots > 0) parts.Add($"{quest.BagSlots} more slots in every bag tab");
+        parts.AddRange(CompanyRewards(quest));
         return DialogueText(own && !Text.IsEnglish ? string.Join(", ", parts.Select(Said)) : Join(parts));
     }
 
@@ -335,20 +346,24 @@ public sealed partial class ClientSession
     }
 
     /// <summary>Puts a quest in the journal (no giver check: questline follow-ups and the prologue use it too).</summary>
-    public void StartQuest(QuestDefinition quest)
+    public void StartQuest(QuestDefinition quest, bool quiet = false)
     {
         if (Character.Quests.Any(progress => progress.Id == quest.Id)) return;
+        Character.DroppedStories.Remove(quest.Id);
         var progress = new QuestProgress { Id = quest.Id, Date = Today(), Terms = QuestProgress.CurrentTerms, Wealth = quest.Gain ? (long)Money + Character.Bank : 0,
             ReadyAt = quest.WaitDays > 0 ? GameClock.UnixSeconds + QuestWaitSeconds(quest) : 0 };
         Character.Quests.Add(progress);
-        Send(UiPackets.Custom("NewTaskFlash"), "(task accepted)");   // the Logbook button flashes for a new task
+        if (!quiet) Send(UiPackets.Custom("NewTaskFlash"), "(task accepted)");   // the Logbook button flashes for a new task
         foreach (QuestItem item in quest.GiveItems)
             if (!ReceiveUncapped(item.Name, Context.Data.PhotoOf(item.Name), Math.Max(1, item.Amount), "(task item)"))
                 SystemMessage("Your bag is full: make room and ask again for the task item.");
+        // only a run that begins from here on counts (ExpeditionEnded); on a finished task the field is the day it was done
+        if (quest.Kind == QuestKind.Expedition) progress.At = GameClock.UnixSeconds;
         progress.Count = StandingProgress(quest, progress);
         Save();
         SendQuestState();
-        SystemMessage($"Task accepted: {QuestTitle(quest)}.", SystemMessageKind.Prompt);
+        if (!quiet) SystemMessage($"Task accepted: {QuestTitle(quest)}.", SystemMessageKind.Prompt);
+        TellBoardNeeds(quest);
         Log.Info(Tag, $"{Name} accepts quest {quest.Id} ({quest.Name})");
         if (quest.Company.Length > 0) RoomStates.StoryPeople(this);
         if (quest.TravelTo != 0 && quest.TravelTo != Scene && Context.Data.Scenes.Exists(quest.TravelTo))
@@ -575,6 +590,7 @@ public sealed partial class ClientSession
     public void OnSceneVisited(int scene)
     {
         RecordCityVisit(scene);
+        DeedScene(scene);
         var recorded = RecordedQuests().ToList();
         bool changed = false;
         for (int row = 0; row < recorded.Count; row++)
@@ -632,6 +648,7 @@ public sealed partial class ClientSession
         {
             (QuestDefinition quest, QuestProgress progress) = recorded[row];
             if (quest.Kind != QuestKind.Kill || progress.Count >= quest.Count) continue;
+            if (monsterId != 0 && Context.Data.Monsters.TryGetValue(monsterId, out MonsterDefinition? fallen) && !fallen.CountsFor(quest.Id)) continue;
             if (quest.Targets.Count > 0)
             {
                 // the target that names it best, also when that one is full: a Viking Lord is no "Viking" (quest 849)
@@ -671,9 +688,11 @@ public sealed partial class ClientSession
             QuestDefinition? quest = QuestBook.TaskOf(progress);
             if (quest == null || quest.ReturnTo != npcId || !QuestSatisfied(quest, progress)) continue;
             // the new window asks which article it shall be (ClientSession.TalkPage)
-            if (quest.DoneTalk.Count > 0 || ChoosesReward(quest)) continue;
+            if (quest.DoneTalk.Count > 0 || ChoosesReward(quest) || AsksForFee(quest)) continue;
             CompleteQuest(quest, progress);
         }
+        _feesDeclined.Clear();
+        AskNextFee(npcId);
     }
 
     /// <summary>
@@ -719,6 +738,12 @@ public sealed partial class ClientSession
         {
             (QuestDefinition quest, QuestProgress progress) = recorded[row];
             if (quest.ReturnTo != npcId || QuestSatisfied(quest, progress)) continue;
+            // all is there but the large sum: the goods stay with him until he pays (AsksForFee)
+            if (AsksForFee(quest) && Money < quest.Fee && QuestSatisfied(quest, progress, anyPurse: true))
+            {
+                SystemMessage(FeeShort(quest), SystemMessageKind.Prompt);
+                continue;
+            }
             if (OversizeQuest(quest))
             {
                 var parts = new List<string>();
@@ -798,7 +823,9 @@ public sealed partial class ClientSession
 
     private bool QuestAvailable(QuestDefinition quest, bool lockedToo)
     {
-        if (!QuestOpen(quest) || QuestBook.IsHidden(quest.Id) || !CompanyAllows(quest)) return false;
+        if (!QuestOpen(quest) || QuestBook.IsHidden(quest.Id) || !CompanyAllows(quest) || !Remembered(quest.When)) return false;
+        if (quest.After != 0 && !QuestCompleted(quest.After) && (quest.OrLevel <= 0 || ProfessionLevel < quest.OrLevel)) return false;
+        if (quest.Follows != 0 && !QuestCompleted(quest.Follows)) return false;
         if (quest.StepOf != 0 && QuestActive(quest.StepOf)) return false;
         if (quest.MoveRequired > 0 && (ActiveShip.LevelMove < quest.MoveRequired ||
             Character.Quests.Any(p => QuestBook.TaskOf(p)?.MoveRequired > 0) ||
@@ -872,6 +899,8 @@ public sealed partial class ClientSession
         QuestKind.Level => Math.Min(quest.Count, QuestLevel(quest)),
         QuestKind.Rank => Math.Min(quest.Count, Character.Rank),
         QuestKind.Visit when Scene == quest.Scene => quest.Count,
+        QuestKind.Hear => quest.Hear.Count(person => Character.StoryChoices.Contains(person.Word)),
+        QuestKind.Join => CompanyMember ? quest.Count : 0,
         QuestKind.Discovery when quest.MoveRequired > 0 => AllianceProgress(quest, progress),
         QuestKind.Discovery => AuthenticatedDiscoveries.Contains(quest.DiscoveryId) ? quest.Count : 0,
         _ => progress.Count,
@@ -911,7 +940,7 @@ public sealed partial class ClientSession
         return held;
     }
 
-    private bool QuestSatisfied(QuestDefinition quest, QuestProgress progress) => QuestWaitLeft(progress) == 0 && (quest.Fee <= 0 || Money >= quest.Fee) && (quest.ExactSilver <= 0 || Money == quest.ExactSilver) && SailorsAboard(quest) && KillArticlesCarried(quest, progress) && quest.Kind switch
+    private bool QuestSatisfied(QuestDefinition quest, QuestProgress progress, bool anyPurse = false) => QuestWaitLeft(progress) == 0 && (anyPurse || quest.Fee <= 0 || Money >= quest.Fee) && (quest.ExactSilver <= 0 || Money == quest.ExactSilver) && SailorsAboard(quest) && KillArticlesCarried(quest, progress) && quest.Kind switch
     {
         // 740 "The Birth of New Hero" ("Choose Profession", 0.70): handed in once a development route is chosen (Ctrl+S)
         QuestKind.Talk => quest.Id != ProfessionQuestId || !IsV070 || Character.WorkRoute > 0,
@@ -984,7 +1013,11 @@ public sealed partial class ClientSession
         return DialogueText(hash >= 0 ? title[(hash + 1)..] : title);
     }
 
-    public string QuestOffer(QuestDefinition quest) => Personal(QuestText(quest.OfferKey, ClientText.Offer(quest)), QuestNpcs(quest));
+    public string QuestOffer(QuestDefinition quest) => Renumbered(quest, Personal(QuestText(quest.OfferKey, ClientText.Offer(quest)), QuestNpcs(quest)));
+
+    /// <summary>The words of a task in the player's language with today's amounts (QuestDefinition.Numbers).</summary>
+    public static string Renumbered(QuestDefinition quest, string text)
+        => quest.Numbers.Count == 0 ? text : Regex.Replace(text, @"(?<![\d.,])\d+(?![.,]?\d)", m => quest.Numbers.GetValueOrDefault(m.Value, m.Value));
 
     /// <summary>A quest text with the personal names of its NPCs (NpcNames.Personalize). The tables know the text as the quest
     /// has it, so in another language it is translated first and the names put into the translation.</summary>
@@ -994,7 +1027,7 @@ public sealed partial class ClientSession
 
     /// <summary>The Voyage Log text of a quest: its 0.70 journal line when it has one (story steps), else the offer.</summary>
     public string QuestJournal(QuestDefinition quest)
-        => Personal(QuestJournalText(quest), QuestNpcs(quest));
+        => Renumbered(quest, Personal(QuestJournalText(quest), QuestNpcs(quest)));
 
     private string QuestJournalText(QuestDefinition quest)
         => quest.JournalKey.Length > 0 || quest.Journal.Length > 0 ? QuestText(quest.JournalKey, quest.Journal) : QuestText(quest.OfferKey, ClientText.Offer(quest));
@@ -1003,7 +1036,7 @@ public sealed partial class ClientSession
     /// 0.70 role names in the text become "Nico the Skill Tutor", NpcNames.Personalize).</summary>
     public IEnumerable<NpcDefinition> QuestNpcs(QuestDefinition quest)
     {
-        bool npcTarget = quest.Kind is QuestKind.Talk or QuestKind.Deliver or QuestKind.Sell || quest.Kind == QuestKind.Bring && quest.Target != 0;
+        bool npcTarget = quest.Kind is QuestKind.Talk or QuestKind.Deliver or QuestKind.Sell or QuestKind.Join || quest.Kind == QuestKind.Bring && quest.Target != 0;
         foreach (int id in new[] { quest.Giver, npcTarget ? quest.Target : 0, quest.ReturnTo }.Distinct())
             if (id > 0 && Context.Data.Npcs.TryGetValue(id, out NpcDefinition? npc)) yield return npc;
     }
@@ -1022,8 +1055,9 @@ public sealed partial class ClientSession
     private void CompleteQuest(QuestDefinition quest, QuestProgress progress) => HandInQuest(quest, progress, null);
 
     /// <summary>Hands in a finished task; chosen: the article the player picked from a "choose one" reward, null for the
-    /// server's own pick. False, with nothing taken or given, when there is no room for the reward.</summary>
-    private bool HandInQuest(QuestDefinition quest, QuestProgress progress, QuestItem? chosen)
+    /// server's own pick; agreed: he said yes to the large sum it takes. False, with nothing taken or given, when there is no
+    /// room for the reward or he is asked about the sum first.</summary>
+    private bool HandInQuest(QuestDefinition quest, QuestProgress progress, QuestItem? chosen, bool agreed = false)
     {
         // ItemsOnce: the articles the first time only (a later hand-in of the daily pays its silver and EXP)
         IReadOnlyList<QuestItem> rewards = ItemsAlreadyGiven(quest) ? [] : QuestRewards.Granted(quest, RewardChooser(), chosen);
@@ -1037,19 +1071,32 @@ public sealed partial class ClientSession
                 : $"{PackageFull} Free a slot on your Equipment page before turning in this task.", SystemMessageKind.Prompt);
             return false;
         }
+        var handed = new List<(string Name, int Count, string Note)>();
         if (quest.Kind is QuestKind.Bring or QuestKind.Discovery or QuestKind.Kill && quest.Requires.Count > 0)
             foreach (QuestItem item in quest.Requires)
-                TakeOwned(item.Name, Math.Max(0, Math.Max(1, item.Amount) - (OversizeQuest(quest) ? Handed(progress, item.Name) : 0)), "(task item handed in)");
-        else if (quest.Kind == QuestKind.Bring && !ShipArmQuest(quest)) TakeOwned(quest.Item, Math.Max(0, quest.Count - (CarryingQuest(quest) ? progress.Delivered : 0)), "(task item handed in)");
+                handed.Add((item.Name, Math.Max(0, Math.Max(1, item.Amount) - (OversizeQuest(quest) ? Handed(progress, item.Name) : 0)), "(task item handed in)"));
+        else if (quest.Kind == QuestKind.Bring && !ShipArmQuest(quest)) handed.Add((quest.Item, Math.Max(0, quest.Count - (CarryingQuest(quest) ? progress.Delivered : 0)), "(task item handed in)"));
         if (quest.Kind == QuestKind.Deliver)
             foreach (QuestItem item in quest.GiveItems)
-                TakeOwned(item.Name, Math.Max(1, item.Amount), "(task item delivered)");
+                handed.Add((item.Name, Math.Max(1, item.Amount), "(task item delivered)"));
         // the find of a Dig step goes to the one who sent you
-        if (quest.Kind == QuestKind.Dig && quest.Item.Length > 0) TakeOwned(quest.Item, 1, "(task find handed in)");
+        if (quest.Kind == QuestKind.Dig && quest.Item.Length > 0) handed.Add((quest.Item, 1, "(task find handed in)"));
+        // a full page used to swallow the reward; whoever can come back keeps the task until there is room
+        if (quest.ReturnTo != 0 && !IsBot && !RoomForReward(rewards, handed))
+        {
+            SystemMessage($"{QuestTitle(quest)}: your bag has no room for the reward. Make room, then come back.", SystemMessageKind.Prompt);
+            return false;
+        }
+        if (!agreed && AsksForFee(quest))
+        {
+            AskForFee(quest, chosen);
+            return false;
+        }
+        foreach ((string name, int count, string note) in handed) TakeOwned(name, count, note);
         if (quest.Fee > 0)
         {
             SetMoney(Money - quest.Fee);
-            SystemMessage($"You hand over {quest.Fee} silver coins.");
+            SystemMessage($"You hand over {quest.Fee:N0} silver coins.");
         }
         List<string> paid = TalkPages ? TalkRewards(quest) : [];
         Character.Quests.Remove(progress);
@@ -1066,7 +1113,7 @@ public sealed partial class ClientSession
         // soundlist.ini SE3011 "task completed"; the line itself goes to the notice box without the skill-up sound
         Send(UiPackets.PlaySound("SE3011"), "(task completed)");
         Send(UiPackets.Custom("NewTaskFlash"), "(task completed)");
-        SystemMessage(quest.Gold > 0 ? $"Task completed: {QuestTitle(quest)}. You receive {quest.Gold} silver coins." : $"Task completed: {QuestTitle(quest)}.", SystemMessageKind.Information);
+        SystemMessage(quest.Gold > 0 ? $"Task completed: {QuestTitle(quest)}. You receive {quest.Gold:N0} silver coins." : $"Task completed: {QuestTitle(quest)}.", SystemMessageKind.Information);
         SetMoney(Money + quest.Gold);
         Log.Info(Tag, $"{Name} completes quest {quest.Id} ({quest.Name})");
         // "Profession Exp" (quest skill "PROFESSION") is vocation experience, the other skills' EXP is skill experience
@@ -1094,13 +1141,41 @@ public sealed partial class ClientSession
         Save();
         if (quest.Next != 0 && QuestBook.Find(quest.Next) is { } next)
         {
-            if (QuestAvailable(next)) StartQuest(next);
+            // a step beside the chain is offered first, in the same talk (OfferNext); the chain goes on with the answer
+            if (TalkPages && quest.ReturnTo != 0 && TalkingTo == quest.ReturnTo && QuestBook.StepAfter(quest.Id) is { } beside && beside.Giver == quest.ReturnTo && QuestAvailable(beside)) _offerNext = beside.Id;
+            else if (QuestAvailable(next)) StartQuest(next);
             // a later step of a story gated higher (its sourced pay, RewardCeilings070): its giver offers it at that level
             else if (next.MinLevel > ProfessionLevel && QuestOpen(next))
                 SystemMessage($"The story goes on at profession level {next.MinLevel}: {(Context.Data.Npcs.TryGetValue(next.Giver, out NpcDefinition? by) ? by.Called : "its giver")} will have the next task for you then.", SystemMessageKind.Information);
         }
         if (TalkPages && quest.ReturnTo != 0) RememberDone(quest, rewards.Select(item => Article(item, false, "")).ToList(), paid, words, ending);
+        AddVerneStories();
         return true;
+    }
+
+    /// <summary>Whether the rewards that stack find a place, with the slots counted that the articles handed in leave free (in the order
+    /// TakeOwned takes them). Gear is checked before, on its own page.</summary>
+    private bool RoomForReward(IEnumerable<QuestItem> rewards, IEnumerable<(string Name, int Count, string Note)> handed)
+    {
+        var emptied = new HashSet<ItemStack>();
+        foreach ((string name, int count, _) in handed)
+        {
+            int left = count;
+            foreach (int view in CarriedViews)
+                foreach (ItemStack stack in OwnSlots(view)!.Values.Where(stack => stack.Name == name)
+                    .OrderBy(stack => Economy.ItemQuality.Distinct(stack)).ThenByDescending(stack => stack.Found))
+                {
+                    if (left <= 0) break;
+                    if (stack.Amount <= left) emptied.Add(stack);
+                    left -= stack.Amount;
+                }
+        }
+        return rewards.Select(item => item.Name).Where(name => !Unstackable(name)).Distinct().GroupBy(StackView).All(page =>
+        {
+            Dictionary<int, ItemStack> slots = OwnSlots(page.Key)!;
+            int needed = page.Count(name => !slots.Values.Any(stack => !emptied.Contains(stack) && Economy.ItemQuality.TakesMore(stack, name, FoundGoods.Is(name))));
+            return needed <= FreeSlotsIn(page.Key) + slots.Values.Count(emptied.Contains);
+        });
     }
 
     /// <summary>What a "choose one" reward is picked by (QuestRewards): sex, profession, worn weapon, skill levels.</summary>

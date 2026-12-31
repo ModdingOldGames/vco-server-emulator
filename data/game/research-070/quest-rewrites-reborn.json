@@ -1,5 +1,5 @@
 {
- "Note": "Reborn rewrites of 0.70 quests whose objective the server does not have. Reborn has no escort quests (owner decision 2026-12-21): an escort becomes a delivery the server already runs, or a sinking of the pirates on the lane it guarded. Each entry keeps the 0.70 name and text it replaces under Original. Applied by Generator.QuestRewrites070.cs after every other quest pass; the server reads only the result in generated/quests.json.",
+ "Note": "Reborn rewrites of 0.70 quests whose objective the server does not have. Reborn has no escort quests (owner decision 2026-12-21): an escort becomes a delivery the server already runs, or a sinking of the pirates on the lane it guarded. An entry may keep the 0.70 title it replaces under Original; the replaced sentences themselves are not in this published table. Applied by Generator.QuestRewrites070.cs after every other quest pass; the server reads only the result in generated/quests.json.",
  "Quests": [
   {
    "Id": 64402,
@@ -146,11 +146,11 @@
   },
   {
    "Id": 868,
-   "Why": "Reborn: retire the level giveaway (owner 2026-12-22): the 0.70 step was a hunt the server parsed as 'reach level N', so it paid its reward for the level alone; the hunt its own text and done line describe is the objective now; one-time, not daily (owner 2026-12-23: a named-captain hunt every day would be a grind loop)",
+   "Why": "Reborn: retire the level giveaway (owner 2026-12-22): the 0.70 step was a hunt the server parsed as 'reach level N', so it paid its reward for the level alone; the hunt its own text and done line describe is the objective now; one-time, not daily (owner 2026-12-23: a named-captain hunt every day would be a grind loop); he is boarded on a ship of his own off Sardinia (sea-battles.json, owner 2026-12-29): the lured boss of that name has 1,450 sailors, and the other stood on the Giant Ship",
    "Name": "The last round",
-   "Kind": "Kill",
+   "Kind": "Board",
    "Targets": [
-    "Hilton Laces*1"
+    "Hilton Laces"
    ],
    "Offer": "Hilton Laces has come to the Mediterranean, which used to be so peaceful. He lies off the Sardinian harbour. Go and deal with him, and remember: he must die on his own deck.",
    "Journal": "Defeat Hilton Laces off Sardinia, then report to Verne in Athens.",
@@ -185,6 +185,57 @@
    "Journal": "Sink 10 Ryukyu Tiger Armed Ships, then report to Verne in Athens.",
    "CooldownHours": 0,
    "Category": "Hunting Quest"
+  },
+  {
+   "Id": 109,
+   "Why": "the 0.70 line speaks of the necklace of 108",
+   "Name": "",
+   "Offer": "I can purify the badge of black skeleton, but every improvement you have made to it will be lost."
+  },
+  {
+   "Id": 110,
+   "Why": "the 0.70 line speaks of the necklace of 108",
+   "Name": "",
+   "Offer": "I can purify the ring of black skeleton, but every improvement you have made to it will be lost."
+  },
+  {
+   "Id": 801,
+   "Why": "names the Tomb Raider Leader, whose key opens the Pyramid (owner 2026-12-29)",
+   "Name": ""
+  },
+  {
+   "Id": 1079,
+   "Why": "names the Tomb Raider Leader, whose key opens the Pyramid (owner 2026-12-29)",
+   "Name": ""
+  },
+  {
+   "Id": 60701,
+   "Why": "names the Tomb Raider Leader, whose key opens the Pyramid (owner 2026-12-29)",
+   "Name": ""
+  },
+  {
+   "Id": 878,
+   "Why": "names the Tomb Raider Leader, whose key opens the Pyramid (owner 2026-12-29)",
+   "Name": ""
+  },
+  {
+   "Id": 787,
+   "Why": "the Small Wildmen stand by the gate from Salinas, where the quest lets a captain of 20 in (coordinator 2026-12-30, approved by the owner on 30 December 2026)",
+   "Name": ""
+  },
+  {
+   "Id": 1078,
+   "Why": "the key is dropped by the Tomb Raider Leader alone; any other Tomb Raider ended this step without it (owner 2026-12-29)",
+   "Name": "",
+   "Kind": "Kill",
+   "Targets": [
+    "Tomb Raider Leader*1"
+   ]
+  },
+  {
+   "Id": 696,
+   "Why": "level 95 with 9,000 HP on the Giant Ship: a captain of 80 never beat him, one of 91 has the chance (owner 2026-12-29); the offer names his ship",
+   "Name": "Warriors' Confrontation(Level 91)"
   }
  ],
  "Kept": [

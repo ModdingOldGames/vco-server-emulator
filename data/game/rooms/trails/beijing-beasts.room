@@ -1,0 +1,89 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1995211 beijing-beasts trail
+state elephants copy wrong|right|left
+place entrance 0 0.09 -31 0 0
+place packmaster 2.4 -0.012 -22 -15 0
+place guan 2.3 -0.08 6.2 215 0
+place pei -2.2 -0.08 3.4 150 0
+trigger west use -3.2 -0.08 -6 1.4 - - keep - - look -
+trigger east use 3.2 -0.08 -6 1.4 - - keep - - look -
+trigger foot use 3.9 -0.08 1.9 1.3 - - keep - - look -
+block box -6.6 -13 0.95 1.95 90 -0.88 0.54 -
+block box 6.6 -13 0.95 1.95 270 -0.88 0.54 -
+block box -6.6 -8.1 0.95 1.35 90 -0.88 0.54 -
+block box 6.6 -8.1 0.95 1.35 270 -0.88 0.54 -
+block box -6.6 -3.2 0.95 1.95 90 -0.88 0.54 -
+block box 6.6 -3.2 0.95 1.95 270 -0.88 0.54 -
+block box -6.6 1.7 0.95 1.35 90 -0.88 0.54 -
+block box 6.6 1.7 0.95 1.35 270 -0.88 0.54 -
+block box -6.6 6.6 0.95 1.95 90 -0.88 0.54 elephants=wrong
+block box -6.6 6.6 0.95 1.95 90 -0.88 0.54 elephants=right
+block box -6.6 6.6 0.95 1.35 90 -0.88 0.54 elephants=left
+block box 6.6 6.6 0.95 1.95 270 -0.88 0.54 elephants=wrong
+block box 6.6 6.6 0.95 1.95 270 -0.88 0.54 elephants=right
+block box 6.6 6.6 0.95 1.35 270 -0.88 0.54 elephants=left
+block box -6.6 11.5 0.95 1.35 90 -0.88 0.54 elephants=wrong
+block box -6.6 11.5 0.95 1.35 90 -0.88 0.54 elephants=right
+block box -6.6 11.5 0.95 1.95 90 -0.88 0.54 elephants=left
+block box 6.6 11.5 0.95 1.35 270 -0.88 0.54 elephants=wrong
+block box 6.6 11.5 0.95 1.35 270 -0.88 0.54 elephants=right
+block box 6.6 11.5 0.95 1.95 270 -0.88 0.54 elephants=left
+block box -6.6 16.4 0.95 1.95 90 -0.88 0.54 -
+block box 6.6 16.4 0.95 1.95 270 -0.88 0.54 -
+block box -6.6 21.3 0.95 1.35 90 -0.88 0.54 -
+block box 6.6 21.3 0.95 1.35 270 -0.88 0.54 -
+block box 5.2 28.5 0.35 0.35 180 -0.99 4.71 -
+block box 1.9 28.5 0.35 0.35 180 -0.99 5.71 -
+block box -1.9 28.5 0.35 0.35 180 -0.99 5.71 -
+block box -5.2 28.5 0.35 0.35 180 -0.99 4.71 -
+block rock 15.111 -3.772 0.443 0.443 0 -0.58 0.437 -
+block rock 28.743 -1.534 0.378 0.378 0 -0.568 0.373 -
+block rock 9.023 -21.53 0.492 0.492 0 -0.481 0.593 -
+block block -12.2 -8 0.45 3 28 -0.58 0.92 -
+block pine-cloud -22.253 12.12 0.435 0.435 0 -0.563 2.937 -
+block pine-cloud 9.938 -12.23 0.342 0.342 0 -0.58 2.92 -
+block pine-cloud -33.853 10.119 0.307 0.307 0 -0.444 3.056 -
+block pine-cloud -16.361 2.943 0.359 0.359 0 -0.58 2.92 -
+block pine-cloud -26.395 29.649 0.408 0.408 0 -0.54 2.96 -
+block pine-cloud -11.141 -17.141 0.378 0.378 0 -0.559 2.941 -
+block pine-cloud 24.378 24.518 0.381 0.381 0 -0.5 3 -
+block pine-cloud 35.662 -3.6 0.292 0.292 0 -0.506 2.994 -
+block pine-cloud 36.196 -7.984 0.316 0.316 0 -0.501 2.999 -
+block pine-cloud 13.248 41.006 0.427 0.427 0 -0.537 2.963 -
+block pine-cloud -20.509 38.818 0.313 0.313 0 -0.522 2.978 -
+block pine-cloud -32.437 -11.862 0.409 0.409 0 -0.53 2.97 -
+block pine-cloud -10.801 11.202 0.363 0.363 0 -0.58 2.92 -
+block pine-cloud -12.103 -29.339 0.368 0.368 0 -0.46 3.04 -
+block pine-cloud -13.52 33.743 0.448 0.448 0 -0.53 2.97 -
+block pine-cloud -21.207 -22.628 0.32 0.32 0 -0.451 3.049 -
+block pine-old -35.667 16.877 0.422 0.422 0 -0.481 3.019 -
+block pine-old 38.058 9.711 0.466 0.466 0 -0.521 2.979 -
+block pine-old 9.8 18.364 0.354 0.354 0 -0.58 2.92 -
+block pine-old -32.235 23.321 0.405 0.405 0 -0.528 2.972 -
+block pine-old 20.434 32.056 0.376 0.376 0 -0.481 3.019 -
+block pine-old 20.059 -30.211 0.462 0.462 0 -0.475 3.025 -
+block pine-old 18.644 -12.227 0.358 0.358 0 -0.523 2.977 -
+block pine-old -40.389 7.072 0.452 0.452 0 -0.407 3.093 -
+block broadleaf 8.523 -30.026 0.248 0.248 0 -0.493 3.007 -
+block broadleaf 8.958 -27.828 0.248 0.248 0 -0.493 3.007 -
+block broadleaf -32.227 -29.361 0.207 0.207 0 -0.472 3.028 -
+block broadleaf -33.309 -30.889 0.207 0.207 0 -0.472 3.028 -
+block broadleaf -36.961 -21.495 0.212 0.212 0 -0.489 3.011 -
+block broadleaf -35.915 -19.885 0.212 0.212 0 -0.489 3.011 -
+block closed -5.25 27.75 0.5 0 0 -1.07 0.53 -
+block closed 5.25 27.75 0.5 0 0 -1.08 0.525 -
+block closed -5.25 29.25 0.5 0 0 -1.075 0.53 -
+block closed 5.25 29.25 0.5 0 0 -1.08 0.52 -
+block closed -7.5 10.25 0.25 0 0 -1.08 0.52 elephants=left
+block closed 7.5 10.25 0.25 0 0 -1.08 0.52 elephants=left
+block closed -4.25 11.5 0 0.25 0 -1.08 0.52 elephants=left
+block closed 4.25 11.5 0 0.25 0 -1.08 0.52 elephants=left
+block closed -7.5 12.75 0.25 0 0 -1.08 0.52 elephants=left
+block closed 7.5 12.75 0.25 0 0 -1.08 0.52 elephants=left
+block closed -4.25 6.5 0 0.25 0 -1.08 0.52 elephants=wrong
+block closed 7.5 10.25 0.25 0 0 -1.08 0.52 elephants=wrong
+block closed 4.5 11.5 0.25 0.25 0 -1.08 0.52 elephants=wrong
+block closed 7.5 12.75 0.25 0 0 -1.08 0.52 elephants=wrong
+block closed -4.25 6.5 0 0.25 0 -1.08 0.52 elephants=right
+block closed 4.25 6.5 0 0.25 0 -1.08 0.52 elephants=right
+ground -26 -36 0.5 105 145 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

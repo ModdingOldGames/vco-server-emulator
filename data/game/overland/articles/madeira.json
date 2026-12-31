@@ -1,0 +1,123 @@
+{
+  "Articles": {
+    "OVR11001": {
+      "Name": "Cane Falchion",
+      "Like": "IDName00000405",
+      "Note": "It has cut sugar cane for thirty harvests, always the same stroke, low down and away from the foot. It doesn't know any other.",
+      "Set": {
+        "NeedSkillLevel": 34,
+        "Binding": 1,
+        "AddAT": 50,
+        "AddHitRatio": 20,
+        "AddDamagePercent": 4,
+        "AddMaxHP": 200
+      }
+    },
+    "OVR11002": {
+      "Name": "Cooper's Broad Axe",
+      "Like": "IDName00000452",
+      "Note": "Its handle is an old cask stave, and it still smells of wine when it's warm. One edge is flat, for whoever has to work close to the line.",
+      "Set": {
+        "NeedSkillLevel": 34,
+        "Binding": 1,
+        "AddAT": 50,
+        "AddHitRatio": 23,
+        "AddMaxHP": 200,
+        "AddCritical": 4
+      }
+    },
+    "OVR11003": {
+      "Name": "Water Warden's Coat",
+      "Like": "IDName00000677",
+      "Note": "Brown wool, waxed as far as the hip. In the left pocket there's always a wedge, and in the right one always a pear, from somebody who was hoping for something.",
+      "Set": {
+        "NeedSkillLevel": 34,
+        "Binding": 1,
+        "AddDF": 47,
+        "AddMaxHP": 160,
+        "AddAT": 11,
+        "AddDodgeRatio": 21
+      }
+    },
+    "OVR11004": {
+      "Name": "Wine Carrier's Hat",
+      "Like": "OVR472",
+      "Note": "Broad, soft, and worn quite flat on the left side, where the goatskin lies. The sweatband knows forty verses.",
+      "Set": {
+        "NeedSkillLevel": 34,
+        "AddDF": 23,
+        "Binding": 1,
+        "AddMaxHP": 210
+      }
+    },
+    "OVR11005": {
+      "Name": "Recipe: Molasses Cake",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Dark, heavy, and full of whatever the ships have brought. It keeps for a year. One breaks it with the hands, it says. The knife takes offence.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11006": {
+      "Name": "Recipe: Fennel Syrup",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Wild fennel, boiled down with molasses until the kitchen smells of a cliff in the wind. Good for the throat, for a singer, and for whoever has to listen to one.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11010": {
+      "Name": "Cane Molasses",
+      "Photo": 191238,
+      "Price": 80,
+      "Note": "Black, slow, and sweet. It has seen a sugar loaf leave the house, and it stayed behind.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11011": {
+      "Name": "Molasses Cake",
+      "Photo": 191702,
+      "Price": 320,
+      "Sp": 95,
+      "Note": "One slice holds till the next terrace. Two hold until the one after that, and slow one down a little.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR11012": {
+      "Name": "Fennel Syrup",
+      "Photo": 191238,
+      "Price": 300,
+      "Heal": 285,
+      "Note": "A spoonful in warm water. The town below, they say, got its name from this plant. It doesn't boast about it.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

@@ -283,3 +283,41 @@ the Captain Hat Drawing 190123 like the Battle Hat Drawing, instead of the gener
 (the name without Low-level / Secondary / High-level / Small / Middle / Big / Large): the Secondary and High-level Medic Kit
 190255 like the Low-level one. A grade that already wears another picture of the family's own run keeps it (High-Level
 Healing Potion 140103 beside the Low-level's 140101).
+
+## Weapons of another kind (2026-12-27)
+
+Soldier96: the Dragon Edge looked like a gun. The icon series says which model a picture draws, not which weapon owns it. The
+BBO server sends a kind with the bone set: 191461 / 4002538 falchion, 191462 / 4002539 **sword**, 191463 / 4002540 **gun**,
+191464 / 4002541 axe. Two shop families were crossed as well: BBO's Bayonet wears 4001430 and its Espandon Sword 4000047.
+
+| Weapon | Icon | Model | Was | Certainty |
+|---|---|---|---|---|
+| Dragon Edge | 191405 | 4002409 | the bone gun | our choice: the sabre with the ring pommel its Chinese name speaks of |
+| Mutiple-tempered Falchion | 191461 | 4002538 | the bone sword | our choice; Muramasa has the same |
+| Sword of Damocles | 191408 | 4002412 | a falchion | our choice |
+| Gigantic Sword | 191462 | 4002539 | 4002412, 1.15 m | our choice: a sword of 2.06 m |
+| Pharaoh's Mace | 191409 | 4002413 | a falchion | our choice: the one blunt head; the Hammer of Thunder has the same |
+| Flame, Green, Golden Dragon Sacred Sword | 191406, 191408, 191407 | 4002410, 4002412, 4002411 | Bayonet, Katana, Damascus Scimitar | our choice, until they get a model of their own |
+| Black Dragon Sacred Sword | 210011 | 4000049 | Sabre | our choice, until it gets a model of its own |
+| Bayonet (4) | 210013 | 4001430 | 4000819 | BBO server |
+| Espandon Sword (4) | 210009 | 4000047 | 4000041 | BBO server |
+| Giant Sword (4) | 210018 | 4000819 | 4001430 | inferred: the blade left over |
+| Damascus Scimitar (5) | 210015 | 4000041 | 4000047 | inferred: the blade left over; its hilt in the icon also fits 4000047 |
+
+Six of our own models had a 0.70 stand-in of another kind (`data/game/item-models.json`, the same in the client's
+`fallback_070_model`; seen only where our model cannot be drawn). The first four now stand in as their article's own 0.70 model, the two hangers as the slim sabre:
+
+| Our model | Stand-in | Was |
+|---|---|---|
+| 4900010 officers' command sword | 4000208, sword | 4001321, a falchion |
+| 4900019 Storm-Coast Sabre | 4000209, falchion | 4000051, an axe |
+| 4900020 Storm-Coast Boarding Axe | 4000051, axe | 4000120, a pick |
+| 4900021 Storm-Coast Arquebus | 4000161, gun | 4002139, a rapier |
+| 4900036 Boat Hanger, 4900038 Ship Officer's Short Sabre | 4001320, falchion | 4002135, a straight sword |
+
+The Dragon Edge is one-handed now, the Gigantic and the Giant Sword stay two-handed. The bone gun 191463 / 4002540 and the
+rifle 191414 / 4002418 belong to nobody. To change a row: `NAMED` in `tools/analysis/item_model_audit.py`, its row in the
+table, the icon in `data/game/item-pictures.json` "Articles" (stored copies follow it), then the generator.
+
+`data/game/research-070/items/weapon_kinds.csv` lists every weapon model and picture with its kind;
+`WeaponModelTests.Every_weapon_wears_a_model_and_a_picture_of_its_own_kind` holds all weapons against it.

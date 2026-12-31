@@ -84,7 +84,7 @@ public sealed partial class ClientSession
         if (Character is { RefundedPieces: <= 0, KeptDrawings: <= 0 } || IsBot) return;
         if (Character.KeptDrawings > 0)
             SystemMessage($"Some clothes, hats and axes now need their drawing before they can be made. You keep the recipes you already had ({Character.KeptDrawings} drawings), so nothing is lost.", SystemMessageKind.Upgrade);
-        if (Character.RefundedPieces > 0) SystemMessage($"Some drawings and recipes that taught nothing are no longer sold. Yours ({Character.RefundedPieces}) were taken back and paid at the full shop price: you receive {Character.RefundedSilver} silver coins.", SystemMessageKind.Upgrade);
+        if (Character.RefundedPieces > 0) SystemMessage($"Some drawings and recipes that taught nothing are no longer sold. Yours ({Character.RefundedPieces}) were taken back and paid at the full shop price: you receive {Character.RefundedSilver:N0} silver coins.", SystemMessageKind.Upgrade);
         (Character.RefundedPieces, Character.RefundedSilver, Character.KeptDrawings) = (0, 0, 0);
         Save();
     }
@@ -171,6 +171,7 @@ public sealed partial class ClientSession
             });
         }
         MailTake(ViewId.BagItems, index, 1, "(letter paper used)");
+        Deed("letter");
         Context.Accounts.Save();
         SystemMessage($"Your letter to {string.Join(", ", targets.Select(target => target.Name))} has been sent.");
         foreach (CharacterRecord target in targets) Context.World.FindPlayer(target.Name)?.AnnounceLetters();

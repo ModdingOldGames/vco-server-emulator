@@ -53,6 +53,7 @@ public sealed partial class PartySummonTests
             Guild own = GuildDirectory.Found(context, "ItBotGuild", new GuildMember { Name = bots[0].Name, Duty = GuildDuty.Leader }, "", 0)!;
             own.Members.Add(new GuildMember { Name = bots[1].Name });
             GuildDirectory.Found(context, "ItMixedGuild", new GuildMember { Name = "Realcaptain", Duty = GuildDuty.Leader }, "", 0)!.Members.Add(new GuildMember { Name = bots[2].Name });
+            leader.Character.HasEveryAchievement(context); // else the skill granted below pays the missing silver
             leader.SetMoney(rules.CreationFee - 1);
             return 0;
         });
@@ -88,8 +89,13 @@ public sealed partial class PartySummonTests
         Assert.False(await WaitAsync(() => Locked(server, () => GuildDirectory.Find(context, "ItSoldiers") != null), TimeSpan.FromSeconds(2), client));
         Assert.Equal(rules.CreationFee + 500, Locked(server, () => leader.Money));
         Locked(server, () => { GuildDirectory.Find(context, "ItMixedGuild")!.Members.RemoveAll(member => member.Name == bots[2].Name); return 0; });
-        client.CreateGuild("ItSoldiers", 3, "Fair\u0003winds");
+        // the manager's open page then offers what a member can do, not the founding again
+        string after = await TalkAsync(client, () => client.CreateGuild("ItSoldiers", 3, "Fair\u0003winds"));
         Assert.True(await WaitAsync(() => Locked(server, () => GuildDirectory.Find(context, "ItSoldiers") != null), PartyWait, client), "guild not founded");
+        Assert.Contains("You serve the guild ItSoldiers", after);
+        Assert.DoesNotContain("Found a guild", after);
+        Assert.DoesNotContain("Join a guild", after);
+        Assert.Equal("Fair winds", Locked(server, () => GuildDirectory.Find(context, "ItSoldiers")!.Tenet.Replace('\u0003', ' ')));
 
         // the two without a guild are members, the two others signed and stayed
         Locked(server, () =>

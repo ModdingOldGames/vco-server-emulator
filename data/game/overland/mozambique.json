@@ -1,0 +1,2598 @@
+{
+  "Key": "mozambique",
+  "Name": "The Gold Roads behind Mozambique",
+  "Region": "f",
+  "Level": 70,
+  "Waymaster": {
+    "Name": "Zaituni",
+    "Model": 3205013,
+    "Scene": 1042002,
+    "X": -36,
+    "Y": 18.3,
+    "Z": 7.5,
+    "Facing": 50,
+    "Greeting": "My father sent boats out from here, and I send people. Boats come back when the wind turns. With people one has to explain it to them.",
+    "Rules": [
+      "Chande goes with you. After every stop he asks: on, or home? Both are good answers. What you've earned by then is yours, whichever you give.",
+      "Where the road forks he'll tell you what's being said about the one way and the other. He doesn't tell you which he'd take. He's made rope all his life. He thinks one should feel for oneself whether it holds.",
+      "When there's a number beside an answer, it's your chance, and it's an honest one. There's always another way that doesn't need any luck.",
+      "If every one of you is lying on the ground, the road's at an end. He'll bring you home, and I'll make tea. You'll have lost that road, and nothing else.",
+      "And don't go to the first stop and straight back again, day after day. Whatever you've settled once teaches you only a quarter, till you've been to the end of a road. After that it all counts again."
+    ]
+  },
+  "Packmaster": {
+    "Name": "Chande",
+    "Model": 3205009,
+    "Greeting": "Everything I'm carrying is tied up, and I tied it myself. So nothing gets lost. It only takes a moment till I've found the end. - What have you got?"
+  },
+  "Stops": [
+    {
+      "Key": "mozambique-branch",
+      "Name": "A Branch on the Ground",
+      "Kind": "people",
+      "OnlyHere": "in the kingdom of the Monomotapa whoever came upon a rich vein of gold had to shout loudly for a witness, so that somebody saw that nothing had been taken; then both covered the place with earth and laid a large cut branch on it, and everybody who saw such a branch kept away",
+      "Map": 1993901,
+      "Landform": "red hillside above a gold river",
+      "Hearsay": "There's a branch lying on the hill, and nobody will say how it got there. They're all waiting for somebody else to say it.",
+      "Piece": "OVR12901",
+      "Arrive": "That branch hasn't fallen. It's been laid. - He's stopped well short of it. - Under a branch like that there's gold. One walks round it.",
+      "People": [
+        {
+          "Id": "tafara",
+          "Name": "Tafara",
+          "Title": "Found Something",
+          "Model": 3203005,
+          "Page": "tafara"
+        },
+        {
+          "Id": "figueira",
+          "Name": "Senhor Figueira",
+          "Title": "Looks for Gold",
+          "Model": 3201028,
+          "Page": "figueira"
+        },
+        {
+          "Id": "chipo",
+          "Name": "Chipo",
+          "Title": "Washes Sand",
+          "Model": 3203002,
+          "Page": "chipo"
+        }
+      ],
+      "Things": {
+        "branch": "branch",
+        "bowl": "bowl"
+      },
+      "Talk": [
+        {
+          "Id": "tafara",
+          "Who": "tafara",
+          "Says": "I was digging for a mouse, and there was a yellow line in the stone. So I shouted. One has to, till somebody comes and sees that one hasn't taken anything. - He's got earth up to his elbows. - Somebody did come. And now he says that he didn't hear me.",
+          "Answers": [
+            {
+              "Text": "Shout again.",
+              "To": "shout",
+              "When": "!branch-over"
+            },
+            {
+              "Text": "I'll be your witness.",
+              "To": "witness",
+              "When": "!branch-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "figueira",
+          "Who": "figueira",
+          "Says": "This child has found gold, and hasn't told anybody. That's a serious matter here. Somebody will have to look after the place. - He's put his hat down on the branch. - I've been here since this morning. There wasn't a sound!",
+          "Instead": [
+            {
+              "When": "branch-over",
+              "Says": "A remarkable voice, that boy has got. - He's writing something down. - Remarkable."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Since this morning? Inside the ring?",
+              "To": "here",
+              "When": "branch-rule&!branch-over"
+            },
+            {
+              "Text": "Then you'd better look after it.",
+              "To": "dig",
+              "When": "!branch-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "chipo",
+          "Who": "chipo",
+          "Says": "Of course we heard him. They heard him on the other bank. - She doesn't stop turning her bowl. - But whoever's seen it has to go to the king and tell him. Two days there, two days back, and he asks a great many questions. So each of us was waiting for the others."
+        },
+        {
+          "Id": "branch",
+          "Says": "Freshly cut, with all its leaves, and a ring drawn in the earth around it. Whoever's found inside the ring has to explain to the king what's missing. There are boot prints leading into it, large ones. None of them leads out.",
+          "Do": {
+            "Learn": "branch-rule"
+          }
+        },
+        {
+          "Id": "bowl",
+          "Says": "Sand, water, and a turn of the wrist. What's left is yellow, and wouldn't buy a button. That's allowed. The river gives it away."
+        },
+        {
+          "Id": "here",
+          "Who": "figueira",
+          "Says": "- The whole time, he says. Then he looks at his boots, and at the ring. One can see him doing the sum. - Now that you mention it, he says, I did hear something. A boy. Extremely loud! - He writes it down for the king, and he signs it twice.",
+          "Do": {
+            "Learn": "branch-over",
+            "Remember": "mozambique-branch",
+            "Feel": [
+              {
+                "Effect": "ROAD_BOLD",
+                "Why": "from a word in the right ring"
+              }
+            ],
+            "End": "here"
+          }
+        },
+        {
+          "Id": "shout",
+          "Who": "chipo",
+          "Says": "- He takes a breath, and shouts, and down at the river the bowls stop. Chipo comes up the hill, and dries her hands, and looks into the hole. - Seen! she calls back over her shoulder. - Seen, says the river, in nine voices.",
+          "Do": {
+            "Learn": "branch-over",
+            "Remember": "mozambique-branch",
+            "End": "shout"
+          }
+        },
+        {
+          "Id": "witness",
+          "Who": "tafara",
+          "Says": "- He shouts it straight into your face, as loudly as he can. So now you've heard it. You look: a yellow line, as thin as a hair, and nothing missing. Then you push the earth back together, with four hands.",
+          "Do": {
+            "Learn": "branch-over",
+            "Remember": "mozambique-branch",
+            "End": "witness"
+          }
+        },
+        {
+          "Id": "dig",
+          "Who": "figueira",
+          "Says": "- He thanks you, and rolls up his sleeves. The boy's gone. Down at the river one can't hear a single bowl any more.",
+          "Do": {
+            "Learn": "branch-over",
+            "Remember": "mozambique-branch",
+            "End": "dig"
+          }
+        }
+      ],
+      "Ends": {
+        "here": {
+          "Pay": 100,
+          "Say": "Senhor Figueira has gone to the king as a witness, of his own free will, and with two spearmen. Tafara's been given a cow. He shouts at every mouse now."
+        },
+        "shout": {
+          "Pay": 100,
+          "Say": "Nine witnesses went to the king, and he asked every one of them everything. They say they hadn't had such a rest for years."
+        },
+        "witness": {
+          "Pay": 80,
+          "Say": "The king's man has put you down as 'a stranger with clean hands'. After all that digging they weren't."
+        },
+        "dig": {
+          "Pay": 60,
+          "Say": "The gentleman was an arm's length down when the king's men came by. One can see a branch like that from far off. That's what it's for."
+        }
+      }
+    },
+    {
+      "Key": "mozambique-groom",
+      "Name": "He Must Not Be Set Down",
+      "Kind": "people",
+      "Mood": "merry",
+      "Map": 1993902,
+      "Landform": "palm grove at a ferry, at low tide",
+      "Hearsay": "There's a wedding over there. The bridegroom's still here, and he isn't allowed to put a foot on the ground.",
+      "Piece": "OVR12903",
+      "Arrive": "One hears them before one sees them. - He listens to the steps behind the palms. - That's one man walking, and he's walking for two.",
+      "People": [
+        {
+          "Id": "halima",
+          "Name": "Halima",
+          "Title": "The Bridegroom's Aunt",
+          "Model": 3203004,
+          "Page": "halima"
+        },
+        {
+          "Id": "omari",
+          "Name": "Omari",
+          "Title": "Ferryman",
+          "Model": 3205014,
+          "Page": "omari"
+        }
+      ],
+      "Things": {
+        "ring": "ring",
+        "mud": "mud"
+      },
+      "Talk": [
+        {
+          "Id": "halima",
+          "Who": "halima",
+          "Says": "My nephew's getting married over there, and his friend's carrying him. From one door to the other, without a rest, or it'll be a bad marriage. - She's counting on her fingers. - And now the ferry's lying on the mud. So they're going round the palms till the water comes. That was the twelfth time.",
+          "Answers": [
+            {
+              "Text": "Has anybody said that the friend mustn't be carried?",
+              "To": "carry",
+              "When": "groom-tired&!groom-over"
+            },
+            {
+              "Text": "Set him down. Nobody will notice.",
+              "To": "rest",
+              "When": "!groom-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "omari",
+          "Who": "omari",
+          "Says": "Two hours. - He's looking at his boat, which is lying on its side. - I bring people across, and goats, and once it was a bed. But I do need some water for it. Of course one can also walk, past the crooked post. - He frowns. - I'm a ferryman. That's not the kind of thing I tell people."
+        },
+        {
+          "Id": "ring",
+          "Says": "A path's been trodden into the sand, a hand deep, right round the palms. Here they come. The one above is dressed for his wedding, and he's sitting very straight. - Is there any water yet? he calls. - And they're past.",
+          "Answers": [
+            {
+              "Text": "Wait till they come round again.",
+              "To": "round",
+              "When": "!groom-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ],
+          "Instead": [
+            {
+              "When": "groom-over",
+              "Says": "A ring in the sand, a hand deep. It's quiet now."
+            }
+          ]
+        },
+        {
+          "Id": "round",
+          "Says": "- He isn't heavy, says the one below. At noon he was even lighter. - I'd do it for you too, says the one above. - And they're past. - I'd like to have that in writing, says the one below, from behind the palms.",
+          "Do": {
+            "Learn": "groom-tired"
+          }
+        },
+        {
+          "Id": "mud",
+          "Says": "Grey and shiny, all the way to the other bank. A crooked post is standing out there. Over there somebody's beating a drum, patiently.",
+          "Answers": [
+            {
+              "Text": "Go in front, and feel for the firm ground.",
+              "To": "walk",
+              "When": "!groom-over",
+              "Else": "sink",
+              "Check": {
+                "Skills": [
+                  "SKILL_NAVIGATE"
+                ]
+              }
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "walk",
+          "Says": "From the bank to the post, and from the post to a dead tree, and it holds. Behind you somebody's breathing like a bellows, and above him somebody keeps saying that he's sorry. On the other bank the drum stops for a moment. Then it starts again, twice as fast.",
+          "Do": {
+            "Learn": "groom-over",
+            "Remember": "mozambique-groom",
+            "Feel": [
+              {
+                "Effect": "ROAD_STEADY",
+                "Why": "from the firm ground past the crooked post"
+              }
+            ],
+            "End": "walk"
+          }
+        },
+        {
+          "Id": "sink",
+          "Says": "At the fourth step you're in it up to the knee. Behind you they've come to a halt. That is, the one below is walking on the spot. - Not there, then, says the one above politely."
+        },
+        {
+          "Id": "carry",
+          "Who": "halima",
+          "Says": "- She thinks about it for exactly one round. - He mustn't rest, she says. But he wouldn't be resting, would he? He'd be at work, only higher up. - So you and Omari and Chande take the friend on your shoulders, and the bridegroom's on his. That's how the tide finds you.",
+          "Do": {
+            "Learn": "groom-over",
+            "Remember": "mozambique-groom",
+            "End": "carry"
+          }
+        },
+        {
+          "Id": "rest",
+          "Who": "halima",
+          "Says": "- She turns round, so as not to have seen it. Behind the palms the steps stop. It's very quiet. Even the drum has stopped, over there, as if somebody had told it.",
+          "Do": {
+            "Learn": "groom-over",
+            "Remember": "mozambique-groom",
+            "End": "rest"
+          }
+        }
+      ],
+      "Ends": {
+        "walk": {
+          "Pay": 100,
+          "Say": "They were married with mud up to their hips. That is, the friend was. The bridegroom hadn't got one splash on him."
+        },
+        "carry": {
+          "Pay": 100,
+          "Say": "The bride saw five people coming, and only three of them were walking. She took the one at the top."
+        },
+        "rest": {
+          "Pay": 60,
+          "Say": "The wedding's in a week now. The friend's practising. He carries him to market and back."
+        }
+      }
+    },
+    {
+      "Key": "mozambique-sucker",
+      "Name": "The Fish That Fishes",
+      "Kind": "people",
+      "Mood": "merry",
+      "Map": 1993903,
+      "Landform": "lagoon beach with a captain's boat",
+      "Hearsay": "There's a fisherman down there who doesn't use a hook. He's got a fish that does it for him.",
+      "Piece": "OVR12906",
+      "Arrive": "He's caught something, that one. - He follows the line with his eyes, out over the water, and then a good way up. - I've made rope for big fish. But not for that.",
+      "People": [
+        {
+          "Id": "abudu",
+          "Name": "Abudu",
+          "Title": "Fishes with a Fish",
+          "Model": 3205010,
+          "Page": "abudu"
+        },
+        {
+          "Id": "nogueira",
+          "Name": "Captain Nogueira",
+          "Title": "Wants to Sail",
+          "Model": 3201054,
+          "Page": "nogueira"
+        },
+        {
+          "Id": "zuhura",
+          "Name": "Zuhura",
+          "Title": "Feeds the Fish",
+          "Model": 3203005,
+          "Page": "zuhura"
+        }
+      ],
+      "Things": {
+        "line": "line"
+      },
+      "Talk": [
+        {
+          "Id": "abudu",
+          "Who": "abudu",
+          "Says": "I sent him after a turtle. The turtle dived, and he took the next round thing he saw. - He gives the line a gentle pull, and the captain's boat nods. - He's never let go of anything yet. And what he holds is mine, that's the custom here. It's a little embarrassing.",
+          "Answers": [
+            {
+              "Text": "Then you've caught a boat. Ask the captain what it's worth to him.",
+              "To": "law",
+              "When": "!sucker-over"
+            },
+            {
+              "Text": "Cut the line.",
+              "To": "cut",
+              "When": "!sucker-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "nogueira",
+          "Who": "nogueira",
+          "Says": "I've got two guns, fifteen men and the tide, and I'm tied to a beach by a fish! - He lowers his voice, because of the fifteen men. - We've been rowing for an hour. The harder one pulls, the harder it holds.",
+          "Instead": [
+            {
+              "When": "sucker-over",
+              "Says": "We won't talk about it. - He looks along the beach. - Is everybody talking about it?"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "You'll have to row backwards.",
+              "To": "back",
+              "When": "sucker-nose&!sucker-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "zuhura",
+          "Who": "zuhura",
+          "Says": "When he's eaten he sticks to my arm. Then one mustn't pull. One pushes him forwards, the way his nose points, and off he comes. - She shows you her arm. There's a mark on it like the print of a comb.",
+          "Do": {
+            "Learn": "sucker-nose"
+          }
+        },
+        {
+          "Id": "line",
+          "Says": "Coconut thread, no thicker than a straw, and it's tied round his tail. The water's clear. There he is, two hands long, sitting under the captain's boat with the top of his head pressed against the wood. He looks perfectly happy.",
+          "Answers": [
+            {
+              "Text": "Dive down, and push him towards his nose.",
+              "To": "dive",
+              "When": "sucker-nose&!sucker-over",
+              "Else": "miss",
+              "Check": {
+                "Skills": [
+                  "SKILL_HALIEUTICS"
+                ]
+              }
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "law",
+          "Who": "nogueira",
+          "Says": "- So I've been caught, says the captain slowly. In the proper manner. With one line. - He goes red, and then he begins to bargain. In the end he buys himself back for two sacks of rice. The fish gets the first handful, and lets go for it.",
+          "Do": {
+            "Learn": "sucker-over",
+            "Remember": "mozambique-sucker",
+            "End": "law"
+          }
+        },
+        {
+          "Id": "back",
+          "Who": "nogueira",
+          "Says": "- Backwards? In front of everybody? - Nobody says anything. So the captain's boat rows backwards, very slowly, past the whole beach, and the fish slides off as though he'd thought of it himself. Abudu takes off his cap. One can't tell to which of the two.",
+          "Do": {
+            "Learn": "sucker-over",
+            "Remember": "mozambique-sucker",
+            "End": "back"
+          }
+        },
+        {
+          "Id": "dive",
+          "Says": "He looks at you with one eye. You push, gently, as one shuts a drawer, and he's off the boat. He's on your arm. That's where he stays till Zuhura's brought him his supper.",
+          "Do": {
+            "Learn": "sucker-over",
+            "Remember": "mozambique-sucker",
+            "End": "dive"
+          }
+        },
+        {
+          "Id": "miss",
+          "Says": "You push, and he moves along. You push again, and he moves along again. When you come up for air you've been halfway round the boat together."
+        },
+        {
+          "Id": "cut",
+          "Who": "abudu",
+          "Says": "- He looks at the line for a long time. It's a very good fish. Then he holds it out to you, and looks at the sea. - The captain sails with the tide. He even waves.",
+          "Do": {
+            "Learn": "sucker-over",
+            "Remember": "mozambique-sucker",
+            "End": "cut"
+          }
+        }
+      ],
+      "Ends": {
+        "law": {
+          "Pay": 80,
+          "Say": "In the ship's book it says 'rice, for the crew'. The crew tells it differently, in every harbour."
+        },
+        "back": {
+          "Pay": 100,
+          "Say": "Boats that come past there now lift their oars for a moment. It's become a kind of salute."
+        },
+        "dive": {
+          "Pay": 100,
+          "Say": "You've still got the mark on your arm, like the print of a comb. Zuhura says that he doesn't do that with everybody."
+        },
+        "cut": {
+          "Pay": 60,
+          "Say": "The captain wrote from Goa. When they'd got there, a turtle was hanging from his boat. Abudu's had the letter read to him four times."
+        }
+      }
+    },
+    {
+      "Key": "mozambique-leak",
+      "Name": "The Most Expensive Leak",
+      "Kind": "people",
+      "Mood": "merry",
+      "Map": 1993904,
+      "Landform": "beach with an old sewn boat",
+      "Hearsay": "There's a merchant on the beach who's in love with a boat. It isn't even a good boat.",
+      "Piece": "OVR12907",
+      "Arrive": "That boat leaks in five places. I can see that from here. - He sniffs, and stops. - But I never knew one that leaked and smelled so nice.",
+      "People": [
+        {
+          "Id": "faki",
+          "Name": "Faki",
+          "Title": "Owns the Boat",
+          "Model": 3205009,
+          "Page": "faki"
+        },
+        {
+          "Id": "saada",
+          "Name": "Saada",
+          "Title": "Boils the Pitch",
+          "Model": 3203002,
+          "Page": "saada"
+        },
+        {
+          "Id": "gaspar",
+          "Name": "Gaspar",
+          "Title": "Merchant from Cochin",
+          "Model": 3201082,
+          "Page": "gaspar"
+        }
+      ],
+      "Things": {
+        "boat": "boat",
+        "pot": "pot"
+      },
+      "Talk": [
+        {
+          "Id": "faki",
+          "Who": "faki",
+          "Says": "He wants to buy it. That one! - He puts a finger through it, to show you. - For three new ones, he says, and he's got tears in his eyes. I'm worried about him. One doesn't take money from somebody who isn't well.",
+          "Answers": [
+            {
+              "Text": "Don't sell it. Scrape it.",
+              "To": "tell",
+              "When": "leak-amber&!leak-over"
+            },
+            {
+              "Text": "Offer him the one next to it.",
+              "To": "offer",
+              "When": "!leak-over"
+            },
+            {
+              "Text": "Three new ones? Take it.",
+              "To": "sell",
+              "When": "!leak-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "saada",
+          "Who": "saada",
+          "Says": "It leaks every year, and every year I boil up the grey stuff that's lying on the beach after a storm. As pitch it's no good. It goes soft in the sun. But the real kind stinks, so I've always taken this."
+        },
+        {
+          "Id": "gaspar",
+          "Who": "gaspar",
+          "Says": "It's a very beautiful... boat. - He's laid his cheek against the planks. - I won't say anything about it. I'm an honest man, so I'd rather not say anything at all. Would you mind not standing there with that lantern?",
+          "Instead": [
+            {
+              "When": "leak-over",
+              "Says": "I've slept again. For the first time in three days."
+            }
+          ]
+        },
+        {
+          "Id": "boat",
+          "Says": "It's sewn together with coconut thread, without a single nail, and it's smeared with grey from end to end, as thick as a thumb. In the sun it's sweating a little. Two bees are sitting on it."
+        },
+        {
+          "Id": "pot",
+          "Says": "The rest of the pitch, as grey as ash, in the pot that they boil it in.",
+          "Answers": [
+            {
+              "Text": "Hold a hot knife to it, and smell.",
+              "To": "smell",
+              "When": "!leak-amber",
+              "Else": "nose",
+              "Check": {
+                "Skills": [
+                  "SKILL_ALCHEMY"
+                ]
+              }
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "smell",
+          "Says": "A cowshed, then the sea, and then, a good while later, something like an old church. You know that. In Lisbon it's weighed on very small scales, against gold. Here there's about a bucket of it, and it's on the bottom of a boat.",
+          "Do": {
+            "Learn": "leak-amber"
+          }
+        },
+        {
+          "Id": "nose",
+          "Says": "It smells of cow, and then your nose has had enough. The merchant has gone quite pale. - Not with the knife, he whispers."
+        },
+        {
+          "Id": "tell",
+          "Who": "saada",
+          "Says": "- Nine years I've been putting that on, says Saada, one layer on top of the other. - Nobody says anything. The merchant's sat down in the sand. In the end he pays for whatever they scrape off, by the ounce, and he looks relieved. - I couldn't have slept, he says.",
+          "Do": {
+            "Learn": "leak-over",
+            "Remember": "mozambique-leak",
+            "End": "tell"
+          }
+        },
+        {
+          "Id": "offer",
+          "Who": "saada",
+          "Says": "- It's the same shape, says Faki, and it doesn't leak. - The merchant looks at it as one looks at cold soup. Saada's been watching him. She gets up, puts the lid on the pot, and sits down on it. - We'll think about it, she says.",
+          "Do": {
+            "Learn": "leak-over",
+            "Remember": "mozambique-leak",
+            "End": "offer"
+          }
+        },
+        {
+          "Id": "sell",
+          "Who": "gaspar",
+          "Says": "- They shake hands on it. He won't let anybody help him. He drags it away along the beach, all by himself, and one can hear that he's talking to it.",
+          "Do": {
+            "Learn": "leak-over",
+            "Remember": "mozambique-leak",
+            "End": "sell"
+          }
+        }
+      ],
+      "Ends": {
+        "tell": {
+          "Pay": 100,
+          "Say": "They've got four boats now, and all of them are tight. Saada says that they smell of nothing whatever, and that she misses it."
+        },
+        "offer": {
+          "Pay": 100,
+          "Say": "They thought about it for a week, and then they had the lid of the pot weighed. That paid for a new boat."
+        },
+        "sell": {
+          "Pay": 80,
+          "Say": "It's the only leaking boat in Cochin that stands in a bedroom. Faki's got three new ones, and a bad conscience."
+        }
+      }
+    },
+    {
+      "Key": "mozambique-trees",
+      "Name": "A War about Two Trees",
+      "Kind": "fight",
+      "Mood": "merry",
+      "Twist": "years ago a captain called the chiefs to a war and then only had them cut timber for a church door; now robbers really are sitting on the timber, the war drum calls, and nobody believes it; whoever tells the chief that it is about two trees gets him and his axe at once, and half of the robbers do not wait for that",
+      "Map": 1993905,
+      "Landform": "forest clearing with felled trunks",
+      "Hearsay": "They've been beating the war drum since this morning. Everybody's gone on hoeing.",
+      "Piece": "OVR12901",
+      "Arrive": "That's the war drum. - He sets his load down, quite calmly. - The last time it was for a church door.",
+      "People": [
+        {
+          "Id": "duarte",
+          "Name": "Father Duarte",
+          "Title": "Needs a Roof",
+          "Model": 3201064,
+          "Page": "duarte"
+        },
+        {
+          "Id": "nhampanza",
+          "Name": "Nhampanza",
+          "Title": "Came the Last Time",
+          "Model": 3203015,
+          "Page": "nhampanza"
+        },
+        {
+          "Id": "sitter",
+          "Name": "The Man on the Timber",
+          "Model": 3205053,
+          "Page": "sitter",
+          "When": "fight=off"
+        }
+      ],
+      "Things": {
+        "drum": "drum",
+        "stumps": "stumps"
+      },
+      "Talk": [
+        {
+          "Id": "duarte",
+          "Who": "duarte",
+          "Says": "I needed a door, years ago. So the captain called eleven chiefs to a war, and when they were all here he said that there wasn't one, but would they each cut down two trees. - He goes a little red. - It's a very good door. And now I need a roof, and there really are robbers sitting on my timber!",
+          "Instead": [
+            {
+              "When": "fight=won",
+              "Says": "I'll never let anybody drum for me again. - He thinks about it. - Except on Sundays."
+            }
+          ]
+        },
+        {
+          "Id": "nhampanza",
+          "Who": "nhampanza",
+          "Says": "I can hear it. - He doesn't get up. - The last time I brought two hundred men, with spears and feathers. We carried trees. In feathers! What's it for today? The window?",
+          "Instead": [
+            {
+              "When": "fight=won",
+              "Says": "So it was a war. - He shakes his head. - They really ought to have two drums."
+            },
+            {
+              "When": "trees-axe",
+              "Says": "I'm coming, I'm coming. Two trees, two goats. - He tries the axe on his thumb."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "This time it's really robbers.",
+              "To": "really",
+              "When": "!trees-axe&fight=off"
+            },
+            {
+              "Text": "It's about two trees.",
+              "To": "two",
+              "When": "!trees-axe&fight=off"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "really",
+          "Who": "nhampanza",
+          "Says": "Yes, that's what he said. He had a flag with him as well, and he wept a little. It was very well done."
+        },
+        {
+          "Id": "two",
+          "Who": "nhampanza",
+          "Says": "- Then why don't you say so? - He sighs, and gets up, and takes his axe. - Two trees, two goats. We agreed on that after the door. - Then he looks across at the timber. - And who's that sitting on it? he asks, in quite another voice.",
+          "Do": {
+            "Learn": "trees-axe"
+          }
+        },
+        {
+          "Id": "sitter",
+          "Who": "sitter",
+          "Says": "It was lying about here. Whoever wants a tree can buy it from us. - He's swinging his legs, and listening to the drum. - Nice, isn't it? It's been going since this morning, and nobody comes.",
+          "Instead": [
+            {
+              "When": "trees-axe",
+              "Says": "- He's stopped swinging his legs. - Why's that one got an axe? he asks. They're supposed to stay at home!"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Get off the timber.",
+              "To": "fight"
+            },
+            {
+              "Text": "Don't get up.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "drum",
+          "Says": "As high as your hip, with a skin that's been mended twice. It's got a call for war, and one for fire, and one for a funeral. There isn't one for timber. That's the whole trouble."
+        },
+        {
+          "Id": "stumps",
+          "Says": "Twenty-two stumps, all of the same age. On one of them somebody has scratched a man with feathers on his head and a tree on his shoulder. He doesn't look pleased."
+        },
+        {
+          "Id": "fight",
+          "Says": "He slides down from the timber, and he's got a club behind it. So have the others.",
+          "Instead": [
+            {
+              "When": "trees-axe",
+              "Says": "He slides down from the timber. Behind him two of them have seen the axe, and they're already among the trees."
+            }
+          ],
+          "Do": {
+            "Fight": "timber"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "nhampanza",
+          "Says": "- The drum's stopped. Nhampanza walks once round the timber, and looks at the clubs that are lying there. - So that was a war, he says to Father Duarte. You might have mentioned it. - Father Duarte opens his mouth, and shuts it again.",
+          "Do": {
+            "Learn": "trees-over",
+            "Remember": "mozambique-trees",
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "timber": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "The Man on the Timber",
+              "Kin": "Thief",
+              "Model": 3205053,
+              "Place": "sitter",
+              "Boss": true
+            },
+            {
+              "Name": "Robber with a Club",
+              "Kin": "Thief",
+              "Model": 3205050,
+              "Place": "foe1",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Robber with a Club",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe2",
+              "Level": -1,
+              "Unless": "trees-axe"
+            },
+            {
+              "Name": "Robber with a Club",
+              "Kin": "Thief",
+              "Model": 3205049,
+              "Place": "foe3",
+              "Level": -1,
+              "Unless": "trees-axe"
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "won": {
+          "Pay": 100,
+          "Say": "The church has got a roof now. They've agreed on two calls: a slow one for timber, and a fast one for war. For the slow one everybody comes, because of the goats."
+        }
+      }
+    },
+    {
+      "Key": "mozambique-watch",
+      "Name": "The Watchman Sees Nothing",
+      "Kind": "fight",
+      "Twist": "the watchman of an ivory yard goes blind every evening, and the thieves know it; whoever asks him how well he knows his yard puts the lamp out, and then he is the only one who can find his way: one thief is in the well before it starts",
+      "Map": 1993906,
+      "Landform": "ivory yard at night, one lamp",
+      "Hearsay": "The ivory merchant's got the best watchman on the river. By day. At night he's got cats.",
+      "Piece": "OVR12904",
+      "Arrive": "Mussa sees a fly on the other bank. There isn't a better watchman. - He looks up at the stars, and lowers his voice. - While the sun's shining.",
+      "People": [
+        {
+          "Id": "mussa",
+          "Name": "Mussa",
+          "Title": "Watchman",
+          "Model": 3203011,
+          "Page": "mussa"
+        },
+        {
+          "Id": "amina",
+          "Name": "Amina",
+          "Title": "Brings the Liver",
+          "Model": 3203004,
+          "Page": "amina"
+        },
+        {
+          "Id": "cat",
+          "Name": "The Cat",
+          "Model": 3205049,
+          "Page": "cat",
+          "When": "fight=off"
+        }
+      ],
+      "Things": {
+        "lamp": "lamp",
+        "ivory": "ivory"
+      },
+      "Talk": [
+        {
+          "Id": "mussa",
+          "Who": "mussa",
+          "Says": "Good evening! - He says it to a post, a little to the left of you. - Don't tell the merchant. When the sun goes down it's as if somebody pulled a sack over my head. It doesn't hurt, and in the morning it's gone. Half the town's got it. - He listens. - Those are only cats, back there. They come every night.",
+          "Instead": [
+            {
+              "When": "fight=won",
+              "Says": "Good evening. - This time he's looking straight at you. - You breathe louder than the post."
+            },
+            {
+              "When": "watch-out",
+              "Says": "Stay by the gate. - He's speaking quite softly. - It's my yard now."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "How well do you know this yard?",
+              "To": "yard",
+              "When": "!watch-out&fight=off"
+            },
+            {
+              "Text": "I see. That is...",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "yard",
+          "Who": "mussa",
+          "Says": "I've swept it for thirty years. Nine steps to the well, four to the scales, and the big tusk's lying crosswise. - He stops. Then he smiles, at the post. - Who is it, really, that needs that lamp?",
+          "Do": {
+            "Learn": "watch-yard"
+          }
+        },
+        {
+          "Id": "amina",
+          "Who": "amina",
+          "Says": "Roasted liver, every evening. They say that it helps. And his eyes washed with water that doves have been drinking from. - She looks into the empty dish. - He's eaten a whole henhouse by now, and he still says good evening to the post."
+        },
+        {
+          "Id": "cat",
+          "Who": "cat",
+          "Says": "Miaow. - He's got a tusk under each arm, and he isn't even whispering. - He says good evening, and we say miaow. It's worked very nicely for weeks. And what are you? A dog?",
+          "Instead": [
+            {
+              "When": "watch-out",
+              "Says": "- It's pitch dark. - Miaow? says somebody. This time it's a question."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "A dog. Yes.",
+              "To": "fight"
+            },
+            {
+              "Text": "I was never here.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "lamp",
+          "Says": "It's hanging beside the gate, and it shines on everything: the well, the scales, the tusks. It's no use at all to Mussa. It's of great use to the others.",
+          "Instead": [
+            {
+              "When": "watch-out",
+              "Says": "The wick's still warm."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Pinch out the wick.",
+              "To": "out",
+              "When": "watch-yard&!watch-out&fight=off"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "out",
+          "Says": "For a moment there's nothing. Then somebody walks through the dark, quite quickly, and never once puts out a hand. Nine steps. There's a splash, and it wasn't the bucket. - One, says Mussa.",
+          "Do": {
+            "Learn": "watch-out",
+            "Set": {
+              "lamp": "out"
+            }
+          }
+        },
+        {
+          "Id": "ivory",
+          "Says": "They're lying in rows, each with a number in chalk, and some are longer than you are. Number forty-one's a peeled branch. So are forty-two and forty-three. From the gate, by day, one doesn't see it. The cats have thought of that."
+        },
+        {
+          "Id": "fight",
+          "Says": "He puts the tusks down, very carefully. They're worth a good deal. Then he comes at you.",
+          "Do": {
+            "Fight": "yard"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "mussa",
+          "Says": "- He goes round and picks up the tusks, and he puts every one of them back in its own place, in the dark, and doesn't count. At forty-one he stops. He runs his hand along the branch. - And I dusted that, he says.",
+          "Do": {
+            "Learn": "watch-over",
+            "Remember": "mozambique-watch",
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "yard": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "The Cat",
+              "Kin": "Thief",
+              "Model": 3205049,
+              "Place": "cat",
+              "Boss": true
+            },
+            {
+              "Name": "Second Cat",
+              "Kin": "Thief",
+              "Model": 3205070,
+              "Place": "foe1",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Third Cat",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe2",
+              "Level": -1
+            },
+            {
+              "Name": "Fourth Cat",
+              "Kin": "Thief",
+              "Model": 3205052,
+              "Place": "foe3",
+              "Level": -1,
+              "Unless": "watch-out"
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "won": {
+          "Pay": 100,
+          "Say": "There's no lamp by the gate any more. Word's gone round that the yard's guarded by a man who can see in the dark."
+        }
+      }
+    },
+    {
+      "Key": "mozambique-millet",
+      "Name": "A Measure of Millet",
+      "Kind": "fight",
+      "Mood": "serious",
+      "NotNextTo": [
+        "merry"
+      ],
+      "Twist": "in a famine a mother gave her child for a measure of millet; she has brought the measure back, heaped, and the dealer will not take it; the child has to clean and load the musket for him, and this morning she has loaded it with millet; one of the guards was given away for the same measure, and when he is shown it he puts his spear down",
+      "Map": 1993907,
+      "Landform": "trading house at a dusty road",
+      "Hearsay": "A woman's standing in front of the dealer's house with a measure of millet. She's been there since yesterday.",
+      "Piece": "OVR12902",
+      "Arrive": "Five years ago the locusts came, and after them there was nothing. - He doesn't look at the house. - Some gave their children, so that the children would eat. For a measure of millet.",
+      "People": [
+        {
+          "Id": "nyasha",
+          "Name": "Nyasha",
+          "Title": "Has Brought It Back",
+          "Model": 3203002,
+          "Page": "nyasha"
+        },
+        {
+          "Id": "tendai",
+          "Name": "Tendai",
+          "Title": "Her Daughter",
+          "Model": 3203005,
+          "Page": "tendai"
+        },
+        {
+          "Id": "dealer",
+          "Name": "The Dealer",
+          "Model": 3201099,
+          "Page": "dealer",
+          "When": "fight=off"
+        },
+        {
+          "Id": "zuze",
+          "Name": "Zuze",
+          "Title": "Guard",
+          "Model": 3205009,
+          "Page": "zuze",
+          "When": "fight=off"
+        },
+        {
+          "Id": "gunman",
+          "Name": "Musketeer",
+          "Model": 3205067,
+          "Page": "gunman",
+          "When": "fight=off"
+        }
+      ],
+      "Things": {
+        "measure": "measure"
+      },
+      "Talk": [
+        {
+          "Id": "nyasha",
+          "Who": "nyasha",
+          "Says": "This is the measure. He filled it for me, and I put Tendai's hand in his. She was four. - I've filled it again, heaped. Three times I've brought it, and he says that he doesn't know me.",
+          "Instead": [
+            {
+              "When": "fight=won",
+              "Says": "We're going home now. It's a day and a half."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "What shall I do?",
+              "To": "stand",
+              "When": "fight=off"
+            },
+            {
+              "Text": "One moment.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "stand",
+          "Who": "nyasha",
+          "Says": "Tell him what you see here. - And ask my daughter what she wants. I did that first of all."
+        },
+        {
+          "Id": "tendai",
+          "Who": "tendai",
+          "Says": "I want to go home. I knew her by her walk, before I could see her face. - She's got a rag in her hand, and her fingers are black. - I clean the gun, and I load it for him. He never looks. When I saw her coming up the road I didn't put any powder in. I put millet in. Right up to the top.",
+          "Do": {
+            "Learn": "millet-gun"
+          },
+          "Instead": [
+            {
+              "When": "fight=won",
+              "Says": "I can walk it. I've been practising, round the yard, in the evenings."
+            }
+          ]
+        },
+        {
+          "Id": "dealer",
+          "Who": "dealer",
+          "Says": "A child eats, for five years. And she's learned something. That's more than a measure now. - He's speaking only to you. - You do business yourself. You'll understand that.",
+          "Answers": [
+            {
+              "Text": "Her mother's here. The child goes home.",
+              "To": "fight"
+            },
+            {
+              "Text": "One moment.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "zuze",
+          "Who": "zuze",
+          "Says": "I'm paid for standing here. - He's looking past you, at the measure. - Is there a notch in the rim?",
+          "Instead": [
+            {
+              "When": "millet-zuze",
+              "Says": "I'm only waiting till they go."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Come and see.",
+              "To": "notch",
+              "When": "!millet-zuze&fight=off"
+            },
+            {
+              "Text": "One moment.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "notch",
+          "Who": "zuze",
+          "Says": "- He takes it in both hands, and his thumb finds the notch before his eyes do. - Mine wasn't heaped, he says. - He gives it back, and leans his spear against the wall.",
+          "Do": {
+            "Learn": "millet-zuze"
+          }
+        },
+        {
+          "Id": "gunman",
+          "Who": "gunman",
+          "Says": "- He's looking at the road, and at nobody here.",
+          "Instead": [
+            {
+              "When": "millet-gun",
+              "Says": "- There's a grain of millet on the lock of his musket. He hasn't noticed it."
+            }
+          ]
+        },
+        {
+          "Id": "measure",
+          "Says": "A wooden measure, black from many hands, with a notch in the rim. It's what four people eat in three days."
+        },
+        {
+          "Id": "fight",
+          "Who": "dealer",
+          "Says": "- He gets up, and nods to the man with the musket.",
+          "Instead": [
+            {
+              "When": "millet-gun",
+              "Says": "- He gets up, and nods. There's a click. The man tips the barrel to look into it, and millet runs out, for a long time. He puts the gun down, and goes."
+            }
+          ],
+          "Do": {
+            "Fight": "house"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "nyasha",
+          "Says": "- Tendai goes to the table once more, and lays the rag on it, folded. Nyasha sets the measure down on the step. It's still heaped. - I don't want to owe him anything, she says. - Then she holds out her hand. Tendai looks at it for a moment, and takes it herself.",
+          "Do": {
+            "Learn": "millet-over",
+            "Remember": "mozambique-millet",
+            "Set": {
+              "measure": "step"
+            },
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "house": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "The Dealer",
+              "Kin": "Thief",
+              "Model": 3201099,
+              "Place": "dealer",
+              "Boss": true
+            },
+            {
+              "Name": "Musketeer",
+              "Kin": "Tomb Raider Musketeer",
+              "Model": 3205067,
+              "Place": "gunman",
+              "Shoots": true,
+              "Unless": "millet-gun"
+            },
+            {
+              "Name": "Zuze",
+              "Kin": "Thief",
+              "Model": 3205009,
+              "Place": "zuze",
+              "Level": -1,
+              "Unless": "millet-zuze"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Yard Guard",
+              "Kin": "Thief",
+              "Model": 3205050,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Yard Guard",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "won": {
+          "Pay": 100,
+          "Handed": true,
+          "Say": "They were home the next evening. Every house in the village had cooked, and nobody asked Tendai anything. She slept in the middle. - What you've got is from Zaituni. She'd put it aside before you left."
+        }
+      }
+    },
+    {
+      "Key": "mozambique-cub",
+      "Name": "Four Nights at the Door",
+      "Kind": "fight",
+      "Twist": "two hunters have put a leopard's cub in a basket in somebody else's house and are waiting for the mother; whoever takes the cub out through the back shutter takes away what they are waiting for, and nobody has to fight; whoever opens the front door wide lets them hear her, and one of them goes home",
+      "Map": 1993908,
+      "Landform": "lonely house at night",
+      "Hearsay": "Nobody's slept in that house for four nights. Something comes to the door. It doesn't knock.",
+      "Piece": "OVR12902",
+      "Arrive": "There's still a light on in there. The fourth night. - He yawns, and puts his hand in front of it. - Whatever comes to that door, it was there before us. - He looks round. - They used to have a dog.",
+      "People": [
+        {
+          "Id": "amelia",
+          "Name": "Amelia",
+          "Title": "Hasn't Slept",
+          "Model": 3203004,
+          "Page": "amelia"
+        },
+        {
+          "Id": "bastiao",
+          "Name": "Bastian",
+          "Title": "Skin Hunter",
+          "Model": 3205051,
+          "Page": "bastiao",
+          "When": "fight=off"
+        },
+        {
+          "Id": "helper",
+          "Name": "His Partner",
+          "Model": 3205070,
+          "Page": "helper",
+          "When": "fight=off&helper=there"
+        }
+      ],
+      "Things": {
+        "basket": "basket",
+        "door": "door"
+      },
+      "Talk": [
+        {
+          "Id": "amelia",
+          "Who": "amelia",
+          "Says": "They gave me two lengths of cloth if they could leave a basket here. I said yes. I thought that it was a cat! - In the basket something sneezes. - And every night she comes. She doesn't break anything. She scratches, the way I'd knock if somebody had my boy in there.",
+          "Instead": [
+            {
+              "When": "cub-over",
+              "Says": "Go to bed, all of you. - She's lying down already."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Is there a way out at the back?",
+              "To": "back",
+              "When": "!cub-back&!cub-over&fight=off"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "back",
+          "Who": "amelia",
+          "Says": "The shutter. It sticks, and then it squeaks. - She looks across at the two men, and speaks more softly. - One has to lift it a little.",
+          "Do": {
+            "Learn": "cub-back"
+          }
+        },
+        {
+          "Id": "bastiao",
+          "Who": "bastiao",
+          "Says": "The little one calls, the old one comes, and then we've got a skin as big as that table. - He's sharpening his spear, and he's got red eyes. - Only she waits till we've nodded off. We've agreed that one of us stays awake. We only haven't agreed which.",
+          "Answers": [
+            {
+              "Text": "The cub's going out. Now.",
+              "To": "fight",
+              "When": "!cub-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "helper",
+          "Who": "helper",
+          "Says": "- He's sitting with his back to the wall, and he's watching the latch. - It's only scratching, he says."
+        },
+        {
+          "Id": "basket",
+          "Says": "A fish basket, with a stone on the lid. Two eyes are looking out between the withies. Then a paw comes through, and pats your finger, to see whether it's any good for playing.",
+          "Answers": [
+            {
+              "Text": "Take it under your coat, and go to the shutter.",
+              "To": "free",
+              "When": "cub-back&!cub-over&fight=off",
+              "Else": "squeak",
+              "Check": {
+                "Skills": [
+                  "SKILL_HAND"
+                ]
+              }
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "free",
+          "Says": "You lift the shutter a little, and it keeps quiet. You set the cub down in the grass. It sneezes. Two steps away the dark opens, and shuts again, and the grass is empty. - What was that? somebody asks behind you. - A cat, says Amelia.",
+          "Do": {
+            "Learn": "cub-over",
+            "Remember": "mozambique-cub",
+            "Feel": [
+              {
+                "Effect": "ROAD_LIGHT",
+                "Why": "from an open shutter at night"
+              }
+            ],
+            "End": "free"
+          }
+        },
+        {
+          "Id": "squeak",
+          "Says": "It squeaks. Both of them look round, and there you are, with a coat that's purring. - I was cold, you say. - They watch you till it's back in the basket."
+        },
+        {
+          "Id": "door",
+          "Says": "Four nights, four rows of scratches, one above the other. The lowest is as high as your knee. The one from last night's beside the latch.",
+          "Answers": [
+            {
+              "Text": "Open it. Wide.",
+              "To": "open",
+              "When": "!cub-open&!cub-over&fight=off"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "open",
+          "Says": "There's nothing there, only the night. And in the night, quite near, somebody's sawing wood, slowly, and breathing in between. The partner stands up. He's just remembered that he left a boat somewhere. He goes and looks for it.",
+          "Do": {
+            "Learn": "cub-open",
+            "Set": {
+              "helper": "gone"
+            }
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "bastiao",
+          "Says": "- Four nights! he shouts. Four nights I've been sitting here! - And outside, for the first time, it's quite silent.",
+          "Do": {
+            "Fight": "house"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "amelia",
+          "Says": "- She takes the stone off the lid, and carries the basket out to the step. Then she shuts the door, and turns round to the wall, and you do the same. One doesn't watch at a time like that. - After a while there's a sneeze, further off.",
+          "Do": {
+            "Learn": "cub-over",
+            "Remember": "mozambique-cub",
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "house": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Bastian",
+              "Kin": "Thief",
+              "Model": 3205051,
+              "Place": "bastiao",
+              "Boss": true
+            },
+            {
+              "Name": "His Partner",
+              "Kin": "Thief",
+              "Model": 3205070,
+              "Place": "helper",
+              "Level": -1,
+              "Unless": "cub-open"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Skin Hunter",
+              "Kin": "Thief",
+              "Model": 3205054,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Skin Hunter",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe2",
+              "Level": -1,
+              "Unless": "cub-open"
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "free": {
+          "Pay": 100,
+          "Say": "The hunters stayed for two more nights, beside a basket with a stone on it. The little one had got so quiet, they said."
+        },
+        "won": {
+          "Pay": 80,
+          "Say": "There are no new scratches. Amelia hasn't had the old ones planed off. She shows them to people who'd like to leave something with her for a day or two."
+        }
+      }
+    },
+    {
+      "Key": "mozambique-candles",
+      "Name": "Who Ate the Candles?",
+      "Kind": "find",
+      "Map": 1993909,
+      "Landform": "small chapel at the edge of the trees",
+      "Hearsay": "The chapel's empty the whole month, till the priest comes round. And every month there are fewer candles.",
+      "Piece": "OVR12904",
+      "Arrive": "The priest comes one Sunday in the month. - He takes off his cap at the door. - But somebody's been here since then. Somebody who doesn't close the shutters.",
+      "People": [],
+      "Things": {
+        "candles": "candles",
+        "note": "note",
+        "bird": "bird",
+        "trunk": "trunk"
+      },
+      "Talk": [
+        {
+          "Id": "candles",
+          "Says": "Six candles on the altar. They haven't been burnt. They've been eaten, from the top, down to where one can't get at them. The wicks are standing up in the air, quite clean, like fishbones on a plate.",
+          "Instead": [
+            {
+              "When": "candles-over",
+              "Says": "Six wicks. One has to admit that it's neat work."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Set a snare of thread.",
+              "To": "snare",
+              "When": "!candles-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "note",
+          "Says": "Three mousetraps, and none of them has been touched. Beside them there's a note: 'I know that it's one of you boys. Inácio, sacristan.' Somebody's walked across it with wax on their feet. Small feet. Two toes in front, and two behind.",
+          "Do": {
+            "Learn": "candles-feet"
+          }
+        },
+        {
+          "Id": "bird",
+          "Says": "A small brown bird, and there's nothing special about it. It chatters at you. It flies on to the next tree, and looks round to see where you've got to, and chatters again.",
+          "Instead": [
+            {
+              "When": "candles-over",
+              "Says": "It isn't here. It's got a whole country to look after."
+            },
+            {
+              "When": "candles-feet",
+              "Says": "A small brown bird, with two toes in front, two behind, and wax on its beak. It chatters at you, flies on to the next tree, and looks round to see where you've got to."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Follow it.",
+              "To": "follow",
+              "When": "!candles-over"
+            },
+            {
+              "Text": "It's only a bird.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "follow",
+          "Says": "From tree to tree it waits for you, and it scolds when you dawdle. Then all at once it's quiet. You're standing in front of a hollow trunk, and the trunk's humming. So that's how it is. It knows where the wax grows, but it can't open the cupboard.",
+          "Do": {
+            "Learn": "candles-trunk"
+          }
+        },
+        {
+          "Id": "trunk",
+          "Says": "A dead tree, and it's hollow. If one puts one's ear against it there's a whole town inside.",
+          "Instead": [
+            {
+              "When": "candles-over",
+              "Says": "The town's rebuilding."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Smoke, an axe, and a comb for the bird.",
+              "To": "share",
+              "When": "candles-trunk&!candles-over"
+            },
+            {
+              "Text": "Smoke, an axe, and take the lot.",
+              "To": "all",
+              "When": "candles-trunk&!candles-over"
+            },
+            {
+              "Text": "Better not.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "share",
+          "Says": "Honey for you, wax for the altar, and one whole comb on a stump. The bird looks at it from the left, and from the right. Then it eats, and it leaves nothing but the honey. That it's never cared for.",
+          "Do": {
+            "Learn": "candles-over",
+            "Remember": "mozambique-candles",
+            "Feel": [
+              {
+                "Effect": "ROAD_FED",
+                "Why": "from honey out of a hollow tree"
+              }
+            ],
+            "End": "share"
+          }
+        },
+        {
+          "Id": "all",
+          "Says": "You scrape it out down to the last crumb. The bird's sitting on its branch, and it isn't chattering any more. It's only looking. You've seldom been looked at like that by anything so small.",
+          "Do": {
+            "Learn": "candles-over",
+            "Remember": "mozambique-candles",
+            "End": "all"
+          }
+        },
+        {
+          "Id": "snare",
+          "Says": "A loop of thread round the candlestick, very fine. You wait outside. In the evening there's one brown feather hanging in it, and the snare's been pulled tight round nothing. Outside it's quiet. Nobody's chattering now.",
+          "Do": {
+            "Learn": "candles-over",
+            "Remember": "mozambique-candles",
+            "End": "snare"
+          }
+        }
+      ],
+      "Ends": {
+        "share": {
+          "Pay": 100,
+          "Say": "There are six new candles on the altar, and a seventh, a little to one side, by the open shutter. That one's never lit. Inácio says that he doesn't know anything about it."
+        },
+        "all": {
+          "Pay": 80,
+          "Say": "People here always leave it something. Whoever doesn't, they say, will be called again, and the next time it won't be bees. So far you haven't been called."
+        },
+        "snare": {
+          "Pay": 60,
+          "Say": "Inácio's bought candles of mutton fat. Nobody eats those. As soon as they're lit one knows why."
+        }
+      }
+    },
+    {
+      "Key": "mozambique-wall",
+      "Name": "The Wall That Breathes",
+      "Kind": "find",
+      "Unknown": true,
+      "Map": 1993910,
+      "Landform": "empty hut in the first rain",
+      "Hearsay": "There's a hut by the river that nobody lives in. But they do say good evening to it.",
+      "Piece": "OVR12903",
+      "Arrive": "The first rain. One can smell it. - He puts his cap under his shirt, so that it stays dry. - Listen. Not to the roof. To the wall.",
+      "People": [],
+      "Things": {
+        "wall": "wall",
+        "stool": "stool",
+        "hole": "hole"
+      },
+      "Talk": [
+        {
+          "Id": "wall",
+          "Says": "River mud, two hands thick, and the whole summer's dried it. You lay your palm on it. It's cool. Then it rises, by about the thickness of a straw, and sinks again.",
+          "Answers": [
+            {
+              "Text": "Put your ear to it.",
+              "To": "ear"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "ear",
+          "Says": "First you hear your own blood. Then, very slowly, something else: in, and a long nothing, and out. You count up to forty in between. When you stand up again you notice that you've been breathing along with it."
+        },
+        {
+          "Id": "stool",
+          "Says": "A stool, close up against the wall, and beside it a bowl of porridge, still warm. The floor in front of it is worn smooth by two feet. Somebody's been sitting here, evening after evening. There aren't any footprints outside in the mud."
+        },
+        {
+          "Id": "hole",
+          "Says": "The roof's letting the rain in, and the water runs down the wall. Where it's dark and wet there's a hole, no wider than a finger, with a rim as smooth as a cup. In the hole there's a bubble. It gets larger, and smaller.",
+          "Instead": [
+            {
+              "When": "wall-over",
+              "Says": "The wall's wet, and it shines. You keep your hands to yourself."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Cut the lump out, carefully.",
+              "To": "cut",
+              "When": "!wall-over"
+            },
+            {
+              "Text": "Mend the roof, and leave it in peace.",
+              "To": "roof",
+              "When": "!wall-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "cut",
+          "Says": "You've got a lump of mud in your arms, as big as a loaf. It grunts. Inside there's a skin like paper, and in the skin something's lying rolled up, with its tail across its eyes. It's a fish.",
+          "Answers": [
+            {
+              "Text": "Carry it down to the river.",
+              "To": "river",
+              "When": "!wall-over"
+            },
+            {
+              "Text": "Put it back, and wet the wall.",
+              "To": "back",
+              "When": "!wall-over"
+            }
+          ]
+        },
+        {
+          "Id": "river",
+          "Says": "The water takes the mud away, a little at a time, and nothing happens. Then it unrolls itself, and comes up for one breath, like somebody coming up from a cellar, and it's gone. It's slept through a whole summer, in a wall.",
+          "Do": {
+            "Learn": "wall-over",
+            "Remember": "mozambique-wall",
+            "Feel": [
+              {
+                "Effect": "ROAD_CLEAR",
+                "Why": "from a sleeper woken in the rain"
+              }
+            ],
+            "End": "river"
+          }
+        },
+        {
+          "Id": "back",
+          "Says": "You fit it in again, and smooth the edges over with wet hands. For a while there's nothing at all. Then the wall takes a breath, a deep one, like somebody who's turned over in bed.",
+          "Do": {
+            "Learn": "wall-over",
+            "Remember": "mozambique-wall",
+            "End": "back"
+          }
+        },
+        {
+          "Id": "roof",
+          "Says": "You push the thatch together, and tie it, till not a drop comes through. The dark patch gets smaller. The breathing gets slower, and slower, and at last you can't say any more whether it's the wall or only you.",
+          "Do": {
+            "Learn": "wall-over",
+            "Remember": "mozambique-wall",
+            "End": "roof"
+          }
+        }
+      ],
+      "Ends": {
+        "river": {
+          "Pay": 100,
+          "Say": "You went past the hut once more. The gap had been filled in with fresh mud, and there wasn't anybody there. You laid your hand on it. It was breathing."
+        },
+        "back": {
+          "Pay": 100,
+          "Say": "In the morning the bowl was empty. Beside it stood a second one, full, and a second stool."
+        },
+        "roof": {
+          "Pay": 80,
+          "Say": "It'll have to wait for another rain now. It seems to be good at that. The porridge had been put on the other side, where you'd been standing."
+        }
+      }
+    },
+    {
+      "Key": "mozambique-silver",
+      "Name": "The Silver Grows Here",
+      "Kind": "riddle",
+      "Map": 1993911,
+      "Landform": "bare hill with two holes",
+      "Hearsay": "A captain's found silver in our hill. We've lived on it for two hundred years, and never noticed.",
+      "Piece": "OVR12907",
+      "Arrive": "Silver, he says. In that hill. - He looks at the spades, and at the two holes, and at the man who's smiling. - My grandfather would've liked to know that. He only ever found stones.",
+      "People": [
+        {
+          "Id": "sequeira",
+          "Name": "Captain Sequeira",
+          "Title": "Has Found Silver",
+          "Model": 3201057,
+          "Page": "sequeira"
+        },
+        {
+          "Id": "chuma",
+          "Name": "Chuma",
+          "Title": "Showed Him Where",
+          "Model": 3205014,
+          "Page": "chuma"
+        }
+      ],
+      "Things": {
+        "first": "first",
+        "second": "second",
+        "pit": "pit"
+      },
+      "Talk": [
+        {
+          "Id": "sequeira",
+          "Who": "sequeira",
+          "Says": "Two stones, on one morning, and both of them half silver! I'm sending for two hundred men. - And the third stone? - He looks into the hole. - It's bound to come. Where would you go on digging?",
+          "Instead": [
+            {
+              "When": "silver-over",
+              "Says": "I've written to the king. A short letter. - He reads it through. - It's getting shorter."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Nowhere. That's the whole mine.",
+              "To": "whole",
+              "When": "silver-fit&!silver-over"
+            },
+            {
+              "Text": "Ask your guide who buried them.",
+              "To": "guide",
+              "When": "silver-dug&!silver-over"
+            },
+            {
+              "Text": "Deeper. And more to the left.",
+              "To": "deeper",
+              "When": "!silver-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "chuma",
+          "Who": "chuma",
+          "Says": "He wanted silver, and I showed him some. He gave me cloth. Everybody's happy. - He's still smiling, but not with his eyes. - How many men did he say? Two hundred? Two hundred men eat up a village in a week.",
+          "Instead": [
+            {
+              "When": "silver-fit",
+              "Says": "- He looks at your hands. - It was the only one we had, he says quietly. My father brought it from far away. I thought, if he's got silver, he'll go home."
+            }
+          ]
+        },
+        {
+          "Id": "first",
+          "Says": "It's from the hole on the left: heavy and grey, with a bright vein running across it. On one side it's rough, as if it had been broken.",
+          "Do": {
+            "Learn": "silver-first"
+          }
+        },
+        {
+          "Id": "second",
+          "Says": "It's from the hole on the right, forty steps away. Heavy, and grey, with a bright vein. On one side it's rough.",
+          "Answers": [
+            {
+              "Text": "Hold it against the other one.",
+              "To": "fit",
+              "When": "silver-first&!silver-fit"
+            },
+            {
+              "Text": "Put it back.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "fit",
+          "Says": "They shut like a door. The vein runs from one into the other, without a gap. They were lying forty steps apart in the hill, and they're one stone.",
+          "Do": {
+            "Learn": "silver-fit"
+          }
+        },
+        {
+          "Id": "pit",
+          "Says": "Knee-deep, and dug in a hurry. In the side of the hole one can see the earth lying in layers: brown, then grey, and then, right at the bottom, grass. It's still green.",
+          "Do": {
+            "Learn": "silver-dug"
+          }
+        },
+        {
+          "Id": "whole",
+          "Who": "sequeira",
+          "Says": "- He fits them together, and takes them apart, and fits them together again. - So I've got all of it, he says at last. - Every bit. - He thinks about that. Then he wraps the mine in his handkerchief. - There can't be many governors who can say so.",
+          "Do": {
+            "Learn": "silver-over",
+            "Remember": "mozambique-silver",
+            "End": "whole"
+          }
+        },
+        {
+          "Id": "guide",
+          "Who": "sequeira",
+          "Says": "- He turns round. Where Chuma was standing there's a spade, and the cloth's hanging over it, neatly folded. It's all there. - He's given it back, says the captain. He needn't have done that! - And he sends for the two hundred men, because now he's angry.",
+          "Do": {
+            "Learn": "silver-over",
+            "Remember": "mozambique-silver",
+            "End": "guide"
+          }
+        },
+        {
+          "Id": "deeper",
+          "Who": "sequeira",
+          "Says": "- To the left! says the captain. That's just what I've been saying! - Behind him Chuma looks at the ground to the left. Then he looks at you, thoughtfully, and nods. The soil's particularly good there.",
+          "Do": {
+            "Learn": "silver-over",
+            "Remember": "mozambique-silver",
+            "End": "deeper"
+          }
+        }
+      ],
+      "Ends": {
+        "whole": {
+          "Pay": 100,
+          "Say": "The two hundred men were turned round before they'd even arrived. The mine's on a shelf now, in two pieces, and it's dusted once a week."
+        },
+        "deeper": {
+          "Pay": 80,
+          "Say": "They dug forty holes, all to the left, and then they went home. The village has planted yams in them. Never in their lives have they had such a well-dug field."
+        },
+        "guide": {
+          "Pay": 60,
+          "Say": "The two hundred came to an empty village. The people had taken everything with them, down to the pots. In the silver mine there was a hen, and she got away too."
+        }
+      }
+    },
+    {
+      "Key": "mozambique-tamarind",
+      "Name": "The Tree Goes to Bed",
+      "Kind": "rest",
+      "Map": 1993912,
+      "Landform": "big tamarind at sunset",
+      "Hearsay": "There's a tree over there that keeps better hours than I do.",
+      "Piece": "OVR12906",
+      "Arrive": "We'll stay here for the night. - He hangs his load on a branch, very quietly. - But don't talk so loudly. It goes to bed before we do.",
+      "People": [
+        {
+          "Id": "neema",
+          "Name": "Neema",
+          "Title": "It's Her Turn Today",
+          "Model": 3203005,
+          "Page": "neema"
+        },
+        {
+          "Id": "zainabu",
+          "Name": "Zainabu",
+          "Title": "Her Grandmother",
+          "Model": 3203002,
+          "Page": "zainabu"
+        }
+      ],
+      "Things": {
+        "leaves": "leaves",
+        "mats": "mats"
+      },
+      "Talk": [
+        {
+          "Id": "neema",
+          "Who": "neema",
+          "Says": "Ssh. It's just shutting. - She's pointing upwards. - Somebody has to say good night to it, every evening. Otherwise it doesn't sleep. - Has anybody ever forgotten? - Never! she says. That's why nobody knows what would happen.",
+          "Instead": [
+            {
+              "When": "tamarind-over",
+              "Says": "Ssh."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Good night, tree.",
+              "To": "night",
+              "When": "!tamarind-over"
+            },
+            {
+              "Text": "I'll just sit down here for a while.",
+              "To": "sit",
+              "When": "!tamarind-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "zainabu",
+          "Who": "zainabu",
+          "Says": "I used to say it, when I was her size. It didn't listen to me either. - She breaks open a brown pod, and holds it out to you. - Suck that. - It's so sour that your ears move. - Good for the stomach, she says, and she watches with interest."
+        },
+        {
+          "Id": "leaves",
+          "Says": "They're made up of many little leaves, in two rows, like a feather. Now the two rows are folding together, pair by pair, from the outside inwards. By the time the sun's touching the hill the whole tree's got thinner."
+        },
+        {
+          "Id": "mats",
+          "Says": "Mats, all round the trunk, and each of them has got its own hollow in the ground. A great many people have slept here. The hollows at the edge are small ones."
+        },
+        {
+          "Id": "night",
+          "Who": "neema",
+          "Says": "- You say it. - Louder, says Neema. It's all the way up there. - You say it again. The last leaves close, and through the gaps one can see the stars. There are many more than there were a moment ago.",
+          "Do": {
+            "Learn": "tamarind-over",
+            "Remember": "mozambique-tamarind",
+            "Feel": [
+              {
+                "Effect": "ROAD_RESTED",
+                "Why": "from a night under the tamarind"
+              }
+            ],
+            "End": "night"
+          }
+        },
+        {
+          "Id": "sit",
+          "Says": "You only wanted to sit down. Somebody puts a mat under your head, and somebody whispers good night. You'd like to say that you aren't asleep. But she didn't mean you.",
+          "Do": {
+            "Learn": "tamarind-over",
+            "Remember": "mozambique-tamarind",
+            "Feel": [
+              {
+                "Effect": "ROAD_RESTED",
+                "Why": "from a night under the tamarind"
+              }
+            ],
+            "End": "sit"
+          }
+        }
+      ],
+      "Ends": {
+        "night": {
+          "Pay": 100,
+          "Say": "With the first light it opened again, one leaf after the other. Neema says that it slept well. She'd asked."
+        },
+        "sit": {
+          "Pay": 100,
+          "Say": "Neema woke you, because the tree was up already. It had complained about somebody's snoring, she said. She was looking at me."
+        }
+      }
+    },
+    {
+      "Key": "mozambique-ophir",
+      "Name": "The Lord of Ophir",
+      "Kind": "last",
+      "Twist": "a treasure hunter has dug away the ground from under old stone walls and still pays his diggers with promises; whoever learns from the mason's granddaughter which wall is safe can tell the diggers, and they go home before it starts",
+      "Map": 1993921,
+      "Landform": "stone enclosure on a hill",
+      "Hearsay": "",
+      "Piece": "OVR12901",
+      "Arrive": "No mortar. Not a crumb of it. - He's laid his hand on the wall. - One stone holds the next. It's like a rope: it's all good, till somebody pulls out one strand. - He looks down at the holes. - And somebody's pulling.",
+      "People": [
+        {
+          "Id": "rudo",
+          "Name": "Rudo",
+          "Title": "A Mason's Granddaughter",
+          "Model": 3205012,
+          "Page": "rudo"
+        },
+        {
+          "Id": "lord",
+          "Name": "The Lord of Ophir",
+          "Model": 3201059,
+          "Page": "lord",
+          "When": "fight=off"
+        },
+        {
+          "Id": "gwaze",
+          "Name": "Gwaze",
+          "Title": "Hired to Dig",
+          "Model": 3205010,
+          "Page": "gwaze",
+          "When": "fight=off&diggers=there"
+        }
+      ],
+      "Things": {
+        "wall": "wall",
+        "book": "book",
+        "rock": "rock"
+      },
+      "Talk": [
+        {
+          "Id": "rudo",
+          "Who": "rudo",
+          "Says": "My grandfather built that piece, by the gate. One lights a fire on the bare rock, and pours water on it, and it comes off in slices, like bread. Then one lays them, for the rest of one's life. - She looks across. - He's told me that it was a queen, with ships. I asked him whether she'd had blisters.",
+          "Instead": [
+            {
+              "When": "fight=won",
+              "Says": "I'll begin with the gate. After that we'll see."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Which of the walls is still safe?",
+              "To": "safe",
+              "When": "!ophir-safe&fight=off"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "safe",
+          "Who": "rudo",
+          "Says": "His. By the gate. He's dug the ground out from under all the others. He's looking for the queen's cellar. - She lowers her voice. - If they come down, they'll come down on the men who are digging. I've told them. But he's told them that they'll be paid tomorrow.",
+          "Do": {
+            "Learn": "ophir-safe"
+          }
+        },
+        {
+          "Id": "lord",
+          "Who": "lord",
+          "Says": "Strangers built this! It's quite obvious. Sheba, Solomon, Ophir! I'd worked it all out before I ever came here. - He hasn't once looked at the wall. - And the owners are dead, therefore it belongs to the finder. You may call me my lord.",
+          "Answers": [
+            {
+              "Text": "The owner's standing over there, by the gate.",
+              "To": "fight"
+            },
+            {
+              "Text": "I'll leave you to your cellar.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "gwaze",
+          "Who": "gwaze",
+          "Says": "Three weeks, and not one length of cloth yet. We'll be paid in the queen's gold, he says. - He looks up. - It creaks. Stones don't creak, do they?",
+          "Answers": [
+            {
+              "Text": "They do when there's nothing left under them. Go home.",
+              "To": "go",
+              "When": "ophir-safe&fight=off"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "go",
+          "Who": "gwaze",
+          "Says": "- He leans his spade against the wall, and thinks better of it, and lays it on the ground. Then he whistles, and somewhere behind the wall a second spade's laid down. - Not to be paid, he says. We can do that at home as well.",
+          "Do": {
+            "Learn": "ophir-gone",
+            "Set": {
+              "diggers": "gone"
+            }
+          }
+        },
+        {
+          "Id": "wall",
+          "Says": "Flat grey stones, one course on the other, as even as knitting, and along the top there's a band of zigzag. One couldn't push a knife in between. Down below there's a hole that a man could crawl into. Dust is trickling out of it."
+        },
+        {
+          "Id": "book",
+          "Says": "A thick book, with slips of paper in it. Wherever it says gold, there's a slip. In one place it says that the people of the country build such houses for their lords. There he's written in the margin: 'Surely not.'"
+        },
+        {
+          "Id": "rock",
+          "Says": "A bald dome of rock, black from old fires, and beside it a pile of slabs, all of them as thick as a hand. There's a mark on them, two strokes and a bow. The same mark's on the wall by the gate, a hundred times."
+        },
+        {
+          "Id": "fight",
+          "Who": "lord",
+          "Says": "- By the gate? he says. That's a girl! - He draws his sword. It's got a crown on it. He's had that put on himself.",
+          "Do": {
+            "Fight": "walls"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "rudo",
+          "Says": "- She looks into every hole. Then she takes his book, and opens it at the place where he wrote 'Surely not'. She doesn't write his letters, so she draws: a fire, a stone, a man who's laying it. And beside him a girl who's handing him the next one.",
+          "Do": {
+            "Learn": "ophir-over",
+            "Remember": "mozambique-ophir",
+            "End": "treasure"
+          }
+        }
+      ],
+      "Fights": {
+        "walls": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "way1",
+              "way2",
+              "way3",
+              "way4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "The wall! Get away from under it!",
+            "Says": "One stone slides out, then the one above it, and then a piece of the wall comes down."
+          },
+          "Foes": [
+            {
+              "Name": "The Lord of Ophir",
+              "Kin": "Thief",
+              "Model": 3201059,
+              "Place": "lord",
+              "Boss": true
+            },
+            {
+              "Name": "Hired Sword",
+              "Kin": "Thief",
+              "Model": 3205048,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Digger with a Spade",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe2",
+              "Level": -1,
+              "Unless": "ophir-gone"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Hired Sword",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Digger with a Spade",
+              "Kin": "Thief",
+              "Model": 3205070,
+              "Place": "foe4",
+              "Level": -1,
+              "Unless": "ophir-gone"
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "What he'd dug up has gone back under the wall. The diggers had their three weeks' pay out of his own purse, and you had the rest of it. The gate's been mended already. There are two strokes and a bow on it, and beside them there's a new mark, small and round. Rudo says that it's a blister."
+        }
+      }
+    },
+    {
+      "Key": "mozambique-lion",
+      "Name": "The Lion in the Boatyard",
+      "Kind": "last",
+      "Twist": "a lion has settled down beside a half-built boat because of the fish oil, and the old boat sewer has been sitting in the boat for two nights; he has let down a rope and laid a loop round the sleeping lion; whoever makes the other end fast to the mooring post has a lion that cannot get far",
+      "Map": 1993922,
+      "Landform": "boatyard on the beach at night",
+      "Hearsay": "",
+      "Piece": "OVR12902",
+      "Arrive": "They sew the boats here. I learned rope on this beach. - He's speaking very softly. - Up there in the boat there's somebody at work. And next to it there's somebody asleep. We don't want to disturb the second one.",
+      "People": [
+        {
+          "Id": "bakari",
+          "Name": "Bakari",
+          "Title": "Sews Boats",
+          "Model": 3203012,
+          "Page": "bakari"
+        },
+        {
+          "Id": "lion",
+          "Name": "The Lion",
+          "Model": 3324080,
+          "Page": "lion",
+          "When": "fight=off"
+        }
+      ],
+      "Things": {
+        "post": "post",
+        "oil": "oil",
+        "seam": "seam"
+      },
+      "Talk": [
+        {
+          "Id": "bakari",
+          "Who": "bakari",
+          "Says": "This is the second night. It came because of the oil. I went up, and it lay down. - He pulls a thread through, and knots it. - One's got to do something with one's hands. I'm on the third row of stitches now. It's only supposed to have one.",
+          "Instead": [
+            {
+              "When": "fight=won",
+              "Says": "I'll just finish this row."
+            },
+            {
+              "When": "lion-tied",
+              "Says": "Two turns? Good. - He bites off his thread. - Then you may wake it. I'll stay up here, if you don't mind."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Can we get it away from here?",
+              "To": "loop",
+              "When": "!lion-loop&fight=off"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "loop",
+          "Who": "bakari",
+          "Says": "I've let down a rope, with a loop. It took me half the night. It's lying in the middle, like an egg in a nest. - He points to the beach. - But the other end's over there by the post, and I wasn't going to climb down and tie it. You're down already.",
+          "Do": {
+            "Learn": "lion-loop"
+          }
+        },
+        {
+          "Id": "lion",
+          "Says": "It's lying in the shavings, stretched out, as long as a canoe. Its paws are twitching. There's a shine of oil on its whiskers, and each time it breathes out the shavings fly up.",
+          "Answers": [
+            {
+              "Text": "Get up. This is a shipyard.",
+              "To": "fight"
+            },
+            {
+              "Text": "Go away on tiptoe.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "post",
+          "Says": "A mooring post, as thick as a man, with grooves worn into it by all the ropes. Beside it, in the sand, lies the end of a new one.",
+          "Instead": [
+            {
+              "When": "lion-tied",
+              "Says": "Two turns and a hitch, and one more for the lion."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Two turns, and a hitch.",
+              "To": "tie",
+              "When": "lion-loop&!lion-tied&fight=off"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "tie",
+          "Says": "Two turns and a hitch, and then one more, for the lion. The rope tightens a little, all the way across the beach. By the boat an ear turns round. Then it turns back again.",
+          "Do": {
+            "Learn": "lion-tied",
+            "Set": {
+              "rope": "tied"
+            }
+          }
+        },
+        {
+          "Id": "oil",
+          "Says": "Shark's liver, boiled down. It keeps the worms out of the wood, and most people out of the yard. All round the pot somebody's been licking, with a tongue as broad as a hand."
+        },
+        {
+          "Id": "seam",
+          "Says": "There isn't a nail in the whole boat. The planks are sewn together, edge to edge, with coconut thread. At the front there's a stitch for every finger's width. Where he's sitting now it looks like the collar of a shirt."
+        },
+        {
+          "Id": "fight",
+          "Says": "It gets up. It takes some time, because there's a great deal of it. And behind the timber a second pair of eyes opens.",
+          "Do": {
+            "Fight": "yard"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "bakari",
+          "Says": "- He climbs down at last, one leg after the other. He's been sitting for two days. He looks at the lion, and then he walks once round the boat, and runs his thumb along the seam. - Nobody's going to pay me for that, he says. That's work for three boats.",
+          "Do": {
+            "Learn": "lion-over",
+            "Remember": "mozambique-lion",
+            "End": "treasure"
+          }
+        }
+      ],
+      "Fights": {
+        "yard": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "way1",
+              "way2",
+              "way3",
+              "way4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "It's going to jump! Not there!",
+            "Says": "It lands, and half the beach goes up with it."
+          },
+          "Foes": [
+            {
+              "Name": "The Lion",
+              "Model": 3324080,
+              "Place": "lion",
+              "Boss": true,
+              "Unless": "lion-tied"
+            },
+            {
+              "Name": "The Lion",
+              "Model": 3324080,
+              "Place": "lion",
+              "Boss": true,
+              "Hp": 88,
+              "Unless": "!lion-tied"
+            },
+            {
+              "Name": "Lioness",
+              "Model": 3324081,
+              "Place": "foe1",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Lioness",
+              "Model": 3324081,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "The owner had promised something extra for every day by which it was finished early. It was seventeen days. Bakari went halves with you. The boat hasn't let in one drop, and now they all want to know how he does it."
+        }
+      }
+    }
+  ],
+  "Pieces": [
+    {
+      "Item": "OVR12901",
+      "Kind": "weapon",
+      "From": "the gold river, the timber clearing and the stone walls"
+    },
+    {
+      "Item": "OVR12902",
+      "Kind": "weapon",
+      "From": "the dealer's road, the house with the scratched door and the boatyard"
+    },
+    {
+      "Item": "OVR12903",
+      "Kind": "clothes",
+      "From": "the ferry at low tide and the hut in the rain"
+    },
+    {
+      "Item": "OVR12904",
+      "Kind": "hat",
+      "From": "the ivory yard and the chapel"
+    },
+    {
+      "Item": "OVR12906",
+      "Kind": "recipe",
+      "From": "the lagoon and the tamarind"
+    },
+    {
+      "Item": "OVR12907",
+      "Kind": "recipe",
+      "From": "the beach of the old boat and the hill with two holes"
+    }
+  ],
+  "Goods": [
+    {
+      "Item": "IDName00003422",
+      "Amount": 2,
+      "AmountMax": 4,
+      "ChancePercent": 25
+    },
+    {
+      "Item": "IDName00003411",
+      "Amount": 1,
+      "AmountMax": 2,
+      "ChancePercent": 15
+    },
+    {
+      "Item": "IDName00003440",
+      "Amount": 1,
+      "AmountMax": 2,
+      "ChancePercent": 15
+    },
+    {
+      "Item": "IDName00003482",
+      "Amount": 1,
+      "AmountMax": 1,
+      "ChancePercent": 6
+    },
+    {
+      "Item": "IDName00003477",
+      "Amount": 1,
+      "AmountMax": 1,
+      "ChancePercent": 8
+    },
+    {
+      "Item": "OVR12910",
+      "Amount": 1,
+      "AmountMax": 3,
+      "ChancePercent": 20
+    },
+    {
+      "Item": "OVR12911",
+      "Amount": 1,
+      "AmountMax": 3,
+      "ChancePercent": 20
+    },
+    {
+      "Item": "OVR12912",
+      "Amount": 1,
+      "AmountMax": 2,
+      "ChancePercent": 15
+    },
+    {
+      "Item": "OVR12913",
+      "Amount": 1,
+      "AmountMax": 2,
+      "ChancePercent": 20
+    }
+  ]
+}

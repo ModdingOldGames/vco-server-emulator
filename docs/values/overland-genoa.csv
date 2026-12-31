@@ -1,0 +1,24 @@
+area,location,key,value,client070,period,bbo,class,source,reason,decided
+overland,data/game/overland/articles/genoa.json,Articles.OVR1502.Set.NeedSkillLevel,24,-,-,-,reborn-addition,docs/design/expeditions.md,"the level of the city in the plan (24)",2026-12-27
+overland,data/game/overland/articles/genoa.json,Articles.OVR1503.Set.NeedSkillLevel,24,-,-,-,reborn-addition,docs/design/expeditions.md,"the level of the city in the plan (24)",2026-12-27
+overland,data/game/overland/articles/genoa.json,Articles.OVR1504.Set.NeedSkillLevel,24,-,-,-,reborn-addition,docs/design/expeditions.md,"the level of the city in the plan (24)",2026-12-27
+overland,data/game/overland/articles/genoa.json,Articles.OVR1504.Set.AddDF,18,-,-,-,reborn-addition,docs/design/expeditions.md,was 8; Slate Carrier's Ring: beats the best a crafter makes for that level (5 stops); 10 and 15 stops add to the copy,2026-12-28
+overland,data/game/overland/articles/genoa.json,Articles.OVR1505.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-27
+overland,data/game/overland/articles/genoa.json,Articles.OVR1506.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-27
+overland,data/game/overland/articles/genoa.json,Articles.OVR1510.Price,60,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-27
+overland,data/game/overland/articles/genoa.json,Articles.OVR1511.Price,240,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-27
+overland,data/game/overland/articles/genoa.json,Articles.OVR1511.Heal,250,-,-,-,reborn-addition,docs/design/expeditions.md,"a small help on the road, below the shops' own of this level",2026-12-27
+overland,data/game/overland/articles/genoa.json,Articles.OVR1512.Price,320,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-27
+overland,data/game/overland/articles/genoa.json,Articles.OVR1512.Sp,85,-,-,-,reborn-addition,docs/design/expeditions.md,"a small help on the road, below the shops' own of this level",2026-12-27
+overland,data/game/overland/recipes/genoa.json,{Name=OVR1511}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"two for one round of work, as with the recipes of Athens",2026-12-27
+overland,data/game/overland/recipes/genoa.json,{Name=OVR1511}.Seconds,3,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-27
+overland,data/game/overland/recipes/genoa.json,{Name=OVR1511}.SkillLevel,14,-,-,-,reborn-addition,docs/design/expeditions.md,"below the level of the city, so that the finder can use it",2026-12-27
+overland,data/game/overland/recipes/genoa.json,{Name=OVR1511}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-27
+overland,data/game/overland/recipes/genoa.json,{Name=OVR1511}.Ingredients{Name=OVR1510}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-27
+overland,data/game/overland/recipes/genoa.json,{Name=OVR1511}.Ingredients{Name=IDName00003440}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-27
+overland,data/game/overland/recipes/genoa.json,{Name=OVR1512}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"two for one round of work, as with the recipes of Athens",2026-12-27
+overland,data/game/overland/recipes/genoa.json,{Name=OVR1512}.Seconds,3,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-27
+overland,data/game/overland/recipes/genoa.json,{Name=OVR1512}.SkillLevel,14,-,-,-,reborn-addition,docs/design/expeditions.md,"below the level of the city, so that the finder can use it",2026-12-27
+overland,data/game/overland/recipes/genoa.json,{Name=OVR1512}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-27
+overland,data/game/overland/recipes/genoa.json,{Name=OVR1512}.Ingredients{Name=IDName00003421}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-27
+overland,data/game/overland/recipes/genoa.json,{Name=OVR1512}.Ingredients{Name=IDName00003434}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-27

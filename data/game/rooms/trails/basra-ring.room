@@ -1,0 +1,54 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1993305 basra-ring trail
+state fight copy off|on|won
+place entrance -2 0 -23 5 0
+place packmaster -4.6 0.022 -11 35 0
+place mutar 0 0.02 9 185 0
+place b1 -2.3 0.02 5.6 205 0
+place b2 2.4 0.02 5.5 155 0
+place b3 4.7 0.02 9.2 90 0
+place b4 -4.7 0.02 9.4 270 0
+place b5 0.2 0.02 13 0 0
+place foe1 7.8 0.02 -1.8 290 0
+place foe2 8.4 0.02 3.2 260 0
+place foe3 -8 0.02 -0.8 80 0
+place foe4 -5.4 0.02 -4 40 0
+trigger fire use -7.4 0.02 2 0.9 - - keep - - look -
+trigger tracks use 8 0.02 1 0.9 - - keep - - look -
+block rock -14.475 19.675 0.395 0.395 0 -0.551 0.41 -
+block rock 23.292 10.882 0.433 0.433 0 -0.52 0.485 -
+block palm -55.11 -16.376 0.184 0.184 0 -0.383 3.117 -
+block palm -54.865 -15.031 0.184 0.184 0 -0.383 3.117 -
+block palm -32.742 -33.462 0.176 0.176 0 -0.487 3.013 -
+block palm -32.67 -32.156 0.176 0.176 0 -0.487 3.013 -
+block palm 23.102 46.725 0.189 0.189 0 -0.476 3.024 -
+block palm 22.505 47.998 0.189 0.189 0 -0.476 3.024 -
+block palm 32.126 -47.196 0.303 0.303 0 -0.461 3.039 -
+block palm 29.958 -47.828 0.303 0.303 0 -0.461 3.039 -
+block palm 34.916 -6.673 0.234 0.234 0 -0.52 2.98 -
+block palm 35.672 -5.101 0.234 0.234 0 -0.52 2.98 -
+block palm -39.554 28.591 0.235 0.235 0 -0.507 2.993 -
+block palm -39.046 26.921 0.235 0.235 0 -0.507 2.993 -
+block palm 36.368 41.627 0.286 0.286 0 -0.573 2.927 -
+block palm 34.921 40.066 0.286 0.286 0 -0.573 2.927 -
+block palm 33.708 -16.645 0.306 0.306 0 -0.495 3.005 -
+block palm 32.067 -15.065 0.306 0.306 0 -0.495 3.005 -
+block palm -51.76 1.19 0.212 0.212 0 -0.366 3.134 -
+block palm -52.733 2.428 0.212 0.212 0 -0.366 3.134 -
+block palm -25.036 -16.792 0.264 0.264 0 -0.56 2.94 -
+block palm -26.995 -16.927 0.264 0.264 0 -0.56 2.94 -
+block palm -33.673 -3.717 0.268 0.268 0 -0.461 3.039 -
+block palm -34.329 -5.603 0.268 0.268 0 -0.461 3.039 -
+block palm 7.281 -33.202 0.292 0.292 0 -0.522 2.978 -
+block palm 6.282 -31.271 0.292 0.292 0 -0.522 2.978 -
+block palm 10.259 -33.612 0.276 0.276 0 -0.527 2.973 -
+block palm 12.092 -32.69 0.276 0.276 0 -0.527 2.973 -
+block palm 39.614 -18.779 0.2 0.2 0 -0.528 2.972 -
+block palm 38.926 -17.46 0.2 0.2 0 -0.528 2.972 -
+block animal -2.3 5.6 0.6 1.2 205 -0.48 1.42 -
+block animal 2.4 5.5 0.6 1.2 155 -0.48 1.42 -
+block animal 4.7 9.2 0.6 1.2 90 -0.48 1.42 -
+block animal -4.7 9.4 0.6 1.2 270 -0.48 1.42 -
+block animal 0.2 13 0.6 1.2 0 -0.48 1.42 -
+block closed -12.25 -1.25 0.5 0 0 -0.98 0.62 -
+ground -29 -29 0.5 117 117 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

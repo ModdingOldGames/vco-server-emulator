@@ -1,0 +1,2634 @@
+{
+  "Key": "san-francisco",
+  "Name": "The Fog Coast",
+  "Region": "i",
+  "Level": 114,
+  "Waymaster": {
+    "Name": "Candelaria",
+    "Model": 3201076,
+    "Scene": 1603011,
+    "X": -55,
+    "Y": 6.9,
+    "Z": 40,
+    "Facing": 1000,
+    "Greeting": "I make candles. In other places one needs them in the evening. - She looks out of the door, where there ought to be a street. - Beyond the houses it clears up, they say. Benito knows the way. He's from the big ship.",
+    "Rules": [
+      "Benito goes with you. When a stop's settled he asks: on, or back? What you've earned by then stays yours, whatever you say.",
+      "Where the path divides he tells you what he's heard about either side. In the fog one hears more than one sees. If it says \"unknown\", he's only heard that something's there.",
+      "The people who live here will tell you what they do. What they're called they tell you when they know you. So don't ask. I didn't either, and now I know four of them.",
+      "The number beside an answer is your chance out of a hundred. Look round first, and it often gets better. That's how it is with candles too.",
+      "If all of you are lying on the ground, the road's over, and Benito brings you home. And the same stop teaches you only a quarter the next time, till you've been to the end of a road. Then it counts in full again."
+    ]
+  },
+  "Packmaster": {
+    "Name": "Benito",
+    "Model": 3205001,
+    "Greeting": "Caulker, from Luzon. I kept the big ship from Manila tight for five months. - He runs his thumb along the seam of your pack. - The plank that gave way was somebody else's. That's all I've got to say about it. Shall we go?"
+  },
+  "Stops": [
+    {
+      "Key": "san-francisco-fallen-tree",
+      "Name": "Nobody Goes Round",
+      "Kind": "fight",
+      "Map": 1995801,
+      "Landform": "forest path blocked by a fallen redwood with a stair cut through it",
+      "Hearsay": "There's a tree lying across the path. Somebody's cut a stair into it, and somebody else is sitting on the stair.",
+      "Piece": "OVR14801",
+      "Arrive": "I'm looking for the seam. - Benito goes along the trunk with his hand flat on the bark. - There isn't one. That's one tree. And those are soldiers who've had enough of being soldiers.",
+      "People": [
+        {
+          "Id": "casilda",
+          "Name": "Casilda",
+          "Title": "Carries Fish",
+          "Model": 3201008,
+          "Page": "casilda"
+        },
+        {
+          "Id": "ramon",
+          "Name": "Ramon",
+          "Title": "Holds the Stair",
+          "Model": 3205054,
+          "Page": "ramon",
+          "When": "fight=off"
+        }
+      ],
+      "Things": {
+        "root": "root",
+        "bark": "bark"
+      },
+      "Talk": [
+        {
+          "Id": "casilda",
+          "Who": "casilda",
+          "Says": "Nine steps, and he wants something for every one of them. - She's put her basket down. - Round the end it takes half an hour. Nobody goes round. I've asked everybody here why not, and they all said that nobody goes round.",
+          "Instead": [
+            {
+              "When": "tree-over",
+              "Says": "Nine steps. I've counted them, now that one can."
+            }
+          ]
+        },
+        {
+          "Id": "ramon",
+          "Who": "ramon",
+          "Says": "We cut this stair. Nine steps, four men, two axes. - He's sitting on the fifth one. - Whoever wants to go up it leaves his purse at the bottom. One climbs better without it.",
+          "Instead": [
+            {
+              "When": "tree-over",
+              "Says": "- He's got his arms round his knees, and he's looking at the tree."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "I climb quite well with it.",
+              "To": "fight",
+              "When": "!tree-over"
+            },
+            {
+              "Text": "Then we'll go round.",
+              "To": "round",
+              "When": "!tree-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "root",
+          "Says": "The root end's standing up like the wall of a house. The path round it was a deer path once, and it still is. There are only deer on it.",
+          "Do": {
+            "Learn": "tree-root"
+          }
+        },
+        {
+          "Id": "bark",
+          "Says": "The bark's as thick as a mattress, and soft. Under it the wood's dark red. Somebody's tried to cut a second stair here, and has stopped after two steps. One can see why. One can also see that he was cutting across the grain.",
+          "Instead": [
+            {
+              "When": "tree-over",
+              "Says": "Red wood, and a good many chips."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Split it along the grain, with wedges.",
+              "To": "split",
+              "When": "!tree-over",
+              "Else": "stuck",
+              "Check": {
+                "Skills": [
+                  "SKILL_LUMBER"
+                ],
+                "Help": [
+                  {
+                    "When": "tree-root",
+                    "Add": 10,
+                    "Say": "You've seen how it fell"
+                  }
+                ]
+              }
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "stuck",
+          "Says": "The wedge goes in up to the head, and stays there. The tree hasn't noticed anything. It took a long time to grow, and it isn't going to be hurried now."
+        },
+        {
+          "Id": "split",
+          "Who": "casilda",
+          "Says": "- It opens with a sigh, and a piece as long as a bench falls out, and after that another. Casilda's standing on your third step before you've cut the fourth. - Is this one dearer? she calls across to Ramon. - He looks at your stair. It's wider than his.",
+          "Do": {
+            "Learn": "tree-over",
+            "Remember": "san-francisco-tree",
+            "Set": {
+              "stair": "two"
+            },
+            "End": "split"
+          }
+        },
+        {
+          "Id": "round",
+          "Who": "casilda",
+          "Says": "- It's half an hour. There are ferns up to one's shoulders, and it smells of rain. Behind you there's Casilda, and behind her comes everybody who's been waiting. When you come out on the other side, Ramon's still sitting on his step, facing the wrong way.",
+          "Do": {
+            "Learn": "tree-over",
+            "Remember": "san-francisco-tree",
+            "End": "round"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "ramon",
+          "Says": "- He gets up. It takes a moment, as the step's rather low. - Everybody says that, he says. Up to the third one.",
+          "Do": {
+            "Fight": "stair"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "casilda",
+          "Says": "- She walks over him as if he were the first step, and at the top she turns round. - Nine, she says. He was right about that.",
+          "Do": {
+            "Learn": "tree-over",
+            "Remember": "san-francisco-tree",
+            "End": "fight"
+          }
+        }
+      ],
+      "Fights": {
+        "stair": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Ramon",
+              "Kin": "Thief",
+              "Model": 3205054,
+              "Place": "ramon"
+            },
+            {
+              "Name": "Deserter on the Stair",
+              "Kin": "Thief",
+              "Model": 3205049,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Deserter with an Axe",
+              "Kin": "Thief",
+              "Model": 3205050,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Deserter on the Stair",
+              "Kin": "Thief",
+              "Model": 3205049,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Deserter with an Axe",
+              "Kin": "Thief",
+              "Model": 3205050,
+              "Place": "foe4",
+              "Level": -2
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "fight": {
+          "Pay": 100,
+          "Say": "The four of them are cutting a second stair now. Casilda's told them where. She sits on the first one while they do it, with her feet up."
+        },
+        "split": {
+          "Pay": 100,
+          "Say": "There are two stairs in that tree now. One of them costs something, and nobody's on it. Ramon says that it's the principle."
+        },
+        "round": {
+          "Pay": 80,
+          "Say": "There's a proper path round the end now. Some people say it's nicer that way. Nobody can remember who said that nobody goes round."
+        }
+      }
+    },
+    {
+      "Key": "san-francisco-wax",
+      "Name": "Wax in the Sand",
+      "Kind": "fight",
+      "Map": 1995802,
+      "Landform": "beach in the fog, full of holes, below a wrecked ship",
+      "Hearsay": "Two gangs are digging on the beach, down by the wreck. Neither of them likes company.",
+      "Piece": "OVR14802",
+      "Arrive": "Wax, from Manila. Hundredweights of it, for candles. - Benito doesn't look at the wreck for long. - The plank that gave way wasn't mine. I'd like that to be known. The gangs down there have got muskets, so stay where the fog is.",
+      "People": [
+        {
+          "Id": "quiros",
+          "Name": "Quiros",
+          "Title": "Digs for Wax",
+          "Model": 3205066,
+          "Page": "quiros",
+          "When": "fight=off"
+        },
+        {
+          "Id": "bartolo",
+          "Name": "Bartolo",
+          "Title": "Has Got the Musket",
+          "Model": 3205070,
+          "Page": "bartolo",
+          "When": "fight=off"
+        },
+        {
+          "Id": "lope",
+          "Name": "Lope",
+          "Title": "Has Sat Down",
+          "Model": 3201082,
+          "Page": "lope"
+        }
+      ],
+      "Things": {
+        "block": "block",
+        "plates": "plates"
+      },
+      "Talk": [
+        {
+          "Id": "quiros",
+          "Who": "quiros",
+          "Says": "Stop there. Which gang? - He leans forward. - Ours have all got a white rag round the arm. That's how we know each other in this fog. The others are thieves. You haven't got a rag at all.",
+          "Answers": [
+            {
+              "Text": "I've lost it. I'm one of yours.",
+              "To": "fight",
+              "When": "!wax-over"
+            },
+            {
+              "Text": "How many of you were there when you landed?",
+              "To": "count",
+              "When": "!wax-over",
+              "Else": "wrong",
+              "Check": {
+                "Skills": [
+                  "SKILL_SPEECHCRAFT"
+                ],
+                "Help": [
+                  {
+                    "When": "wax-rag",
+                    "Add": 10,
+                    "Say": "You know about the other gang's idea"
+                  }
+                ]
+              }
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "bartolo",
+          "Who": "bartolo",
+          "Says": "I shoot at everybody without a rag. - He's holding the musket so that the lock stays dry. - Up to now they've all had one."
+        },
+        {
+          "Id": "lope",
+          "Who": "lope",
+          "Says": "I'm with the other gang. - He says it quietly, and he shows you his arm. - White rag. We'd thought that out so nicely. I've been digging with these people since yesterday. They share their bread. I don't know how to tell them.",
+          "Do": {
+            "Learn": "wax-rag"
+          },
+          "Instead": [
+            {
+              "When": "wax-over",
+              "Says": "I've taken the rag off. My arm was going to sleep."
+            }
+          ]
+        },
+        {
+          "Id": "block",
+          "Says": "A block of wax, as big as a hearthstone, yellow outside, and nearly white where the spade's gone in. There's a merchant's mark on it. Sand's stuck to it all round, and one mussel.",
+          "Instead": [
+            {
+              "When": "wax-over",
+              "Says": "The mussel's still there."
+            }
+          ]
+        },
+        {
+          "Id": "plates",
+          "Says": "Beside the hole there's a heap of broken plates, blue and white. They've thrown them out of the way. Somebody's been here and has gone through the heap, very carefully. All the pieces with birds on them are missing.",
+          "Do": {
+            "Learn": "wax-birds"
+          }
+        },
+        {
+          "Id": "wrong",
+          "Who": "quiros",
+          "Says": "Enough! says Quiros at once. - He looks round. - That's what a thief would ask. - Somewhere in the fog a lock clicks.",
+          "Do": {
+            "Fight": "beach"
+          }
+        },
+        {
+          "Id": "count",
+          "Who": "quiros",
+          "Says": "- Four, says Quiros. - Then he looks along the holes. There are seven men in them, and every one of them's got a white rag on. It grows very quiet. Everybody's looking at everybody's arm, and then at his own. - Bread, says somebody at last. We've eaten their bread.",
+          "Do": {
+            "Learn": "wax-over",
+            "Remember": "san-francisco-wax",
+            "End": "count"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "quiros",
+          "Says": "- Good, says Quiros. And who am I? - It's a fair question. Behind him somebody's blowing on a match.",
+          "Do": {
+            "Fight": "beach"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "lope",
+          "Says": "- Lope walks round, and takes the rags off them, one after the other. - Three of those were ours, he says. They'd never have fought side by side if one had asked them.",
+          "Do": {
+            "Learn": "wax-over",
+            "Remember": "san-francisco-wax",
+            "End": "fight"
+          }
+        }
+      ],
+      "Fights": {
+        "beach": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Quiros",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "quiros"
+            },
+            {
+              "Name": "Bartolo",
+              "Kin": "Tomb Raider Musketeer",
+              "Model": 3205070,
+              "Place": "bartolo",
+              "Level": -1,
+              "Shoots": true
+            },
+            {
+              "Name": "Digger with a White Rag",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "foe1",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Digger with a White Rag",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "foe2",
+              "Level": -1
+            },
+            {
+              "Name": "Digger with a White Rag",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe3",
+              "Level": -2
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "fight": {
+          "Pay": 100,
+          "Say": "They've put it all on one heap now, because nobody knows any more whose it was. It burns very well. One can see the beach at night again."
+        },
+        "count": {
+          "Pay": 100,
+          "Say": "There's one gang on that beach now. They've kept the rags, and they've got one left over. It's hanging on the wreck, in case somebody comes."
+        }
+      }
+    },
+    {
+      "Key": "san-francisco-salmon",
+      "Name": "A Winter's Salmon",
+      "Kind": "fight",
+      "Map": 1995803,
+      "Landform": "village by a creek at night, with drying racks and a store on posts",
+      "Hearsay": "There's a village by the creek with a whole winter's fish in its store. Since last night somebody else has known that too.",
+      "Piece": "OVR14807",
+      "Arrive": "I can smell it from here. - Benito speaks very quietly. - That's their winter, hanging there. And those people with the sacks haven't come to buy. They're off the wreck, I know two of them.",
+      "People": [
+        {
+          "Id": "keeper",
+          "Name": "The Keeper of the Store",
+          "Title": "Counts by Touch",
+          "Model": 3207001,
+          "Page": "keeper"
+        },
+        {
+          "Id": "brother",
+          "Name": "His Brother",
+          "Title": "Has Got a Bow",
+          "Model": 3206002,
+          "Page": "brother"
+        },
+        {
+          "Id": "gil",
+          "Name": "Sailor with a Sack",
+          "Title": "Walks on Tiptoe",
+          "Model": 3205065,
+          "Page": "gil",
+          "When": "fight=off"
+        }
+      ],
+      "Things": {
+        "store": "store",
+        "sacks": "sacks"
+      },
+      "Talk": [
+        {
+          "Id": "keeper",
+          "Who": "keeper",
+          "Says": "I hung them up, so I know how many there are. - He's standing in the shadow of a house, and he doesn't look round. - Four men, and a fifth by the creek. My brother's got the path. You can have the other side, if you want it.",
+          "Instead": [
+            {
+              "When": "salmon-over",
+              "Says": "I'm counting. - He does it with one hand, in the dark, and he doesn't make a mistake."
+            }
+          ]
+        },
+        {
+          "Id": "brother",
+          "Who": "brother",
+          "Says": "We heard them when they were still up on the ridge. One of them sneezes. - There's an arrow lying across his knee. - The keeper says: Not before they've all got something on their backs. One runs badly like that.",
+          "Instead": [
+            {
+              "When": "salmon-over",
+              "Says": "He's still sneezing."
+            }
+          ]
+        },
+        {
+          "Id": "gil",
+          "Who": "gil",
+          "Says": "Psst! - He's got a sack over his shoulder, and a fish tail's looking out of it. - Take that end. Quick, before somebody wakes up.",
+          "Instead": [
+            {
+              "When": "salmon-over",
+              "Says": "- He sneezes."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Everybody's awake.",
+              "To": "fight",
+              "When": "!salmon-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "store",
+          "Says": "A round house of willow and grass, on posts, with a lid. The posts are smooth, and the ladder's lying in the grass, where it belongs at night. Somebody's leaned a broken oar against it instead.",
+          "Instead": [
+            {
+              "When": "salmon-over",
+              "Says": "The lid's on again. The ladder's lying in the grass."
+            }
+          ]
+        },
+        {
+          "Id": "sacks",
+          "Says": "Three full sacks are standing ready by the creek, tied up with ship's line. It's a sailor's knot, but one that's been learned by looking on.",
+          "Instead": [
+            {
+              "When": "salmon-over",
+              "Says": "Three empty sacks. They've been folded."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Tie the three sacks together, underneath.",
+              "To": "tied",
+              "When": "fight=off&!salmon-over",
+              "Else": "noise",
+              "Check": {
+                "Skills": [
+                  "SKILL_HAND"
+                ]
+              }
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "noise",
+          "Says": "The knot comes undone by itself. Forty dried fish slide down the bank with a noise like shingles. - That was you, says a voice in the dark. - That wasn't me, says another. Then somebody sneezes, and they've seen you.",
+          "Do": {
+            "Fight": "store"
+          }
+        },
+        {
+          "Id": "tied",
+          "Who": "keeper",
+          "Says": "- There's a whistle, and three men each take a sack and run, in three directions. They get as far as the line's long. Then they're lying in the creek, all three of them, and the village is standing on the bank with torches. - Now, says the keeper.",
+          "Do": {
+            "Learn": "salmon-over",
+            "Remember": "san-francisco-salmon",
+            "End": "tied"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "gil",
+          "Says": "- He looks past you. There's somebody standing at every house. - All of them? he says. - Then he drops the sack, and takes the oar.",
+          "Do": {
+            "Fight": "store"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "keeper",
+          "Says": "- They talk it over, for a long time, and nobody tells you what's being said. Then the keeper goes up to the four of them, and points: at the creek, at the broken weir, and at the moon. He shows them four fingers. - Four moons, says Benito. I think they've got work.",
+          "Do": {
+            "Learn": "salmon-over",
+            "Remember": "san-francisco-salmon",
+            "End": "fight"
+          }
+        }
+      ],
+      "Fights": {
+        "store": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Sailor with a Sack",
+              "Kin": "Thief",
+              "Model": 3205065,
+              "Place": "gil"
+            },
+            {
+              "Name": "Sailor with an Oar",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Sailor Who Sneezes",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Sailor with an Oar",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Sailor by the Creek",
+              "Kin": "Thief",
+              "Model": 3205065,
+              "Place": "foe4",
+              "Level": -2
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "fight": {
+          "Pay": 100,
+          "Say": "They stood in the creek till the weir was mended, and after that till the store was full. They were given their share of the fish, like everybody else. One of them can tie a knot now."
+        },
+        "tied": {
+          "Pay": 100,
+          "Say": "The village decided it, not you: They mend the weir, they carry the wood for the smoke, and they eat what the others eat. When the four moons were over, one of them asked whether there was anything else to mend."
+        }
+      }
+    },
+    {
+      "Key": "san-francisco-reed-boat",
+      "Name": "It Floats for a Season",
+      "Kind": "fight",
+      "Twist": "robbers want to get away over the water with their loot; one can fight them, tell them as a shipwright that a new boat has to be soaked first, or, for whoever has seen that one of the two boats is a year old and full of water, simply let them choose the finer one",
+      "Mood": "merry",
+      "Map": 1995804,
+      "Landform": "edge of a reed marsh with boats of reeds",
+      "Hearsay": "Down in the reeds there's somebody who builds boats that one ties instead of nailing. He's got customers that he didn't want.",
+      "Piece": "OVR14803",
+      "Arrive": "No planks, no nails, no tar. - Benito walks once round the boat, and then round it again. - There's nothing here to caulk. It lets the water in everywhere, and it floats all the same.",
+      "People": [
+        {
+          "Id": "builder",
+          "Name": "The Boat Builder",
+          "Title": "Ties Them",
+          "Model": 3206001,
+          "Page": "builder"
+        },
+        {
+          "Id": "lucio",
+          "Name": "Lucio",
+          "Title": "In a Hurry",
+          "Model": 3205069,
+          "Page": "lucio",
+          "When": "fight=off"
+        }
+      ],
+      "Things": {
+        "old": "old",
+        "new": "new"
+      },
+      "Talk": [
+        {
+          "Id": "builder",
+          "Who": "builder",
+          "Says": "Dry reeds, tied tight. That holds for a season. - He's twisting a rope out of leaves while he talks. - After that it's drunk its fill, and one makes a new one. Those three want to have one. They haven't asked which.",
+          "Do": {
+            "Learn": "reed-season"
+          },
+          "Instead": [
+            {
+              "When": "reed-over",
+              "Says": "I've got plenty of reeds. - He's begun on the next one."
+            }
+          ]
+        },
+        {
+          "Id": "lucio",
+          "Who": "lucio",
+          "Says": "We're taking a boat. - He's got a chest under his arm, and he keeps looking back at the hills. - The bigger one. We're expected somewhere, and we'd rather not be there.",
+          "Instead": [
+            {
+              "When": "reed-over",
+              "Says": "- He's wet up to the armpits, and he isn't in a hurry any more."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Leave the chest here. The boat too.",
+              "To": "fight",
+              "When": "!reed-over"
+            },
+            {
+              "Text": "Then take the big one. It's got such a fine dark colour.",
+              "To": "sink",
+              "When": "reed-old&!reed-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "old",
+          "Says": "The big boat's lying half on the bank. It's brown, and rather flat. When one presses it with a finger, water runs out. A snail lives in the bow.",
+          "Do": {
+            "Learn": "reed-old"
+          },
+          "Instead": [
+            {
+              "When": "reed-over",
+              "Says": "There's nothing there but the mark of it in the mud."
+            }
+          ]
+        },
+        {
+          "Id": "new",
+          "Says": "The small one's yellow, and light, and it creaks when the wind blows. A single rope of twisted leaves runs round it, from the bow to the stern. It ends in one knot.",
+          "Instead": [
+            {
+              "When": "reed-over",
+              "Says": "It's yellow, and light, and nobody's sitting in it."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Tell Lucio that a new boat has to be soaked first, or it leaks.",
+              "To": "soak",
+              "When": "fight=off&!reed-over",
+              "Else": "tight",
+              "Check": {
+                "Skills": [
+                  "SKILL_SHIPBUILDING"
+                ]
+              }
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "tight",
+          "Who": "lucio",
+          "Says": "Soaked? says Lucio. - He presses his thumb against the reeds, and looks at you for rather a long time. - This one's got no planks. What's supposed to swell there? I've been to sea too."
+        },
+        {
+          "Id": "sink",
+          "Who": "lucio",
+          "Says": "- They push off, all three of them sitting upright, one behind the other, with the chest in the middle. After ten strokes they're sitting a little lower. After twenty the water's got as far as their belts. Nobody says a word. They go on paddling, with great dignity, until only the hats are left.",
+          "Do": {
+            "Learn": "reed-over",
+            "Remember": "san-francisco-reed",
+            "Set": {
+              "boat": "gone"
+            },
+            "Feel": [
+              {
+                "Effect": "ROAD_LIGHT",
+                "Why": "from the sight of three hats on the water"
+              }
+            ],
+            "End": "sink"
+          }
+        },
+        {
+          "Id": "soak",
+          "Who": "builder",
+          "Says": "- Of course, says Lucio. The seams! - They fill it up with their hats, all three of them, one hat after the other, in a great hurry. When the people from the hills come out of the wood, it's full to the brim. The builder's been holding the bow for them the whole time. - It'll have to dry for a week now, he says, but it's worth it to me.",
+          "Do": {
+            "Learn": "reed-over",
+            "Remember": "san-francisco-reed",
+            "End": "soak"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "lucio",
+          "Says": "- He puts the chest down in the boat, on the soft side, and it makes a wet noise. He doesn't hear it. - We've got time for that much, he says.",
+          "Do": {
+            "Fight": "marsh"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "builder",
+          "Says": "- They want to get away, over the water, with what they've still got. They take the big one. The builder opens his mouth, shuts it again, and goes on twisting. By the middle of the creek they're sitting in it up to the belt, quite upright.",
+          "Do": {
+            "Learn": "reed-over",
+            "Remember": "san-francisco-reed",
+            "Set": {
+              "boat": "gone"
+            },
+            "End": "fight"
+          }
+        }
+      ],
+      "Fights": {
+        "marsh": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Lucio",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "lucio"
+            },
+            {
+              "Name": "Man in a Hurry",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Man Who Can't Swim",
+              "Kin": "Thief",
+              "Model": 3205050,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Man in a Hurry",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Man Who Can't Swim",
+              "Kin": "Thief",
+              "Model": 3205050,
+              "Place": "foe4",
+              "Level": -2
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "fight": {
+          "Pay": 100,
+          "Say": "The water isn't deep there. They came out on the same side. The people from the hills were already standing there, and they'd brought a rope as well."
+        },
+        "sink": {
+          "Pay": 100,
+          "Say": "The chest was the only thing that floated. It came back by itself, with the snail on it."
+        },
+        "soak": {
+          "Pay": 100,
+          "Say": "They were very well behaved when they were taken away. One of them asked whether it was tight now."
+        }
+      }
+    },
+    {
+      "Key": "san-francisco-no-bay",
+      "Name": "There Is No Bay Here",
+      "Kind": "people",
+      "OnlyHere": "the great bay behind the narrow entrance was missed by every ship that sailed along this coast for more than two hundred years",
+      "Mood": "merry",
+      "NotNextTo": [
+        "san-francisco-fog-hermit"
+      ],
+      "Map": 1995805,
+      "Landform": "hilltop in the sun above a fog bank, with a great bay behind it",
+      "Hearsay": "There's a pilot sitting on a hill up there, drawing the coast. They say he's very exact.",
+      "Piece": "OVR14804",
+      "Arrive": "I came past here with a galleon. There wasn't a bay here then either. - Benito turns round, and for a while he says nothing. - That's a very large leak.",
+      "People": [
+        {
+          "Id": "faustino",
+          "Name": "Don Faustino",
+          "Title": "Pilot, Facing West",
+          "Model": 3201064,
+          "Page": "faustino"
+        },
+        {
+          "Id": "nuno",
+          "Name": "Nuno",
+          "Title": "Sharpens the Pens",
+          "Model": 3201059,
+          "Page": "nuno"
+        }
+      ],
+      "Things": {
+        "chart": "chart",
+        "view": "view"
+      },
+      "Talk": [
+        {
+          "Id": "faustino",
+          "Who": "faustino",
+          "Says": "The coast's unbroken. I've sailed past it three times, and each time I entered it: cliffs, fog, cliffs. - He's sitting on a folding chair, with his back to the biggest bay you've ever seen. - Please don't stand in my light. I'm just doing the piece where there isn't anything.",
+          "Do": {
+            "Learn": "bay-pilot"
+          },
+          "Instead": [
+            {
+              "When": "bay-over",
+              "Says": "Cliffs, he murmurs. Fog. - And he looks over his shoulder, only for a moment."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Would you turn your chair round, please?",
+              "To": "turn",
+              "When": "bay-view&!bay-over"
+            },
+            {
+              "Text": "Every tide a whole sea runs in between those cliffs. Where does it go?",
+              "To": "tide",
+              "When": "!bay-over",
+              "Else": "well",
+              "Check": {
+                "Skills": [
+                  "SKILL_NAVIGATE"
+                ],
+                "Help": [
+                  {
+                    "When": "bay-view",
+                    "Add": 10,
+                    "Say": "You've seen where it goes"
+                  }
+                ]
+              }
+            },
+            {
+              "Text": "Then leave it as it is.",
+              "To": "leave-it",
+              "When": "!bay-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "nuno",
+          "Who": "nuno",
+          "Says": "I told him on the first day. He asked me where I'd studied. - He's sharpening a pen that's sharp already. - He isn't a stupid man. He's sworn to that chart, in front of a judge. Nobody's ever made him swear to what's behind him.",
+          "Instead": [
+            {
+              "When": "bay-over",
+              "Says": "He's asked me for more blue."
+            }
+          ]
+        },
+        {
+          "Id": "chart",
+          "Says": "The coast, inch by inch, and every rock with its depth beside it. It's the finest drawing you've seen on this road. In the middle, where the cliffs come close together, he's written in small neat letters: Nothing here.",
+          "Instead": [
+            {
+              "When": "bay-over",
+              "Says": "The ink's still wet."
+            }
+          ]
+        },
+        {
+          "Id": "view",
+          "Says": "Behind the chair the hill goes down to the water. It's so wide that the other side's blue. There are islands in it, and thin smoke's rising along the shore from more places than one can count. Small boats of reeds are crossing. Whoever lives there hasn't been waiting for a chart.",
+          "Do": {
+            "Learn": "bay-view"
+          }
+        },
+        {
+          "Id": "well",
+          "Who": "faustino",
+          "Says": "Into the sand, says Don Faustino. - He says it at once, so he's asked himself that before. - It's thirsty sand. - Nuno's looking at the sky."
+        },
+        {
+          "Id": "turn",
+          "Who": "faustino",
+          "Says": "- He turns the chair round, sits down, and takes up his pen. For a very long time he doesn't move. The fog's reflected in his glasses, and then it isn't. - Nuno, he says at last. We'll need another sheet. - He puts his hand on the old one, the way one lays one's hand on a dog.",
+          "Do": {
+            "Learn": "bay-over",
+            "Remember": "san-francisco-bay",
+            "Set": {
+              "chair": "round"
+            },
+            "End": "turn"
+          }
+        },
+        {
+          "Id": "tide",
+          "Who": "faustino",
+          "Says": "- He begins to reckon, on the edge of the sheet: so many hours, so much water. The edge isn't wide enough. He goes on with it on Nuno's sleeve. - There'd have to be a bay there, he says finally, as large as... - He doesn't turn round. But he makes a tiny gap in the cliffs, as wide as a pen.",
+          "Do": {
+            "Learn": "bay-over",
+            "Remember": "san-francisco-bay",
+            "End": "tide"
+          }
+        },
+        {
+          "Id": "leave-it",
+          "Who": "faustino",
+          "Says": "Of course I'm leaving it, says Don Faustino. - He blows on the ink. Down behind him the boats are going home, one after the other, and the smoke's rising straight up. Nobody down there looks up here. - It would only cause a lot of traffic, says Nuno softly.",
+          "Do": {
+            "Learn": "bay-over",
+            "Remember": "san-francisco-bay",
+            "End": "leave-it"
+          }
+        }
+      ],
+      "Ends": {
+        "turn": {
+          "Pay": 100,
+          "Say": "He's drawn it, with all its islands. In the end he put the sheet into his coat, and not with the others. He wants to sail past it once more first."
+        },
+        "tide": {
+          "Pay": 100,
+          "Say": "In that chart the coast has got a gap now, as thin as a hair. Everybody who's seen it takes it for a slip of the pen. He's never said that it isn't one."
+        },
+        "leave-it": {
+          "Pay": 80,
+          "Say": "On the chart it still says: Nothing here. The people down there have never been asked about it. There were a good many fires that evening."
+        }
+      }
+    },
+    {
+      "Key": "san-francisco-meadow-fire",
+      "Name": "He Has Put It Out Three Times",
+      "Kind": "people",
+      "Map": 1995806,
+      "Landform": "meadow with a strip of black, a strip of new green and a low fire",
+      "Hearsay": "The meadow's burning. It's been burning since yesterday, and there's somebody running up and down in it.",
+      "Piece": "OVR14806",
+      "Arrive": "On a ship, whoever sees a fire shouts. - Benito's already opened his mouth, and he shuts it again. - But there are three people walking behind that one, quite slowly. As one walks behind a cow.",
+      "People": [
+        {
+          "Id": "hilario",
+          "Name": "Hilario",
+          "Title": "Has Saved the Meadow",
+          "Model": 3205049,
+          "Page": "hilario"
+        },
+        {
+          "Id": "woman",
+          "Name": "The Woman with the Torch",
+          "Title": "Has Got Till the Wind Turns",
+          "Model": 3202026,
+          "Page": "woman"
+        },
+        {
+          "Id": "nephew",
+          "Name": "Her Nephew",
+          "Title": "Has Got the Wet Branches",
+          "Model": 3206002,
+          "Page": "nephew"
+        }
+      ],
+      "Things": {
+        "green": "green",
+        "bucket": "bucket"
+      },
+      "Talk": [
+        {
+          "Id": "hilario",
+          "Who": "hilario",
+          "Says": "Three times! - He's black from head to foot, and he's only got one eyebrow left. - Three times I've put it out, all alone, with one bucket! And hardly am I at the other end when it breaks out again back there. - Behind him the torch dips into the grass.",
+          "Instead": [
+            {
+              "When": "fire-over",
+              "Says": "- He's sitting on his bucket, and he's looking at the green strip."
+            }
+          ]
+        },
+        {
+          "Id": "woman",
+          "Who": "woman",
+          "Says": "He's been running since yesterday. - She lights the next tuft, and waits till it's caught. - He means well. He's trodden down the edge for us, all along there, where it's got to stop.",
+          "Instead": [
+            {
+              "When": "fire-over",
+              "Says": "Now the wind can turn."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "What shall I carry?",
+              "To": "carry",
+              "When": "!fire-over"
+            },
+            {
+              "Text": "May I go and get him something to drink?",
+              "To": "sit",
+              "When": "!fire-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "nephew",
+          "Who": "nephew",
+          "Says": "Take a branch, and don't stand where the smoke's going. - He's got a pile of them, dripping wet. - And talk, when you go home through the tall grass. We always do. Bears don't like it when somebody's suddenly there.",
+          "Do": {
+            "Learn": "fire-bears"
+          },
+          "Instead": [
+            {
+              "When": "fire-over",
+              "Says": "And talk on the way home!"
+            }
+          ]
+        },
+        {
+          "Id": "green",
+          "Says": "The meadow's got three colours. In front of the fire it's yellow, and hip-high. Behind them it's black. And beyond that, on an old black edge, it's so green that one would like to lie down in it. Deer are standing there.",
+          "Do": {
+            "Learn": "fire-green"
+          }
+        },
+        {
+          "Id": "bucket",
+          "Says": "A ship's bucket, scorched all round. There's a finger's breadth of water in it, and a very surprised frog.",
+          "Instead": [
+            {
+              "When": "fire-over",
+              "Says": "The frog's gone."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Set it down on last year's strip, and dig there a little.",
+              "To": "dig",
+              "When": "fire-green&!fire-over",
+              "Else": "ash",
+              "Check": {
+                "Skills": [
+                  "SKILL_PLANTING"
+                ]
+              }
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "ash",
+          "Who": "hilario",
+          "Says": "- You dig in the wrong place, and hold up a handful of ash. - That's what I'm saying! cries Hilario. All gone! - He pulls the bucket out of your hand. The frog goes with him."
+        },
+        {
+          "Id": "dig",
+          "Who": "hilario",
+          "Says": "- He comes running to get his bucket. Then he sees where he's standing. He looks at the green round his boots, and at the black, and at the yellow. He bends down, and pulls up a stalk, and there's a fat white bulb on it. After a while he goes across to the woman, and she puts a branch into his hand.",
+          "Do": {
+            "Learn": "fire-over",
+            "Remember": "san-francisco-fire",
+            "End": "dig"
+          }
+        },
+        {
+          "Id": "carry",
+          "Who": "woman",
+          "Says": "- She gives you a wet branch, and a place, and you walk beside the fire, ten paces apart, and nobody hurries. At the trodden edge it lies down, and goes out. On the other side Hilario's standing with his bucket raised. There's nothing left for him to do. - Fourth time! he calls, quite hoarse, and he sits down.",
+          "Do": {
+            "Learn": "fire-over",
+            "Remember": "san-francisco-fire",
+            "Set": {
+              "fire": "out"
+            },
+            "Feel": [
+              {
+                "Effect": "ROAD_WARM",
+                "Why": "from a slow walk beside a fire"
+              }
+            ],
+            "End": "carry"
+          }
+        },
+        {
+          "Id": "sit",
+          "Who": "hilario",
+          "Says": "- He drinks, and he goes on talking while he does it, and so it takes rather a long time. When he turns round, the meadow's black from one end to the other, and the others are rolling up their things. - But I'd nearly got it, he says.",
+          "Do": {
+            "Learn": "fire-over",
+            "Remember": "san-francisco-fire",
+            "Set": {
+              "fire": "out"
+            },
+            "End": "sit"
+          }
+        }
+      ],
+      "Ends": {
+        "carry": {
+          "Pay": 100,
+          "Say": "In the spring there were flowers there, so many that one could see them from the sea. Hilario shows everybody the place. He says that he saved it."
+        },
+        "dig": {
+          "Pay": 100,
+          "Say": "He goes with them every autumn now. He walks right at the edge, with a wet branch. They've taken the bucket away from him. His eyebrow's grown again."
+        },
+        "sit": {
+          "Pay": 80,
+          "Say": "He was there again the year after. He'd brought two buckets. They'd left the whole edge for him."
+        }
+      }
+    },
+    {
+      "Key": "san-francisco-same-root",
+      "Name": "The Same Root Five Times",
+      "Kind": "people",
+      "Mood": "merry",
+      "Map": 1995807,
+      "Landform": "camp by a trail with a trading blanket and an earth oven",
+      "Hearsay": "There's a trader by the trail with a long list. The woman he's buying from is said to have nearly everything.",
+      "Piece": "OVR14806",
+      "Arrive": "He's got five things on his list, and she's got one basket. - Benito looks into it. - They look like onions with hair on.",
+      "People": [
+        {
+          "Id": "joost",
+          "Name": "Joost",
+          "Title": "Buys by the List",
+          "Model": 3201020,
+          "Page": "joost"
+        },
+        {
+          "Id": "digger",
+          "Name": "The Root Digger",
+          "Title": "Has Got Everything",
+          "Model": 3202025,
+          "Page": "digger"
+        }
+      ],
+      "Things": {
+        "list": "list",
+        "oven": "oven"
+      },
+      "Talk": [
+        {
+          "Id": "joost",
+          "Who": "joost",
+          "Says": "Soap! Glue! A brush! Something for supper! And something for this. - He pushes up his sleeves. His arms are red, and he scratches. - A shrub with three leaves. It was so pretty. Well, she nods at everything, but I only ever get onions!",
+          "Instead": [
+            {
+              "When": "root-over",
+              "Says": "Five for five! - He's clean, he's had his supper, and he smells a little of glue."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "What did you want first? Soap? Then ask her for that.",
+              "To": "five",
+              "When": "!root-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "digger",
+          "Who": "digger",
+          "Says": "He asked for soap, and I gave him soap. Then he wanted a brush. I gave him one. - She turns a hairy brown bulb over in her hand. - He's put them all back into the basket. Perhaps he'd like bigger ones.",
+          "Instead": [
+            {
+              "When": "root-over",
+              "Says": "He wants forty now. I've told him where they grow. He's got arms, after all."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Would you do it for him slowly, once?",
+              "To": "show",
+              "When": "!root-over"
+            },
+            {
+              "Text": "May I rub it on his arms?",
+              "To": "itch",
+              "When": "!root-over",
+              "Else": "raw",
+              "Check": {
+                "Skills": [
+                  "SKILL_LEECHCRAFT"
+                ],
+                "Help": [
+                  {
+                    "When": "root-oven",
+                    "Add": 10,
+                    "Say": "You know the raw ones from the cooked ones"
+                  }
+                ]
+              }
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "list",
+          "Says": "One. Soap. Two. Glue, good. Three. Brush, stiff. Four. Supper. Five. For the arms, URGENT. - Beside each line it says in pencil: Onion. Beside number five it says: Onion!!",
+          "Instead": [
+            {
+              "When": "root-over",
+              "Says": "Beside each line there's a tick. Number five's got two."
+            }
+          ]
+        },
+        {
+          "Id": "oven",
+          "Says": "A hole in the ground, with hot stones in it, and covered with leaves. In there the same bulbs are cooking, slowly, since last night. They smell sweet. The juice that runs out at the side is as thick as glue. It is glue.",
+          "Do": {
+            "Learn": "root-oven"
+          }
+        },
+        {
+          "Id": "five",
+          "Who": "joost",
+          "Says": "- Soap, says Joost loudly. She crushes a bulb in water, and it foams. - Brush, says Joost, more softly. She pulls off the hair, ties it up, and there's a brush. - Glue, says Joost, and by then he's whispering. For supper they come out of the oven. At number five he simply holds out his arms.",
+          "Do": {
+            "Learn": "root-over",
+            "Remember": "san-francisco-root",
+            "Feel": [
+              {
+                "Effect": "ROAD_FED",
+                "Why": "from five sweet bulbs out of the ground"
+              }
+            ],
+            "End": "five"
+          }
+        },
+        {
+          "Id": "show",
+          "Who": "digger",
+          "Says": "- She does it slowly. She takes one bulb, and holds it up so that he can see it. She takes the hair off it, for the brush. She crushes the half of it, for the soap. The other half goes into the oven. Then she looks at his arms, and sighs, and takes another one. - It's the same one, says Joost.",
+          "Do": {
+            "Learn": "root-over",
+            "Remember": "san-francisco-root",
+            "End": "show"
+          }
+        },
+        {
+          "Id": "raw",
+          "Who": "joost",
+          "Says": "- You've taken one out of the oven. Now his arms are red, and sticky as well, and a feather's stuck to him. - That's number two, says the digger. - She doesn't laugh. It costs her an effort."
+        },
+        {
+          "Id": "itch",
+          "Who": "digger",
+          "Says": "- You crush a raw one, and rub it in, and Joost shuts his eyes. After a while he stops scratching. After another while he notices it. - What's in it? he asks. - The digger puts a bulb into his hand, and closes his fingers over it. - You've bought that one four times already, she says.",
+          "Do": {
+            "Learn": "root-over",
+            "Remember": "san-francisco-root",
+            "End": "itch"
+          }
+        }
+      ],
+      "Ends": {
+        "five": {
+          "Pay": 100,
+          "Say": "In his price list there are five articles now, each with a price of its own. They're all in the same drawer."
+        },
+        "show": {
+          "Pay": 100,
+          "Say": "He's gone home with one sack instead of five. He's told his partner that it was a question of packing."
+        },
+        "itch": {
+          "Pay": 100,
+          "Say": "He's learned the word for it. It's the only one he knows here, but he says that it takes one quite a long way."
+        }
+      }
+    },
+    {
+      "Key": "san-francisco-plate",
+      "Name": "A Plate in Forty Pieces",
+      "Kind": "people",
+      "Map": 1995808,
+      "Landform": "house of reeds above a bay with a wreck in it",
+      "Hearsay": "Above the wreck there's a woman who works in porcelain. A merchant's been sitting with her for two days, and he's suffering.",
+      "Piece": "OVR14803",
+      "Arrive": "I packed those plates. In straw, a hundred to a chest. - Benito picks up a splinter, and turns it to the light. - Down on the beach they're digging for the wax, and they throw these on a heap. She doesn't.",
+      "People": [
+        {
+          "Id": "casimiro",
+          "Name": "Don Casimiro",
+          "Title": "Buys Porcelain",
+          "Model": 3201071,
+          "Page": "casimiro"
+        },
+        {
+          "Id": "cutter",
+          "Name": "The Pendant Cutter",
+          "Title": "Has Got One Left",
+          "Model": 3205012,
+          "Page": "cutter"
+        }
+      ],
+      "Things": {
+        "last": "last",
+        "string": "string"
+      },
+      "Talk": [
+        {
+          "Id": "casimiro",
+          "Who": "casimiro",
+          "Says": "Two hundred pesos in Mexico! For a whole one! - He's got a handkerchief in his hand. - She had nineteen whole ones. Nineteen! And then she took a stone. I was present at four of them.",
+          "Instead": [
+            {
+              "When": "plate-over",
+              "Says": "- He's stopped shutting his eyes when it cracks."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Then buy what she makes out of them.",
+              "To": "buy",
+              "When": "!plate-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "cutter",
+          "Who": "cutter",
+          "Says": "Whole ones are blue and white and round, and each one's like the next. - She's rubbing an edge smooth on a stone, with sand and water. - In that one there's a bird. In the other there's half a boat. One's got to get them out of there.",
+          "Instead": [
+            {
+              "When": "plate-over",
+              "Says": "There's another one in here. - She holds it up to the light. - A fish, I think."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "And what does the last one have to cost, whole?",
+              "To": "whole",
+              "When": "!plate-over"
+            },
+            {
+              "Text": "May I try? Along the wing.",
+              "To": "wing",
+              "When": "plate-bird&!plate-over",
+              "Else": "crack",
+              "Check": {
+                "Skills": [
+                  "SKILL_HAND"
+                ]
+              }
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "last",
+          "Says": "The last whole one's lying on a mat. A bird's sitting on a branch in the middle of it, with one wing open. It's looking out over the edge, as though there were something there.",
+          "Do": {
+            "Learn": "plate-bird"
+          },
+          "Instead": [
+            {
+              "When": "plate-over",
+              "Says": "There's a mat, and on it a little white dust."
+            }
+          ]
+        },
+        {
+          "Id": "string",
+          "Says": "Forty pieces on a string, each one rubbed smooth, with a hole in it. A leaf. A wave. Part of a roof. When it moves, it sounds like water, a long way down. Between them there are discs of shell that have been cut in just the same way."
+        },
+        {
+          "Id": "crack",
+          "Says": "It cracks, and not along the wing. Don Casimiro makes a noise. The cutter looks at the two halves. - Two birds, she says then."
+        },
+        {
+          "Id": "buy",
+          "Who": "casimiro",
+          "Says": "- He buys one, to be polite. It's a wave, no bigger than a thumb. He holds it up to the light. After a while he's sitting on the ground beside her, and he's looking for the other half of the boat.",
+          "Do": {
+            "Learn": "plate-over",
+            "Remember": "san-francisco-plate",
+            "End": "buy"
+          }
+        },
+        {
+          "Id": "whole",
+          "Who": "cutter",
+          "Says": "- She thinks it over. She walks round the plate, and lays her hand on it. - No, she says. Not that one. Whoever takes it away puts it in a cupboard. - Don Casimiro turns red. He's got a cupboard. It's a very good one. - Then please, he says, only the bird. But I'd like to look on.",
+          "Do": {
+            "Learn": "plate-over",
+            "Remember": "san-francisco-plate",
+            "End": "whole"
+          }
+        },
+        {
+          "Id": "wing",
+          "Who": "cutter",
+          "Says": "- One tap, and the wing's lying in your hand, whole, with every feather. Nobody says a word. The cutter takes it, turns it over, and rubs her thumb along the edge. Then she moves over, so that there's room on the mat for a second person.",
+          "Do": {
+            "Learn": "plate-over",
+            "Remember": "san-francisco-plate",
+            "End": "wing"
+          }
+        }
+      ],
+      "Ends": {
+        "buy": {
+          "Pay": 100,
+          "Say": "He took three strings with him to Mexico. He got more for them than for nineteen plates. He's written to ask whether she needs plates."
+        },
+        "whole": {
+          "Pay": 80,
+          "Say": "The bird's hanging in his window now, on a thread. He's sold the cupboard. Now and then he turns the bird round, so that it can look out."
+        },
+        "wing": {
+          "Pay": 100,
+          "Say": "She's wearing the wing herself. She'd only just sat down again when he asked what it cost. She said that it wasn't finished. She says that every time."
+        }
+      }
+    },
+    {
+      "Key": "san-francisco-white-tree",
+      "Name": "The White One Eats at Home",
+      "Kind": "find",
+      "Map": 1995809,
+      "Landform": "clearing in a redwood forest with a small white tree",
+      "Hearsay": "There's a clearing in the big forest where the loggers stopped. Halfway through a tree. Nobody's said why.",
+      "Piece": "OVR14801",
+      "Arrive": "A camp, and nobody in it. The saw's still in the tree. - Benito's taken his cap off without noticing. - And look what's standing beside it. I thought it was in blossom.",
+      "People": [],
+      "Things": {
+        "white": "white",
+        "saw": "saw",
+        "roots": "roots",
+        "board": "board"
+      },
+      "Talk": [
+        {
+          "Id": "white",
+          "Says": "It's a redwood, no taller than a house, and it's white. The needles are as white as wax, and soft, and one can nearly see through them. There isn't a green one on it. A tree that isn't green can't feed itself. This one must be a hundred years old.",
+          "Do": {
+            "Learn": "white-seen"
+          }
+        },
+        {
+          "Id": "roots",
+          "Says": "Between the big tree and the white one the moss has been scraped away, by somebody who was on his knees. There's a root there, as thick as an arm. It comes out of the one, and it goes into the other.",
+          "Do": {
+            "Learn": "white-root"
+          },
+          "Instead": [
+            {
+              "When": "white-over",
+              "Says": "The moss has been put back."
+            }
+          ]
+        },
+        {
+          "Id": "board",
+          "Says": "A camp table made of a plank. Somebody's worked out on it how many boards there are in the big tree. It's a very large number, and it's been underlined. Below that, in another hand, it says: And who's going to feed that one?"
+        },
+        {
+          "Id": "saw",
+          "Says": "The saw's sitting in the trunk of the big tree, two hands deep. It's as long as three men. The cut's bleeding a little water. Whoever stopped here did it in the middle of a stroke.",
+          "Instead": [
+            {
+              "When": "white-over",
+              "Says": "Where the cut was, there's a dark line now."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Drive in a wedge, and draw the saw out without tearing the wood.",
+              "To": "draw",
+              "When": "!white-over",
+              "Else": "pinch",
+              "Check": {
+                "Skills": [
+                  "SKILL_LUMBER"
+                ],
+                "Help": [
+                  {
+                    "When": "white-root",
+                    "Add": 10,
+                    "Say": "You know which side the root's on"
+                  }
+                ]
+              }
+            },
+            {
+              "Text": "Leave the saw where it is, and fill the cut with clay and moss.",
+              "To": "fill",
+              "When": "!white-over"
+            },
+            {
+              "Text": "Leave everything as it is.",
+              "To": "as-is",
+              "When": "white-seen&!white-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "pinch",
+          "Says": "The tree sits down on the saw, by the breadth of a hair, and now nothing's moving any more. High up something creaks. You wait till it's stopped. That takes a while."
+        },
+        {
+          "Id": "draw",
+          "Says": "It comes out singing, one tooth after the other. The cut closes behind it, nearly without a sound. There's a little red dust lying on the white needles. You blow it off.",
+          "Do": {
+            "Learn": "white-over",
+            "Remember": "san-francisco-white",
+            "Set": {
+              "saw": "out"
+            },
+            "End": "draw"
+          }
+        },
+        {
+          "Id": "fill",
+          "Says": "Clay from the stream, and moss on top of it, and the whole pressed flat with the palm of the hand. It looks like a bandage with a saw in it. The bark's a foot thick. In a few years it'll have grown over all of that.",
+          "Do": {
+            "Learn": "white-over",
+            "Remember": "san-francisco-white",
+            "Set": {
+              "saw": "filled"
+            },
+            "End": "fill"
+          }
+        },
+        {
+          "Id": "as-is",
+          "Says": "You stay there for a while. The wind goes through the big tree, high up, and it takes some time till it's come down to the white one. Then its needles move too.",
+          "Do": {
+            "Learn": "white-over",
+            "Remember": "san-francisco-white",
+            "End": "as-is"
+          }
+        }
+      ],
+      "Ends": {
+        "draw": {
+          "Pay": 100,
+          "Say": "The loggers' saw is leaning against a stump by the trail, with its teeth to the wood, so that nobody hurts himself. It's been there for a long time. Nobody's missed it."
+        },
+        "fill": {
+          "Pay": 100,
+          "Say": "In that forest there's a tree with a handle. People who find it think about it for a long time, and mostly they get it wrong."
+        },
+        "as-is": {
+          "Pay": 80,
+          "Say": "Every few years somebody comes by who's got a saw with him. Up to now they've all seen the other saw first."
+        }
+      }
+    },
+    {
+      "Key": "san-francisco-acorn-tree",
+      "Name": "Forty Thousand Doors",
+      "Kind": "find",
+      "Map": 1995810,
+      "Landform": "oak meadow with a dead tree full of holes",
+      "Hearsay": "There's a tree in a meadow with more holes in it than wood. There was a hunter living under it. He's moved out.",
+      "Piece": "OVR14804",
+      "Arrive": "Somebody's been boring holes in that. Neatly, too. - Benito puts his finger into one of them, and pulls it out again. - It's taken. They're all taken. - Up in the branches somebody with a red cap is laughing at him.",
+      "People": [],
+      "Things": {
+        "trunk": "trunk",
+        "hut": "hut",
+        "musket": "musket",
+        "low": "low"
+      },
+      "Talk": [
+        {
+          "Id": "trunk",
+          "Says": "A dead oak, and in every hand's breadth of it there are ten holes, and in every hole there's an acorn, so tight that one can't get it out with one's nails. It goes on like that right to the top. Woodpeckers with red caps are going round, and tapping, and when one's loose they carry it to a smaller hole."
+        },
+        {
+          "Id": "low",
+          "Says": "At the height of one's chest the acorns are grey. They're round, too. They're musket balls. Somebody's pushed them in, one to a hole, and hammered them tight with a beak. There are twenty-three of them, in a very straight row.",
+          "Do": {
+            "Learn": "acorn-balls"
+          }
+        },
+        {
+          "Id": "hut",
+          "Says": "A lean-to made of bark. On the post there's a tally. Monday: shot at them, missed. Tuesday: missed. Wednesday: can't find the bullet pouch. Thursday: found the pouch, empty. - Under Friday there's only a hole in the post, and in it there's an acorn."
+        },
+        {
+          "Id": "musket",
+          "Says": "The musket's leaning against the lean-to. It doesn't rattle when one lifts it. The barrel's full of acorns, right up to the muzzle. They've even done the hole for the match.",
+          "Instead": [
+            {
+              "When": "acorn-over",
+              "Says": "One acorn's looking out at the top. It's a new one."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Unload it, the way one unloads a gun.",
+              "To": "unload",
+              "When": "!acorn-over",
+              "Else": "bang",
+              "Check": {
+                "Skills": [
+                  "SKILL_SHOT"
+                ]
+              }
+            },
+            {
+              "Text": "Stand it upright in the ground beside the tree.",
+              "To": "post",
+              "When": "!acorn-over"
+            },
+            {
+              "Text": "Lean it back where it was.",
+              "To": "back",
+              "When": "acorn-balls&!acorn-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "bang",
+          "Says": "There was powder under the acorns after all, and it was dry. Forty acorns go up into the sky. For a moment there isn't a sound in the whole meadow. Then they begin to come down again, and a bird with a red cap's already fetching the first one."
+        },
+        {
+          "Id": "unload",
+          "Says": "Acorn after acorn rolls out onto the grass, and last of all a pinch of powder. You turn your back for a moment, to wipe out the barrel. When you turn round again, the grass is empty, and overhead somebody's tapping.",
+          "Do": {
+            "Learn": "acorn-over",
+            "Remember": "san-francisco-acorn",
+            "Feel": [
+              {
+                "Effect": "ROAD_STEADY",
+                "Why": "from a musket that was unloaded acorn by acorn"
+              }
+            ],
+            "End": "unload"
+          }
+        },
+        {
+          "Id": "post",
+          "Says": "It stands well, with the muzzle up. You've hardly taken three steps back when the first one's sitting on it. He looks into the barrel, with one eye and then with the other. Then he calls, and the others come to have a look at the new house.",
+          "Do": {
+            "Learn": "acorn-over",
+            "Remember": "san-francisco-acorn",
+            "Set": {
+              "musket": "post"
+            },
+            "End": "post"
+          }
+        },
+        {
+          "Id": "back",
+          "Says": "It leans against the post again, just as it was. A bird comes, and tests the topmost acorn with its beak. It's still tight. It seems to have expected nothing else.",
+          "Do": {
+            "Learn": "acorn-over",
+            "Remember": "san-francisco-acorn",
+            "End": "back"
+          }
+        }
+      ],
+      "Ends": {
+        "unload": {
+          "Pay": 100,
+          "Say": "By the time you got to the edge of the meadow, the barrel was full again. They're quicker at it than any soldier."
+        },
+        "post": {
+          "Pay": 100,
+          "Say": "That musket's stood there for three winters now. It's never been so well loaded, and nobody's ever had to be afraid of it."
+        },
+        "back": {
+          "Pay": 80,
+          "Say": "The hunter's living down by the shore now, and he eats mussels. When somebody knocks, he doesn't open."
+        }
+      }
+    },
+    {
+      "Key": "san-francisco-oldest",
+      "Name": "Which Is the Oldest?",
+      "Kind": "riddle",
+      "Map": 1995811,
+      "Landform": "ring of seven redwoods round an empty hollow",
+      "Hearsay": "Two people are quarrelling in the forest about the age of a tree. There are seven to choose from.",
+      "Piece": "OVR14801",
+      "Arrive": "Seven of them, in a ring. That's how my cousins stand when something's fallen into the well. - Benito looks up, till his cap falls off. - Those two want to know from you which is the oldest. You've got one answer.",
+      "People": [
+        {
+          "Id": "bram",
+          "Name": "Bram",
+          "Title": "Buys Old Wood",
+          "Model": 3201005,
+          "Page": "bram"
+        },
+        {
+          "Id": "teodora",
+          "Name": "Teodora",
+          "Title": "Bet Him a Dinner",
+          "Model": 3201076,
+          "Page": "teodora"
+        }
+      ],
+      "Things": {
+        "thick": "thick",
+        "mossy": "mossy",
+        "crooked": "crooked",
+        "middle": "middle",
+        "ridge": "ridge"
+      },
+      "Talk": [
+        {
+          "Id": "bram",
+          "Who": "bram",
+          "Says": "The older, the better the wood. So I'm only buying the oldest one. I say it's the thickest, but she's laughing. - He slaps the trunk, and it swallows the sound. - Well? Which one shall I cut down?",
+          "Instead": [
+            {
+              "When": "ring-over",
+              "Says": "- He's walked all round it. He's still got his axe on his shoulder. He seems to have forgotten it."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "The thickest one there.",
+              "To": "wrong-thick",
+              "When": "!ring-over"
+            },
+            {
+              "Text": "The one with the moss.",
+              "To": "wrong-moss",
+              "When": "!ring-over"
+            },
+            {
+              "Text": "The crooked one.",
+              "To": "wrong-crooked",
+              "When": "!ring-over"
+            },
+            {
+              "Text": "The one that isn't there any more.",
+              "To": "right",
+              "When": "ring-middle&ring-ridge&!ring-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "teodora",
+          "Who": "teodora",
+          "Says": "I know which one it is. I shan't say it. - She's sitting on a root, eating a pear. - But I'll tell you what he hasn't done. He's looked up at all seven of them. He hasn't once looked down.",
+          "Instead": [
+            {
+              "When": "ring-over",
+              "Says": "I'm having the duck."
+            }
+          ]
+        },
+        {
+          "Id": "thick",
+          "Says": "The thickest one. Four people could just about reach round it. On the inside its bark's black from an old fire, but only at the very bottom."
+        },
+        {
+          "Id": "mossy",
+          "Says": "There's moss on this one up to the height of a man. It's on the side that the fog comes from. On that side all seven have got some."
+        },
+        {
+          "Id": "crooked",
+          "Says": "This one leans outwards, as if somebody had pushed it. They all do, a little, away from the middle. As if there'd been no room there."
+        },
+        {
+          "Id": "middle",
+          "Says": "In the middle there's a hollow, as wide as a room, full of needles. Nothing's growing there. Underneath, one's hand comes on wood, soft and black, and as old as one likes. It goes on in all directions, till it gets to the seven.",
+          "Do": {
+            "Learn": "ring-middle"
+          }
+        },
+        {
+          "Id": "ridge",
+          "Says": "There's a ridge under the needles, as round as the rim of a bowl. All seven trees are standing on it, and none of them's standing beside it. There's no place where one stops and the next one begins.",
+          "Do": {
+            "Learn": "ring-ridge"
+          }
+        },
+        {
+          "Id": "wrong-thick",
+          "Who": "teodora",
+          "Says": "- I said that too, the first time, says Teodora. - She shows you the pear, or what's left of it. - A tree that's had good soil gets thick. That's how it is with my brother. He's the youngest. - Bram's put down his axe.",
+          "Do": {
+            "Learn": "ring-over",
+            "Remember": "san-francisco-ring",
+            "End": "wrong"
+          }
+        },
+        {
+          "Id": "wrong-moss",
+          "Who": "teodora",
+          "Says": "- Moss tells you where the fog comes from, says Teodora. - Bram lays his hand on one tree after the other. It's on all seven. He puts his axe down, and begins again.",
+          "Do": {
+            "Learn": "ring-over",
+            "Remember": "san-francisco-ring",
+            "End": "wrong"
+          }
+        },
+        {
+          "Id": "wrong-crooked",
+          "Who": "teodora",
+          "Says": "- And why is it crooked? asks Teodora. - Bram stands in front of it, and leans, just as the tree does. Then he looks where it's leaning away from. He's quite near it now. She doesn't tell him.",
+          "Do": {
+            "Learn": "ring-over",
+            "Remember": "san-francisco-ring",
+            "End": "wrong"
+          }
+        },
+        {
+          "Id": "right",
+          "Who": "bram",
+          "Says": "- That's no tree, says Bram. That's a hole. - Then he gets down on his knees. He feels his way along the ridge, from one trunk to the next, on all fours, the whole way round, until he's back with you. - That's one, he says. It's just... moved out to the sides.",
+          "Do": {
+            "Learn": "ring-over",
+            "Remember": "san-francisco-ring",
+            "End": "right"
+          }
+        }
+      ],
+      "Ends": {
+        "right": {
+          "Pay": 100,
+          "Say": "He didn't cut any of them. One can't cut down a seventh of something, he says. He paid for the dinner, and for a second one."
+        },
+        "wrong": {
+          "Pay": 60,
+          "Say": "He found it out by himself, towards evening, when he fell into the middle. He's told everybody that he was looking there on purpose."
+        }
+      }
+    },
+    {
+      "Key": "san-francisco-fog-rain",
+      "Name": "It Only Rains under the Trees",
+      "Kind": "rest",
+      "Map": 1995812,
+      "Landform": "edge of a redwood wood in the fog, with one dry place in the open",
+      "Hearsay": "There's a good place for the night over there, at the edge of the wood. It's raining there. But only there.",
+      "Piece": "OVR14807",
+      "Arrive": "I've stopped leaks all my life. - Benito's holding out his hand, first under the branches and then beside them. - In there it's coming through. Out here there's nothing. I can't mend that. Let's make a fire, and we'll look at it.",
+      "People": [
+        {
+          "Id": "evaristo",
+          "Name": "Evaristo",
+          "Title": "Is Waiting for It to Stop",
+          "Model": 3201036,
+          "Page": "evaristo"
+        }
+      ],
+      "Things": {
+        "drip": "drip",
+        "fire": "fire"
+      },
+      "Talk": [
+        {
+          "Id": "evaristo",
+          "Who": "evaristo",
+          "Says": "I'm not going out in this weather! - He's sitting close against the trunk, under his cloak, and the water's running off his hat. - Three days it's been raining now, without a break. When it stops, I'll go on. I'm in no hurry to get wet.",
+          "Instead": [
+            {
+              "When": "rain-over",
+              "Says": "- He's steaming."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Come two steps this way.",
+              "To": "step",
+              "When": "!rain-over"
+            },
+            {
+              "Text": "Hold this end of the sail, please. It's for the water.",
+              "To": "sail",
+              "When": "!rain-over",
+              "Else": "drop",
+              "Check": {
+                "Skills": [
+                  "SKILL_SEWING"
+                ]
+              }
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "drip",
+          "Says": "The fog comes up from the sea, and gets caught in the needles, high up, where one can't see it any more. Down here it falls as rain, in big, slow drops. A pace further on the grass is as dry as straw. There's a line there. One can stand with a foot on either side."
+        },
+        {
+          "Id": "fire",
+          "Says": "A fire, out in the open, and a pot over it. The smoke goes up a little way, and then it lies down. If one sits here one can hear it raining, and one stays dry.",
+          "Instead": [
+            {
+              "When": "rain-over",
+              "Says": "The fire's burning low. It's still raining, over there."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Sit down, and listen to the rain.",
+              "To": "listen",
+              "When": "!rain-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "drop",
+          "Who": "evaristo",
+          "Says": "- The seam gives way in the middle, and what three nights of fog have left up there comes down in one go. - Do you see? says Evaristo, when he can speak again. It's getting worse."
+        },
+        {
+          "Id": "step",
+          "Who": "evaristo",
+          "Says": "- He gets up at last, pulls his hat down, and takes two steps, with his shoulders hunched. Then a third. He stands there, and holds out his hand. He looks back at the tree, where it's raining, and up at the sky, where it isn't. - Since when? he asks. - Then he sits down by the fire, and says nothing more for a while.",
+          "Do": {
+            "Learn": "rain-over",
+            "Remember": "san-francisco-rain",
+            "Heal": 35,
+            "Feel": [
+              {
+                "Effect": "ROAD_RESTED",
+                "Why": "from a dry night one step beside the rain"
+              }
+            ],
+            "End": "step"
+          }
+        },
+        {
+          "Id": "sail",
+          "Who": "evaristo",
+          "Says": "- You sew a seam into it, and hang it between two branches, with a dip in the middle. By midnight there's a barrel of water under it, so clear that one can see the bottom. Evaristo's had to come out from under the tree to hold his end. He notices it when his pipe stays alight.",
+          "Do": {
+            "Learn": "rain-over",
+            "Remember": "san-francisco-rain",
+            "Heal": 35,
+            "Set": {
+              "sail": "up"
+            },
+            "Feel": [
+              {
+                "Effect": "ROAD_CLEAR",
+                "Why": "from a barrel of water that was fog"
+              }
+            ],
+            "End": "sail"
+          }
+        },
+        {
+          "Id": "listen",
+          "Says": "The drops fall on the ferns, on the ground, and on a hat. After a time one can tell them apart. Benito's asleep, with one hand stretched out, palm upwards. Towards morning the hat stops. Evaristo's come over by himself, because of the soup.",
+          "Do": {
+            "Learn": "rain-over",
+            "Remember": "san-francisco-rain",
+            "Heal": 35,
+            "Feel": [
+              {
+                "Effect": "ROAD_RESTED",
+                "Why": "from a night beside the rain"
+              }
+            ],
+            "End": "listen"
+          }
+        }
+      ],
+      "Ends": {
+        "step": {
+          "Pay": 100,
+          "Say": "He went on in the morning, always round the woods. He tells everybody that this country's quite dry, if one keeps an eye on the weather."
+        },
+        "sail": {
+          "Pay": 100,
+          "Say": "The sail's still hanging there. Whoever comes by drinks from the barrel. Evaristo's written on it, in chalk: Rain, from under the third tree."
+        },
+        "listen": {
+          "Pay": 80,
+          "Say": "In the morning the fog was gone, and it was still dripping. Evaristo said he'd known all along that it would clear up."
+        }
+      }
+    },
+    {
+      "Key": "san-francisco-great-bear",
+      "Name": "The Great Bear",
+      "Kind": "last",
+      "Twist": "bears are grazing in the clover, and a surveyor has put up his table between the biggest one and the tree it rubs itself on; whoever has heard at the meadow fire that one talks aloud on the way through tall grass warns the others in time, and they go on grazing, so that only the big one is left",
+      "Map": 1995821,
+      "Landform": "clover meadow with a leaning tree that is rubbed smooth",
+      "Hearsay": "",
+      "Piece": "OVR14801",
+      "Arrive": "Those aren't cows. - Benito says it without moving his lips. - They're eating clover, five or six of them, and nobody's hurting anybody. And in the middle of it there's a gentleman with a table.",
+      "People": [
+        {
+          "Id": "anselm",
+          "Name": "Master Ansgar",
+          "Title": "Measures the Meadow",
+          "Model": 3201071,
+          "Page": "anselm"
+        }
+      ],
+      "Things": {
+        "trail": "trail",
+        "rub": "rub"
+      },
+      "Talk": [
+        {
+          "Id": "anselm",
+          "Who": "anselm",
+          "Says": "This is the best place in the whole meadow. Level, dry, and there's a tree here that I can lean my rods on. - He doesn't look up from his table. - Those brown cows have been moving out of my way very nicely up to now. The big red one's coming across. I suppose she wants to be milked.",
+          "Instead": [
+            {
+              "When": "fight=won",
+              "Says": "I've moved the table. - He's sitting on it. It's lying on its side, in the next valley but one."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Take the table away from the tree. Now.",
+              "To": "fight",
+              "When": "!fire-bears"
+            },
+            {
+              "Text": "Talk loudly, and walk backwards. I'll tell you about my aunt.",
+              "To": "half",
+              "When": "fire-bears"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "trail",
+          "Says": "The path to the tree doesn't look like a path. It's a row of hollows, one behind the other, each as big as a washbasin. For longer than anybody can remember, every bear has put its feet where the last one put them. The table's standing on the last two."
+        },
+        {
+          "Id": "rub",
+          "Says": "A tall dead tree that leans to one side. From the ground up to a height that you can't reach it's rubbed as smooth as a banister, and there are brown hairs in the cracks. When the wind blows, the branches up there click together. A good many of them are only lying there."
+        },
+        {
+          "Id": "fight",
+          "Who": "anselm",
+          "Says": "- He turns round, with the ruler in his hand. The bear's standing on her hind legs. She isn't looking at him at all, she's looking past him, at her tree. Then she sees that there's a coat hanging on it. - That's no cow, says Master Ansgar. - Two others have stopped chewing.",
+          "Do": {
+            "Fight": "full"
+          }
+        },
+        {
+          "Id": "half",
+          "Who": "anselm",
+          "Says": "- You tell him, loudly, about an aunt that you haven't got. Two bears lift their heads, listen for a moment, and go on eating. It's only somebody talking. Master Ansgar goes backwards, step by step, saying: Oh really? And then? - Only the big one's still coming. It's her tree, and his coat's hanging on it.",
+          "Do": {
+            "Fight": "half"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "anselm",
+          "Says": "- She stops, in the middle of a step, as if something had come into her mind. Then she goes past you, sets her back against the tree, and rubs herself, up and down, with her eyes shut. The coat's underneath. At the foot of the tree there's everything that's ever been hung on it, and one's allowed to pick that up now.",
+          "Do": {
+            "Learn": "bear-over",
+            "Remember": "san-francisco-bear",
+            "End": "treasure"
+          }
+        }
+      ],
+      "Fights": {
+        "full": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "way1",
+              "way2",
+              "way3",
+              "way4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "She's shaking the tree! Look out for the branches!",
+            "Says": "Dead wood comes crashing down, and rolls through the clover."
+          },
+          "Foes": [
+            {
+              "Name": "The Great Bear",
+              "Model": 3205148,
+              "Place": "bear",
+              "Boss": true
+            },
+            {
+              "Name": "Bear from the Clover",
+              "Model": 3321301,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Bear from the Clover",
+              "Model": 3321301,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Bear from the Clover",
+              "Model": 3321301,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Bear from the Clover",
+              "Model": 3321301,
+              "Place": "foe4",
+              "Level": -1
+            }
+          ]
+        },
+        "half": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "way1",
+              "way2",
+              "way3",
+              "way4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "She's shaking the tree! Look out for the branches!",
+            "Says": "Dead wood comes crashing down, and rolls through the clover."
+          },
+          "Foes": [
+            {
+              "Name": "The Great Bear",
+              "Model": 3205148,
+              "Place": "bear",
+              "Boss": true
+            }
+          ],
+          "More": [
+            {
+              "Name": "Bear from the Clover",
+              "Model": 3321301,
+              "Place": "foe3",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "On Master Ansgar's map there's a white patch in the middle of that meadow. Beside it he's written: Occupied. She's still wearing one of the sleeves."
+        }
+      }
+    },
+    {
+      "Key": "san-francisco-fog-hermit",
+      "Name": "The Fog Hermit",
+      "Kind": "last",
+      "Twist": "he moves the sea marks on the cliffs so that no ship finds the entrance of the bay, and the wrecks are the price of his quiet; whoever has met the pilot who swears that there is no bay can tell him that his work is finished, and half of his silent men go and sit with the boards",
+      "Map": 1995822,
+      "Landform": "headland with whitewashed sea marks on rollers, above the fog",
+      "Hearsay": "",
+      "Piece": "OVR14802",
+      "Arrive": "I know that white tower. We steered by it. - Benito says nothing for a long time. - It was standing over there when we did. There was a boy on board who'd painted his name on his box. That tower's on rollers.",
+      "People": [
+        {
+          "Id": "petra",
+          "Name": "Petra",
+          "Title": "Is Allowed to Talk on Sundays",
+          "Model": 3201008,
+          "Page": "petra"
+        },
+        {
+          "Id": "hermit",
+          "Name": "The Fog Hermit",
+          "Model": 3300044,
+          "Page": "hermit",
+          "When": "fight=off"
+        },
+        {
+          "Id": "after",
+          "Name": "The Fog Hermit",
+          "Model": 3300044,
+          "Page": "after",
+          "When": "fight=won"
+        }
+      ],
+      "Things": {
+        "rollers": "rollers",
+        "boards": "boards"
+      },
+      "Talk": [
+        {
+          "Id": "petra",
+          "Who": "petra",
+          "Says": "Eight of us came up here to have some quiet, each on his own. - She looks round, and speaks very softly. - Then a ship came in, with bells, and people waved. After that he had the marks put on rollers. He says it's only pushing. What happens then, says he, is done by the rocks.",
+          "Instead": [
+            {
+              "When": "fight=won",
+              "Says": "We've got a good deal to say to each other now. We're beginning with the names."
+            }
+          ]
+        },
+        {
+          "Id": "hermit",
+          "Who": "hermit",
+          "Says": "Psst. - He's got his finger on his lips, and he's looking down at the fog. - There. Nothing. Do you know how much work that is? If one ship finds the way in, there'll be a hundred. With dogs! And with church bells! A few planks on the rocks now and then, that's the price of it.",
+          "Answers": [
+            {
+              "Text": "The people on the planks paid it. Not you.",
+              "To": "fight",
+              "When": "!bay-pilot"
+            },
+            {
+              "Text": "You can stop. There's a pilot who swears that there's no bay here.",
+              "To": "half",
+              "When": "bay-pilot"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "rollers",
+          "Says": "The tower's made of laths and sailcloth, and painted white. It's standing on six round logs. Two deep tracks lead along the edge of the cliff, from the place where it would be right to the place where it is. They've been used often. Grass isn't growing there."
+        },
+        {
+          "Id": "boards",
+          "Says": "Ship's boards, stacked behind the hut, for the winter. There are names on some of them, and those are lying with the names facing down. One's been turned round again. It's the lid of a box. ANDRES, it says on it, in blue paint, and the last letter hadn't got quite enough room. Somebody's laid a few flowers on it."
+        },
+        {
+          "Id": "fight",
+          "Who": "hermit",
+          "Says": "- He doesn't answer. He's looking past you, at the boards behind the hut, and at the one that's been turned round. His lips move. The name doesn't come out. - Nobody asked them to come, he says then. - He claps his hands, twice. Doors open that one hadn't seen, and people come out who don't look at each other.",
+          "Do": {
+            "Fight": "full"
+          }
+        },
+        {
+          "Id": "half",
+          "Who": "hermit",
+          "Says": "- Swears? says the hermit. He believes his chart more than his eyes. - He nearly smiles. - Then it's done. - Then we can turn the boards round, says one of his men, aloud. He goes across to them, and sits down there, and three others go with him. The hermit looks at the lid with the blue letters. He gets as far as the first one. - Not yet, he says.",
+          "Do": {
+            "Fight": "half"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "petra",
+          "Says": "- They push the tower back, all together, to where the grass is still growing. Nobody's told them how far. They all know it. After a while the hermit gets up, sets his shoulder to it as well, and pushes. When it's standing, Benito drives a wedge under every roller. Then he goes and fetches the lid of the box. Nobody stops him.",
+          "Do": {
+            "Learn": "hermit-over",
+            "Remember": "san-francisco-hermit",
+            "Set": {
+              "tower": "right"
+            },
+            "End": "treasure"
+          }
+        },
+        {
+          "Id": "after",
+          "Who": "after",
+          "Says": "Andres, he says. - It's the first time he's said it aloud. He says it once more, to Benito. Benito nods. He's got the lid under his arm, and he goes on looking out to sea."
+        }
+      ],
+      "Fights": {
+        "full": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "way1",
+              "way2",
+              "way3",
+              "way4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "They're tipping over the white stones! Mind your heads!",
+            "Says": "Whitewashed stones come tumbling down from the upper mark."
+          },
+          "Foes": [
+            {
+              "Name": "The Fog Hermit",
+              "Model": 3300044,
+              "Place": "hermit",
+              "Boss": true
+            },
+            {
+              "Name": "Silent Neighbour",
+              "Kin": "Thief",
+              "Model": 3205052,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Silent Neighbour",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Silent Neighbour",
+              "Kin": "Thief",
+              "Model": 3205052,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Silent Neighbour",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe4",
+              "Level": -1
+            }
+          ]
+        },
+        "half": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "way1",
+              "way2",
+              "way3",
+              "way4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "They're tipping over the white stones! Mind your heads!",
+            "Says": "Whitewashed stones come tumbling down from the upper mark."
+          },
+          "Foes": [
+            {
+              "Name": "The Fog Hermit",
+              "Model": 3300044,
+              "Place": "hermit",
+              "Boss": true
+            },
+            {
+              "Name": "Silent Neighbour",
+              "Kin": "Thief",
+              "Model": 3205052,
+              "Place": "foe1",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Silent Neighbour",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe3",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "The tower's standing where it belongs, and the hermit paints it, every spring. The boards have been set up along the path, with the names facing the sea. Benito's still got the lid. He's never said what he wants to do with it."
+        }
+      }
+    }
+  ],
+  "Pieces": [
+    {
+      "Item": "OVR14801",
+      "Kind": "weapon",
+      "From": "the fallen redwood, the white tree, the ring of seven and the Great Bear"
+    },
+    {
+      "Item": "OVR14802",
+      "Kind": "weapon",
+      "From": "the beach with the wax and the Fog Hermit's headland"
+    },
+    {
+      "Item": "OVR14803",
+      "Kind": "clothes",
+      "From": "the reed marsh and the house of the Pendant Cutter"
+    },
+    {
+      "Item": "OVR14804",
+      "Kind": "hat",
+      "From": "the pilot's hill and the tree with the acorns"
+    },
+    {
+      "Item": "OVR14806",
+      "Kind": "recipe",
+      "From": "the burning meadow and the camp with the earth oven"
+    },
+    {
+      "Item": "OVR14807",
+      "Kind": "recipe",
+      "From": "the village by the creek and the fire in the fog"
+    }
+  ],
+  "Goods": [
+    {
+      "Item": "IDName00003413",
+      "Amount": 2,
+      "AmountMax": 4,
+      "ChancePercent": 25
+    },
+    {
+      "Item": "IDName00003420",
+      "Amount": 2,
+      "AmountMax": 4,
+      "ChancePercent": 20
+    },
+    {
+      "Item": "IDName00003475",
+      "Amount": 1,
+      "AmountMax": 2,
+      "ChancePercent": 15
+    },
+    {
+      "Item": "IDName00003459",
+      "Amount": 1,
+      "AmountMax": 1,
+      "ChancePercent": 10
+    },
+    {
+      "Item": "IDName00003464",
+      "Amount": 1,
+      "AmountMax": 1,
+      "ChancePercent": 6
+    },
+    {
+      "Item": "OVR14810",
+      "Amount": 1,
+      "AmountMax": 3,
+      "ChancePercent": 20
+    },
+    {
+      "Item": "OVR14811",
+      "Amount": 1,
+      "AmountMax": 3,
+      "ChancePercent": 20
+    },
+    {
+      "Item": "OVR14812",
+      "Amount": 1,
+      "AmountMax": 2,
+      "ChancePercent": 15
+    },
+    {
+      "Item": "OVR14813",
+      "Amount": 1,
+      "AmountMax": 2,
+      "ChancePercent": 15
+    }
+  ]
+}

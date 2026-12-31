@@ -1,0 +1,82 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1991013 athens-brothers-water trail
+place entrance 0.6 -0.038 -20 -5 0
+place packmaster -3.2 -0.17 -10 45 0
+place petros 2.4 -0.05 7.2 230 0
+place nikos -2.6 -0.05 7.4 130 0
+place vasso 3 -0.05 1.3 300 0
+trigger stone use 0 -0.05 5.2 1.1 - - keep - - look -
+trigger peg use 1.3 -0.05 5.6 0.8 - - keep - - look -
+trigger channel use -0.6 -0.05 9 1.2 - - keep - - look -
+block box 0 10.6 0.05 0.45 0 -0.75 0.7 -
+block box 4 0.4 0.75 0.2 300 -0.19 0.39 -
+block box -12.4 14.6 2.4 2 150 -0.812 2.788 -
+block box 12.4 14.6 2.4 2 210 -0.822 2.778 -
+block wall 6 -5.1 0.275 3.041 80.538 -0.56 0.65 -
+block wall 11.7 -2.3 0.275 3.547 49.574 -0.57 0.65 -
+block wall 14.6 4 0.275 4.005 2.862 -0.55 0.76 -
+block wall -6 -5.3 0.275 3.041 279.462 -0.566 0.66 -
+block wall -11.7 -2.4 0.275 3.612 311.634 -0.54 0.702 -
+block wall -14.6 4 0.275 4.005 357.138 -0.53 0.73 -
+block rock -24.309 11.915 0.556 0.556 0 -0.446 0.702 -
+block rock 6.102 5.468 0.46 0.46 0 -0.55 0.486 -
+block rock -17.171 -16.612 0.476 0.476 0 -0.557 0.499 -
+block rock -19.978 -12.741 0.538 0.538 0 -0.52 0.608 -
+block leafy 4.845 -0.514 0.21 0.21 0 -0.55 2.95 -
+block leafy -24.585 22.632 0.145 0.145 0 -0.45 3.05 -
+block leafy 13.607 27.859 0.126 0.126 0 -0.468 3.032 -
+block leafy 2.982 21.866 0.129 0.129 0 -0.47 3.03 -
+block leafy -14.181 -29.568 0.188 0.188 0 -0.509 2.991 -
+block leafy 28.142 12.084 0.167 0.167 0 -0.558 2.942 -
+block leafy -7.467 18.502 0.122 0.122 0 -0.408 3.092 -
+block leafy 25.302 -7.264 0.172 0.172 0 -0.393 3.107 -
+block leafy 9.231 16.106 0.157 0.157 0 -0.46 3.04 -
+block leafy -17.639 16.234 0.156 0.156 0 -0.412 3.088 -
+block leafy 9.569 -34.575 0.139 0.139 0 -0.543 2.957 -
+block leafy 13.376 -20.84 0.171 0.171 0 -0.444 3.056 -
+block leafy 24.666 -15.723 0.138 0.138 0 -0.39 3.11 -
+block leafy 3.974 29.881 0.161 0.161 0 -0.49 3.01 -
+block leafy 32.372 6.07 0.152 0.152 0 -0.535 2.965 -
+block leafy 11.43 32.599 0.177 0.177 0 -0.396 3.104 -
+block leafy -29.658 16 0.156 0.156 0 -0.446 3.054 -
+block leafy 21.19 -20.746 0.141 0.141 0 -0.506 2.994 -
+block leafy -7.383 -23.155 0.126 0.126 0 -0.47 3.03 -
+block leafy 34.884 -6.105 0.121 0.121 0 -0.507 2.993 -
+block leafy -18.824 -5.354 0.141 0.141 0 -0.533 2.967 -
+block leafy -10.815 31.966 0.123 0.123 0 -0.48 3.02 -
+block leafy -15.847 24.161 0.174 0.174 0 -0.398 3.102 -
+block leafy 20.919 -0.782 0.169 0.169 0 -0.417 3.083 -
+block leafy -25.764 1.775 0.166 0.166 0 -0.532 2.968 -
+block leafy 10.689 -26.838 0.183 0.183 0 -0.549 2.951 -
+block leafy 19.741 -16.679 0.153 0.153 0 -0.482 3.018 -
+block leafy -4.171 28.939 0.134 0.134 0 -0.537 2.963 -
+block leafy 16.458 22.03 0.163 0.163 0 -0.515 2.985 -
+block leafy -20.777 27.302 0.157 0.157 0 -0.531 2.969 -
+block leafy 31.165 2.449 0.183 0.183 0 -0.618 2.882 -
+block leafy 16.483 17.541 0.141 0.141 0 -0.49 3.01 -
+block leafy 12.966 -14.377 0.166 0.166 0 -0.43 3.07 -
+block leafy -30.478 6.573 0.161 0.161 0 -0.378 3.122 -
+block leafy -29.942 -5.206 0.134 0.134 0 -0.553 2.947 -
+block leafy -7.904 -34.339 0.156 0.156 0 -0.589 2.911 -
+block leafy 27.177 22.341 0.172 0.172 0 -0.615 2.885 -
+block leafy -31.34 -1.936 0.156 0.156 0 -0.552 2.948 -
+block leafy -27.364 -9.307 0.139 0.139 0 -0.605 2.895 -
+block leafy -20.632 0.6 0.184 0.184 0 -0.56 2.94 -
+block leafy 18.267 -25.82 0.147 0.147 0 -0.585 2.915 -
+block pine 9.338 -47.821 0.257 0.257 0 1.227 4.727 -
+block pine-tall -12.139 37.022 0.345 0.345 0 -0.353 3.147 -
+block pine-tall 8.275 -57.809 0.28 0.28 0 6.047 9.547 -
+block pine-broad 7.142 56.515 0.362 0.362 0 2.453 5.953 -
+block pine-broad 36.593 -16.503 0.349 0.349 0 -0.403 3.097 -
+block pine -4.149 57.133 0.279 0.279 0 3.095 6.595 -
+block pine-tall 31.984 48.402 0.231 0.231 0 2.054 5.554 -
+block pine-tall -37.523 -42.953 0.215 0.215 0 -0.086 3.414 -
+block pine -36.767 -2.559 0.299 0.299 0 -0.508 2.992 -
+block pine-broad -17.803 55.568 0.246 0.246 0 1.624 5.124 -
+block pine-broad 27.318 41.439 0.335 0.335 0 -0.582 2.918 -
+block pine 26.141 -30.296 0.223 0.223 0 -0.535 2.965 -
+block pine -35.684 -32.7 0.252 0.252 0 -0.479 3.021 -
+block pine-tall 33.146 18.876 0.285 0.285 0 -0.533 2.967 -
+block pine -16.1 -54.747 0.247 0.247 0 3.683 7.183 -
+block pine-tall 32.156 -36.024 0.365 0.365 0 -0.582 2.918 -
+ground -26 -26 0.5 105 105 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

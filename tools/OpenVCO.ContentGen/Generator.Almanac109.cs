@@ -51,7 +51,22 @@ public sealed partial class Generator
             counts[bucket] = counts.GetValueOrDefault(bucket) + 1;
         }
         NoteAlmanacDrops();
+        AlmanacRingSkills();
         _notes.Add("Almanac 1.09: " + string.Join(", ", counts.Select(p => $"{p.Value} {p.Key}")));
+    }
+
+    /// <summary>
+    /// The Attractive Finger Ring asks for two skills, "Voyage and Eloquence Level 91" in the Almanac: the first as NeedSkill, the
+    /// second as NeedAnySkill with one name, as the Hurricane Island jewels (both are checked). The crossref carries numbers only,
+    /// so it stands here. The badge and the necklace of the same quests have no source for a level and stay free (owner, 2026-12-28).
+    /// </summary>
+    private void AlmanacRingSkills()
+    {
+        const string ring = "EspRes000453", cite = AlmanacCite + " Schmuck.data #181 'Attractive Finger Ring' [medium]";
+        Research(ring, "NeedSkill", "SKILL_NAVIGATE", cite);
+        Research(ring, "NeedSkillLevel", 91, cite);
+        Research(ring, "NeedAnySkill", "SKILL_SPEECHCRAFT", cite);
+        Research(ring, "NeedAnySkillLevel", 91, cite);
     }
 
     /// <summary>What the drop rows did per monster: the Almanac row, the articles added and the guess table replaced.</summary>

@@ -1,0 +1,136 @@
+{
+  "Articles": {
+    "OVR13601": {
+      "Name": "The Interpreter's House Coat",
+      "Like": "IDName00000739",
+      "Note": "Dark silk, with narrow sleeves. On the lining of the left one there are fourteen words in ink, and how one says them. The ninth has been crossed out.",
+      "Set": {
+        "NeedSkillLevel": 86,
+        "Binding": 1,
+        "AddDF": 201,
+        "AddDodgeRatio": 51,
+        "AddMaxHP": 475,
+        "AddAT": 11
+      }
+    },
+    "OVR13602": {
+      "Name": "The Potter's Sword",
+      "Like": "IDName00000487",
+      "Note": "It hung over a kiln for so long that the guard has got a glaze on it, thin and blue. Nobody did that on purpose. Afterwards everybody wished they had.",
+      "Set": {
+        "NeedSkillLevel": 86,
+        "Binding": 1,
+        "AddAT": 182,
+        "AddDamagePercent": 3,
+        "AddMaxHP": 450,
+        "AddHitRatio": 45
+      }
+    },
+    "OVR13603": {
+      "Name": "Carrier's Hat of the Long Steps",
+      "Like": "OVR472",
+      "Note": "Plaited straw, flat, with a ring under it for the load. The brim has been worn away in front. That's where one looks for the next step.",
+      "Set": {
+        "NeedSkillLevel": 86,
+        "Binding": 1,
+        "AddDF": 48,
+        "AddMaxHP": 475
+      }
+    },
+    "OVR13604": {
+      "Name": "Recipe: Portuguese Sponge Cake",
+      "Photo": 190130,
+      "Price": 2450,
+      "Note": "The recipe came over the sea, and stayed when the people had to go. Eggs, sugar, a little flour, and nobody may slam a door.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13605": {
+      "Name": "Recipe: Eggs out of the Steam",
+      "Photo": 190130,
+      "Price": 2450,
+      "Note": "One net, one crack in the rock, and one song. Which song, that's written on the back.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13606": {
+      "Name": "The Flenser's Blade",
+      "Like": "IDName00000492",
+      "Note": "Long, and curved like a rib. It's divided whales by the length of ropes, by the number of pots, and once by mistake.",
+      "Set": {
+        "NeedSkillLevel": 86,
+        "Binding": 1,
+        "AddAT": 213,
+        "AddMaxHP": 450,
+        "AddCritical": 2,
+        "AddHitRatio": 45
+      }
+    },
+    "OVR13610": {
+      "Name": "Basket of Eggs",
+      "Photo": 191649,
+      "Price": 90,
+      "Note": "Packed in rice husks. On top there's a feather, as a kind of receipt.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13611": {
+      "Name": "Jar of Kiln Blue",
+      "Photo": 170301,
+      "Price": 240,
+      "Note": "A dark earth from over the sea. It's grey on the brush. It only turns into the sky in the fire.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13612": {
+      "Name": "Portuguese Sponge Cake",
+      "Photo": 191701,
+      "Price": 2580,
+      "Sp": 516,
+      "Note": "Yellow, and as soft as a pillow. There's coarse sugar at the bottom, and one always finds it too late.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR13613": {
+      "Name": "Eggs out of the Steam",
+      "Photo": 191703,
+      "Price": 1720,
+      "Heal": 1720,
+      "Note": "Brown on the outside, and they smell of the inside of a mountain. Tome says they're short ones.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

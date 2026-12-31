@@ -272,13 +272,14 @@ public sealed partial class ClientSession
     {
         if (AtSea || spot.Node.Scene != Scene) return;
         string note = $"(gathering object {spot.Node.Name})";
-        string name = WildPlants.IsWildPlant(spot) && OpenVCO.Bots.Knowledge.Crops070.WildIn(spot.Node.Scene).FirstOrDefault(kind => kind.Model == spot.Model) is { } plant
-            ? Context.Data.NameOf(plant.Crop) : GatherObjectName(spot.Node);
+        OpenVCO.Bots.Knowledge.CropKind? plant = PlantOf(spot);
+        string name = plant != null ? Context.Data.NameOf(plant.Crop) : GatherObjectName(spot.Node);
         Send(ScenePackets.CreateObject(spot.Id, ObjectKind.Npc, spot.Model), note);
         Send(ScenePackets.ObjectProperties(spot.Id, new PropertyBag
         {
             ["Name"] = name,
             ["Model"] = spot.Model,
+            ["Photo"] = GatherPicture(Context.Data, spot),
             ["SelectState"] = spot.SelectState,
             ["ActionSet"] = 0,
             ["CollideRadius"] = 1.0f,
@@ -286,6 +287,15 @@ public sealed partial class ClientSession
         Send(ScenePackets.PlaceObject(spot.Id, spot.X, spot.Y, spot.Z), note);
         Send(ScenePackets.ShowObject(spot.Id), note);
     }
+
+    private static OpenVCO.Bots.Knowledge.CropKind? PlantOf(GatherSpot spot)
+        => WildPlants.IsWildPlant(spot) ? OpenVCO.Bots.Knowledge.Crops070.WildIn(spot.Node.Scene).FirstOrDefault(kind => kind.Model == spot.Model) : null;
+
+    /// <summary>The picture in the target frame: 0.70 has none of an ore heap, a tree or a plant, so the article it gives stands for it: a plant's
+    /// crop, else the material of the lowest level of that place (player report 2026-12-28: the frame stayed empty).</summary>
+    public static int GatherPicture(GameData data, GatherSpot spot)
+        => PlantOf(spot) is { } plant ? PictureOf(data, plant.Crop)
+            : spot.Node.Yields.OrderBy(yield => yield.Level).Select(yield => PictureOf(data, yield.Item)).FirstOrDefault(photo => photo > 0);
 
     /// <summary>What an ore heap or a tree is called: its 0.70 object name; any other place keeps its own.</summary>
     private string GatherObjectName(ResourceNode node) => Context.Data.NameOf(node.Skill switch
@@ -318,6 +328,7 @@ public sealed partial class ClientSession
             PromptOnce(why, SystemMessageKind.Prompt);
             return true;
         }
+        BreakOffCraft();
         _autoGather = spot;
         _approachX = _approachZ = float.NaN;
         _gatherFinalStep = false;
@@ -348,6 +359,7 @@ public sealed partial class ClientSession
             StopAutoGather();
             return;
         }
+        TakeToolInHand();
         (float x, float z) = Mover.Now();
         float dx = spot.X - x;
         float dz = spot.Z - z;
@@ -400,7 +412,7 @@ public sealed partial class ClientSession
         ResourceNode node = spot.Node;
         bool able = SkillLevel(node.Skill) > 0 && (node.Tools.Count == 0 || WornTool(node) != null)
             && Sp >= Gameplay.Gathering.SpCost && (node.Skill == PlantingSkill
-                ? WildSeedYields(node, spot) : node.Yields).Any(y => HasRoomFor(y.Item));
+                ? WildSeedYields(node, spot) : node.Yields).Any(y => HasRoomForFind(y.Item));
         able |= TaskPlant(spot) != null && Sp >= Gameplay.Gathering.SpCost;
         TryGatherAt(node, spot);
         _nextAutoGatherAt = _nextGatherAt;
@@ -409,7 +421,7 @@ public sealed partial class ClientSession
 
     /// <summary>
     /// ActionSet of the player: a tool in the weapon hand (3 pick, hoe or hammer, 1 felling axe), which picks the gathering
-    /// cursor over district objects, else the weapon stance (0 bare hands, 1 axe, 2 falchion, 4 sword, 5 pistol, 6 long gun)
+    /// cursor over district objects, else the weapon stance (0 bare hands, 1 axe, 8 one-handed axe, 2 falchion, 4 sword, 5 pistol, 6 long gun)
     /// [RE]. A tool that is only carried in the bag gives none: it has to be worn (it swaps out the weapon).
     /// </summary>
     public int CurrentActionSet()
@@ -421,7 +433,7 @@ public sealed partial class ClientSession
         if (Character.Bags != null && Character.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn) && worn.Values.Any(item => HandCraftTool(item.Name))) return HammerStance;
         return FightingSkill() switch
         {
-            "SKILL_AXE" => 1,
+            "SKILL_AXE" => WornGear is { } gear && MainWeapon(gear) is { } axe && OneHanded(axe.Name) ? HandAxeStance : 1,
             "SKILL_FALCHION" => 2,
             "SKILL_SWORD" => 4,
             "SKILL_SHOT" => WornLongGun() ? 6 : 5,
@@ -509,6 +521,9 @@ public sealed partial class ClientSession
     public void RefreshActionSet()
     {
         if (!InWorld || AtSea) return;
+        ShowWeaponsAway();
+        if (PropertyTable.Has("OffHandActionSet") && CurrentOffHandActionSet() is var left && Properties.Int("OffHandActionSet", 0) != left)
+            SetProperty("OffHandActionSet", left, visibleToOthers: true);
         int set = CurrentActionSet();
         if (Properties.Int("ActionSet", 0) == set) return;
         SetProperty("ActionSet", set, visibleToOthers: true);

@@ -715,6 +715,7 @@ public sealed class PopulationTests
             record.Items!.Clear();
             population.Progress.AddItem(record, ware, 5);
             record.Money = 50; // nothing to trade with: the stall is the thing to do
+            record.HasEveryAchievement(server.Context); // the silver of a new achievement would send it trading instead
         }
         var city = server.Context.Data.Npcs.Values.First(n => n.Scene == 1024001);
         Pin(server, bot, 1024001, city.X + 3, city.Z, ActivitySimulator.Auction);
@@ -936,5 +937,54 @@ public sealed class PopulationTests
         Assert.True(maxFull >= 10, $"only {maxFull} full bots at most");
         Assert.True(lockWait.P99 < 50, $"world lock wait p99 {lockWait.P99:F1} ms");
         Assert.True(sim.P99 < 100, $"abstract tick p99 {sim.P99:F1} ms");
+    }
+
+    /// <summary>Simulated bots earn the players' achievements at the players' pay (docs/design/achievements.md section 11); a bot
+    /// from before gets the marks its save and its counters prove, without the pay.</summary>
+    [ClientInstallFact]
+    public async Task Simulated_bots_earn_achievements_and_old_ones_get_the_marks_alone()
+    {
+        (EmbeddedServer server, string _) = await StartAsync(p => { p.Size = 12; p.InitialAgeDaysMax = 40; });
+        await using EmbeddedServer owner = server;
+        BotPopulation population = server.Population!;
+        ServerContext context = server.Context;
+        Assert.True(await WaitAsync(() => Locked(server, () => population.Bots.Count >= 12), TimeSpan.FromSeconds(120)));
+        lock (context.World.Sync)
+        {
+            AchievementBook book = AchievementBook.For(context.Settings);
+            AchievementRules pay = context.Data.Rules.Achievements;
+            int steps = 0;
+            foreach (PopulationBot bot in population.Bots)
+            {
+                CharacterRecord record = population.Record(bot)!;
+                long earned = record.Achieved.Values.Sum(done => done.Exp);
+                Say($"{bot.Name} ({bot.Persona}): {record.Achieved.Count} steps, {earned:N0} of {record.VocationExp:N0} vocation experience, kills {bot.Kills}, crafted {bot.Crafted}, voyages {bot.Voyages}, {record.DeedSets.Values.Sum(set => set.Count)} things met");
+                steps += record.Achieved.Count;
+                Assert.Equal(AchievementBook.CurrentVersion, record.AchievementsVersion);
+                Assert.DoesNotContain(record.Achieved.Values, done => done.New || done.Old);
+                // the same numbers on both counters: the abstract tier's own and the players'
+                if (bot.Promotions == 0) Assert.Equal((bot.Kills, bot.Crafted), (record.Deeds.GetValueOrDefault("kill"), record.Deeds.GetValueOrDefault("craft")));
+                foreach ((AchievementDefinition line, int step) in book.Achievements.SelectMany(line => line.Steps.Select((_, step) => (line, step))))
+                    if (record.Achieved.TryGetValue(line.StepId(step), out AchievedStep? done))
+                    {
+                        Assert.Equal(pay.SilverOf(line.Steps[step].Level, line.Steps[step].Big), done.Silver);
+                        Assert.True(context.Achievements.Of(record, line.Measure) >= line.Steps[step].Goal || line.Measure is "purse", $"{bot.Name} has {line.StepId(step)} with {context.Achievements.Of(record, line.Measure)}");
+                    }
+            }
+            Assert.True(steps > 0, "no simulated bot reached anything");
+
+            PopulationBot veteran = population.Bots[0];
+            CharacterRecord old = population.Record(veteran)!;
+            old.Achieved.Clear();
+            old.Deeds.Clear();
+            old.DeedSets.Clear();
+            old.AchievementsVersion = 0;
+            veteran.Kills = 1_000;
+            (long money, long experience) = (old.Money, old.VocationExp);
+            Assert.True(population.Simulator.CreditOldDeeds(veteran, old));
+            Assert.True(old.Achieved["land.kills.1"].Old && old.Achieved.ContainsKey("land.kills.2"));
+            Assert.Equal((money, experience), (old.Money, old.VocationExp));
+            Assert.False(population.Simulator.CreditOldDeeds(veteran, old));
+        }
     }
 }

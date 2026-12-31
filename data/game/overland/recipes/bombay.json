@@ -1,0 +1,55 @@
+[
+  {
+    "Name": "OVR13012",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 110509,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 27,
+    "Ingredients": [
+      {
+        "Name": "IDName00003413",
+        "Amount": 2,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003416",
+        "Amount": 2,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR13005",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): top step bread of Bombay"
+  },
+  {
+    "Name": "OVR13013",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 170213,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 27,
+    "Ingredients": [
+      {
+        "Name": "IDName00003421",
+        "Amount": 2,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003434",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003435",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR13006",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): first rain water of Bombay"
+  }
+]

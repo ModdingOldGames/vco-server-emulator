@@ -1,0 +1,21 @@
+area,location,key,value,client070,period,bbo,class,source,reason,decided
+overland,data/game/overland/articles/aden.json,Articles.OVR12101.Set.NeedSkillLevel,60,-,-,-,reborn-addition,docs/design/expeditions.md,"falchion of the coffee road: the level of the country; else the values of IDName00000403",2026-12-28
+overland,data/game/overland/articles/aden.json,Articles.OVR12102.Set.NeedSkillLevel,60,-,-,-,reborn-addition,docs/design/expeditions.md,"terrace builder's axe: the level of the country; else the values of IDName00000455",2026-12-28
+overland,data/game/overland/articles/aden.json,Articles.OVR12104.Set.NeedSkillLevel,60,-,-,-,reborn-addition,docs/design/expeditions.md,"road clothes of Mocha: the level of the country; else the values of the suit IDName00000695",2026-12-28
+overland,data/game/overland/articles/aden.json,Articles.OVR12105.Set.NeedSkillLevel,60,-,-,-,reborn-addition,docs/design/expeditions.md,"millet watcher's straw hat: the level of the country; else the values of OVR475",2026-12-28
+overland,data/game/overland/articles/aden.json,Articles.OVR12106.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"recipe, found on the road only; as in Athens",2026-12-28
+overland,data/game/overland/articles/aden.json,Articles.OVR12107.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"recipe, found on the road only; as in Athens",2026-12-28
+overland,data/game/overland/articles/aden.json,Articles.OVR12110.Price,60,-,-,-,reborn-addition,docs/design/expeditions.md,"bag of coffee husks: a find worth a few minutes; as the Sack of Lime",2026-12-28
+overland,data/game/overland/articles/aden.json,Articles.OVR12111.Price,60,-,-,-,reborn-addition,docs/design/expeditions.md,"bag of millet: a find worth a few minutes; as the Sack of Lime",2026-12-28
+overland,data/game/overland/articles/aden.json,Articles.OVR12113.Price,200,-,-,-,reborn-addition,docs/design/expeditions.md,"millet porridge: as the honey cake of Athens",2026-12-28
+overland,data/game/overland/articles/aden.json,Articles.OVR12113.Heal,200,-,-,-,reborn-addition,docs/design/expeditions.md,"hit points of a cake; the low healing potion gives 150",2026-12-28
+overland,data/game/overland/articles/aden.json,Articles.OVR12112.Price,300,-,-,-,reborn-addition,docs/design/expeditions.md,"ginger and coffee husks: as the olive soap of Athens",2026-12-28
+overland,data/game/overland/articles/aden.json,Articles.OVR12112.Sp,60,-,-,-,reborn-addition,docs/design/expeditions.md,"stamina of a hot drink; the low recovery potion gives 100",2026-12-28
+overland,data/game/overland/articles/aden.json,Articles.OVR12114.Price,120,-,-,-,reborn-addition,docs/design/expeditions.md,"the Tower Lord's scales: as the Seed Pot of Archedemos in Athens",2026-12-28
+overland,data/game/overland/articles/aden.json,Articles.OVR12115.Price,120,-,-,-,reborn-addition,docs/design/expeditions.md,"six boiled beans: as the Seed Pot of Archedemos in Athens",2026-12-28
+overland,data/game/overland/recipes/aden.json,{Name=OVR12112}.SkillLevel,8,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/aden.json,{Name=OVR12112}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/aden.json,{Name=OVR12112}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/aden.json,{Name=OVR12113}.SkillLevel,8,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/aden.json,{Name=OVR12113}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/aden.json,{Name=OVR12113}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-28

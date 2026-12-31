@@ -160,7 +160,7 @@ namespace OpenVCO.Bots.Autopilot
 
         private void OnSystem(SystemTextMessage message)
         {
-            string text = message.Text ?? "";
+            string text = _client.Notice(message.Text);
             if (text.IndexOf("board your ship", StringComparison.Ordinal) >= 0) BoardedAt = _clock();
             if (text.IndexOf("rams your ship", StringComparison.Ordinal) >= 0 || text.IndexOf("board your ship", StringComparison.Ordinal) >= 0
                 || text.IndexOf("engages you", StringComparison.Ordinal) >= 0 || text.IndexOf("runs out her guns", StringComparison.Ordinal) >= 0)

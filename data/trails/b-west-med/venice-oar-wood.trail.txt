@@ -1,0 +1,58 @@
+# oar-wood
+use ../pieces.txt
+use pieces.txt
+trail 1991408 venice-oar-wood
+title The Oar Wood
+size 64 64
+seed 8808
+climate mediterranean
+hour 7.2
+haze 0.85
+music 1006_1.ogg
+state fight off|on|won
+state wolves there|gone
+state berto up|down
+hills 1.1 15
+slope 20 6
+far 14
+level 0 3 7 soft=4
+layer leaves SCENE/di01.bmp metres=3 tint=0.95,0.68,0.45
+layer moss SCENE/n03S041.bmp metres=4 patch=7,0.55 tint=1,1.15,0.7
+layer path SCENE/di01.bmp metres=4 tint=0.8,0.68,0.55
+path 3 : 3 -40 | 3 -30 | 1 -20 | -1 -11 | 0 -3
+prop beech 1.5 10.5 scale=1.35 turn=30
+scatter beech,beech-old 34 0 0 44 beyond=9.5 keep=2 apart=4.6 size=0.8,1.2 steep=0.9
+scatter shrub 22 0 0 30 beyond=12 keep=2.6 apart=2 size=0.3,0.6 tint=0.8,0.9,0.6
+rocks SCENE/JQ008.bmp 22 0.3 1.3 0 0 30 beyond=10 keep=1.4 metres=2 tint=0.85,0.95,0.75
+rock SCENE/JQ008.bmp -8.2 -5.4 3.4 flat=0.8 metres=2.4 tint=0.9,0.98,0.82
+rock SCENE/JQ008.bmp 9.5 6 2.4 flat=0.7 metres=2.4 tint=0.8,0.92,0.72
+set mark -6.6 -6.2 turn=125
+  relief SCENE/JQ008.bmp 0 0.1 0 1.5 1.5 thick=0.3 lean=-6 metres=1.6 tint=1.15,1.15,1.05 words=CX/REMI/VENETI at=-0.5,1.15 high=0.17 : 0 0.05 0.01 0 0.06 0.01 -0.2
+end
+prop 4000628 -4 8 turn=60
+prop 4000632 6 -4 turn=20
+prop 4000232 -6.5 3
+prop 4000234 7.4 0.4
+prop 4000230 10 -9
+set mule 2.2 5.6 turn=20 when=wolves=there
+  lathe SCENE/treepi.bmp 0 -0.25 0 lie=yes sides=10 metres=1 tint=0.5,0.38,0.3 block=no : 0.1 0 | 0.42 0.25 | 0.5 0.9 | 0.42 1.4 | 0.1 1.7
+  box SCENE/n03S035.bmp -0.55 0.1 0.8 0.7 0.12 0.9 rough=0.12 metres=1 tint=0.9,0.4,0.25 block=no
+  box SCENE/wood_c0.bmp 0.9 0 0.3 0.5 0.4 0.35 turn=30 lean=20 block=no
+end
+set left 2.2 5.6 turn=20 when=wolves=gone
+  box SCENE/n03S035.bmp -0.55 0 0.8 0.7 0.1 0.9 rough=0.12 metres=1 tint=0.9,0.4,0.25 block=no
+  box SCENE/wood_c0.bmp 0.9 0 0.3 0.5 0.4 0.35 turn=30 lean=20 block=no
+end
+grass 5 1.2 frames=7,14 bare=path patch=6,0.6 tint=0.8,0.95,0.6
+grass 1 2 bare=path patch=6,0.4
+fight 0 2.5 6
+place entrance 3 -26 -5
+place packmaster 4.4 -15.5 -20
+place wolf 0.4 5.4 185 when=fight=off&wolves=there
+place berto 3.6 7.6 200 when=berto=down
+foe foe1 -3.4 5 160
+foe foe2 4 3.4 220
+foe foe3 -5 1.6 120
+foe foe4 5.2 0 250
+thing beech -0.6 8.8 1.6 kind=look
+thing sign -5.2 -7 1.6 kind=look

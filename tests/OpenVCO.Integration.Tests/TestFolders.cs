@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using VoyageCentury.Core.Logging;
 using Xunit;
 using Xunit.Abstractions;
 using Xunit.Sdk;
@@ -12,6 +13,8 @@ namespace OpenVCO.Integration.Tests;
 /// its folder from here. The folders of a test that passed are deleted a few seconds after it; those of a failed test stay,
 /// because the server log in them says what happened. Folders made outside a test (the shared server's) go at the end of the
 /// run when no test failed. After a crash or a stop only the folders in use at that moment are left.
+/// The shared server traces every packet (up to a gigabyte in a run): its log starts afresh between two tests once it is over
+/// SharedLogBytes, and a failed test's part is set aside as emulator-failed-N-NAME.log (SharedLogAfter).
 /// OPENVCO_KEEP_TEST_FOLDERS=1 keeps them all. Only the exact paths handed out here are deleted, never by pattern.
 /// </summary>
 public static class TestFolders
@@ -47,6 +50,34 @@ public static class TestFolders
             foreach (string path in own) Done.Enqueue((path, Environment.TickCount64 + wait));
         DeleteDone(Environment.TickCount64);
         return result;
+    }
+
+    /// <summary>The shared server's log file (ServerFixture), null before it runs.</summary>
+    internal static string? SharedLog { get; set; }
+    internal const long SharedLogBytes = 32L * 1024 * 1024;
+    private static int _failedLogs;
+
+    /// <summary>
+    /// After a test of the shared server's collection (they run one after another): a failed one's log is set aside under its
+    /// name, with what came just before it; after a passed one a log over the limit is dropped. The server writes on in a new
+    /// file. So a stopped run leaves at most the limit and one test's part, too.
+    /// </summary>
+    internal static void SharedLogAfter(string? path, string test, bool failed, long limit = SharedLogBytes)
+    {
+        if (KeepAll || path == null || !string.Equals(Log.FilePath, path, StringComparison.OrdinalIgnoreCase)) return;
+        try
+        {
+            if (!File.Exists(path) || !failed && new FileInfo(path).Length <= limit) return;
+            string name = string.Concat(test.Where(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '.'));
+            string aside = Path.Combine(Path.GetDirectoryName(path)!, failed ? $"emulator-failed-{Interlocked.Increment(ref _failedLogs)}-{name[..Math.Min(80, name.Length)]}.log" : "emulator-passed.log");
+            File.Move(path, aside, overwrite: true); // the open writer follows its file until Open below
+            Log.Open(path);
+            if (!failed) File.Delete(aside);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // a reader still holds it: the log simply goes on, the next test tries again
+        }
     }
 
     /// <summary>Deletes the passed tests' folders whose wait is over at this time; what is still held is tried again later.</summary>
@@ -106,8 +137,13 @@ public sealed class CleaningTestFramework(IMessageSink diagnostics) : XunitTestF
     /// <summary>A test case that takes its scratch folders with it when it passes; all else is the wrapped case's.</summary>
     private sealed class CleaningTestCase(IXunitTestCase inner) : Xunit.LongLivedMarshalByRefObject, IXunitTestCase
     {
-        public Task<RunSummary> RunAsync(IMessageSink diagnosticMessageSink, IMessageBus messageBus, object[] constructorArguments, ExceptionAggregator aggregator, CancellationTokenSource cancellationTokenSource)
-            => TestFolders.PerTestAsync(() => inner.RunAsync(diagnosticMessageSink, messageBus, constructorArguments, aggregator, cancellationTokenSource), summary => summary.Failed > 0);
+        public async Task<RunSummary> RunAsync(IMessageSink diagnosticMessageSink, IMessageBus messageBus, object[] constructorArguments, ExceptionAggregator aggregator, CancellationTokenSource cancellationTokenSource)
+        {
+            RunSummary summary = await TestFolders.PerTestAsync(() => inner.RunAsync(diagnosticMessageSink, messageBus, constructorArguments, aggregator, cancellationTokenSource), summary => summary.Failed > 0);
+            if (inner.TestMethod.TestClass.TestCollection.DisplayName == "server")
+                TestFolders.SharedLogAfter(TestFolders.SharedLog, inner.TestMethod.TestClass.Class.Name.Split('.')[^1] + "." + inner.TestMethod.Method.Name, summary.Failed > 0);
+            return summary;
+        }
 
         /// <summary>Asked for by xUnit's analyzer; the wrapper is made for a run and never sent anywhere itself.</summary>
         public CleaningTestCase() : this(null!) { }

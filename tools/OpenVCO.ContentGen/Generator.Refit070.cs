@@ -53,6 +53,13 @@ public sealed partial class Generator
 
     // ----------------------------------------------------------------- 1. HP
 
+    /// <summary>Monsters of the Cliff valley (Hurricane Island, floor 3) that keep our own estimate, the one their neighbours have, although a
+    /// later-era video shows more: with the videos' HP a lone captain could not beat them even at level 120 (owner decision 2026-12-30).</summary>
+    private static readonly HashSet<string> CliffValleyEstimates =
+    [
+        "Cliff valley male lion", "Cliff valley female lion", "Grey-winged vulture", "Deinonychus", "Stegosaur", "Barbarian beast trainer", "Barbarian Witch",
+    ];
+
     private void RefitMonsterHp070()
     {
         // a. Era ratio: later readings of spawns whose 0.70 HP is documented (Hurricane Island only: the open-world readings of
@@ -81,6 +88,13 @@ public sealed partial class Generator
                 double reading = Median(clear.Select(r => (double)r.Hp));
                 int hp = (int)Math.Round(reading / ratio);
                 int old = targets[0].Hp;
+                if (targets.All(s => s.Scene == 1601022) && CliffValleyEstimates.Contains(g.Key))
+                {
+                    foreach (MonsterOut s in targets)
+                        s.Source += $"; HP {old} kept [estimate]: a later-era reading {reading:0} / {F(ratio)} would be {hp} {Cite(clear[0].Row)} [low], too much for a lone captain (owner 2026-12-30)";
+                    rejected.Add($"{g.Key}: reading {reading:0} not used in the Cliff valley (owner 2026-12-30), kept our {old}");
+                    continue;
+                }
                 if (hp > old * 8 || hp * 4 < old) { rejected.Add($"{g.Key}: reading {reading:0} is {reading / old:0.0}x our {old} (another monster or a misread)"); continue; }
                 foreach (MonsterOut s in targets)
                 {

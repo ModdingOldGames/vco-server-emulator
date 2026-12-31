@@ -1,0 +1,101 @@
+# Honey Road 1, The Fork: a bare slope of Hymettus early in the morning. Left a dry stream bed, right the ridge
+use ../pieces.txt
+trail 1996001 honey-fork
+title The Fork
+size 48 48
+seed 5203
+climate mediterranean
+hour 7.5
+haze 0.22
+music 1006_1.ogg
+sound SE4052 -12 10 40
+sound SE4055 14 14 40
+
+slope 60 9
+hills 0.7 10
+hump 15 13 15 3.2
+gorge 5 3.2 soft=3.5 : -7 2 | -11 9 | -14 17 | -15 30
+far 26
+level 0.6 2.6 2.6 soft=3
+
+layer turf SCENE/mahs027.bmp metres=5
+layer earth SCENE/JQ005.bmp metres=2.6 patch=7,0.36
+layer path SCENE/di01.bmp metres=4
+layer pebbles SCENE/kxj012.bmp metres=2.4
+layer cliff SCENE/JQ008.bmp metres=5 slope=0.85,1.2 side=yes
+spot pebbles -9 5 4
+spot pebbles -12 12 4.5
+spot pebbles -14.5 20 5
+
+path 3.4 : -2 -28 | -1 -20 | 1 -10 | 0 -4 | 0 0
+path 2.8 layer=pebbles : 0 0 | -4 2 | -8 5 | -11 10 | -14 17 | -15 28
+path 2.6 : 0 0 | 4 2 | 9 6 | 13 12 | 14 19 | 17 28
+
+# the milestone
+set stone 0.6 3.0 turn=8
+  lathe SCENE/JQ009.bmp 0 -0.25 0 sides=14 metres=1.3 lean=3 : 0.3 0 | 0.29 1.35 | 0.25 1.46 | 0 1.5
+  box SCENE/JQ004.bmp 0 -0.2 0 0.95 0.32 0.95 turn=20 rough=0.05
+end
+set cart -3.6 -4.4 turn=70
+  prop 4002036 0 0
+end
+prop 4000796 -5.2 -2.6
+prop 4000617 -4.7 -6.6 turn=30
+
+wall SCENE/024/001/kxj030.bmp 0.6 0.8 tint=1.4,1.35,1.2 : 4.6 -26 | 5.4 -18 | 6.6 -10 | 9 -4
+# Lambros' hives, far up the slope
+set hive1 19.2 26 turn=67
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.20 0 | 0.26 0.22 | 0.29 0.48
+  lathe SCENE/di03.bmp 0 0.10 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.25 0 | 0.29 0.05 | 0.29 0.19 | 0.27 0.23
+  lathe SCENE/ff115.bmp 0 0.44 0 sides=12 metres=1.4 block=no : 0.29 0 | 0.40 -0.03 | 0.25 0.12 | 0 0.26
+  box SCENE/JQ004.bmp 0.02 0.59 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive2 20.4 26.4 turn=134
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.21 0 | 0.26 0.22 | 0.29 0.49
+  lathe SCENE/di03.bmp 0 0.10 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.25 0 | 0.29 0.05 | 0.30 0.20 | 0.27 0.24
+  lathe SCENE/ff115.bmp 0 0.45 0 sides=12 metres=1.4 block=no : 0.29 0 | 0.41 -0.03 | 0.25 0.13 | 0 0.26
+  box SCENE/JQ004.bmp 0.02 0.61 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive3 21.6 26.7 turn=201
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.21 0 | 0.27 0.22 | 0.30 0.51
+  lathe SCENE/di03.bmp 0 0.10 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.26 0 | 0.30 0.05 | 0.31 0.20 | 0.28 0.24
+  lathe SCENE/ff115.bmp 0 0.46 0 sides=12 metres=1.4 block=no : 0.30 0 | 0.42 -0.03 | 0.26 0.13 | 0 0.27
+  box SCENE/JQ004.bmp 0.02 0.63 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive4 22.9 27 turn=268
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.22 0 | 0.28 0.22 | 0.31 0.52
+  lathe SCENE/di03.bmp 0 0.10 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.27 0 | 0.31 0.05 | 0.32 0.21 | 0.29 0.25
+  lathe SCENE/ff115.bmp 0 0.48 0 sides=12 metres=1.4 block=no : 0.31 0 | 0.44 -0.03 | 0.27 0.14 | 0 0.28
+  box SCENE/JQ004.bmp 0.02 0.64 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive5 20 28.6 turn=335
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.22 0 | 0.29 0.22 | 0.32 0.54
+  lathe SCENE/di03.bmp 0 0.11 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.28 0 | 0.32 0.05 | 0.33 0.21 | 0.30 0.26
+  lathe SCENE/ff115.bmp 0 0.49 0 sides=12 metres=1.4 block=no : 0.32 0 | 0.45 -0.03 | 0.28 0.14 | 0 0.29
+  box SCENE/JQ004.bmp 0.02 0.66 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive6 21.3 29 turn=42
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.20 0 | 0.25 0.22 | 0.28 0.47
+  lathe SCENE/di03.bmp 0 0.09 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.24 0 | 0.28 0.05 | 0.29 0.19 | 0.26 0.22
+  lathe SCENE/ff115.bmp 0 0.43 0 sides=12 metres=1.4 block=no : 0.28 0 | 0.39 -0.03 | 0.24 0.12 | 0 0.25
+  box SCENE/JQ004.bmp 0.02 0.58 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive7 22.6 29.3 turn=109
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.20 0 | 0.26 0.22 | 0.29 0.48
+  lathe SCENE/di03.bmp 0 0.10 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.25 0 | 0.29 0.05 | 0.30 0.19 | 0.27 0.23
+  lathe SCENE/ff115.bmp 0 0.44 0 sides=12 metres=1.4 block=no : 0.29 0 | 0.40 -0.03 | 0.25 0.12 | 0 0.26
+  box SCENE/JQ004.bmp 0.02 0.60 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+
+rocks SCENE/JQ008.bmp 60 0.3 1.4 0 0 24 keep=0.9 metres=1.6
+rocks SCENE/JQ008.bmp 40 0.2 0.6 -12 12 7 keep=0.7 metres=1.2
+rocks SCENE/JQ008.bmp 10 1.4 3.0 0 0 34 beyond=17 keep=1.8 metres=2.5
+scatter 4000553,4000548,4000549 230 0 0 24 keep=1.9 apart=0.8 size=0.45,0.85 block=no
+scatter broom,shrub 50 0 0 30 keep=2 apart=2 size=0.5,0.9
+scatter leafy 22 0 0 34 beyond=9 keep=3.2 apart=4 size=0.24,0.36 tint=1.0,1.0,0.82
+scatter pine,pine-broad 26 0 0 56 beyond=27 keep=3 apart=5 steep=0.8 size=0.5,0.8
+grass 4 1.4 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,pebbles,cliff patch=6,0.55 tint=1.1,1.05,0.8
+
+place entrance -1.2 -20 5
+place packmaster -1.9 -1.4 170
+thing milestone 0.6 1.8 1.4 kind=look

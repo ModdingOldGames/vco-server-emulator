@@ -75,6 +75,10 @@ namespace OpenVCO.Bots.Behaviours
         public double DoneCooldown { get; set; } = 3.0;
         public double FailedCooldown { get; set; } = 20.0;
 
+        /// <summary>Refused sailings in a row, ashore all the while, after which the behaviour that asks for them is given up.</summary>
+        public int MaxSailRefusals { get; set; } = 4;
+        private int _sailRefusalsSeen;
+
         private readonly Dictionary<IBehaviour, int> _failedInRow = new Dictionary<IBehaviour, int>();
 
         /// <summary>Failed endings per behaviour name (diagnostics).</summary>
@@ -109,6 +113,14 @@ namespace OpenVCO.Bots.Behaviours
             catch (Exception exception) when (!(exception is OutOfMemoryException))
             {
                 context.Log($"{name} threw: {exception.Message}");
+                result = BehaviourResult.Failed;
+            }
+            // whatever keeps the ship in port (a wreck, no provisions, a closed harbour): a behaviour that tries again every tick
+            // would stand at the Docker for ever. It ends as failed here, rests, and the brain chooses anew
+            if (context.See.AtSea) _sailRefusalsSeen = context.Nav.SailRefusals;
+            else if (result == BehaviourResult.Running && context.Nav.SailRefusals - _sailRefusalsSeen >= MaxSailRefusals)
+            {
+                context.Log($"{name} given up: the ship could not put to sea {context.Nav.SailRefusals - _sailRefusalsSeen} times ({context.Nav.LastFailure})");
                 result = BehaviourResult.Failed;
             }
             if (result == BehaviourResult.Running) return;
@@ -163,6 +175,7 @@ namespace OpenVCO.Bots.Behaviours
                 Note(context, $"{Current.Name} interrupted");
             }
             Current = best;
+            _sailRefusalsSeen = context.Nav.SailRefusals;
             context.Stats.Behaviour = best.Name;
             Note(context, $"-> {best.Name} ({bestScore:F2})");
             best.Start(context);

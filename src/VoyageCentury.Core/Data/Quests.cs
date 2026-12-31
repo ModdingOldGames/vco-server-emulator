@@ -50,6 +50,21 @@ public enum QuestKind
     /// <summary>Win the sea battle <see cref="QuestDefinition.TargetName"/> beside allied ships (docs/design/organisations.md section 5).
     /// Not built yet: QuestCompletability holds such a quest back.</summary>
     Battle = 15,
+    /// <summary>Hold the first rank in any company; done with the moment the name is in the book (docs/design/tutorial-companies.md).</summary>
+    Join = 16,
+    /// <summary>End a run of <see cref="QuestDefinition.Expedition"/> that began after the step was taken, whatever its
+    /// ending (docs/design/tutorial-companies.md, "The first expedition").</summary>
+    Expedition = 17,
+    /// <summary>Hear the people of <see cref="QuestDefinition.Hear"/> out, each in his own conversation (CompanyPerson.Talk). Who has
+    /// heard only some of them may report back all the same (<see cref="QuestDefinition.TalkAt"/>).</summary>
+    Hear = 18,
+}
+
+/// <summary>Somebody to be heard out, and the word that remembers it (CharacterRecord.StoryChoices).</summary>
+public sealed class QuestHearing
+{
+    public int Npc { get; set; }
+    public string Word { get; set; } = "";
 }
 
 /// <summary>Something the player can say to a <see cref="TalkNode"/>. To: the page it leads to, or "accept" (takes the quest),
@@ -77,6 +92,8 @@ public sealed class TalkNode
 {
     public string Id { get; set; } = "";
     public string Says { get; set; } = "";
+    /// <summary>So many of the first answers change places from captain to captain, so that none of them is always the first.</summary>
+    public int Turning { get; set; }
     /// <summary>Other words for the same page: the first that fits is said, none fitting <see cref="Says"/>.</summary>
     public List<TalkVariant> Instead { get; set; } = [];
     public List<TalkReply> Answers { get; set; } = [];
@@ -200,6 +217,8 @@ public sealed class QuestDefinition
     /// <summary>Client text read at run time instead of <see cref="Offer"/>/<see cref="Done"/> when the install has it:
     /// "NpcTxt00000015" (NpcMenuStr.ini), "task:1104" (task.ini), "tutorial:3" (newplayertask.ini). Several keys joined by '|' form one text.</summary>
     public string OfferKey { get; set; } = "";
+    /// <summary>[OpenVCO] Numbers in the 0.70 words of the offer that changed with the amounts: was, is.</summary>
+    public Dictionary<string, string> Numbers { get; set; } = [];
     public string DoneKey { get; set; } = "";
     /// <summary>
     /// The 0.70 quest-log line of the step (task.ini "task:5160150"), shown in the Voyage Log instead of the NPC's offer;
@@ -217,6 +236,9 @@ public sealed class QuestDefinition
     /// own id for the last one, which pays). Not offered once that task is done or open, so a captain who took or finished it
     /// while it was one errand is not sent round again.</summary>
     public int StepOf { get; set; }
+
+    /// <summary>Not in the data: how many parts a task shown as a whole has (ClientSession.WholeTask).</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public int Parts { get; set; } = 1;
     /// <summary>Who takes the report of a Kill quest when it is not the giver ("sink five, then ask King in Dakar"); 0 = the giver.</summary>
     public int ReturnNpc { get; set; }
 
@@ -242,12 +264,30 @@ public sealed class QuestDefinition
     public string TooPoor { get; set; } = "";
     /// <summary>A step that ends by itself where it is done (the last ship sunk, the find dug up) and starts <see cref="Next"/>.</summary>
     public bool OnTheSpot { get; set; }
+
+    // ---- steps put into a 0.70 chain (data/game/tutorial-steps.json, docs/design/tutorial-companies.md) ----
+    /// <summary>The step of a chain this one stands behind. It is offered once that step is done, or from profession level
+    /// <see cref="OrLevel"/> on for those who play without the chain. The chain itself keeps its own order and never waits for it:
+    /// who hands in the step before hears this offer first, and the chain goes on with his answer.</summary>
+    public int After { get; set; }
+    public int OrLevel { get; set; }
+    /// <summary>Taken by itself when this quest is handed in and <see cref="When"/> holds.</summary>
+    public int Follows { get; set; }
+    /// <summary>Open only while this holds (<see cref="TalkVariant.When"/>); "" = always.</summary>
+    public string When { get; set; } = "";
+    /// <summary>With this NPC the step can be talked over while it is open, done or not (<see cref="DoneTalk"/>).</summary>
+    public int TalkAt { get; set; }
+    /// <summary>The key of the expedition an Expedition step asks for ("athens-honey-road"); TargetName is what it is called.</summary>
+    public string Expedition { get; set; } = "";
+    /// <summary>Whom a Hear step sends the captain to.</summary>
+    public List<QuestHearing> Hear { get; set; } = [];
+
     /// <summary>What has to be built before the quest can be played; it is held back until this is empty (QuestCompletability).</summary>
     public string WaitsFor { get; set; } = "";
 
     public int ReturnTo => Kind switch
     {
-        QuestKind.Sell => 0,
+        QuestKind.Sell or QuestKind.Join => 0,
         _ when OnTheSpot => 0,
         QuestKind.Battle => ReturnNpc != 0 ? ReturnNpc : Giver,
         QuestKind.Kill when ReturnNpc != 0 => ReturnNpc,
@@ -352,6 +392,9 @@ public sealed class QuestBook
     public ILookup<int, QuestDefinition> ByGiver { get; }
 
     public QuestDefinition? Find(int id) => _byId.GetValueOrDefault(id);
+
+    /// <summary>The step that stands behind this one in a chain without being part of it (QuestDefinition.After), or null.</summary>
+    public QuestDefinition? StepAfter(int id) => Quests.FirstOrDefault(quest => quest.After != 0 && quest.After == id);
 
     private readonly Dictionary<int, (int Until, QuestDefinition Quest)> _former = [];
 
@@ -487,8 +530,7 @@ public sealed class QuestBook
                 }
             }
             int generatedOnes = quests.Count - hand;
-            string companies = Path.Combine(Path.GetDirectoryName(path)!, "company-quests.json");
-            if (File.Exists(companies))
+            foreach (string companies in new[] { "company-quests.json", "tutorial-steps.json" }.Select(name => Path.Combine(Path.GetDirectoryName(path)!, name)).Where(File.Exists))
             {
                 try
                 {
@@ -500,7 +542,7 @@ public sealed class QuestBook
                     Log.Warn("Quests", $"Could not read {companies}: {exception.Message}");
                 }
             }
-            Log.Info("Quests", $"{hand} hand-made + {generatedOnes} generated + {quests.Count - hand - generatedOnes} company quest(s)");
+            Log.Info("Quests", $"{hand} hand-made + {generatedOnes} generated + {quests.Count - hand - generatedOnes} company and tutorial quest(s)");
             return Loaded[path] = new QuestBook(quests, FormerDemands(settings));
         }
     }

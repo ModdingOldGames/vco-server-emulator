@@ -1,0 +1,99 @@
+# Istanbul 2, The Wrestler's Oil: a river meadow late in the afternoon, a trodden ring, seven jars in the shade
+use ../pieces.txt
+use pieces.txt
+trail 1991102 istanbul-wrestler
+title The Meadow by the River
+size 56 56
+seed 7211
+climate mediterranean
+hour 16.6
+haze 0.2
+music 1006_1.ogg
+sound SE4052 0 6 60
+sound SE4055 -12 14 40
+hills 0.25 12
+hump -30 24 11 -2.6
+hump -18 24 11 -2.6
+hump -6 24 11 -2.6
+hump 6 24 11 -2.6
+hump 18 24 11 -2.6
+hump 30 24 11 -2.6
+far 18
+level 0 4 11 soft=5
+bounds : -26 -26 | 26 -26 | 26 14 | -26 14
+layer turf SCENE/ylsd011.bmp metres=5 tint=0.98,1.12,0.76
+layer earth SCENE/JQ005.bmp metres=2.6 patch=9,0.14
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.75,1.15 side=yes
+spot earth 0 5 5.5 share=0.7
+path 3.2 : 4 -30 | 3 -20 | 1 -11 | 0 -3
+set river 0 4
+  box SCENE/water.bmp 0 -1.35 21 90 0.5 17 metres=4 tint=0.85,1.0,0.9 glow=0.08 block=no
+end
+set jars 7.4 6.6 turn=250
+  lathe SCENE/ays022.bmp -1.8 0 0 sides=12 metres=0.7 : 0.12 0 | 0.24 0.25 | 0.2 0.5 | 0.1 0.6 | 0.13 0.68 | 0.09 0.68
+  box SCENE/JQ009.bmp -1.8 0.55 -0.13 0.16 0.12 0.02 tint=1.2,1.15,1 block=no
+  lathe SCENE/ays022.bmp -1.2 0 0.22 sides=12 metres=0.7 : 0.12 0 | 0.24 0.25 | 0.2 0.5 | 0.1 0.6 | 0.13 0.68 | 0.09 0.68
+  box SCENE/JQ009.bmp -1.2 0.55 0.09 0.16 0.12 0.02 tint=1.2,1.15,1 block=no
+  lathe SCENE/ays022.bmp -0.6 0 0 sides=12 metres=0.7 : 0.12 0 | 0.24 0.25 | 0.2 0.5 | 0.1 0.6 | 0.13 0.68 | 0.09 0.68
+  box SCENE/JQ009.bmp -0.6 0.55 -0.13 0.16 0.12 0.02 tint=1.2,1.15,1 block=no
+  lathe SCENE/ays022.bmp 0 0 0.22 sides=12 metres=0.7 : 0.12 0 | 0.24 0.25 | 0.2 0.5 | 0.1 0.6 | 0.13 0.68 | 0.09 0.68
+  box SCENE/JQ009.bmp 0 0.55 0.09 0.16 0.12 0.02 tint=1.2,1.15,1 block=no
+  lathe SCENE/ays022.bmp 0.6 0 0 sides=12 metres=0.7 : 0.12 0 | 0.24 0.25 | 0.2 0.5 | 0.1 0.6 | 0.13 0.68 | 0.09 0.68
+  box SCENE/JQ009.bmp 0.6 0.55 -0.13 0.16 0.12 0.02 tint=1.2,1.15,1 block=no
+  lathe SCENE/ays022.bmp 1.2 0 0.22 sides=12 metres=0.7 : 0.12 0 | 0.24 0.25 | 0.2 0.5 | 0.1 0.6 | 0.13 0.68 | 0.09 0.68
+  box SCENE/JQ009.bmp 1.2 0.55 0.09 0.16 0.12 0.02 tint=1.2,1.15,1 block=no
+  lathe SCENE/ays022.bmp 1.8 0 0 sides=12 metres=0.7 : 0.12 0 | 0.24 0.25 | 0.2 0.5 | 0.1 0.6 | 0.13 0.68 | 0.09 0.68
+  box SCENE/JQ009.bmp 1.8 0.55 -0.13 0.16 0.12 0.02 tint=1.2,0.5,0.4 block=no
+end
+set drum -5.6 9.0 turn=140
+  lathe SCENE/wood_c0.bmp 0 0 0 sides=18 metres=1.2 tint=0.7,0.35,0.3 : 0.5 0 | 0.62 0.15 | 0.62 0.75 | 0.5 0.9
+  disc SCENE/JQ009.bmp 0 0.88 0 0.52 tint=1.3,1.2,1
+  box SCENE/wood_c0.bmp 0.3 0.92 0.1 0.04 0.04 0.6 turn=30 tint=0.6,0.76,0.82 block=no
+end
+set flags 0 12.6
+  box SCENE/wood_c0.bmp -9 -0.3 0 0.1 4.3 0.1 tint=0.6,0.76,0.82
+  box SCENE/JQ009.bmp -9 2.4 0 0.06 1.4 0.8 tint=1.2,0.35,0.3 block=no
+  box SCENE/wood_c0.bmp -3 -0.3 0.6 0.1 4.3 0.1 tint=0.6,0.76,0.82
+  box SCENE/JQ009.bmp -3 2.4 0.6 0.06 1.4 0.8 tint=0.5,0.8,0.5 block=no
+  box SCENE/wood_c0.bmp 3.4 -0.3 0.4 0.1 4.3 0.1 tint=0.6,0.76,0.82
+  box SCENE/JQ009.bmp 3.4 2.4 0.4 0.06 1.4 0.8 tint=1.3,1.1,0.5 block=no
+  box SCENE/wood_c0.bmp 9 -0.3 0 0.1 4.3 0.1 tint=0.6,0.76,0.82
+  box SCENE/JQ009.bmp 9 2.4 0 0.06 1.4 0.8 tint=1.2,0.35,0.3 block=no
+end
+set logs -6.2 3.4 turn=95
+  lathe SCENE/wood_c0.bmp 0 0.2 -1.6 sides=10 metres=1 lie=yes tint=0.6,0.76,0.82 : 0 0 | 0.24 0 | 0.22 3.2 | 0 3.2
+end
+prop 4002047 -11 6.5 turn=70
+prop 4000554 8.8 9 
+prop 4002036 10.6 2.6 turn=200
+prop poplar 10.2 8.6 scale=1.25
+prop lime-tree -8.4 0 scale=1.2
+rocks SCENE/JQ008.bmp 8 0.3 1.2 0 0 26 keep=1 metres=1.6
+scatter poplar,lime-tree 18 0 0 38 beyond=18 keep=3.5 apart=4.5 size=0.7,1.05
+scatter pine-broad,poplar,lime-tree,pine 25 0 0 60 beyond=24 keep=4 apart=5 steep=0.8 size=0.75,1.25
+scatter broom,shrub 18 0 0 30 beyond=11 keep=3 apart=2.5 size=0.5,1
+scatter 4000553,4000548,4000549 50 0 0 26 keep=2 apart=1 size=0.45,0.85 block=no
+grass 4 2.4 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,earth,cliff patch=6,0.66 tint=0.95,1.2,0.75
+scatter leafy 6 0 0 36 beyond=20 keep=3.5 apart=5 size=0.26,0.42 tint=0.92,0.95,0.8
+set cypress0 3.2 29.2 turn=88
+  lathe SCENE/wood_c0.bmp 0 -0.3 0 sides=7 metres=1 tint=0.5,0.6,0.62 : 0.17 0 | 0.13 1.44
+  lathe SCENE/026/001/y011.bmp 0 0.50 0 sides=9 metres=1.7 tint=0.42,0.5,0.4 block=no : 0.1 0 | 0.50 0.58 | 0.63 1.73 | 0.56 3.31 | 0.36 5.18 | 0 6.84
+  lathe SCENE/026/001/y011.bmp 0.16 0.72 -0.11 sides=7 metres=1.4 tint=0.5,0.6,0.46 block=no : 0.1 0 | 0.58 1.08 | 0.50 2.74 | 0.24 4.46 | 0 5.76
+end
+set cypress1 5.1 30.1 turn=2
+  lathe SCENE/wood_c0.bmp 0 -0.3 0 sides=7 metres=1 tint=0.5,0.6,0.62 : 0.17 0 | 0.13 1.98
+  lathe SCENE/026/001/y011.bmp 0 0.69 0 sides=9 metres=1.7 tint=0.42,0.5,0.4 block=no : 0.1 0 | 0.69 0.79 | 0.87 2.38 | 0.77 4.55 | 0.50 7.13 | 0 9.40
+  lathe SCENE/026/001/y011.bmp 0.22 0.99 -0.15 sides=7 metres=1.4 tint=0.5,0.6,0.46 block=no : 0.1 0 | 0.79 1.49 | 0.69 3.76 | 0.34 6.14 | 0 7.92
+end
+set cypress2 -2 23.7 turn=189
+  lathe SCENE/wood_c0.bmp 0 -0.3 0 sides=7 metres=1 tint=0.5,0.6,0.62 : 0.17 0 | 0.13 1.44
+  lathe SCENE/026/001/y011.bmp 0 0.50 0 sides=9 metres=1.7 tint=0.42,0.5,0.4 block=no : 0.1 0 | 0.50 0.58 | 0.63 1.73 | 0.56 3.31 | 0.36 5.18 | 0 6.84
+  lathe SCENE/026/001/y011.bmp 0.16 0.72 -0.11 sides=7 metres=1.4 tint=0.5,0.6,0.46 block=no : 0.1 0 | 0.58 1.08 | 0.50 2.74 | 0.24 4.46 | 0 5.76
+end
+place entrance 2.6 -19 -6
+place packmaster -1.6 -9 35
+place selim -4.6 4.6 60
+place mustafa 0 5.8 190
+place kadir 5.4 5.4 250
+thing jars 6.4 6.4 1.4 kind=look

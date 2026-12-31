@@ -1,0 +1,51 @@
+area,location,key,value,client070,period,bbo,class,source,reason,decided
+overland,data/game/overland/articles/accra.json,Articles.OVR12501.Set.NeedSkillLevel,48,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of Accra asks for the level of the city",2026-12-28
+overland,data/game/overland/articles/accra.json,Articles.OVR12502.Set.NeedSkillLevel,48,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of Accra asks for the level of the city",2026-12-28
+overland,data/game/overland/articles/accra.json,Articles.OVR12503.Set.NeedSkillLevel,48,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of Accra asks for the level of the city",2026-12-28
+overland,data/game/overland/articles/accra.json,Articles.OVR12504.Set.NeedSkillLevel,48,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of Accra asks for the level of the city",2026-12-28
+overland,data/game/overland/articles/accra.json,Articles.OVR12506.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"price of a recipe as in Athens",2026-12-28
+overland,data/game/overland/articles/accra.json,Articles.OVR12507.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"price of a recipe as in Athens",2026-12-28
+overland,data/game/overland/articles/accra.json,Articles.OVR12510.Price,45,-,-,-,reborn-addition,docs/design/expeditions.md,"a little less than a bought fruit (50): one picks them up under the palm",2026-12-28
+overland,data/game/overland/articles/accra.json,Articles.OVR12511.Price,150,-,-,-,reborn-addition,docs/design/expeditions.md,"half of the silk of 0.70 (300) because it is silk for the second time",2026-12-28
+overland,data/game/overland/articles/accra.json,Articles.OVR12512.Price,30,-,-,-,reborn-addition,docs/design/expeditions.md,"little: they grow by the path and only the counting is worth something",2026-12-28
+overland,data/game/overland/articles/accra.json,Articles.OVR12513.Price,55,-,-,-,reborn-addition,docs/design/expeditions.md,"about twice the wheat of 0.70 (26): one yam is a dinner",2026-12-28
+overland,data/game/overland/articles/accra.json,Articles.OVR12514.Price,100,-,-,-,reborn-addition,docs/design/expeditions.md,"two portions (200) cost as much as their ingredients (200) at full success and more at 60 percent: no money machine",2026-12-28
+overland,data/game/overland/articles/accra.json,Articles.OVR12514.Heal,650,-,-,-,reborn-addition,docs/design/expeditions.md,"a little more than the millet of Dakar (600) for a captain of level 48",2026-12-28
+overland,data/game/overland/articles/accra.json,Articles.OVR12515.Price,410,-,-,-,reborn-addition,docs/design/expeditions.md,"below its ingredients (420) so that crafting it is no money machine",2026-12-28
+overland,data/game/overland/recipes/accra.json,{Name=OVR12514}.SkillLevel,44,-,-,-,reborn-addition,docs/design/expeditions.md,"four levels below the city, so that who has come here can use it",2026-12-28
+overland,data/game/overland/recipes/accra.json,{Name=OVR12514}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/accra.json,{Name=OVR12514}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"what one making gives",2026-12-28
+overland,data/game/overland/recipes/accra.json,{Name=OVR12514}.Ingredients{Name=OVR12510}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"ingredients are worth at least what comes out",2026-12-28
+overland,data/game/overland/recipes/accra.json,{Name=OVR12514}.Ingredients{Name=OVR12513}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"ingredients are worth at least what comes out",2026-12-28
+overland,data/game/overland/recipes/accra.json,{Name=OVR12515}.SkillLevel,44,-,-,-,reborn-addition,docs/design/expeditions.md,"four levels below the city, so that who has come here can use it",2026-12-28
+overland,data/game/overland/recipes/accra.json,{Name=OVR12515}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/accra.json,{Name=OVR12515}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"what one making gives",2026-12-28
+overland,data/game/overland/recipes/accra.json,{Name=OVR12515}.Ingredients{Name=IDName00003826}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"ingredients are worth at least what comes out",2026-12-28
+overland,data/game/overland/recipes/accra.json,{Name=OVR12515}.Ingredients{Name=OVR12512}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"ingredients are worth at least what comes out",2026-12-28
+overland,data/game/overland/accra.json,Goods{Item=IDName00004599}.ChancePercent,25,-,-,-,reborn-addition,docs/design/expeditions.md,"a chest of Accra holds what the coast trades; two or three kinds on average",2026-12-28
+overland,data/game/overland/accra.json,Goods{Item=IDName00004599}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"a handful, worth less than the silver of the road",2026-12-28
+overland,data/game/overland/accra.json,Goods{Item=IDName00004599}.AmountMax,3,-,-,-,reborn-addition,docs/design/expeditions.md,"a handful, worth less than the silver of the road",2026-12-28
+overland,data/game/overland/accra.json,Goods{Item=IDName00003482}.ChancePercent,10,-,-,-,reborn-addition,docs/design/expeditions.md,"a chest of Accra holds what the coast trades; two or three kinds on average",2026-12-28
+overland,data/game/overland/accra.json,Goods{Item=IDName00003482}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"a handful, worth less than the silver of the road",2026-12-28
+overland,data/game/overland/accra.json,Goods{Item=IDName00003482}.AmountMax,1,-,-,-,reborn-addition,docs/design/expeditions.md,"a handful, worth less than the silver of the road",2026-12-28
+overland,data/game/overland/accra.json,Goods{Item=IDName00003826}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"a chest of Accra holds what the coast trades; two or three kinds on average",2026-12-28
+overland,data/game/overland/accra.json,Goods{Item=IDName00003826}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"a handful, worth less than the silver of the road",2026-12-28
+overland,data/game/overland/accra.json,Goods{Item=IDName00003826}.AmountMax,3,-,-,-,reborn-addition,docs/design/expeditions.md,"a handful, worth less than the silver of the road",2026-12-28
+overland,data/game/overland/accra.json,Goods{Item=IDName00003435}.ChancePercent,25,-,-,-,reborn-addition,docs/design/expeditions.md,"a chest of Accra holds what the coast trades; two or three kinds on average",2026-12-28
+overland,data/game/overland/accra.json,Goods{Item=IDName00003435}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"a handful, worth less than the silver of the road",2026-12-28
+overland,data/game/overland/accra.json,Goods{Item=IDName00003435}.AmountMax,4,-,-,-,reborn-addition,docs/design/expeditions.md,"a handful, worth less than the silver of the road",2026-12-28
+overland,data/game/overland/accra.json,Goods{Item=IDName00003468}.ChancePercent,15,-,-,-,reborn-addition,docs/design/expeditions.md,"a chest of Accra holds what the coast trades; two or three kinds on average",2026-12-28
+overland,data/game/overland/accra.json,Goods{Item=IDName00003468}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"a handful, worth less than the silver of the road",2026-12-28
+overland,data/game/overland/accra.json,Goods{Item=IDName00003468}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"a handful, worth less than the silver of the road",2026-12-28
+overland,data/game/overland/accra.json,Goods{Item=OVR12510}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"a chest of Accra holds what the coast trades; two or three kinds on average",2026-12-28
+overland,data/game/overland/accra.json,Goods{Item=OVR12510}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"a handful, worth less than the silver of the road",2026-12-28
+overland,data/game/overland/accra.json,Goods{Item=OVR12510}.AmountMax,3,-,-,-,reborn-addition,docs/design/expeditions.md,"a handful, worth less than the silver of the road",2026-12-28
+overland,data/game/overland/accra.json,Goods{Item=OVR12511}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"a chest of Accra holds what the coast trades; two or three kinds on average",2026-12-28
+overland,data/game/overland/accra.json,Goods{Item=OVR12511}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"a handful, worth less than the silver of the road",2026-12-28
+overland,data/game/overland/accra.json,Goods{Item=OVR12511}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"a handful, worth less than the silver of the road",2026-12-28
+overland,data/game/overland/accra.json,Goods{Item=OVR12512}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"a chest of Accra holds what the coast trades; two or three kinds on average",2026-12-28
+overland,data/game/overland/accra.json,Goods{Item=OVR12512}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"a handful, worth less than the silver of the road",2026-12-28
+overland,data/game/overland/accra.json,Goods{Item=OVR12512}.AmountMax,3,-,-,-,reborn-addition,docs/design/expeditions.md,"a handful, worth less than the silver of the road",2026-12-28
+overland,data/game/overland/accra.json,Goods{Item=OVR12513}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"a chest of Accra holds what the coast trades; two or three kinds on average",2026-12-28
+overland,data/game/overland/accra.json,Goods{Item=OVR12513}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"a handful, worth less than the silver of the road",2026-12-28
+overland,data/game/overland/accra.json,Goods{Item=OVR12513}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"a handful, worth less than the silver of the road",2026-12-28

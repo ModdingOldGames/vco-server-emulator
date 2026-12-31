@@ -1,0 +1,2380 @@
+{
+  "Key": "jejudo",
+  "Name": "The Black Shore of Jejudo",
+  "Region": "h",
+  "Level": 90,
+  "Waymaster": {
+    "Name": "Go Manhui",
+    "Model": 3207106,
+    "Scene": 1059001,
+    "X": 18,
+    "Y": 4.26,
+    "Z": 85,
+    "Facing": 900,
+    "Greeting": "There's a great deal of wind here, a great many stones, and a great many women who can hold their breath. - She looks you over. - Which of those do you want to see first? You'll get the wind in any case.",
+    "Rules": [
+      "Dolsoe goes with you. After each stop he asks whether you're going on, or home. What you've found belongs to you in any case. He only wants to know whether he has to cook.",
+      "Where the path divides he tells you what people are saying about both sides. The people sit behind walls, and they've got time, so they know a good deal.",
+      "If there's a number beside an answer, it's gone well that many times out of a hundred. We count everything here, even the tangerines.",
+      "If you're all lying on the ground, it's over. Then he lays three poles across the path, so that nobody disturbs you, and fetches the horse.",
+      "A stop that you've done already teaches you a quarter of what it did the first time. When you've walked a path to its end, everything counts in full again. But then stronger people are waiting out there, too."
+    ]
+  },
+  "Packmaster": {
+    "Name": "Dolsoe",
+    "Model": 3207103,
+    "Greeting": "I've packed a coat for the wind, and a coat for the other wind. - He pats the horse. - The horse is mine. I've got it in writing, and I've got the writing with me. Shall we go?"
+  },
+  "Stops": [
+    {
+      "Key": "jejudo-the-numbered-tree",
+      "Name": "The Numbered Tree",
+      "Kind": "people",
+      "Map": 1994901,
+      "Landform": "walled tangerine orchard behind a farmhouse",
+      "Hearsay": "The clerks are counting tangerines up there. They were there in the summer already. Whoever has fewer now than he had then has to make up for it.",
+      "Piece": "OVR13904",
+      "Arrive": "They count them when they're still green, and they write it down. In the winter they come back, and they want the same number again. - He looks at the bent trees. - The wind can't read.",
+      "People": [
+        {
+          "Id": "go",
+          "Name": "Grandmother Go",
+          "Title": "Has a Tree",
+          "Model": 3206106,
+          "Page": "go"
+        },
+        {
+          "Id": "heo",
+          "Name": "Heo",
+          "Title": "Clerk of Tangerines",
+          "Model": 3206104,
+          "Page": "heo"
+        }
+      ],
+      "Things": {
+        "tree": "tree",
+        "stump": "stump"
+      },
+      "Talk": [
+        {
+          "Id": "go",
+          "Who": "go",
+          "Says": "A hundred and eighteen. That's how many he wrote down, and that's how many there are. - She lowers her voice. - Three came down in the storm. They're up there again, each with a bow. It's good thread. One mustn't sneeze.",
+          "Instead": [
+            {
+              "When": "tree-over",
+              "Says": "- She's sitting under the tree, and she's peeling one. She keeps the peel. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "It looks quite natural.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "heo",
+          "Who": "heo",
+          "Says": "Ninety-six. Ninety-seven. - He touches each one with his brush. - I've got forty orchards, and I'm to bring back what's in the book. If there are fewer, they ask who ate them. It's nearly always the wind, and there's no column for that.",
+          "Instead": [
+            {
+              "When": "tree-over",
+              "Says": "- He's putting his brush away. He's got an orange nose. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Then draw a column for it.",
+              "To": "column",
+              "When": "tree-stump&!tree-over"
+            },
+            {
+              "Text": "Hold the ladder for him, and count aloud with him.",
+              "To": "aloud",
+              "When": "!tree-over"
+            },
+            {
+              "Text": "Go on counting.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "tree",
+          "Says": "An old tree with a crooked back. Three of the tangerines are hanging a little more upright than the others. They've each got a very small bow."
+        },
+        {
+          "Id": "stump",
+          "Says": "Next door there's only a stump, white and dry. Somebody poured hot water over the roots, so that nobody should ever count here again. There were good tangerines on it, people say.",
+          "Do": {
+            "Learn": "tree-stump"
+          }
+        },
+        {
+          "Id": "column",
+          "Who": "heo",
+          "Says": "He looks over the wall for a long time, at the stump. Then he takes the ruler, and draws a new line down the page, from the top to the bottom. Over it he writes: Wind. - Three, he says. - His hand's shaking a little. Nobody's allowed him to do it.",
+          "Do": {
+            "Learn": "tree-over",
+            "End": "column"
+          }
+        },
+        {
+          "Id": "aloud",
+          "Who": "heo",
+          "Says": "You count along, all of you, and not one of you keeps in step. - A hundred and four! - A hundred and nine! - A hundred and twelve, says the packmaster, who's enjoying it. After the third time round Heo writes down what's in the book already, and asks for a glass of water.",
+          "Do": {
+            "Learn": "tree-over",
+            "End": "aloud"
+          }
+        }
+      ],
+      "Ends": {
+        "column": {
+          "Pay": 100,
+          "Say": "This winter there are four columns in the whole book. In the last one there's a good deal more than there used to be under: eaten by whom. The hot water's being used for tea again."
+        },
+        "aloud": {
+          "Pay": 100,
+          "Say": "The orchard is supposed to have a hundred and eighteen tangerines and good neighbours. That's how it's written there. Heo doesn't remember writing the second part."
+        }
+      },
+      "Mood": "merry"
+    },
+    {
+      "Key": "jejudo-everybody-moves-this-week",
+      "Name": "Everybody Moves This Week",
+      "Kind": "people",
+      "Map": 1994902,
+      "Landform": "village lane between stone walls, full of furniture",
+      "Hearsay": "There's a whole village standing out in the lane with its beds. They all want to move house today, and nobody can begin.",
+      "Piece": "OVR13905",
+      "Arrive": "At the end of the cold time the gods go up to heaven to report, and the new ones haven't come down yet. For a week nobody minds if one knocks a nail in. - He looks at the lane. - Only the order's missing.",
+      "People": [
+        {
+          "Id": "bu",
+          "Name": "Bu",
+          "Title": "Holds the List",
+          "Model": 3205108,
+          "Page": "bu"
+        },
+        {
+          "Id": "hyeon",
+          "Name": "Widow Hyeon",
+          "Title": "Is Sitting on Her Chest",
+          "Model": 3207107,
+          "Page": "hyeon"
+        }
+      ],
+      "Things": {
+        "ring": "ring",
+        "gate": "gate"
+      },
+      "Talk": [
+        {
+          "Id": "bu",
+          "Who": "bu",
+          "Says": "Hyeon's moving into Kim's house, and Kim into Song's, and Song into Moon's, and Moon into Yang's, and Yang into mine. And I'm moving into Hyeon's. It's all been agreed, with a handshake. - He's got the big pot on his head, because his hands are full. - Only that nobody can go in until somebody's out.",
+          "Instead": [
+            {
+              "When": "move-over",
+              "Says": "- He's knocking a nail in. Then another one, although he doesn't need it. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "All out, and all in. We'll call the steps.",
+              "To": "call",
+              "When": "!move-over",
+              "Check": {
+                "Skills": [
+                  "SKILL_SPEECHCRAFT"
+                ]
+              },
+              "Else": "door"
+            },
+            {
+              "Text": "Leave the things where they are. Only change the people.",
+              "To": "people",
+              "When": "!move-over"
+            },
+            {
+              "Text": "Mind the pot.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "hyeon",
+          "Who": "hyeon",
+          "Says": "I've been sitting here since it got light. My bed's just like Kim's bed. My pot's just like his pot. His has got a dent in it, and mine's got two. - She shifts on her chest. - One doesn't move for the pots. I want a window where I can see who's coming.",
+          "Instead": [
+            {
+              "When": "move-over",
+              "Says": "- She's sitting at the window, and she sees who's coming. She waves. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "That's a good reason.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "ring",
+          "Says": "Somebody has scratched it into the ground with a stick: six houses, and six arrows. The last arrow points to the first house again."
+        },
+        {
+          "Id": "gate",
+          "Says": "Six stools, eleven baskets, a loom, and a grandfather in a blanket. He's got a slip of paper on him, so that he goes to the right place."
+        },
+        {
+          "Id": "call",
+          "Who": "bu",
+          "Says": "- Lift! you call. - Out! And left! - Six beds swing round in the lane like ships. - And in! - For one moment nobody lives anywhere at all, and it's very quiet. Then six doors shut.",
+          "Do": {
+            "Learn": "move-over",
+            "End": "call"
+          }
+        },
+        {
+          "Id": "door",
+          "Who": "bu",
+          "Says": "- Lift! you call. - Out! And left! - Somebody's left is on the other side. Two beds meet in one door, and they won't come out again. The wall has to be moved. This week one's allowed to.",
+          "Do": {
+            "Learn": "move-over",
+            "End": "door"
+          }
+        },
+        {
+          "Id": "people",
+          "Who": "hyeon",
+          "Says": "It's quiet in the lane. - With the dent? asks Kim. - With both dents, says the widow. - They look at their things, which are standing in the lane, and which are all the same. Then six families walk past one another with empty hands, and carry in what's standing nearest.",
+          "Do": {
+            "Learn": "move-over",
+            "End": "people",
+            "Feel": [
+              {
+                "Effect": "ROAD_LIGHT",
+                "Why": "from having carried nothing out of a house"
+              }
+            ]
+          }
+        }
+      ],
+      "Ends": {
+        "call": {
+          "Pay": 100,
+          "Say": "The new gods found everybody at home, and not a stool in the lane. The grandfather says that he's never seen this house before. He was born in it."
+        },
+        "door": {
+          "Pay": 60,
+          "Say": "There's a window now where the wall was. Next year they want to move the other way round, because of the beds."
+        },
+        "people": {
+          "Pay": 100,
+          "Say": "Some of them still get up in the night, and go to the wrong shelf. By spring everybody knew who had whose good knife, and nobody said anything."
+        }
+      },
+      "Mood": "merry"
+    },
+    {
+      "Key": "jejudo-hold-your-breath",
+      "Name": "Hold Your Breath",
+      "Kind": "people",
+      "Map": 1994903,
+      "Landform": "black lava shore with a landing place for divers",
+      "Hearsay": "There's an officer standing on the rocks who wants more abalone. The head diver has made him an offer. He took a deep breath, they say, and now he's going blue.",
+      "OnlyHere": "On this island the women dived for the abalone of the royal levy, without any air but what they took down with them, and travellers of the time wrote about it. No other city of the plan has working women divers.",
+      "Piece": "OVR13901",
+      "Arrive": "They go down with one breath, in winter too. When they come up again it whistles, and one can hear it as far as the village. - He listens. - One counts along, you know. One doesn't want to, but one does.",
+      "People": [
+        {
+          "Id": "yang",
+          "Name": "Yang Sunok",
+          "Title": "Head Diver",
+          "Model": 3205106,
+          "Page": "yang"
+        },
+        {
+          "Id": "min",
+          "Name": "Officer Min",
+          "Title": "Wants Twenty More",
+          "Model": 3205104,
+          "Page": "min"
+        }
+      ],
+      "Things": {
+        "basket": "basket",
+        "float": "float"
+      },
+      "Talk": [
+        {
+          "Id": "yang",
+          "Who": "yang",
+          "Says": "Twenty more, he says, and big ones. I told him: I'll be down there exactly as long as you can hold your breath up here. That's fair. - She's wringing out her cloth. - He's got as far as nineteen.",
+          "Instead": [
+            {
+              "When": "breath-over",
+              "Says": "- She's hanging her net over the wall. One can hear that she's humming. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "We'll hold ours too.",
+              "To": "all",
+              "When": "!breath-over"
+            },
+            {
+              "Text": "Nineteen's not bad, for an officer.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "min",
+          "Who": "min",
+          "Says": "It's written here! - He's breathing like a bellows. - Twenty. If I come back without them, they'll send somebody who shouts.",
+          "Instead": [
+            {
+              "When": "breath-over",
+              "Says": "- He's sitting on a rock with his shoes off. He's breathing, and he's enjoying it. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Look at the shells first. Some of those are too young.",
+              "To": "young",
+              "When": "breath-basket&!breath-over",
+              "Check": {
+                "Skills": [
+                  "SKILL_HALIEUTICS"
+                ]
+              },
+              "Else": "stuck"
+            },
+            {
+              "Text": "Sit down for a moment.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "basket",
+          "Says": "This morning's catch, under wet seaweed. Eleven abalone. Three would fit into a child's hand, and somebody has laid them on one side.",
+          "Do": {
+            "Learn": "breath-basket"
+          }
+        },
+        {
+          "Id": "float",
+          "Says": "Gourds, dried and tied up with cord, each with a net under it. When a diver's below, her gourd's all that one sees of her. The others keep an eye on it. All of them, all the time."
+        },
+        {
+          "Id": "all",
+          "Who": "yang",
+          "Says": "She nods, and she's gone. The gourd rocks. At thirty the first of you gives up, and at forty it's the officer. At seventy your packmaster's standing in the water up to his knees. Then there's a whistle, long and high, out of the middle of the sea. She holds up one single abalone.",
+          "Do": {
+            "Learn": "breath-over",
+            "End": "all",
+            "Feel": [
+              {
+                "Effect": "ROAD_WEARY",
+                "Why": "from holding their breath for somebody else"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "young",
+          "Who": "min",
+          "Says": "You show him the rings on the shell, one for every year. This one hasn't been anybody's mother yet. - Then there'd be fewer next year, he says slowly. - He dips his brush. - I can write down a reason. They like reasons.",
+          "Do": {
+            "Learn": "breath-over",
+            "End": "young"
+          }
+        },
+        {
+          "Id": "stuck",
+          "Who": "min",
+          "Says": "You want to show him the foot, and he wants to feel it. It feels him too. Now it's sitting on his thumb, and it isn't letting go. - Don't pull, says Yang. - It takes as long as she's under water. She thinks that he should know how long that is.",
+          "Do": {
+            "Learn": "breath-over",
+            "End": "stuck"
+          }
+        }
+      ],
+      "Ends": {
+        "all": {
+          "Pay": 100,
+          "Say": "The levy says one now, instead of twenty, and beside it there's a note: seventy-four. At court they took it for the price."
+        },
+        "young": {
+          "Pay": 100,
+          "Say": "The three small ones went back into the sea. There's a line in the rules of the levy now, about the size. The divers had had that rule for three hundred years, but it hadn't been written down."
+        },
+        "stuck": {
+          "Pay": 60,
+          "Say": "He's wearing his thumb in a bandage, and he shows it to people. He says that he's dealt with one of them personally. Nobody's asked him for nineteen more."
+        }
+      },
+      "Mood": "merry"
+    },
+    {
+      "Key": "jejudo-the-word-for-butter",
+      "Name": "The Word for Butter",
+      "Kind": "people",
+      "Map": 1994904,
+      "Landform": "storehouse yard where shipwrecked sailors are kept",
+      "Hearsay": "They've got foreign sailors sitting in the yard of the storehouse. The court's sent an interpreter. He's a countryman of theirs, and they don't understand one another.",
+      "Piece": "OVR13902",
+      "Arrive": "He's been here longer than I've been alive. He's got a good hat, and a wife, and grandchildren. Now they've told him: go and speak your language. He's been sitting there since this morning, looking for it.",
+      "People": [
+        {
+          "Id": "pak",
+          "Name": "Old Pak",
+          "Title": "Comes from Holland",
+          "Model": 3207108,
+          "Page": "pak"
+        },
+        {
+          "Id": "joost",
+          "Name": "Joost",
+          "Title": "Ship's Cook, Without a Ship",
+          "Model": 3201043,
+          "Page": "joost"
+        },
+        {
+          "Id": "s1",
+          "Name": "Sailor",
+          "Title": "By the Wall",
+          "Model": 3201043,
+          "Page": "bowl",
+          "Pose": "sit"
+        },
+        {
+          "Id": "s2",
+          "Name": "Sailor",
+          "Title": "By the Wall",
+          "Model": 3201043,
+          "Page": "bowl",
+          "Pose": "sit"
+        },
+        {
+          "Id": "s3",
+          "Name": "Sailor",
+          "Title": "By the Wall",
+          "Model": 3201043,
+          "Page": "bowl"
+        }
+      ],
+      "Things": {
+        "bowl": "bowl",
+        "pile": "pile"
+      },
+      "Talk": [
+        {
+          "Id": "pak",
+          "Who": "pak",
+          "Says": "I know that I know it. - He speaks like everybody here. - I had it for thirty years. Then nobody asked for it. Ship, I've still got. Mother. Rain, I've got rain. But he keeps on saying a word to me, and I can smell it, and it won't come.",
+          "Instead": [
+            {
+              "When": "butter-over",
+              "Says": "- The two of them are talking at the same time. One can't get a word in, in any language. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Look into his bowl.",
+              "To": "taste",
+              "When": "butter-bowl&!butter-over"
+            },
+            {
+              "Text": "Don't look for it. Tell him about your grandchildren.",
+              "To": "talk",
+              "When": "!butter-over"
+            },
+            {
+              "Text": "It'll come back.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "joost",
+          "Who": "joost",
+          "Says": "He's got a Dutch nose! And he says to me: Mother. Rain. Ship. I say: Bread! Butter! There were sixty of us, and thirty-six are left. One wants to say it to somebody.",
+          "Instead": [
+            {
+              "When": "butter-over",
+              "Says": "- He's laughing with his mouth full, and wiping his eyes with his cuff. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "If one of you ever gets to Seoul, let him write.",
+              "To": "seoul"
+            },
+            {
+              "Text": "Don't stop talking.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "seoul",
+          "Who": "joost",
+          "Says": "To Claes, the gunner? He'll be staring them in the face with his nose. - He grins. Then he looks at Pak again. - If I'm ever there for as long as that, I'll say a word aloud every evening. So that it stays.",
+          "Answers": [
+            {
+              "Text": "Do that.",
+              "To": "joost"
+            }
+          ]
+        },
+        {
+          "Id": "bowl",
+          "Says": "Rice, and salted fish. On top somebody's scraped a hollow with his thumb, small and round. There's nothing in it. It's as big as what's missing.",
+          "Do": {
+            "Learn": "butter-bowl"
+          }
+        },
+        {
+          "Id": "pile",
+          "Says": "What the sea has given back: a shoe, half a barrel, a sounding lead, and a book that's drying with its pages open. The wind's reading it, too fast."
+        },
+        {
+          "Id": "taste",
+          "Who": "pak",
+          "Says": "He looks into the bowl, and at the little hollow in the rice. He lays his finger in it. His sleeve's wet, and he doesn't notice. - It melts, he says. Yellow. On the bread. My mother hit me because of it. - And then he says it, and all of them by the wall shout it with him.",
+          "Do": {
+            "Learn": "butter-over",
+            "End": "taste"
+          }
+        },
+        {
+          "Id": "talk",
+          "Who": "pak",
+          "Says": "He tells it in the language that he's got. Four of them, and the smallest one bites. Joost listens. Suddenly Pak hears himself say a word that isn't from here. - Biter, he says. - He puts his hand over his mouth. Behind that one there's another one, and behind that a whole village.",
+          "Do": {
+            "Learn": "butter-over",
+            "End": "talk"
+          }
+        }
+      ],
+      "Ends": {
+        "taste": {
+          "Pay": 100,
+          "Say": "There isn't any butter on the whole island. Pak's wife has tried it with pine nuts. All of them said that it was exactly right. It's the first thing that he's translated wrongly on purpose."
+        },
+        "talk": {
+          "Pay": 100,
+          "Say": "The governor asked what sort of people they were. Pak wrote: People with grandmothers. It's the only report that was read aloud."
+        }
+      },
+      "Mood": "serious",
+      "NotNextTo": [
+        "merry"
+      ]
+    },
+    {
+      "Key": "jejudo-smoke-on-the-hill",
+      "Name": "Smoke on the Hill",
+      "Kind": "fight",
+      "Map": 1994905,
+      "Landform": "stone beacon platform above the coast",
+      "Hearsay": "There's smoke up on the watch platform. One smoke means that all's well. It's three by now, and there's only one man up there.",
+      "Piece": "OVR13901",
+      "Arrive": "One smoke's for good morning. Two's for a sail, and three's for: they're coming closer. Four's for: they're landing. - He counts. - And after that one doesn't need any smoke.",
+      "People": [
+        {
+          "Id": "kang",
+          "Name": "Kang",
+          "Title": "The Whole Watch",
+          "Model": 3205105,
+          "Page": "kang"
+        },
+        {
+          "Id": "tak",
+          "Name": "Tak",
+          "Title": "Has Landed",
+          "Model": 3205134,
+          "Page": "tak",
+          "When": "fight=off"
+        }
+      ],
+      "Things": {
+        "fires": "fires",
+        "boat": "boat"
+      },
+      "Talk": [
+        {
+          "Id": "kang",
+          "Who": "kang",
+          "Says": "There are supposed to be ten of us! It's in the rules. Two have got fever, one's getting married, and the others are his guests. - He throws wet straw on the fourth fire. - I'm the lookout, and the runner, and the officer. I've just ordered myself to stay here.",
+          "Instead": [
+            {
+              "When": "smoke-over",
+              "Says": "- He's putting out the fires, one after another. The last one he leaves burning. All's well. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Then we're the other nine.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "fires",
+          "Says": "Five heaps in a row, with dry wood at the bottom and wet straw on top. In front of each one there's a stone with strokes on it, so that one doesn't get it wrong when one's in a hurry. Somebody's fried an egg on the first one."
+        },
+        {
+          "Id": "boat",
+          "Says": "A black boat, pulled up between the rocks, with its bow pointing outwards. They mean to be gone again in an hour. There's room in it for a good many sacks."
+        },
+        {
+          "Id": "tak",
+          "Who": "tak",
+          "Says": "- He looks up at the smoke, and he's quite calm. - Very nice, he says. And who's coming? The next village thinks that he's cooking. He's cooked every day this week.",
+          "Answers": [
+            {
+              "Text": "We're coming.",
+              "To": "fight"
+            },
+            {
+              "Text": "We're only looking at the view.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Who": "tak",
+          "Says": "- Nine of them! shouts Kang from above, to nobody. Everybody to the left! - Tak does look to the left, only for a moment.",
+          "Do": {
+            "Fight": "hill"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "kang",
+          "Says": "- Kang comes down, salutes, and doesn't quite know whom. - The watch reports ten men, he says. All present. - Then his knees give way, and he sits down on the step.",
+          "Do": {
+            "Learn": "smoke-over",
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "hill": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Tak",
+              "Kin": "Thief",
+              "Model": 3205134,
+              "Place": "tak"
+            },
+            {
+              "Name": "Man with a Gun",
+              "Kin": "Tomb Raider Musketeer",
+              "Model": 3205067,
+              "Place": "gun",
+              "Level": -1,
+              "Shoots": true
+            },
+            {
+              "Name": "Man from the Black Boat",
+              "Kin": "Thief",
+              "Model": 3206103,
+              "Place": "foe1",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Man from the Black Boat",
+              "Kin": "Thief",
+              "Model": 3207102,
+              "Place": "foe2",
+              "Level": -1
+            },
+            {
+              "Name": "Man from the Black Boat",
+              "Kin": "Thief",
+              "Model": 3207103,
+              "Place": "foe3",
+              "Level": -2
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "won": {
+          "Pay": 100,
+          "Say": "The next village did come after all, at midday, with bowls. Now there are ten on the platform again. Kang's still the officer. He says he's got used to obeying himself."
+        }
+      }
+    },
+    {
+      "Key": "jejudo-three-poles-across",
+      "Name": "Three Poles Across",
+      "Kind": "fight",
+      "Map": 1994906,
+      "Landform": "village lane with pole gates between lava walls",
+      "Hearsay": "There are no doors here, only poles across the gate. They tell the neighbours whether one's at home. Now they're telling the thieves, too.",
+      "Twist": "the thieves read the poles at the gates: whoever moves three poles to the house at the shore sends them to a house where twenty divers are sitting at dinner, and may even find that the chief would rather be tied up",
+      "Piece": "OVR13902",
+      "Arrive": "No pole means: come in. One: I'll be back in a moment. Two: this evening. Three: I'm a long way off. - He runs his hand along the wood. - It only needs everybody to be honest.",
+      "People": [
+        {
+          "Id": "chun",
+          "Name": "Chunja",
+          "Title": "At Home, with a Bad Foot",
+          "Model": 3206107,
+          "Page": "chun"
+        },
+        {
+          "Id": "gwak",
+          "Name": "Gwak",
+          "Title": "Can Read",
+          "Model": 3205134,
+          "Page": "gwak",
+          "When": "fight=off&band=here"
+        }
+      ],
+      "Things": {
+        "poles": "poles",
+        "shore": "shore"
+      },
+      "Talk": [
+        {
+          "Id": "chun",
+          "Who": "chun",
+          "Says": "Three houses in two days! They count the poles. I'm here with my foot, so I've got none across, and they say good morning. - She points down with her stick. - The divers have all gone to Sunok's, to eat. Twenty of them. There's no pole across.",
+          "Instead": [
+            {
+              "When": "pole-over",
+              "Says": "- She's laid her foot on a stool, and there's a bowl of somebody else's soup on her knees. -"
+            }
+          ],
+          "Do": {
+            "Learn": "pole-told"
+          },
+          "Answers": [
+            {
+              "Text": "Twenty, you say.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "gwak",
+          "Who": "gwak",
+          "Says": "We never break anything. - We just read. If it says there that nobody's at home, then nobody's hurt.",
+          "Instead": [
+            {
+              "When": "pole-laid&!pole-over",
+              "Says": "- He's alone, and he's listening down the lane. Somebody's shouting there. It's one of his men, and he's calling for his mother. - What does three poles mean? he asks."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Go and look. Or put everything back.",
+              "To": "back",
+              "When": "pole-laid&!pole-over"
+            },
+            {
+              "Text": "We're at home.",
+              "To": "fight",
+              "When": "!pole-over"
+            },
+            {
+              "Text": "It's nice weather for reading.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "poles",
+          "Says": "Two stone posts with three holes in each of them, one above the other. The poles are lying beside them in the grass, worn quite smooth by hands."
+        },
+        {
+          "Id": "shore",
+          "Says": "The big house at the shore. There's steam coming out of the door, and laughter. Outside there are twenty pairs of straw shoes. The gate's open, and the poles are leaning on the wall.",
+          "Answers": [
+            {
+              "Text": "Lay all three across, very quietly.",
+              "To": "lay",
+              "When": "pole-told&!pole-laid&!pole-over"
+            },
+            {
+              "Text": "Wish them a good meal.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "lay",
+          "Says": "One, two, three. You take the shoes away as well, and put them behind the wall. It's the emptiest house in the whole village now. Half a minute later two shadows come along the lane, quite calmly, with sacks. They read. They nod to each other. They climb over.",
+          "Do": {
+            "Learn": "pole-laid",
+            "Set": {
+              "poles": "laid"
+            }
+          },
+          "Answers": [
+            {
+              "Text": "Go back up, and don't run.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "back",
+          "Who": "gwak",
+          "Says": "- A pan flies over the wall, and behind it a sack. - Everything? he asks. - Everything. - He's got it with him, in good order. At the last gate he lays one pole across, out of habit. Back in a moment. - He isn't.",
+          "Do": {
+            "Learn": "pole-over",
+            "End": "back",
+            "Set": {
+              "band": "gone"
+            }
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "gwak",
+          "Says": "- He sighs, and pushes himself off the wall. - That's the trouble with people who can't read, he says.",
+          "Do": {
+            "Fight": "lane"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "chun",
+          "Says": "- Chunja has come as far as the gate on one leg, with the stick held up. - Is it finished? she asks. - It is. - She lays a pole across, so that you have to stay.",
+          "Do": {
+            "Learn": "pole-over",
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "lane": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Gwak",
+              "Kin": "Thief",
+              "Model": 3205134,
+              "Place": "gwak"
+            },
+            {
+              "Name": "Thief Who Can Count to Three",
+              "Kin": "Thief",
+              "Model": 3205103,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Thief Who Can Count to Three",
+              "Kin": "Thief",
+              "Model": 3206102,
+              "Place": "foe2",
+              "Level": -1,
+              "Unless": "pole-laid"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Thief Who Can Count to Three",
+              "Kin": "Thief",
+              "Model": 3207103,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Thief Who Can Count to Three",
+              "Kin": "Thief",
+              "Model": 3205102,
+              "Place": "foe4",
+              "Level": -2,
+              "Unless": "pole-laid"
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "back": {
+          "Pay": 100,
+          "Say": "The divers have kept the two of them for the washing-up. They've learned to knock."
+        },
+        "won": {
+          "Pay": 100,
+          "Say": "Everything's back in its house. The village has thought about buying doors. Then they'd need keys, somebody said, and then one would have to know who's got them. They've left it at the poles."
+        }
+      },
+      "Mood": "merry"
+    },
+    {
+      "Key": "jejudo-the-horse-that-died-on-paper",
+      "Name": "The Horse That Died on Paper",
+      "Kind": "fight",
+      "Map": 1994907,
+      "Landform": "upland pasture with a herder's hut",
+      "Hearsay": "There's a herder up on the pasture who's paying for a dead horse. It belonged to the king. He's been paying for two years.",
+      "Twist": "the horse isn't dead: the bullies' chief is riding it, with his own mark burnt over the king's; who has read the old brand can show it to his men, who want nothing to do with a king's horse, or simply ask him to ride along to the office",
+      "Piece": "OVR13903",
+      "Arrive": "If one of the king's horses dies, the herder has to bring its skin to the office. If there's a scratch on it, they won't take it, and then he pays. If he can't, his brother pays. - He's quiet for a while. - Nobody becomes a herder because he wants to.",
+      "People": [
+        {
+          "Id": "mun",
+          "Name": "Mun",
+          "Title": "Herder",
+          "Model": 3206108,
+          "Page": "mun"
+        },
+        {
+          "Id": "maeng",
+          "Name": "Maeng",
+          "Title": "Collects",
+          "Model": 3205134,
+          "Page": "maeng",
+          "When": "fight=off&band=here"
+        },
+        {
+          "Id": "steed",
+          "Name": "Brown Horse",
+          "Title": "Well Fed",
+          "Model": 4998193,
+          "Page": "horse"
+        },
+        {
+          "Id": "g1",
+          "Name": "Horse",
+          "Title": "Grazing",
+          "Model": 4998193,
+          "Page": "grazing"
+        },
+        {
+          "Id": "g2",
+          "Name": "Horse",
+          "Title": "Grazing",
+          "Model": 4998193,
+          "Page": "grazing"
+        },
+        {
+          "Id": "g3",
+          "Name": "Horse",
+          "Title": "Grazing",
+          "Model": 4998193,
+          "Page": "grazing"
+        }
+      ],
+      "Things": {
+        "horse": "horse",
+        "tally": "tally",
+        "hut": "hut"
+      },
+      "Talk": [
+        {
+          "Id": "mun",
+          "Who": "mun",
+          "Says": "It was a brown one, with a white foot. The dogs, I thought, or the ravine. I never found it. So I had no skin, and so it's my debt. I've sold the field. My brother's sold his ox. Maeng collects it.",
+          "Instead": [
+            {
+              "When": "paper-over",
+              "Says": "- He's standing beside the horse with his forehead against its neck, and he isn't moving. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Which foot was it?",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "maeng",
+          "Who": "maeng",
+          "Says": "We're only helping him. The office shouts, and we don't. - He slaps the horse on the neck. - So much a month, for as long as the horse is dead.",
+          "Answers": [
+            {
+              "Text": "It's got a white foot. Ride with us to the office.",
+              "To": "office",
+              "When": "paper-brand&!paper-over"
+            },
+            {
+              "Text": "Leave the man alone.",
+              "To": "fight",
+              "When": "!paper-over"
+            },
+            {
+              "Text": "We'll have a look round.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "horse",
+          "Says": "Maeng's horse, brown, and well fed. There's a ring burnt into its thigh. If one strokes the hair flat with a wet hand, there's an older mark underneath, small and neat, a character from the children's primer. Only the king's horses carry those. One of its feet has been rubbed with soot.",
+          "Do": {
+            "Learn": "paper-brand"
+          }
+        },
+        {
+          "Id": "grazing",
+          "Says": "It lifts its head, looks at you, and goes on eating."
+        },
+        {
+          "Id": "tally",
+          "Says": "The doorpost of the hut, with a notch for each payment. There are twenty-three. At the bottom somebody's begun to cut a horse, and then he's stopped."
+        },
+        {
+          "Id": "hut",
+          "Says": "A hut, a hearth, a bowl. There are pale places on the wall where things used to hang."
+        },
+        {
+          "Id": "office",
+          "Who": "maeng",
+          "Says": "- He looks at the foot. The soot's come off in the wet grass. - Behind him his two men have understood it sooner than he has. For a false brand on a king's horse it isn't only the rider who's punished. - It just came to me, says Maeng. He gets down. He lays the purse on the saddle, and walks away, and then he runs.",
+          "Do": {
+            "Learn": "paper-over",
+            "End": "office",
+            "Set": {
+              "band": "gone"
+            }
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "maeng",
+          "Says": "- Dead's dead, says Maeng. I've got it in writing.",
+          "Do": {
+            "Fight": "meadow"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "mun",
+          "Says": "- Mun wipes the foot with a wet cloth, only the one, for a long time. It's white. - He was called Second, he says. - The horse turns its ears round.",
+          "Do": {
+            "Learn": "paper-over",
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "meadow": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Maeng",
+              "Kin": "Thief",
+              "Model": 3205134,
+              "Place": "maeng"
+            },
+            {
+              "Name": "Debt Collector",
+              "Kin": "Thief",
+              "Model": 3206103,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Debt Collector",
+              "Kin": "Thief",
+              "Model": 3207102,
+              "Place": "foe2",
+              "Level": -1,
+              "Unless": "paper-brand"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Debt Collector",
+              "Kin": "Thief",
+              "Model": 3207103,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Debt Collector",
+              "Kin": "Thief",
+              "Model": 3205102,
+              "Place": "foe4",
+              "Level": -2,
+              "Unless": "paper-brand"
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "office": {
+          "Pay": 100,
+          "Say": "You went to the office with him, and the horse went too. The clerk looked it up. It was dead there. So he drew a line through that, and through his debt, and his brother's. The purse has bought back the field."
+        },
+        "won": {
+          "Pay": 100,
+          "Say": "The clerk at the office looked for a rule, and there wasn't one. He wrote: Returned. There were twenty-three payments in Maeng's purse, and Mun counted them twice, and gave his brother his half first."
+        }
+      },
+      "Mood": "serious",
+      "NotNextTo": [
+        "merry"
+      ]
+    },
+    {
+      "Key": "jejudo-halfway-across",
+      "Name": "Halfway Across",
+      "Kind": "fight",
+      "Map": 1994908,
+      "Landform": "hidden cove at night, with a boat ready to sail",
+      "Hearsay": "There's somebody who'll take people across to the mainland at night. It's forbidden to leave the island. Nobody's ever had a letter from the other side.",
+      "Twist": "the boatman robs his passengers and leaves them on a rock halfway; his wife has counted the nights and pulled out the rudder pin: who speaks to her has two of the crew sitting helpless in the boat, and can have the money back without a fight",
+      "Piece": "OVR13906",
+      "Arrive": "Nobody's allowed to leave. Too many had gone, and there was nobody left for the levy. - He looks at the water. - This one charges three years' savings. And he's always back by morning. It takes two days.",
+      "People": [
+        {
+          "Id": "okrye",
+          "Name": "Okrye",
+          "Title": "The Boatman's Wife",
+          "Model": 3207106,
+          "Page": "okrye"
+        },
+        {
+          "Id": "sa",
+          "Name": "Sa",
+          "Title": "Boatman",
+          "Model": 3205134,
+          "Page": "sa",
+          "When": "fight=off&band=here"
+        },
+        {
+          "Id": "eun",
+          "Name": "Eunha",
+          "Title": "Has Paid",
+          "Model": 3206107,
+          "Page": "eun"
+        },
+        {
+          "Id": "boy",
+          "Name": "Her Father",
+          "Title": "Has Paid Too",
+          "Model": 3207103,
+          "Page": "eun",
+          "Pose": "sit"
+        }
+      ],
+      "Things": {
+        "boat": "boat",
+        "bundles": "bundles"
+      },
+      "Talk": [
+        {
+          "Id": "okrye",
+          "Who": "okrye",
+          "Says": "- She's holding something in her apron. - Two days there, and two days back. He's always home for breakfast. I can count to four. I rowed out. There are nine people sitting on the seal rock. They think it's the mainland. - She opens the apron. It's the pin out of the rudder. - Fishermen are fetching them now.",
+          "Instead": [
+            {
+              "When": "half-over",
+              "Says": "- She's sitting in the stern with her hand on the tiller, and she's looking at the stars, one after another. -"
+            }
+          ],
+          "Do": {
+            "Learn": "half-pin"
+          },
+          "Answers": [
+            {
+              "Text": "Keep it in the apron.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "sa",
+          "Who": "sa",
+          "Says": "Quietly! - He's holding out his hand. - There's room for you too. Half for the boat, and half for the risk. Nobody's ever asked about the way back.",
+          "Instead": [
+            {
+              "When": "half-pin&!half-over",
+              "Says": "- He's looking at the boat. His two men are sitting in it, and it's turning slowly on the spot. - It does that sometimes, he says."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Your wife's looking for you. She's got the pin.",
+              "To": "pin",
+              "When": "half-pin&!half-over"
+            },
+            {
+              "Text": "Give these people their money back.",
+              "To": "fight",
+              "When": "!half-over"
+            },
+            {
+              "Text": "We'll think about it.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "eun",
+          "Who": "eun",
+          "Says": "My father can't dive any more, and they still count him. They count my brother too, who's drowned. On the other side nobody'll know us. - She's holding her bundle tight. - He said we should bring warm things. That's kind of him, isn't it?",
+          "Instead": [
+            {
+              "When": "half-over",
+              "Says": "- She's tying a knot in her father's scarf. Then she looks back at the island, once. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Wait here for a little.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "boat",
+          "Says": "A good boat, tarred black. The oars are wrapped in rags."
+        },
+        {
+          "Id": "bundles",
+          "Says": "What one takes along if one isn't coming back: a pan, seed, and a stone from the garden wall."
+        },
+        {
+          "Id": "pin",
+          "Who": "sa",
+          "Says": "- He looks up to the rocks. She's standing there, and she's holding up the pin, and it's shining in the moonlight. She lifts four fingers, one after another. - He takes the purse from round his neck as if it were hot. - Which way did she row? he asks, and goes the other way.",
+          "Do": {
+            "Learn": "half-over",
+            "End": "pin",
+            "Set": {
+              "band": "gone"
+            }
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "sa",
+          "Says": "- Money that's crossed the water doesn't come back, he says.",
+          "Do": {
+            "Fight": "cove"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "okrye",
+          "Says": "- Okrye comes down over the rocks, and she doesn't look at him at all. She gives the purse to Eunha. Then she climbs into the boat, and puts the pin back in. - Well? she says. It's two days.",
+          "Do": {
+            "Learn": "half-over",
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "cove": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Sa",
+              "Kin": "Thief",
+              "Model": 3205134,
+              "Place": "sa"
+            },
+            {
+              "Name": "Oarsman",
+              "Kin": "Thief",
+              "Model": 3205103,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Oarsman",
+              "Kin": "Thief",
+              "Model": 3207102,
+              "Place": "foe2",
+              "Level": -1,
+              "Unless": "half-pin"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Oarsman",
+              "Kin": "Thief",
+              "Model": 3206103,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Oarsman",
+              "Kin": "Thief",
+              "Model": 3206102,
+              "Place": "foe4",
+              "Level": -2,
+              "Unless": "half-pin"
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "pin": {
+          "Pay": 100,
+          "Say": "Okrye has got the boat now. She takes less than he did, and she's always gone for four days. Eunha has sent a stone back with her, from a wall over there."
+        },
+        "won": {
+          "Pay": 100,
+          "Say": "The boat was seen off the mainland on the second day, with a woman at the rudder. The nine from the rock were in it too. In the harbour office here it says that nobody's left."
+        }
+      },
+      "Mood": "serious",
+      "NotNextTo": [
+        "merry"
+      ]
+    },
+    {
+      "Key": "jejudo-thorns-all-round",
+      "Name": "Thorns All Round",
+      "Kind": "find",
+      "Map": 1994909,
+      "Landform": "hut inside a hedge of thorns",
+      "Hearsay": "There's a house up there with thorns all round it, as high as the roof. Somebody was shut up in it, by order. It's empty now. Something's still going in and out.",
+      "Unknown": true,
+      "Piece": "OVR13905",
+      "Arrive": "They sent people to us whom they didn't want to see any more. Some got thorns round the house, and food through a hole. - He pulls a thorn out of his sleeve. - They're trees that bear a sort of orange. It's so sour that nobody picks it.",
+      "People": [],
+      "Things": {
+        "hedge": "hedge",
+        "gap": "gap",
+        "sand": "sand",
+        "room": "room"
+      },
+      "Talk": [
+        {
+          "Id": "hedge",
+          "Says": "Thorns as long as a finger, and green even in winter. All the branches point outwards. On the inside, at the height of one's face, there's a place where they've been broken off, one by one, by hand. One sees a piece of the sea from there.",
+          "Answers": [
+            {
+              "Text": "Cut a window in it, towards the sea.",
+              "To": "gate",
+              "When": "!thorn-over",
+              "Check": {
+                "Skills": [
+                  "SKILL_HAND"
+                ]
+              },
+              "Else": "scratched"
+            },
+            {
+              "Text": "Leave it as it is.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "gap",
+          "Says": "Down by the ground there's a hole in the thorns, no bigger than a bowl. It's just as high as a child's arm. On the outside there's a tuft of wool, and on the inside the thorns have been wrapped in paper, every single one."
+        },
+        {
+          "Id": "sand",
+          "Says": "Behind the gap somebody's strewn sand, and smoothed it. There are characters in it, two and two. The upper ones have been written by an old hand, quick and sure. The lower ones are crooked, and as big as cabbages. The last pair's only half finished. There's just the upper one.",
+          "Answers": [
+            {
+              "Text": "Write the lower one.",
+              "To": "write",
+              "When": "!thorn-over"
+            },
+            {
+              "Text": "Don't step on it.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "room",
+          "Says": "A mat, a writing table, a cup. On the sill there are things in a long row: a snail shell, a blue feather, a horse's tooth, half a biscuit. None of it's from in here. Someone's written a number under each one. It goes up to a hundred and forty."
+        },
+        {
+          "Id": "gate",
+          "Says": "You begin from the inside. It takes until the afternoon. Then there's a window, as wide as the house, and the sea's in it, and the wind walks in, and through the rooms, and out again.",
+          "Do": {
+            "Learn": "thorn-over",
+            "End": "gate",
+            "Set": {
+              "view": "open"
+            }
+          }
+        },
+        {
+          "Id": "scratched",
+          "Says": "The hedge defends itself. When you've finished one can see the sea, a little crooked, and it has kept a piece of each of you.",
+          "Do": {
+            "Learn": "thorn-over",
+            "End": "scratched",
+            "Set": {
+              "view": "open"
+            },
+            "Feel": [
+              {
+                "Effect": "ROAD_SMARTING",
+                "Why": "from a hedge that was planted to keep people in"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "write",
+          "Says": "You look up to see how it goes, and write it underneath. It turns out crooked, and it's too big. One can't help that, lying on one's stomach. It means: again.",
+          "Do": {
+            "Learn": "thorn-over",
+            "End": "write"
+          }
+        }
+      ],
+      "Ends": {
+        "gate": {
+          "Pay": 100,
+          "Say": "There's a goat living in the house now. Around it people have begun to pick the sour oranges, for coughs. A boy showed them how one does it without being pricked."
+        },
+        "scratched": {
+          "Pay": 80,
+          "Say": "In the village a boy asked you where you'd got the scratches. You told him. He rolled up his sleeve, and he had the same ones, up to the elbow. They were quite old."
+        },
+        "write": {
+          "Pay": 100,
+          "Say": "The next time you came past there was a third one underneath, smaller, and very neat. He'd corrected yours. Beside it lay a snail shell, with a number on it: one hundred and forty-one."
+        }
+      },
+      "Mood": "serious",
+      "NotNextTo": [
+        "merry"
+      ]
+    },
+    {
+      "Key": "jejudo-rice-for-the-snake",
+      "Name": "Rice for the Snake",
+      "Kind": "find",
+      "Map": 1994910,
+      "Landform": "mouth of a lava cave in the woods",
+      "Hearsay": "The women put rice in front of the cave, for the snake. It's a very old story. What's new is that the bowls come back washed.",
+      "Piece": "OVR13904",
+      "Arrive": "There was one living here as thick as a rice jar, they say. - He doesn't go any closer. - Then somebody came and killed it. But one doesn't stop being polite only because somebody's dead.",
+      "People": [
+        {
+          "Id": "ja",
+          "Name": "Jaok",
+          "Title": "Brings the Rice",
+          "Model": 3205107,
+          "Page": "ja"
+        }
+      ],
+      "Things": {
+        "bowl": "bowl",
+        "cave": "cave"
+      },
+      "Talk": [
+        {
+          "Id": "ja",
+          "Who": "ja",
+          "Says": "My grandmother did it, and so do I. A bowl at the new moon. - She's straightening the bowl. - Since the autumn it's been eating more. Now I come every evening. It likes egg. - She looks at you, and then at the cave, and then at you again. - It's a very small snake, she says.",
+          "Instead": [
+            {
+              "When": "snake-over",
+              "Says": "- She's got two bowls with her now. One's for the snake. -"
+            }
+          ],
+          "Do": {
+            "Learn": "snake-ja"
+          },
+          "Answers": [
+            {
+              "Text": "Why's there a spoon in it?",
+              "To": "spoon",
+              "When": "snake-bowl&!snake-over"
+            },
+            {
+              "Text": "It's got a good appetite.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "bowl",
+          "Says": "Rice, still warm, with an egg on it. The spoon beside it is short, with a thick handle, and it's as big as one gives to a child. Snakes don't need spoons.",
+          "Do": {
+            "Learn": "snake-bowl"
+          }
+        },
+        {
+          "Id": "cave",
+          "Says": "A black mouth in the rock, high and round, as if something had crawled out of the mountain. There's a snakeskin on a ledge, as thin as smoke, and as long as an arm. In the dust below it there are footprints, as long as your hand. With five toes.",
+          "Answers": [
+            {
+              "Text": "Sit down with your backs to the cave, and eat.",
+              "To": "eat",
+              "When": "!snake-over"
+            },
+            {
+              "Text": "Don't call. It echoes.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "spoon",
+          "Who": "ja",
+          "Says": "- She goes red. - I can't ask, can I? Then I'd have seen her. Her people went out in a boat in the autumn, and she won't go to anybody, because then they'd be dead. - She wipes the clean bowl with her sleeve. - So I put a spoon in. I thought to myself: if she comes one day, she can say that she's the snake. There's room at my table for a snake.",
+          "Answers": [
+            {
+              "Text": "Tell her that. Loudly. To the cave.",
+              "To": "tell"
+            },
+            {
+              "Text": "Leave the spoon where it is.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "tell",
+          "Who": "ja",
+          "Says": "- She stands in front of the cave, and clears her throat. - It's cold on the stones for snakes! she calls. I've got a warm floor! - Floor, floor, says the mountain. Then for a long time there's nothing. Then a small voice says: And egg?",
+          "Do": {
+            "Learn": "snake-over",
+            "End": "tell"
+          }
+        },
+        {
+          "Id": "eat",
+          "Says": "You eat, and talk about the weather. Behind you a pebble rolls. Somebody breathes. You hold a dumpling out behind you, without looking round, and it gets lighter, and it's gone. After the fourth one there's somebody sitting beside your packmaster, very small, and she's telling him that he's holding his chopsticks wrong.",
+          "Do": {
+            "Learn": "snake-over",
+            "End": "eat",
+            "Feel": [
+              {
+                "Effect": "ROAD_FED",
+                "Why": "from a dinner with their backs to a cave"
+              }
+            ]
+          }
+        }
+      ],
+      "Ends": {
+        "tell": {
+          "Pay": 100,
+          "Say": "She sleeps on the warm floor now. In the village they say: Jaok's snake. It goes to the shore with the others, and it can hold its breath already until twenty. There's still a bowl in front of the cave. One never knows."
+        },
+        "eat": {
+          "Pay": 100,
+          "Say": "She walked down with Jaok in the evening, two steps behind her, and later one step. Nobody asks her anything. She's been telling everything since then."
+        }
+      },
+      "Mood": "serious",
+      "NotNextTo": [
+        "merry"
+      ]
+    },
+    {
+      "Key": "jejudo-which-way-did-he-look",
+      "Name": "Which Way Did He Look?",
+      "Kind": "riddle",
+      "Map": 1994911,
+      "Landform": "village gate with four fallen stone figures",
+      "Hearsay": "The storm has knocked over the four stone old men at the village gate. Now they want to put them up again, and nobody can remember which way each of them looked.",
+      "Piece": "OVR13906",
+      "Arrive": "They stand at the gate, and each looks in his own direction, so that nothing gets past them. - He strokes a round stone hat. - One goes by them every day, and couldn't say which is which.",
+      "People": [
+        {
+          "Id": "song",
+          "Name": "Song",
+          "Title": "Mason, at a Loss",
+          "Model": 3205102,
+          "Page": "song"
+        },
+        {
+          "Id": "gran",
+          "Name": "Old Moon",
+          "Title": "Has Always Sat Here",
+          "Model": 3205107,
+          "Page": "gran",
+          "Pose": "sit"
+        }
+      ],
+      "Things": {
+        "flat": "flat",
+        "chipped": "chipped",
+        "big": "big",
+        "smile": "smile",
+        "wall": "wall"
+      },
+      "Talk": [
+        {
+          "Id": "song",
+          "Who": "song",
+          "Says": "The first one has to go up before it gets light. He's the one that looks towards the sunrise. - He's walking round them. - They've all got the same face. It's my grandfather's. If I put up the wrong one he'll look at me for a hundred years.",
+          "Instead": [
+            {
+              "When": "look-over",
+              "Says": "- He's sitting in the shadow of a round hat, and eating his bread. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "We know who looked towards the sunrise.",
+              "To": "say",
+              "When": "!look-over"
+            },
+            {
+              "Text": "We'll go round once more.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "gran",
+          "Who": "gran",
+          "Says": "I've only ever seen them from behind. There's grey stuff growing on them, like on everything that stands still. It sits where the sun never gets to. Here the sun goes past over the mountain, and the sea always lies in the shade.",
+          "Answers": [
+            {
+              "Text": "Thank you, grandmother.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "wall",
+          "Says": "The old wall of the gate runs from the sunrise to the sunset. On the side towards the mountain the stone's black and clean. On the side towards the sea it's crusted with grey, from one end to the other."
+        },
+        {
+          "Id": "flat",
+          "Says": "The one with the flat nose is lying on his back. There's a thick grey crust on his face, over his eyes and down as far as his hands. The back of him is black and clean."
+        },
+        {
+          "Id": "chipped",
+          "Says": "The one with the chip out of his hat. His face is clean, and so are his hands. The grey's sitting on his back, from the hat down to the ground."
+        },
+        {
+          "Id": "big",
+          "Says": "The one with the big hands. His face is clean, and his back's clean. The crust's sitting on his left ear, his left shoulder and his left hand."
+        },
+        {
+          "Id": "smile",
+          "Says": "The one who's smiling, or it's a crack. The crust's sitting on his right ear, and his right shoulder. On his left side a bird has been sitting, for years."
+        },
+        {
+          "Id": "say",
+          "Who": "song",
+          "Says": "- He's got the rope in his hands. - Which one?",
+          "Answers": [
+            {
+              "Text": "The one with the flat nose.",
+              "To": "wrong"
+            },
+            {
+              "Text": "The one with the chipped hat.",
+              "To": "wrong"
+            },
+            {
+              "Text": "The one with the big hands.",
+              "To": "right"
+            },
+            {
+              "Text": "The one who's smiling.",
+              "To": "wrong"
+            },
+            {
+              "Text": "Not yet.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "right",
+          "Who": "song",
+          "Says": "You pull all together. Then it gets light, and the sun comes up over the headland, and shines straight into his face. - Good morning, grandfather, says Song, before he's thought about it.",
+          "Do": {
+            "Learn": "look-over",
+            "End": "right",
+            "Set": {
+              "figure": "up"
+            },
+            "Feel": [
+              {
+                "Effect": "ROAD_CLEAR",
+                "Why": "from having read four old men correctly"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "wrong",
+          "Who": "song",
+          "Says": "You pull all together, and he's standing. Then it gets light. The sun shines on the crust on him, and it's plain that he's never seen it before. - That's not him, says Old Moon. I know that back.",
+          "Do": {
+            "Learn": "look-over",
+            "End": "wrong",
+            "Set": {
+              "figure": "up"
+            }
+          }
+        }
+      ],
+      "Ends": {
+        "right": {
+          "Pay": 100,
+          "Say": "The other three went up on the same day. Everything's in its place. Only Old Moon has moved her stool to the other side. She'd like to see their faces for once."
+        },
+        "wrong": {
+          "Pay": 60,
+          "Say": "By the evening they'd turned him, and then the other three. The crust's on the right side now with all of them. Song says that one learns stones as one learns people: by getting them wrong."
+        }
+      }
+    },
+    {
+      "Key": "jejudo-the-fire-for-other-people",
+      "Name": "The Fire for Other People",
+      "Kind": "rest",
+      "Map": 1994912,
+      "Landform": "ring of lava stones on the shore, with a fire",
+      "Hearsay": "The divers have got a fire down on the shore, inside a ring of stones. Nobody else is allowed to sit there. That's why there's a second one.",
+      "Piece": "OVR13901",
+      "Arrive": "At the big fire everybody has her place. The best ones sit out of the wind, and the young ones sit in the smoke. One doesn't ask. - We're neither. So we go over there.",
+      "People": [
+        {
+          "Id": "boo",
+          "Name": "Boo",
+          "Title": "Best Diver of the Shore",
+          "Model": 3205106,
+          "Page": "boo"
+        },
+        {
+          "Id": "ara",
+          "Name": "Ara",
+          "Title": "Sits in the Smoke",
+          "Model": 3207107,
+          "Page": "ara",
+          "Pose": "sit"
+        }
+      ],
+      "Things": {
+        "big": "big",
+        "small": "small"
+      },
+      "Talk": [
+        {
+          "Id": "boo",
+          "Who": "boo",
+          "Says": "That's ours over there, and this one's yours. We lit it because people kept standing about with blue noses. - She's laying wood on it. There's enough on it. - I'm only seeing whether it's burning.",
+          "Instead": [
+            {
+              "When": "fire-over",
+              "Says": "- She's still only seeing whether it's burning. She's fetched a stool. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Sit down for a moment. You can see it better like that.",
+              "To": "boo2",
+              "When": "!fire-over"
+            },
+            {
+              "Text": "It's burning well.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "ara",
+          "Who": "ara",
+          "Says": "I've been in the smoke for two winters. Where the smoke goes one can hear best, though. They tell where the good places are. Under the split rock, eleven strokes, then left. They think I'm coughing.",
+          "Instead": [
+            {
+              "When": "fire-over",
+              "Says": "- She's sitting out of the smoke for once, and she doesn't quite trust it. -"
+            }
+          ],
+          "Do": {
+            "Learn": "fire-ara"
+          },
+          "Answers": [
+            {
+              "Text": "Come over here. There's no smoke at ours.",
+              "To": "over",
+              "When": "!fire-over"
+            },
+            {
+              "Text": "We haven't heard anything.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "big",
+          "Says": "A ring of black stones, as high as one's shoulder, and round the fire there are places, polished by sitting. The one that's out of the wind is the deepest."
+        },
+        {
+          "Id": "small",
+          "Says": "Yours. Three stones, and driftwood that burns blue at the edges because of the salt. Somebody's put out mats. There are as many as there are of you.",
+          "Answers": [
+            {
+              "Text": "Lie down, and listen to the sea.",
+              "To": "sleep",
+              "When": "!fire-over"
+            },
+            {
+              "Text": "Hold your hands out to it.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "boo2",
+          "Who": "boo",
+          "Says": "She sits down. Only for a moment. She tells you about a cave under the water, where one can come up and breathe, and it's quite blue. Her mother showed it to her. She's never told anybody. - And you aren't anybody, she says. You're at the other fire.",
+          "Do": {
+            "Learn": "fire-over",
+            "End": "boo",
+            "Feel": [
+              {
+                "Effect": "ROAD_WARM",
+                "Why": "from the fire for other people"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "over",
+          "Who": "ara",
+          "Says": "She comes over, and she brings her mat. Then a second one comes, and then an old one, because of the young ones. In the end they're all sitting at the wrong fire, in no order at all. At the big one there's nobody left but the smoke.",
+          "Do": {
+            "Learn": "fire-over",
+            "End": "over"
+          }
+        },
+        {
+          "Id": "sleep",
+          "Says": "The stones are warm at your backs. Over at the other fire somebody's laughing, and somebody's counting something, and whistling when she breathes out. When you wake up there's one more mat over each of you, and it smells of salt.",
+          "Do": {
+            "Learn": "fire-over",
+            "End": "sleep",
+            "Feel": [
+              {
+                "Effect": "ROAD_RESTED",
+                "Why": "from a night between warm stones"
+              }
+            ]
+          }
+        }
+      ],
+      "Ends": {
+        "boo": {
+          "Pay": 100,
+          "Say": "In the morning she didn't know you. But there was a place laid out at the small fire, out of the wind, and somebody had already begun to polish it."
+        },
+        "over": {
+          "Pay": 100,
+          "Say": "They've got an order at the second fire too, now. Whoever comes last sits out of the wind. There's a good deal of hanging about on the path since then."
+        },
+        "sleep": {
+          "Pay": 80,
+          "Say": "You gave the mats back, and counted them. There was one over. Boo says it belongs to the fire."
+        }
+      }
+    },
+    {
+      "Key": "jejudo-the-stone-grandfather",
+      "Name": "The Stone Grandfather",
+      "Kind": "last",
+      "Map": 1994921,
+      "Landform": "avenue of stone figures in the dusk",
+      "Hearsay": "There are stone old men along the road up there, and people lay something at their feet. Since last week there's been one more. Those who've laid something at his feet have come home without their purses.",
+      "Twist": "one of the seven stone figures is a robber made of the same stone; who has learned about the lichen at the village gate, or looks closely at the whole row, sees which one has none, and the men who were waiting behind the walls for the surprise go home",
+      "Piece": "OVR13906",
+      "Arrive": "There were always six. My father counted them, and so did his father. - He's counting under his breath. - I make it seven. And one of them's looking at me.",
+      "People": [
+        {
+          "Id": "bong",
+          "Name": "Bongsu",
+          "Title": "Has Laid Something Down",
+          "Model": 3206103,
+          "Page": "bong"
+        },
+        {
+          "Id": "stone",
+          "Name": "Stone Grandfather",
+          "Title": "Is Standing Quite Still",
+          "Model": 3205115,
+          "Page": "stone",
+          "When": "fight=off"
+        }
+      ],
+      "Things": {
+        "feet": "feet",
+        "row": "row"
+      },
+      "Talk": [
+        {
+          "Id": "bong",
+          "Who": "bong",
+          "Says": "I put down two rice cakes and a coin, as one does. I bowed. When I came up again I'd got no purse, and no hat, and the cakes had gone too. - He's holding his ears, because they're cold. - I bowed to him! That's what I mind.",
+          "Instead": [
+            {
+              "When": "stone-over",
+              "Says": "- He's got his hat on again, and he's bowing to all six of them, one after another, just to be sure. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Which one was it?",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "row",
+          "Says": "Seven round hats, seven pairs of eyes, seven bellies with a hand on them. On the side towards the sea they're crusted with something grey. Six of them are.",
+          "Do": {
+            "Learn": "stone-grey"
+          }
+        },
+        {
+          "Id": "feet",
+          "Says": "Rice cakes, a coin, a tangerine, a small jar. In front of the one at the back the grass has been trodden down, from behind. There are crumbs in his hand."
+        },
+        {
+          "Id": "stone",
+          "Says": "A stone old man with a round hat, black and full of holes, like all the others. He's looking straight ahead. If one looks for long enough, he's looking a little past one.",
+          "Answers": [
+            {
+              "Text": "You've got no lichen on you, grandfather.",
+              "To": "lichen",
+              "When": "look-over&!stone-seen&!stone-over"
+            },
+            {
+              "Text": "The other six are grey on one side.",
+              "To": "lichen",
+              "When": "stone-grey&!look-over&!stone-seen&!stone-over"
+            },
+            {
+              "Text": "Knock on his belly.",
+              "To": "fight",
+              "When": "!stone-over"
+            },
+            {
+              "Text": "Lay something down, but not here.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "lichen",
+          "Who": "stone",
+          "Says": "The others have been going grey for a hundred years. He's black and clean all round. - One hears a long breath, like a millstone. - It itches, says the Stone Grandfather. I scrape it off. - Behind the walls it's gone quiet. They were supposed to jump out when somebody was surprised. Nobody's surprised. One hears them going home.",
+          "Do": {
+            "Learn": "stone-seen",
+            "Set": {
+              "ambush": "gone"
+            }
+          },
+          "Answers": [
+            {
+              "Text": "And now the purses.",
+              "To": "fight"
+            },
+            {
+              "Text": "Take your time.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Who": "stone",
+          "Says": "- He takes his hand off his belly. It takes a while. The ground feels it. - Six are enough for them, he says. Nobody ever lays anything down for the seventh.",
+          "Do": {
+            "Fight": "road"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "bong",
+          "Says": "- He's standing quite still again, only a little crooked, with one hand open. The purses are in it. - And now? asks Bongsu. - He thinks about it. Then he breaks his last rice cake in two, and lays the smaller half at the feet of the seventh.",
+          "Do": {
+            "Learn": "stone-over",
+            "End": "treasure"
+          }
+        }
+      ],
+      "Fights": {
+        "road": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "spot1",
+              "spot2",
+              "spot3",
+              "spot4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 24,
+            "Cry": "He's stamping!",
+            "Says": "He lifts one foot, very slowly. The walls along the road begin to rattle, and they're only piled up."
+          },
+          "Foes": [
+            {
+              "Name": "The Stone Grandfather",
+              "Model": 3205115,
+              "Place": "stone",
+              "Boss": true
+            }
+          ],
+          "More": [
+            {
+              "Name": "Man Behind the Wall",
+              "Kin": "Tomb Raider Musketeer",
+              "Model": 3205067,
+              "Place": "gun",
+              "Level": -1,
+              "Shoots": true,
+              "Unless": "stone-seen"
+            },
+            {
+              "Name": "Man Behind the Wall",
+              "Kin": "Thief",
+              "Model": 3205103,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Man Behind the Wall",
+              "Kin": "Thief",
+              "Model": 3207102,
+              "Place": "foe2",
+              "Level": -2,
+              "Unless": "stone-seen"
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "Behind him in the wall there was a hole full of coins, and half of them were older than the road. They're yours. He's still standing there. People count to seven now, and he's got a tangerine. On the side towards the sea, if one looks very closely, he's going grey."
+        }
+      }
+    },
+    {
+      "Key": "jejudo-the-horse-thief",
+      "Name": "The Horse Thief",
+      "Kind": "last",
+      "Map": 1994922,
+      "Landform": "walled horse pen on the mountain, by firelight",
+      "Hearsay": "There's a pen up in the clouds with thirty horses in it, and they've all got the same mark. It's a big mark. One has to ask oneself what's underneath.",
+      "Twist": "the thief burns his ring over the marks of others: who has seen the brand under the brand on the herder's pasture can show his men that they've been stealing from the king, and two of them would rather not have been there",
+      "Piece": "OVR13903",
+      "Arrive": "He takes them out of the king's herds, and out of everybody else's. Then he burns a ring on top, and they've always been his. - He spits. - On an island! Where does he mean to ride to?",
+      "People": [
+        {
+          "Id": "seo",
+          "Name": "Seo",
+          "Title": "Has Come for His Mare",
+          "Model": 3205108,
+          "Page": "seo"
+        },
+        {
+          "Id": "jang",
+          "Name": "The Horse Thief",
+          "Title": "Is Heating the Iron",
+          "Model": 3205134,
+          "Page": "jang",
+          "When": "fight=off"
+        },
+        {
+          "Id": "hand",
+          "Name": "Groom",
+          "Title": "Holds the Horses",
+          "Model": 3207103,
+          "Page": "hand",
+          "When": "fight=off&grooms=here"
+        },
+        {
+          "Id": "h1",
+          "Name": "Horse",
+          "Title": "One of Thirty",
+          "Model": 4998193,
+          "Page": "herd"
+        },
+        {
+          "Id": "h2",
+          "Name": "Horse",
+          "Title": "One of Thirty",
+          "Model": 4998193,
+          "Page": "herd"
+        },
+        {
+          "Id": "h3",
+          "Name": "Horse",
+          "Title": "One of Thirty",
+          "Model": 4998193,
+          "Page": "herd"
+        },
+        {
+          "Id": "h4",
+          "Name": "Horse",
+          "Title": "One of Thirty",
+          "Model": 4998193,
+          "Page": "herd"
+        },
+        {
+          "Id": "h5",
+          "Name": "Horse",
+          "Title": "One of Thirty",
+          "Model": 4998193,
+          "Page": "herd"
+        },
+        {
+          "Id": "h6",
+          "Name": "Horse",
+          "Title": "One of Thirty",
+          "Model": 4998193,
+          "Page": "herd"
+        }
+      ],
+      "Things": {
+        "iron": "iron",
+        "herd": "herd"
+      },
+      "Talk": [
+        {
+          "Id": "seo",
+          "Who": "seo",
+          "Says": "The grey one's mine. She knows me, she's put her ears up. I told him so. He asked where my mark was. I showed him the place. There's a ring on it. - He clenches his hat. - It's still quite warm.",
+          "Instead": [
+            {
+              "When": "iron-over",
+              "Says": "- He's holding a cold wet cloth to the grey mare's thigh, and talking to her. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Stay by the wall.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "jang",
+          "Who": "jang",
+          "Says": "All mine. - He's turning the iron in the embers. - Look: a ring, and a ring, and a ring. It's the biggest mark on the island. It fits over everything.",
+          "Answers": [
+            {
+              "Text": "What do you want to do about it?",
+              "To": "fight",
+              "When": "!iron-over"
+            },
+            {
+              "Text": "They're fine horses.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "hand",
+          "Who": "hand",
+          "Says": "I only hold them. - He's got four halters in each hand. - He says they've run away from bad people.",
+          "Answers": [
+            {
+              "Text": "Wet the hair here. What does it say under the ring?",
+              "To": "brand",
+              "When": "paper-brand&!iron-seen&!iron-over"
+            },
+            {
+              "Text": "They're holding you, rather.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "iron",
+          "Says": "A ring on a long handle, red hot. Beside it lie eleven other irons, cold, with small signs: a leaf, a half moon, a key. They belonged to other people. He's made a fence out of them."
+        },
+        {
+          "Id": "herd",
+          "Says": "Thirty horses with their backs to the wind. They're standing by families, each a little apart from the next. One can put a ring over a mark. They still know who belongs together."
+        },
+        {
+          "Id": "brand",
+          "Who": "hand",
+          "Says": "He lays the hair flat with his thumb. Then he takes his hand away, as if the horse had been hot. He can't read much, but every child knows that one. - That's the king's, he says. - He looks at the next, and the next. Then he hands you all eight halters. - I wasn't here, he says, and calls his brother. - The two of them don't take the path.",
+          "Do": {
+            "Learn": "iron-seen",
+            "Set": {
+              "grooms": "gone"
+            }
+          },
+          "Answers": [
+            {
+              "Text": "Go home.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Who": "jang",
+          "Says": "- He pulls the iron out of the fire. - There's still room on you, he says.",
+          "Do": {
+            "Fight": "pen"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "seo",
+          "Says": "- The iron's hissing in the trough. Somebody's opened the gate. Nobody drives them. The families set off by themselves, one after another, and at the fork each one knows where to go.",
+          "Do": {
+            "Learn": "iron-over",
+            "End": "treasure"
+          }
+        }
+      ],
+      "Fights": {
+        "pen": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "fire1",
+              "fire2",
+              "fire3",
+              "fire4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 3,
+            "Hurt": 24,
+            "Cry": "He's kicking the embers!",
+            "Says": "He kicks the hearth over. The straw begins to smoke, here and there and behind you."
+          },
+          "Foes": [
+            {
+              "Name": "The Horse Thief",
+              "Kin": "Thief",
+              "Model": 3205134,
+              "Place": "jang",
+              "Boss": true
+            }
+          ],
+          "More": [
+            {
+              "Name": "Groom",
+              "Kin": "Thief",
+              "Model": 3207103,
+              "Place": "hand",
+              "Level": -1,
+              "Unless": "iron-seen"
+            },
+            {
+              "Name": "Groom",
+              "Kin": "Thief",
+              "Model": 3206102,
+              "Place": "foe1",
+              "Level": -1,
+              "Unless": "iron-seen"
+            },
+            {
+              "Name": "Man with a Halter",
+              "Kin": "Thief",
+              "Model": 3205102,
+              "Place": "foe2",
+              "Level": -2
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "Under the hearth there was a chest with thirty years of silver in it. That's yours. The eleven irons have gone back to their owners. The ring's hanging in the village. They use it to stand the soup pot on."
+        }
+      }
+    }
+  ],
+  "Pieces": [
+    {
+      "Item": "OVR13901",
+      "Kind": "clothes",
+      "From": "the divers' landing place, the watch platform and the fire on the shore"
+    },
+    {
+      "Item": "OVR13902",
+      "Kind": "weapon",
+      "From": "the yard of the shipwrecked sailors and the lane with the pole gates"
+    },
+    {
+      "Item": "OVR13903",
+      "Kind": "hat",
+      "From": "the herder's pasture and the horse pen on the mountain"
+    },
+    {
+      "Item": "OVR13904",
+      "Kind": "recipe",
+      "From": "the tangerine orchard and the snake's cave"
+    },
+    {
+      "Item": "OVR13905",
+      "Kind": "recipe",
+      "From": "the lane full of furniture and the house behind the thorns"
+    },
+    {
+      "Item": "OVR13906",
+      "Kind": "weapon",
+      "From": "the boatman's cove, the village gate and the avenue of stone figures"
+    }
+  ],
+  "Goods": [
+    {
+      "Item": "IDName00003418",
+      "Amount": 3
+    },
+    {
+      "Item": "IDName00003536",
+      "Amount": 2
+    },
+    {
+      "Item": "IDName00003422",
+      "Amount": 2
+    },
+    {
+      "Item": "IDName00003512",
+      "Amount": 1
+    },
+    {
+      "Item": "IDName00003440",
+      "Amount": 1
+    },
+    {
+      "Item": "OVR13910",
+      "Amount": 2
+    },
+    {
+      "Item": "OVR13911",
+      "Amount": 1
+    }
+  ]
+}

@@ -1,0 +1,2727 @@
+{
+  "Key": "tripoli",
+  "Name": "The Country behind Tripoli",
+  "Region": "e",
+  "Level": 18,
+  "Waymaster": {
+    "Name": "Fathi",
+    "Model": 3202010,
+    "Scene": 1033001,
+    "X": 3,
+    "Y": 11.3,
+    "Z": -58.5,
+    "Facing": 1800,
+    "Greeting": "Behind this gate there's a strip of gardens, as wide as a morning's walk. After that come the hills, and after the hills there's room. A great deal of room.",
+    "Rules": [
+      "Bakir leads the camels. He's quarrelled with the white one, nobody knows what about. At each stop he'll ask you: further, or back? Whatever you've earned by then stays yours.",
+      "Where the road divides he'll tell you what he's heard about either way. If he's heard nothing, he says that the camel knows. She doesn't say it.",
+      "The number beside an answer is your chance. I worked it out from my own mistakes. It's a large collection.",
+      "If all of you are lying on the ground, the road is over, and he brings you home across a saddle. It's not comfortable, but the view is good.",
+      "What you've settled once teaches you only a quarter the next time, until you've been to the end of a road. Then everything counts afresh."
+    ]
+  },
+  "Packmaster": {
+    "Name": "Bakir",
+    "Model": 3202031,
+    "Greeting": "We can start. Would you tell the white one? She'll come for anybody who isn't me."
+  },
+  "Pieces": [
+    {
+      "Item": "OVR11801",
+      "Kind": "weapon",
+      "From": "the fort, the stony plain and the well"
+    },
+    {
+      "Item": "OVR11802",
+      "Kind": "weapon",
+      "From": "the palm garden and the beach of the columns"
+    },
+    {
+      "Item": "OVR11804",
+      "Kind": "clothes",
+      "From": "the house under the field, the roofs and the arch"
+    },
+    {
+      "Item": "OVR11805",
+      "Kind": "hat",
+      "From": "the parting of the tracks and the beach of the fish"
+    },
+    {
+      "Item": "OVR11806",
+      "Kind": "recipe",
+      "From": "the granary and the temple of oil"
+    },
+    {
+      "Item": "OVR11807",
+      "Kind": "recipe",
+      "From": "the saffron field and the sleeping caravan"
+    }
+  ],
+  "Goods": [],
+  "Stops": [
+    {
+      "Key": "tripoli-column",
+      "Name": "A Column for a King",
+      "Kind": "people",
+      "OnlyHere": "a dead Roman city right on the beach, whose columns a king has shipped home",
+      "Map": 1992801,
+      "Landform": "beach below a buried city",
+      "Hearsay": "On the beach there's a Frenchman with a column. He's bought it for his king. It isn't getting any smaller.",
+      "Piece": "OVR11802",
+      "People": [
+        {
+          "Id": "duval",
+          "Name": "Duval",
+          "Title": "Agent of the King of France",
+          "Model": 3201005,
+          "Page": "duval"
+        },
+        {
+          "Id": "ramadan",
+          "Name": "Ramadan",
+          "Title": "Ship's Carpenter",
+          "Model": 3202015,
+          "Page": "ramadan"
+        }
+      ],
+      "Things": {
+        "column": "column",
+        "hatch": "hatch"
+      },
+      "Arrive": "The whole coast here's an old city, with sand on top. - He says it without looking at the white camel. - Tell her we're stopping. She and I aren't speaking.",
+      "Talk": [
+        {
+          "Id": "duval",
+          "Who": "duval",
+          "Says": "Green marble, without a flaw, as long as five men! His Majesty is having a staircase built. The hatch, on the other hand, is as long as four men.",
+          "Instead": [
+            {
+              "When": "column-over",
+              "Says": "I've written to Paris. The ruler was wrong, I wrote. I didn't say which."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Saw it into slices. He'll have tables.",
+              "To": "sawn",
+              "Else": "cracked",
+              "Check": {
+                "Skills": [
+                  "SKILL_MINING",
+                  "SKILL_FOUNDRY"
+                ],
+                "Help": [
+                  {
+                    "When": "column-lines",
+                    "Add": 10,
+                    "Say": "You've seen the old wedge holes."
+                  }
+                ]
+              },
+              "When": "!column-over"
+            },
+            {
+              "Text": "Then make the hatch bigger.",
+              "To": "bigger",
+              "When": "!column-over"
+            },
+            {
+              "Text": "Leave it lying. Write that it's standing by the sea.",
+              "To": "stays",
+              "When": "!column-over"
+            },
+            {
+              "Text": "A fine column.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "ramadan",
+          "Who": "ramadan",
+          "Says": "He said, the King's hatches are large. Three of them went overboard when we lifted them. We moor our boats to them. They've never held better.",
+          "Instead": [
+            {
+              "When": "column-over",
+              "Says": "A good man. He always pays by the day."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "And this one?",
+              "To": "tide",
+              "When": "!column-over"
+            },
+            {
+              "Text": "I see.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "tide",
+          "Who": "ramadan",
+          "Says": "This one? That'd be the end of the pier. If it were to roll down the beach by itself, some night. But it's a decent column. It's waiting for somebody to tell it.",
+          "Answers": [
+            {
+              "Text": "I'll have a look.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "column",
+          "Says": "It lies on rollers, green and smooth, with a rope round its neck. On the underside there's a row of small square holes. Somebody had wanted to split it once before, a very long time ago, and had gone to lunch.",
+          "Do": {
+            "Learn": "column-lines"
+          }
+        },
+        {
+          "Id": "hatch",
+          "Says": "On the planks of the ship's boat somebody has drawn the hatch in chalk, at full size. Beside it stands: 4. Beside that, in another hand: STILL 4."
+        },
+        {
+          "Id": "bigger",
+          "Who": "ramadan",
+          "Says": "One can do that. A ship that's all hatch has a name, too. It's called a wreck.",
+          "Answers": [
+            {
+              "Text": "Perhaps not.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "sawn",
+          "Who": "duval",
+          "Says": "- You set the wedges in the old holes, where somebody left off. It gives a dry little sound, and there are two, and then there are nine, each as clean as cheese. - Tables, says Duval slowly. His Majesty has very many guests.",
+          "Do": {
+            "Learn": "column-over",
+            "Set": {
+              "column": "sliced"
+            },
+            "End": "sawn"
+          }
+        },
+        {
+          "Id": "cracked",
+          "Who": "duval",
+          "Says": "- It splits, but it decides for itself where. - An anvil, says Ramadan. - Duval sits down on the larger piece. - A bench, he says bitterly.",
+          "Do": {
+            "Learn": "column-over",
+            "Set": {
+              "column": "sliced"
+            },
+            "End": "cracked"
+          }
+        },
+        {
+          "Id": "stays",
+          "Who": "duval",
+          "Says": "- By the sea, he repeats. Which sea, one needn't write. - He takes out his pen. Raised at great expense, he writes. In a commanding position. Visited daily. - A gull has just come down on it.",
+          "Do": {
+            "Learn": "column-over",
+            "Set": {
+              "column": "pier"
+            },
+            "End": "stays"
+          }
+        }
+      ],
+      "Ends": {
+        "sawn": {
+          "Pay": 100,
+          "Say": "In a palace nine marquises will rest their elbows on a temple, and one of them will complain that it's cold. Ramadan has kept the thinnest slice. His wife rolls out dough on it."
+        },
+        "cracked": {
+          "Pay": 60,
+          "Say": "The anvil goes to Ramadan's cousin, and rings like a bell. The bench stays where it is. In the evenings Duval sits on it, and people take him for a local."
+        },
+        "stays": {
+          "Pay": 80,
+          "Say": "In the night it rolls down the beach by itself. Everybody slept very soundly. In the morning the pier is longer, and Duval is teaching the boy on the middle column to say: Good day, Your Majesty."
+        }
+      }
+    },
+    {
+      "Key": "tripoli-roof",
+      "Name": "Your Camel Is on Our Roof",
+      "Kind": "people",
+      "Map": 1992802,
+      "Landform": "field with a house beneath it",
+      "Hearsay": "There's a field over there with smoke coming out of it. Mind your feet.",
+      "Piece": "OVR11804",
+      "People": [
+        {
+          "Id": "maryam",
+          "Name": "Maryam",
+          "Title": "Lives Below",
+          "Model": 3202024,
+          "Page": "maryam"
+        },
+        {
+          "Id": "khalifa",
+          "Name": "Khalifa",
+          "Title": "Ploughs Above",
+          "Model": 3202018,
+          "Page": "khalifa"
+        }
+      ],
+      "Things": {
+        "pit": "pit"
+      },
+      "Arrive": "Stop. - A voice is coming up out of the ground. It says that our camel is on its roof. - Tell her that, somebody. She doesn't listen to me.",
+      "Talk": [
+        {
+          "Id": "maryam",
+          "Who": "maryam",
+          "Says": "There are four rooms under here, and a stable. Now he's ploughing. At each furrow something drops into the soup. - He's my brother-in-law, she says. Upstairs.",
+          "Instead": [
+            {
+              "When": "roof-over",
+              "Says": "Listen. - It's quite still, and a little barley is growing. - That's how a ceiling ought to be."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Does the ceiling hold?",
+              "To": "speaks",
+              "When": "!roof-over"
+            },
+            {
+              "Text": "Knock from below. We'll lay stones where it's hollow.",
+              "To": "knock",
+              "Else": "deaf",
+              "Check": {
+                "Skills": [
+                  "SKILL_MINING"
+                ],
+                "Help": [
+                  {
+                    "When": "roof-speaks",
+                    "Add": 10,
+                    "Say": "She has told you how a ceiling talks."
+                  }
+                ]
+              },
+              "When": "!roof-over"
+            },
+            {
+              "Text": "Ask him to dinner. His son can plough meanwhile.",
+              "To": "dinner",
+              "When": "!roof-over"
+            },
+            {
+              "Text": "We'll move the camel.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "speaks",
+          "Who": "maryam",
+          "Says": "A ceiling always says so first. First comes dust. That's only talk. Then small stones, one after another, and then you've got as long as it takes to pick up one child. The big ones don't say anything any more.",
+          "Do": {
+            "Learn": "roof-speaks",
+            "Remember": "tripoli-ceiling"
+          },
+          "Answers": [
+            {
+              "Text": "I'll remember that.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "khalifa",
+          "Who": "khalifa",
+          "Says": "The field is mine. Down to the depth of a plough, it says so in the contract. What's underneath, nobody ever told me. It rained yesterday. If I don't sow this week, we'll be eating sand upstairs and down.",
+          "Instead": [
+            {
+              "When": "roof-over",
+              "Says": "It'll be good barley. Warm feet, you see."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Couldn't you go round the house?",
+              "To": "round",
+              "When": "!roof-over"
+            },
+            {
+              "Text": "Good luck.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "round",
+          "Who": "khalifa",
+          "Says": "Gladly! Where is it? - He points with his whole arm at a perfectly flat field. - My brother dug it. He could dig, but he couldn't draw.",
+          "Answers": [
+            {
+              "Text": "I see.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "pit",
+          "Says": "A square hole in the middle of the field, as deep as two houses. At the bottom there's a yard with a fig tree, hens, and five doors. Steam is coming out of one of them. It smells of onions, and a little of plaster."
+        },
+        {
+          "Id": "knock",
+          "Says": "She goes from room to room with a broomstick. Up here you walk after the knocking and lay down stones. Khalifa walks behind you with his mouth open. - So that's the stable, he says. I've always stumbled there.",
+          "Do": {
+            "Learn": "roof-over",
+            "Set": {
+              "plan": "laid"
+            },
+            "End": "knock"
+          }
+        },
+        {
+          "Id": "deaf",
+          "Says": "She knocks, and you lay stones, and for a while that goes well. Then the hens begin to join in. In the end there's a room too many up here, and one of them has a corner in the hole.",
+          "Do": {
+            "Learn": "roof-over",
+            "Set": {
+              "plan": "laid"
+            },
+            "End": "deaf"
+          }
+        },
+        {
+          "Id": "dinner",
+          "Who": "khalifa",
+          "Says": "- He goes down, with clean hands. His son begins the next furrow. It crunches. Something the size of a bean falls into Khalifa's bowl. He looks at it. He looks up. He goes on eating, more and more slowly.",
+          "Do": {
+            "Learn": "roof-over",
+            "Feel": [
+              {
+                "Effect": "ROAD_FED",
+                "Why": "from Maryam's soup, with a little ceiling in it"
+              }
+            ],
+            "End": "dinner"
+          }
+        }
+      ],
+      "Ends": {
+        "knock": {
+          "Pay": 100,
+          "Say": "In spring the barley stands high, with four bare rooms in it, and a stable. From the hill one can read the whole house. Maryam has gone up to look at it. She'd always thought the kitchen was bigger."
+        },
+        "deaf": {
+          "Pay": 60,
+          "Say": "She says the fifth would be very practical. By summer his brother has begun to dig it."
+        },
+        "dinner": {
+          "Pay": 80,
+          "Say": "Before the bowl is empty he puts down the spoon and shouts something up through the hole. The plough stops. Next morning father and son are sowing over the kitchen with a hoe, in their socks."
+        }
+      }
+    },
+    {
+      "Key": "tripoli-wind",
+      "Name": "One Wind for Two",
+      "Kind": "people",
+      "Map": 1992803,
+      "Landform": "saffron field beside a threshing floor",
+      "Hearsay": "Purple flowers, and yellow dust above them. There's shouting, too.",
+      "Piece": "OVR11807",
+      "People": [
+        {
+          "Id": "aziza",
+          "Name": "Aziza",
+          "Title": "Saffron Picker",
+          "Model": 3202025,
+          "Page": "aziza"
+        },
+        {
+          "Id": "hamid",
+          "Name": "Hamid",
+          "Title": "Winnows Millet",
+          "Model": 3202022,
+          "Page": "hamid"
+        }
+      ],
+      "Things": {
+        "flowers": "flowers",
+        "straw": "straw"
+      },
+      "Arrive": "Two people, and only one wind. - He bends his head and listens. - She wants it to go, and he wants it to come. The wind hasn't noticed either of them.",
+      "Talk": [
+        {
+          "Id": "aziza",
+          "Who": "aziza",
+          "Says": "They open at sunrise, for one morning. Three threads in each. By noon they're limp. - She's bending over a basket, with her back to the wind. - And at every sunrise that man throws his fork in the air.",
+          "Instead": [
+            {
+              "When": "wind-over",
+              "Says": "My basket smells of iron and honey, and there isn't a husk in it. Not one."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Does he do it on purpose?",
+              "To": "purpose",
+              "When": "!wind-over"
+            },
+            {
+              "Text": "Could you pick between two gusts?",
+              "To": "gusts",
+              "When": "!wind-over"
+            },
+            {
+              "Text": "Good luck.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "purpose",
+          "Who": "aziza",
+          "Says": "No. That's the worst of it. He's very polite. After every fork he calls out: Sorry!",
+          "Answers": [
+            {
+              "Text": "I see.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "hamid",
+          "Who": "hamid",
+          "Says": "The grain falls, the chaff flies. For that one needs a wind, and this one gets up at sunrise and goes to bed at noon. - He throws a forkful, and calls across: Sorry! - I've been waiting for it for six days.",
+          "Instead": [
+            {
+              "When": "wind-over",
+              "Says": "Now I don't have to say anything any more. I'd got quite hoarse."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Where does the straw go?",
+              "To": "heap",
+              "When": "!wind-over"
+            },
+            {
+              "Text": "Stack the straw between you. It'll catch the chaff.",
+              "To": "stack",
+              "Else": "topples",
+              "Check": {
+                "Skills": [
+                  "SKILL_PLANTING",
+                  "SKILL_LUMBER"
+                ],
+                "Help": [
+                  {
+                    "When": "wind-straw",
+                    "Add": 10,
+                    "Say": "You know which end of a bundle is heavy."
+                  }
+                ]
+              },
+              "When": "!wind-over"
+            },
+            {
+              "Text": "Carry on.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "heap",
+          "Who": "hamid",
+          "Says": "The straw? On the heap. In the evening I carry it home, and in the morning I bring out the donkey, who eats it. It's a very small circle.",
+          "Answers": [
+            {
+              "Text": "I see.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "flowers",
+          "Says": "Purple flowers close to the ground, thousands of them, wide open. In each hang three red threads. On one of the petals lies a husk, exactly in the middle."
+        },
+        {
+          "Id": "straw",
+          "Says": "Bundles of millet straw, as high as a man. The lower ends are thick and heavy. If one puts them down the wrong way round, they fall over, slowly and with a sigh.",
+          "Do": {
+            "Learn": "wind-straw"
+          }
+        },
+        {
+          "Id": "stack",
+          "Says": "Heavy end down, one beside the other, a little on the slant. The wind comes across the floor, bumps its nose, and lets go of everything it's been carrying. Behind the straw not a petal moves.",
+          "Do": {
+            "Learn": "wind-over",
+            "Set": {
+              "wall": "straw"
+            },
+            "End": "stack"
+          }
+        },
+        {
+          "Id": "topples",
+          "Says": "It stands. It stands for as long as it takes everyone to say how well it stands. Then it lies down, at full length, on two rows of saffron.",
+          "Do": {
+            "Learn": "wind-over",
+            "End": "topples"
+          }
+        },
+        {
+          "Id": "gusts",
+          "Says": "- He's got to wait for the wind anyway, and she's got to wait for it to stop. So now he sings when it comes, and stops singing when it goes. Then she runs. After an hour she knows the song, and says that he sings flat.",
+          "Do": {
+            "Learn": "wind-over",
+            "End": "gusts",
+            "Feel": [
+              {
+                "Effect": "ROAD_BOLD",
+                "Why": "from a song beside the saffron, sung flat"
+              }
+            ]
+          }
+        }
+      ],
+      "Ends": {
+        "stack": {
+          "Pay": 100,
+          "Say": "At noon the wall is yellow on one side and clean on the other. In the evening Hamid wants to carry the straw home. \"Not a stalk,\" says Aziza. The donkey is being fed from her basket.",
+          "Goods": [
+            {
+              "Item": "OVR11811",
+              "Amount": 1
+            }
+          ]
+        },
+        "topples": {
+          "Pay": 60,
+          "Say": "They pick the straw out of the saffron, and the saffron out of the straw. By dark each of them knows a great deal about the other's work, and Hamid's donkey smells very expensive."
+        },
+        "gusts": {
+          "Pay": 80,
+          "Say": "On the way home one hears the two of them for a long time yet. They can't agree on the second verse."
+        }
+      }
+    },
+    {
+      "Key": "tripoli-doors",
+      "Name": "Three Hundred Doors",
+      "Kind": "people",
+      "Map": 1992804,
+      "Landform": "round granary of clay",
+      "Hearsay": "The whole mountain keeps its grain in one house. Only one man knows which door is whose.",
+      "Piece": "OVR11806",
+      "People": [
+        {
+          "Id": "salem",
+          "Name": "Salem",
+          "Title": "Keeper of the Granary",
+          "Model": 3202020,
+          "Page": "salem"
+        },
+        {
+          "Id": "tafsut",
+          "Name": "Tafsut",
+          "Title": "His Granddaughter",
+          "Model": 3202007,
+          "Page": "tafsut"
+        }
+      ],
+      "Things": {
+        "cells": "cells",
+        "keys": "keys",
+        "last": "last"
+      },
+      "Arrive": "No soldiers, no dog. Just one old man who knows everything by heart. - He lowers his voice. - Tell the white one that she's got something in common with him. She never forgets anything, either.",
+      "Talk": [
+        {
+          "Id": "salem",
+          "Who": "salem",
+          "Says": "Third row, ninth door: Said's widow, barley and two jars of oil. Third row, tenth door... - He looks at it for rather a long time. - The light is bad today. You there, you've got good eyes. What does it say on it? - There's nothing on it.",
+          "Instead": [
+            {
+              "When": "doors-over",
+              "Says": "Third row, tenth door. - He listens. Behind him somebody hums two notes. - Bu Zaid the tall one! Figs!"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Why don't you mark the doors?",
+              "To": "mark",
+              "When": "!doors-over"
+            },
+            {
+              "Text": "Sing them.",
+              "To": "sing",
+              "When": "doors-song&!doors-over"
+            },
+            {
+              "Text": "The light is bad today.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "mark",
+          "Who": "salem",
+          "Says": "Whoever can read a mark can find a door. My father had it in his head, and his father too. It's never been stolen from there. - He puts his hand to his forehead, as if to feel whether it's locked.",
+          "Answers": [
+            {
+              "Text": "I see.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "tafsut",
+          "Who": "tafsut",
+          "Says": "He thinks I haven't noticed. So I say: Grandfather, let's play doors. Then he sings them, and I sing with him. - She looks round. - When he sings, he knows them all. But he only sings with children.",
+          "Instead": [
+            {
+              "When": "doors-over",
+              "Says": "I'm allowed to carry the keys now. He says his back hurts. His back is fine."
+            }
+          ],
+          "Do": {
+            "Learn": "doors-song"
+          },
+          "Answers": [
+            {
+              "Text": "Then you'll be the keeper one day.",
+              "To": "girl",
+              "When": "!doors-over"
+            },
+            {
+              "Text": "I won't tell him.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "cells",
+          "Says": "Cell above cell, five storeys, right round the yard, like a honeycomb that somebody has built from memory. Little doors of palm wood. All of them are alike."
+        },
+        {
+          "Id": "keys",
+          "Says": "Wooden keys as long as an arm, with pegs like teeth. Three hundred of them hang on one ring. He doesn't look at them when he picks one out. He weighs them in his hand."
+        },
+        {
+          "Id": "last",
+          "Says": "The lowest door beside the gate is his own. The latch is dusty. Somebody has put a small bunch of dried saffron on the sill, and not so long ago."
+        },
+        {
+          "Id": "girl",
+          "Who": "salem",
+          "Says": "- He doesn't say anything for some time. Then he takes the ring off his belt. - Third row, tenth door? he asks. - Bu Zaid the tall one. Figs, says Tafsut. - You see? he says to you. The light is quite good.",
+          "Do": {
+            "Learn": "doors-over",
+            "End": "girl"
+          }
+        },
+        {
+          "Id": "sing",
+          "Who": "salem",
+          "Says": "- Here? In front of people? - Then he begins, very quietly, at the gate. The girl comes in at the second row. Somebody up on a ladder takes up the third. It goes all the way round the yard, and nobody leaves out a door.",
+          "Do": {
+            "Learn": "doors-over",
+            "End": "sing"
+          }
+        }
+      ],
+      "Ends": {
+        "sing": {
+          "Pay": 100,
+          "Say": "Next morning the families come for their grain. He sings, and they walk to their doors. Nobody asks why. In the evening half the mountain is humming it, but only the half that has doors.",
+          "Goods": [
+            {
+              "Item": "OVR11810",
+              "Amount": 1
+            }
+          ]
+        },
+        "girl": {
+          "Pay": 80,
+          "Say": "She sits at the gate, with the ring on her lap, and her feet don't reach the ground. He's sitting beside her. When she looks up at him, he looks at the sky, and hums two notes."
+        }
+      }
+    },
+    {
+      "Key": "tripoli-jar",
+      "Name": "This Morning's Jar",
+      "Kind": "fight",
+      "Twist": "palm juice is sweet in the morning and strong by evening; whoever asks the tapper can send the robbers to yesterday's jars and fights men who can't stand straight, or doesn't have to fight at all",
+      "Map": 1992805,
+      "Landform": "palm garden",
+      "Hearsay": "They're tapping palms in the garden over there. In the morning it's honey.",
+      "Piece": "OVR11802",
+      "People": [
+        {
+          "Id": "omran",
+          "Name": "Omran",
+          "Title": "Taps the Palms",
+          "Model": 3202011,
+          "Page": "omran"
+        },
+        {
+          "Id": "zarrug",
+          "Name": "Zarrug",
+          "Title": "Very Thirsty",
+          "Model": 3205066,
+          "Page": "zarrug",
+          "When": "fight=off"
+        },
+        {
+          "Id": "asleep",
+          "Name": "Zarrug",
+          "Title": "",
+          "Model": 3205066,
+          "Page": "asleep",
+          "When": "fight=won",
+          "Place": "zarrug",
+          "Pose": "sit"
+        }
+      ],
+      "Things": {
+        "shade": "shade"
+      },
+      "Arrive": "Palm juice! - He's already got his cup in his hand. - But only this morning's. Yesterday's isn't juice any more.",
+      "Talk": [
+        {
+          "Id": "omran",
+          "Who": "omran",
+          "Says": "For a week those men have been drinking my garden dry. They don't pay. They belch. That's their thanks, they say. - He looks at the sun. - And it's still early.",
+          "Instead": [
+            {
+              "When": "jar-over",
+              "Says": "Sweet as a kiss, he says, and gives you a cup. Quickly. The sun is nearly over the wall."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "What happens to it when it's late?",
+              "To": "late",
+              "When": "!jar-over"
+            },
+            {
+              "Text": "Not so loud.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "late",
+          "Who": "omran",
+          "Says": "It begins to think. At noon it has opinions, and by evening it sings. I make vinegar of that. - He nods towards the wall. - Yesterday's is standing over there in the shade. Nobody drinks that.",
+          "Do": {
+            "Learn": "jar-late"
+          },
+          "Answers": [
+            {
+              "Text": "In the shade. I see.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "zarrug",
+          "Who": "zarrug",
+          "Says": "This garden is ours until we aren't thirsty any more. - He holds his cup out behind him, without looking, and Omran fills it. - You're standing in the sun.",
+          "Answers": [
+            {
+              "Text": "The jars in the shade are cooler.",
+              "To": "cool",
+              "When": "jar-late&!jar-gone&!jar-over"
+            },
+            {
+              "Text": "How about paying?",
+              "To": "fight",
+              "When": "!jar-over"
+            },
+            {
+              "Text": "Move over. We'll sit down as well.",
+              "To": "sit",
+              "When": "!jar-gone&!jar-over"
+            },
+            {
+              "Text": "To your health.",
+              "To": "leave"
+            }
+          ],
+          "Instead": [
+            {
+              "When": "jar-over",
+              "Says": "- He's asleep, sitting up, with his cup in his hand."
+            }
+          ]
+        },
+        {
+          "Id": "shade",
+          "Says": "Six jars against the wall, with leaves on top. One hears them. It sounds like a conversation in the next room."
+        },
+        {
+          "Id": "cool",
+          "Who": "zarrug",
+          "Says": "- Cooler, says Zarrug. Has he been keeping that from us? - They drink. They drink again. The one on the left puts his arm round a palm, and calls it Mohsen. You've grown, he tells it.",
+          "Do": {
+            "Learn": "jar-gone",
+            "Set": {
+              "shade": "empty"
+            }
+          },
+          "Answers": [
+            {
+              "Text": "Now, about paying.",
+              "To": "fight"
+            },
+            {
+              "Text": "Omran could do with a hand.",
+              "To": "hand"
+            }
+          ]
+        },
+        {
+          "Id": "sit",
+          "Who": "zarrug",
+          "Says": "- You sit down. The sun comes over the wall, and Zarrug's jar is standing in it. He drinks slowly. Towards noon he asks whether you've got any brothers. Then he starts telling you about his.",
+          "Do": {
+            "Learn": "jar-over",
+            "Set": {
+              "men": "gone"
+            },
+            "End": "sit"
+          }
+        },
+        {
+          "Id": "hand",
+          "Who": "zarrug",
+          "Says": "- Of course! shouts Zarrug. Why didn't he ever say so? - They carry water. They carry jars. One of them carries another one. They sing.",
+          "Do": {
+            "Learn": "jar-over",
+            "Set": {
+              "men": "gone"
+            },
+            "End": "hand"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "zarrug",
+          "Says": "Paying? - He stands up. It takes him a moment to find out in which direction.",
+          "Instead": [
+            {
+              "When": "!jar-gone",
+              "Says": "Paying? - He puts down his cup, quite carefully, and stands up. So do the others. They're bigger than they were when they were sitting."
+            }
+          ],
+          "Do": {
+            "Fight": "jar"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "omran",
+          "Says": "- The jars are whole. Omran looks at the men on the ground. - And what do I do with these?",
+          "Answers": [
+            {
+              "Text": "Give them some water, and let them go.",
+              "To": "water"
+            }
+          ]
+        },
+        {
+          "Id": "water",
+          "Who": "omran",
+          "Says": "- They drink it like medicine. - From the well? asks Zarrug. It doesn't taste of anything. - No, says Omran. That's what's so good about it.",
+          "Do": {
+            "Learn": "jar-over",
+            "End": "water"
+          }
+        },
+        {
+          "Id": "asleep",
+          "Who": "asleep",
+          "Says": "Quietly, please. - Nobody has said anything."
+        }
+      ],
+      "Fights": {
+        "jar": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Zarrug",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "zarrug",
+              "Unless": "jar-gone"
+            },
+            {
+              "Name": "Zarrug",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "zarrug",
+              "Hit": 70,
+              "Attack": 85,
+              "Unless": "!jar-gone"
+            },
+            {
+              "Name": "Thirsty Man",
+              "Kin": "Thief",
+              "Model": 3205048,
+              "Place": "foe2",
+              "Level": -1,
+              "Unless": "jar-gone"
+            },
+            {
+              "Name": "Thirsty Man",
+              "Kin": "Thief",
+              "Model": 3205048,
+              "Place": "foe2",
+              "Level": -1,
+              "Hit": 70,
+              "Attack": 85,
+              "Unless": "!jar-gone"
+            },
+            {
+              "Name": "Thirsty Man",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe3",
+              "Level": -1,
+              "Unless": "jar-gone"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Thirsty Man",
+              "Kin": "Thief",
+              "Model": 3205048,
+              "Place": "foe4",
+              "Level": -1
+            },
+            {
+              "Name": "Thirsty Man",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe5",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "sit": {
+          "Pay": 80,
+          "Say": "In the evening Omran finds the men asleep, in a row, with their turbans over their faces. He puts a jug of water beside each. They wake up so ashamed that they whisper."
+        },
+        "hand": {
+          "Pay": 100,
+          "Say": "The next morning they've no idea why their arms hurt. The garden has been watered as far as the wall, and beyond it as well. \"Good people,\" says Omran, \"for one afternoon.\""
+        },
+        "water": {
+          "Pay": 100,
+          "Say": "They go home the long way round, because of the light. Omran pours yesterday's jars into the vinegar barrel. It'll be a strong year."
+        }
+      }
+    },
+    {
+      "Key": "tripoli-above",
+      "Name": "The Women Above",
+      "Kind": "fight",
+      "Twist": "the women walk on the roofs and hear everything through the light holes; Zohra can blind the men who are used to the dark, or call in what their leader owes to every roof",
+      "Map": 1992806,
+      "Landform": "covered lanes of an oasis town",
+      "Hearsay": "The streets there have lids on. Below go the men, and above, on the roofs, there's another town.",
+      "Piece": "OVR11804",
+      "People": [
+        {
+          "Id": "jabir",
+          "Name": "Jabir",
+          "Title": "Leans on Doors",
+          "Model": 3205068,
+          "Page": "jabir",
+          "When": "fight=off"
+        },
+        {
+          "Id": "beaten",
+          "Name": "Jabir",
+          "Title": "",
+          "Model": 3205068,
+          "Page": "beaten",
+          "When": "fight=won",
+          "Place": "jabir",
+          "Pose": "sit"
+        }
+      ],
+      "Things": {
+        "shaft": "shaft",
+        "door": "door"
+      },
+      "Arrive": "One can walk here at noon without burning one's head. - He's put his hand on the wall. - The camels stay outside. She doesn't like ceilings.",
+      "Talk": [
+        {
+          "Id": "jabir",
+          "Who": "jabir",
+          "Says": "This lane costs a silver piece. The next one does, too. - He's leaning on a door that isn't his, and he isn't the only one. - Up there it'd be free, but that's for the women.",
+          "Answers": [
+            {
+              "Text": "Zohra says she'd like her coat back.",
+              "To": "list",
+              "When": "above-list&!above-over"
+            },
+            {
+              "Text": "That's too dear for a street.",
+              "To": "fight",
+              "When": "!above-over"
+            },
+            {
+              "Text": "We'll wait a little.",
+              "To": "leave"
+            }
+          ],
+          "Instead": [
+            {
+              "When": "above-over",
+              "Says": "First the coat, he says. Then the ladle. What came after the ladle?"
+            }
+          ]
+        },
+        {
+          "Id": "shaft",
+          "Says": "A square hole in the ceiling, and a column of light under it. An eye appears in it. - Is he still standing there? asks a woman. I'm Zohra. I'm on my way to market. That's up here.",
+          "Instead": [
+            {
+              "When": "above-over",
+              "Says": "The hole is empty. One hears slippers up there, and laughing, and somebody bargaining over a hen."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Does he owe you anything?",
+              "To": "owes",
+              "When": "!above-over"
+            },
+            {
+              "Text": "What can you see from up there?",
+              "To": "see",
+              "When": "!above-over"
+            },
+            {
+              "Text": "Good trading.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "owes",
+          "Says": "- Me? A coat. Halima two loaves. Further along they've got a list. Nobody ever stood in front of him while I was asking. Say it, if you like. We'll listen.",
+          "Do": {
+            "Learn": "above-list"
+          },
+          "Answers": [
+            {
+              "Text": "Listen, then.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "see",
+          "Says": "- Three of them, and they've got good eyes for the dark.  When I clap, shut your eyes. We're going to put the lids on. And then off, all at once.",
+          "Do": {
+            "Learn": "above-clap"
+          },
+          "Answers": [
+            {
+              "Text": "When you clap.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "door",
+          "Says": "A door of palm wood, painted with red stars. Behind it somebody's holding her breath. The bolt has been pushed home so often today that it's still warm."
+        },
+        {
+          "Id": "list",
+          "Who": "jabir",
+          "Says": "- What coat? asks Jabir. - Two loaves! calls a voice from the next hole. - And my ladle! From the one after that. It goes on along the whole lane. He's already taking off the coat.",
+          "Do": {
+            "Learn": "above-over",
+            "Set": {
+              "men": "gone"
+            },
+            "End": "list"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "jabir",
+          "Says": "Then it's two. - He pushes himself off the door. Others push themselves off other doors.",
+          "Instead": [
+            {
+              "When": "above-clap",
+              "Says": "Then it's two. - Up above somebody claps. You shut your eyes. When you open them again, the whole lane is as bright as a threshing floor, and three men are holding their hands in front of their faces."
+            }
+          ],
+          "Do": {
+            "Fight": "above"
+          }
+        },
+        {
+          "Id": "won",
+          "Says": "All the lids are off. In every hole there's a head, and one of them is Zohra's.",
+          "Answers": [
+            {
+              "Text": "What would you have done without us?",
+              "To": "without"
+            }
+          ]
+        },
+        {
+          "Id": "without",
+          "Says": "- The same thing, says Zohra. Only tomorrow, and with the big pot. - She shows you the big pot. It's steaming. - You did hurry us a little.",
+          "Do": {
+            "Learn": "above-over",
+            "End": "without"
+          }
+        },
+        {
+          "Id": "beaten",
+          "Who": "beaten",
+          "Says": "Do they always hear everything up there? - Yes, says somebody from above."
+        }
+      ],
+      "Fights": {
+        "above": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Jabir",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "jabir",
+              "Unless": "above-clap"
+            },
+            {
+              "Name": "Jabir",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "jabir",
+              "Hit": 70,
+              "Unless": "!above-clap"
+            },
+            {
+              "Name": "Leaning Man",
+              "Kin": "Thief",
+              "Model": 3205049,
+              "Place": "foe2",
+              "Level": -1,
+              "Unless": "above-clap"
+            },
+            {
+              "Name": "Leaning Man",
+              "Kin": "Thief",
+              "Model": 3205049,
+              "Place": "foe2",
+              "Level": -1,
+              "Hit": 70,
+              "Unless": "!above-clap"
+            },
+            {
+              "Name": "Leaning Man",
+              "Kin": "Thief",
+              "Model": 3205053,
+              "Place": "foe3",
+              "Level": -1,
+              "Unless": "above-clap"
+            },
+            {
+              "Name": "Leaning Man",
+              "Kin": "Thief",
+              "Model": 3205053,
+              "Place": "foe3",
+              "Level": -1,
+              "Hit": 70,
+              "Unless": "!above-clap"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Leaning Man",
+              "Kin": "Thief",
+              "Model": 3205049,
+              "Place": "foe4",
+              "Level": -1
+            },
+            {
+              "Name": "Leaning Man",
+              "Kin": "Thief",
+              "Model": 3205053,
+              "Place": "foe5",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "list": {
+          "Pay": 100,
+          "Say": "He works it off, roof by roof. He's got to carry it all as far as the last step, and there somebody takes it from him. After a week he knows every name up there, and nobody's face."
+        },
+        "without": {
+          "Pay": 100,
+          "Say": "The soup from the big pot is for the whole lane. Men eat below, and women above. The three with the sore heads get some as well, but they've got to say please, and say it upwards."
+        }
+      }
+    },
+    {
+      "Key": "tripoli-shot",
+      "Name": "One Shot",
+      "Kind": "fight",
+      "Twist": "the fort has one single cannonball, and somebody must fetch it back after every shot; whoever finds it on the plain, or simply says: Then fire, knows that the cannon is empty",
+      "Map": 1992807,
+      "Landform": "mud fort on the plain",
+      "Hearsay": "In the old fort there are men with a cannon. One hears it every day. Always once.",
+      "Piece": "OVR11801",
+      "People": [
+        {
+          "Id": "timur",
+          "Name": "Timur",
+          "Title": "Gunner",
+          "Model": 3205067,
+          "Page": "timur",
+          "When": "fight=off"
+        },
+        {
+          "Id": "after",
+          "Name": "Timur",
+          "Title": "Gunner",
+          "Model": 3205067,
+          "Page": "after",
+          "When": "fight=won",
+          "Place": "timur",
+          "Pose": "sit"
+        }
+      ],
+      "Things": {
+        "cannon": "cannon",
+        "ball": "ball",
+        "furrow": "furrow"
+      },
+      "Arrive": "Keep your hands where one can see them. - He takes the white camel by the halter, and lets go of it again. - You take her.",
+      "Talk": [
+        {
+          "Id": "timur",
+          "Who": "timur",
+          "Says": "Halt! One step more, and we fire! - Behind him a cannon is looking over the wall. - Passing costs five silver. The ball is iron, and it's never yet asked anybody's name.",
+          "Answers": [
+            {
+              "Text": "We've found your ball. Five silver.",
+              "To": "sell",
+              "When": "shot-ball&!shot-over"
+            },
+            {
+              "Text": "Then fire.",
+              "To": "fire",
+              "When": "!shot-over"
+            },
+            {
+              "Text": "We'll take the fort instead.",
+              "To": "fight",
+              "When": "!shot-over"
+            },
+            {
+              "Text": "We'll think about it.",
+              "To": "leave"
+            }
+          ],
+          "Instead": [
+            {
+              "When": "shot-over",
+              "Says": "Go on, go on. We haven't seen anybody."
+            }
+          ]
+        },
+        {
+          "Id": "cannon",
+          "Says": "An old bronze cannon with dolphins for handles. Everything's ready beside it: powder, rammer, match. In the rack for the balls there's room for thirty. A spider has moved in."
+        },
+        {
+          "Id": "furrow",
+          "Says": "A long furrow in the sand, and beside it others, from other days. Along them runs a footpath, there and back."
+        },
+        {
+          "Id": "ball",
+          "Says": "An iron ball as big as a head, half sunk in the sand. It's still warm. Somebody has scratched into it: PLEASE RETURN TO FORT.",
+          "Do": {
+            "Learn": "shot-ball"
+          }
+        },
+        {
+          "Id": "fire",
+          "Who": "timur",
+          "Says": "- He raises his arm. It stays up there.  - Not yet, hisses Timur. It hasn't been fetched. - He looks along the furrows. - It goes for a mile, he says at last. And it's always me who's got to go.",
+          "Answers": [
+            {
+              "Text": "We'll be going on, then.",
+              "To": "pass"
+            }
+          ]
+        },
+        {
+          "Id": "pass",
+          "Who": "timur",
+          "Says": "- He steps aside. - If anybody asks, he says, we missed.",
+          "Do": {
+            "Learn": "shot-over",
+            "Set": {
+              "gate": "open"
+            },
+            "End": "pass"
+          }
+        },
+        {
+          "Id": "sell",
+          "Who": "timur",
+          "Says": "- That's our own ball! - Yes. - There's a long discussion behind the wall. Then he counts five silver into your hand, in copper. - But you've got to carry it in, he says. My back.",
+          "Do": {
+            "Learn": "shot-over",
+            "Set": {
+              "gate": "open",
+              "ball": "fort"
+            },
+            "End": "sell"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "timur",
+          "Says": "With pleasure! - He reaches behind him. It isn't the cannon that he takes, but the long gun beside it.",
+          "Do": {
+            "Fight": "shot"
+          }
+        },
+        {
+          "Id": "won",
+          "Says": "It's quiet in the fort. In the yard there's a table with three legs. The fourth corner is resting on nothing at all, at exactly the height of a cannonball.",
+          "Answers": [
+            {
+              "Text": "Fetch the ball, and prop up the table.",
+              "To": "table"
+            },
+            {
+              "Text": "The road needs an inn more than a fort.",
+              "To": "inn"
+            }
+          ]
+        },
+        {
+          "Id": "table",
+          "Says": "They fetch it, all together. Each of them knows a better way. Then the table stands. Nobody dares to touch it.",
+          "Do": {
+            "Learn": "shot-over",
+            "Set": {
+              "gate": "open",
+              "ball": "fort"
+            },
+            "End": "table"
+          }
+        },
+        {
+          "Id": "inn",
+          "Who": "after",
+          "Says": "- An inn, says Timur. He looks at the thick walls. - Five silver? - One, you say. - With soup? - With soup.",
+          "Do": {
+            "Learn": "shot-over",
+            "Set": {
+              "gate": "open"
+            },
+            "End": "inn"
+          }
+        },
+        {
+          "Id": "after",
+          "Who": "after",
+          "Says": "It's a good gun. - He strokes it. - It pulls a little to the left."
+        }
+      ],
+      "Fights": {
+        "shot": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Timur",
+              "Kin": "Tomb Raider Musketeer",
+              "Model": 3205067,
+              "Place": "timur",
+              "Shoots": true
+            },
+            {
+              "Name": "Man of the Garrison",
+              "Kin": "Thief",
+              "Model": 3205050,
+              "Place": "foe2",
+              "Level": -1
+            },
+            {
+              "Name": "Man of the Garrison",
+              "Kin": "Thief",
+              "Model": 3205070,
+              "Place": "foe3",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Man of the Garrison",
+              "Kin": "Thief",
+              "Model": 3205050,
+              "Place": "foe4",
+              "Level": -1
+            },
+            {
+              "Name": "Man of the Garrison",
+              "Kin": "Thief",
+              "Model": 3205070,
+              "Place": "foe5",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "pass": {
+          "Pay": 80,
+          "Say": "Towards evening you hear a shot behind you. \"That was the greeting,\" says Bakir. Then one hears somebody cursing, a long way off, on foot."
+        },
+        "sell": {
+          "Pay": 100,
+          "Say": "It's the first money that this cannon has ever brought anybody. Timur's holding the ball in his arm, like a child that's run away."
+        },
+        "table": {
+          "Pay": 100,
+          "Say": "The cannon keeps quiet for two days. In the end the people on the plain send somebody, to ask whether anything has happened."
+        },
+        "inn": {
+          "Pay": 100,
+          "Say": "In the next town somebody recommends an inn to you. Thick walls, good soup. The landlord only comes to the door slowly, and he counts his guests from behind a cannon. From habit."
+        }
+      }
+    },
+    {
+      "Key": "tripoli-dust",
+      "Name": "Dust behind the Caravan",
+      "Kind": "fight",
+      "Map": 1992808,
+      "Landform": "stony plain",
+      "Hearsay": "There's dust behind us. It's been there since this morning. It stops when we stop.",
+      "Piece": "OVR11801",
+      "People": [
+        {
+          "Id": "yunis",
+          "Name": "Yunis",
+          "Title": "Feather Merchant",
+          "Model": 3202035,
+          "Page": "yunis"
+        },
+        {
+          "Id": "mabruk",
+          "Name": "Mabruk",
+          "Title": "Rider in the Dust",
+          "Model": 3205071,
+          "Page": "mabruk",
+          "When": "fight=off"
+        },
+        {
+          "Id": "sneeze",
+          "Name": "Mabruk",
+          "Title": "",
+          "Model": 3205071,
+          "Page": "sneeze",
+          "When": "fight=won",
+          "Place": "mabruk",
+          "Pose": "sit"
+        }
+      ],
+      "Things": {
+        "bales": "bales",
+        "dust": "dust",
+        "tracks": "tracks"
+      },
+      "Arrive": "Forty riders, says the merchant there. - He looks into the dust for a while. - I've seen forty riders. They're never as punctual as that.",
+      "Talk": [
+        {
+          "Id": "yunis",
+          "Who": "yunis",
+          "Says": "Ostrich feathers! Every one is wrapped in cotton, every bundle is in linen, and the whole load is worth a house. And it weighs nothing. - He's wringing his hands. - One can't even throw it at anybody.",
+          "Instead": [
+            {
+              "When": "dust-over",
+              "Says": "Every feather is still there, less one or two. I'm not going to count them. They're fluttering so."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Keep them covered.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "mabruk",
+          "Who": "mabruk",
+          "Says": "There are forty of us! - He's come out of the dust on foot, and his face is yellow with it. - The others are waiting back there. So you'd better hand over the feathers quietly.",
+          "Answers": [
+            {
+              "Text": "Forty? Then call them.",
+              "To": "call",
+              "When": "dust-few&!dust-over"
+            },
+            {
+              "Text": "There's nothing here for you.",
+              "To": "fight",
+              "When": "!dust-over"
+            },
+            {
+              "Text": "One moment.",
+              "To": "leave"
+            }
+          ],
+          "Instead": [
+            {
+              "When": "dust-over",
+              "Says": "- He's picking thorns out of the donkey's tail. There are a good many."
+            }
+          ]
+        },
+        {
+          "Id": "dust",
+          "Says": "A tall yellow cloud, and always in the same place. Sometimes the wind blows a hole in it. Then one sees a donkey there, walking in a circle, with thorn bushes tied to its tail.",
+          "Do": {
+            "Learn": "dust-few"
+          }
+        },
+        {
+          "Id": "tracks",
+          "Says": "The tracks of five men. Behind them everything's been swept clean, as if by a very thorough housewife."
+        },
+        {
+          "Id": "bales",
+          "Says": "Eight bales, as large as cows. One can lift them with a finger. Where the linen is torn a little, something white is looking out and nodding."
+        },
+        {
+          "Id": "call",
+          "Who": "mabruk",
+          "Says": "- Forty! shouts Mabruk over his shoulder. Come here! - The cloud thinks about it. Then out comes a donkey, with half a thorn hedge behind it, and stops beside him. - That's one of them, says Mabruk.",
+          "Do": {
+            "Learn": "dust-over",
+            "Set": {
+              "men": "gone"
+            },
+            "End": "call"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "mabruk",
+          "Says": "You asked for it! - He whistles. Out of the dust come rather fewer than forty.",
+          "Do": {
+            "Fight": "dust"
+          }
+        },
+        {
+          "Id": "won",
+          "Says": "A bale has burst. It's snowing. The robbers are sitting in the middle of it, sneezing, and each of them has got something white on his head, like a general.",
+          "Answers": [
+            {
+              "Text": "Each of you may keep one. For your trouble.",
+              "To": "one"
+            },
+            {
+              "Text": "Now you'll gather them up. Every single one.",
+              "To": "gather"
+            }
+          ]
+        },
+        {
+          "Id": "one",
+          "Who": "yunis",
+          "Says": "- One each? cries Yunis. - Then he looks at them more closely. - The crooked ones, he says. The crooked ones I can spare.",
+          "Do": {
+            "Learn": "dust-over",
+            "End": "one"
+          }
+        },
+        {
+          "Id": "gather",
+          "Says": "One can't run after feathers. If one runs, they run as well. After an hour the robbers have understood that, and are going on tiptoe.",
+          "Do": {
+            "Learn": "dust-over",
+            "End": "gather"
+          }
+        },
+        {
+          "Id": "sneeze",
+          "Who": "sneeze",
+          "Says": "He sneezes. A feather rises, turns round, and comes down on him again."
+        }
+      ],
+      "Fights": {
+        "dust": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Mabruk",
+              "Kin": "Thief",
+              "Model": 3205071,
+              "Place": "mabruk"
+            },
+            {
+              "Name": "Man in the Dust",
+              "Kin": "Thief",
+              "Model": 3205049,
+              "Place": "foe2",
+              "Level": -1
+            },
+            {
+              "Name": "Man in the Dust",
+              "Kin": "Thief",
+              "Model": 3205054,
+              "Place": "foe3",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Man in the Dust",
+              "Kin": "Thief",
+              "Model": 3205049,
+              "Place": "foe4",
+              "Level": -1
+            },
+            {
+              "Name": "Man in the Dust",
+              "Kin": "Thief",
+              "Model": 3205054,
+              "Place": "foe5",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "call": {
+          "Pay": 100,
+          "Say": "Yunis has bought the donkey. It walks at the end of the caravan now, with its thorn bushes, and makes dust. \"Forty riders,\" people say, when they see the caravan coming, and get out of the way."
+        },
+        "one": {
+          "Pay": 100,
+          "Say": "Weeks later a letter from Yunis reaches the harbour. White feathers are the fashion in the mountains, he writes. For men. He can't explain it. He's raised the price.",
+          "Goods": [
+            {
+              "Item": "OVR11814",
+              "Amount": 1
+            }
+          ]
+        },
+        "gather": {
+          "Pay": 100,
+          "Say": "In the evening all the feathers are back in their bale. The robbers have learned to move so softly that Yunis is worried. He pays them a day's wage. It seems to him the safest thing.",
+          "Goods": [
+            {
+              "Item": "OVR11814",
+              "Amount": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "Key": "tripoli-fish",
+      "Name": "One Day of Fish",
+      "Kind": "find",
+      "Unknown": true,
+      "Map": 1992809,
+      "Landform": "beach after a storm",
+      "Hearsay": "The storm has taken half the beach away. Something with colours has come out underneath.",
+      "Piece": "OVR11805",
+      "People": [],
+      "Things": {
+        "floor": "floor",
+        "gap": "gap",
+        "broom": "broom"
+      },
+      "Arrive": "That wasn't here last time. - He goes round the edge, and doesn't step on it. - And by this evening it won't be here again. You can see that. The sand is already on its way.",
+      "Talk": [
+        {
+          "Id": "floor",
+          "Says": "A floor made of little stones, as large as a room, and full of fish. Mullet, bream, an octopus, a thing with thorns. The wind is sweeping sand across it, thin as smoke. In the north corner a squid has gone already.",
+          "Instead": [
+            {
+              "When": "fish-over",
+              "Says": "Sand, quite smooth. If one didn't know, one wouldn't know."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "They're lying here the way they swim out there. Cast a line at the gap.",
+              "To": "line",
+              "Else": "sandal",
+              "Check": {
+                "Skills": [
+                  "SKILL_HALIEUTICS"
+                ]
+              },
+              "When": "fish-gap&!fish-over"
+            },
+            {
+              "Text": "Sweep it clean once more.",
+              "To": "sweep",
+              "When": "fish-broom&!fish-over"
+            },
+            {
+              "Text": "Cover it up yourselves, before the sea comes.",
+              "To": "cover",
+              "When": "!fish-over"
+            },
+            {
+              "Text": "Look a little longer.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "gap",
+          "Says": "The fish aren't lying just anyhow. The small ones are near the door, where the beach is, and the large ones by the far wall. In front of a black rock there's an empty patch, neatly laid in blue. Out in the bay there's a black rock, too.",
+          "Do": {
+            "Learn": "fish-gap"
+          }
+        },
+        {
+          "Id": "broom",
+          "Says": "In the wall there's a niche, and in the niche a broom. It isn't old. The one behind it's older. Of the one behind that there's only the stick.",
+          "Do": {
+            "Learn": "fish-broom"
+          }
+        },
+        {
+          "Id": "line",
+          "Says": "One stands with one's feet on the painted beach, looks along the fish, and throws. It takes no time at all. What's hanging on the hook has thorns, and is very much surprised. It's not in the picture.",
+          "Do": {
+            "Learn": "fish-over",
+            "Set": {
+              "floor": "sand"
+            },
+            "End": "line",
+            "Feel": [
+              {
+                "Effect": "ROAD_STEADY",
+                "Why": "from one good cast, exactly into the gap"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "sandal",
+          "Says": "One stands with one's feet on the painted beach, and throws, and waits. What comes out at last is a sandal. It's a good one. It's a left one.",
+          "Do": {
+            "Learn": "fish-over",
+            "Set": {
+              "floor": "sand"
+            },
+            "End": "sandal"
+          }
+        },
+        {
+          "Id": "sweep",
+          "Says": "You sweep, and the sand comes back, and you sweep. For an hour or so you're quicker. Every fish is shining. Then you put the broom back into the niche, with the bristles up, like the others.",
+          "Do": {
+            "Learn": "fish-over",
+            "Set": {
+              "floor": "sand"
+            },
+            "End": "sweep"
+          }
+        },
+        {
+          "Id": "cover",
+          "Says": "Dry sand, by the armful, first over the eyes. Bakir's camels stand round it and keep off the wind. The white one's standing next to him. Neither of them mentions it.",
+          "Do": {
+            "Learn": "fish-over",
+            "Set": {
+              "floor": "sand"
+            },
+            "End": "cover"
+          }
+        }
+      ],
+      "Ends": {
+        "line": {
+          "Pay": 100,
+          "Say": "So now one knows why there's a gap. He didn't get that one, back then. He'd just left room."
+        },
+        "sandal": {
+          "Pay": 60,
+          "Say": "You leave it in the niche, beside the brooms. If a storm uncovers the floor again, somebody will have something to think about."
+        },
+        "sweep": {
+          "Pay": 80,
+          "Say": "In the evening the beach is a beach. On the way back you meet a woman with a new broom over her shoulder. She looks at your sandy knees, and nods to you, as one does to somebody from the same trade."
+        },
+        "cover": {
+          "Pay": 80,
+          "Say": "By nightfall the waves are running over the place. They're looking for something. They don't find it."
+        }
+      }
+    },
+    {
+      "Key": "tripoli-temple",
+      "Name": "The Temple That Pressed Oil",
+      "Kind": "find",
+      "Unknown": true,
+      "Map": 1992810,
+      "Landform": "ruin among old olive trees",
+      "Hearsay": "There's an altar in the hills between two great stones. It's dripping, they say.",
+      "Piece": "OVR11806",
+      "People": [],
+      "Things": {
+        "altar": "altar",
+        "uprights": "uprights",
+        "sheet": "sheet"
+      },
+      "Arrive": "I won't spend the night there. - He stays with the camels. - Look at it, by all means. But if it's still dripping, then I don't want to know what.",
+      "Talk": [
+        {
+          "Id": "altar",
+          "Says": "A stone table as broad as a cart, with a round groove cut in it, and a spout. Something's running round the groove, dark and slow. It gathers at the spout. It drips. The ground underneath has been black for a long time.",
+          "Instead": [
+            {
+              "When": "temple-over",
+              "Says": "A stone table with a groove. It smells of supper."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Taste it.",
+              "To": "taste",
+              "When": "!temple-over&!temple-oil"
+            },
+            {
+              "Text": "A beam, a stone, and a basket of olives. It wants to work.",
+              "To": "press",
+              "Else": "slips",
+              "Check": {
+                "Skills": [
+                  "SKILL_PLANTING",
+                  "SKILL_LUMBER"
+                ],
+                "Help": [
+                  {
+                    "When": "temple-holes",
+                    "Add": 10,
+                    "Say": "You know where the beam goes."
+                  }
+                ]
+              },
+              "When": "temple-oil&!temple-over"
+            },
+            {
+              "Text": "Fill the lamp, and leave it burning.",
+              "To": "lamp",
+              "When": "temple-oil&!temple-over"
+            },
+            {
+              "Text": "Not another step.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "taste",
+          "Says": "One finger. - It's oil. It's good oil, even, a little bitter at the end. An old olive tree hangs right over the table. It throws its fruit on it, and the sun does the rest.",
+          "Do": {
+            "Learn": "temple-oil"
+          },
+          "Answers": [
+            {
+              "Text": "Well, then.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "uprights",
+          "Says": "Two stones, three times as tall as a man, with a third laid across them. A gate, one would think, for something very large. But in the inner sides there are square holes, at the height of one's chest, and the edges are worn round, as by wood.",
+          "Do": {
+            "Learn": "temple-holes"
+          }
+        },
+        {
+          "Id": "sheet",
+          "Says": "A sheet of paper lies under a pebble. ALTAR, a learned traveller has written, beside a careful drawing. GROOVE: FOR THE BLOOD. GATE: FOR THE GOD. NUMBER OF VICTIMS: VERY GREAT. The drawing has an oil stain.",
+          "Instead": [
+            {
+              "When": "temple-over",
+              "Says": "The learned sheet. Somebody has drawn an olive on it."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Write under it: Olives.",
+              "To": "write",
+              "When": "!temple-over"
+            },
+            {
+              "Text": "Put it back.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "press",
+          "Says": "One end of the beam goes into the holes, a stone hangs on the other. The basket sighs. For the first time in a thousand years the groove has got its hands full. At the smell even Bakir comes out from among the camels, with bread.",
+          "Do": {
+            "Learn": "temple-over",
+            "Set": {
+              "press": "beam"
+            },
+            "End": "press"
+          }
+        },
+        {
+          "Id": "slips",
+          "Says": "The beam slides out, the basket jumps, and the olives go off down the hill, each at its own speed. There was a little oil. It's on your sleeves.",
+          "Do": {
+            "Learn": "temple-over",
+            "End": "slips"
+          }
+        },
+        {
+          "Id": "lamp",
+          "Says": "It catches at once. A small steady flame, between two stones that were cut for something bigger. Now it does look like a temple.",
+          "Do": {
+            "Learn": "temple-over",
+            "Set": {
+              "lamp": "on"
+            },
+            "End": "lamp"
+          }
+        },
+        {
+          "Id": "write",
+          "Says": "One word is enough, under VERY GREAT. Then you put the pebble back on the sheet, exactly as it was.",
+          "Do": {
+            "Learn": "temple-over",
+            "End": "write"
+          }
+        }
+      ],
+      "Ends": {
+        "press": {
+          "Pay": 100,
+          "Say": "A jug of it goes with you. Bakir dips his bread, and chews, and looks up at the big stones. \"All that,\" he says, \"for salad.\" He says it with respect."
+        },
+        "slips": {
+          "Pay": 60,
+          "Say": "Behind you it begins to drip again. It can do that without any help."
+        },
+        "lamp": {
+          "Pay": 80,
+          "Say": "From the plain one sees the light for half the night. In the villages they'll be saying tomorrow that the temple is awake again. Somebody will bring it flowers. The tree will drop an olive on them."
+        },
+        "write": {
+          "Pay": 80,
+          "Say": "Years later a thick book appears. There's a chapter in it about the great temples of oil. The learned man has thought it over, and has only had to change the god."
+        }
+      }
+    },
+    {
+      "Key": "tripoli-guide",
+      "Name": "The Guide Who Smells the Sand",
+      "Kind": "riddle",
+      "Map": 1992811,
+      "Landform": "parting of three tracks",
+      "Hearsay": "A caravan is standing where three tracks part. The guide has a handful of sand under his nose.",
+      "Piece": "OVR11805",
+      "People": [
+        {
+          "Id": "milud",
+          "Name": "Milud",
+          "Title": "Guide",
+          "Model": 3202018,
+          "Page": "milud"
+        },
+        {
+          "Id": "wanis",
+          "Name": "Wanis",
+          "Title": "Owner of Nineteen Camels",
+          "Model": 3202038,
+          "Page": "wanis"
+        }
+      ],
+      "Things": {
+        "left": "left",
+        "middle": "middle",
+        "right": "right"
+      },
+      "Arrive": "Three tracks, and one well. I know it, of course. But over there's a guide, and one doesn't talk into another man's sand.",
+      "Talk": [
+        {
+          "Id": "milud",
+          "Who": "milud",
+          "Says": "This is the place, I can smell it. Camels, thyme, and yesterday. - Then more quietly, past you, a little too far to the left: - Which of the three goes to the well I can't smell. That one sees. You have eyes. Lend them to me, and don't tell him.",
+          "Instead": [
+            {
+              "When": "guide-over",
+              "Says": "Thyme, he says, and lets the sand run through his fingers. And somebody's told Wanis nothing. That one smells as well."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "What must I look for?",
+              "To": "look",
+              "When": "!guide-over"
+            },
+            {
+              "Text": "It's the left one.",
+              "To": "isleft",
+              "When": "!guide-over"
+            },
+            {
+              "Text": "It's the middle one.",
+              "To": "ismiddle",
+              "When": "!guide-over"
+            },
+            {
+              "Text": "It's the right one.",
+              "To": "isright",
+              "When": "!guide-over"
+            },
+            {
+              "Text": "One moment.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "look",
+          "Who": "milud",
+          "Says": "A camel on its way to water is empty. It takes long steps, and hardly marks the sand. On its way back it's carrying the well on its back. Then it steps short and deep. And no water skin in the world is quite tight.",
+          "Do": {
+            "Learn": "guide-rule"
+          },
+          "Answers": [
+            {
+              "Text": "I'll have a look.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "wanis",
+          "Who": "wanis",
+          "Says": "Forty years he's been leading, and he's never once looked at a map. - He lowers his voice. - Lately he's been greeting my camels by the wrong names. I've got nineteen animals and water until tonight. Is there something I ought to know?",
+          "Instead": [
+            {
+              "When": "guide-over",
+              "Says": "He didn't look even once. I was watching him. Wonderful."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "No.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "left",
+          "Says": "Deep tracks lead away from here, and deep tracks lead back. Between them lie white crumbs. They crunch, and a goat would like them."
+        },
+        {
+          "Id": "middle",
+          "Says": "Faint tracks lead away from here, far apart. Deep ones come back, close together. Beside those there's a row of tiny round pits in the sand, like the marks of a very light rain."
+        },
+        {
+          "Id": "right",
+          "Says": "The broadest of the three, and the most beautiful. Faint tracks lead away from here, dozens of them. One looks for the ones that come back. One looks for quite a while."
+        },
+        {
+          "Id": "ismiddle",
+          "Who": "milud",
+          "Says": "- He nods, as if you'd said good morning. Then he lifts his head, sniffs, and stretches out his arm. - The middle one! he calls. - It's pointing at the left one. You move it a little.",
+          "Do": {
+            "Learn": "guide-over",
+            "Set": {
+              "way": "middle"
+            },
+            "End": "middle"
+          }
+        },
+        {
+          "Id": "isleft",
+          "Who": "milud",
+          "Says": "- He walks ahead, with his nose up. After an hour he stops. - Salt, he says. White as far as one can see, and heaps of it, and men with shovels who ask whether you've brought any water.",
+          "Do": {
+            "Learn": "guide-over",
+            "Feel": [
+              {
+                "Effect": "ROAD_FOOTSORE",
+                "Why": "from the salt road, there and back"
+              }
+            ],
+            "End": "left"
+          }
+        },
+        {
+          "Id": "isright",
+          "Who": "milud",
+          "Says": "- He walks ahead, with his nose up. After an hour he stops. - Camels, he says. A great many. - They're lying in a hollow without a way out, with their owners. Each has been waiting for somebody else to say that it's the wrong way.",
+          "Do": {
+            "Learn": "guide-over",
+            "Feel": [
+              {
+                "Effect": "ROAD_FOOTSORE",
+                "Why": "from the most beautiful of three roads"
+              }
+            ],
+            "End": "right"
+          }
+        }
+      ],
+      "Ends": {
+        "middle": {
+          "Pay": 100,
+          "Say": "At the well the camels drink, and Wanis praises the nose. Milud holds the bucket out to you. He's holding it out a little too far to the left. You take a step to the left."
+        },
+        "left": {
+          "Pay": 60,
+          "Say": "\"I wanted to buy salt,\" Milud says loudly. \"It's cheaper here.\" Wanis buys salt. Towards evening they find the well after all, by the middle road."
+        },
+        "right": {
+          "Pay": 60,
+          "Say": "Now that somebody's said it, they all stand up. By evening three caravans are walking back along the broad road. For the first time there are tracks on it going both ways."
+        }
+      }
+    },
+    {
+      "Key": "tripoli-noon",
+      "Name": "Noon Is Night",
+      "Kind": "rest",
+      "Map": 1992812,
+      "Landform": "camp of a sleeping caravan",
+      "Hearsay": "A big caravan, by the rocks. It's broad daylight, and there isn't a sound.",
+      "Piece": "OVR11807",
+      "People": [
+        {
+          "Id": "bashir",
+          "Name": "Bashir",
+          "Title": "Watchman",
+          "Model": 3202027,
+          "Page": "bashir"
+        },
+        {
+          "Id": "camelA",
+          "Name": "Camel",
+          "Title": "Asleep",
+          "Model": 4998194,
+          "Page": "camel",
+          "Pose": "sit"
+        },
+        {
+          "Id": "camelB",
+          "Name": "Camel",
+          "Title": "Asleep",
+          "Model": 4998194,
+          "Page": "camel",
+          "Pose": "sit"
+        },
+        {
+          "Id": "camelC",
+          "Name": "Camel",
+          "Title": "Asleep",
+          "Model": 4998194,
+          "Page": "camel",
+          "Pose": "sit"
+        }
+      ],
+      "Things": {
+        "sleepers": "sleepers",
+        "basket": "basket",
+        "supper": "supper"
+      },
+      "Arrive": "Shh. - He's taken off his sandals. - They walk at night, and now it's midnight. Even she's going on tiptoe. - The white camel is standing quite still, with one foot in the air.",
+      "Talk": [
+        {
+          "Id": "bashir",
+          "Who": "bashir",
+          "Says": "Good evening, he whispers. The sun is right above him. - Forty men, a hundred and ten camels, and I've got to stay awake. For nine days I've spoken to nobody except a cook, and he talks in his sleep. - He makes room in the shade.",
+          "Instead": [
+            {
+              "When": "noon-over",
+              "Says": "Sleep well, he whispers. Till tonight. I mean, till tomorrow. I mean: later."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "How do you keep a hundred and ten camels quiet?",
+              "To": "quiet",
+              "When": "!noon-over"
+            },
+            {
+              "Text": "We'll keep watch. You lie down.",
+              "To": "watch",
+              "When": "!noon-over"
+            },
+            {
+              "Text": "Tell us something. Quietly.",
+              "To": "tell",
+              "When": "!noon-over"
+            },
+            {
+              "Text": "We'll lie down, too.",
+              "To": "sleep",
+              "When": "!noon-over"
+            },
+            {
+              "Text": "Good night.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "quiet",
+          "Who": "bashir",
+          "Says": "You mustn't say shh. That's how snakes talk. You breathe out, very low, as if you were putting down something heavy. - He does it. Next to him a camel puts its chin on the ground. - It works with anything that's got ears.",
+          "Do": {
+            "Remember": "tripoli-hush"
+          },
+          "Answers": [
+            {
+              "Text": "As if I were putting something down.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "sleepers",
+          "Says": "Forty men under forty cloths, all of them with their feet in the same direction. When the shade moves on, they move with it, without waking, like the hand of a clock."
+        },
+        {
+          "Id": "basket",
+          "Says": "A cock in a basket, with a black cloth over it. He's the only one here who's got to be lied to."
+        },
+        {
+          "Id": "supper",
+          "Says": "A pot, still closed, and forty bowls beside it, upside down because of the sand. Supper is at sunrise. Somebody has written nothing on the lid, but has put a very big stone on it."
+        },
+        {
+          "Id": "sleep",
+          "Says": "One lies down in the row, feet to the north. It's hot and still, and it smells of camel and mint. When you wake up, the stars are out, and somebody's wishing you good morning.",
+          "Do": {
+            "Learn": "noon-over",
+            "Heal": 30,
+            "Feel": [
+              {
+                "Effect": "ROAD_RESTED",
+                "Why": "from a night at noon, in the shade of a hundred and ten camels"
+              }
+            ],
+            "End": "sleep"
+          }
+        },
+        {
+          "Id": "watch",
+          "Who": "bashir",
+          "Says": "- Really? he whispers. He's asleep before he has reached the ground. - Then one hears it: forty men breathing, and the shade creeping over the sand. Nothing happens. It takes three hours, and one wouldn't have missed any of it.",
+          "Do": {
+            "Learn": "noon-over",
+            "Heal": 20,
+            "End": "watch"
+          }
+        },
+        {
+          "Id": "tell",
+          "Who": "bashir",
+          "Says": "- He begins at once. It's a story with a wedding, two wells and a mistake. Because he's whispering, one has to come closer. By the end there are five people sitting round him. Three of them are supposed to be asleep.",
+          "Do": {
+            "Learn": "noon-over",
+            "Heal": 20,
+            "End": "tell"
+          }
+        },
+        {
+          "Id": "camel",
+          "Says": "She's asleep, with her chin on the ground. One of her ears isn't."
+        }
+      ],
+      "Ends": {
+        "sleep": {
+          "Pay": 100,
+          "Say": "They've saved supper for you. It's breakfast, or the other way round. Afterwards the caravan gets up, all hundred and fifty of them, and walks off into the dark, wide awake."
+        },
+        "watch": {
+          "Pay": 100,
+          "Say": "In the evening he wakes up by himself, and he's horrified, and then he looks round. Everybody's there. He takes the black cloth off the cock. \"You've got a day off,\" he tells him."
+        },
+        "tell": {
+          "Pay": 100,
+          "Say": "At the best part he forgets to whisper. Forty cloths sit up. \"And then?\" asks the cook. It turns out that he's been listening for nine days."
+        }
+      }
+    },
+    {
+      "Key": "tripoli-well",
+      "Name": "The Well Keeper",
+      "Kind": "last",
+      "Twist": "he levers stones out of the rim, and one hears them grate first; whoever has learned from Maryam how a ceiling speaks can warn him off the hollow edge, and he fights shaken",
+      "Map": 1992821,
+      "Landform": "well in the sand",
+      "Hearsay": "",
+      "Piece": "OVR11801",
+      "People": [
+        {
+          "Id": "sallam",
+          "Name": "Sallam",
+          "Title": "The Well Keeper",
+          "Model": 3205053,
+          "Page": "sallam",
+          "When": "fight=off"
+        },
+        {
+          "Id": "beaten",
+          "Name": "Sallam",
+          "Title": "",
+          "Model": 3205053,
+          "Page": "beaten",
+          "When": "fight=won",
+          "Place": "sallam",
+          "Pose": "sit"
+        }
+      ],
+      "Things": {
+        "rope": "rope",
+        "edge": "edge",
+        "bowls": "bowls"
+      },
+      "Arrive": "The best water between here and the mountains. It used to cost a greeting. - He looks at the edge of the well. - Keep away from that. It's older than the well, and it's hollow underneath.",
+      "Talk": [
+        {
+          "Id": "sallam",
+          "Who": "sallam",
+          "Says": "Water is a silver piece today. The bowl is one, and so is looking down. - He's sitting on the edge, with a crowbar across his knees. - I cleaned it out when nobody else would. Eleven days, up to the neck. Did anybody say thank you? So now they pay.",
+          "Answers": [
+            {
+              "Text": "There's dust trickling down under you. Get off that edge.",
+              "To": "dust",
+              "When": "tripoli-ceiling&!well-dust"
+            },
+            {
+              "Text": "Thank you. And now move over.",
+              "To": "fight"
+            },
+            {
+              "Text": "We're not so thirsty.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "rope",
+          "Says": "The bucket rope has been cut off. It ends an arm's length above the water. The missing piece is lying beside Sallam, coiled up neatly. He rents it out."
+        },
+        {
+          "Id": "edge",
+          "Says": "The stones of the rim are loose, and between them black gaps go down. A crowbar has been at work there. Whoever wants to break something quickly has prepared it slowly."
+        },
+        {
+          "Id": "bowls",
+          "Says": "Seven bowls stand in the sand, all of them empty, and all of them turned towards the well. Whoever put them there means to come back."
+        },
+        {
+          "Id": "dust",
+          "Who": "sallam",
+          "Says": "- He listens. First there's dust, and then a small stone, and then another one. He's on his feet more quickly than one would have thought. Where he's been sitting, there's now a piece of sky, and a splash. - He's pale. - That proves nothing, he says.",
+          "Do": {
+            "Learn": "well-dust",
+            "Set": {
+              "seat": "gone"
+            }
+          },
+          "Answers": [
+            {
+              "Text": "Give back the rope.",
+              "To": "fight"
+            },
+            {
+              "Text": "Sit down first. Over there.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Who": "sallam",
+          "Says": "Nobody's getting so much as a drop! - He sticks the crowbar into the gap between two stones.",
+          "Do": {
+            "Fight": "well"
+          }
+        },
+        {
+          "Id": "won",
+          "Says": "He's sitting in the sand, a long way from the edge. - Eleven days, he says once more. Up to the neck. - The others have come out from behind the dune. They're standing there with their bowls, looking at their feet.",
+          "Do": {
+            "End": "treasure"
+          }
+        },
+        {
+          "Id": "beaten",
+          "Who": "beaten",
+          "Says": "Somebody has put a bowl in front of him. It's full. He's looking at it as if it had spoken."
+        }
+      ],
+      "Fights": {
+        "well": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "edge1",
+              "edge2",
+              "edge3",
+              "edge4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "The edge! Get back!",
+            "Says": "Stone grates on stone, and the ground gives a small jerk."
+          },
+          "Foes": [
+            {
+              "Name": "The Well Keeper",
+              "Model": 3205053,
+              "Place": "sallam",
+              "Boss": true,
+              "Unless": "well-dust"
+            },
+            {
+              "Name": "The Well Keeper",
+              "Model": 3205053,
+              "Place": "sallam",
+              "Boss": true,
+              "Hp": 88,
+              "Unless": "!well-dust"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Rope Man",
+              "Model": 3205049,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Rope Man",
+              "Model": 3205048,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "Then an old woman says thank you. It's a little late, and it's a little quiet, but they all say it, one after the other. Under the edge, where it's broken open, stands the box with his silver. The rope gets its lost piece back, and everybody ties a knot in it. The dates are from her.",
+          "Goods": [
+            {
+              "Item": "OVR11810",
+              "Amount": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "Key": "tripoli-arch",
+      "Name": "The Hyena of the Arch",
+      "Kind": "last",
+      "Twist": "her call brings stones down from the vault, and one hears them slip first; whoever has learned the watchman's breath can calm her, and she tires sooner",
+      "Map": 1992822,
+      "Landform": "Roman arch in the sand",
+      "Hearsay": "",
+      "Piece": "OVR11804",
+      "People": [
+        {
+          "Id": "hyena",
+          "Name": "The Hyena of the Arch",
+          "Title": "",
+          "Model": 4998902,
+          "Page": "hyena",
+          "When": "fight=off"
+        },
+        {
+          "Id": "calm",
+          "Name": "The Hyena of the Arch",
+          "Title": "",
+          "Model": 4998902,
+          "Page": "calm",
+          "When": "fight=won",
+          "Place": "hyena"
+        }
+      ],
+      "Things": {
+        "vault": "vault",
+        "face": "face",
+        "camp": "camp"
+      },
+      "Arrive": "People used to rest under there. Only shade for a day's march. - He's looking up, not down. - When she calls, the stones answer. Don't stand where it's trickling.",
+      "Talk": [
+        {
+          "Id": "hyena",
+          "Says": "She's standing under the vault, striped like the shadow of a fence, with her mane up. She isn't growling. She gives a short, high call, and it runs round the arch once, and comes back larger. Somewhere up there something slips.",
+          "Answers": [
+            {
+              "Text": "Breathe out, very low, as if putting something down.",
+              "To": "hush",
+              "When": "tripoli-hush&!arch-hush"
+            },
+            {
+              "Text": "We need the shade as well.",
+              "To": "fight"
+            },
+            {
+              "Text": "Go back, step by step.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "hush",
+          "Says": "She tilts her head. The mane goes down, a finger's breadth, and then another. The vault has nothing to answer, and keeps quiet. She takes one step back. More than that she won't.",
+          "Do": {
+            "Learn": "arch-hush"
+          },
+          "Answers": [
+            {
+              "Text": "We need the shade as well.",
+              "To": "fight"
+            },
+            {
+              "Text": "Go back, step by step.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "vault",
+          "Says": "Four piers and a vault, and the sand up to their knees. Between the stones the daylight is showing, in thin lines. Every line is a little wider than one would like."
+        },
+        {
+          "Id": "face",
+          "Says": "A stone face has come down from the frieze, and it's lying on its back. It's looking up at the place it fell from. It looks as if it had seen it coming."
+        },
+        {
+          "Id": "camp",
+          "Says": "An old fireplace, a kettle, a good blanket. On the blanket lies a stone as big as a trunk. Luckily nobody's under it. The owner must have been frightened off just before, by something with stripes."
+        },
+        {
+          "Id": "fight",
+          "Says": "She throws back her head and calls. All four piers answer.",
+          "Do": {
+            "Fight": "arch"
+          }
+        },
+        {
+          "Id": "won",
+          "Says": "She's sitting outside in the sun, licking her paw. It's quite still under the vault. Then, all by itself, the last stone comes down, the one in the middle. It strikes exactly where you'd have put the kettle.",
+          "Do": {
+            "End": "treasure"
+          }
+        },
+        {
+          "Id": "calm",
+          "Says": "She looks up at the arch, and then at you. She doesn't go in. Perhaps you shouldn't, either."
+        }
+      ],
+      "Fights": {
+        "arch": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "stone1",
+              "stone2",
+              "stone3",
+              "stone4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "The vault! Look up!",
+            "Says": "She calls, and above you something slips."
+          },
+          "Foes": [
+            {
+              "Name": "The Hyena of the Arch",
+              "Model": 4998902,
+              "Place": "hyena",
+              "Boss": true,
+              "Unless": "arch-hush"
+            },
+            {
+              "Name": "The Hyena of the Arch",
+              "Model": 4998902,
+              "Place": "hyena",
+              "Boss": true,
+              "Hp": 88,
+              "Unless": "!arch-hush"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Young Hyena",
+              "Model": 4998902,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Young Hyena",
+              "Model": 4998902,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "The stone has split. There's a hollow in it, and in the hollow a little lead box, walled in by a mason for luck, with everything he had. The arch stood for fifteen hundred years on it. Bakir puts one coin back, in a gap. \"For the rest of it,\" he says.",
+          "Goods": [
+            {
+              "Item": "OVR11815",
+              "Amount": 1
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

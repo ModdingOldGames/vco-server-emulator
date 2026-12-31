@@ -1,0 +1,132 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1994521 quanzhou-enemy-in-the-family-book trail
+state fight copy off|on|won
+state name copy covered|read
+state lei copy up|sits
+state tile1 copy off|warn|on
+state tile2 copy off|warn|on
+state tile3 copy off|warn|on
+state tile4 copy off|warn|on
+place entrance 0 -0.04 -9.6 0 0
+place packmaster 2.3 -0.04 -6.4 -20 0
+place lei 0.7 2.284 12.3 185 0
+place wei 2.2 -0.04 4.6 185 0
+place down -4 -0.04 -1 60 0
+place down2 -4.4 -0.04 1.4 80 0
+place lei2 -0.6 -0.04 4.4 170 0
+place foe1 4.6 -0.04 1.6 200 0
+place foe2 -3 -0.04 2.6 160 0
+place foe3 -5 -0.04 0.4 150 0
+place tile1 -2.6 -0.04 2 0 0
+place tile2 3 -0.04 3 0 0
+place tile3 -2.6 -0.04 -3.4 0 0
+place tile4 3 -0.04 -3 0 0
+trigger book use 4.6 -0.04 5.2 1 - - keep - - look -
+trigger post use -5.4 -0.04 5 1.1 - - keep - - look -
+block box 3.55 20.5 1.46 0.5 9.82 -1.04 8.76 -
+block box 1.98 18.82 0.095 0.095 6 -0.84 8.56 -
+block box 6.24 19.84 1.46 0.5 17.45 -1.04 8.76 -
+block box 4.46 18.39 0.095 0.095 13.64 -0.84 8.56 -
+block box 8.82 18.84 1.46 0.5 25.09 -1.04 8.76 -
+block box 6.86 17.63 0.095 0.095 21.27 -0.84 8.56 -
+block box 11.25 17.5 1.46 0.5 32.73 -1.04 8.76 -
+block box 9.15 16.56 0.095 0.095 28.91 -0.84 8.56 -
+block box 13.47 15.85 1.46 0.5 40.36 -1.04 8.76 -
+block box 11.27 15.2 0.095 0.095 36.55 -0.84 8.56 -
+block box 15.46 13.92 1.46 0.5 48 -1.04 8.76 -
+block box 13.19 13.57 0.095 0.095 44.18 -0.84 8.56 -
+block box 17.17 11.74 1.46 0.5 55.64 -1.04 8.76 -
+block box 14.87 11.7 0.095 0.095 51.82 -0.84 8.56 -
+block box 18.58 9.35 1.46 0.5 63.27 -1.04 8.76 -
+block box 16.29 9.62 0.095 0.095 59.45 -0.84 8.56 -
+block box 19.66 6.8 1.46 0.5 70.91 -1.04 8.76 -
+block box 17.43 7.36 0.095 0.095 67.09 -0.84 8.56 -
+block box 20.39 4.13 1.46 0.5 78.55 -1.04 8.76 -
+block box 18.25 4.98 0.095 0.095 74.73 -0.84 8.56 -
+block box 20.75 1.39 1.46 0.5 86.18 -1.04 8.76 -
+block box 18.75 2.51 0.095 0.095 82.36 -0.84 8.56 -
+block box 20.75 -1.39 1.46 0.5 93.82 -1.04 8.76 -
+block box 18.92 0 0.095 0.095 90 -0.84 8.56 -
+block box 20.39 -4.13 1.46 0.5 101.45 -1.04 8.76 -
+block box 18.75 -2.51 0.095 0.095 97.64 -0.84 8.56 -
+block box 19.66 -6.8 1.46 0.5 109.09 -1.04 8.76 -
+block box 18.25 -4.98 0.095 0.095 105.27 -0.84 8.56 -
+block box 18.58 -9.35 1.46 0.5 116.73 -1.04 8.76 -
+block box 17.43 -7.36 0.095 0.095 112.91 -0.84 8.56 -
+block box 17.17 -11.74 1.46 0.5 124.36 -1.04 8.76 -
+block box 16.29 -9.62 0.095 0.095 120.55 -0.84 8.56 -
+block box 15.46 -13.92 1.46 0.5 132 -1.04 8.76 -
+block box 14.87 -11.7 0.095 0.095 128.18 -0.84 8.56 -
+block box 13.47 -15.85 1.46 0.5 139.64 -1.04 8.76 -
+block box 13.19 -13.57 0.095 0.095 135.82 -0.84 8.56 -
+block box 11.25 -17.5 1.46 0.5 147.27 -1.04 8.76 -
+block box 11.27 -15.2 0.095 0.095 143.45 -0.84 8.56 -
+block box 8.82 -18.84 1.46 0.5 154.91 -1.04 8.76 -
+block box 9.15 -16.56 0.095 0.095 151.09 -0.84 8.56 -
+block box 6.24 -19.84 1.46 0.5 162.55 -1.04 8.76 -
+block box 6.86 -17.63 0.095 0.095 158.73 -0.84 8.56 -
+block box 3.55 -20.5 1.46 0.5 170.18 -1.04 8.76 -
+block box 4.46 -18.39 0.095 0.095 166.36 -0.84 8.56 -
+block box -3.55 -20.5 1.46 0.5 189.82 -1.04 8.76 -
+block box -1.98 -18.82 0.095 0.095 186 -0.84 8.56 -
+block box -6.24 -19.84 1.46 0.5 197.45 -1.04 8.76 -
+block box -4.46 -18.39 0.095 0.095 193.64 -0.84 8.56 -
+block box -8.82 -18.84 1.46 0.5 205.09 -1.04 8.76 -
+block box -6.86 -17.63 0.095 0.095 201.27 -0.84 8.56 -
+block box -11.25 -17.5 1.46 0.5 212.73 -1.04 8.76 -
+block box -9.15 -16.56 0.095 0.095 208.91 -0.84 8.56 -
+block box -13.47 -15.85 1.46 0.5 220.36 -1.04 8.76 -
+block box -11.27 -15.2 0.095 0.095 216.55 -0.84 8.56 -
+block box -15.46 -13.92 1.46 0.5 228 -1.04 8.76 -
+block box -13.19 -13.57 0.095 0.095 224.18 -0.84 8.56 -
+block box -17.17 -11.74 1.46 0.5 235.64 -1.04 8.76 -
+block box -14.87 -11.7 0.095 0.095 231.82 -0.84 8.56 -
+block box -18.58 -9.35 1.46 0.5 243.27 -1.04 8.76 -
+block box -16.29 -9.62 0.095 0.095 239.45 -0.84 8.56 -
+block box -19.66 -6.8 1.46 0.5 250.91 -1.04 8.76 -
+block box -17.43 -7.36 0.095 0.095 247.09 -0.84 8.56 -
+block box -20.39 -4.13 1.46 0.5 258.55 -1.04 8.76 -
+block box -18.25 -4.98 0.095 0.095 254.73 -0.84 8.56 -
+block box -20.75 -1.39 1.46 0.5 266.18 -1.04 8.76 -
+block box -18.75 -2.51 0.095 0.095 262.36 -0.84 8.56 -
+block box -20.75 1.39 1.46 0.5 273.82 -1.04 8.76 -
+block box -18.92 0 0.095 0.095 270 -0.84 8.56 -
+block box -20.39 4.13 1.46 0.5 281.45 -1.04 8.76 -
+block box -18.75 2.51 0.095 0.095 277.64 -0.84 8.56 -
+block box -19.66 6.8 1.46 0.5 289.09 -1.04 8.76 -
+block box -18.25 4.98 0.095 0.095 285.27 -0.84 8.56 -
+block box -18.58 9.35 1.46 0.5 296.73 -1.04 8.76 -
+block box -17.43 7.36 0.095 0.095 292.91 -0.84 8.56 -
+block box -17.17 11.74 1.46 0.5 304.36 -1.04 8.76 -
+block box -16.29 9.62 0.095 0.095 300.55 -0.84 8.56 -
+block box -15.46 13.92 1.46 0.5 312 -1.04 8.76 -
+block box -14.87 11.7 0.095 0.095 308.18 -0.84 8.56 -
+block box -13.47 15.85 1.46 0.5 319.64 -1.04 8.76 -
+block box -13.19 13.57 0.095 0.095 315.82 -0.84 8.56 -
+block box -11.25 17.5 1.46 0.5 327.27 -1.04 8.76 -
+block box -11.27 15.2 0.095 0.095 323.45 -0.84 8.56 -
+block box -8.82 18.84 1.46 0.5 334.91 -1.04 8.76 -
+block box -9.15 16.56 0.095 0.095 331.09 -0.84 8.56 -
+block box -6.24 19.84 1.46 0.5 342.55 -1.04 8.76 -
+block box -6.86 17.63 0.095 0.095 338.73 -0.84 8.56 -
+block box -3.55 20.5 1.46 0.5 350.18 -1.04 8.76 -
+block box -4.46 18.39 0.095 0.095 346.36 -0.84 8.56 -
+block box -1.55 -20 0.31 1.1 0 -0.94 3.16 -
+block box 1.55 -20 0.31 1.1 0 -0.94 3.16 -
+block block 0 -20.6 1.3 0.4 0 -0.54 3.16 -
+block box 0 20.8 2.3 0.5 0 -1.04 8.76 -
+block box 0 16.6 3.5 1.4 180 -1.04 3.06 -
+block box 0 11.3 3.05 0.15 180 -0.94 2.18 -
+block block 3.4 5.9 0.45 0.3 200 -0.54 0.91 -
+block box -6.4 6.6 0.17 0.17 150 -0.84 2.66 -
+block box -7.872 5.75 0.17 0.17 150 -0.84 2.66 -
+block block -7.136 6.175 0.9 0.2 150 -0.54 2.56 -
+block box -8.4 9.4 2.2 1.5 142 -1.04 2.56 -
+block lathe 8.6 7.4 0.7 0.7 0 -0.64 0.58 -
+block lathe 8.6 7.4 0.7 0.7 30 -0.64 0.58 -
+block lathe 8.6 7.4 0.7 0.7 60 -0.64 0.58 -
+block jars -11.403 -2.005 0.8 0.8 0 -0.54 2.96 -
+block jar -11.797 0.195 0.4 0.4 0 -0.54 2.96 -
+block jars 11.598 -4.995 0.8 0.8 0 -0.54 2.96 -
+block closed 3 13.25 0.25 1.5 0 -1.04 0.625 -
+ground -32 -32 0.5 129 129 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

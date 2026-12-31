@@ -162,6 +162,7 @@ public sealed class NewWorldPortTests(ServerFixture fixture, ITestOutputHelper o
         On(name, s =>
         {
             s.EnsureFleet();
+            s.Character.HasEveryAchievement(Context); // a ship of level 10 pays an achievement, and the purse is counted to the coin below
             s.ActiveShip.Model = Yard.Ships.First(ship => ship.Tier == 10 && ship.Kind == ShipRebuildRules.Battle).Model;
             s.ActiveShip.LevelFight = s.ActiveShip.LevelMove = s.ActiveShip.LevelLoad = 100;
             s.Character.WorkRoute = 1;

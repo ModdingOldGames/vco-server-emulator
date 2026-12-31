@@ -359,10 +359,10 @@ public sealed class Feeds070Tests
         TextRow found = Mine()!;
         Assert.Equal([found.Key, Context.Data.NameOf("NEW_004"), "", "12000", "3", "secret"], found.Cells.Take(6));
         Assert.Equal(1, buyer.World.Self.Int("PsSearchPage"));
-        OnServer(buyer, s => { s.SetMoney(50_000); return 0; });
+        long paid = OnServer(buyer, s => { s.SetMoney(50_000); return s.AchievementSilver(); });
         buyer.Command($"AskPostSellBuy {found.Key} 2");
         Assert.True(await HearAsync(buyer, "You buy 2"), "not bought");
-        Assert.Equal(26_000, OnServer(buyer, s => s.Money));
+        Assert.Equal(26_000, OnServer(buyer, s => s.Money - (s.AchievementSilver() - paid)));
         Assert.Equal(bank + 22_800, OnServer(seller, s => s.Character.Bank));
         Assert.True(await buyer.PumpUntilAsync(() => Mine()?.Cell(4) == "1", Wait), "amount left not 1");
 
@@ -385,7 +385,7 @@ public sealed class Feeds070Tests
         using GameClient b = await JoinAsync("feedfleetb");
         // A fleet is founded inside a guild for 100,000 silver, its first fund (research-070 secF #0).
         OnServer(a, s => Research070Helpers.FoundGuild(Context, s, "FleetGuild").Name);
-        a.Command("AskFleetOpen Gulls");
+        await a.PayAsync(() => a.Command("AskFleetOpen Gulls"));
         Assert.True(await HearAsync(a, "open the fleet Gulls"), "fleet not opened");
         Assert.True(await a.PumpUntilAsync(() => a.World.Self.Int("FleetOpen") == 1, Wait), "FleetOpen");
         b.Command("JoinFleet");

@@ -19,6 +19,8 @@ namespace OpenVCO.Bots.Behaviours
         private double _clickedAt;
         private double _dialogueBefore;
         private int _clicks;
+        private bool _backed;
+        private GameClient? _client;
 
         public NpcVisit(int npcId) => NpcId = npcId;
 
@@ -59,6 +61,7 @@ namespace OpenVCO.Bots.Behaviours
                     if (c.See.LastDialogueAt > _dialogueBefore && dialogue != null && dialogue.ObjectId == NpcId)
                     {
                         Dialogue = dialogue;
+                        _client = c.Client;
                         return BehaviourResult.Done;
                     }
                     if (c.Time - _clickedAt > 4)
@@ -73,13 +76,31 @@ namespace OpenVCO.Bots.Behaviours
 
         public bool Offers(DialogueAction action) => Dialogue != null && Dialogue.Entries.Any(e => e.Type == DialogueEntry.Option && e.Number == (int)action);
 
-        /// <summary>The number of the first option whose text contains the words (case-insensitive), or 0.</summary>
+        /// <summary>The number of the first option whose English text contains the words (case-insensitive), or 0.</summary>
         public int OptionContaining(string words)
         {
             if (Dialogue == null) return 0;
             foreach (DialogueLine line in Dialogue.Entries)
-                if (line.Type == DialogueEntry.Option && line.Text.IndexOf(words, StringComparison.OrdinalIgnoreCase) >= 0) return line.Number;
+                if (line.Type == DialogueEntry.Option && (_client?.English(line.Text) ?? line.Text).IndexOf(words, StringComparison.OrdinalIgnoreCase) >= 0) return line.Number;
             return 0;
+        }
+
+        /// <summary>"Back" to a person's own menu (server ClientSession.TalkMenuOption). It answers nothing.</summary>
+        public const int BackOption = 694;
+        /// <summary>"Go on" or "Later" (server ClientSession.TalkNextOption). Never chosen here: the next task may be offered behind it.</summary>
+        public const int GoOnOption = 695;
+
+        /// <summary>From a page that comes before his own menu (a task that ended with him, a reward to choose) to that menu, once: Tick
+        /// waits for it. Nothing is accepted or chosen for the player. False when this is no such page.</summary>
+        public bool ToMenu(BotContext c)
+        {
+            if (Dialogue == null || _backed || !Offers((DialogueAction)BackOption) && !Offers((DialogueAction)GoOnOption)) return false;
+            _backed = true;
+            _dialogueBefore = c.See.LastDialogueAt;
+            _clickedAt = c.Time;
+            Dialogue = null;
+            c.Client.ChooseOption(NpcId, BackOption);
+            return true;
         }
 
         public void Choose(BotContext c, int option)

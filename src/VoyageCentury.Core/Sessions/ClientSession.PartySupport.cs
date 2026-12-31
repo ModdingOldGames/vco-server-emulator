@@ -12,6 +12,9 @@ public sealed partial class ClientSession
     /// <summary>"Healing amount: 250 / 500 / 1000" (suspend_goods.ini article texts; owner 2026-12-25, before 150 a grade).</summary>
     private static readonly int[] CabinetHealing = [250, 500, 1000];
     private long _aidReady, _reviveDeadline;
+
+    /// <summary>He has just come in or stood up again: until then no monster on its way home sets on him (World.Follow.cs).</summary>
+    public long CalmUntil { get; private set; }
     private int _sacrificeTicks;
 
     /// <summary>The group stunts that reach every teammate around the caster (Group Healing, Shield). On the boarding deck they

@@ -253,6 +253,25 @@ Skills whose text states no duration (the dragon armours' Power / Soul of ... Dr
 at most 75 % off a blow (`CombatRules.MaxDamageReducePercent`, `CombatRules.Taken`, session and BossFightSim) [server
 rule]; shields and Morale come after it.
 
+**Effects of worn gear (2026-12-28)**: six whole percents an article may carry beside AddAT, or a copy in its bonus
+(`Data/GearEffects.cs`; the words are in `OpenVCO.Formats/I18n/GearPoints.cs`). All worn pieces are added, then cut to the ceiling
+(`CombatRuleSet.Gear...Cap`) where the value is used. The weapons of both hands count; broken pieces give none.
+
+| Property | Most | What it does |
+|---|---|---|
+| AddCritical | 10 | added to the critical chance of buffs, less the target's resistance; ordinary blows of the main hand |
+| AddDamagePercent | 10 | added to the Damage Bonus of buffs; ordinary blows of both hands |
+| AddReduction | 10 | multiplies with the buffs' damage taken; both together at most 75 % |
+| AddParry | 15 | added to the parry chance of buffs, 50 % together at most; an axe's Block is rolled first |
+| AddHpRecovery, AddSpRecovery | 50 | added to the recovery buffs; standing only outside a fight, as all recovery |
+
+Special skills and extra blows (Rapid Fire, Lightning Slash, the counter blow) get neither critical nor damage percent, from buffs as
+from gear. Players, bots that are online and fights between players use the same formulas; fights on a boarding deck are fights on
+foot and count them, cannon and ramming do not. The original has the effects (0.70 tooltip lines DoubleDamage, AddDamageScope,
+AddDamageScope0, Ward, AdjRenewHpSpeed, AdjRenewSpSpeed) but no source says how gear counts: the sums, the multiplying and the
+ceilings are ours; what BBO measured stands in docs/values/code-constants.csv. No article of 0.70 or BBO in our data carries the six
+names, so gear from before 2026-12-28 fights as it did.
+
 **Damage words (2026-12-23)**: "Damage Reduction by N" is N % less damage **taken** (`DamageReducePercent`, ReduceTaken), not
 less dealt; "Damage Bonus" / "increases damage" is `DamagePercent` (dealt). Cannon damage / defence, sailor / sail / hull /
 mine / ramming damage, Damage Control and healing effects get their own keys (`CannonDamagePercent`, `CannonDefencePercent`,

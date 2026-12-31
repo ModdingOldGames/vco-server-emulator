@@ -1,0 +1,133 @@
+use ../pieces.txt
+use pieces.txt
+trail 1993910 mozambique-wall
+title The Hut by the River
+size 48 48
+seed 9110
+climate senegal
+hour 17.6
+haze 0.55
+music 1013_1.ogg
+sound SE4055 0 10 70
+tint 0.95,1.0,1.08
+# evening, first rain: an empty hut of thick river mud, open in front; the wall inside is dark and wet in one place and there is a hole in it; a stool stands close to it, a bowl beside; puddles
+hills 0.35 12
+far 8
+slope 180 4
+level 0 4 9 soft=5
+layer dry SCENE/sea/sqz013.bmp metres=9
+layer leaf SCENE/003/001/ssaqqq112.bmp metres=8 patch=9,0.45
+layer earth SCENE/dlbl011.bmp metres=6 patch=9,0.35
+layer path SCENE/di01.bmp metres=4
+spot earth 0 5 8 share=1
+path 3 : -5 -32 | -4 -19 | -1 -8 | 0 1
+bounds : -23 -23 | 23 -23 | 23 13 | -23 13
+set river 0 15 turn=0
+  box SCENE/water.bmp 0 -1.45 30 260 1.2 60 metres=9 tint=1.45,1.02,0.72 block=no
+end
+prop jungle -64 54 scale=0.6 turn=0 tint=0.6,0.74,0.55 block=no
+prop jungle-low -45.78 58.8 scale=0.65 turn=47 tint=0.6,0.74,0.55 block=no
+prop jungle -35.56 63.6 scale=0.7 turn=94 tint=0.6,0.74,0.55 block=no
+prop jungle -17.33 56.4 scale=0.75 turn=141 tint=0.6,0.74,0.55 block=no
+prop jungle-low -7.11 61.2 scale=0.6 turn=188 tint=0.6,0.74,0.55 block=no
+prop jungle 11.11 54 scale=0.65 turn=235 tint=0.6,0.74,0.55 block=no
+prop jungle 21.33 58.8 scale=0.7 turn=282 tint=0.6,0.74,0.55 block=no
+prop jungle-low 39.56 63.6 scale=0.75 turn=329 tint=0.6,0.74,0.55 block=no
+prop jungle 49.78 56.4 scale=0.6 turn=376 tint=0.6,0.74,0.55 block=no
+prop jungle 68 61.2 scale=0.65 turn=423 tint=0.6,0.74,0.55 block=no
+set hut 0 7 turn=0
+  box SCENE/dd025.bmp 0 -0.2 2.5 8 2.8 0.2 metres=3 tint=0.95,0.78,0.62
+  box SCENE/dd025.bmp -3.9 -0.2 0 0.2 2.8 5 metres=3 tint=0.95,0.78,0.62
+  box SCENE/dd025.bmp -3.15 -0.2 -2.4 1.7 2.8 0.2 metres=3 tint=0.95,0.78,0.62
+  box SCENE/br018.bmp -2.3 -0.2 -2.42 0.12 2.7 0.24 tint=0.9,0.8,0.65
+  box SCENE/dd025.bmp 3.9 -0.2 0 0.2 2.8 5 metres=3 tint=0.95,0.78,0.62
+  box SCENE/dd025.bmp 3.15 -0.2 -2.4 1.7 2.8 0.2 metres=3 tint=0.95,0.78,0.62
+  box SCENE/br018.bmp 2.3 -0.2 -2.42 0.12 2.7 0.24 tint=0.9,0.8,0.65
+  box SCENE/dd025.bmp 0 2.25 -2.4 4.7 0.35 0.2 metres=3 tint=0.95,0.8,0.65 block=no
+  box SCENE/ays031.bmp 0 3.05 -1.5 9.2 0.22 4 lean=-22 metres=2.4 tint=0.85,0.76,0.56 block=no
+  box SCENE/ays031.bmp 0 3.05 1.5 9.2 0.22 4 lean=22 metres=2.4 tint=0.85,0.76,0.56 block=no
+  box SCENE/dlbl011.bmp 0 -0.25 2.32 7.6 2.75 0.3 rough=0.05 metres=2.6 tint=0.8,0.62,0.5 block=no
+  box SCENE/dlbl011.bmp 1.04 0.02 2.15 0.89 0.1 0.05 metres=1.6 tint=0.56,0.43,0.35 block=no
+  box SCENE/dlbl011.bmp 1.03 0.02 2.13 0.6 0.1 0.05 metres=1.2 tint=0.36,0.28,0.24 block=no
+  box SCENE/dlbl011.bmp 1.07 0.12 2.15 1 0.1 0.05 metres=1.6 tint=0.56,0.43,0.35 block=no
+  box SCENE/dlbl011.bmp 1.07 0.12 2.13 0.69 0.1 0.05 metres=1.2 tint=0.36,0.28,0.24 block=no
+  box SCENE/dlbl011.bmp 1.11 0.21 2.15 1.1 0.1 0.05 metres=1.6 tint=0.56,0.43,0.35 block=no
+  box SCENE/dlbl011.bmp 1.12 0.21 2.13 0.77 0.1 0.05 metres=1.2 tint=0.36,0.28,0.24 block=no
+  box SCENE/dlbl011.bmp 1.14 0.31 2.15 1.08 0.1 0.05 metres=1.6 tint=0.56,0.43,0.35 block=no
+  box SCENE/dlbl011.bmp 1.06 0.31 2.13 0.73 0.1 0.05 metres=1.2 tint=0.36,0.28,0.24 block=no
+  box SCENE/dlbl011.bmp 1.06 0.4 2.15 1.17 0.1 0.05 metres=1.6 tint=0.56,0.43,0.35 block=no
+  box SCENE/dlbl011.bmp 1.1 0.4 2.13 0.81 0.1 0.05 metres=1.2 tint=0.36,0.28,0.24 block=no
+  box SCENE/dlbl011.bmp 1.09 0.5 2.15 1.25 0.1 0.05 metres=1.6 tint=0.56,0.43,0.35 block=no
+  box SCENE/dlbl011.bmp 1.04 0.5 2.13 0.87 0.1 0.05 metres=1.2 tint=0.36,0.28,0.24 block=no
+  box SCENE/dlbl011.bmp 1.13 0.6 2.15 1.2 0.1 0.05 metres=1.6 tint=0.56,0.43,0.35 block=no
+  box SCENE/dlbl011.bmp 1.09 0.6 2.13 0.82 0.1 0.05 metres=1.2 tint=0.36,0.28,0.24 block=no
+  box SCENE/dlbl011.bmp 1.04 0.69 2.15 1.27 0.1 0.05 metres=1.6 tint=0.56,0.43,0.35 block=no
+  box SCENE/dlbl011.bmp 1.03 0.69 2.13 0.88 0.1 0.05 metres=1.2 tint=0.36,0.28,0.24 block=no
+  box SCENE/dlbl011.bmp 1.07 0.79 2.15 1.33 0.1 0.05 metres=1.6 tint=0.56,0.43,0.35 block=no
+  box SCENE/dlbl011.bmp 1.07 0.79 2.13 0.94 0.1 0.05 metres=1.2 tint=0.36,0.28,0.24 block=no
+  box SCENE/dlbl011.bmp 1.11 0.88 2.15 1.27 0.1 0.05 metres=1.6 tint=0.56,0.43,0.35 block=no
+  box SCENE/dlbl011.bmp 1.12 0.88 2.13 0.87 0.1 0.05 metres=1.2 tint=0.36,0.28,0.24 block=no
+  box SCENE/dlbl011.bmp 1.14 0.98 2.15 1.32 0.1 0.05 metres=1.6 tint=0.56,0.43,0.35 block=no
+  box SCENE/dlbl011.bmp 1.06 0.98 2.13 0.91 0.1 0.05 metres=1.2 tint=0.36,0.28,0.24 block=no
+  box SCENE/dlbl011.bmp 1.06 1.08 2.15 1.24 0.1 0.05 metres=1.6 tint=0.56,0.43,0.35 block=no
+  box SCENE/dlbl011.bmp 1.1 1.08 2.13 0.84 0.1 0.05 metres=1.2 tint=0.36,0.28,0.24 block=no
+  box SCENE/dlbl011.bmp 1.09 1.17 2.15 1.27 0.1 0.05 metres=1.6 tint=0.56,0.43,0.35 block=no
+  box SCENE/dlbl011.bmp 1.04 1.17 2.13 0.87 0.1 0.05 metres=1.2 tint=0.36,0.28,0.24 block=no
+  box SCENE/dlbl011.bmp 1.13 1.27 2.15 1.3 0.1 0.05 metres=1.6 tint=0.56,0.43,0.35 block=no
+  box SCENE/dlbl011.bmp 1.09 1.27 2.13 0.91 0.1 0.05 metres=1.2 tint=0.36,0.28,0.24 block=no
+  box SCENE/dlbl011.bmp 1.04 1.36 2.15 1.21 0.1 0.05 metres=1.6 tint=0.56,0.43,0.35 block=no
+  box SCENE/dlbl011.bmp 1.03 1.36 2.13 0.82 0.1 0.05 metres=1.2 tint=0.36,0.28,0.24 block=no
+  box SCENE/dlbl011.bmp 1.07 1.46 2.15 1.19 0.1 0.05 metres=1.6 tint=0.56,0.43,0.35 block=no
+  box SCENE/dlbl011.bmp 1.07 1.46 2.13 0.82 0.1 0.05 metres=1.2 tint=0.36,0.28,0.24 block=no
+  box SCENE/dlbl011.bmp 1.11 1.56 2.15 1.17 0.1 0.05 metres=1.6 tint=0.56,0.43,0.35 block=no
+  box SCENE/dlbl011.bmp 1.12 1.56 2.13 0.82 0.1 0.05 metres=1.2 tint=0.36,0.28,0.24 block=no
+  box SCENE/dlbl011.bmp 1.14 1.65 2.15 1.03 0.1 0.05 metres=1.6 tint=0.56,0.43,0.35 block=no
+  box SCENE/dlbl011.bmp 1.06 1.65 2.13 0.71 0.1 0.05 metres=1.2 tint=0.36,0.28,0.24 block=no
+  box SCENE/dlbl011.bmp 1.06 1.75 2.15 1.02 0.1 0.05 metres=1.6 tint=0.56,0.43,0.35 block=no
+  box SCENE/dlbl011.bmp 1.1 1.75 2.13 0.71 0.1 0.05 metres=1.2 tint=0.36,0.28,0.24 block=no
+  box SCENE/dlbl011.bmp 1.09 1.84 2.15 1 0.1 0.05 metres=1.6 tint=0.56,0.43,0.35 block=no
+  box SCENE/dlbl011.bmp 1.04 1.84 2.13 0.71 0.1 0.05 metres=1.2 tint=0.36,0.28,0.24 block=no
+  box SCENE/dlbl011.bmp 1.13 1.94 2.15 0.86 0.1 0.05 metres=1.6 tint=0.56,0.43,0.35 block=no
+  box SCENE/dlbl011.bmp 1.09 1.94 2.13 0.59 0.1 0.05 metres=1.2 tint=0.36,0.28,0.24 block=no
+  box SCENE/dlbl011.bmp 1.04 2.04 2.15 0.84 0.1 0.05 metres=1.6 tint=0.56,0.43,0.35 block=no
+  box SCENE/dlbl011.bmp 1.03 2.04 2.13 0.59 0.1 0.05 metres=1.2 tint=0.36,0.28,0.24 block=no
+  box SCENE/dlbl011.bmp 1.07 2.13 2.15 0.7 0.1 0.05 metres=1.6 tint=0.56,0.43,0.35 block=no
+  box SCENE/dlbl011.bmp 1.07 2.13 2.13 0.47 0.1 0.05 metres=1.2 tint=0.36,0.28,0.24 block=no
+  box SCENE/dlbl011.bmp 1.11 2.23 2.15 0.68 0.1 0.05 metres=1.6 tint=0.56,0.43,0.35 block=no
+  box SCENE/dlbl011.bmp 1.12 2.23 2.13 0.48 0.1 0.05 metres=1.2 tint=0.36,0.28,0.24 block=no
+  box SCENE/dlbl011.bmp 1.14 2.32 2.15 0.67 0.1 0.05 metres=1.6 tint=0.56,0.43,0.35 block=no
+  box SCENE/dlbl011.bmp 1.06 2.32 2.13 0.48 0.1 0.05 metres=1.2 tint=0.36,0.28,0.24 block=no
+  box SCENE/dlbl011.bmp 1.06 2.42 2.15 0.53 0.1 0.05 metres=1.6 tint=0.56,0.43,0.35 block=no
+  box SCENE/dlbl011.bmp 1.1 2.42 2.13 0.36 0.1 0.05 metres=1.2 tint=0.36,0.28,0.24 block=no
+  lathe SCENE/dlbl011.bmp 1.05 0.8 2.12 sides=12 rough=0.02 metres=0.6 tint=0.4,0.31,0.26 block=no : 0.03 0 | 0.24 0.1 | 0.28 0.24 | 0.2 0.4 | 0 0.46
+  lathe SCENE/di03.bmp 1.05 1.0 1.86 sides=10 metres=0.3 tint=0.5,0.38,0.3 block=no : 0.04 -0.04 | 0.06 0 | 0.04 0.04
+  box SCENE/di03.bmp 1.05 0.965 1.79 0.055 0.055 0.03 tint=0.02,0.02,0.02 block=no
+  box SCENE/br018.bmp 1 0.36 0.55 0.6 0.07 0.34 turn=0 tint=1.1,0.85,0.6
+  box SCENE/br018.bmp 1 -0.02 0.55 0.42 0.06 0.28 turn=0 tint=1,0.75,0.5 block=no
+  box SCENE/br018.bmp 1 0 0.55 0.16 0.4 0.16 turn=0 tint=1,0.75,0.5 block=no
+  lathe SCENE/dd025.bmp 1.65 0 0.7 sides=12 metres=0.6 tint=0.95,0.62,0.45 block=no : 0.07 0 | 0.18 0.07 | 0.2 0.14 | 0.16 0.13 | 0 0.06
+  lathe SCENE/assd004.bmp 1.65 0.1 0.7 sides=10 metres=0.3 tint=1.7,1.5,1.1 block=no : 0.17 0 | 0 0.02
+  lamp fire 0.6 1.9 0 9 0.9
+  box SCENE/dlbl011.bmp 1.0 0.005 0.2 0.8 0.012 0.5 metres=1 tint=0.55,0.42,0.34 block=no
+end
+set puddles 0 0 turn=0
+  lathe SCENE/water.bmp -2.6 0.015 1.6 sides=13 metres=3 tint=1.3,1.15,1.05 block=no : 0.7 0 | 0 0.006
+  lathe SCENE/water.bmp 1.9 0.015 0.4 sides=13 metres=3 tint=1.3,1.15,1.05 block=no : 1 0 | 0 0.006
+  lathe SCENE/water.bmp 4.2 0.015 2.4 sides=13 metres=3 tint=1.3,1.15,1.05 block=no : 0.6 0 | 0 0.006
+  lathe SCENE/water.bmp -4.6 0.015 -1.6 sides=13 metres=3 tint=1.3,1.15,1.05 block=no : 0.9 0 | 0 0.006
+  lathe SCENE/water.bmp 0.4 0.015 -3.4 sides=13 metres=3 tint=1.3,1.15,1.05 block=no : 0.6 0 | 0 0.006
+end
+prop banana -6.4 9 scale=0.85
+prop banana 6.6 10 scale=0.8
+prop shade-tree -11 4 scale=0.5
+scatter jungle,jungle-low 10 0 0 26 beyond=13 keep=4 apart=6 size=0.34,0.52 tint=0.75,0.85,0.7
+scatter oil-palms 4 0 0 24 beyond=13 keep=4 apart=9 size=0.3,0.42
+scatter thicket-low 24 0 0 20 beyond=11 keep=2.6 apart=2.4 size=0.45,0.9
+scatter fan-palm 14 0 0 19 beyond=10 keep=2.2 apart=2 size=0.7,1.2
+scatter 4002484 6 0 0 18 beyond=11 keep=2.5 apart=3 size=0.9,1.4 block=no
+scatter tuft 24 0 0 18 beyond=9 keep=1.8 apart=1.4 size=1.2,2 tint=1,1,0.8 block=no
+place entrance -4.4 -19 9
+place packmaster -5.6 -8 45
+thing wall -2 8.2 1 kind=look
+thing stool 1.9 6.4 0.8 kind=look
+thing hole 0.4 8.3 0.8 kind=look

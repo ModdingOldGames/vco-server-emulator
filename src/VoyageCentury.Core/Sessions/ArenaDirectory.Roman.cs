@@ -145,7 +145,7 @@ public sealed partial class ArenaDirectory
                 if (!record.Titles.Contains(RomanRule.Title)) record.Titles.Add(RomanRule.Title);
                 if (online != null) online.SetMoney((int)Math.Min(int.MaxValue, (long)online.Money + RomanChampionSilver));
                 else record.Bank = (int)Math.Min(int.MaxValue, (long)record.Bank + RomanChampionSilver);
-                online?.SystemMessage($"You win the title {RomanRule.Title} and {RomanChampionSilver} silver coins.", SystemMessageKind.System);
+                online?.SystemMessage($"You win the title {RomanRule.Title} and {RomanChampionSilver:N0} silver coins.", SystemMessageKind.System);
                 online?.Save();
                 _context.Accounts.Save();
             }

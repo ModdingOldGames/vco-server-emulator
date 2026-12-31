@@ -51,6 +51,12 @@ public sealed partial class ClientSession
     public void ReturnHome()
     {
         if (ArenaDirectory.Of(Context).LeaveForWayIn(this)) return;
+        // from an expedition one goes home to its Waymaster, in the city one set out from, whatever is aboard; in the middle of a fight the old way out stays
+        if (Overland.Of(this) is { Fight.Length: 0 })
+        {
+            OverlandEnds("early", travel: true);
+            return;
+        }
         int home = Context.Settings.World.StartScene;
         if (BoughtGoodsAboard && !AtSea && !OnBoardingDeck)
         {
@@ -77,7 +83,7 @@ public sealed partial class ClientSession
         NavGrid? grid = MovementGrid;
         bool Walks(float tx, float tz) => grid == null || grid.FindPath(x, z, tx, tz) != null;
         bool Open(SceneLink link) => link.TargetScene > 0 && link.Instance.Length == 0 && Context.Data.Scenes.Exists(link.TargetScene)
-            && (link.Fee <= 0 || Money >= link.Fee) && (link.RequiredItem.Length == 0 || OwnedAnywhere(link.RequiredItem) > 0);
+            && Money >= FeeOf(link) && (link.RequiredItem.Length == 0 || OwnedAnywhere(link.RequiredItem) > 0);
         bool Harbour(int scene) => Dockers(scene).Any() || Links.InScene(scene).Any(Berth);
         bool Berth(SceneLink link) => Open(link) && (link.Sail || Context.Data.Scenes.IsSea(link.TargetScene));
         IEnumerable<NpcDefinition> Dockers(int scene) => Context.Data.Npcs.Values.Where(npc => npc.Scene == scene

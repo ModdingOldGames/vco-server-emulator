@@ -1,0 +1,100 @@
+# Tripoli 10, The Temple That Pressed Oil: two great stone uprights with a third across, square holes in them, a stone table with a round groove and a spout, an old olive over it
+use ../pieces.txt
+use pieces.txt
+trail 1992810 tripoli-temple
+title The Altar in the Olive Hills
+size 48 48
+seed 8110
+climate north-africa
+hour 16.2
+haze 0.18
+tint tint=1.2,1.08,0.92
+music 1006_1.ogg
+sound SE4055 0 0 40
+state press none|beam
+state lamp off|on
+hills 0.5 14
+far 13
+level 0 5 8 soft=5
+layer earth SCENE/di01.bmp metres=5
+layer stone SCENE/JQ004.bmp metres=4 patch=8,0.3
+layer path SCENE/assd004.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.7,1.1 side=yes
+path 3 : 6 -34 | 5 -18 | 2 -8 | 0 -1
+set gate -0.6 8.2 turn=8
+  box SCENE/JQ004.bmp -1.15 -0.5 0 0.95 5.4 1.15 rough=0.05 metres=2 tint=1.35,1.2,0.95
+  box SCENE/JQ004.bmp 1.15 -0.5 0 0.95 5.4 1.15 rough=0.05 metres=2 tint=1.35,1.2,0.95
+  box SCENE/JQ004.bmp 0 4.85 0 4.1 0.85 1.35 rough=0.05 metres=2 tint=1.35,1.2,0.95 block=no
+  box SCENE/JQ005.bmp -0.67 1.15 0 0.06 0.34 0.36 metres=1 tint=0.14,0.11,0.09 block=no
+  box SCENE/JQ005.bmp 0.67 1.15 0 0.06 0.34 0.36 metres=1 tint=0.14,0.11,0.09 block=no
+  box SCENE/JQ005.bmp -0.67 2 0 0.06 0.34 0.36 metres=1 tint=0.14,0.11,0.09 block=no
+  box SCENE/JQ005.bmp 0.67 2 0 0.06 0.34 0.36 metres=1 tint=0.14,0.11,0.09 block=no
+  box SCENE/JQ005.bmp -1.15 1.15 -0.58 0.34 0.34 0.05 metres=1 tint=0.14,0.11,0.09 block=no
+  box SCENE/JQ005.bmp 1.15 1.15 -0.58 0.34 0.34 0.05 metres=1 tint=0.14,0.11,0.09 block=no
+  box SCENE/JQ005.bmp -1.15 2 -0.58 0.34 0.34 0.05 metres=1 tint=0.14,0.11,0.09 block=no
+  box SCENE/JQ005.bmp 1.15 2 -0.58 0.34 0.34 0.05 metres=1 tint=0.14,0.11,0.09 block=no
+end
+set table -0.4 4.6 turn=8
+  box SCENE/JQ004.bmp 0 -0.3 0 2.5 1 2.3 rough=0.05 metres=2 tint=1.35,1.2,0.95
+  lathe SCENE/JQ005.bmp 0 0.7 0.05 sides=26 metres=1 tint=0.2,0.15,0.08 block=no : 0.98 0 | 0.98 0.012 | 0 0.012
+  lathe SCENE/JQ004.bmp 0 0.7 0.05 sides=26 metres=2 tint=1.4,1.25,1.0 block=no : 0.82 0 | 0.82 0.03 | 0 0.03
+  box SCENE/JQ004.bmp 0 0.52 -1.3 0.42 0.2 0.5 rough=0.05 metres=2 tint=1.35,1.2,0.95 block=no
+  box SCENE/JQ005.bmp 0 0.715 -1.25 0.13 0.015 0.7 metres=1 tint=0.2,0.15,0.08 block=no
+  box SCENE/JQ005.bmp 0 0.36 -1.56 0.03 0.34 0.03 metres=1 tint=0.35,0.28,0.06 block=no
+  lathe SCENE/JQ005.bmp 0 -0.02 -1.6 sides=14 metres=1 tint=0.2,0.16,0.1 block=no : 0.6 0 | 0.5 0.035 | 0 0.04
+  lathe SCENE/JQ005.bmp 0 0.73 0.05 sides=5 metres=0.3 tint=0.28,0.18,0.26 block=no : 0 0 | 0.045 0.03 | 0 0.08
+  lathe SCENE/JQ005.bmp 0.108 0.73 -0.068 sides=5 metres=0.3 tint=0.3,0.32,0.18 block=no : 0 0 | 0.045 0.03 | 0 0.08
+  lathe SCENE/JQ005.bmp -0.225 0.73 0.07 sides=5 metres=0.3 tint=0.3,0.32,0.18 block=no : 0 0 | 0.045 0.03 | 0 0.08
+  lathe SCENE/JQ005.bmp 0.22 0.73 0.219 sides=5 metres=0.3 tint=0.28,0.18,0.26 block=no : 0 0 | 0.045 0.03 | 0 0.08
+  lathe SCENE/JQ005.bmp -0.056 0.73 -0.265 sides=5 metres=0.3 tint=0.3,0.32,0.18 block=no : 0 0 | 0.045 0.03 | 0 0.08
+  lathe SCENE/JQ005.bmp -0.192 0.73 0.352 sides=5 metres=0.3 tint=0.3,0.32,0.18 block=no : 0 0 | 0.045 0.03 | 0 0.08
+  lathe SCENE/JQ005.bmp 0.378 0.73 -0.052 sides=5 metres=0.3 tint=0.28,0.18,0.26 block=no : 0 0 | 0.045 0.03 | 0 0.08
+  lathe SCENE/JQ005.bmp -0.376 0.73 -0.145 sides=5 metres=0.3 tint=0.3,0.32,0.18 block=no : 0 0 | 0.045 0.03 | 0 0.08
+  lathe SCENE/JQ005.bmp 0.155 0.73 0.475 sides=5 metres=0.3 tint=0.3,0.32,0.18 block=no : 0 0 | 0.045 0.03 | 0 0.08
+  lathe SCENE/JQ005.bmp 0.183 0.73 -0.394 sides=5 metres=0.3 tint=0.28,0.18,0.26 block=no : 0 0 | 0.045 0.03 | 0 0.08
+  lathe SCENE/JQ005.bmp -0.458 0.73 0.265 sides=5 metres=0.3 tint=0.3,0.32,0.18 block=no : 0 0 | 0.045 0.03 | 0 0.08
+  lathe SCENE/JQ005.bmp 0.506 0.73 0.209 sides=5 metres=0.3 tint=0.3,0.32,0.18 block=no : 0 0 | 0.045 0.03 | 0 0.08
+  lathe SCENE/JQ005.bmp -0.278 0.73 -0.429 sides=5 metres=0.3 tint=0.28,0.18,0.26 block=no : 0 0 | 0.045 0.03 | 0 0.08
+  lathe SCENE/JQ005.bmp -0.124 0.73 0.613 sides=5 metres=0.3 tint=0.3,0.32,0.18 block=no : 0 0 | 0.045 0.03 | 0 0.08
+  lathe SCENE/JQ005.bmp 0.49 0.73 -0.295 sides=5 metres=0.3 tint=0.3,0.32,0.18 block=no : 0 0 | 0.045 0.03 | 0 0.08
+  lathe SCENE/JQ005.bmp -0.615 0.73 -0.029 sides=5 metres=0.3 tint=0.28,0.18,0.26 block=no : 0 0 | 0.045 0.03 | 0 0.08
+  lathe SCENE/JQ005.bmp 0.413 0.73 0.539 sides=5 metres=0.3 tint=0.3,0.32,0.18 block=no : 0 0 | 0.045 0.03 | 0 0.08
+  lathe SCENE/JQ005.bmp 0.027 0.73 -0.609 sides=5 metres=0.3 tint=0.3,0.32,0.18 block=no : 0 0 | 0.045 0.03 | 0 0.08
+  lathe SCENE/JQ005.bmp -0.479 0.73 0.531 sides=5 metres=0.3 tint=0.28,0.18,0.26 block=no : 0 0 | 0.045 0.03 | 0 0.08
+  lathe SCENE/JQ005.bmp 0.697 0.73 0.017 sides=5 metres=0.3 tint=0.3,0.32,0.18 block=no : 0 0 | 0.045 0.03 | 0 0.08
+  lathe SCENE/JQ005.bmp -0.55 0.73 -0.408 sides=5 metres=0.3 tint=0.3,0.32,0.18 block=no : 0 0 | 0.045 0.03 | 0 0.08
+  lathe SCENE/JQ005.bmp 0.098 0.73 0.777 sides=5 metres=0.3 tint=0.28,0.18,0.26 block=no : 0 0 | 0.045 0.03 | 0 0.08
+  lathe SCENE/br016.bmp 0 0.73 0.05 sides=16 metres=0.5 tint=1.0,0.8,0.5 when=press=beam block=no : 0.62 0 | 0.66 0.05 | 0.62 0.11 | 0 0.11
+  lathe SCENE/br016.bmp 0 0.85 0.05 sides=16 metres=0.5 tint=1.0,0.8,0.5 when=press=beam block=no : 0.62 0 | 0.66 0.05 | 0.62 0.11 | 0 0.11
+  lathe SCENE/br016.bmp 0 0.97 0.05 sides=16 metres=0.5 tint=1.0,0.8,0.5 when=press=beam block=no : 0.62 0 | 0.66 0.05 | 0.62 0.11 | 0 0.11
+  lathe SCENE/br016.bmp 0 1.09 0.05 sides=16 metres=0.5 tint=1.0,0.8,0.5 when=press=beam block=no : 0.62 0 | 0.66 0.05 | 0.62 0.11 | 0 0.11
+  box SCENE/ays030.bmp 0 1.3 -0.6 0.3 0.32 7.4 lean=5 metres=1.4 tint=1.1,0.95,0.8 when=press=beam block=no
+  box SCENE/ays030.bmp 0 0.6 -3.7 0.05 0.7 0.05 metres=0.4 when=press=beam block=no
+  box SCENE/JQ004.bmp 0 0.05 -3.7 0.7 0.6 0.6 rough=0.05 metres=2 tint=1.35,1.2,0.95 when=press=beam block=no
+  lathe SCENE/assd004.bmp 0.95 0.7 -0.85 sides=10 metres=0.4 tint=0.9,0.62,0.44 when=lamp=on block=no : 0 0 | 0.12 0 | 0.16 0.05 | 0.08 0.09 | 0.03 0.1
+  lamp flames .95 .86 -.85 5 0.8 when=lamp=on
+end
+set sheet 2.2 3 turn=-20
+  box SCENE/JQ004.bmp 0 -0.2 0 0.95 0.75 0.75 rough=0.05 metres=2 tint=1.35,1.2,0.95
+  box SCENE/assd004.bmp 0 0.555 0 0.42 0.012 0.55 turn=12 metres=1 tint=1.7,1.6,1.35 block=no
+  lathe SCENE/JQ009.bmp 0.05 0.565 0.12 sides=7 metres=0.4 block=no : 0 0 | 0.07 0.02 | 0.05 0.06 | 0 0.07
+  box SCENE/JQ005.bmp -0.02 0.568 -0.14 0.26 0.004 0.018 turn=12 metres=1 tint=0.15,0.12,0.1 block=no
+  box SCENE/JQ005.bmp -0.02 0.568 -0.06 0.21 0.004 0.018 turn=12 metres=1 tint=0.15,0.12,0.1 block=no
+  box SCENE/JQ005.bmp -0.02 0.568 0.02 0.16 0.004 0.018 turn=12 metres=1 tint=0.15,0.12,0.1 block=no
+end
+prop leafy 1.9 7.0 scale=0.42 turn=40 tint=0.92,0.95,0.8
+set ruins 7 9 turn=30
+  box SCENE/JQ004.bmp 0 -0.4 0 1 2.6 1.1 rough=0.05 metres=2 tint=1.35,1.2,0.95
+  box SCENE/JQ004.bmp 2.6 -0.3 0.6 3.6 0.9 1.1 lean=6 turn=20 rough=0.05 metres=2 tint=1.35,1.2,0.95
+  box SCENE/JQ004.bmp -3 -0.3 3 1 4.6 1.1 rough=0.05 metres=2 tint=1.35,1.2,0.95
+  box SCENE/JQ004.bmp -0.8 -0.3 3 1 4.4 1.1 rough=0.05 metres=2 tint=1.35,1.2,0.95
+  box SCENE/JQ004.bmp -1.9 4.1 3 3.9 0.8 1.25 rough=0.05 metres=2 tint=1.35,1.2,0.95 block=no
+end
+rocks SCENE/JQ004.bmp 40 0.2 0.7 0 0 28 keep=1 metres=1.6 tint=1.3,1.15,0.9
+scatter leafy 30 0 0 40 beyond=11 keep=3.5 apart=5 size=0.26,0.42 tint=0.92,0.95,0.8
+scatter broom,4000553 26 0 0 28 beyond=8 keep=2.5 apart=2 size=0.4,0.8
+place entrance 5.4 -20 350
+place packmaster 7.0 -11 330
+thing altar -.4 2.0 1.3 kind=look
+thing uprights -3.2 7.2 1.2 kind=look
+thing sheet 2.6 2.0 1.0 kind=look

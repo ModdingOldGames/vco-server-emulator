@@ -1,0 +1,55 @@
+[
+  {
+    "Name": "OVR1312",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 191702,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 8,
+    "Ingredients": [
+      {
+        "Name": "OVR1310",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003437",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003421",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR1306",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): beans from the embers of Alexandria"
+  },
+  {
+    "Name": "OVR1313",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 140201,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 8,
+    "Ingredients": [
+      {
+        "Name": "OVR1311",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003434",
+        "Amount": 2,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR1307",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): tamarind water of Alexandria"
+  }
+]

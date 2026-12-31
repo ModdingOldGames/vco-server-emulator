@@ -161,6 +161,12 @@ public sealed class NpcDefinition
     public int Room { get; set; }
     [System.Text.Json.Serialization.JsonIgnore]
     public OpenVCO.Formats.Scenes.RoomWhen When { get; set; } = OpenVCO.Formats.Scenes.RoomWhen.Always;
+    /// <summary>He sits: on the seat at his spot (SeatBoard keeps it for him), or on the ground (somebody met on an overland expedition).</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public bool Sits { get; set; }
+    /// <summary>What one of our own animals carries, 0 to 4 (OwnAnimals).</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int PackLoad { get; set; }
     /// <summary>One of the companies' people who is there only for a captain at that point of the story (ClientSession.RememberedAny).</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public List<string> Story { get; set; } = [];
@@ -174,9 +180,21 @@ public sealed class NpcOption
 
 public sealed class MonsterDefinition
 {
+    /// <summary>Its own milliseconds between blows, taken as they are (an expedition enemy: 2000); null = the world's rule
+    /// (CombatRules.MonsterAttackMilliseconds, CombatRuleSet.MonsterLivePace).</summary>
+    public int? BlowEveryMs { get; set; }
+
     /// <summary>The bounty this monster stands for: only its holder and his party see it (BountyDirectory); null = everybody's.</summary>
     [System.Text.Json.Serialization.JsonIgnore]
     public Sessions.BountyTarget? Bounty { get; set; }
+    /// <summary>The one copy of its scene in which it exists (an enemy of an overland expedition); 0 = in all.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int OnlyCopy { get; set; }
+    /// <summary>The quests this one counts for and is a target of (a weaker foe that stands for one quest); empty = all.</summary>
+    public List<int> OnlyFor { get; set; } = [];
+    public bool CountsFor(int quest) => OnlyFor.Count == 0 || OnlyFor.Contains(quest);
+    /// <summary>The ordinary kind whose weapon it carries when its own name says nothing (MonsterArms); "" = by its name.</summary>
+    public string Kin { get; set; } = "";
     public int Id { get; set; }
     public int Scene { get; set; }
     public int Model { get; set; }
@@ -198,10 +216,15 @@ public sealed class MonsterDefinition
     /// <summary>Kill EXP (2005 17173 table or the gaps3 curve): paid on the kill and per hit as damage / max HP x KillExp; 0 = the
     /// old damage x (level + 1) x CombatExperiencePerDamage rule.</summary>
     public int KillExp { get; set; }
+    /// <summary>What it pays of the usual vocation experience of a kill (DungeonVocation.Mark).</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public int VocationPercent { get; set; } = 100;
     /// <summary>AI target priority 血少: the monster turns on the lowest-HP player in reach.</summary>
     public bool TargetLowestHp { get; set; }
     /// <summary>Poison level of the 17173 table (0 = never poisons); -1 = unknown (the name rule of MonsterDebuff).</summary>
     public int PoisonLevel { get; set; } = -1;
+    /// <summary>What it does beside its blows is written down where it is fought (expeditions): the name rules of MonsterDebuff leave it alone.</summary>
+    public bool OwnEffects { get; set; }
     public int Attack { get; set; } = 3;
     public int Defence { get; set; }
     public int Hit { get; set; }
@@ -229,6 +252,9 @@ public sealed class MonsterDefinition
     public bool TownGuard { get; set; }
     /// <summary>How far it strikes from (m); 0 = melee (CombatRuleSet.MeleeReach). A guard's long gun shoots from afar.</summary>
     public float Reach { get; set; }
+    /// <summary>It fights beside you, but shoots at whom it can not strike: a shot in percent of its blow, up to ShotReach metres; 0 = no gun.</summary>
+    public int ShotPercent { get; set; }
+    public const float ShotReach = 12;
     /// <summary>Heading it stands with at spawn, tenths of a degree (0 = +Z, clockwise); -1 = none (turns as it moves).</summary>
     public int Facing { get; set; } = -1;
     /// <summary>Its own idle wander radius (m), e.g. a patrolling guard's beat (CityGuards); 0 = CombatRuleSet.MonsterWanderRadius; negative = holds its post.</summary>
@@ -436,12 +462,17 @@ public sealed class GameData
         int newGoods = GeneratedContent.MergeGoods(settings, items.Goods);
         // pets (docs/pets.md): the Pet Merchants, the pet goods and the tamable animals, before the placement fixes below
         PetCatalog.For(settings).Install(npcs, monsters, items);
+        PackAnimalCatalog.For(settings).Install(npcs);
         Log.Info("Content", $"NPCs {handNpcs} hand-made + {newNpcs} generated, monsters {handMonsters} + {newMonsters}, goods {handGoods} + {newGoods}");
         var sceneFiles = new SceneFiles(settings.ResourcePath);
         // Instance floors whose monsters are weaker than documented (InstanceDefinition.MonsterHpPercent: the BBO swing pace).
         foreach (InstanceDefinition instance in InstanceData.Load(settings, sceneFiles).Instances.Where(i => i.MonsterHpPercent is > 0 and not 100))
             foreach (MonsterDefinition monster in monsters.Values.Where(m => instance.Has(m.Scene) && m.Hp > 0))
                 monster.Hp = Math.Max(1, (int)((long)monster.Hp * instance.MonsterHpPercent / 100));
+        // Floor bosses set outright (InstanceDefinition.BossHp)
+        foreach (InstanceDefinition instance in InstanceData.Load(settings, sceneFiles).Instances.Where(i => i.BossHp.Count > 0))
+            foreach (MonsterDefinition monster in monsters.Values.Where(m => instance.Has(m.Scene) && instance.BossHp.ContainsKey(m.Name)))
+                monster.Hp = instance.BossHp[monster.Name];
         var fixes = new List<ContentFixes.PlacementFix>();
         int spread = ContentFixes.SpreadStacked(monsters, fixes);
         int filled = ContentFixes.FillEmptyInstances(settings, sceneFiles, monsters, fixes);
@@ -452,6 +483,8 @@ public sealed class GameData
         if (spread + filled + snapped + townless > 0)
             Log.Info("Content", $"{spread} stacked monsters spread out, {filled} placed in empty instances, {snapped} moved off blocked ground or set onto it, {townless} moved out of towns ({snapWatch.ElapsedMilliseconds} ms)");
         BuffCatalog buffs = BuffCatalog.Load(settings);
+        foreach (OverlandEffect effect in OverlandBook.For(settings).Effects.Effects)
+            buffs.ByKey[effect.Key] = new BuffDefinition { Key = effect.Key, Debuff = effect.Debuff, Title = effect.Title, Text = effect.Text, Seconds = OverlandBook.For(settings).Effects.AfterSeconds, SecondsSource = "ours", Effects = effect.Effects };
         CashShopPolicy cashShop = CashShopPolicy.Load(settings);
         AddApothecary(npcs, buffs, items, cashShop);
         (int drawingsSold, int drawingsDropped) = RecipeBook.For(settings).PlaceDrawings(npcs.Values, RecipeBook.ObtainableElsewhere(settings));
@@ -478,6 +511,22 @@ public sealed class GameData
         if (listedHidden > 0) Log.Info("Content", $"{listedHidden} NPC(s) of {NpcPresence.HiddenListFile} kept out of the world");
         WorkStuntCatalog.Load(settings, buffs);
         GameRules rules = GameRules.Load(settings);
+        rules.Vocation.Dungeons.Mark(monsters.Values);
+        Dictionary<int, string> cityKeys = GeneratedContent.PortCityKeys(settings);
+        foreach ((int scene, string key) in rules.CityNames) cityKeys[scene / 1000] = key;
+        Dictionary<int, NobleCourt> courts = AddNobleCourts(npcs, rules.Nobility);
+        // personal names and titles, last: every NPC exists now (docs/npc-names.md)
+        int named = NpcNames.Apply(settings, npcs, events);
+        if (named > 0) Log.Info("Content", $"{named} of {npcs.Count} NPCs named ({NpcNames.TablePath(settings)})");
+        BountyBoards.Install(settings, npcs, sceneFiles.Exists);
+        StoryMonsters.Install(settings, sceneFiles, monsters);
+        RoomCatalog.Load(settings).AddMonsters(monsters);
+        RoomCatalog.Load(settings).AddPeople(npcs, monsters.Values, rules.Combat);
+        CompanyBook.For(settings).AddPeople(npcs);
+        OverlandBook.For(settings).AddPeople(npcs, settings.World.OverlandUnfinished);
+        OutfitVendors? outfits = OutfitVendors.Install(settings, npcs, items); // before anything reads the shelves
+        CompanyShipBook.For(settings).AddOffers(npcs);
+        // the guards last: posts and patrols keep clear of everybody who stands in a town, also of the people added above
         var townGuards = new CityGuards.TownReport();
         var patrols = new CityGuards.PatrolReport();
         int guards = CityGuards.Install(settings, SceneLinks.Load(settings), monsters, rules.Pvp, npcs, townGuards, patrols, rules.Combat);
@@ -490,19 +539,6 @@ public sealed class GameData
             int patrolling = patrols.Routes.Sum(r => r.Guards.Count);
             Log.Info("Content", $"{guards} city guards: {guards - townGuards.Placed - patrolling} at the suburb gates, {townGuards.Placed} in {townGuards.PlacedByScene.Count} towns ({townGuards.Skipped.Count} town posts skipped), {patrolling} on {patrols.Routes.Count} patrols ({patrols.Milliseconds:0} ms) (CityGuards)");
         }
-        Dictionary<int, string> cityKeys = GeneratedContent.PortCityKeys(settings);
-        foreach ((int scene, string key) in rules.CityNames) cityKeys[scene / 1000] = key;
-        Dictionary<int, NobleCourt> courts = AddNobleCourts(npcs, rules.Nobility);
-        // personal names and titles, last: every NPC exists now (docs/npc-names.md)
-        int named = NpcNames.Apply(settings, npcs, events);
-        if (named > 0) Log.Info("Content", $"{named} of {npcs.Count} NPCs named ({NpcNames.TablePath(settings)})");
-        BountyBoards.Install(settings, npcs, sceneFiles.Exists);
-        StoryMonsters.Install(settings, sceneFiles, monsters);
-        RoomCatalog.Load(settings).AddMonsters(monsters);
-        RoomCatalog.Load(settings).AddPeople(npcs, monsters.Values, rules.Combat);
-        CompanyBook.For(settings).AddPeople(npcs);
-        OutfitVendors? outfits = OutfitVendors.Install(settings, npcs, items); // before anything reads the shelves
-        CompanyShipBook.For(settings).AddOffers(npcs);
         var data = new GameData
         {
             Courts = courts,
@@ -510,6 +546,7 @@ public sealed class GameData
             Creation = Read<CreationData>(folder, "creation.json"),
             Items = items,
             Outfits = outfits,
+            OffTheShelves = outfits != null ? [] : WeaponVendorTable.Read(settings).Lines.SelectMany(line => line.Items).ToHashSet(StringComparer.Ordinal),
             Npcs = npcs,
             Monsters = new MonsterTable(monsters),
             PlacementFixes = fixes,
@@ -529,7 +566,11 @@ public sealed class GameData
             CityKeys = cityKeys,
             SceneNameKeys = GeneratedContent.SceneNameKeys(settings),
         };
+        // Boss waves set outright (InstanceDefinition.BossSummonCount)
+        foreach ((string key, int count) in InstanceData.Load(settings, sceneFiles).Instances.SelectMany(i => i.BossSummonCount))
+            if (data.Research070.Boss(key) is { } boss) boss.SummonCount = count;
         ItemUse.Define(settings, data);
+        DiscoveryBook.Publish(settings);
         data.ShopMadeCaps = ShopMadePrices.Of(rules.Economy, RecipeBook.For(settings), items, npcs.Values);
         // Quests nobody can complete in this world (QuestCompletability) are not offered.
         QuestBook book = QuestBook.For(settings);
@@ -570,6 +611,10 @@ public sealed class GameData
 
     /// <summary>The profession outfits the merchants sell; null while the setting is off (the default).</summary>
     public OutfitVendors? Outfits { get; init; }
+
+    /// <summary>Weapons only the optional shelves sell, while the setting is off: nobody can get one then, so the Codex and the auction
+    /// search leave them out. Empty while it is on.</summary>
+    public IReadOnlySet<string> OffTheShelves { get; init; } = new HashSet<string>();
 
     public int PhotoOf(string name) => Items.Goods.TryGetValue(name, out GoodsDefinition? goods) ? goods.Photo : 0;
 

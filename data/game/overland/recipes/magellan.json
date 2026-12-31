@@ -1,0 +1,60 @@
+[
+  {
+    "Name": "OVR14612",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 170211,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 37,
+    "Ingredients": [
+      {
+        "Name": "IDName00003422",
+        "Amount": 2,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003416",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003435",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR14605",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): mussels from the embers of Magellan Supply Station"
+  },
+  {
+    "Name": "OVR14613",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 170213,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 37,
+    "Ingredients": [
+      {
+        "Name": "IDName00003421",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003435",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003440",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR14606",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): bark tea of Magellan Supply Station"
+  }
+]

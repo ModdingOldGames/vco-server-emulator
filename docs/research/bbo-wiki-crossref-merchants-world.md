@@ -156,6 +156,19 @@ Rebuild silver per tier (rebuild_survey.csv, all ports agree):
 | 11 | 60,000,000 [server guess] | 50,000,000 | **changed to 50,000,000** [bbo-live] |
 | 12 | 90,000,000 [server guess] | 50,000,000 | **changed to 50,000,000** [bbo-live] |
 
+Levels per port (compared 2026-12-27 with ships.json / shipyards.json Rebuilds.Cities; a few level 7 ships have no level in the
+survey and were read by name). All surveyed ports agree but for these known differences, **kept** as they are (coordinator
+2026-12-27):
+
+| Port | Ours | BBO live |
+|---|---|---|
+| Ulleung | 10 | 7-10 |
+| Cruz, New Amsterdam | none (New Amsterdam has no shipyard here) | 11-13 |
+| Genoa | 2-5 | only level 13 ships in the survey |
+| Havana, Lisbon, San Francisco, Zhigu | up to our level 12 at most | also levels 13, 14, 15, 16 (BBO-only ships) |
+
+Algiers, Seville, Tortue, Beijing, Jejudo, Seward and San Diego are not in the survey.
+
 BBO-only ships (Poseidon Interceptor, Apollo Escort Ship, Ares' Battleship 75,000,000; 7-Seas Cruiser, Changyuan, Weiyuan,
 Robert Lee, Grant, Raging Boreas) are not 0.70 and not imported. The rebuild tooltips (hull, sail, sailors, cannons, load
 per ship) are in rebuild_survey.csv for a later stat check against ships.json Classes. Figurehead previews show the same

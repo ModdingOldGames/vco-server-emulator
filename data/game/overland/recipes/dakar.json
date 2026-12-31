@@ -1,0 +1,50 @@
+[
+  {
+    "Name": "OVR12414",
+    "Category": "SKILL_SEWING",
+    "Photo": 190166,
+    "Amount": 1,
+    "Seconds": 3,
+    "SkillLevel": 40,
+    "Ingredients": [
+      {
+        "Name": "IDName00003455",
+        "Amount": 2,
+        "Level": 3
+      },
+      {
+        "Name": "OVR12411",
+        "Amount": 2,
+        "Level": 5
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR12406",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): indigo cloth of Dakar"
+  },
+  {
+    "Name": "OVR12415",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 191623,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 40,
+    "Ingredients": [
+      {
+        "Name": "OVR12413",
+        "Amount": 2,
+        "Level": 5
+      },
+      {
+        "Name": "OVR12412",
+        "Amount": 2,
+        "Level": 5
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR12407",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): millet with dried fish of Dakar"
+  }
+]

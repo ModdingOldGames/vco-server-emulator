@@ -1,0 +1,138 @@
+{
+  "Articles": {
+    "OVR14701": {
+      "Name": "The Basket Maker's Hat",
+      "Like": "OVR478",
+      "Note": "Wound out of rushes, so tightly that it feels like wood, with a dark zigzag round it. It's worn under a carrying strap. It doesn't let a drop in. She tried it out before she let it go.",
+      "Set": {
+        "NeedSkillLevel": 112,
+        "Binding": 1,
+        "AddDF": 95,
+        "AddMaxHP": 2400,
+        "AddDodgeRatio": 7
+      }
+    },
+    "OVR14702": {
+      "Name": "The Lookout's Long Gun",
+      "Like": "IDName00003583",
+      "Note": "The stock's been worn smooth by three winters on a forked stick. There are two thousand small notches in it. Not one of them's for a hit.",
+      "Set": {
+        "NeedSkillLevel": 112,
+        "LongGun": 1,
+        "Binding": 1,
+        "AddAT": 408,
+        "AddHitRatio": 51,
+        "AddMaxHP": 565,
+        "AddCritical": 2
+      }
+    },
+    "OVR14703": {
+      "Name": "The Sword without a Licence",
+      "Like": "IDName00000389",
+      "Note": "A guard's sword from the shore of the Pearl Captain. The seal's been scraped off the blade. Without it, it cuts exactly as well.",
+      "Set": {
+        "NeedSkillLevel": 112,
+        "Binding": 1,
+        "AddAT": 312,
+        "AddDamagePercent": 2,
+        "AddHitRatio": 51,
+        "AddMaxHP": 565
+      }
+    },
+    "OVR14704": {
+      "Name": "Recipe: Baked Agave",
+      "Photo": 190130,
+      "Price": 3100,
+      "Note": "A pit, hot stones, leaves on top, earth on top of that. Then go away for two days. If somebody's standing beside it on the first evening and sniffing, he's the one who gets the small piece.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14705": {
+      "Name": "The Rabbit-Skin Cloak",
+      "Like": "IDName00000756",
+      "Note": "Strips of rabbit skin, twisted and woven together, brown and grey, with the fur on both sides. In the evening it's a cloak, and at night it's a blanket. In August it belongs to somebody else.",
+      "Set": {
+        "NeedSkillLevel": 112,
+        "Binding": 1,
+        "AddDF": 270,
+        "AddMaxHP": 1900,
+        "AddDodgeRatio": 94,
+        "AddAT": 11
+      }
+    },
+    "OVR14706": {
+      "Name": "Recipe: Small Fish with Toasted Seeds",
+      "Photo": 190130,
+      "Price": 3100,
+      "Note": "Shake the seeds in a flat basket with embers, and keep them moving, or you'll need a new basket. Then the fish. One eats them whole. They've had a long walk.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14710": {
+      "Name": "Heart of an Agave",
+      "Photo": 191668,
+      "Price": 125,
+      "Note": "As heavy as a cannonball, and about as easy to eat. After two days in a hot pit it changes its mind.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14711": {
+      "Name": "Basket of Grass Seed",
+      "Photo": 170205,
+      "Price": 110,
+      "Note": "Knocked off the stalks with a paddle, one swing for each step. Whoever drops it has got to start again, on his knees.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14712": {
+      "Name": "Baked Agave",
+      "Photo": 170208,
+      "Price": 3360,
+      "Sp": 672,
+      "Note": "Brown, sweet, and full of threads. One chews it till it's stopped being sweet, and then one knows that one's walked a good way.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR14713": {
+      "Name": "Small Fish with Toasted Seeds",
+      "Photo": 110509,
+      "Price": 2240,
+      "Heal": 2240,
+      "Note": "Crisp, with the head on. There's some sand in it. That's how one knows that they came on foot.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

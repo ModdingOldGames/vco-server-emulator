@@ -1,0 +1,176 @@
+{
+  "Note": "Articles of the expeditions from Basra, all our own (reborn additions, docs/design/expeditions.md 6). The form is that of data/game/overland-articles.json.",
+  "Articles": {
+    "OVR12301": {
+      "Name": "Reed-Cutter's Sword",
+      "Like": "IDName00000361",
+      "Note": "Broad at the end, and cut off at a slant. The reeds have scratched it, all in the same direction. It's never been told that it's a sword.",
+      "Set": {
+        "NeedSkillLevel": 68,
+        "Binding": 1,
+        "AddAT": 111,
+        "AddMaxHP": 350,
+        "AddCritical": 3,
+        "AddHitRatio": 35
+      }
+    },
+    "OVR12302": {
+      "Name": "Palm Climber's Falchion",
+      "Like": "IDName00000403",
+      "Note": "Curved, so that one can reach round a trunk with it. One hand's for the blade, and one's for holding on.",
+      "Set": {
+        "NeedSkillLevel": 68,
+        "Binding": 1,
+        "AddAT": 131,
+        "AddDamagePercent": 3,
+        "AddMaxHP": 350,
+        "AddHitRatio": 35
+      }
+    },
+    "OVR12304": {
+      "Name": "Buffalo Herdsman's Cloak",
+      "Like": "IDName00000695",
+      "Note": "Raw wool, that's hung in the smoke for a few hundred evenings. Mosquitoes keep away from it, and so do some people.",
+      "Set": {
+        "NeedSkillLevel": 68,
+        "Binding": 1,
+        "AddDF": 118,
+        "AddDodgeRatio": 36,
+        "AddMaxHP": 315,
+        "AddAT": 11
+      }
+    },
+    "OVR12305": {
+      "Name": "Reed Weaver's Cap",
+      "Like": "OVR475",
+      "Note": "Plaited flat, from the inside of the reed. If it gets wet it's tighter afterwards, and one thinks a little harder.",
+      "Set": {
+        "NeedSkillLevel": 68,
+        "Binding": 1,
+        "AddDF": 39,
+        "AddMaxHP": 370
+      }
+    },
+    "OVR12306": {
+      "Name": "Recipe: Cream with Date Syrup",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Leave the milk alone until it's got a skin. Then leave it alone again. Underneath, in another hand: That's how my husband works, too.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR12307": {
+      "Name": "Recipe: Fish and Rice for Nine",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "For three it's the same, only it lasts longer. Salt it before the guests come. Afterwards one's got to talk.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR12310": {
+      "Name": "Silver Fish",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "As long as a finger, made of nothing but rings. When one tilts one's hand it swims a little way.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR12311": {
+      "Name": "Reed Mat",
+      "Photo": 170205,
+      "Price": 60,
+      "Note": "Plaited so tightly that water stays on it. It was made in a great hurry, by somebody who was singing.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR12312": {
+      "Name": "Cream with Date Syrup",
+      "Photo": 191702,
+      "Price": 300,
+      "Sp": 60,
+      "Note": "White and thick, with a brown river through it. Nobody talks while he's eating it. It isn't a rule.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR12313": {
+      "Name": "Fish and Rice for Nine",
+      "Photo": 191702,
+      "Price": 200,
+      "Heal": 200,
+      "Note": "River fish, rice and a little turmeric, in one pot. There's always a place in it where somebody's already been.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR12314": {
+      "Name": "The King's Third Cushion",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "The top one. It's the only one that's stayed dry, and it knows it.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR12315": {
+      "Name": "The Dog, Copied Out",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "Nine paws and a man's foot, in Mulla Yusuf's best hand, with a note at the edge: Read from left to right, and quickly.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR12316": {
+      "Name": "Brick with a King's Name",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "It weighs as much as two of ours. The name's quite clear. One only can't read it.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    }
+  }
+}

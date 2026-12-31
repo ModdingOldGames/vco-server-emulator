@@ -1,0 +1,21 @@
+area,location,key,value,client070,period,bbo,class,source,reason,decided
+overland,data/game/overland/articles/istanbul.json,Articles.OVR1101.Set.NeedSkillLevel,12,-,-,-,reborn-addition,docs/design/expeditions.md,"cistern knife: the level of the country; else the values of the shops' Kukri (falchion 11)",2026-12-27
+overland,data/game/overland/articles/istanbul.json,Articles.OVR1102.Set.NeedSkillLevel,12,-,-,-,reborn-addition,docs/design/expeditions.md,"fire hook: the level of the country; else the values of the shops' Hatchet (axe 11)",2026-12-27
+overland,data/game/overland/articles/istanbul.json,Articles.OVR1104.Set.NeedSkillLevel,12,-,-,-,reborn-addition,docs/design/expeditions.md,"sash coat: the level of the country; else the values of the shops' Arabian warrior uniform (level 11)",2026-12-27
+overland,data/game/overland/articles/istanbul.json,Articles.OVR1104.Set.AddMaxHP,55,-,-,-,reborn-addition,docs/design/expeditions.md,was 40; Wrestler's Sash Coat: beats the best a crafter makes for that level (5 stops); 10 and 15 stops add to the copy,2026-12-28
+overland,data/game/overland/articles/istanbul.json,Articles.OVR1106.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"recipe, found on the road only; as in Athens",2026-12-27
+overland,data/game/overland/articles/istanbul.json,Articles.OVR1107.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"recipe, found on the road only; as in Athens",2026-12-27
+overland,data/game/overland/articles/istanbul.json,Articles.OVR1110.Price,60,-,-,-,reborn-addition,docs/design/expeditions.md,"bag of coffee beans: a find worth a few minutes, material of the coffee; as the Sack of Lime",2026-12-27
+overland,data/game/overland/articles/istanbul.json,Articles.OVR1111.Price,60,-,-,-,reborn-addition,docs/design/expeditions.md,"mountain ice: a find worth a few minutes, material of the sherbet; as the Sack of Lime",2026-12-27
+overland,data/game/overland/articles/istanbul.json,Articles.OVR1112.Price,300,-,-,-,reborn-addition,docs/design/expeditions.md,"coffee with cardamom: as the olive soap of Athens",2026-12-27
+overland,data/game/overland/articles/istanbul.json,Articles.OVR1112.Sp,60,-,-,-,reborn-addition,docs/design/expeditions.md,"stamina of a cup; the low recovery potion gives 100",2026-12-27
+overland,data/game/overland/articles/istanbul.json,Articles.OVR1113.Price,200,-,-,-,reborn-addition,docs/design/expeditions.md,"iced sherbet: as the honey cake of Athens",2026-12-27
+overland,data/game/overland/articles/istanbul.json,Articles.OVR1113.Heal,200,-,-,-,reborn-addition,docs/design/expeditions.md,"hit points of a cup; the low healing potion gives 150",2026-12-27
+overland,data/game/overland/recipes/istanbul.json,{Name=OVR1112}.SkillLevel,8,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-27
+overland,data/game/overland/recipes/istanbul.json,{Name=OVR1112}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-27
+overland,data/game/overland/recipes/istanbul.json,{Name=OVR1112}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-27
+overland,data/game/overland/recipes/istanbul.json,{Name=OVR1113}.SkillLevel,8,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-27
+overland,data/game/overland/recipes/istanbul.json,{Name=OVR1113}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-27
+overland,data/game/overland/recipes/istanbul.json,{Name=OVR1113}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-27
+overland,data/game/overland/istanbul.json,Stops{Key=istanbul-carp-cellar}.Talk{Id=yakub}.Answers{To=cup}.Silver,2,-,-,-,reborn-addition,docs/design/expeditions.md,"a cup of forbidden coffee: Yakub's own price",2026-12-27
+overland,data/game/overland/istanbul.json,Stops{Key=istanbul-dogs-bread}.Talk{Id=idris}.Answers{To=paid}.Silver,30,-,-,-,reborn-addition,docs/design/expeditions.md,"bread for eight children for a day; as the slab in Athens",2026-12-27

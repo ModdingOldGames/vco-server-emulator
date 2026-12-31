@@ -102,6 +102,22 @@ public sealed class CraftingAuditTests
         await Pump(client, 400);
     }
 
+    /// <summary>Standing recovery of SP stands still while this lives (a fight did that before, but nobody crafts in a fight).</summary>
+    private sealed class NoRecovery : IDisposable
+    {
+        private readonly CharacterRules _rules;
+        private readonly int _milliseconds;
+        private readonly double _percent;
+
+        public NoRecovery(CharacterRules rules)
+        {
+            (_rules, _milliseconds, _percent) = (rules, rules.SpRegenerationMilliseconds, rules.SpRegenerationPercentPerSecond);
+            (rules.SpRegenerationMilliseconds, rules.SpRegenerationPercentPerSecond) = (int.MaxValue, 0);
+        }
+
+        public void Dispose() => (_rules.SpRegenerationMilliseconds, _rules.SpRegenerationPercentPerSecond) = (_milliseconds, _percent);
+    }
+
     private int Carried(ClientSession s, string item)
         => s.Items.Values.Concat(s.Bags[ViewId.BagArticle].Values).Concat(s.Bags[ViewId.BagEquip].Values).Where(stack => stack.Name == item).Sum(stack => stack.Amount);
 
@@ -164,20 +180,15 @@ public sealed class CraftingAuditTests
 
         // "MakingItem <item> 1": the Compose window's cbxRecover box; the higher metal stands in
         int sp, attempts = 0;
-        // no natural recovery between the readings (it pauses in a fight): what the bar loses is what the composes cost
-        bool NoRecovery()
-        {
-            lock (World.Sync) Session(client).MarkInCombat();
-            return true;
-        }
-        NoRecovery();
+        // no natural recovery between the readings: what the bar loses is what the composes cost
+        using var still = new NoRecovery(Data.Rules.Character);
         lock (World.Sync) sp = Session(client).Sp;
         bool made = false;
         for (; attempts < 4 && !made; attempts++)
         {
             Forget(client);
             client.Command("MakingItem " + recipe.Name + " 1");
-            Assert.True(await client.PumpUntilAsync(() => NoRecovery() && Scripts(client).Any(m => m.Text.StartsWith("MakingItemOK", StringComparison.Ordinal) || m.Text.StartsWith("MakingItemFailed", StringComparison.Ordinal)),
+            Assert.True(await client.PumpUntilAsync(() => Scripts(client).Any(m => m.Text.StartsWith("MakingItemOK", StringComparison.Ordinal) || m.Text.StartsWith("MakingItemFailed", StringComparison.Ordinal)),
                 TimeSpan.FromSeconds(recipe.Seconds + 5)), "no compose result");
             made = Scripts(client).Any(m => m.Text.StartsWith("MakingItemOK", StringComparison.Ordinal));
         }
@@ -282,10 +293,13 @@ public sealed class CraftingAuditTests
                 s.MoveGear(ViewId.BagEquip, s.Bags[ViewId.BagEquip].First(p => RecipeBook.Serves(p.Value.Name, recipe.Category)).Key); // the tutor's hammer
                 foreach (RecipeIngredient ingredient in recipe.Ingredients) Assert.True(s.GiveItem(ingredient.Name, ingredient.Amount));
                 s.SetSp(Book.Rules.SpCost - 1);
-                s.MarkInCombat(); // no natural recovery before the command arrives (about once in 300 runs it gave the missing SP)
             }
-            client.Command("MakingItem " + recipe.Name);
-            Assert.True(await client.PumpUntilAsync(() => Heard(client, "enough SP"), Wait), "composed without SP");
+            // no natural recovery before the command arrives (about once in 300 runs it gave the missing SP)
+            using (new NoRecovery(Data.Rules.Character))
+            {
+                client.Command("MakingItem " + recipe.Name);
+                Assert.True(await client.PumpUntilAsync(() => Heard(client, "enough SP"), Wait), "composed without SP");
+            }
 
             recipe.SuccessPercent = 1; // 1 % at the recipe's own level: the compose fails
             lock (World.Sync) Session(client).SetSp(100);

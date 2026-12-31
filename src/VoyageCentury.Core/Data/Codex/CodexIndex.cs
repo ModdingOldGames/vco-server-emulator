@@ -132,7 +132,7 @@ public sealed partial class CodexBook
 
     private bool ItemShown(string key)
     {
-        if (!Shown(key)) return false;
+        if (!Shown(key) || _data.OffTheShelves.Contains(key)) return false;
         string goods = ItemCatalog.Text(key, "GoodsType");
         if (goods == "Logbook") return false;
         string name = Name(key);
@@ -349,6 +349,8 @@ public sealed partial class CodexBook
             if (_gameplay.OutfitsOf(m) is { } outfits)
                 foreach (string piece in outfits.Items.Where(Shown))
                     Push(_outfitDrops, piece, (id, outfits.ChancePercent / (double)Math.Max(1, outfits.For(ItemCatalog.NeedSex(piece) == ItemSex.Female).Count)));
+            if (PackAnimalCatalog.For(_settings).DropOf(m) is { } packs)
+                foreach (string piece in packs.Items.Where(Shown)) Push(_outfitDrops, piece, (id, packs.ChancePercent / (double)packs.Items.Count));
             string name = Name(m.Name);
             foreach (DrawingDrop d in _recipes.DrawingDrops)
                 if (d.Target.Equals(name, StringComparison.OrdinalIgnoreCase) || d.Target.Equals(m.Name, StringComparison.OrdinalIgnoreCase))

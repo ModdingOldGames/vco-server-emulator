@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -90,9 +91,7 @@ namespace OpenVCO.Bots.Knowledge
         private static bool SameWords(string wanted, string name)
         {
             if (wanted.Equals(name, StringComparison.OrdinalIgnoreCase)) return true;
-            string[] a = Words(wanted), b = Words(name);
-            if (a.Length == 0 || b.Length == 0) return false;
-            return string.Concat(a) == string.Concat(b) || a.OrderBy(w => w, StringComparer.Ordinal).SequenceEqual(b.OrderBy(w => w, StringComparer.Ordinal));
+            return SameStems(wanted, name);
         }
 
         private static bool Same(string wanted, string name)
@@ -100,10 +99,30 @@ namespace OpenVCO.Bots.Knowledge
             if (wanted.Equals(name, StringComparison.OrdinalIgnoreCase)) return true;
             // Ship classes: "Falcon Armed Ship" counts any "... Falcon Armed Ship".
             if (wanted.Length >= 6 && name.Contains(wanted, StringComparison.OrdinalIgnoreCase)) return true;
-            string[] a = Words(wanted), b = Words(name);
-            if (a.Length == 0 || b.Length == 0) return false;
-            if (string.Concat(a) == string.Concat(b)) return true;                          // bullfrog = bull frog
-            return a.OrderBy(w => w, StringComparer.Ordinal).SequenceEqual(b.OrderBy(w => w, StringComparer.Ordinal));                                       // spearman goblin = goblin spearman
+            return SameStems(wanted, name);
+        }
+
+        private static bool SameStems(string wanted, string name)
+        {
+            (string Joined, string Sorted) a = Stems(wanted), b = Stems(name);
+            if (a.Joined.Length == 0 || b.Joined.Length == 0) return false;
+            return a.Joined == b.Joined     // bullfrog = bull frog
+                || a.Sorted == b.Sorted;    // spearman goblin = goblin spearman
+        }
+
+        /// <summary>Each name's words, joined and in alphabetical order. Kept: the quest check compares every kill target with every
+        /// monster at each server start (some 8 s of taking the same few thousand names apart).</summary>
+        private static readonly ConcurrentDictionary<string, (string Joined, string Sorted)> Known = new ConcurrentDictionary<string, (string, string)>(StringComparer.Ordinal);
+        private const int MostKnown = 20000;
+
+        private static (string Joined, string Sorted) Stems(string text)
+        {
+            if (Known.TryGetValue(text, out var stems)) return stems;
+            string[] words = Words(text);
+            stems = (string.Concat(words), string.Join(" ", words.OrderBy(w => w, StringComparer.Ordinal)));
+            if (Known.Count >= MostKnown) Known.Clear();
+            Known[text] = stems;
+            return stems;
         }
 
         private static string[] Words(string text)

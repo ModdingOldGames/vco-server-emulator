@@ -1,0 +1,103 @@
+# lisbon-brotherhoods-box
+use ../pieces.txt
+use pieces.txt
+trail 1991805 lisbon-brotherhoods-box
+title The Bridge before Noon
+size 64 64
+seed 8005
+climate mediterranean
+hour 9.6
+haze 0.2
+music 1006_1.ogg
+state fight off|on|won
+hills 0.3 12
+hump -9.6 14 7.2 -4.6
+hump -17 14 9 -4.4
+hump -27 15 10 -4.6
+hump -40 14 13 -4.6
+hump -58 13 13 -4.6
+hump 9.6 14 7.2 -4.6
+hump 17 14 9 -4.4
+hump 27 13 10 -4.6
+hump 40 14 13 -4.6
+hump 58 15 13 -4.6
+hump 0 52 24 9
+hump -34 44 20 8
+far 14
+level 0 1 11 soft=4
+layer turf SCENE/1037002002.bmp metres=5 tint=1,1,0.9
+layer mud SCENE/JQ005.bmp metres=3 patch=8,0.14 tint=0.75,0.66,0.52
+layer path SCENE/di01.bmp metres=4 tint=0.95,0.88,0.75
+layer cliff SCENE/JQ008.bmp metres=9 slope=0.7,1.15 side=yes
+path 3.6 : -4 -48 | -3 -28 | 0 -8 | 0 6 | 0 22 | 2 46
+set water 0 0 turn=0
+  box SCENE/water.bmp 0 -2.7 0 300 1.2 300 metres=8 tint=0.6,0.75,0.7 block=no
+end
+set bridge 0 14 turn=0
+  box SCENE/br017.bmp -2.5 -5 0 0.7 6 13 metres=2 rough=0.03 tint=1.2,1.12,1
+  box SCENE/JQ009.bmp -2.5 1 0 0.86 0.14 13.2 metres=1.4 block=no tint=1.1,1.05,0.98
+  box SCENE/br017.bmp 2.5 -5 0 0.7 6 13 metres=2 rough=0.03 tint=1.2,1.12,1
+  box SCENE/JQ009.bmp 2.5 1 0 0.86 0.14 13.2 metres=1.4 block=no tint=1.1,1.05,0.98
+  box SCENE/JQ009.bmp -2.5 -1 -6.2 1.1 2.8 1.1 metres=1.4 tint=1.12,1.06,1
+  box SCENE/JQ009.bmp 2.5 -1 -6.2 1.1 2.8 1.1 metres=1.4 tint=1.12,1.06,1
+  box SCENE/JQ009.bmp -2.5 -1 6.2 1.1 2.8 1.1 metres=1.4 tint=1.12,1.06,1
+  box SCENE/JQ009.bmp 2.5 -1 6.2 1.1 2.8 1.1 metres=1.4 tint=1.12,1.06,1
+end
+set archl -2.5 14 turn=-90
+  arch SCENE/JQ009.bmp SCENE/night.bmp -3 -3.6 0.38 3.4 3.2 0.12 stones=0.16
+  arch SCENE/JQ009.bmp SCENE/night.bmp 3 -3.6 0.38 3.4 3.2 0.12 stones=0.16
+end
+set archr 2.5 14 turn=90
+  arch SCENE/JQ009.bmp SCENE/night.bmp -3 -3.6 0.38 3.4 3.2 0.12 stones=0.16
+  arch SCENE/JQ009.bmp SCENE/night.bmp 3 -3.6 0.38 3.4 3.2 0.12 stones=0.16
+end
+set box -4.4 1.6 turn=25
+  box SCENE/wood_c0.bmp 0 0 0 0.95 0.55 0.6 metres=0.8 block=no tint=0.5,0.5,0.5
+  box SCENE/JQ004.bmp -0.34 -0.01 0 0.07 0.58 0.63 block=no tint=0.6,0.55,0.5
+  box SCENE/JQ004.bmp -0.34 0.24 0.32 0.11 0.16 0.04 block=no tint=1.2,1.1,0.9
+  box SCENE/JQ004.bmp 0 -0.01 0 0.07 0.58 0.63 block=no tint=0.6,0.55,0.5
+  box SCENE/JQ004.bmp 0 0.24 0.32 0.11 0.16 0.04 block=no tint=1.2,1.1,0.9
+  box SCENE/JQ004.bmp 0.34 -0.01 0 0.07 0.58 0.63 block=no tint=0.6,0.55,0.5
+  box SCENE/JQ004.bmp 0.34 0.24 0.32 0.11 0.16 0.04 block=no tint=1.2,1.1,0.9
+end
+set mile 5 5.4 turn=-10
+  box SCENE/JQ009.bmp 0 -0.3 0 0.5 1.4 0.34 metres=1 rough=0.02 tint=1.1,1.05,1
+end
+set toll -12.6 -3 turn=80
+  box SCENE/n03S035.bmp 0 -0.5 0 5 3.3 4 metres=2.6 tint=1.5,1.46,1.38
+  box SCENE/JQ009.bmp 0 -0.4 0 5.1 0.8 4.1 metres=2 block=no tint=1.1,1.05,1
+  box SCENE/008.bmp 0 2.51 2.5 6 2.89 0.14 lean=-60 metres=1.6 block=no tint=1.1,0.92,0.78
+  box SCENE/008.bmp 0 2.51 -2.5 6 2.89 0.14 lean=60 metres=1.6 block=no tint=1.1,0.92,0.78
+  box SCENE/n03S035.bmp 0 2.8 0 4.96 0.11 3.67 metres=2.4 block=no tint=1.5,1.46,1.38
+  box SCENE/n03S035.bmp 0 2.9 0 4.96 0.11 3.33 metres=2.4 block=no tint=1.5,1.46,1.38
+  box SCENE/n03S035.bmp 0 2.99 0 4.96 0.11 3 metres=2.4 block=no tint=1.5,1.46,1.38
+  box SCENE/n03S035.bmp 0 3.09 0 4.96 0.11 2.67 metres=2.4 block=no tint=1.5,1.46,1.38
+  box SCENE/n03S035.bmp 0 3.18 0 4.96 0.11 2.33 metres=2.4 block=no tint=1.5,1.46,1.38
+  box SCENE/n03S035.bmp 0 3.28 0 4.96 0.11 2 metres=2.4 block=no tint=1.5,1.46,1.38
+  box SCENE/n03S035.bmp 0 3.38 0 4.96 0.11 1.67 metres=2.4 block=no tint=1.5,1.46,1.38
+  box SCENE/n03S035.bmp 0 3.47 0 4.96 0.11 1.33 metres=2.4 block=no tint=1.5,1.46,1.38
+  box SCENE/n03S035.bmp 0 3.57 0 4.96 0.11 1 metres=2.4 block=no tint=1.5,1.46,1.38
+  box SCENE/n03S035.bmp 0 3.67 0 4.96 0.11 0.67 metres=2.4 block=no tint=1.5,1.46,1.38
+  box SCENE/n03S035.bmp 0 3.76 0 4.96 0.11 0.33 metres=2.4 block=no tint=1.5,1.46,1.38
+  box SCENE/n03S035.bmp 0 3.86 0 4.96 0.11 0.05 metres=2.4 block=no tint=1.5,1.46,1.38
+  arch SCENE/JQ009.bmp SCENE/n03d041.bmp -0.9 -0.05 2.02 1.1 2 0.12 stones=0.16
+  arch SCENE/JQ009.bmp SCENE/night.bmp 1.2 1 2.02 0.7 1.1 0.12 stones=0.12
+end
+scatter pine-broad 5 0 0 42 beyond=19 keep=4 apart=8 size=0.5,0.8 tint=0.72,0.78,0.6
+scatter elm 7 0 0 42 beyond=19 keep=3 apart=5 size=0.6,0.95 tint=0.62,0.68,0.5
+scatter shrub,broom,thicket 20 0 0 34 beyond=11 keep=2.6 apart=1.8 size=0.35,0.9
+grass 4 2 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=mud,path patch=6,0.66
+grass 3 1.4 frames=0,1,8,10,11 bare=path patch=6,0.35 tint=1.1,1.05,0.7
+scatter 4000553,4000552 26 -14 13 8 size=1.2,1.8 keep=1.4 apart=0.7 block=no tint=1,0.95,0.68
+rocks SCENE/JQ008.bmp 20 0.3 0.9 0 0 30 beyond=12 keep=1 metres=1.6 tint=0.95,0.9,0.82
+place entrance -3 -28 -6
+place packmaster -0.8 -16 -15
+place tome -3.4 -0.4 165
+place ines 3.6 -3.4 200
+place rolo 0 8 180
+foe foe1 -1.5 9.6 175
+foe foe2 1.4 10 185
+foe foe3 5.2 3.2 215
+foe foe4 -5.6 5 150
+fight 0 1 10
+thing box -4 0.9 1.1 kind=look

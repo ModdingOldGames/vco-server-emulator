@@ -1,0 +1,834 @@
+[
+  {
+    "Key": "a-han-counting",
+    "Name": "Nobody Leaves before the Counting",
+    "Kind": "people",
+    "Map": 1996011,
+    "Landform": "inn yard",
+    "Hearsay": "An inn with its gate shut, in broad daylight. There's shouting inside, but it's polite.",
+    "Arrive": "They let everybody in at dusk, and nobody mentions the morning. The gate opens when everyone has what he came with. A good rule. A slow one.",
+    "People": [
+      {
+        "Id": "nuri",
+        "Name": "Nuri",
+        "Title": "Gatekeeper",
+        "Model": 3201055,
+        "Page": "nuri"
+      },
+      {
+        "Id": "hagop",
+        "Name": "Hagop",
+        "Title": "Cloth Merchant",
+        "Model": 3201065,
+        "Page": "hagop"
+      },
+      {
+        "Id": "zoe",
+        "Name": "Zoe",
+        "Title": "Kitchen Maid",
+        "Model": 3201066,
+        "Page": "zoe"
+      }
+    ],
+    "Things": {
+      "well": "well"
+    },
+    "Talk": [
+      {
+        "Id": "nuri",
+        "Who": "nuri",
+        "Says": "Good morning. Is everybody here, and has everybody got what he came with? When they've all said yes, I open. - He looks across at the cloth merchant. - Not everybody has said yes.",
+        "Instead": [
+          {
+            "When": "han-over",
+            "Says": "Open is open. A good road to you."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "What's missing?",
+            "To": "missing",
+            "When": "!han-over"
+          },
+          {
+            "Text": "We'll sit down and wait with the others.",
+            "To": "wait",
+            "When": "!han-over"
+          },
+          {
+            "Text": "I'll have a look round.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "missing",
+        "Who": "nuri",
+        "Says": "A purse. Green, with a brass ring. He had it when he lay down, and nobody has gone out since. So it's in here. - He thinks. - I ask, mind. I don't search."
+      },
+      {
+        "Id": "hagop",
+        "Who": "hagop",
+        "Says": "Eighty silver. I don't say it was stolen. I say it was there, and now it isn't. I'm a calm man. - He has worn a path round the yard.",
+        "Instead": [
+          {
+            "When": "han-over",
+            "Says": "He is counting his bales. When he sees you he loses his place."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Did you sleep well, before you missed it?",
+            "To": "night",
+            "When": "!han-over&!han-night",
+            "Else": "offended",
+            "Check": {
+              "Skills": [
+                "SKILL_SPEECHCRAFT"
+              ],
+              "Help": [
+                {
+                  "When": "han-shirt",
+                  "Add": 10,
+                  "Say": "You know who was in the yard last night"
+                }
+              ]
+            }
+          },
+          {
+            "Text": "I'll keep my eyes open.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "night",
+        "Who": "hagop",
+        "Says": "Like a stone. Well, no. I woke once. One lies there and thinks: they all know where it is. And then I... - He stops, and looks at his feet. There's mud on his slippers. - Then I slept like a stone.",
+        "Do": {
+          "Learn": "han-night"
+        }
+      },
+      {
+        "Id": "offended",
+        "Who": "hagop",
+        "Says": "A man loses eighty silver and is asked about his sleep! - He says it to the whole yard. The yard agrees that this is no way to talk to a calm man."
+      },
+      {
+        "Id": "zoe",
+        "Who": "zoe",
+        "Says": "Somebody was out by the well last night, in his shirt. He was explaining something to it. I thought: let him. Some people need that.",
+        "Do": {
+          "Learn": "han-shirt"
+        },
+        "Instead": [
+          {
+            "When": "han-over",
+            "Says": "I've washed the purse for him. He asked me not to know why."
+          }
+        ]
+      },
+      {
+        "Id": "well",
+        "Says": "The rope has been wound up the wrong way round, and tied off with a merchant's knot.",
+        "Instead": [
+          {
+            "When": "han-over",
+            "Says": "Water, a long way down."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Wind it up. All the way.",
+            "To": "purse",
+            "When": "han-shirt&!han-over"
+          },
+          {
+            "Text": "Wind it up. All the way.",
+            "To": "purse",
+            "When": "han-night&!han-shirt&!han-over"
+          },
+          {
+            "Text": "Fish about with the hook.",
+            "To": "purse",
+            "When": "!han-shirt&!han-night&!han-over",
+            "Else": "ladle",
+            "Check": {
+              "Skills": [
+                "SKILL_HALIEUTICS"
+              ],
+              "Hard": "easy"
+            }
+          },
+          {
+            "Text": "Leave it.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "ladle",
+        "Says": "A ladle. Then a slipper, but it's been down there for years. Then the rope slips, and it's quiet for a while before it splashes."
+      },
+      {
+        "Id": "purse",
+        "Says": "Below the bucket hangs a green purse, tied on with a double knot, and with a third one for the nerves.",
+        "Answers": [
+          {
+            "Text": "Give it to him so that nobody sees.",
+            "To": "quiet",
+            "When": "!han-over"
+          },
+          {
+            "Text": "Hold it up. \"Whose is this?\"",
+            "To": "aloud",
+            "When": "!han-over"
+          },
+          {
+            "Text": "Let it down again for now.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "quiet",
+        "Who": "hagop",
+        "Says": "He looks at the purse. Then he looks at the knots, and knows them. - Under my blanket! he says, very loudly, to everybody. It was under my blanket!",
+        "Do": {
+          "Learn": "han-over",
+          "End": "quiet"
+        }
+      },
+      {
+        "Id": "aloud",
+        "Who": "hagop",
+        "Says": "Mine! he calls. And that's my knot. - He has said it before he could stop himself. It becomes very quiet in the yard.",
+        "Do": {
+          "Learn": "han-over",
+          "End": "aloud"
+        }
+      },
+      {
+        "Id": "wait",
+        "Who": "nuri",
+        "Says": "By noon the animals want water. Up comes the bucket, and below it comes a purse, and round the well stand nine people who have been thieves since sunrise.",
+        "Do": {
+          "Learn": "han-over",
+          "End": "waited"
+        }
+      }
+    ],
+    "Ends": {
+      "quiet": {
+        "Pay": 100,
+        "Say": "They all say good morning to one another again, from the beginning."
+      },
+      "aloud": {
+        "Pay": 100,
+        "Say": "The merchant is the first one out, and fast. His cloth leaves a little later."
+      },
+      "waited": {
+        "Pay": 80,
+        "Say": "The merchant has bought dinner for nine people, and nobody has asked him why."
+      }
+    }
+  },
+  {
+    "Key": "a-one-too-many",
+    "Name": "One Too Many at the Fire",
+    "Kind": "fight",
+    "Twist": "one of the merchants round the fire belongs to nobody; he can be found out, fed or sat out, and then no fight comes",
+    "Map": 1996012,
+    "Landform": "clearing at night",
+    "Hearsay": "A big fire, and people round it. They're keeping a watch, so they've got something.",
+    "Arrive": "Merchants. They've joined up for the road, that's safer. They met at noon today, mind.",
+    "People": [
+      {
+        "Id": "elias",
+        "Name": "Elias",
+        "Title": "Soap Merchant",
+        "Model": 3201022,
+        "Page": "elias"
+      },
+      {
+        "Id": "despina",
+        "Name": "Despina",
+        "Title": "Lamp Oil Dealer",
+        "Model": 3201075,
+        "Page": "despina"
+      },
+      {
+        "Id": "quiet",
+        "Name": "The Quiet One",
+        "Model": 3201053,
+        "Page": "quiet",
+        "When": "guest=there"
+      }
+    ],
+    "Things": {
+      "bowls": "bowls"
+    },
+    "Talk": [
+      {
+        "Id": "elias",
+        "Who": "elias",
+        "Says": "Sit down, there's room. We're five, a good number for this wood. Two brothers, asleep behind the cart. The lady with the oil. The quiet one. And me.",
+        "Instead": [
+          {
+            "When": "one-over",
+            "Says": "Four. That's a good number too, if one knows them."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Who did the quiet one come with?",
+            "To": "with",
+            "When": "!one-over"
+          },
+          {
+            "Text": "A good number. Good night.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "with",
+        "Who": "elias",
+        "Says": "With the brothers. - He thinks. - The brothers said he was with me.",
+        "Do": {
+          "Learn": "one-with"
+        }
+      },
+      {
+        "Id": "despina",
+        "Who": "despina",
+        "Says": "He hasn't asked what I've got in the jars. Everybody asks. I say oil, they say ah, and then one talks. He looked at the jars and said nothing at all.",
+        "Do": {
+          "Learn": "one-with"
+        }
+      },
+      {
+        "Id": "bowls",
+        "Says": "Four bowls, four spoons. Five people have eaten here. One of them ate with his fingers, and wiped them on the grass, neatly.",
+        "Do": {
+          "Learn": "one-bowls"
+        }
+      },
+      {
+        "Id": "quiet",
+        "Who": "quiet",
+        "Says": "He holds his hands to the fire. His sleeves are too short. Beside him lies a dry log, and he has put his foot on it, as one puts one's foot on a dog.",
+        "Answers": [
+          {
+            "Text": "Who are you with?",
+            "To": "found",
+            "When": "!one-over",
+            "Else": "loud",
+            "Check": {
+              "Skills": [
+                "SKILL_SPEECHCRAFT"
+              ],
+              "Help": [
+                {
+                  "When": "one-with",
+                  "Add": 10,
+                  "Say": "You have asked the others"
+                }
+              ]
+            }
+          },
+          {
+            "Text": "You've had no bowl. Here's mine.",
+            "To": "bread",
+            "When": "one-bowls&!one-over"
+          },
+          {
+            "Text": "I can't sleep either. I'll sit with you.",
+            "To": "sit",
+            "When": "!one-over"
+          },
+          {
+            "Text": "I'll leave you to it.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "found",
+        "Who": "quiet",
+        "Says": "With... - There's nobody left whom he could be with. - I'm to put the log on when you're all asleep, he says. So that it flares up. That's all I'm to do.",
+        "Do": {
+          "Learn": "one-log"
+        },
+        "Answers": [
+          {
+            "Text": "Put it on. We're awake.",
+            "To": "burn"
+          },
+          {
+            "Text": "Go home. That way, not the way you came.",
+            "To": "go"
+          }
+        ]
+      },
+      {
+        "Id": "bread",
+        "Who": "quiet",
+        "Says": "He eats like somebody who has been lying in wet grass since noon. Then he pushes the log away with his foot. - That had better not go on tonight, he says.",
+        "Do": {
+          "Learn": "one-log"
+        },
+        "Answers": [
+          {
+            "Text": "Put it on. We're awake.",
+            "To": "burn"
+          },
+          {
+            "Text": "Go home. That way, not the way you came.",
+            "To": "go"
+          }
+        ]
+      },
+      {
+        "Id": "loud",
+        "Who": "quiet",
+        "Says": "With the brothers! - It's much too loud. He jumps up, and trips over the log, and the log rolls into the fire. It burns beautifully.",
+        "Do": {
+          "Set": {
+            "guest": "gone"
+          },
+          "Fight": "three"
+        }
+      },
+      {
+        "Id": "burn",
+        "Who": "quiet",
+        "Says": "It flares up. Out of the bushes come two men, quite at their ease, with sacks, like people fetching something that has been paid for.",
+        "Do": {
+          "Set": {
+            "guest": "gone"
+          },
+          "Fight": "two"
+        }
+      },
+      {
+        "Id": "go",
+        "Who": "quiet",
+        "Says": "He goes. After ten steps he comes back and puts the spoon into the bowl. Then he really goes. - Up in the bushes three men are waiting for a light.",
+        "Do": {
+          "Set": {
+            "guest": "gone"
+          },
+          "Learn": "one-over",
+          "End": "dark"
+        }
+      },
+      {
+        "Id": "sit",
+        "Who": "quiet",
+        "Says": "Twice he reaches for the log, and twice you ask if he's cold. Towards morning he says good night, although it's getting light, and walks off with his log under his arm.",
+        "Do": {
+          "Set": {
+            "guest": "gone"
+          },
+          "Learn": "one-over",
+          "End": "sat"
+        }
+      },
+      {
+        "Id": "won",
+        "Who": "elias",
+        "Says": "Is everybody all right? Elias counts. Four. - I'd been so pleased with five, he says.",
+        "Do": {
+          "Learn": "one-over",
+          "End": "fought"
+        }
+      }
+    ],
+    "Fights": {
+      "three": {
+        "Won": "won",
+        "Foes": [
+          {
+            "Name": "Man out of the Bushes",
+            "Kin": "Thief",
+            "Model": 3205066,
+            "Place": "foe1"
+          },
+          {
+            "Name": "Man with a Sack",
+            "Kin": "Thief",
+            "Model": 3205070,
+            "Place": "foe2",
+            "Level": -1
+          },
+          {
+            "Name": "Man with a Cold",
+            "Kin": "Thief",
+            "Model": 3205069,
+            "Place": "foe3",
+            "Level": -2,
+            "Hp": 80
+          }
+        ],
+        "More": [
+          {
+            "Name": "Man out of the Bushes",
+            "Kin": "Thief",
+            "Model": 3205066,
+            "Place": "foe4",
+            "Level": -1
+          },
+          {
+            "Name": "Man with a Sack",
+            "Kin": "Thief",
+            "Model": 3205070,
+            "Place": "foe5",
+            "Level": -1
+          }
+        ]
+      },
+      "two": {
+        "Won": "won",
+        "Foes": [
+          {
+            "Name": "Man out of the Bushes",
+            "Kin": "Thief",
+            "Model": 3205066,
+            "Place": "foe1"
+          },
+          {
+            "Name": "Man with a Sack",
+            "Kin": "Thief",
+            "Model": 3205070,
+            "Place": "foe2",
+            "Level": -1
+          }
+        ],
+        "More": [
+          {
+            "Name": "Man with a Cold",
+            "Kin": "Thief",
+            "Model": 3205069,
+            "Place": "foe4",
+            "Level": -1
+          },
+          {
+            "Name": "Man with a Sack",
+            "Kin": "Thief",
+            "Model": 3205070,
+            "Place": "foe5",
+            "Level": -1
+          }
+        ]
+      }
+    },
+    "Ends": {
+      "fought": {
+        "Pay": 100,
+        "Say": "They tie their bales together with one rope, all four. Then they begin to tell each other their names."
+      },
+      "dark": {
+        "Pay": 100,
+        "Say": "Towards morning somebody sneezes, up in the bushes. \"Bless you,\" says Elias in his sleep."
+      },
+      "sat": {
+        "Pay": 80,
+        "Say": "\"Has he gone already?\" says Elias at breakfast. \"Such a quiet man. One hardly noticed him.\""
+      }
+    }
+  },
+  {
+    "Key": "a-tree-that-keeps",
+    "Name": "The Tree That Keeps Things",
+    "Kind": "find",
+    "Map": 1996013,
+    "Landform": "rise with one tree",
+    "Hearsay": "An old tree full of rags. One sees it from far off. That's what it's for.",
+    "Arrive": "Everybody ties something on. Mine's the blue one. No, the other blue one. - Go up, nobody minds. But leave the knots alone.",
+    "People": [],
+    "Things": {
+      "tree": "tree",
+      "hollow": "hollow",
+      "bench": "bench",
+      "bough": "bough"
+    },
+    "Talk": [
+      {
+        "Id": "tree",
+        "Says": "Rags, ribbons, a sandal strap, a baby's sleeve. Some have been there so long that the bark has grown over the knot.",
+        "Instead": [
+          {
+            "When": "tree-over",
+            "Says": "The wind goes through it. It sounds like a great many people turning a page."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Tear a strip off your shirt and tie it on.",
+            "To": "tie",
+            "When": "!tree-over"
+          },
+          {
+            "Text": "Leave it.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "bench",
+        "Says": "Strokes are scratched into the stone, in fives, row upon row. Beside them, small: Took 4 for the ferry. And below, in the same hand, but older: Put back 5.",
+        "Do": {
+          "Learn": "tree-custom"
+        }
+      },
+      {
+        "Id": "hollow",
+        "Says": "As deep as an arm, and in it a jar. Nine silver, a needle with thread, half a candle, a small key.",
+        "Instead": [
+          {
+            "When": "tree-over",
+            "Says": "The jar stands where it stood. It's a good place for a jar."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Put ten silver in.",
+            "To": "give",
+            "When": "tree-custom&!tree-over",
+            "Silver": 10
+          },
+          {
+            "Text": "Look at the key.",
+            "To": "key",
+            "When": "!tree-over"
+          },
+          {
+            "Text": "Take the nine silver.",
+            "To": "take",
+            "When": "!tree-over"
+          },
+          {
+            "Text": "Leave it.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "key",
+        "Says": "There's a scrap of paper on it. For Thekla, when she comes back this way. - The paper is older than you are. The key has been oiled, and that wasn't long ago.",
+        "Do": {
+          "Learn": "tree-key"
+        },
+        "Answers": [
+          {
+            "Text": "A drop from the lamp, and put it back.",
+            "To": "oil",
+            "When": "!tree-over"
+          },
+          {
+            "Text": "Put it back.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "bough",
+        "Says": "The storm has half torn off a bough. It hangs by a strip of bark, with fourteen ribbons on it, and it's still green.",
+        "Instead": [
+          {
+            "When": "tree-over",
+            "Says": "Whoever comes next will see to it. That's how it has been done so far."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Prop it up and bind it.",
+            "To": "bound",
+            "When": "!tree-over",
+            "Else": "tears",
+            "Check": {
+              "Skills": [
+                "SKILL_PLANTING",
+                "SKILL_LUMBER"
+              ]
+            }
+          },
+          {
+            "Text": "Leave it.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "tie",
+        "Says": "You stand there for a while with both hands up. What you were thinking of takes longer than the knot.",
+        "Do": {
+          "Learn": "tree-over",
+          "End": "tied"
+        }
+      },
+      {
+        "Id": "give",
+        "Says": "You scratch it into the bench: Put in 10. It looks like boasting. You scratch out the 1. Now it says that you've put in nothing, and you leave it at that.",
+        "Do": {
+          "Learn": "tree-over",
+          "End": "kept"
+        }
+      },
+      {
+        "Id": "oil",
+        "Says": "It shines. Then it lies in the jar again, beside the candle, for Thekla, or for whoever oils it next.",
+        "Do": {
+          "Learn": "tree-over",
+          "End": "kept"
+        }
+      },
+      {
+        "Id": "take",
+        "Says": "Nine silver. That's allowed. It's what the jar is for. You look for a place on the bench to scratch it in, and there's plenty of room.",
+        "Do": {
+          "Learn": "tree-over",
+          "Silver": 9,
+          "End": "took"
+        }
+      },
+      {
+        "Id": "bound",
+        "Says": "A forked branch from below, two strips of cloth from above, wet earth in the gap. The ribbons hang straight again.",
+        "Do": {
+          "Learn": "tree-over",
+          "End": "kept",
+          "Feel": [
+            {
+              "Effect": "ROAD_STEADY",
+              "Why": "from binding up the bough of the rag tree"
+            }
+          ]
+        }
+      },
+      {
+        "Id": "tears",
+        "Says": "It comes off in your hands, slowly and politely. You undo the ribbons, one after another, and tie them on again lower down.",
+        "Do": {
+          "Learn": "tree-over",
+          "End": "moved"
+        }
+      }
+    ],
+    "Ends": {
+      "tied": {
+        "Pay": 80,
+        "Say": "From the bend one can't see which rag is yours. It would be the only one that's clean."
+      },
+      "kept": {
+        "Pay": 100,
+        "Say": "Somebody is standing under the tree already, with both arms up."
+      },
+      "took": {
+        "Pay": 60,
+        "Say": "The nine silver clink at every step, until you put them in another pocket."
+      },
+      "moved": {
+        "Pay": 60,
+        "Say": "Fourteen knots. You hope that nobody up there keeps a list by branches."
+      }
+    }
+  },
+  {
+    "Key": "a-one-thing",
+    "Name": "One Thing at a Time",
+    "Kind": "rest",
+    "Map": 1996014,
+    "Landform": "roadside tree",
+    "Hearsay": "A barber under a tree. He's got a chair. Nobody else out here has got a chair.",
+    "Arrive": "Sit down, you've earned it. But don't ask him anything while he's working. I mean it.",
+    "People": [
+      {
+        "Id": "tahir",
+        "Name": "Tahir",
+        "Title": "Travelling Barber",
+        "Model": 3201017,
+        "Page": "tahir"
+      }
+    ],
+    "Talk": [
+      {
+        "Id": "tahir",
+        "Who": "tahir",
+        "Says": "Head back. I'll wash the road out of your hair. - The water is warm, it runs down behind your ears, and he takes a breath. - Did I ever tell you how my brother-in-law sold the governor his own horse?",
+        "Instead": [
+          {
+            "When": "one-thing-over",
+            "Says": "You look like a person again. Don't thank me. Thank the chair."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Tell me.",
+            "To": "story",
+            "When": "!one-thing-over"
+          },
+          {
+            "Text": "Hair first.",
+            "To": "hair",
+            "When": "!one-thing-over"
+          },
+          {
+            "Text": "Another time.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "story",
+        "Who": "tahir",
+        "Says": "He needs both hands for it. The soap dries. The governor mounts, the horse knows the way home, there's a mother-in-law at a window. When he has finished the sun has gone down, and you've been washed on the left side.",
+        "Do": {
+          "Learn": "one-thing-over",
+          "Heal": 50,
+          "End": "sat",
+          "Feel": [
+            {
+              "Effect": "ROAD_BOLD",
+              "Why": "from the tale of the governor's horse"
+            }
+          ]
+        }
+      },
+      {
+        "Id": "hair",
+        "Who": "tahir",
+        "Says": "He says nothing. One can hear him not saying it. He washes and rinses and combs, and at the end he lays a hot cloth on your neck, and everything that has hurt since the coast stops hurting. - It was a grey horse, he says. - You'll never know more than that.",
+        "Do": {
+          "Learn": "one-thing-over",
+          "Heal": 70,
+          "End": "sat",
+          "Feel": [
+            {
+              "Effect": "ROAD_RESTED",
+              "Why": "from Tahir's hot cloth"
+            }
+          ]
+        }
+      }
+    ],
+    "Ends": {
+      "sat": {
+        "Pay": 100,
+        "Say": "He folds up the chair and takes it on his back. From behind it looks as if the chair had decided to go home."
+      }
+    }
+  },
+  {
+    "Key": "a-domed-cistern",
+    "Name": "The Domed Cistern",
+    "Kind": "camp",
+    "Map": 1996015,
+    "Landform": "roadside",
+    "Hearsay": "Water with a roof over it. Somebody rich once had a bad conscience, and people have been drinking from it ever since.",
+    "Arrive": "We'll stop here. The ladle's on a chain, the water isn't. People first, then the animals, then the pots. In that order.",
+    "People": [],
+    "Talk": []
+  }
+]

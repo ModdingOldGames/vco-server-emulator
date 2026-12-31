@@ -1,0 +1,60 @@
+[
+  {
+    "Name": "OVR13412",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 170211,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 29,
+    "Ingredients": [
+      {
+        "Name": "IDName00003422",
+        "Amount": 2,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003416",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003434",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR13405",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): rice for the neighbours of Tourane"
+  },
+  {
+    "Name": "OVR13413",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 170213,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 29,
+    "Ingredients": [
+      {
+        "Name": "IDName00003424",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003422",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003435",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR13406",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): mrs bon's broth of Tourane"
+  }
+]

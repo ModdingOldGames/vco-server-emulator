@@ -1,0 +1,25 @@
+area,location,key,value,client070,period,bbo,class,source,reason,decided
+overland,data/game/overland/articles/quanzhou.json,Articles.OVR13501.Set.NeedSkillLevel,84,-,-,-,reborn-addition,docs/design/expeditions.md,"the level of the city in the plan (84)",2026-12-28
+overland,data/game/overland/articles/quanzhou.json,Articles.OVR13502.Set.NeedSkillLevel,84,-,-,-,reborn-addition,docs/design/expeditions.md,"the level of the city in the plan (84)",2026-12-28
+overland,data/game/overland/articles/quanzhou.json,Articles.OVR13503.Set.NeedSkillLevel,84,-,-,-,reborn-addition,docs/design/expeditions.md,"the level of the city in the plan (84)",2026-12-28
+overland,data/game/overland/articles/quanzhou.json,Articles.OVR13504.Price,2400,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/quanzhou.json,Articles.OVR13505.Price,2400,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/quanzhou.json,Articles.OVR13506.Set.NeedSkillLevel,84,-,-,-,reborn-addition,docs/design/expeditions.md,"the level of the city in the plan (84)",2026-12-28
+overland,data/game/overland/articles/quanzhou.json,Articles.OVR13510.Price,70,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/quanzhou.json,Articles.OVR13511.Price,120,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/quanzhou.json,Articles.OVR13512.Price,2520,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/quanzhou.json,Articles.OVR13512.Sp,504,-,-,-,reborn-addition,docs/design/expeditions.md,"a small help on the road, below the shops' own of this level",2026-12-28
+overland,data/game/overland/articles/quanzhou.json,Articles.OVR13513.Price,1680,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/quanzhou.json,Articles.OVR13513.Heal,1680,-,-,-,reborn-addition,docs/design/expeditions.md,"a small help on the road, below the shops' own of this level",2026-12-28
+overland,data/game/overland/recipes/quanzhou.json,{Name=OVR13512}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"two for one round of work, as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/quanzhou.json,{Name=OVR13512}.Seconds,3,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/quanzhou.json,{Name=OVR13512}.SkillLevel,32,-,-,-,reborn-addition,docs/design/expeditions.md,"below the level of the city, so that the finder can use it",2026-12-28
+overland,data/game/overland/recipes/quanzhou.json,{Name=OVR13512}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/quanzhou.json,{Name=OVR13512}.Ingredients{Name=OVR13510}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-28
+overland,data/game/overland/recipes/quanzhou.json,{Name=OVR13512}.Ingredients{Name=IDName00003475}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-28
+overland,data/game/overland/recipes/quanzhou.json,{Name=OVR13513}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"two for one round of work, as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/quanzhou.json,{Name=OVR13513}.Seconds,3,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/quanzhou.json,{Name=OVR13513}.SkillLevel,32,-,-,-,reborn-addition,docs/design/expeditions.md,"below the level of the city, so that the finder can use it",2026-12-28
+overland,data/game/overland/recipes/quanzhou.json,{Name=OVR13513}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/quanzhou.json,{Name=OVR13513}.Ingredients{Name=OVR13511}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-28
+overland,data/game/overland/recipes/quanzhou.json,{Name=OVR13513}.Ingredients{Name=IDName00003411}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-28

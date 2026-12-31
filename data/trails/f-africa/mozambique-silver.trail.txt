@@ -1,0 +1,69 @@
+use ../pieces.txt
+use pieces.txt
+trail 1993911 mozambique-silver
+title The Bare Hill
+size 52 52
+seed 9111
+climate senegal
+hour 11
+haze 0.18
+music 1013_1.ogg
+# before noon: a bare yellow hill with two fresh holes forty steps apart, a heap of earth beside each; between them a folding table with two grey stones on a cloth; spades
+hills 0.6 13
+far 8
+level 0 3 7 soft=6
+layer dry SCENE/mahs027.bmp metres=5
+layer green SCENE/green_bsln.bmp metres=7 patch=9,0.35
+layer earth SCENE/dlbl011.bmp metres=6 patch=9,0.3
+layer path SCENE/di01.bmp metres=4
+path 3 : 5 -34 | 4 -20 | 1 -8 | 0 0
+path 2.5 : -9 7 | -3 3 | 3 3 | 9 7
+set hole0 -8.6 7.6 turn=0
+  lathe SCENE/dlbl011.bmp 0 0.0 0 sides=14 rough=0.04 metres=1.2 tint=0.7,0.5,0.36 block=no : 1.15 0 | 1.0 0.14 | 0.8 0.05 | 0 0.03
+  lathe SCENE/di03.bmp 0 0.06 0 sides=12 rough=0.03 metres=1 tint=0.16,0.12,0.09 block=no : 0.8 0 | 0 0.01
+  lathe SCENE/sea/sqz013.bmp 0.1 0.075 0.1 sides=9 rough=0.05 metres=0.6 tint=0.5,0.6,0.32 block=no : 0.42 0 | 0 0.01
+  lathe SCENE/dlbl011.bmp 1.9 -0.05 0.5 sides=11 rough=0.12 metres=1.6 tint=0.95,0.7,0.5 : 1.05 0 | 0.6 0.42 | 0 0.7
+  lathe SCENE/br018.bmp 1.5 0.05 -0.7 turn=40 lean=14.68 sides=5 metres=0.6 tint=0.9,0.8,0.65 block=no : 0.03 0 | 0.03 1.24
+  box SCENE/di03.bmp 1.5 -0.12 -0.7 0.24 0.34 0.03 turn=40 tint=0.7,0.7,0.75 block=no
+end
+set hole1 8.8 7.6 turn=140
+  lathe SCENE/dlbl011.bmp 0 0.0 0 sides=14 rough=0.04 metres=1.2 tint=0.7,0.5,0.36 block=no : 1.15 0 | 1.0 0.14 | 0.8 0.05 | 0 0.03
+  lathe SCENE/di03.bmp 0 0.06 0 sides=12 rough=0.03 metres=1 tint=0.16,0.12,0.09 block=no : 0.8 0 | 0 0.01
+  lathe SCENE/sea/sqz013.bmp 0.1 0.075 0.1 sides=9 rough=0.05 metres=0.6 tint=0.5,0.6,0.32 block=no : 0.42 0 | 0 0.01
+  lathe SCENE/dlbl011.bmp 1.9 -0.05 0.5 sides=11 rough=0.12 metres=1.6 tint=0.95,0.7,0.5 : 1.05 0 | 0.6 0.42 | 0 0.7
+  lathe SCENE/br018.bmp 1.5 0.05 -0.7 turn=40 lean=14.68 sides=5 metres=0.6 tint=0.9,0.8,0.65 block=no : 0.03 0 | 0.03 1.24
+  box SCENE/di03.bmp 1.5 -0.12 -0.7 0.24 0.34 0.03 turn=40 tint=0.7,0.7,0.75 block=no
+end
+set table 0 4.6 turn=0
+  box SCENE/br018.bmp 0 0.78 0 1.9 0.06 0.8 turn=0 tint=1.05,0.85,0.65
+  box SCENE/br018.bmp -0.87 -0.05 -0.32 0.08 0.83 0.08 tint=0.9,0.72,0.55 block=no
+  box SCENE/br018.bmp 0.87 -0.05 -0.32 0.08 0.83 0.08 tint=0.9,0.72,0.55 block=no
+  box SCENE/br018.bmp -0.87 -0.05 0.32 0.08 0.83 0.08 tint=0.9,0.72,0.55 block=no
+  box SCENE/br018.bmp 0.87 -0.05 0.32 0.08 0.83 0.08 tint=0.9,0.72,0.55 block=no
+  box SCENE/assd004.bmp 0 0.84 0 1.3 0.015 0.6 metres=0.8 tint=0.55,0.25,0.2 block=no
+  lathe SCENE/JQ015.bmp -0.34 0.84 0 sides=9 turn=25 rough=0.02 metres=0.35 tint=1.05,1.05,1.12 block=no : 0.17 0 | 0.2 0.07 | 0.17 0.16 | 0.09 0.22 | 0 0.23
+  box SCENE/JQ015.bmp -0.21 0.845 0 0.09 0.17 0.28 rough=0.02 metres=0.25 tint=1.4,1.4,1.45 block=no
+  box SCENE/assd004.bmp -0.16 0.9 0 0.012 0.03 0.24 lean=-14 metres=0.3 tint=1.3,1.35,1.45 block=no
+  box SCENE/assd004.bmp -0.32 0.985 -0.13 0.24 0.02 0.06 metres=0.3 tint=1.25,1.3,1.4 block=no
+  lathe SCENE/JQ015.bmp 0.34 0.84 0 sides=9 turn=-25 rough=0.02 metres=0.35 tint=1.05,1.05,1.12 block=no : 0.17 0 | 0.2 0.07 | 0.17 0.16 | 0.09 0.22 | 0 0.23
+  box SCENE/JQ015.bmp 0.21 0.845 0 0.09 0.17 0.28 rough=0.02 metres=0.25 tint=1.4,1.4,1.45 block=no
+  box SCENE/assd004.bmp 0.16 0.9 0 0.012 0.03 0.24 lean=-14 metres=0.3 tint=1.3,1.35,1.45 block=no
+  box SCENE/assd004.bmp 0.32 0.985 -0.13 0.24 0.02 0.06 metres=0.3 tint=1.25,1.3,1.4 block=no
+end
+set gifts 4.6 2.6 turn=0
+  box SCENE/assd004.bmp 0 0.03 0 0.62 0.1 0.42 turn=-8 metres=1 tint=0.16,0.24,0.5 block=no
+  box SCENE/assd004.bmp 0 0.14 0 0.62 0.1 0.42 turn=-1 metres=1 tint=0.75,0.25,0.15 block=no
+  box SCENE/assd004.bmp 0 0.25 0 0.62 0.1 0.42 turn=6 metres=1 tint=1.1,1.08,1.0 block=no
+  lathe SCENE/assd006.bmp 0.9 0 0.2 sides=12 metres=0.6 tint=1.1,0.9,0.6 block=no : 0.16 0 | 0.24 0.14 | 0.26 0.27 | 0.22 0.27 | 0 0.16
+end
+scatter acacia 4 0 0 34 beyond=16 keep=8 apart=8 size=0.3,0.46 tint=0.85,0.95,0.6
+scatter broom,shrub 14 0 0 28 beyond=13 keep=2.8 apart=2.6 size=0.4,0.95 tint=0.95,1.05,0.65
+rocks SCENE/JQ015.bmp 16 0.15 0.7 0 0 26 beyond=11 keep=1.6 metres=1.4 tint=1.35,0.95,0.7
+scatter tuft 50 0 2 24 beyond=8 keep=2 apart=1.05 size=1.5,2.8 tint=2.2,1.3,0.6 block=no
+place entrance 4.4 -21 -6
+place packmaster 6 -9.6 330
+place sequeira 0.2 6.2 185
+place chuma 3.6 5 215
+thing first -0.9 3.2 0.7 kind=look
+thing second 0.9 3.2 0.7 kind=look
+thing pit -7.4 5.9 1.1 kind=look

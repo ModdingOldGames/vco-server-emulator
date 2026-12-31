@@ -1,0 +1,111 @@
+{
+  "Note": "Articles of the country behind Bombay, all our own (reborn additions, docs/design/expeditions.md 6). Like: the 0.70 article whose values it takes; Set lays ours over them.",
+  "Articles": {
+    "OVR13001": {
+      "Name": "Hill Fort Sword",
+      "Like": "IDName00000374",
+      "Note": "Straight, broad and older than the last three owners of the fort. Each of them scratched a line into the hilt. There's room for more.",
+      "Set": {
+        "NeedSkillLevel": 72,
+        "Binding": 1,
+        "AddAT": 140,
+        "AddHitRatio": 40,
+        "AddParry": 4,
+        "AddMaxHP": 400
+      }
+    },
+    "OVR13002": {
+      "Name": "Wedge-Knocker's Axe",
+      "Like": "IDName00000468",
+      "Note": "For the wedges under heavy stones. One blow, and then one had better not be standing below.",
+      "Set": {
+        "NeedSkillLevel": 72,
+        "Binding": 1,
+        "AddAT": 186,
+        "AddHitRatio": 40,
+        "AddDamagePercent": 2,
+        "AddMaxHP": 400
+      }
+    },
+    "OVR13003": {
+      "Name": "Printed Cotton Coat",
+      "Like": "IDName00000715",
+      "Note": "Small red leaves on a pale ground. Nobody could see the red until it was in the pot, and the printer doesn't talk about that day.",
+      "Set": {
+        "NeedSkillLevel": 72,
+        "Binding": 1,
+        "AddDF": 129,
+        "AddDodgeRatio": 41,
+        "AddMaxHP": 130,
+        "AddAT": 11
+      }
+    },
+    "OVR13004": {
+      "Name": "Pack-Ox Driver's Turban",
+      "Like": "IDName00000562",
+      "Note": "Nine yards of cotton. It's a hat, a towel, a rope for a well and, for two days, it belonged to a monkey.",
+      "Set": {
+        "NeedSkillLevel": 72,
+        "Binding": 1,
+        "AddDF": 43,
+        "AddMaxHP": 420
+      }
+    },
+    "OVR13005": {
+      "Name": "Recipe: Top Step Bread",
+      "Photo": 190130,
+      "Price": 2100,
+      "Note": "Flat bread and lentils with garlic, cooked where the smell can go down the stairs.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13006": {
+      "Name": "Recipe: First Rain Water",
+      "Photo": 190130,
+      "Price": 2100,
+      "Note": "Lemon, sugar and a little pepper in cold water from a rock tank. The pepper is what one remembers.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13012": {
+      "Name": "Top Step Bread",
+      "Photo": 110509,
+      "Price": 1440,
+      "Heal": 1440,
+      "Note": "Flat bread folded round lentils. It's been known to end a siege.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR13013": {
+      "Name": "First Rain Water",
+      "Photo": 170213,
+      "Price": 2160,
+      "Sp": 432,
+      "Note": "Sour, sweet and sharp, in that order. It's drunk standing, with one's hat off.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

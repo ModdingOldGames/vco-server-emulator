@@ -1104,7 +1104,7 @@ public sealed partial class Generator
                 ("stamina", _) => ("confirms", "rules.json Character.PotionPerSecond 5 / PotionPerHealingLevel 1"),
                 ("warehouse", var r) when r.StartsWith("Warehouse slots") => ("confirms", "rules.json Economy.WarehouseSlots 18 / WarehouseLoad 500"),
                 ("warehouse", var r) when r.StartsWith("Extra warehouses") => ("none", "one warehouse per character, opened at any Warehouse Manager (no per-city warehouses, no move fee)"),
-                ("warehouse", var r) when r.StartsWith("Warehouse load expansion") => ("confirms", "rules.json Economy.WarehouseLoadPrice 500 a load (sold in lots of WarehouseLoadLot 10); slots do not grow"),
+                ("warehouse", var r) when r.StartsWith("Warehouse load expansion") => ("confirms", "rules.json Economy.WarehouseLoadPrice 500 a load (sold in lots, WarehouseLoadLots); there the slots do not grow, rows of slots are ours"),
                 ("bank", var r) when r.StartsWith("Bank interest") => ("confirms", "no interest; the banker's box opens at every bank and cannot be robbed"),
                 ("bank", var r) when r.StartsWith("Bank coffer") => ("applied", "Economy.SharedStorageSlots 240 -> 120 and new Economy.SharedStorageLoad 50,000 (rules.json and GameRules defaults; ClientSession.WarehouseDeposit checks the load): the banker's box of the server is the coffer. Existing contents are grandfathered: stacks in slots above 120 or over the load stay and can be taken out (and topped up in place); only new stacks need a free slot within 120 and room within 50,000"),
                 ("stall", _) => ("none", "stall models and their skill requirements are client data; no stall fee (none in the server either)"),

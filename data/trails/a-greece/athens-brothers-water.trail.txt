@@ -1,0 +1,96 @@
+# Athens 13, The Two Brothers' Water: two gardens, one channel, a sluice and a stone that tells the hour, August noon
+use ../pieces.txt
+trail 1991013 athens-brothers-water
+title The Two Gardens
+size 52 52
+seed 6121
+climate mediterranean
+hour 12.8
+haze 0.16
+music 1006_1.ogg
+sound SE4055 -8 8 40
+hills 0.25 10
+far 16
+level 0 5 10 soft=5
+layer turf SCENE/mahs027.bmp metres=5
+layer earth SCENE/JQ005.bmp metres=2.6 patch=6,0.55
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.75,1.15 side=yes
+layer soil SCENE/di03.bmp metres=3 tint=0.8,0.7,0.6
+spot soil -8 6 5
+spot soil 8 6 5
+path 3 : 2 -30 | 1 -20 | -1 -11 | 0 -4 | 0 3
+set channel 0 10.6 turn=0
+  box SCENE/JQ004.bmp 0 -0.3 0.5 26 0.5 0.25 rough=0.04 metres=2
+  box SCENE/JQ004.bmp 0 -0.3 -0.5 26 0.5 0.25 rough=0.04 metres=2
+  box SCENE/water.bmp -6.6 -0.05 0 12.6 0.14 0.75 metres=1.6 tint=1.05,1.15,1.1 glow=0.1 block=no
+  box SCENE/kxj012.bmp 6.6 -0.1 0 12.6 0.14 0.75 metres=2 tint=1.2,1.1,0.9 block=no
+  box SCENE/wood_c0.bmp 0 -0.2 0 0.1 0.95 0.9 tint=0.6,0.76,0.82
+end
+set noonstone 0 6.6 turn=0
+  lathe SCENE/JQ008.bmp 0 -0.15 0 sides=14 metres=1.8 block=no : 0.95 0 | 0.92 0.24 | 0 0.24
+  box SCENE/wood_c0.bmp 0.05 0 0 0.05 0.6 0.05 tint=0.6,0.76,0.82 block=no
+  box SCENE/night.bmp -0.65 0.235 0.38 0.05 0.02 0.2 turn=-60 block=no
+  box SCENE/night.bmp -0.37 0.235 0.65 0.05 0.02 0.2 turn=-30 block=no
+  box SCENE/JQ009.bmp 0.00 0.235 0.75 0.05 0.02 0.2 turn=0 tint=1.8,1.8,1.7 block=no
+  box SCENE/night.bmp 0.37 0.235 0.65 0.05 0.02 0.2 turn=30 block=no
+  box SCENE/night.bmp 0.65 0.235 0.38 0.05 0.02 0.2 turn=60 block=no
+end
+prop 4000548 -10.95766399758204 3 scale=0.8 block=no
+prop 4000548 -11.287677282398942 5 scale=0.8 block=no
+prop 4000548 -10.802904020384362 7 scale=0.8 block=no
+prop 4000548 -8.95766399758204 3 scale=0.8 block=no
+prop 4000548 -9.287677282398942 5 scale=0.8 block=no
+prop 4000548 -8.802904020384362 7 scale=0.8 block=no
+prop 4000548 -6.95766399758204 3 scale=0.8 block=no
+prop 4000548 -7.287677282398942 5 scale=0.8 block=no
+prop 4000548 -6.802904020384363 7 scale=0.8 block=no
+prop 4000548 -4.95766399758204 3 scale=0.8 block=no
+prop 4000548 -5.287677282398942 5 scale=0.8 block=no
+prop 4000548 -4.802904020384363 7 scale=0.8 block=no
+prop 4000553 4.70 3 scale=0.4 block=no
+prop 4000553 5.09 5 scale=0.4 block=no
+prop 4000553 5.23 7 scale=0.4 block=no
+prop 4000553 6.70 3 scale=0.4 block=no
+prop 4000553 7.09 5 scale=0.4 block=no
+prop 4000553 7.23 7 scale=0.4 block=no
+prop 4000553 8.70 3 scale=0.4 block=no
+prop 4000553 9.09 5 scale=0.4 block=no
+prop 4000553 9.23 7 scale=0.4 block=no
+prop 4000553 10.70 3 scale=0.4 block=no
+prop 4000553 11.09 5 scale=0.4 block=no
+prop 4000553 11.23 7 scale=0.4 block=no
+set bench 4 0.4 turn=300
+  box SCENE/wood_c0.bmp 0 0.36 0 1.5 0.08 0.4 tint=0.6,0.76,0.82
+  box SCENE/wood_c0.bmp 0 -0.1 0 1.1 0.46 0.3 tint=0.6,0.76,0.82 block=no
+  lathe SCENE/ays022.bmp 0.45 0.44 0 sides=10 metres=0.5 block=no : 0.1 0 | 0.2 0.12 | 0.17 0.12 | 0 0.06
+end
+set homea -12.4 14.6 turn=150
+  box SCENE/n02o021.bmp 0 -0.4 0 4.8 3.1 4 metres=3.4 tint=1.35,1.3,1.18
+  box SCENE/br023.bmp 0 2.7 0 5.2 0.18 4.4 metres=2 tint=0.9,0.75,0.6 block=no
+  box SCENE/JQ004.bmp 0 2.8800000000000003 0 4.8999999999999995 0.22 4.1 rough=0.04 metres=2 block=no
+  arch SCENE/JQ004.bmp SCENE/ays030.bmp -0.86 -0.05 2.02 1.05 1.9 0.12 stones=0.22
+  arch SCENE/JQ004.bmp SCENE/night.bmp 1.30 1.1 2.02 0.55 0.75 0.08 stones=0.14
+end
+set homeb 12.4 14.6 turn=210
+  box SCENE/n02o021.bmp 0 -0.4 0 4.8 3.1 4 metres=3.4 tint=1.25,1.2,1.08
+  box SCENE/br023.bmp 0 2.7 0 5.2 0.18 4.4 metres=2 tint=0.9,0.75,0.6 block=no
+  box SCENE/JQ004.bmp 0 2.8800000000000003 0 4.8999999999999995 0.22 4.1 rough=0.04 metres=2 block=no
+  arch SCENE/JQ004.bmp SCENE/ays030.bmp -0.86 -0.05 2.02 1.05 1.9 0.12 stones=0.22
+  arch SCENE/JQ004.bmp SCENE/night.bmp 1.30 1.1 2.02 0.55 0.75 0.08 stones=0.14
+end
+prop leafy 5.6 -1.2 scale=0.42
+wall SCENE/024/001/kxj030.bmp 0.55 0.7 tint=1.4,1.35,1.2 : 3 -5.6 | 9 -4.6 | 14.4 0 | 14.8 8
+wall SCENE/024/001/kxj030.bmp 0.55 0.7 tint=1.4,1.35,1.2 : -3 -5.8 | -9 -4.8 | -14.4 0 | -14.8 8
+rocks SCENE/JQ008.bmp 14 0.3 1.3 0 0 28 keep=1 metres=1.6
+scatter leafy 40 0 0 36 beyond=17 keep=3.5 apart=4.5 size=0.24,0.38 tint=1.0,1.0,0.82
+scatter pine,pine-tall,pine-broad 16 0 0 60 beyond=30 keep=4 apart=5 steep=0.8 size=0.6,1.05
+grass 4 1.6 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=soil,path,earth,cliff patch=6,0.6 tint=1.1,1.03,0.8
+place entrance 0.6 -20 -5
+place packmaster -3.2 -10 45
+place petros 2.4 7.2 230
+place nikos -2.6 7.4 130
+place vasso 3.0 1.3 300
+thing stone 0 5.2 1.1 kind=look
+thing peg 1.3 5.6 0.8 kind=look
+thing channel -0.6 9 1.2 kind=look

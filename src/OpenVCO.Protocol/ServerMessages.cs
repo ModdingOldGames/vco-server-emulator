@@ -208,13 +208,17 @@ namespace OpenVCO.Protocol
             return new RemoveObjectMessage((int)r.ReadUInt32(), r.Remaining >= 4 ? (int)r.ReadUInt32() : 0);
         }
 
+        /// <summary>The packet has 16 letters for a property's name (0.70): a longer one arrives cut and gets its end back here, or the
+        /// client finds no such property ("Needs Eloquence 1" for an article that asks for 91).</summary>
+        private static string WholeName(string name) => name == "NeedAnySkillLeve" ? "NeedAnySkillLevel" : name;
+
         public static List<PropertyDefinition> PropertyTable(byte[] body)
         {
             PacketReader r = Body(body);
             int count = r.ReadUInt16();
             var list = new List<PropertyDefinition>(count);
             for (int i = 0; i < count; i++)
-                list.Add(new PropertyDefinition { Name = r.ReadFixedString(16), Type = (PropertyType)r.ReadByte() });
+                list.Add(new PropertyDefinition { Name = WholeName(r.ReadFixedString(16)), Type = (PropertyType)r.ReadByte() });
             return list;
         }
 

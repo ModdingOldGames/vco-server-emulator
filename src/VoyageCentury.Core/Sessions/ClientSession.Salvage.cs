@@ -59,6 +59,7 @@ public sealed partial class ClientSession
         if (!Sea.EnterOpenSeaBattle(this, salvage)) return true;
         for (int i = 0; i < finds.Count; i++) Sea.SpawnSalvageCrate(salvage, finds[i], i, finds.Count);
         SystemMessage($"You reach the {ship.Definition.Name}: its cargo is strewn over the water. Click each floating crate to fish it out.", SystemMessageKind.System);
+        Deed("salvage");
         SeaEvent(ship.Definition.Id, "Salvage", finds.Count);
         Log.Info(Tag, $"{Name} salvages {ship.Definition.Name} ({ship.Definition.Id}): {finds.Count} crate(s) in copy {salvage.Copy.Id}");
         return true;

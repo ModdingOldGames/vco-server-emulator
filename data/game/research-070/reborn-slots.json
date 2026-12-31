@@ -1,5 +1,5 @@
 {
-  "_comment": "Bags and ship chests that add slots for good (docs/guides/banking.md 'Bag space', VoyageCentury.Core/Data/BagSpace.cs). OpenVCO content [written]: names, recipes and prices are ours, sized to the 0.70 Sewing and Ship-building ladders; icons are 0.70 pictures no other article uses. Prices sit near the cost of the materials, so a shop never pays for making them.",
+  "_comment": "Bags and ship chests that add slots for good (docs/guides/banking.md 'Bag space', VoyageCentury.Core/Data/BagSpace.cs). OpenVCO content [written]: names, recipes and prices are ours, sized to the 0.70 Sewing and Ship-building ladders; icons are 0.70 pictures no other article uses. Prices sit near the cost of the materials, so a shop never pays for making them. OVR331-342 are the packs of the pack animals (docs/design/packanimal.md, data/game/pack-animals.json): the nine sewn ones by recipe, the three Old Drover's only found.",
   "Items": [
     {
       "Key": "OVR301",
@@ -54,6 +54,114 @@
       "Price": 55000,
       "Level": 9,
       "Weight": 5
+    },
+    {
+      "Key": "OVR331",
+      "Name": "Simple Pack Saddle",
+      "GoodsType": "Pack",
+      "Photo": 190887,
+      "Price": 1300,
+      "Level": 2,
+      "Weight": 4
+    },
+    {
+      "Key": "OVR332",
+      "Name": "Simple Side Packs",
+      "GoodsType": "Pack",
+      "Photo": 140630,
+      "Price": 1600,
+      "Level": 2,
+      "Weight": 3
+    },
+    {
+      "Key": "OVR333",
+      "Name": "Simple Top Roll",
+      "GoodsType": "Pack",
+      "Photo": 142050,
+      "Price": 1600,
+      "Level": 3,
+      "Weight": 2
+    },
+    {
+      "Key": "OVR334",
+      "Name": "Sturdy Pack Saddle",
+      "GoodsType": "Pack",
+      "Photo": 190888,
+      "Price": 7000,
+      "Level": 5,
+      "Weight": 4
+    },
+    {
+      "Key": "OVR335",
+      "Name": "Sturdy Side Packs",
+      "GoodsType": "Pack",
+      "Photo": 140640,
+      "Price": 8500,
+      "Level": 5,
+      "Weight": 3
+    },
+    {
+      "Key": "OVR336",
+      "Name": "Sturdy Top Roll",
+      "GoodsType": "Pack",
+      "Photo": 142051,
+      "Price": 7000,
+      "Level": 6,
+      "Weight": 2
+    },
+    {
+      "Key": "OVR337",
+      "Name": "Caravan Pack Saddle",
+      "GoodsType": "Pack",
+      "Photo": 192191,
+      "Price": 18500,
+      "Level": 8,
+      "Weight": 4
+    },
+    {
+      "Key": "OVR338",
+      "Name": "Caravan Side Packs",
+      "GoodsType": "Pack",
+      "Photo": 140650,
+      "Price": 26000,
+      "Level": 9,
+      "Weight": 3
+    },
+    {
+      "Key": "OVR339",
+      "Name": "Caravan Top Roll",
+      "GoodsType": "Pack",
+      "Photo": 142052,
+      "Price": 17500,
+      "Level": 9,
+      "Weight": 2
+    },
+    {
+      "Key": "OVR340",
+      "Name": "Old Drover's Pack Saddle",
+      "GoodsType": "Pack",
+      "Photo": 190881,
+      "Price": 4000,
+      "Level": 4,
+      "Weight": 4
+    },
+    {
+      "Key": "OVR341",
+      "Name": "Old Drover's Side Packs",
+      "GoodsType": "Pack",
+      "Photo": 191480,
+      "Price": 5000,
+      "Level": 4,
+      "Weight": 3
+    },
+    {
+      "Key": "OVR342",
+      "Name": "Old Drover's Top Roll",
+      "GoodsType": "Pack",
+      "Photo": 142053,
+      "Price": 4000,
+      "Level": 4,
+      "Weight": 2
     }
   ],
   "Recipes": [
@@ -232,6 +340,168 @@
           "Name": "IDName00003854",
           "Amount": 35,
           "Level": 9
+        }
+      ]
+    },
+    {
+      "Product": "OVR331",
+      "Category": "SKILL_SEWING",
+      "SkillLevel": 15,
+      "Seconds": 3,
+      "Ingredients": [
+        {
+          "Name": "IDName00003836",
+          "Amount": 15,
+          "Level": 2
+        },
+        {
+          "Name": "IDName_CJ002172",
+          "Amount": 4,
+          "Level": 1
+        }
+      ]
+    },
+    {
+      "Product": "OVR332",
+      "Category": "SKILL_SEWING",
+      "SkillLevel": 20,
+      "Seconds": 3,
+      "Ingredients": [
+        {
+          "Name": "IDName00003836",
+          "Amount": 20,
+          "Level": 2
+        },
+        {
+          "Name": "IDName_CJ002172",
+          "Amount": 2,
+          "Level": 1
+        }
+      ]
+    },
+    {
+      "Product": "OVR333",
+      "Category": "SKILL_SEWING",
+      "SkillLevel": 25,
+      "Seconds": 3,
+      "Ingredients": [
+        {
+          "Name": "IDName00003837",
+          "Amount": 15,
+          "Level": 3
+        },
+        {
+          "Name": "IDName_CJ002173",
+          "Amount": 1,
+          "Level": 1
+        }
+      ]
+    },
+    {
+      "Product": "OVR334",
+      "Category": "SKILL_SEWING",
+      "SkillLevel": 45,
+      "Seconds": 5,
+      "Ingredients": [
+        {
+          "Name": "IDName00003839",
+          "Amount": 40,
+          "Level": 5
+        },
+        {
+          "Name": "IDName_CJ002175",
+          "Amount": 8,
+          "Level": 1
+        }
+      ]
+    },
+    {
+      "Product": "OVR335",
+      "Category": "SKILL_SEWING",
+      "SkillLevel": 50,
+      "Seconds": 5,
+      "Ingredients": [
+        {
+          "Name": "IDName00003839",
+          "Amount": 50,
+          "Level": 5
+        },
+        {
+          "Name": "IDName_CJ002175",
+          "Amount": 4,
+          "Level": 1
+        }
+      ]
+    },
+    {
+      "Product": "OVR336",
+      "Category": "SKILL_SEWING",
+      "SkillLevel": 55,
+      "Seconds": 5,
+      "Ingredients": [
+        {
+          "Name": "IDName00003840",
+          "Amount": 35,
+          "Level": 6
+        },
+        {
+          "Name": "IDName_CJ002176",
+          "Amount": 2,
+          "Level": 1
+        }
+      ]
+    },
+    {
+      "Product": "OVR337",
+      "Category": "SKILL_SEWING",
+      "SkillLevel": 80,
+      "Seconds": 7,
+      "Ingredients": [
+        {
+          "Name": "IDName00003842",
+          "Amount": 70,
+          "Level": 8
+        },
+        {
+          "Name": "IDName_CJ002178",
+          "Amount": 12,
+          "Level": 1
+        }
+      ]
+    },
+    {
+      "Product": "OVR338",
+      "Category": "SKILL_SEWING",
+      "SkillLevel": 85,
+      "Seconds": 7,
+      "Ingredients": [
+        {
+          "Name": "IDName00003843",
+          "Amount": 90,
+          "Level": 9
+        },
+        {
+          "Name": "IDName_CJ002179",
+          "Amount": 6,
+          "Level": 1
+        }
+      ]
+    },
+    {
+      "Product": "OVR339",
+      "Category": "SKILL_SEWING",
+      "SkillLevel": 90,
+      "Seconds": 7,
+      "Ingredients": [
+        {
+          "Name": "IDName00003843",
+          "Amount": 60,
+          "Level": 9
+        },
+        {
+          "Name": "IDName_CJ002179",
+          "Amount": 3,
+          "Level": 1
         }
       ]
     }

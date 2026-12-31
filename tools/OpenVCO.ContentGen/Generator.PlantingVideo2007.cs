@@ -85,6 +85,8 @@ public sealed partial class Generator
             else if (!tradeGood && SeedLevel(seedKey) is > 0 and int level && level != SeedLevel(cropKey))
                 Research(cropKey, "Level", level, "the level of its seed; BBO live shows the same for seven crops (docs/research/bbo-deep/econ.md) [medium]");
         }
+        // Fine Wool has no seed: its place in the textile series (245 Linen 1 ... 254 level 10), as BBO live shows it
+        Research(FineWool, "Level", 6, "BBO live article data: material level 6 (docs/bbo-ingest-1229.md) [bbo-live]");
         _notes.Add($"planting video 2007: research item properties for {_researchProps.Count} articles (hoes, seeds, crops) in items.json ItemPropsResearch");
     }
 }

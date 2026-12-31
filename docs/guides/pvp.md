@@ -24,8 +24,8 @@ puts you in prison. Duels and the arenas give you fights without any of that.
 ## Attacking a player
 
 1. Turn your PK switch on by typing `/pk` in chat (type it again to turn it off). Type `/pvp` to see your status.
-2. Click the player, or select him and use the **Force Attack on Land** or **Force Attack at Sea** icon in the Command
-   window (Ctrl+A).
+2. Click the player. Or choose him first, with a click or **Tab**, and then click the **Force Attack on Land** or **Force
+   Attack at Sea** icon in the Command window (Ctrl+A): it strikes at once.
 
 Fights use the normal [[guide:land-combat|land combat]] rules; only the reach is a little longer (3.5 m for a blow,
 14 m for a shot). Kills of other players train your fighting skill too: the EXP grows with the victim's total skill level.

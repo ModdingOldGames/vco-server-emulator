@@ -1,0 +1,116 @@
+# One old tree on a rise that was once a shore; an iron ring deep in the bark, two new ropes and a board; beyond the bushes there is a strip of water
+use ../pieces.txt
+use pieces.txt
+trail 1996813 i-ring
+title The Tree Has Grown Round It
+size 54 54
+seed 6813
+climate biscay
+hour 15.2
+haze 0.22
+shadow 0.82
+music 1006_1.ogg
+sound SE4055 0 6 40
+hills 0.28 12
+hump -20 27 14 -2.8
+hump -4 29 14 -2.8
+hump 12 28 14 -2.8
+hump 28 27 14 -2.8
+far 10
+level 0 4 11 soft=5
+layer turf SCENE/ylsd011.bmp metres=5
+layer green SCENE/green_wns.bmp metres=6 patch=9,0.45
+layer earth SCENE/JQ005.bmp metres=2.6 patch=8,0.2
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.75,1.15 side=yes
+spot path 2.2 7.6 1.5 share=0.95
+spot path 2.2 7.6 .9 share=0.9
+path 3.2 : -3 -44 | -2 -24 | -1 -12 | 0 -2
+set water 0 4 turn=0
+  box SCENE/water.bmp 0 -1.4 40 170 0.3 44 metres=8 tint=0.6,0.8,0.86 block=no
+end
+set tree -0.6 9.4 turn=0
+  lathe SCENE/603/004/treepi.bmp 0 -0.5 0 sides=14 rough=0.09 metres=2 tint=0.85,0.78,0.64 : 1.55 0 | 1.2 0.8 | 0.98 2 | 0.9 3.6 | 0.98 4.6 | 0.7 6.4 | 0.4 8 | 0 8.2
+  box SCENE/603/004/treepi.bmp 1.372 0.22 0.278 0.3 0.26 1.628 turn=-101.459 lean=-42.51 metres=1.4 tint=0.8,0.72,0.58 block=no
+  box SCENE/603/004/treepi.bmp 0.635 0.22 1.248 0.3 0.26 1.628 turn=-153.025 lean=-42.51 metres=1.4 tint=0.8,0.72,0.58 block=no
+  box SCENE/603/004/treepi.bmp -0.583 0.22 1.273 0.3 0.26 1.628 turn=155.408 lean=-42.51 metres=1.4 tint=0.8,0.72,0.58 block=no
+  box SCENE/603/004/treepi.bmp -1.359 0.22 0.335 0.3 0.26 1.628 turn=103.842 lean=-42.51 metres=1.4 tint=0.8,0.72,0.58 block=no
+  box SCENE/603/004/treepi.bmp -1.107 0.22 -0.857 0.3 0.26 1.628 turn=52.276 lean=-42.51 metres=1.4 tint=0.8,0.72,0.58 block=no
+  box SCENE/603/004/treepi.bmp -0.017 0.22 -1.4 0.3 0.26 1.628 turn=0.71 lean=-42.51 metres=1.4 tint=0.8,0.72,0.58 block=no
+  box SCENE/603/004/treepi.bmp 1.086 0.22 -0.884 0.3 0.26 1.628 turn=-50.856 lean=-42.51 metres=1.4 tint=0.8,0.72,0.58 block=no
+  box SCENE/603/004/treepi.bmp 1.4 3.355 -0.9 0.46 0.44 2.631 turn=122.471 lean=-7.644 metres=1.6 tint=0.85,0.78,0.64 block=no
+  box SCENE/603/004/treepi.bmp 3.8 4.01 -2.075 0.32 0.3 3.117 turn=110.556 lean=-16.398 metres=1.6 tint=0.85,0.78,0.64 block=no
+  box SCENE/603/004/treepi.bmp -1.65 4.52 0.3 0.4 0.36 3.3 turn=-77.471 lean=-33.056 metres=1.6 tint=0.85,0.78,0.64 block=no
+  box SCENE/603/004/treepi.bmp 0.4 5.83 1.35 0.36 0.34 3.59 turn=20.854 lean=-51.25 metres=1.6 tint=0.85,0.78,0.64 block=no
+  box SCENE/JQ005.bmp 0.159 1.573 -1.2 0.065 0.065 0.113 turn=-90 lean=-78.75 metres=0.4 tint=0.75,0.4,0.24 block=no
+  box SCENE/JQ005.bmp 0.116 1.676 -1.2 0.065 0.065 0.113 turn=-90 lean=-56.25 metres=0.4 tint=0.75,0.4,0.24 block=no
+  box SCENE/JQ005.bmp 0.038 1.754 -1.2 0.065 0.065 0.113 turn=-90 lean=-33.75 metres=0.4 tint=0.75,0.4,0.24 block=no
+  box SCENE/JQ005.bmp -0.065 1.796 -1.2 0.065 0.065 0.113 turn=-90 lean=-11.25 metres=0.4 tint=0.75,0.4,0.24 block=no
+  box SCENE/JQ005.bmp -0.175 1.796 -1.2 0.065 0.065 0.113 turn=-90 lean=11.25 metres=0.4 tint=0.75,0.4,0.24 block=no
+  box SCENE/JQ005.bmp -0.278 1.754 -1.2 0.065 0.065 0.113 turn=-90 lean=33.75 metres=0.4 tint=0.75,0.4,0.24 block=no
+  box SCENE/JQ005.bmp -0.356 1.676 -1.2 0.065 0.065 0.113 turn=-90 lean=56.25 metres=0.4 tint=0.75,0.4,0.24 block=no
+  box SCENE/JQ005.bmp -0.399 1.573 -1.2 0.065 0.065 0.113 turn=-90 lean=78.75 metres=0.4 tint=0.75,0.4,0.24 block=no
+  box SCENE/JQ005.bmp -0.399 1.462 -1.2 0.065 0.065 0.113 turn=90 lean=78.75 metres=0.4 tint=0.75,0.4,0.24 block=no
+  box SCENE/JQ005.bmp -0.356 1.359 -1.2 0.065 0.065 0.113 turn=90 lean=56.25 metres=0.4 tint=0.75,0.4,0.24 block=no
+  box SCENE/JQ005.bmp -0.278 1.281 -1.2 0.065 0.065 0.113 turn=90 lean=33.75 metres=0.4 tint=0.75,0.4,0.24 block=no
+  box SCENE/JQ005.bmp -0.175 1.239 -1.2 0.065 0.065 0.113 turn=90 lean=11.25 metres=0.4 tint=0.75,0.4,0.24 block=no
+  box SCENE/JQ005.bmp -0.065 1.239 -1.2 0.065 0.065 0.113 turn=90 lean=-11.25 metres=0.4 tint=0.75,0.4,0.24 block=no
+  box SCENE/JQ005.bmp 0.038 1.281 -1.2 0.065 0.065 0.113 turn=90 lean=-33.75 metres=0.4 tint=0.75,0.4,0.24 block=no
+  box SCENE/JQ005.bmp 0.116 1.359 -1.2 0.065 0.065 0.113 turn=90 lean=-56.25 metres=0.4 tint=0.75,0.4,0.24 block=no
+  box SCENE/JQ005.bmp 0.159 1.462 -1.2 0.065 0.065 0.113 turn=90 lean=-78.75 metres=0.4 tint=0.75,0.4,0.24 block=no
+  lathe SCENE/603/004/treepi.bmp -0.12 1.76 -0.98 sides=10 rough=0.06 metres=0.8 tint=0.7,0.6,0.46 block=no : 0.3 0 | 0.34 0.1 | 0.24 0.22 | 0 0.26
+  box SCENE/br016.bmp -0.16 0.927 -1.23 0.045 0.045 0.914 turn=-150.255 lean=79.843 metres=0.3 tint=0.6,0.58,0.52 block=no
+  box SCENE/br016.bmp 0.015 1.195 -1.18 0.05 0.05 0.453 turn=138.814 lean=76.418 metres=0.3 tint=0.4,0.38,0.34 block=no
+end
+set swing 2.2 7.6 turn=0
+  box SCENE/br016.bmp -0.32 2.172 0.04 0.035 0.035 3.341 turn=0 lean=-88.628 metres=0.3 tint=1.35,1.15,0.8 block=no
+  lathe SCENE/br016.bmp -0.32 3.62 0.08 sides=7 metres=0.2 tint=1.35,1.15,0.8 block=no : 0.05 0 | 0.09 0.08 | 0.05 0.16
+  box SCENE/br016.bmp 0.32 2.172 0.04 0.035 0.035 3.341 turn=0 lean=-88.628 metres=0.3 tint=1.35,1.15,0.8 block=no
+  lathe SCENE/br016.bmp 0.32 3.62 0.08 sides=7 metres=0.2 tint=1.35,1.15,0.8 block=no : 0.05 0 | 0.09 0.08 | 0.05 0.16
+  box SCENE/ays030.bmp 0 0.48 0 0.86 0.05 0.26 metres=0.8 tint=1.25,1.0,0.74 block=no
+  box SCENE/br016.bmp -1.01 3.085 0.35 0.03 0.03 2.039 turn=-68.629 lean=43.372 metres=0.3 tint=1.35,1.15,0.8 block=no
+end
+prop crown-low -.6 9.6 scale=1.0 up=4.4 block=no tint=0.88,0.88,0.7
+prop crown-low 3 8.4 scale=.55 up=3.9 turn=90 block=no tint=0.9,0.9,0.72
+prop lowbush -5.6 14.6 scale=1.2 turn=0
+prop shrub -4.3 15 scale=0.84 turn=0
+prop lowbush -3 16 scale=1.4 turn=70
+prop shrub -1.7 16.4 scale=0.98 turn=50
+prop lowbush 0 16.8 scale=1.2 turn=140
+prop shrub 1.3 17.2 scale=0.84 turn=100
+prop lowbush 3 16.4 scale=1.4 turn=210
+prop shrub 4.3 16.8 scale=0.98 turn=150
+prop lowbush 6 15.4 scale=1.2 turn=280
+prop shrub 7.3 15.8 scale=0.84 turn=200
+prop lowbush 8.6 13.4 scale=1.3 turn=350
+prop shrub 9.9 13.8 scale=0.91 turn=250
+prop lowbush -8 12.6 scale=1.3 turn=420
+prop shrub -6.7 13 scale=0.91 turn=300
+prop lowbush 5.8 11.4 scale=1 turn=490
+prop shrub 7.1 11.8 scale=0.7 turn=350
+prop oak 8.597 -14.003 scale=0.718 turn=93
+prop leafy -8.602 -14.578 scale=0.508 turn=160
+prop oak-broad 9.621 -5.415 scale=0.771 turn=227
+prop oak -9.978 -3.413 scale=0.761 turn=294
+prop leafy 11.944 1.752 scale=0.661 turn=361
+prop oak-broad -11.963 3.795 scale=0.504 turn=428
+prop shrub 5.161 -16.439 scale=0.874 turn=0
+prop lowbush 6.101 -11.424 scale=0.582 turn=97
+prop lowbush -6.528 -16.661 scale=0.687 turn=194
+prop shrub 5.09 -7.608 scale=0.756 turn=291
+prop lowbush -7.407 -8.387 scale=0.699 turn=388
+prop lowbush 6.232 -2.815 scale=0.644 turn=485
+prop shrub -6.502 -2.656 scale=0.655 turn=582
+prop lowbush 8.402 -9.864 scale=0.954 turn=679
+prop lowbush -7.756 -11.976 scale=0.927 turn=776
+scatter 4000553,4000552,4000549 26 0 -8 14 keep=1.8 apart=1.2 size=0.5,1.1 block=no
+rocks SCENE/JQ008.bmp 14 0.25 0.9 0 0 28 keep=1.2 metres=1.6 tint=0.85,0.84,0.76
+scatter broad 16 0 -10 42 beyond=18 keep=4 apart=7 size=0.5,0.85 tint=0.85,0.85,0.7
+scatter leafy,oak 16 0 -10 42 beyond=18 keep=4 apart=5.5 size=0.55,0.95 tint=0.9,0.9,0.75
+scatter lowbush,shrub 14 0 -8 28 beyond=12 keep=2.6 apart=2 size=0.5,1.05
+grass 4 1.8 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,earth,cliff patch=6,0.6 tint=1.0,1.0,0.75
+place entrance -2 -21 5
+place packmaster -4.6 -10.5 35
+thing ring -0.8 7.6 .7 kind=look
+thing rope 2.2 7.2 .8 kind=look
+thing ground 3.6 6.2 .8 kind=look

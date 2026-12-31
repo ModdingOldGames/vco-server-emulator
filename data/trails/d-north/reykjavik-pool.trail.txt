@@ -1,0 +1,86 @@
+# Reykjavik 12: a round hot pool in the snow with steam over it, a rim of green grass, a flat stone with a heap of clothes, white hills
+use ../pieces.txt
+use pieces.txt
+trail 1992712 reykjavik-pool
+title The Hot Pool
+size 46 46
+seed 9929
+climate iceland
+hour 8.4
+haze 0.6
+music 1004_1.ogg
+state coat there|gone
+sound SE4066 0 4 20
+hills 0.12 12
+hump -28 26 24 9
+hump 28 30 24 10
+hump 0 4 6.6 -1.7
+far 8
+tint 0.74,0.78,0.86
+layer snow SCENE/602/201/hanghai2ayssnow006.bmp metres=6
+layer moss SCENE/mahs027.bmp metres=4
+layer path SCENE/602/201/hanghai2ayssnow008.bmp metres=7
+spot moss 0 4 6.6 share=1
+spot moss 4.6 7.6 1.8 share=0.9
+path 3 : 3 -32 | 2 -17 | 1 -9 | 0 -4
+set water 0 4 turn=0
+  lathe SCENE/water2.bmp 0 1.245 0 sides=14 metres=5 rough=0.12 tint=1.1,0.98,1.0 block=no : 3.4 0 | 3.264 0.04 | 0 0.04
+  lathe SCENE/water2.bmp 1.675 1.246 1.989 sides=14 metres=5 rough=0.12 tint=1.1,0.98,1.0 block=no : 2.139 0 | 2.053 0.04 | 0 0.04
+  lathe SCENE/water2.bmp 2.729 1.247 0.471 sides=14 metres=5 rough=0.12 tint=1.1,0.98,1.0 block=no : 2.209 0 | 2.121 0.04 | 0 0.04
+  lathe SCENE/water2.bmp 2.422 1.249 -1.417 sides=14 metres=5 rough=0.12 tint=1.1,0.98,1.0 block=no : 2.494 0 | 2.394 0.04 | 0 0.04
+  lathe SCENE/water2.bmp 0.932 1.25 -2.623 sides=14 metres=5 rough=0.12 tint=1.1,0.98,1.0 block=no : 2.122 0 | 2.038 0.04 | 0 0.04
+  lathe SCENE/water2.bmp -0.92 1.251 -2.457 sides=14 metres=5 rough=0.12 tint=1.1,0.98,1.0 block=no : 2.588 0 | 2.484 0.04 | 0 0.04
+  lathe SCENE/water2.bmp -2.576 1.252 -1.449 sides=14 metres=5 rough=0.12 tint=1.1,0.98,1.0 block=no : 2.151 0 | 2.065 0.04 | 0 0.04
+  lathe SCENE/water2.bmp -2.853 1.253 0.542 sides=14 metres=5 rough=0.12 tint=1.1,0.98,1.0 block=no : 2.136 0 | 2.05 0.04 | 0 0.04
+  lathe SCENE/water2.bmp -1.807 1.255 2.22 sides=14 metres=5 rough=0.12 tint=1.1,0.98,1.0 block=no : 2.31 0 | 2.218 0.04 | 0 0.04
+  lathe SCENE/water2.bmp 0.049 1.256 2.922 sides=14 metres=5 rough=0.12 tint=1.1,0.98,1.0 block=no : 2.219 0 | 2.131 0.04 | 0 0.04
+  lamp smoke -1.4 1.485 0.6 1.3 1.4
+  lamp smoke 1.2 1.485 1.6 1.3 1.4
+  lamp smoke 0.3 1.485 -1.2 1.3 1.4
+  lamp smoke 2 1.485 -0.4 1.3 1.4
+  lamp smoke -0.6 1.485 2.2 1.3 1.4
+end
+set rim 0 4 turn=0
+  box SCENE/JQ008.bmp 0 1.356 5.05 0.5 0.36 0.5 turn=0 lean=-4 rough=0.08 metres=2 tint=0.6,0.6,0.62 block=no
+  box SCENE/JQ008.bmp 1.616 1.413 4.974 0.8 0.5 0.66 turn=31 lean=0 rough=0.08 metres=2 tint=0.6,0.6,0.62 block=no
+  box SCENE/JQ008.bmp 3.18 1.431 4.377 1.1 0.64 0.82 turn=62 lean=4 rough=0.08 metres=2 tint=0.6,0.6,0.62 block=no
+  box SCENE/JQ008.bmp 4.085 1.292 2.969 1.4 0.43 0.5 turn=93 lean=-4 rough=0.08 metres=2 tint=0.6,0.6,0.62 block=no
+  box SCENE/JQ008.bmp 4.974 1.324 1.617 0.5 0.57 0.66 turn=84 lean=0 rough=0.08 metres=2 tint=0.6,0.6,0.62 block=no
+  box SCENE/JQ008.bmp 5.41 1.363 0.001 0.8 0.36 0.82 turn=115 lean=4 rough=0.08 metres=2 tint=0.6,0.6,0.62 block=no
+  box SCENE/JQ008.bmp 4.803 1.253 -1.56 1.1 0.5 0.5 turn=146 lean=-4 rough=0.08 metres=2 tint=0.6,0.6,0.62 block=no
+  box SCENE/JQ008.bmp 4.232 1.303 -3.073 1.4 0.64 0.66 turn=137 lean=0 rough=0.08 metres=2 tint=0.6,0.6,0.62 block=no
+  box SCENE/JQ008.bmp 3.181 1.351 -4.376 0.5 0.43 0.82 turn=168 lean=4 rough=0.08 metres=2 tint=0.6,0.6,0.62 block=no
+  box SCENE/JQ008.bmp -2.967 1.266 -4.086 0.5 0.64 0.5 turn=252 lean=-4 rough=0.08 metres=2 tint=0.6,0.6,0.62 block=no
+  box SCENE/JQ008.bmp -4.23 1.324 -3.075 0.8 0.43 0.66 turn=243 lean=0 rough=0.08 metres=2 tint=0.6,0.6,0.62 block=no
+  box SCENE/JQ008.bmp -5.145 1.384 -1.673 1.1 0.57 0.82 turn=274 lean=4 rough=0.08 metres=2 tint=0.6,0.6,0.62 block=no
+  box SCENE/JQ008.bmp -5.05 1.275 -0.002 1.4 0.36 0.5 turn=305 lean=-4 rough=0.08 metres=2 tint=0.6,0.6,0.62 block=no
+  box SCENE/JQ008.bmp -4.975 1.356 1.614 0.5 0.5 0.66 turn=296 lean=0 rough=0.08 metres=2 tint=0.6,0.6,0.62 block=no
+  box SCENE/JQ008.bmp -4.378 1.431 3.178 0.8 0.64 0.82 turn=327 lean=4 rough=0.08 metres=2 tint=0.6,0.6,0.62 block=no
+  box SCENE/JQ008.bmp -2.97 1.336 4.084 1.1 0.43 0.5 turn=358 lean=-4 rough=0.08 metres=2 tint=0.6,0.6,0.62 block=no
+  box SCENE/JQ008.bmp -1.618 1.413 4.973 1.4 0.57 0.66 turn=349 lean=0 rough=0.08 metres=2 tint=0.6,0.6,0.62 block=no
+end
+set flat -5.8 0.4 turn=25
+  box SCENE/JQ008.bmp 0 -0.1 0 2.4 0.36 1.7 rough=0.05 metres=2 tint=0.7,0.7,0.7
+  box SCENE/assd004.bmp 0.2 0.26 0.3 0.8 0.1 0.6 turn=20 rough=0.05 metres=1 tint=0.5,0.5,0.52 block=no
+  box SCENE/assd004.bmp 0.1 0.26 -0.4 0.8 0.1 0.6 turn=-15 rough=0.05 metres=1 tint=0.62,0.26,0.24 block=no
+  box SCENE/JQ004.bmp -0.9 0 -1.1 0.11 0.26 0.25 turn=-40 tint=0.32,0.24,0.2 block=no
+  box SCENE/JQ004.bmp -0.76 0 -1.1 0.11 0.26 0.25 turn=-27 tint=0.32,0.24,0.2 block=no
+  box SCENE/JQ004.bmp -0.4 0 -1.1 0.11 0.26 0.25 turn=-14 tint=0.32,0.24,0.2 block=no
+  box SCENE/JQ004.bmp -0.26 0 -1.1 0.11 0.26 0.25 turn=-1 tint=0.32,0.24,0.2 block=no
+  box SCENE/JQ004.bmp 0.1 0 -1.1 0.11 0.26 0.25 turn=12 tint=0.32,0.24,0.2 block=no
+  box SCENE/JQ004.bmp 0.24 0 -1.1 0.11 0.26 0.25 turn=25 tint=0.32,0.24,0.2 block=no
+  box SCENE/JQ004.bmp 0.6 0 -1.1 0.11 0.26 0.25 turn=38 tint=0.32,0.24,0.2 block=no
+  box SCENE/JQ004.bmp 0.74 0 -1.1 0.11 0.26 0.25 turn=51 tint=0.32,0.24,0.2 block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp 0.1 0.33 0 1.4 0.05 1 rough=0.12 metres=2 tint=0.78,0.81,0.88 block=no
+end
+set black -5.8 0.4 turn=25 when=coat=there
+  box SCENE/assd004.bmp -0.6 0.26 0.1 0.9 0.1 0.6 turn=60 rough=0.05 metres=1 tint=0.14,0.14,0.16 block=no
+  box SCENE/JQ004.bmp -0.55 0.36 0.1 0.34 0.03 0.04 turn=30 tint=0.9,0.9,0.95 block=no
+end
+place entrance 1.8 -15 -6
+place packmaster -2.6 -7.4 30
+place first -1.6 5.45 160 in=yes
+place second 1.4 5.6 200 in=yes
+place third 1.15 2.2 20 in=yes
+thing clothes -4.6 -1 1.1 kind=look
+thing pool 1.8 -.8 1.1 kind=look

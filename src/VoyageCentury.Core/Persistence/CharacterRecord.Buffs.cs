@@ -9,6 +9,10 @@ public sealed class SavedBuff
     /// <summary>Seconds left of an online-time buff.</summary>
     public int Left { get; set; }
     public int Stacks { get; set; } = 1;
+    /// <summary>An effect of an overland expedition that lasts to the road's end; Left counts only after it.</summary>
+    public bool Road { get; set; }
+    /// <summary>Where an effect of the road comes from.</summary>
+    public string Why { get; set; } = "";
 }
 
 public sealed partial class CharacterRecord

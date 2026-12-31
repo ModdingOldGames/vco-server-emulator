@@ -80,7 +80,8 @@ public sealed class BuffTests
     {
         BuffCatalog buffs = Data.Buffs;
         bool v070 = OpenVCO.Formats.ClientVersion.Detect(TestEnvironment.ClientPath) == OpenVCO.Formats.ClientVersion.V070;
-        Assert.Equal(v070 ? 856 : 103, buffs.ByKey.Count);
+        // the client's own; the effects of the overland expeditions (data/game/overland/effects.json) stand beside them
+        Assert.Equal(v070 ? 856 : 103, buffs.ByKey.Keys.Count(key => !key.StartsWith("ROAD_", StringComparison.Ordinal)));
         BuffDefinition poison = buffs.Find("ZhongDu1")!;
         Assert.True(poison.Debuff);
         Assert.Equal(60, poison.Seconds);

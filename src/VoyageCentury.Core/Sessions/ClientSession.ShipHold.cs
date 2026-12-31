@@ -99,7 +99,8 @@ public sealed partial class ClientSession
 
     /// <summary>Takes in what the player finds himself (spoils, a harvest, a gathered piece): into the bag, and trade goods among it
     /// at the weight of a single find (<see cref="ItemCatalog.FoundGoodsWeight"/>), so no hold is ever too full for it.</summary>
-    private bool ReceiveFound(string name, int amount, string note) => ReceiveIntoBag(name, Context.Data.PhotoOf(name), amount, note);
+    private bool ReceiveFound(string name, int amount, string note)
+        => LoadFind(name, amount, note) || ReceiveIntoBag(name, Context.Data.PhotoOf(name), amount, note);
 
     /// <summary>MoveShipItem: a stack from the bag onto the ship (toView 6 or 7) or from the ship into the bag (toView 0..3).
     /// Always handled (refusals are said); false only for views that are neither.</summary>
@@ -131,7 +132,7 @@ public sealed partial class ClientSession
             // provisions carried in the bag (old saves) are ship's load already (InHold)
             if (stack.Name != ProvisionItem && ShipLoad + weight > ShipLoadMax)
             {
-                SystemMessage($"Your ship cannot carry {stack.Amount} x {label}: together they weigh {weight:0}, and its load is {ShipLoad}/{ShipLoadMax}.", SystemMessageKind.Prompt);
+                SystemMessage($"Your ship cannot carry {stack.Amount} x {label}: together they weigh {weight:0.#}, and its load is {ShipLoad}/{ShipLoadMax}.", SystemMessageKind.Prompt);
                 return true;
             }
             int page = stack.Name == ProvisionItem ? ViewId.ShipArticle : ShipPageFor(stack.Name);

@@ -1,0 +1,106 @@
+# genoa-walking-sacks
+use ../pieces.txt
+use pieces.txt
+trail 1991508 genoa-walking-sacks
+title The Chestnut Wood
+size 64 64
+seed 8608
+climate mediterranean
+hour 17.9
+haze 0.35
+music 1006_1.ogg
+state fight off|on|won
+tint 1.45,1.35,1.3
+hills 0.6 12
+terraces 0 0.9 9 5 start=8
+rim 3 16
+far 24
+level 0 4 10 soft=5
+layer turf SCENE/1037002002.bmp metres=5 tint=0.95,0.95,0.8
+layer mud SCENE/JQ005.bmp metres=3 patch=8,0.12 tint=0.75,0.66,0.52
+layer path SCENE/di01.bmp metres=4 tint=0.95,0.88,0.75
+layer cliff SCENE/JQ008.bmp metres=11 slope=0.95,1.9 side=yes tint=0.82,0.82,0.7
+layer leaves SCENE/JQ005.bmp metres=2.4 patch=7,0.45 tint=0.95,0.75,0.5
+spot leaves 0 6 9 share=0.8
+path 3 : -3 -46 | -2 -28 | 1 -12 | 0 3
+prop elm 0.5 12.5 scale=1.9 turn=40 tint=0.62,0.55,0.45
+prop elm -9 8 scale=1.3 turn=0 tint=0.66,0.56,0.45
+prop elm 9.5 7 scale=1.35 turn=77 tint=0.66,0.56,0.45
+prop elm -8 -3 scale=1.2 turn=154 tint=0.66,0.56,0.45
+prop elm 10 -4 scale=1.25 turn=231 tint=0.66,0.56,0.45
+prop elm -14 14 scale=1.4 turn=308 tint=0.66,0.56,0.45
+prop elm 14 15 scale=1.4 turn=385 tint=0.66,0.56,0.45
+prop elm -15 2 scale=1.3 turn=462 tint=0.66,0.56,0.45
+prop elm 17 4 scale=1.3 turn=539 tint=0.66,0.56,0.45
+set trunk 0.5 12.5 turn=0
+  lathe SCENE/treepi.bmp 0 -0.3 0 sides=12 metres=1.6 tint=0.75,0.65,0.55 : 1.6 0 | 1.25 0.8 | 1.05 2.2 | 0.9 4
+  arch SCENE/treepi.bmp SCENE/night.bmp 0 0 -1.2 1.1 1.7 0.12 stones=0.18 turn=180
+end
+prop 4001130 -3.4 9.2 turn=10
+prop 4001130 -2.6 9.6 turn=50
+prop 4001130 -4.1 9.7 turn=100
+prop 4001130 -3.2 10.3 turn=160
+prop 4000550 0 8 scale=0.22 block=no turn=0 tint=0.9,0.7,0.35
+prop 4000550 -2.19 6.78 scale=0.22 block=no turn=40 tint=0.9,0.7,0.35
+prop 4000550 -1.66 3.95 scale=0.22 block=no turn=80 tint=0.9,0.7,0.35
+prop 4000550 1.54 3.47 scale=0.22 block=no turn=120 tint=0.9,0.7,0.35
+prop 4000550 3.21 6.68 scale=0.22 block=no turn=160 tint=0.9,0.7,0.35
+prop 4000550 0.48 9.57 scale=0.22 block=no turn=200 tint=0.9,0.7,0.35
+prop 4000550 -3.49 7.79 scale=0.22 block=no turn=240 tint=0.9,0.7,0.35
+prop 4000550 -3.08 3.09 scale=0.22 block=no turn=280 tint=0.9,0.7,0.35
+prop 4000550 1.84 1.83 scale=0.22 block=no turn=320 tint=0.9,0.7,0.35
+prop 4000550 4.87 6.37 scale=0.22 block=no turn=360 tint=0.9,0.7,0.35
+prop 4000550 1.36 11.02 scale=0.22 block=no turn=400 tint=0.9,0.7,0.35
+prop 4000550 -4.54 9.15 scale=0.22 block=no turn=440 tint=0.9,0.7,0.35
+prop 4000550 -4.74 2.59 scale=0.22 block=no turn=480 tint=0.9,0.7,0.35
+prop 4000550 1.72 0.09 scale=0.22 block=no turn=520 tint=0.9,0.7,0.35
+prop 4000550 6.47 5.63 scale=0.22 block=no turn=560 tint=0.9,0.7,0.35
+prop 4000550 2.64 12.27 scale=0.22 block=no turn=600 tint=0.9,0.7,0.35
+prop 4000550 -5.26 10.8 scale=0.22 block=no turn=640 tint=0.9,0.7,0.35
+prop 4000550 -6.56 2.49 scale=0.22 block=no turn=680 tint=0.9,0.7,0.35
+prop 4000550 1.16 -1.67 scale=0.22 block=no turn=720 tint=0.9,0.7,0.35
+prop 4000550 7.93 4.47 scale=0.22 block=no turn=760 tint=0.9,0.7,0.35
+prop 4000550 4.26 13.24 scale=0.22 block=no turn=800 tint=0.9,0.7,0.35
+prop 4000550 -5.61 12.68 scale=0.22 block=no turn=840 tint=0.9,0.7,0.35
+prop 4000550 -8.47 2.83 scale=0.22 block=no turn=880 tint=0.9,0.7,0.35
+prop 4000550 0.16 -3.36 scale=0.22 block=no turn=920 tint=0.9,0.7,0.35
+prop 4000550 9.18 2.92 scale=0.22 block=no turn=960 tint=0.9,0.7,0.35
+prop 4000550 6.16 13.88 scale=0.22 block=no turn=1000 tint=0.9,0.7,0.35
+set hut -19 -12 turn=70
+  box SCENE/br017.bmp 0 -0.5 0 6 3.1 4.5 metres=2.6 tint=1.1,1.08,1.05
+  box SCENE/br020.bmp 0 2.31 2.75 7 3.18 0.14 lean=-60 metres=2 block=no tint=0.9,1,1.15
+  box SCENE/br020.bmp 0 2.31 -2.75 7 3.18 0.14 lean=60 metres=2 block=no tint=0.9,1,1.15
+  box SCENE/br017.bmp 0 2.6 0 5.96 0.12 3.57 metres=2.4 block=no tint=1.1,1.08,1.05
+  box SCENE/br017.bmp 0 2.71 0 5.96 0.12 3.24 metres=2.4 block=no tint=1.1,1.08,1.05
+  box SCENE/br017.bmp 0 2.81 0 5.96 0.12 2.91 metres=2.4 block=no tint=1.1,1.08,1.05
+  box SCENE/br017.bmp 0 2.92 0 5.96 0.12 2.58 metres=2.4 block=no tint=1.1,1.08,1.05
+  box SCENE/br017.bmp 0 3.03 0 5.96 0.12 2.25 metres=2.4 block=no tint=1.1,1.08,1.05
+  box SCENE/br017.bmp 0 3.13 0 5.96 0.12 1.91 metres=2.4 block=no tint=1.1,1.08,1.05
+  box SCENE/br017.bmp 0 3.24 0 5.96 0.12 1.58 metres=2.4 block=no tint=1.1,1.08,1.05
+  box SCENE/br017.bmp 0 3.35 0 5.96 0.12 1.25 metres=2.4 block=no tint=1.1,1.08,1.05
+  box SCENE/br017.bmp 0 3.45 0 5.96 0.12 0.92 metres=2.4 block=no tint=1.1,1.08,1.05
+  box SCENE/br017.bmp 0 3.56 0 5.96 0.12 0.58 metres=2.4 block=no tint=1.1,1.08,1.05
+  box SCENE/br017.bmp 0 3.67 0 5.96 0.12 0.25 metres=2.4 block=no tint=1.1,1.08,1.05
+  box SCENE/br017.bmp 0 3.77 0 5.96 0.12 0.05 metres=2.4 block=no tint=1.1,1.08,1.05
+  arch SCENE/JQ009.bmp SCENE/n03d041.bmp -1.08 -0.05 2.27 1.1 2 0.12 stones=0.16
+  arch SCENE/JQ009.bmp SCENE/n03S035.bmp 1.44 1 2.27 0.7 1.1 0.12 stones=0.12 tint=2,1.25,0.5 glow=1
+end
+wall SCENE/br017.bmp 0.6 0.9 metres=1.6 tint=1.15,1.1,1 : -12 -7 | -5 -6.4
+wall SCENE/br017.bmp 0.6 0.9 metres=1.6 tint=1.15,1.1,1 : 5 -6.4 | 13 -7.4
+rocks SCENE/JQ008.bmp 20 0.3 1 0 0 30 beyond=12 keep=1 metres=1.6 tint=1.05,1.05,1.05
+scatter elm 22 0 0 40 beyond=19 keep=3 apart=5 size=0.7,1.15 tint=0.7,0.62,0.54
+scatter leafy 0 0 0 38 beyond=19 keep=4 apart=7 size=0.35,0.55 tint=0.9,0.92,0.75
+scatter shrub,broom 18 0 0 30 beyond=11 keep=2.6 apart=1.8 size=0.4,0.9
+grass 4 2 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=mud,path patch=6,0.66
+grass 3 1.4 frames=0,1,8,10,11 bare=path patch=6,0.35 tint=1.1,1.05,0.7
+fight 0 3 7
+place entrance -1.8 -26 4
+place packmaster 2.6 -13.5 -20
+place tonia -4.4 -4.4 30
+foe foe1 -3.4 6.6 170
+foe foe2 3 6 200
+foe foe3 0 7.8 180
+foe foe4 5.6 2 250
+foe foe5 -6 1.8 110
+thing rakes -3 8 1.4 kind=look
+thing tree 0.6 9.8 1.5 kind=look

@@ -1,0 +1,674 @@
+[
+  {
+    "Key": "g-buffalo",
+    "Name": "Not before Evening",
+    "Kind": "fight",
+    "Twist": "the stolen buffalo has lain down in a pond and won't come out till evening, and the thief has tied himself to her; she can be called out with him on the rope, or he can be told where she goes in the evening, and then no fight comes",
+    "Map": 1996611,
+    "Landform": "buffalo pond beside the rice fields",
+    "Hearsay": "Somebody's buffalo was stolen last night. They got as far as the first pond.",
+    "Arrive": "There's the pond. - And there's the buffalo, up to her ears in it. - The men with the rope are still there as well. They look as if they'd been holding it for a long time.",
+    "People": [
+      {
+        "Id": "owner",
+        "Name": "Grandmother",
+        "Title": "It Is Her Buffalo",
+        "Model": 3205012,
+        "Page": "owner",
+        "Pose": "sit"
+      },
+      {
+        "Id": "rope",
+        "Name": "Man on the Rope",
+        "Model": 3205067,
+        "Page": "rope",
+        "When": "gang=there"
+      },
+      {
+        "Id": "second",
+        "Name": "The Second Man",
+        "Model": 3205069,
+        "Page": "second",
+        "When": "gang=there"
+      },
+      {
+        "Id": "buffalo",
+        "Name": "Buffalo",
+        "Model": 4998197,
+        "Page": "buffalo",
+        "When": "buffalo=in"
+      },
+      {
+        "Id": "buffalo2",
+        "Name": "Buffalo",
+        "Model": 4998197,
+        "Page": "buffalo",
+        "When": "buffalo=out"
+      }
+    ],
+    "Things": {
+      "knot": "knot"
+    },
+    "Talk": [
+      {
+        "Id": "owner",
+        "Who": "owner",
+        "Says": "They led her out at midnight. I followed them. There was no hurry. - She's got a small stick across her knees. - In the first warm hour she went into the water, as she does every day. In the evening she comes out. She's never asked anybody.",
+        "Instead": [
+          {
+            "When": "buffalo-over",
+            "Says": "It isn't evening yet, she says. - Nobody here looks as if that were a pity."
+          }
+        ],
+        "Do": {
+          "Learn": "buffalo-evening"
+        },
+        "Answers": [
+          {
+            "Text": "Couldn't you call her out?",
+            "To": "call",
+            "When": "!buffalo-over"
+          },
+          {
+            "Text": "I'll see what they want.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "call",
+        "Who": "owner",
+        "Says": "I could. - She clicks her tongue, very softly, and out in the pond an ear turns round. - But then she comes, and she doesn't look where she's going. And he's tied himself to the other end. So that nobody steals her from him.",
+        "Do": {
+          "Learn": "buffalo-call"
+        }
+      },
+      {
+        "Id": "knot",
+        "Says": "The rope begins at the buffalo's nose and ends round a man. The knot is at the back, where he can't reach it."
+      },
+      {
+        "Id": "buffalo",
+        "Who": "buffalo",
+        "Says": "Two nostrils, two eyes, and a pair of horns as wide as a door. She's chewing. The white bird on her head is asleep."
+      },
+      {
+        "Id": "second",
+        "Who": "second",
+        "Says": "I said: Let's take the goat. - He's wringing out his shirt. - One can carry a goat, I said. A goat has got no plans of its own."
+      },
+      {
+        "Id": "rope",
+        "Who": "rope",
+        "Says": "We've pulled. We've pushed. - He's covered with mud up to the chest. - I've been under, to look for her feet. She's standing on my sandal. - Now we're waiting. In the evening she comes out.",
+        "Answers": [
+          {
+            "Text": "And where does she go, in the evening?",
+            "To": "home",
+            "When": "buffalo-evening"
+          },
+          {
+            "Text": "- Nod to the old woman. -",
+            "To": "pulled",
+            "When": "buffalo-call"
+          },
+          {
+            "Text": "She isn't yours.",
+            "To": "draw"
+          },
+          {
+            "Text": "- Leave them to their pond. -",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "home",
+        "Who": "rope",
+        "Says": "Wherever I... - He looks along the rope. Eight of him wouldn't weigh as much as she does. - She'll go home, you say. Right through the village, at supper time, past every door. With you behind her. - One hears nothing but chewing. - Could somebody undo this? he asks.",
+        "Do": {
+          "Learn": "buffalo-over",
+          "Set": {
+            "gang": "gone"
+          },
+          "End": "home"
+        }
+      },
+      {
+        "Id": "pulled",
+        "Who": "owner",
+        "Says": "- She clicks her tongue. The buffalo stands up, and half the pond stands up with her. Then she walks. The man says one word, and the rest of it is under water. The others come running, to cut him loose.",
+        "Do": {
+          "Set": {
+            "gang": "gone",
+            "buffalo": "out"
+          },
+          "Fight": "wet"
+        }
+      },
+      {
+        "Id": "draw",
+        "Who": "rope",
+        "Says": "No, she isn't. - He's almost glad. - Cut me loose! It's the first thing since midnight that's gone the way we know.",
+        "Do": {
+          "Set": {
+            "gang": "gone"
+          },
+          "Fight": "dry"
+        }
+      },
+      {
+        "Id": "won",
+        "Who": "owner",
+        "Says": "- She's picked up the end of the rope. - They could simply have asked, she says to them. - I'd have told them that she doesn't like walking at night.",
+        "Do": {
+          "Learn": "buffalo-over",
+          "End": "won"
+        }
+      }
+    ],
+    "Fights": {
+      "dry": {
+        "Won": "won",
+        "Foes": [
+          {
+            "Name": "Man on the Rope",
+            "Kin": "Thief",
+            "Model": 3205067,
+            "Place": "rope"
+          },
+          {
+            "Name": "The Second Man",
+            "Kin": "Thief",
+            "Model": 3205069,
+            "Place": "foe1",
+            "Level": -1
+          }
+        ],
+        "More": [
+          {
+            "Name": "The Third Man",
+            "Kin": "Thief",
+            "Model": 3205068,
+            "Place": "foe2",
+            "Level": -1
+          },
+          {
+            "Name": "The Fourth Man",
+            "Kin": "Thief",
+            "Model": 3205066,
+            "Place": "foe3",
+            "Level": -1
+          }
+        ]
+      },
+      "wet": {
+        "Won": "won",
+        "Foes": [
+          {
+            "Name": "Man Full of Pond",
+            "Kin": "Thief",
+            "Model": 3205067,
+            "Place": "rope",
+            "Hp": 60
+          },
+          {
+            "Name": "The Second Man",
+            "Kin": "Thief",
+            "Model": 3205069,
+            "Place": "foe1",
+            "Level": -1
+          }
+        ],
+        "More": [
+          {
+            "Name": "The Third Man",
+            "Kin": "Thief",
+            "Model": 3205068,
+            "Place": "foe2",
+            "Level": -1
+          }
+        ]
+      }
+    },
+    "Ends": {
+      "home": {
+        "Pay": 100,
+        "Say": "They were gone before you had the knot open properly. In the evening the buffalo got up and went home, past every door. The old woman walked behind her and greeted people."
+      },
+      "won": {
+        "Pay": 100,
+        "Say": "We stayed until evening. Then the buffalo went home, the old woman behind the buffalo, and we behind the old woman. Nobody had discussed it."
+      }
+    }
+  },
+  {
+    "Key": "g-betel",
+    "Name": "Its Feet Here, Its Head There",
+    "Kind": "people",
+    "Map": 1996612,
+    "Landform": "two gardens and a leaning palm",
+    "Hearsay": "There's a palm at the bend with its feet in one garden and its head in the other. The two gardens aren't on speaking terms.",
+    "Arrive": "Mind your head. - A coconut has just come down, on the far side of the wall. - One of them planted it. It drops on the other one. They used to be friends.",
+    "People": [
+      {
+        "Id": "planter",
+        "Name": "Uncle with the Palm",
+        "Title": "He Planted It",
+        "Model": 3205007,
+        "Page": "planter"
+      },
+      {
+        "Id": "nuts",
+        "Name": "Uncle with the Nuts",
+        "Title": "It Drops on Him",
+        "Model": 3205001,
+        "Page": "nuts"
+      }
+    ],
+    "Things": {
+      "box": "box",
+      "nut": "nut"
+    },
+    "Talk": [
+      {
+        "Id": "planter",
+        "Who": "planter",
+        "Says": "Seven years I carried water to it, in both hands. - He hasn't got a tooth left, so every word comes out soft. - And as soon as it's tall enough, it leans over to him. What do I get from it? Shade. In the morning.",
+        "Instead": [
+          {
+            "When": "betel-over",
+            "Says": "He's a good neighbour, says the old man, loudly, to nobody. - He only can't hear."
+          }
+        ]
+      },
+      {
+        "Id": "nuts",
+        "Who": "nuts",
+        "Says": "Whatever falls down here lies here. - He's sitting beside a heap of coconuts. - Twice it's been through the roof. He won't tell you that.",
+        "Instead": [
+          {
+            "When": "betel-over",
+            "Says": "What's he saying? asks the other one. - That I can't hear? - He's smiling into his cup."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Who pounds the betel nut in that box?",
+            "To": "pounds",
+            "When": "betel-box&!betel-over"
+          },
+          {
+            "Text": "I'll mind my head.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "box",
+        "Says": "A brass box stands on the wall, exactly in the middle: leaves, lime and betel nut, folded into small parcels for chewing. In half of them the nut is in slices. In the others somebody has pounded it quite fine, as one does for a person without teeth.",
+        "Do": {
+          "Learn": "betel-box"
+        }
+      },
+      {
+        "Id": "pounds",
+        "Who": "nuts",
+        "Says": "- He looks round, to see who's listening. There's a small mortar beside his foot, and it's red inside. - That's got nothing to do with the palm, he says. - And if he chokes, who am I not going to speak to?",
+        "Do": {
+          "Learn": "betel-known"
+        }
+      },
+      {
+        "Id": "nut",
+        "Says": "The coconut has only just fallen, and it's still rocking a little.",
+        "Instead": [
+          {
+            "When": "betel-over",
+            "Says": "There's a wet patch on the wall, where the coconut was."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "- Put it on the wall, beside the box. -",
+            "To": "wall",
+            "When": "betel-known&!betel-over"
+          },
+          {
+            "Text": "- Hand it to the one who planted the palm. -",
+            "To": "back",
+            "When": "!betel-over"
+          },
+          {
+            "Text": "- Lay it on the heap. -",
+            "To": "heap",
+            "When": "!betel-over"
+          },
+          {
+            "Text": "- Leave it. -",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "wall",
+        "Who": "nuts",
+        "Says": "- It lies there, beside the box. Both of them look at it. Then one of them fetches a knife, and the other one fetches two cups. - There's another guest here, says the one with the knife, to the air. - Three cups, then, says the other one, to the palm.",
+        "Do": {
+          "Learn": "betel-over",
+          "Set": {
+            "nut": "gone"
+          },
+          "Feel": [
+            {
+              "Effect": "ROAD_STEADY",
+              "Why": "from a third of a coconut, drunk at a wall"
+            }
+          ],
+          "End": "wall"
+        }
+      },
+      {
+        "Id": "back",
+        "Who": "planter",
+        "Says": "- He takes it in both hands. - That's one of mine, he says. - One can tell. - He shakes it, and listens to it. Then he looks for something to open it with. The knife is on the other side.",
+        "Do": {
+          "Learn": "betel-over",
+          "Set": {
+            "nut": "gone"
+          },
+          "End": "back"
+        }
+      },
+      {
+        "Id": "heap",
+        "Who": "nuts",
+        "Says": "Fifty-three. - He turns it, so that it lies like the others. - I don't even like coconut.",
+        "Do": {
+          "Learn": "betel-over",
+          "Set": {
+            "nut": "gone"
+          },
+          "End": "heap"
+        }
+      }
+    ],
+    "Ends": {
+      "wall": {
+        "Pay": 100,
+        "Say": "They still aren't speaking to each other. But they both spoke to you, until it got dark, and each of them listened very closely to what the other one was telling you."
+      },
+      "back": {
+        "Pay": 80,
+        "Say": "He carried it about with him until evening. When it was getting dark, it was lying on the wall, beside the box."
+      },
+      "heap": {
+        "Pay": 80,
+        "Say": "He can't sell them, he told me once. People would ask him whose they were. So he counts them."
+      }
+    }
+  },
+  {
+    "Key": "g-garden",
+    "Name": "The House Has Gone",
+    "Kind": "find",
+    "Map": 1996613,
+    "Landform": "old garden in the forest",
+    "Hearsay": "There's a hedge in the middle of the forest, in full flower. It's got four corners.",
+    "Arrive": "Trees don't stand in rows by themselves. - Somebody lived here. The house was bamboo and leaves. After a few rains that's forest again. - But nobody told the garden.",
+    "People": [],
+    "Things": {
+      "hedge": "hedge",
+      "stones": "stones",
+      "mortar": "mortar",
+      "mango": "mango"
+    },
+    "Talk": [
+      {
+        "Id": "hedge",
+        "Says": "Red flowers, in a straight line, and then round a corner. There's a gap, as wide as a person who's carrying something on the head. The forest has come up to the hedge on every side. It hasn't come in yet.",
+        "Instead": [
+          {
+            "When": "garden-over",
+            "Says": "Red flowers, four corners, and one gap for going in."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "- Cut the hedge free, where the forest is pushing in. -",
+            "To": "cut",
+            "When": "!garden-over"
+          },
+          {
+            "Text": "- Go on looking. -",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "stones",
+        "Says": "Six flat stones lie in the grass, always four paces apart. The posts stood on them. So this was the front room, and that was the back room. A fern has moved into the back room."
+      },
+      {
+        "Id": "mortar",
+        "Says": "A wooden mortar for rice, grey and split. Beside it are two hollows in the ground, each as long as a foot. Somebody stood here every morning, and always facing the same way: towards the path, to see who was coming."
+      },
+      {
+        "Id": "mango",
+        "Says": "The mango tree behind the house is full. There are mango stones lying under it, sucked clean, and all on one neat heap. No monkey does that.",
+        "Instead": [
+          {
+            "When": "garden-over",
+            "Says": "The tree is still full. One hardly notices one guest."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "- Eat one, and put the stone on the heap. -",
+            "To": "eat",
+            "When": "!garden-over"
+          },
+          {
+            "Text": "- Push one of the stones into the ground, outside the hedge. -",
+            "To": "plant",
+            "When": "!garden-over"
+          },
+          {
+            "Text": "- Leave them hanging. -",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "eat",
+        "Says": "It's sweet, and it runs down your arm as far as the elbow. You put the stone with the others. There's a place to sit beside the heap, a root, and it's been polished by sitting.",
+        "Do": {
+          "Learn": "garden-over",
+          "Feel": [
+            {
+              "Effect": "ROAD_FED",
+              "Why": "from a mango in the garden of a house that has gone"
+            }
+          ],
+          "End": "eat"
+        }
+      },
+      {
+        "Id": "plant",
+        "Says": "You push it in with your thumb, as deep as a finger. In eight years somebody will be able to stand underneath it and wonder who lived here.",
+        "Do": {
+          "Learn": "garden-over",
+          "End": "plant"
+        }
+      },
+      {
+        "Id": "cut",
+        "Says": "It's an hour's work, with a knife that was made for something else. Then the four corners are there again, and one can see the path from the mortar.",
+        "Do": {
+          "Learn": "garden-over",
+          "End": "cut"
+        }
+      }
+    ],
+    "Ends": {
+      "eat": {
+        "Pay": 100,
+        "Say": "An old woman came towards us on the path, with an empty basket. She looked at your sleeve. \"Good this year, aren't they?\" she said, and went on."
+      },
+      "plant": {
+        "Pay": 100,
+        "Say": "I had a look as we left. There's a whole row of young trees outside the hedge, and no two are the same height. So you aren't the only one with a thumb."
+      },
+      "cut": {
+        "Pay": 100,
+        "Say": "When I came past there again, somebody had tied a strip of red cloth round the post at the gap. It wasn't me."
+      }
+    }
+  },
+  {
+    "Key": "g-upwind",
+    "Name": "Upwind",
+    "Kind": "rest",
+    "Map": 1996614,
+    "Landform": "village well before supper",
+    "Hearsay": "In the evening at the well they tell each other everything. All one has to do is sit down with them.",
+    "Arrive": "We'll stop here, it's the right hour. - The whole village washes before supper, and on hot days at noon as well. - A long look at you, from the boots up to the hat. - I'll be over there. With the animals.",
+    "People": [
+      {
+        "Id": "auntie",
+        "Name": "Auntie",
+        "Title": "At the Well",
+        "Model": 3205005,
+        "Page": "auntie"
+      },
+      {
+        "Id": "young",
+        "Name": "Young Man",
+        "Title": "Would Like to Go to Sea",
+        "Model": 3205011,
+        "Page": "young"
+      }
+    ],
+    "Things": {
+      "bench": "bench",
+      "bucket": "bucket"
+    },
+    "Talk": [
+      {
+        "Id": "auntie",
+        "Who": "auntie",
+        "Says": "Sit down, sit down! You've come a long way. - Everybody on the bench moves along by one. Then by one more. The man at the end stands up. He'd been going to stand anyway, he says.",
+        "Instead": [
+          {
+            "When": "upwind-over&bucket=wet",
+            "Says": "There you are, says Auntie. - Now one can see what you look like."
+          },
+          {
+            "When": "upwind-over",
+            "Says": "- She waves to you from the other end of the bench. She waves very kindly. -"
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Is anything wrong?",
+            "To": "polite",
+            "When": "!upwind-over"
+          },
+          {
+            "Text": "Thank you.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "polite",
+        "Who": "auntie",
+        "Says": "With you? No, no. - She's looking for a word, and she takes her time over it, until she's found a kind one. - It's been a hot day, she says. - For all of us. - And with her foot she pushes a bucket towards you."
+      },
+      {
+        "Id": "young",
+        "Who": "young",
+        "Says": "You're from a ship! - He's holding himself very straight, and he's breathing through his mouth. - How long does one stay on a ship like that? All in one go? - Three months, you say. - He takes a small step back. - And there's no well, he says."
+      },
+      {
+        "Id": "bench",
+        "Says": "There's room for ten people on the bench. Seven are sitting on it at the moment, and they're managing with one half."
+      },
+      {
+        "Id": "bucket",
+        "Says": "A bucket folded out of a palm leaf, on a long rope. A dry cloth is hanging over the rim. It wasn't hanging there just now.",
+        "Instead": [
+          {
+            "When": "upwind-over",
+            "Says": "The bucket is hanging upside down on its post, and dripping."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "- Wash. -",
+            "To": "wash",
+            "When": "!upwind-over"
+          },
+          {
+            "Text": "- Drink, and give it back. -",
+            "To": "drink",
+            "When": "!upwind-over"
+          },
+          {
+            "Text": "- In a moment. -",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "wash",
+        "Who": "auntie",
+        "Says": "- One wraps the cloth round oneself and tips the bucket over one's head. The first one takes one's breath away. After the third the water still isn't clear. After the sixth somebody hands you a flower to put behind your ear, and the whole bench moves back again.",
+        "Do": {
+          "Learn": "upwind-over",
+          "Feel": [
+            {
+              "Effect": "ROAD_LIGHT",
+              "Why": "from six buckets of well water, one after the other"
+            }
+          ],
+          "End": "wash",
+          "Set": {
+            "bucket": "wet"
+          }
+        }
+      },
+      {
+        "Id": "drink",
+        "Who": "auntie",
+        "Says": "- She watches you drinking. - It's good water, she says. - One can do all sorts of things with it.",
+        "Do": {
+          "Learn": "upwind-over",
+          "End": "drink"
+        }
+      }
+    ],
+    "Ends": {
+      "wash": {
+        "Pay": 100,
+        "Say": "You sat in the middle after that, so close together that nobody could lift an elbow. By the time it was dark, we knew who was getting married, and who wasn't, and why not."
+      },
+      "drink": {
+        "Pay": 80,
+        "Say": "You had half the bench to yourself all evening. They asked you everything there was to ask, very kindly, across the well."
+      }
+    }
+  },
+  {
+    "Key": "g-banyan",
+    "Name": "The Tree with Forty-One Legs",
+    "Kind": "camp",
+    "Map": 1996615,
+    "Landform": "under a banyan",
+    "Hearsay": "There's a tree there that's as big as a village. Nobody has ever found out which of them is the trunk.",
+    "Arrive": "We'll stop here. - That's one tree. All of it. It lets down roots, and when one of them reaches the ground, it's a leg. - A walk round it, and a finger for each. - Forty-one. The new one's on the river side. It's going down to the water. It isn't in a hurry, and we aren't either, not tonight.",
+    "People": [],
+    "Things": {},
+    "Talk": []
+  }
+]

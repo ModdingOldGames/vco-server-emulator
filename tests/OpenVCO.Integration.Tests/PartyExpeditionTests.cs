@@ -13,7 +13,7 @@ public sealed partial class PartySummonTests
 {
     private static readonly TimeSpan PartyWait = TimeSpan.FromSeconds(15);
 
-    private async Task<(EmbeddedServer Server, GameClient Client, ClientSession Leader, ClientSession[] Bots)> InviteCrew(int count = 2, int summonSeconds = 900)
+    private async Task<(EmbeddedServer Server, GameClient Client, ClientSession Leader, ClientSession[] Bots)> InviteCrew(int count = 2, int summonSeconds = 900, string account = "partycheck")
     {
         (EmbeddedServer server, _) = await StartAsync(p =>
         {
@@ -33,7 +33,7 @@ public sealed partial class PartySummonTests
                 b.Persona = "grinder";
                 Pin(server, b, 1024001, 8, 16);
             }
-            var client = await JoinAsync(server, "partycheck", "Partycheck");
+            var client = await JoinAsync(server, account, "Partycheck");
             var leader = Locked(server, () => server.Context.World.FindPlayer("Partycheck")!);
             foreach (var b in bots)
             {
@@ -49,6 +49,31 @@ public sealed partial class PartySummonTests
             return (server, client, leader, members);
         }
         catch { await server.DisposeAsync(); throw; }
+    }
+
+    /// <summary>Player report 2026-12-28: after leaving a team its bots could not be invited again ("Select a player first"): they had stayed a team of their own.
+    /// So they still did for a captain whose account begins with "bot" (Codex, live tests 2): he was taken for one of them, and never saved.</summary>
+    [ClientInstallTheory]
+    [InlineData("partycheck")]
+    [InlineData("bottest7")]
+    public async Task Bots_of_a_team_the_player_left_can_be_invited_again(string account)
+    {
+        var (server, client, leader, bots) = await InviteCrew(account: account);
+        await using var lifetime = server;
+        using var player = client;
+        Assert.False(leader.IsBot);
+        Assert.True(leader.Persistent);
+        player.LeaveTeam();
+        Assert.True(await WaitAsync(() => Locked(server, () => leader.Team == null && bots.All(b => b.Team == null)), PartyWait, player), "the bots stayed a team");
+        foreach (var bot in bots)
+        {
+            Assert.Contains(SelectionFunction.MakeTeam, Locked(server, () => leader.SelectionFunctionsFor(bot)));
+            player.InviteToTeam(bot.Name);
+            Assert.True(await WaitAsync(() => Locked(server, () => leader.Team?.Members.Contains(bot) == true), TimeSpan.FromSeconds(45), player), $"{bot.Name} did not come back");
+        }
+        // a bot that goes leaves the rest of the player's team as it is
+        Locked(server, () => { TeamDirectory.Leave(bots[1]); return 0; });
+        Assert.Equal(2, Locked(server, () => leader.Team!.Members.Count));
     }
 
     [Fact]
@@ -337,7 +362,7 @@ public sealed partial class PartySummonTests
                 if (i == 0) TeamDirectory.SetLoot(leader, 1);
                 if (i == 1) TeamDirectory.SetLoot(leader, 2);
                 var recipient = leader.Team.Members[i == 0 ? 0 : (i - 1) % 3];
-                long before = recipient.Money;
+                long before = recipient.MoneyWithoutAchievements();
                 var items = leader.Team.Members.Select(CountLoot).ToArray();
                 bots[1].StartAutoAttack(boss);
                 return (recipient, before, items);
@@ -350,7 +375,7 @@ public sealed partial class PartySummonTests
             }), PartyWait, client), $"boss {boss.Name} on {floor}, targets {string.Join(',', bots.Select(b => $"{b.Scene}/{b.Copy}/{b.Hp}/{b.AutoAttackTarget}"))}");
             Locked(server, () =>
             {
-                Assert.Equal(payment.before + 73, payment.recipient.Money);
+                Assert.Equal(payment.before + 73, payment.recipient.MoneyWithoutAchievements());
                 for (int j = 0; j < leader.Team!.Members.Count; j++)
                 {
                     var member = leader.Team.Members[j];

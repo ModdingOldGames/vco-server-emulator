@@ -134,11 +134,14 @@ public sealed class OwnModelLookTests
         Assert.Equal("", Sea.WatersAt(1000001, 196, 319)); // the Guinea coast: the plain hulls of the ranks
     }
 
+    /// <summary>The pieces of the expeditions (docs/values/overland-gear.csv): new roads bring new looks, so the lists below leave them out.</summary>
+    private static bool FromARoad(string key) => System.Text.RegularExpressions.Regex.IsMatch(key, "^OVR1[0-9]{3,4}$");
+
     [Fact]
     public void Our_weapons_are_on_their_articles_in_their_colours()
     {
         Dictionary<string, ItemLook> looks = ItemLooks.Load(_fixture.Server!.Settings).Where(l => l.Value.Model is >= 4900001 and < 4950001).ToDictionary();
-        Assert.Equal(Enumerable.Range(4900001, 21).Concat(Enumerable.Range(4900030, 5)), looks.Values.Select(l => l.Model).Distinct().Order());
+        Assert.Equal(Enumerable.Range(4900001, 21).Concat(Enumerable.Range(4900030, 11)), looks.Where(l => !FromARoad(l.Key)).Select(l => l.Value.Model).Distinct().Order());
         foreach ((string key, ItemLook look) in looks)
         {
             Assert.Equal("RightHand", ItemCatalog.Text(key, "WearProp"));
@@ -158,7 +161,7 @@ public sealed class OwnModelLookTests
     public void Our_clothes_are_on_their_articles_with_a_cut_for_each_sex()
     {
         Dictionary<string, ItemLook> looks = ItemLooks.Load(_fixture.Server!.Settings).Where(l => l.Value.Model is >= 3490001 and <= 3499999).ToDictionary();
-        Assert.Equal(Enumerable.Range(0, 25 + 27).Select(i => 3490001 + 2 * i), looks.Values.Select(l => l.Model).Distinct().Order());
+        Assert.Equal(Enumerable.Range(0, 25 + 27).Select(i => 3490001 + 2 * i), looks.Where(l => !FromARoad(l.Key)).Select(l => l.Value.Model).Distinct().Order());
         foreach ((string key, ItemLook look) in looks)
         {
             Assert.Equal("BodyType", ItemCatalog.Text(key, "WearProp"));
@@ -167,7 +170,7 @@ public sealed class OwnModelLookTests
             Assert.True(Fallbacks.For(look.Model) is > 3401002 and < 3410000, $"{look.Model}: a 0.70 body of its own"); // not the starter clothes of an id the table lacks
             Assert.True(Fallbacks.For(look.ModelF) % 2 == 0 || Fallbacks.For(look.ModelF) != Fallbacks.For(look.Model), $"{look.ModelF}: the woman's");
         }
-        foreach (var same in looks.Where(l => ItemCatalog.NeedSex(l.Key) != null).GroupBy(l => (l.Value.Model, l.Value.Color)))
+        foreach (var same in looks.Where(l => !FromARoad(l.Key) && ItemCatalog.NeedSex(l.Key) != null).GroupBy(l => (l.Value.Model, l.Value.Color)))
             Assert.Equal([0, 1], same.Select(l => ItemCatalog.NeedSex(l.Key)!.Value).Distinct().Order());
     }
 
@@ -177,13 +180,13 @@ public sealed class OwnModelLookTests
     public void Our_hats_are_on_their_articles_with_a_cut_for_each_sex()
     {
         Dictionary<string, ItemLook> looks = ItemLooks.Load(_fixture.Server!.Settings).Where(l => l.Value.Model is >= 4950001 and <= 4989999).ToDictionary();
-        Assert.Equal(Enumerable.Range(4950001, 20 + 9), looks.Values.Select(l => l.Model).Distinct().Order());
+        Assert.Equal(Enumerable.Range(4950001, 20 + 9), looks.Where(l => !FromARoad(l.Key)).Select(l => l.Value.Model).Distinct().Order());
         foreach ((string key, ItemLook look) in looks)
         {
             Assert.Equal("Hat", ItemCatalog.Text(key, "WearProp"));
             Assert.Equal((look.Model, look.Model + 500, look.Color),
                 (ItemCatalog.Number(key, "WearModel"), ItemCatalog.Number(key, "WearModelF"), ItemCatalog.Number(key, "WearColor")));
-            Assert.InRange(look.Color, 0, 2);
+            Assert.InRange(look.Color, 0, FromARoad(key) ? 9 : 2);
             Assert.NotEqual(4000192, Fallbacks.For(look.Model)); // the plain hat of an id the table lacks
             Assert.Equal(Fallbacks.For(look.Model), Fallbacks.For(look.ModelF));
         }

@@ -20,6 +20,7 @@ The door of a hall stands in the city itself. Walk up to it and click it.
 
 ## Rising
 
+- In Athens you can hear a speaker of each company before you choose. Verne sends you to them after your first sea battles, in [[quest:9640002|Three at the Market]]. You may also go straight to a hall.
 - Every task raises your **standing** with the company. The next rank asks for a certain standing and for two skills.
 - The **Companies** page of the Voyage Log (**Ctrl+F**) shows your rank, what the next one needs and who has a task for you.
 - Beside the main story every company has three smaller stories. They are not extras to skip: you need their standing for the higher ranks.

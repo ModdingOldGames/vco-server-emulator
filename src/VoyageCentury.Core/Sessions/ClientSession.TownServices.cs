@@ -66,15 +66,15 @@ public sealed partial class ClientSession
         if (room > 0)
         {
             entries.Add((DialogueEntry.Option, TownServiceOption.HireFull,
-                $"Fill my ship with sailors ({room} sailors{(SailorCost > 0 ? $", {room * SailorCost} silver" : "")})"));
+                $"Fill my ship with sailors ({room} sailors{(SailorCost > 0 ? $", {room * SailorCost:N0} silver" : "")})"));
             entries.Add((DialogueEntry.Option, TownServiceOption.Hire,
-                SailorCost > 0 ? $"Recruit a stated number of sailors ({SailorCost} silver each)" : "Recruit a stated number of sailors"));
+                SailorCost > 0 ? $"Recruit a stated number of sailors ({SailorCost:N0} silver each)" : "Recruit a stated number of sailors"));
         }
         if (Character.Sailors > 0) entries.Add((DialogueEntry.Option, TownServiceOption.Dismiss, "Dismiss a stated number of sailors"));
         if (wounded > 0)
         {
             int cost = wounded * WoundedSailorCost(tavern);
-            entries.Add((DialogueEntry.Option, TownServiceOption.HealSailors, cost > 0 ? $"Healing ({wounded} wounded, {cost} silver)" : $"Healing ({wounded} wounded)"));
+            entries.Add((DialogueEntry.Option, TownServiceOption.HealSailors, cost > 0 ? $"Healing ({wounded} wounded, {cost:N0} silver)" : $"Healing ({wounded} wounded)"));
         }
         entries.Add((DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"));
         Send(NpcMenuPacket(npc.Id, entries), "(sailors)");
@@ -89,7 +89,7 @@ public sealed partial class ClientSession
         else
         {
             int fee = (missing + PriestHealingPointsPerSilver - 1) / PriestHealingPointsPerSilver;
-            if (Money < fee) reply = $"Child, I must ask a donation of {fee} silver coins for my services.";
+            if (Money < fee) reply = $"Child, I must ask a donation of {fee:N0} silver coins for my services.";
             else
             {
                 SetMoney(Money - fee);
@@ -97,7 +97,7 @@ public sealed partial class ClientSession
                 SetSp(MaxSp);
                 Save();
                 Log.Info(Tag, $"{Name} is healed by {npc.Name} ({npc.Id}) for {fee}");
-                reply = $"God bless you, my child! Your wounds are healed and your strength restored. (Donation: {fee} silver coins)";
+                reply = $"God bless you, my child! Your wounds are healed and your strength restored. (Donation: {fee:N0} silver coins)";
             }
         }
         Send(NpcMenuPacket(npc.Id,

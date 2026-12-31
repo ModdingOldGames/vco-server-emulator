@@ -1,0 +1,59 @@
+use ../pieces.txt
+use pieces.txt
+trail 1996514 f-first-the-greeting
+title The Bench by the Road
+size 48 48
+seed 4514
+climate senegal
+hour 16.4
+haze 0.2
+music 1013_1.ogg
+sound SE4055 0 6 60
+# late afternoon: a long bench before a hut under a tree, close to the road, a water jar with a gourd
+hills 0.35 11
+far 9
+level 0 5 7 soft=4
+layer dry SCENE/green_bsln.bmp metres=7
+layer earth SCENE/dlbl011.bmp metres=6 patch=8,0.35
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ015.bmp metres=6 slope=0.8,1.2 side=yes
+spot earth 0 5.6 6 share=1
+path 3.2 : -10 -32 | -7 -19 | -2 -8 | 0 1 | 4 10 | 12 32
+set hut1 -3.4 10.4 turn=165
+  prop straw-hut 0 0 scale=1.05 tint=1.15,1.05,0.85
+  arch SCENE/assd006.bmp SCENE/night.bmp 0 -0.05 2.47 0.95 1.45 0.25 stones=0.12
+end
+set hut2 -9.6 13 turn=140
+  prop straw-hut 0 0 scale=0.8 tint=1.15,1.05,0.85
+  arch SCENE/assd006.bmp SCENE/night.bmp 0 -0.05 1.88 0.95 1.45 0.25 stones=0.12
+end
+prop acacia 2.6 10.8 scale=0.46 turn=80 tint=0.85,0.85,0.62
+set bench -0.6 6.4 turn=180
+  box SCENE/br018.bmp 0 0.36 0 4.6 0.12 0.5 tint=1.15,0.95,0.75 metres=1.6 block=no
+  box SCENE/br018.bmp -1.9 -0.1 -0.14 0.13 0.5 0.13 tint=0.9,0.8,0.65 block=no
+  box SCENE/br018.bmp -1.9 -0.1 0.14 0.13 0.5 0.13 tint=0.9,0.8,0.65 block=no
+  box SCENE/br018.bmp 0 -0.1 -0.14 0.13 0.5 0.13 tint=0.9,0.8,0.65 block=no
+  box SCENE/br018.bmp 0 -0.1 0.14 0.13 0.5 0.13 tint=0.9,0.8,0.65 block=no
+  box SCENE/br018.bmp 1.9 -0.1 -0.14 0.13 0.5 0.13 tint=0.9,0.8,0.65 block=no
+  box SCENE/br018.bmp 1.9 -0.1 0.14 0.13 0.5 0.13 tint=0.9,0.8,0.65 block=no
+  disc SCENE/br018.bmp -1.4 0.485 0 0.19 metres=1 tint=0.8,0.62,0.48
+  disc SCENE/br018.bmp 0 0.485 0 0.19 metres=1 tint=0.8,0.62,0.48
+  disc SCENE/br018.bmp 1.4 0.485 0 0.19 metres=1 tint=0.8,0.62,0.48
+end
+set water 3 6 turn=0
+  lathe SCENE/dd025.bmp 0 -0.03 0 sides=14 metres=1 tint=0.95,0.62,0.45 : 0.16 0 | 0.34 0.23 | 0.38 0.44 | 0.25 0.67 | 0.15 0.76 | 0.2 0.85 | 0.14 0.85 | 0 0.69
+  rock SCENE/JQ015.bmp 0.6 0.2 0.35 flat=0.6 tint=1.3,1.1,0.9
+  lathe SCENE/dd025.bmp 0.02 0.76 0 sides=10 metres=0.5 lean=30 tint=1.5,1.15,0.6 block=no : 0.05 0 | 0.12 0.06 | 0.11 0.12
+end
+wall SCENE/assd006.bmp 0.1 1.4 metres=1.8 tint=1.2,1.1,0.85 : -13 6 | -14.6 13 | -9 18 | -1 17
+prop 4000793 -3 7.4
+scatter acacia 10 0 0 34 beyond=14 keep=4 apart=7 size=0.32,0.5 tint=0.85,0.85,0.62
+scatter tuft 50 0 2 25 beyond=9 keep=2.2 apart=1.1 size=1.4,2.4 tint=2.0,1.25,0.7 block=no
+scatter 4000548,4000553,4000617 34 0 0 25 beyond=8 keep=2.4 apart=1.6 size=0.6,1.1 tint=1.3,1.1,0.65 block=no
+rocks SCENE/JQ015.bmp 22 0.15 0.8 0 0 25 beyond=8 keep=1.5 metres=1.4 tint=1.4,1.1,0.9
+grass 4 1.4 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=earth,path,cliff patch=6,0.55 tint=1.45,1.2,0.62
+place entrance -7 -19.4 20
+place packmaster -5.2 -9.6 40
+place granny -0.6 5.7 180
+place boy -2 5.8 170
+thing water 2.8 4.8 1.2 kind=look

@@ -1,0 +1,196 @@
+# seville-fleet-has-sailed
+use ../pieces.txt
+use pieces.txt
+trail 1991709 seville-fleet-has-sailed
+title The Last Landing Stage
+size 56 56
+seed 7009
+climate mediterranean
+hour 17.6
+haze 0.2
+music 1006_1.ogg
+state post there|gone
+hills 0.15 12
+hump -60 40 24 -7
+hump -30 40 24 -7
+hump 0 40 24 -7
+hump 30 40 24 -7
+hump 60 40 24 -7
+hump -90 74 34 -9
+hump -45 74 34 -9
+hump 0 74 34 -9
+hump 45 74 34 -9
+hump 90 74 34 -9
+far 2
+level 0 3 11 soft=4
+layer turf SCENE/1037002002.bmp metres=5 tint=1.05,1.02,0.86
+layer mud SCENE/JQ005.bmp metres=3 patch=6,0.45 tint=0.85,0.72,0.56
+layer path SCENE/di01.bmp metres=4 tint=1.05,0.92,0.75
+layer cliff SCENE/JQ008.bmp metres=9 slope=0.7,1.15 side=yes
+path 2.8 : 5 -42 | 4 -24 | 0 -8 | 0 8
+set water 0 0 turn=0
+  box SCENE/water.bmp 0 -1.7 0 360 1.2 360 metres=9 tint=0.75,0.78,0.7 block=no
+end
+set stage 0 12.6 turn=0
+  box SCENE/wood_c0.bmp -2 -3 -4 0.28 4.2 0.28 metres=0.8 tint=0.5,0.76,1.15
+  box SCENE/wood_c0.bmp -2 -3 -1.3 0.28 4.2 0.28 metres=0.8 tint=0.5,0.76,1.15
+  box SCENE/wood_c0.bmp -2 -3 1.4 0.28 4.2 0.28 metres=0.8 tint=0.5,0.76,1.15
+  box SCENE/wood_c0.bmp -2 -3 4 0.28 4.9 0.28 metres=0.8 tint=0.5,0.76,1.15
+  box SCENE/wood_c0.bmp 2 -3 -4 0.28 4.2 0.28 metres=0.8 tint=0.5,0.76,1.15
+  box SCENE/wood_c0.bmp 2 -3 -1.3 0.28 4.2 0.28 metres=0.8 tint=0.5,0.76,1.15
+  box SCENE/wood_c0.bmp 2 -3 1.4 0.28 4.2 0.28 metres=0.8 tint=0.5,0.76,1.15
+  box SCENE/wood_c0.bmp 2 -3 4 0.28 4.9 0.28 metres=0.8 tint=0.5,0.76,1.15
+  box SCENE/wood_c0.bmp 0 0.24 -4.3 4.6 0.1 0.44 turn=-2 block=no metres=1.2 tint=0.5,0.76,1.15
+  box SCENE/wood_c0.bmp 0 0.24 -3.8 4.6 0.1 0.44 turn=0 block=no metres=1.2 tint=0.4,0.62,0.93
+  box SCENE/wood_c0.bmp 0 0.24 -3.3 4.6 0.1 0.44 turn=2 block=no metres=1.2 tint=0.58,0.87,1.31
+  box SCENE/wood_c0.bmp 0 0.24 -2.8 4.1 0.1 0.44 turn=-1 block=no metres=1.2 tint=0.5,0.76,1.15
+  box SCENE/wood_c0.bmp 0 0.24 -2.3 4.6 0.1 0.44 turn=1 block=no metres=1.2 tint=0.4,0.62,0.93
+  box SCENE/wood_c0.bmp 0 0.24 -1.8 4.6 0.1 0.44 turn=-2 block=no metres=1.2 tint=0.58,0.87,1.31
+  box SCENE/wood_c0.bmp 0 0.24 -1.3 4.6 0.1 0.44 turn=0 block=no metres=1.2 tint=0.5,0.76,1.15
+  box SCENE/wood_c0.bmp 0 0.24 -0.8 4.1 0.1 0.44 turn=2 block=no metres=1.2 tint=0.4,0.62,0.93
+  box SCENE/wood_c0.bmp 0 0.24 -0.3 4.6 0.1 0.44 turn=-1 block=no metres=1.2 tint=0.58,0.87,1.31
+  box SCENE/wood_c0.bmp 0 0.24 0.2 4.6 0.1 0.44 turn=1 block=no metres=1.2 tint=0.5,0.76,1.15
+  box SCENE/wood_c0.bmp 0 0.24 0.7 4.6 0.1 0.44 turn=-2 block=no metres=1.2 tint=0.4,0.62,0.93
+  box SCENE/wood_c0.bmp 0 0.24 1.2 4.1 0.1 0.44 turn=0 block=no metres=1.2 tint=0.58,0.87,1.31
+  box SCENE/wood_c0.bmp 0 0.24 2.2 4.6 0.1 0.44 turn=-1 block=no metres=1.2 tint=0.4,0.62,0.93
+  box SCENE/wood_c0.bmp 0 0.24 2.7 4.6 0.1 0.44 turn=1 block=no metres=1.2 tint=0.58,0.87,1.31
+  box SCENE/wood_c0.bmp 0 0.24 3.2 4.1 0.1 0.44 turn=-2 block=no metres=1.2 tint=0.5,0.76,1.15
+  box SCENE/wood_c0.bmp 0 0.24 3.7 4.6 0.1 0.44 turn=0 block=no metres=1.2 tint=0.4,0.62,0.93
+  box SCENE/wood_c0.bmp 0 0.24 4.2 4.6 0.1 0.44 turn=2 block=no metres=1.2 tint=0.58,0.87,1.31
+end
+set chest 0.5 7.4 turn=190
+  box SCENE/wood_c0.bmp 0 -0.05 0 0.9 0.45 0.5 turn=0 metres=0.8 block=no tint=0.48,0.62,0.88
+  box SCENE/wood_c0.bmp 0 0.4 0 0.94 0.12 0.54 turn=0 metres=0.8 block=no tint=0.4,0.58,0.88
+  box SCENE/JQ004.bmp 0 0.3 0.27 0.16 0.18 0.03 block=no tint=1.5,1.2,0.65
+  box SCENE/JQ004.bmp -0.32 -0.02 0 0.07 0.56 0.56 block=no tint=0.7,0.6,0.5
+  box SCENE/JQ004.bmp 0.32 -0.02 0 0.07 0.56 0.56 block=no tint=0.7,0.6,0.5
+  box SCENE/n03S035.bmp 0 0.53 0 0.5 0.01 0.24 block=no tint=1.6,1.5,1.25
+  box SCENE/n03S036.bmp 0 0.54 -0.07 0.4 0 0.02 block=no tint=0.35,0.3,0.28
+  box SCENE/n03S036.bmp 0 0.54 0 0.32 0 0.02 block=no tint=0.35,0.3,0.28
+  box SCENE/n03S036.bmp 0 0.54 0.07 0.24 0 0.02 block=no tint=0.35,0.3,0.28
+end
+set mail -1.9 7.6 turn=170 when=post=there
+  box SCENE/wood_c0.bmp 0 0 0 1.1 0.34 0.6 metres=0.8 block=no tint=0.5,0.76,1.15
+  box SCENE/n03S035.bmp 0 0.34 0.14 0.24 0.01 0.16 turn=-30 block=no tint=1.95,1.85,1.65
+  box SCENE/n03S035.bmp 0.23 0.35 -0.1 0.24 0.01 0.16 turn=1 block=no tint=1.75,1.65,1.4
+  box SCENE/n03S035.bmp -0.34 0.36 0.01 0.24 0.01 0.16 turn=-28 block=no tint=1.75,1.65,1.4
+  box SCENE/n03S035.bmp 0.27 0.38 0.09 0.24 0.01 0.16 turn=3 block=no tint=1.95,1.85,1.65
+  box SCENE/n03S035.bmp -0.06 0.39 -0.14 0.24 0.01 0.16 turn=-26 block=no tint=1.75,1.65,1.4
+  box SCENE/n03S035.bmp -0.18 0.4 0.12 0.24 0.01 0.16 turn=5 block=no tint=1.75,1.65,1.4
+  box SCENE/n03S035.bmp 0.33 0.41 -0.04 0.24 0.01 0.16 turn=-24 block=no tint=1.95,1.85,1.65
+  box SCENE/n03S035.bmp -0.3 0.42 -0.06 0.24 0.01 0.16 turn=7 block=no tint=1.75,1.65,1.4
+  box SCENE/n03S035.bmp 0.12 0.44 0.13 0.24 0.01 0.16 turn=-22 block=no tint=1.75,1.65,1.4
+  box SCENE/n03S035.bmp 0.13 0.45 -0.13 0.24 0.01 0.16 turn=9 block=no tint=1.95,1.85,1.65
+  box SCENE/n03S035.bmp -0.31 0.46 0.06 0.24 0.01 0.16 turn=-20 block=no tint=1.75,1.65,1.4
+  box SCENE/n03S035.bmp 0.32 0.47 0.04 0.24 0.01 0.16 turn=11 block=no tint=1.75,1.65,1.4
+  box SCENE/n03S035.bmp -0.17 0.48 -0.12 0.24 0.01 0.16 turn=-18 block=no tint=1.95,1.85,1.65
+  box SCENE/n03S035.bmp -0.07 0.5 0.14 0.24 0.01 0.16 turn=13 block=no tint=1.75,1.65,1.4
+  box SCENE/n03S035.bmp 0.28 0.51 -0.08 0.24 0.01 0.16 turn=-16 block=no tint=1.75,1.65,1.4
+  box SCENE/n03S035.bmp -0.34 0.52 -0.02 0.24 0.01 0.16 turn=15 block=no tint=1.95,1.85,1.65
+  box SCENE/n03S035.bmp 0.22 0.53 0.11 0.24 0.01 0.16 turn=-14 block=no tint=1.75,1.65,1.4
+  box SCENE/n03S035.bmp 0.01 0.54 -0.14 0.24 0.01 0.16 turn=17 block=no tint=1.75,1.65,1.4
+  box SCENE/n03S035.bmp -0.24 0.56 0.1 0.24 0.01 0.16 turn=-12 block=no tint=1.95,1.85,1.65
+  box SCENE/n03S035.bmp 0.34 0.57 -0.01 0.24 0.01 0.16 turn=19 block=no tint=1.75,1.65,1.4
+  box SCENE/n03S035.bmp -0.26 0.58 -0.09 0.24 0.01 0.16 turn=-10 block=no tint=1.75,1.65,1.4
+  box SCENE/n03S035.bmp 0.05 0.59 0.14 0.24 0.01 0.16 turn=21 block=no tint=1.95,1.85,1.65
+  box SCENE/n03S035.bmp 0 0.62 0 0.28 0.01 0.36 turn=12 block=no tint=2,1.95,1.75
+  box SCENE/n03S036.bmp 0 0.63 -0.12 0.2 0 0.01 turn=12 block=no tint=0.4,0.33,0.3
+  box SCENE/n03S036.bmp 0 0.63 -0.07 0.15 0 0.01 turn=12 block=no tint=0.4,0.33,0.3
+  box SCENE/n03S036.bmp 0 0.63 -0.01 0.2 0 0.01 turn=12 block=no tint=0.4,0.33,0.3
+  box SCENE/n03S036.bmp 0 0.63 0.05 0.15 0 0.01 turn=12 block=no tint=0.4,0.33,0.3
+  box SCENE/n03S036.bmp 0 0.63 0.1 0.2 0 0.01 turn=12 block=no tint=0.4,0.33,0.3
+end
+set mailgone -1.9 7.6 turn=170 when=post=gone
+  box SCENE/wood_c0.bmp 0 0 0 1.1 0.34 0.6 metres=0.8 block=no tint=0.5,0.76,1.15
+  box SCENE/n03S035.bmp 0 0.34 0 0.8 0.01 0.4 block=no metres=1 tint=1.1,1,0.85
+end
+set shed -7.8 7.4 turn=112
+  box SCENE/n03S035.bmp 0 -0.5 -1.8 5.2 3.1 0.45 metres=2 tint=1.3,1.24,1.1
+  box SCENE/n03S035.bmp -2.6 -0.5 0 0.45 3.1 3.6 metres=2 tint=1.3,1.24,1.1
+  box SCENE/n03S035.bmp 2.6 -0.5 0 0.45 3.1 3.6 metres=2 tint=1.3,1.24,1.1
+  box SCENE/wood_c0.bmp -2.4 -0.4 1.7 0.24 3 0.24 tint=0.56,0.67,0.83
+  box SCENE/wood_c0.bmp 2.4 -0.4 1.7 0.24 3 0.24 tint=0.56,0.67,0.83
+  box SCENE/wood_c0.bmp 0 2.34 1.7 5.2 0.26 0.26 block=no tint=0.52,0.62,0.77
+  box SCENE/008.bmp 0 2.31 2.3 6.2 2.66 0.14 lean=-60 metres=1.6 block=no tint=1.05,0.95,0.85
+  box SCENE/008.bmp 0 2.31 -2.3 6.2 2.66 0.14 lean=60 metres=1.6 block=no tint=1.05,0.95,0.85
+  box SCENE/n03S035.bmp 0 2.6 0 5.16 0.1 3.3 metres=2.4 block=no tint=1.3,1.24,1.1
+  box SCENE/n03S035.bmp 0 2.69 0 5.16 0.1 3 metres=2.4 block=no tint=1.3,1.24,1.1
+  box SCENE/n03S035.bmp 0 2.77 0 5.16 0.1 2.7 metres=2.4 block=no tint=1.3,1.24,1.1
+  box SCENE/n03S035.bmp 0 2.86 0 5.16 0.1 2.4 metres=2.4 block=no tint=1.3,1.24,1.1
+  box SCENE/n03S035.bmp 0 2.95 0 5.16 0.1 2.1 metres=2.4 block=no tint=1.3,1.24,1.1
+  box SCENE/n03S035.bmp 0 3.03 0 5.16 0.1 1.8 metres=2.4 block=no tint=1.3,1.24,1.1
+  box SCENE/n03S035.bmp 0 3.12 0 5.16 0.1 1.5 metres=2.4 block=no tint=1.3,1.24,1.1
+  box SCENE/n03S035.bmp 0 3.21 0 5.16 0.1 1.2 metres=2.4 block=no tint=1.3,1.24,1.1
+  box SCENE/n03S035.bmp 0 3.29 0 5.16 0.1 0.9 metres=2.4 block=no tint=1.3,1.24,1.1
+  box SCENE/n03S035.bmp 0 3.38 0 5.16 0.1 0.6 metres=2.4 block=no tint=1.3,1.24,1.1
+  box SCENE/n03S035.bmp 0 3.47 0 5.16 0.1 0.3 metres=2.4 block=no tint=1.3,1.24,1.1
+  box SCENE/n03S035.bmp 0 3.55 0 5.16 0.1 0.05 metres=2.4 block=no tint=1.3,1.24,1.1
+  # bench
+  box SCENE/wood_c0.bmp 0 0.4 -1 1.7 0.06 0.3 block=no tint=0.75,1.05,1.4
+  box SCENE/wood_c0.bmp -0.7 -0.1 -1 0.08 0.52 0.26 block=no tint=0.75,1.05,1.4
+  box SCENE/wood_c0.bmp 0.7 -0.1 -1 0.08 0.52 0.26 block=no tint=0.75,1.05,1.4
+  block 0 -1 1.7 0.3 0.46
+  box SCENE/JQ004.bmp 1.4 1.1 -1.5 0.95 1.05 0.05 block=no tint=0.4,0.42,0.46
+  box SCENE/n03S035.bmp 1.35 1.92 -1.47 0.62 0.05 0.01 block=no tint=0.62,0.64,0.68
+  box SCENE/n03S035.bmp 1.29 1.76 -1.47 0.52 0.05 0.01 block=no tint=0.62,0.64,0.68
+  box SCENE/n03S035.bmp 1.35 1.6 -1.47 0.42 0.05 0.01 block=no tint=0.62,0.64,0.68
+  box SCENE/n03S035.bmp 1.29 1.44 -1.47 0.62 0.05 0.01 block=no tint=2,2,2
+  box SCENE/wood_c0.bmp 0 2.25 -0.5 4.6 0.16 0.18 block=no tint=0.5,0.76,1.15
+end
+set step0 1.6 -3.6 turn=176
+  box SCENE/night.bmp 0 0.01 0 0.13 0.01 0.32 block=no
+end
+set step1 1.91 -2.55 turn=176
+  box SCENE/night.bmp 0 0.01 0 0.13 0.01 0.32 block=no
+end
+set step2 1.54 -1.5 turn=176
+  box SCENE/night.bmp 0 0.01 0 0.13 0.01 0.32 block=no
+end
+set step3 1.85 -0.45 turn=176
+  box SCENE/night.bmp 0 0.01 0 0.13 0.01 0.32 block=no
+end
+set step4 1.48 0.6 turn=176
+  box SCENE/night.bmp 0 0.01 0 0.13 0.01 0.32 block=no
+end
+set step5 1.79 1.65 turn=176
+  box SCENE/night.bmp 0 0.01 0 0.13 0.01 0.32 block=no
+end
+set step6 1.42 2.7 turn=176
+  box SCENE/night.bmp 0 0.01 0 0.13 0.01 0.32 block=no
+end
+set step7 1.73 3.75 turn=176
+  box SCENE/night.bmp 0 0.01 0 0.13 0.01 0.32 block=no
+end
+set step8 1.36 4.8 turn=176
+  box SCENE/night.bmp 0 0.01 0 0.13 0.01 0.32 block=no
+end
+set stand0 2 6.3 turn=180
+  box SCENE/night.bmp 0 0.01 0 0.13 0.01 0.32 block=no
+end
+set stand1 2.28 6.3 turn=180
+  box SCENE/night.bmp 0 0.01 0 0.13 0.01 0.32 block=no
+end
+set bolls 3.4 9.4 turn=0
+  box SCENE/wood_c0.bmp 0 -0.4 0 0.34 1.3 0.34 metres=0.8 tint=0.5,0.76,1.15
+  lathe SCENE/ays031.bmp 0 0.3 0 sides=12 block=no metres=0.4 tint=1.05,0.92,0.65 : 0.24 0 | 0.28 0.08 | 0.24 0.3 | 0.2 0.32
+end
+set casks 6.2 6.4 turn=0
+  lathe SCENE/wood_c0.bmp 0 0 0 sides=11 block=no metres=0.8 tint=0.56,0.84,1.25 : 0.22 0 | 0.29 0.4 | 0.22 0.8 | 0 0.8
+  lathe SCENE/wood_c0.bmp 0.9 0 0.2 sides=11 block=no metres=0.8 tint=0.56,0.84,1.25 : 0.22 0 | 0.29 0.4 | 0.22 0.8 | 0 0.8
+  lathe SCENE/wood_c0.bmp 0.3 0 -0.8 sides=11 block=no metres=0.8 tint=0.56,0.84,1.25 : 0.22 0 | 0.29 0.4 | 0.22 0.8 | 0 0.8
+end
+scatter 4000553,4000552 50 -14 12 7 size=1.2,2 keep=1.4 apart=0.6 block=no tint=1,0.98,0.66
+scatter 4000553,4000552 50 14 12 7 size=1.2,2 keep=1.4 apart=0.6 block=no tint=1,0.98,0.66
+scatter 4000553,4000552 40 -18 2 7 size=1.2,2 keep=1.4 apart=0.6 block=no tint=1,0.98,0.66
+scatter 4000553,4000552 40 18 3 7 size=1.2,2 keep=1.4 apart=0.6 block=no tint=1,0.98,0.66
+scatter elm 8 0 0 44 beyond=20 keep=3.4 apart=6 size=0.4,0.62 tint=0.74,0.5,0.8
+scatter pine-broad 3 0 0 44 beyond=23 keep=4 apart=10 size=0.5,0.8 tint=0.72,0.78,0.6
+scatter shrub,broom,thicket 12 0 0 36 beyond=12 keep=2.6 apart=1.8 size=0.3,0.75
+grass 4 2 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=mud,path patch=6,0.66 tint=1.6,1.25,0.62
+grass 3 1.4 frames=0,1,8,10,11 bare=path patch=6,0.35 tint=1.75,1.4,0.7
+place entrance 4 -24 -4
+place packmaster 5.8 -13 -15
+thing chest 0.8 6.2 1 kind=look
+thing letters -1.7 6.4 1 kind=look
+thing bootprints 3 4 1 kind=look
+thing slate -6 5.6 1.1 kind=look

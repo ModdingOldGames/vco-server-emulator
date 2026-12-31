@@ -1,0 +1,469 @@
+# Algiers 8: a terrace with reed trays full of drying figs, a watchman's platform on four posts, fig trees and a thicket behind
+use ../pieces.txt
+use pieces.txt
+trail 1992908 algiers-boar
+title The Fig Terrace
+size 56 56
+seed 7908
+climate east-mediterranean
+hour 18.4
+haze 0.2
+shadow 0.8
+tint tint=1.1,1.06,1.0
+music 1006_1.ogg
+sound SE4055 0 6 40
+state fight off|on|won
+state trays down|up
+hills 0.28 11
+terraces 12 1.2 8 3 start=13
+far 28
+level 0 3 12 soft=5
+layer turf SCENE/ylsd011.bmp metres=5 tint=1.1,1.03,0.76
+layer earth SCENE/JQ005.bmp metres=2.6 patch=8,0.35
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.75,1.15 side=yes
+spot earth 0 3 8 share=0.8
+path 3.2 : -3 -44 | -2 -24 | -1 -12 | 0 -2
+set trays 0 8.2 turn=180
+  box SCENE/br016.bmp -3.4 0.28 -1.6 1.25 0.05 0.85 metres=0.8 tint=1.5,1.25,0.85 when=trays=down
+  box SCENE/ays030.bmp -3.9 -0.05 -1.92 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp -3.9 -0.05 -1.28 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp -2.9 -0.05 -1.92 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp -2.9 -0.05 -1.28 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/br016.bmp -1.2 0.28 -1.6 1.25 0.05 0.85 metres=0.8 tint=1.5,1.25,0.85 when=trays=down
+  box SCENE/ays030.bmp -1.7 -0.05 -1.92 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp -1.7 -0.05 -1.28 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp -0.7 -0.05 -1.92 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp -0.7 -0.05 -1.28 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/br016.bmp 1 0.28 -1.6 1.25 0.05 0.85 metres=0.8 tint=1.5,1.25,0.85 when=trays=down
+  box SCENE/ays030.bmp 0.5 -0.05 -1.92 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp 0.5 -0.05 -1.28 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp 1.5 -0.05 -1.92 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp 1.5 -0.05 -1.28 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  lathe SCENE/br056.bmp 0.84 0.33 -1.6 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.68 0.33 -1.6 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.52 0.33 -1.6 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.48 0.33 -1.45 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.32 0.33 -1.45 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.16 0.33 -1.45 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1 0.33 -1.45 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.84 0.33 -1.45 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.68 0.33 -1.45 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.52 0.33 -1.45 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.48 0.33 -1.3 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.32 0.33 -1.3 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.16 0.33 -1.3 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1 0.33 -1.3 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.84 0.33 -1.3 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.68 0.33 -1.3 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.52 0.33 -1.3 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  box SCENE/br016.bmp 3.2 0.28 -1.6 1.25 0.05 0.85 metres=0.8 tint=1.5,1.25,0.85 when=trays=down
+  box SCENE/ays030.bmp 2.7 -0.05 -1.92 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp 2.7 -0.05 -1.28 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp 3.7 -0.05 -1.92 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp 3.7 -0.05 -1.28 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  lathe SCENE/br056.bmp 3.68 0.33 -1.9 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.52 0.33 -1.9 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.36 0.33 -1.9 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.2 0.33 -1.9 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.04 0.33 -1.9 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.88 0.33 -1.9 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.72 0.33 -1.9 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.68 0.33 -1.75 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.52 0.33 -1.75 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.36 0.33 -1.75 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.2 0.33 -1.75 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.04 0.33 -1.75 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.88 0.33 -1.75 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.72 0.33 -1.75 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.68 0.33 -1.6 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.52 0.33 -1.6 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.36 0.33 -1.6 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.2 0.33 -1.6 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.04 0.33 -1.6 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.88 0.33 -1.6 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.72 0.33 -1.6 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.68 0.33 -1.45 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.52 0.33 -1.45 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.36 0.33 -1.45 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.2 0.33 -1.45 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.04 0.33 -1.45 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.88 0.33 -1.45 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.72 0.33 -1.45 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.68 0.33 -1.3 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.52 0.33 -1.3 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.36 0.33 -1.3 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.2 0.33 -1.3 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.04 0.33 -1.3 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.88 0.33 -1.3 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.72 0.33 -1.3 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  box SCENE/br016.bmp -3.4 0.28 -0.1 1.25 0.05 0.85 metres=0.8 tint=1.5,1.25,0.85 when=trays=down
+  box SCENE/ays030.bmp -3.9 -0.05 -0.42 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp -3.9 -0.05 0.22 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp -2.9 -0.05 -0.42 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp -2.9 -0.05 0.22 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  lathe SCENE/br056.bmp -2.92 0.33 -0.4 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.08 0.33 -0.4 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.24 0.33 -0.4 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.4 0.33 -0.4 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.56 0.33 -0.4 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.72 0.33 -0.4 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.88 0.33 -0.4 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -2.92 0.33 -0.25 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.08 0.33 -0.25 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.24 0.33 -0.25 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.4 0.33 -0.25 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.56 0.33 -0.25 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.72 0.33 -0.25 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.88 0.33 -0.25 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -2.92 0.33 -0.1 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.08 0.33 -0.1 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.24 0.33 -0.1 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.4 0.33 -0.1 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.56 0.33 -0.1 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.72 0.33 -0.1 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.88 0.33 -0.1 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -2.92 0.33 0.05 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.08 0.33 0.05 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.24 0.33 0.05 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.4 0.33 0.05 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.56 0.33 0.05 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.72 0.33 0.05 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.88 0.33 0.05 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -2.92 0.33 0.2 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.08 0.33 0.2 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.24 0.33 0.2 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.4 0.33 0.2 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.56 0.33 0.2 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.72 0.33 0.2 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.88 0.33 0.2 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  box SCENE/br016.bmp -1.2 0.28 -0.1 1.25 0.05 0.85 metres=0.8 tint=1.5,1.25,0.85 when=trays=down
+  box SCENE/ays030.bmp -1.7 -0.05 -0.42 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp -1.7 -0.05 0.22 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp -0.7 -0.05 -0.42 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp -0.7 -0.05 0.22 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  lathe SCENE/br056.bmp -0.72 0.33 -0.4 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -0.88 0.33 -0.4 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.04 0.33 -0.4 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.2 0.33 -0.4 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.36 0.33 -0.4 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.52 0.33 -0.4 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.68 0.33 -0.4 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -0.72 0.33 -0.25 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -0.88 0.33 -0.25 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.04 0.33 -0.25 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.2 0.33 -0.25 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.36 0.33 -0.25 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.52 0.33 -0.25 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.68 0.33 -0.25 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -0.72 0.33 -0.1 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -0.88 0.33 -0.1 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.04 0.33 -0.1 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.2 0.33 -0.1 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.36 0.33 -0.1 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.52 0.33 -0.1 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.68 0.33 -0.1 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -0.72 0.33 0.05 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -0.88 0.33 0.05 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.04 0.33 0.05 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.2 0.33 0.05 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.36 0.33 0.05 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.52 0.33 0.05 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.68 0.33 0.05 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -0.72 0.33 0.2 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -0.88 0.33 0.2 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.04 0.33 0.2 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.2 0.33 0.2 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.36 0.33 0.2 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.52 0.33 0.2 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.68 0.33 0.2 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  box SCENE/br016.bmp 1 0.28 -0.1 1.25 0.05 0.85 metres=0.8 tint=1.5,1.25,0.85 when=trays=down
+  box SCENE/ays030.bmp 0.5 -0.05 -0.42 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp 0.5 -0.05 0.22 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp 1.5 -0.05 -0.42 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp 1.5 -0.05 0.22 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  lathe SCENE/br056.bmp 1.48 0.33 -0.4 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.32 0.33 -0.4 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.16 0.33 -0.4 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1 0.33 -0.4 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.84 0.33 -0.4 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.68 0.33 -0.4 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.52 0.33 -0.4 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.48 0.33 -0.25 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.32 0.33 -0.25 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.16 0.33 -0.25 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1 0.33 -0.25 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.84 0.33 -0.25 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.68 0.33 -0.25 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.52 0.33 -0.25 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.48 0.33 -0.1 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.32 0.33 -0.1 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.16 0.33 -0.1 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1 0.33 -0.1 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.84 0.33 -0.1 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.68 0.33 -0.1 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.52 0.33 -0.1 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.48 0.33 0.05 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.32 0.33 0.05 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.16 0.33 0.05 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1 0.33 0.05 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.84 0.33 0.05 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.68 0.33 0.05 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.52 0.33 0.05 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.48 0.33 0.2 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.32 0.33 0.2 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.16 0.33 0.2 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1 0.33 0.2 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.84 0.33 0.2 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.68 0.33 0.2 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.52 0.33 0.2 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  box SCENE/br016.bmp 3.2 0.28 -0.1 1.25 0.05 0.85 metres=0.8 tint=1.5,1.25,0.85 when=trays=down
+  box SCENE/ays030.bmp 2.7 -0.05 -0.42 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp 2.7 -0.05 0.22 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp 3.7 -0.05 -0.42 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp 3.7 -0.05 0.22 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  lathe SCENE/br056.bmp 3.68 0.33 -0.4 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.52 0.33 -0.4 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.36 0.33 -0.4 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.2 0.33 -0.4 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.04 0.33 -0.4 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.88 0.33 -0.4 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.72 0.33 -0.4 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.68 0.33 -0.25 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.52 0.33 -0.25 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.36 0.33 -0.25 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.2 0.33 -0.25 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.04 0.33 -0.25 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.88 0.33 -0.25 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.72 0.33 -0.25 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.68 0.33 -0.1 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.52 0.33 -0.1 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.36 0.33 -0.1 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.2 0.33 -0.1 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.04 0.33 -0.1 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.88 0.33 -0.1 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.72 0.33 -0.1 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.68 0.33 0.05 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.52 0.33 0.05 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.36 0.33 0.05 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.2 0.33 0.05 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.04 0.33 0.05 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.88 0.33 0.05 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.72 0.33 0.05 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.68 0.33 0.2 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.52 0.33 0.2 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.36 0.33 0.2 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.2 0.33 0.2 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.04 0.33 0.2 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.88 0.33 0.2 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.72 0.33 0.2 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  box SCENE/br016.bmp -3.4 0.28 1.4 1.25 0.05 0.85 metres=0.8 tint=1.5,1.25,0.85 when=trays=down
+  box SCENE/ays030.bmp -3.9 -0.05 1.08 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp -3.9 -0.05 1.72 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp -2.9 -0.05 1.08 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp -2.9 -0.05 1.72 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  lathe SCENE/br056.bmp -2.92 0.33 1.1 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.08 0.33 1.1 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.24 0.33 1.1 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.4 0.33 1.1 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.56 0.33 1.1 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.72 0.33 1.1 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.88 0.33 1.1 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -2.92 0.33 1.25 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.08 0.33 1.25 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.24 0.33 1.25 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.4 0.33 1.25 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.56 0.33 1.25 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.72 0.33 1.25 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.88 0.33 1.25 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -2.92 0.33 1.4 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.08 0.33 1.4 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.24 0.33 1.4 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.4 0.33 1.4 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.56 0.33 1.4 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.72 0.33 1.4 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.88 0.33 1.4 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -2.92 0.33 1.55 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.08 0.33 1.55 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.24 0.33 1.55 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.4 0.33 1.55 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.56 0.33 1.55 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.72 0.33 1.55 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.88 0.33 1.55 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -2.92 0.33 1.7 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.08 0.33 1.7 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.24 0.33 1.7 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.4 0.33 1.7 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.56 0.33 1.7 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.72 0.33 1.7 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -3.88 0.33 1.7 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  box SCENE/br016.bmp -1.2 0.28 1.4 1.25 0.05 0.85 metres=0.8 tint=1.5,1.25,0.85 when=trays=down
+  box SCENE/ays030.bmp -1.7 -0.05 1.08 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp -1.7 -0.05 1.72 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp -0.7 -0.05 1.08 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp -0.7 -0.05 1.72 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  lathe SCENE/br056.bmp -0.72 0.33 1.1 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -0.88 0.33 1.1 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.04 0.33 1.1 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.2 0.33 1.1 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.36 0.33 1.1 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.52 0.33 1.1 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.68 0.33 1.1 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -0.72 0.33 1.25 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -0.88 0.33 1.25 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.04 0.33 1.25 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.2 0.33 1.25 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.36 0.33 1.25 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.52 0.33 1.25 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.68 0.33 1.25 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -0.72 0.33 1.4 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -0.88 0.33 1.4 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.04 0.33 1.4 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.2 0.33 1.4 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.36 0.33 1.4 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.52 0.33 1.4 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.68 0.33 1.4 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -0.72 0.33 1.55 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -0.88 0.33 1.55 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.04 0.33 1.55 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.2 0.33 1.55 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.36 0.33 1.55 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.52 0.33 1.55 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.68 0.33 1.55 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -0.72 0.33 1.7 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -0.88 0.33 1.7 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.04 0.33 1.7 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.2 0.33 1.7 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.36 0.33 1.7 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.52 0.33 1.7 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp -1.68 0.33 1.7 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  box SCENE/br016.bmp 1 0.28 1.4 1.25 0.05 0.85 metres=0.8 tint=1.5,1.25,0.85 when=trays=down
+  box SCENE/ays030.bmp 0.5 -0.05 1.08 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp 0.5 -0.05 1.72 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp 1.5 -0.05 1.08 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp 1.5 -0.05 1.72 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  lathe SCENE/br056.bmp 1.48 0.33 1.1 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.32 0.33 1.1 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.16 0.33 1.1 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1 0.33 1.1 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.84 0.33 1.1 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.68 0.33 1.1 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.52 0.33 1.1 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.48 0.33 1.25 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.32 0.33 1.25 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.16 0.33 1.25 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1 0.33 1.25 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.84 0.33 1.25 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.68 0.33 1.25 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.52 0.33 1.25 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.48 0.33 1.4 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.32 0.33 1.4 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.16 0.33 1.4 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1 0.33 1.4 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.84 0.33 1.4 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.68 0.33 1.4 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.52 0.33 1.4 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.48 0.33 1.55 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.32 0.33 1.55 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.16 0.33 1.55 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1 0.33 1.55 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.84 0.33 1.55 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.68 0.33 1.55 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.52 0.33 1.55 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.48 0.33 1.7 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.32 0.33 1.7 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1.16 0.33 1.7 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 1 0.33 1.7 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.84 0.33 1.7 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.68 0.33 1.7 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 0.52 0.33 1.7 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  box SCENE/br016.bmp 3.2 0.28 1.4 1.25 0.05 0.85 metres=0.8 tint=1.5,1.25,0.85 when=trays=down
+  box SCENE/ays030.bmp 2.7 -0.05 1.08 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp 2.7 -0.05 1.72 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp 3.7 -0.05 1.08 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  box SCENE/ays030.bmp 3.7 -0.05 1.72 0.06 0.34 0.06 metres=0.5 when=trays=down block=no
+  lathe SCENE/br056.bmp 3.68 0.33 1.1 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.52 0.33 1.1 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.36 0.33 1.1 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.2 0.33 1.1 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.04 0.33 1.1 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.88 0.33 1.1 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.72 0.33 1.1 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.68 0.33 1.25 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.52 0.33 1.25 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.36 0.33 1.25 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.2 0.33 1.25 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.04 0.33 1.25 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.88 0.33 1.25 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.72 0.33 1.25 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.68 0.33 1.4 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.52 0.33 1.4 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.36 0.33 1.4 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.2 0.33 1.4 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.04 0.33 1.4 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.88 0.33 1.4 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.72 0.33 1.4 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.68 0.33 1.55 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.52 0.33 1.55 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.36 0.33 1.55 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.2 0.33 1.55 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.04 0.33 1.55 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.88 0.33 1.55 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.72 0.33 1.55 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.68 0.33 1.7 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.52 0.33 1.7 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.36 0.33 1.7 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.2 0.33 1.7 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 3.04 0.33 1.7 sides=6 metres=0.3 tint=0.78,0.55,0.3 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.88 0.33 1.7 sides=6 metres=0.3 tint=0.62,0.36,0.26 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+  lathe SCENE/br056.bmp 2.72 0.33 1.7 sides=6 metres=0.3 tint=0.45,0.28,0.24 when=trays=down block=no : 0 0 | 0.05 0.02 | 0.045 0.05 | 0 0.08
+end
+set platform -7.2 6.4 turn=150
+  box SCENE/ays030.bmp -1.2 -0.2 -1 0.17 3.6 0.17 metres=1
+  box SCENE/ays030.bmp -1.2 -0.2 1 0.17 3.6 0.17 metres=1
+  box SCENE/ays030.bmp 1.2 -0.2 -1 0.17 3.6 0.17 metres=1
+  box SCENE/ays030.bmp 1.2 -0.2 1 0.17 3.6 0.17 metres=1
+  box SCENE/ays030.bmp 0 1.75 0 2.9 0.1 2.4 metres=1 tint=1.05,0.88,0.7 block=no
+  box SCENE/assd004.bmp 0 3.575 -0.8 3.4 0.1 1.727 turn=180 lean=22.109 metres=1 tint=1,0.83,0.5 block=no
+  box SCENE/assd004.bmp 0 3.575 0.8 3.4 0.1 1.727 turn=0 lean=22.109 metres=1 tint=1,0.83,0.5 block=no
+  box SCENE/ays030.bmp 1.85 0.25 0.4 0.05 0.05 0.6 metres=0.6 block=no
+  box SCENE/ays030.bmp 1.85 0.59 0.4 0.05 0.05 0.6 metres=0.6 block=no
+  box SCENE/ays030.bmp 1.85 0.93 0.4 0.05 0.05 0.6 metres=0.6 block=no
+  box SCENE/ays030.bmp 1.85 1.27 0.4 0.05 0.05 0.6 metres=0.6 block=no
+  box SCENE/ays030.bmp 1.85 1.61 0.4 0.05 0.05 0.6 metres=0.6 block=no
+  box SCENE/ays030.bmp 1.85 0.92 0.1 0.06 0.06 2 turn=0 lean=-90 block=no
+  box SCENE/ays030.bmp 1.85 0.92 0.7 0.06 0.06 2 turn=0 lean=-90 block=no
+  box SCENE/ays004.bmp -0.2 1.86 0 1.6 0.05 1.2 metres=1 tint=0.792,0.324,0.252 block=no
+  lathe SCENE/ays030.bmp 0.9 1.86 -0.5 sides=12 metres=0.6 tint=1.2,0.9,0.65 block=no : 0.2 0 | 0.24 0.12 | 0.2 0.4 | 0.22 0.44 | 0 0.44
+  lamp flames -0.9 2.0 0.7 0.12 0.5
+  lamp fire -0.9 2.4 0.7 8 1.1
+  box SCENE/br016.bmp -0.7 1.9 0.2 1.25 0.05 0.85 metres=0.8 tint=1.5,1.25,0.85 when=trays=up block=no
+  box SCENE/br016.bmp -0.7 2.03 0.2 1.25 0.05 0.85 metres=0.8 tint=1.5,1.25,0.85 when=trays=up block=no
+  box SCENE/br016.bmp -0.7 2.16 0.2 1.25 0.05 0.85 metres=0.8 tint=1.5,1.25,0.85 when=trays=up block=no
+  box SCENE/br016.bmp -0.7 2.29 0.2 1.25 0.05 0.85 metres=0.8 tint=1.5,1.25,0.85 when=trays=up block=no
+  box SCENE/br016.bmp -0.7 2.42 0.2 1.25 0.05 0.85 metres=0.8 tint=1.5,1.25,0.85 when=trays=up block=no
+  box SCENE/br016.bmp -0.7 2.55 0.2 1.25 0.05 0.85 metres=0.8 tint=1.5,1.25,0.85 when=trays=up block=no
+end
+prop leafy -11 11 scale=0.42 tint=0.95,1.0,0.8
+prop leafy 8.4 12.4 scale=0.46 tint=0.95,1.0,0.8
+prop leafy 12 5.6 scale=0.4 tint=0.95,1.0,0.8
+prop thicket 14 14 scale=0.5
+prop shrub 5.8 13 scale=1.1
+prop shrub -2.6 14 scale=1.2
+rocks SCENE/JQ008.bmp 26 0.25 1.2 0 0 28 keep=1 metres=1.6 tint=1.2,1.16,1.06
+scatter leafy 14 0 0 38 beyond=18 keep=3.5 apart=5 size=0.26,0.42 tint=0.92,0.95,0.8
+scatter pine-broad,pine,leafy 22 0 0 62 beyond=27 keep=4 apart=5.5 steep=0.8 size=0.6,1.05
+scatter broom,shrub,oleander 16 0 0 28 beyond=11 keep=3 apart=2.5 size=0.5,1
+scatter 4000553,4000549 34 0 0 24 beyond=7 keep=2 apart=1 size=0.45,0.8 block=no
+grass 4 1.4 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,earth,cliff patch=6,0.6 tint=1.1,1.05,0.75
+place entrance -2 -21 5
+place packmaster -4.6 -10 35
+place akli -4.8 3.8 160
+foe foe1 1.4 5.0 185
+foe foe2 4.2 5.8 205
+foe foe3 -1.6 5.2 175
+foe foe4 5.6 2.4 230
+foe foe5 6.8 8.6 215
+thing trays -.4 4.8 1.2 kind=look
+thing drum -5.6 7.6 1.2 kind=look
+fight 1 0 8

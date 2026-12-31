@@ -1,0 +1,532 @@
+# g 3: in the middle of the forest a flowering hedge with four corners and a gap; inside grass, six flat stones, a split rice mortar and a mango tree
+use ../pieces.txt
+use pieces.txt
+trail 1996613 g-garden
+title Four Corners in the Forest
+size 48 48 48 48
+seed 6313
+climate bombay
+hour 9.6
+haze 0.3
+music 1035_1.ogg
+sound SE4055 0 8 60
+hills 0.25 11
+far 8
+shadow 0.45
+level 0 8 11 soft=5
+layer meadow SCENE/green_wns.bmp metres=6
+layer turf SCENE/mahs027.bmp metres=6 patch=11,0.1
+layer earth SCENE/dlbl011.bmp metres=6 patch=9,0.15
+layer path SCENE/di01.bmp metres=4
+spot path 3.9 4.7 1 share=0.8
+grass 4 2.4 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,earth patch=7,0.7 tint=0.9,1.1,0.62
+path 2.8 : 5 -40 | 4 -24 | 1 -12 | 0 -2 | 0 4
+prop thicket-low -7.639 0.902 turn=277 scale=0.333 block=no
+set fl-7.639_0.902 -7.639 0.902 turn=62.7928135650199
+  lathe SCENE/assd004.bmp 0.632 0.544 0.167 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.428 0.742 0.431 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.443 0.854 0.243 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.242 0.926 -0.463 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.038 0.835 -0.675 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low -6.2 1.09 turn=28 scale=0.273 block=no
+set fl-6.2_1.09 -6.2 1.09 turn=3.951987844869489
+  lathe SCENE/assd004.bmp 0.046 0.992 0.623 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.494 0.956 -0.532 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.244 1.047 0.56 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.103 0.722 0.63 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.662 0.742 0.2 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low -5.213 0.994 turn=128 scale=0.307 block=no
+set fl-5.213_0.994 -5.213 0.994 turn=17.844817218298473
+  lathe SCENE/assd004.bmp 0.256 1.032 -0.468 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.274 0.828 -0.46 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.549 0.863 -0.032 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.339 0.74 0.45 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.256 0.831 -0.534 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low -3.911 0.981 turn=329 scale=0.302 block=no
+set fl-3.911_0.981 -3.911 0.981 turn=54.17713701453858
+  lathe SCENE/assd004.bmp 0.714 0.551 -0.133 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.502 0.868 0.515 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.609 1.014 -0.175 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.494 0.782 -0.232 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.119 0.798 0.492 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low -2.969 0.778 turn=348 scale=0.285 block=no
+set fl-2.969_0.778 -2.969 0.778 turn=17.748749627614743
+  lathe SCENE/assd004.bmp 0.086 0.992 -0.686 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.461 0.777 0.353 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.592 0.977 0.403 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.452 0.609 0.547 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.449 0.647 0.357 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low -1.778 0.832 turn=236 scale=0.293 block=no
+set fl-1.778_0.832 -1.778 0.832 turn=61.28184752598491
+  lathe SCENE/assd004.bmp 0.147 0.556 0.512 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.297 0.753 0.422 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.247 0.691 0.44 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.459 0.866 0.453 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.053 0.743 0.62 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+set hb-7.5_1 -4.6 0.9 turn=91.975
+  block 0 0 0.8 5.803 1.2
+end
+prop thicket-low 1.637 0.934 turn=344 scale=0.331 block=no
+set fl1.637_0.934 1.637 0.934 turn=22.065611734085536
+  lathe SCENE/assd004.bmp -0.509 0.616 -0.477 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.523 0.628 0.196 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.339 0.684 0.423 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.39 0.69 -0.479 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.589 0.92 0.393 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low 2.743 0.779 turn=94 scale=0.281 block=no
+set fl2.743_0.779 2.743 0.779 turn=33.688487198058745
+  lathe SCENE/assd004.bmp 0.51 0.743 0.434 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.478 0.631 0.205 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.395 0.929 0.323 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.248 0.95 0.472 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.279 0.744 0.607 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low 4.103 0.836 turn=123 scale=0.317 block=no
+set fl4.103_0.836 4.103 0.836 turn=56.737913250335446
+  lathe SCENE/assd004.bmp 0.046 1.008 -0.714 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.691 0.679 -0.075 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.363 1.037 -0.614 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.625 0.823 -0.157 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.283 1.028 0.594 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low 5.248 0.832 turn=144 scale=0.298 block=no
+set fl5.248_0.832 5.248 0.832 turn=7.382560627247468
+  lathe SCENE/assd004.bmp -0.546 0.631 -0.387 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.019 0.927 0.62 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.075 1.003 0.741 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.375 0.859 0.444 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.182 0.92 -0.567 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low 6.301 0.91 turn=46 scale=0.282 block=no
+set fl6.301_0.91 6.301 0.91 turn=15.683459916935982
+  lathe SCENE/assd004.bmp -0.713 1.021 0.225 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.221 0.954 -0.53 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.233 0.805 0.452 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.084 0.828 -0.551 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.286 1.009 -0.484 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low 7.551 1.098 turn=37 scale=0.327 block=no
+set fl7.551_1.098 7.551 1.098 turn=11.674293913726832
+  lathe SCENE/assd004.bmp 0.32 0.99 0.389 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.505 0.978 0.161 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.292 0.574 0.466 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.192 0.558 -0.583 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.558 1.009 0.275 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+set hb1.7_0.8 4.6 0.9 turn=88.025
+  block 0 0 0.8 5.803 1.2
+end
+prop thicket-low 7.628 2.11 turn=333 scale=0.278 block=no
+set fl7.628_2.11 7.628 2.11 turn=41.6320520833284
+  lathe SCENE/assd004.bmp -0.243 0.736 -0.686 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.164 0.761 -0.577 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.522 0.577 -0.042 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.012 0.561 -0.53 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.112 0.692 -0.726 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low 7.703 3.031 turn=11 scale=0.31 block=no
+set fl7.703_3.031 7.703 3.031 turn=48.960998830833006
+  lathe SCENE/assd004.bmp 0.488 0.72 0.178 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.096 0.708 0.6 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.572 0.52 0.406 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.505 0.708 -0.037 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.226 0.943 0.468 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low 7.715 4.307 turn=17 scale=0.334 block=no
+set fl7.715_4.307 7.715 4.307 turn=88.30671583223469
+  lathe SCENE/assd004.bmp -0.679 0.947 0.166 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.136 0.699 -0.703 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.508 0.557 -0.332 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.706 0.76 -0.056 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.319 0.759 -0.596 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low 7.451 5.431 turn=220 scale=0.298 block=no
+set fl7.451_5.431 7.451 5.431 turn=67.70072171823155
+  lathe SCENE/assd004.bmp -0.741 0.896 -0.078 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.152 0.777 -0.633 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.483 0.917 0.164 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.495 0.741 0.111 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.162 0.72 0.672 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low 7.663 6.709 turn=178 scale=0.305 block=no
+set fl7.663_6.709 7.663 6.709 turn=59.720085016321434
+  lathe SCENE/assd004.bmp 0.38 0.838 -0.483 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.352 0.729 -0.66 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.061 0.716 -0.528 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.717 0.764 0.156 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.393 0.562 0.328 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low 7.657 7.887 turn=85 scale=0.298 block=no
+set fl7.657_7.887 7.657 7.887 turn=22.104840759236758
+  lathe SCENE/assd004.bmp -0.161 1.035 0.565 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.066 0.615 -0.498 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.303 0.799 -0.534 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.071 0.507 -0.618 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.075 0.872 -0.524 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low 7.413 9.041 turn=28 scale=0.334 block=no
+set fl7.413_9.041 7.413 9.041 turn=40.42490723562655
+  lathe SCENE/assd004.bmp 0.53 0.972 0.518 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.068 0.578 -0.5 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.19 0.907 0.594 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.287 0.742 0.624 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.585 0.596 -0.214 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low 7.474 10.314 turn=205 scale=0.291 block=no
+set fl7.474_10.314 7.474 10.314 turn=54.45953498336465
+  lathe SCENE/assd004.bmp 0.064 0.652 0.653 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.671 0.733 0.143 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.349 0.567 -0.537 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.523 0.569 -0.026 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.177 0.519 -0.569 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low 7.405 11.311 turn=175 scale=0.302 block=no
+set fl7.405_11.311 7.405 11.311 turn=69.81753821476248
+  lathe SCENE/assd004.bmp 0.123 0.694 0.516 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.396 0.635 0.61 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.45 0.843 0.306 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.154 0.512 0.508 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.468 0.696 -0.474 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low 7.511 12.395 turn=285 scale=0.322 block=no
+set fl7.511_12.395 7.511 12.395 turn=18.75682335289047
+  lathe SCENE/assd004.bmp -0.698 0.543 -0.078 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.207 0.906 0.655 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.359 1.01 -0.538 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.002 0.81 -0.505 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.699 0.585 0.005 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low 7.312 13.614 turn=202 scale=0.328 block=no
+set fl7.312_13.614 7.312 13.614 turn=46.89649618086242
+  lathe SCENE/assd004.bmp -0.542 0.903 -0.345 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.517 0.538 0.334 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.231 0.942 -0.489 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.352 1.02 -0.374 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.137 0.901 0.492 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low 7.325 14.929 turn=24 scale=0.336 block=no
+set fl7.325_14.929 7.325 14.929 turn=65.44901609208854
+  lathe SCENE/assd004.bmp 0.664 0.606 0.042 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.103 0.932 0.653 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.275 0.769 -0.442 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.095 0.906 -0.69 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.579 0.687 -0.019 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low 7.463 15.894 turn=349 scale=0.293 block=no
+set fl7.463_15.894 7.463 15.894 turn=2.6884225209655344
+  lathe SCENE/assd004.bmp 0.198 0.628 0.636 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.372 0.646 0.597 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.609 0.699 -0.086 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.338 1.038 0.521 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.319 0.904 0.641 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+set hb7.6_2 7.5 9 turn=-0.818
+  block 0 0 0.8 14.001 1.2
+end
+prop thicket-low -7.433 1.907 turn=90 scale=0.33 block=no
+set fl-7.433_1.907 -7.433 1.907 turn=20.819017584817026
+  lathe SCENE/assd004.bmp -0.606 0.782 0.361 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.499 0.883 0.246 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.715 0.837 -0.123 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.191 0.675 -0.468 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.374 1.031 0.373 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low -7.515 3.118 turn=187 scale=0.331 block=no
+set fl-7.515_3.118 -7.515 3.118 turn=3.3985675328404494
+  lathe SCENE/assd004.bmp -0.488 0.623 -0.296 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.116 1.01 0.72 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.494 0.999 0.515 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.565 0.665 -0.251 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.539 0.757 0.202 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low -7.611 4.357 turn=310 scale=0.319 block=no
+set fl-7.611_4.357 -7.611 4.357 turn=20.722313849591796
+  lathe SCENE/assd004.bmp -0.523 0.955 0.088 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.252 0.901 0.659 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.183 0.682 0.604 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.481 0.995 0.354 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.475 0.973 -0.424 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low -7.515 5.57 turn=147 scale=0.332 block=no
+set fl-7.515_5.57 -7.515 5.57 turn=46.654181562668725
+  lathe SCENE/assd004.bmp 0.328 0.89 -0.51 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.599 0.914 -0.386 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.274 0.766 -0.666 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.393 0.881 -0.475 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.427 0.996 -0.548 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low -7.661 6.64 turn=105 scale=0.298 block=no
+set fl-7.661_6.64 -7.661 6.64 turn=72.22771097078346
+  lathe SCENE/assd004.bmp 0.505 0.507 0.514 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.305 0.531 0.527 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.564 0.956 0.178 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.62 0.733 -0.123 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.451 0.8 0.536 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low -7.394 7.856 turn=176 scale=0.328 block=no
+set fl-7.394_7.856 -7.394 7.856 turn=81.5273151972924
+  lathe SCENE/assd004.bmp -0.54 0.993 0.078 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.131 0.66 0.687 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.642 0.875 0.273 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.531 0.837 0 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.054 0.539 -0.729 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low -7.48 9.055 turn=164 scale=0.282 block=no
+set fl-7.48_9.055 -7.48 9.055 turn=22.766645910575356
+  lathe SCENE/assd004.bmp -0.144 0.943 -0.504 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.234 0.515 0.481 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.248 0.744 -0.513 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.665 0.5 -0.333 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.269 0.919 0.447 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low -7.571 10.17 turn=122 scale=0.278 block=no
+set fl-7.571_10.17 -7.571 10.17 turn=30.48310493141557
+  lathe SCENE/assd004.bmp -0.2 0.597 -0.613 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.47 0.782 -0.203 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.21 0.552 0.539 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.726 0.514 -0.166 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.069 0.987 0.508 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low -7.714 11.349 turn=319 scale=0.276 block=no
+set fl-7.714_11.349 -7.714 11.349 turn=3.725472234061673
+  lathe SCENE/assd004.bmp -0.654 0.97 -0.164 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.5 0.814 -0.29 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.424 0.729 0.506 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.238 0.709 -0.447 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.451 0.815 -0.404 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low -7.69 12.519 turn=229 scale=0.314 block=no
+set fl-7.69_12.519 -7.69 12.519 turn=35.41068796786046
+  lathe SCENE/assd004.bmp -0.545 0.873 -0.004 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.448 0.509 -0.232 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.577 0.894 0.246 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.646 1.027 0.146 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.497 1.014 -0.272 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low -7.566 13.733 turn=109 scale=0.288 block=no
+set fl-7.566_13.733 -7.566 13.733 turn=43.62366251816212
+  lathe SCENE/assd004.bmp 0.082 0.818 -0.548 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.049 0.783 -0.726 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.693 0.645 -0.097 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.178 0.821 -0.642 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.29 1.041 -0.535 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low -7.483 14.871 turn=267 scale=0.333 block=no
+set fl-7.483_14.871 -7.483 14.871 turn=62.863488599128786
+  lathe SCENE/assd004.bmp 0.313 0.898 -0.474 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.345 0.605 -0.387 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.382 0.551 0.482 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.018 1.017 -0.579 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.694 0.526 0.217 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low -7.588 15.988 turn=30 scale=0.302 block=no
+set fl-7.588_15.988 -7.588 15.988 turn=82.95116644024438
+  lathe SCENE/assd004.bmp -0.485 0.592 -0.27 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.289 1.039 -0.649 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.261 0.842 0.459 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.63 1.03 0.401 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.593 0.646 0.294 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+set hb-7.5_2 -7.55 9 turn=-0.409
+  block 0 0 0.8 14 1.2
+end
+prop thicket-low -6.63 16.865 turn=295 scale=0.286 block=no
+set fl-6.63_16.865 -6.63 16.865 turn=9.279419639743594
+  lathe SCENE/assd004.bmp -0.411 0.642 0.436 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.381 0.653 -0.52 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.552 1.045 0.367 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.49 0.922 0.473 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.319 0.94 -0.615 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low -5.267 16.67 turn=123 scale=0.308 block=no
+set fl-5.267_16.67 -5.267 16.67 turn=52.932894533934494
+  lathe SCENE/assd004.bmp -0.256 0.706 0.492 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.488 0.665 -0.317 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.53 0.692 -0.388 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.236 1.016 0.644 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.094 0.879 0.54 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low -4.179 16.776 turn=70 scale=0.308 block=no
+set fl-4.179_16.776 -4.179 16.776 turn=52.121479074527265
+  lathe SCENE/assd004.bmp 0.396 0.804 -0.52 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.436 0.585 0.519 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.249 0.692 -0.613 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.56 0.781 0.216 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.291 0.867 -0.606 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low -2.894 16.62 turn=229 scale=0.301 block=no
+set fl-2.894_16.62 -2.894 16.62 turn=47.660986561170304
+  lathe SCENE/assd004.bmp 0.233 0.967 -0.451 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.682 0.789 -0.004 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.417 0.65 -0.383 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.151 0.666 0.569 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.654 0.604 -0.275 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low -1.855 16.704 turn=55 scale=0.323 block=no
+set fl-1.855_16.704 -1.855 16.704 turn=11.487283679417933
+  lathe SCENE/assd004.bmp 0.514 1.036 0.217 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.53 0.861 0.006 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.562 0.609 -0.483 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.467 0.809 -0.58 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.665 1.017 -0.319 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low -0.671 16.734 turn=283 scale=0.286 block=no
+set fl-0.671_16.734 -0.671 16.734 turn=44.128620635778006
+  lathe SCENE/assd004.bmp -0.73 0.574 0.113 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.17 0.732 -0.676 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.15 0.554 0.723 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.469 1 0.217 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.595 0.716 0.015 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low 0.648 16.598 turn=150 scale=0.332 block=no
+set fl0.648_16.598 0.648 16.598 turn=40.01667489764125
+  lathe SCENE/assd004.bmp -0.375 0.597 0.461 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.249 0.74 0.633 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.491 0.648 -0.125 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.525 0.639 -0.158 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.147 0.531 0.54 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low 1.721 16.54 turn=20 scale=0.338 block=no
+set fl1.721_16.54 1.721 16.54 turn=48.36225878371032
+  lathe SCENE/assd004.bmp 0.365 0.819 -0.403 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.391 0.741 -0.431 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.106 0.683 -0.687 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.496 0.637 0.202 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.53 0.806 -0.439 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low 2.958 16.734 turn=344 scale=0.307 block=no
+set fl2.958_16.734 2.958 16.734 turn=68.03372090125164
+  lathe SCENE/assd004.bmp -0.307 0.818 0.55 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.375 0.587 0.346 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.505 0.925 0.156 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.057 0.715 -0.525 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.145 1.04 -0.55 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low 4.31 16.536 turn=267 scale=0.322 block=no
+set fl4.31_16.536 4.31 16.536 turn=2.244654559644244
+  lathe SCENE/assd004.bmp 0.56 1.023 0.278 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.259 0.662 0.478 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.639 0.87 0.244 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.495 0.716 -0.116 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.077 0.761 0.694 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low 5.494 16.758 turn=124 scale=0.299 block=no
+set fl5.494_16.758 5.494 16.758 turn=68.52904456599106
+  lathe SCENE/assd004.bmp 0.297 0.668 -0.526 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.354 0.942 -0.37 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.464 0.739 -0.543 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.018 0.816 -0.611 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.443 0.891 -0.274 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+prop thicket-low 6.593 16.514 turn=254 scale=0.302 block=no
+set fl6.593_16.514 6.593 16.514 turn=54.86676220543066
+  lathe SCENE/assd004.bmp 0.244 0.658 0.584 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.039 0.924 0.685 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.093 0.709 -0.609 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp -0.418 0.93 0.46 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+  lathe SCENE/assd004.bmp 0.616 0.505 0.029 sides=5 metres=0.5 tint=0.85,0.16,0.12 block=no : 0.02 0 | 0.09 0.04 | 0 0.05
+end
+set hb-6.6_16.8 0 16.7 turn=90.868
+  block 0 0 0.8 13.202 1.2
+end
+set st-2.25 -2.2 5 turn=0.15989272397006524
+  box SCENE/JQ009.bmp 0 -0.12 0 0.723 0.24 0.612 rough=0.05 metres=1.4 tint=0.74,0.72,0.66 block=no
+end
+set st-2.29 -2.2 9 turn=10.222195196068936
+  box SCENE/JQ009.bmp 0 -0.12 0 0.733 0.24 0.63 rough=0.05 metres=1.4 tint=0.74,0.72,0.66 block=no
+end
+set st-2.213 -2.2 13 turn=61.12150926195156
+  box SCENE/JQ009.bmp 0 -0.12 0 0.632 0.24 0.58 rough=0.05 metres=1.4 tint=0.74,0.72,0.66 block=no
+end
+set st2.25 2.2 5 turn=15.775864071108337
+  box SCENE/JQ009.bmp 0 -0.12 0 0.627 0.24 0.651 rough=0.05 metres=1.4 tint=0.74,0.72,0.66 block=no
+end
+set st2.29 2.2 9 turn=56.62202107562777
+  box SCENE/JQ009.bmp 0 -0.12 0 0.722 0.24 0.574 rough=0.05 metres=1.4 tint=0.74,0.72,0.66 block=no
+end
+set st2.213 2.2 13 turn=21.774949837371217
+  box SCENE/JQ009.bmp 0 -0.12 0 0.662 0.24 0.635 rough=0.05 metres=1.4 tint=0.74,0.72,0.66 block=no
+end
+set gap1 -1.4 0.8 turn=0
+  box SCENE/br018.bmp 0 -0.2 0 0.12 1.3 0.12 tint=0.94,0.92,0.87
+end
+set gap2 1.4 0.8 turn=0
+  box SCENE/br018.bmp 0 -0.2 0 0.12 1.1 0.12 tint=0.94,0.92,0.87
+end
+set mortar 4 5.8 turn=20
+  lathe SCENE/br018.bmp 0 -0.05 0 sides=11 metres=1 tint=0.66,0.62,0.56 : 0.26 0 | 0.2 0.2 | 0.3 0.55 | 0.31 0.72 | 0.22 0.72 | 0.1 0.5 | 0 0.48
+  box SCENE/JQ004.bmp 0.24 0.1 0.16 0.03 0.55 0.1 turn=40 metres=1 tint=0.14,0.12,0.1 block=no
+  box SCENE/JQ004.bmp -0.13 -0.02 -0.75 0.13 0.03 0.3 metres=1 tint=0.4,0.32,0.24 block=no
+  box SCENE/JQ004.bmp 0.13 -0.02 -0.75 0.13 0.03 0.3 metres=1 tint=0.4,0.32,0.24 block=no
+end
+set heap 2.6 13.6 turn=0
+  lathe SCENE/ays031.bmp -0.061 0 -0.009 sides=6 metres=0.4 tint=0.95,0.84,0.6 block=no : 0.02 0 | 0.055 0.02 | 0.04 0.05 | 0 0.06
+  lathe SCENE/ays031.bmp 0.078 0 -0.079 sides=6 metres=0.4 tint=0.95,0.84,0.6 block=no : 0.02 0 | 0.055 0.02 | 0.04 0.05 | 0 0.06
+  lathe SCENE/ays031.bmp -0.035 0 0.003 sides=6 metres=0.4 tint=0.95,0.84,0.6 block=no : 0.02 0 | 0.055 0.02 | 0.04 0.05 | 0 0.06
+  lathe SCENE/ays031.bmp 0.044 0 0.021 sides=6 metres=0.4 tint=0.95,0.84,0.6 block=no : 0.02 0 | 0.055 0.02 | 0.04 0.05 | 0 0.06
+  lathe SCENE/ays031.bmp -0.169 0 0.121 sides=6 metres=0.4 tint=0.95,0.84,0.6 block=no : 0.02 0 | 0.055 0.02 | 0.04 0.05 | 0 0.06
+  lathe SCENE/ays031.bmp -0.006 0 0.151 sides=6 metres=0.4 tint=0.95,0.84,0.6 block=no : 0.02 0 | 0.055 0.02 | 0.04 0.05 | 0 0.06
+  lathe SCENE/ays031.bmp 0.002 0 -0.016 sides=6 metres=0.4 tint=0.95,0.84,0.6 block=no : 0.02 0 | 0.055 0.02 | 0.04 0.05 | 0 0.06
+  lathe SCENE/ays031.bmp -0.195 0 0.121 sides=6 metres=0.4 tint=0.95,0.84,0.6 block=no : 0.02 0 | 0.055 0.02 | 0.04 0.05 | 0 0.06
+  lathe SCENE/ays031.bmp 0.292 0 -0.054 sides=6 metres=0.4 tint=0.95,0.84,0.6 block=no : 0.02 0 | 0.055 0.02 | 0.04 0.05 | 0 0.06
+  lathe SCENE/ays031.bmp 0.015 0 -0.286 sides=6 metres=0.4 tint=0.95,0.84,0.6 block=no : 0.02 0 | 0.055 0.02 | 0.04 0.05 | 0 0.06
+  lathe SCENE/ays031.bmp -0.019 0.06 -0.028 sides=6 metres=0.4 tint=0.95,0.84,0.6 block=no : 0.02 0 | 0.055 0.02 | 0.04 0.05 | 0 0.06
+  lathe SCENE/ays031.bmp 0.078 0.06 -0.042 sides=6 metres=0.4 tint=0.95,0.84,0.6 block=no : 0.02 0 | 0.055 0.02 | 0.04 0.05 | 0 0.06
+  lathe SCENE/ays031.bmp 0.015 0.06 -0.006 sides=6 metres=0.4 tint=0.95,0.84,0.6 block=no : 0.02 0 | 0.055 0.02 | 0.04 0.05 | 0 0.06
+  lathe SCENE/ays031.bmp 0.096 0.06 -0.07 sides=6 metres=0.4 tint=0.95,0.84,0.6 block=no : 0.02 0 | 0.055 0.02 | 0.04 0.05 | 0 0.06
+  lathe SCENE/ays031.bmp -0.002 0.06 0.064 sides=6 metres=0.4 tint=0.95,0.84,0.6 block=no : 0.02 0 | 0.055 0.02 | 0.04 0.05 | 0 0.06
+  lathe SCENE/ays031.bmp 0.024 0.06 -0.029 sides=6 metres=0.4 tint=0.95,0.84,0.6 block=no : 0.02 0 | 0.055 0.02 | 0.04 0.05 | 0 0.06
+end
+set root 3.6 14.2 turn=60
+  lathe SCENE/br018.bmp 0 -0.12 -0.8 sides=8 lie=yes rough=0.04 metres=1.4 tint=0.62,0.56,0.48 : 0.05 0 | 0.2 0.25 | 0.24 0.8 | 0.17 1.3 | 0.05 1.7
+end
+set mangoes 4.6 15 turn=0
+  lathe SCENE/di03.bmp -1.216 3.017 0.865 sides=6 metres=0.6 tint=0.8,0.6,0.24 block=no : 0.02 0 | 0.07 0.05 | 0.07 0.12 | 0 0.19
+  lathe SCENE/di03.bmp 1.75 3.06 -1.303 sides=6 metres=0.6 tint=0.6,0.62,0.24 block=no : 0.02 0 | 0.07 0.05 | 0.07 0.12 | 0 0.19
+  lathe SCENE/di03.bmp 1.07 3.033 -2.657 sides=6 metres=0.6 tint=0.6,0.62,0.24 block=no : 0.02 0 | 0.07 0.05 | 0.07 0.12 | 0 0.19
+  lathe SCENE/di03.bmp 1.055 2.763 0.653 sides=6 metres=0.6 tint=0.8,0.6,0.24 block=no : 0.02 0 | 0.07 0.05 | 0.07 0.12 | 0 0.19
+  lathe SCENE/di03.bmp 2.643 3.298 1.043 sides=6 metres=0.6 tint=0.6,0.62,0.24 block=no : 0.02 0 | 0.07 0.05 | 0.07 0.12 | 0 0.19
+  lathe SCENE/di03.bmp -1.612 3.289 -1.201 sides=6 metres=0.6 tint=0.6,0.62,0.24 block=no : 0.02 0 | 0.07 0.05 | 0.07 0.12 | 0 0.19
+  lathe SCENE/di03.bmp -0.113 2.511 2.68 sides=6 metres=0.6 tint=0.8,0.6,0.24 block=no : 0.02 0 | 0.07 0.05 | 0.07 0.12 | 0 0.19
+  lathe SCENE/di03.bmp -2.682 3.093 0.55 sides=6 metres=0.6 tint=0.6,0.62,0.24 block=no : 0.02 0 | 0.07 0.05 | 0.07 0.12 | 0 0.19
+  lathe SCENE/di03.bmp 0.886 2.793 0.552 sides=6 metres=0.6 tint=0.6,0.62,0.24 block=no : 0.02 0 | 0.07 0.05 | 0.07 0.12 | 0 0.19
+  lathe SCENE/di03.bmp 1.534 3.088 1.784 sides=6 metres=0.6 tint=0.8,0.6,0.24 block=no : 0.02 0 | 0.07 0.05 | 0.07 0.12 | 0 0.19
+  lathe SCENE/di03.bmp 2.006 3.104 2.129 sides=6 metres=0.6 tint=0.6,0.62,0.24 block=no : 0.02 0 | 0.07 0.05 | 0.07 0.12 | 0 0.19
+  lathe SCENE/di03.bmp -1.106 2.733 2.751 sides=6 metres=0.6 tint=0.6,0.62,0.24 block=no : 0.02 0 | 0.07 0.05 | 0.07 0.12 | 0 0.19
+  lathe SCENE/di03.bmp 2.749 3.145 -0.251 sides=6 metres=0.6 tint=0.8,0.6,0.24 block=no : 0.02 0 | 0.07 0.05 | 0.07 0.12 | 0 0.19
+  lathe SCENE/di03.bmp -1.428 2.849 -0.742 sides=6 metres=0.6 tint=0.6,0.62,0.24 block=no : 0.02 0 | 0.07 0.05 | 0.07 0.12 | 0 0.19
+  lathe SCENE/di03.bmp -1.764 3.294 0.322 sides=6 metres=0.6 tint=0.6,0.62,0.24 block=no : 0.02 0 | 0.07 0.05 | 0.07 0.12 | 0 0.19
+  lathe SCENE/di03.bmp 2.024 3.04 0.156 sides=6 metres=0.6 tint=0.8,0.6,0.24 block=no : 0.02 0 | 0.07 0.05 | 0.07 0.12 | 0 0.19
+  lathe SCENE/di03.bmp 2.636 2.844 -0.057 sides=6 metres=0.6 tint=0.6,0.62,0.24 block=no : 0.02 0 | 0.07 0.05 | 0.07 0.12 | 0 0.19
+  lathe SCENE/di03.bmp -2.434 2.557 0.458 sides=6 metres=0.6 tint=0.6,0.62,0.24 block=no : 0.02 0 | 0.07 0.05 | 0.07 0.12 | 0 0.19
+  lathe SCENE/di03.bmp 1.02 2.601 1.907 sides=6 metres=0.6 tint=0.8,0.6,0.24 block=no : 0.02 0 | 0.07 0.05 | 0.07 0.12 | 0 0.19
+  lathe SCENE/di03.bmp -1.574 2.76 -1.846 sides=6 metres=0.6 tint=0.6,0.62,0.24 block=no : 0.02 0 | 0.07 0.05 | 0.07 0.12 | 0 0.19
+end
+prop mango 4.8 15 scale=0.42 turn=20
+prop banana -5.4 14 scale=0.85 turn=0
+prop banana -4 15 scale=0.7 turn=60
+prop palm-low -5.6 4 scale=0.5 turn=0
+prop thicket-low -10.6 6 scale=0.7 turn=0
+prop thicket-low 11 9 scale=0.7 turn=60
+prop jungle-low -14 12 scale=0.34 turn=0
+prop jungle 14 17 scale=0.3 turn=0
+prop jungle-low 12.6 -4 scale=0.32 turn=50
+prop jungle -13 -6 scale=0.3 turn=0
+prop jungle-low 0 24 scale=0.36 turn=0
+prop thicket-low -9 20 scale=0.8 turn=0
+scatter jungle,jungle-low 30 0 8 38 beyond=16 keep=4 apart=5 size=0.24,0.4
+scatter thicket-low,fan-palm,cycad 34 0 6 26 beyond=13 keep=3 apart=2.4 size=0.5,0.9
+scatter tuft 60 0 0 20 keep=1.6 apart=0.8 size=1.2,2.2 block=no
+place entrance 3.6 -17 -6
+place packmaster -1.4 -7 20
+thing hedge 4.4 -.9 1.3 kind=look
+thing stones 0 7 1.4 kind=look
+thing mortar 4 4.4 1.1 kind=look
+thing mango 2 12.2 1.2 kind=look

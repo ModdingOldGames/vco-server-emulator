@@ -1,0 +1,50 @@
+[
+  {
+    "Name": "OVR12212",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 191702,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 8,
+    "Ingredients": [
+      {
+        "Name": "OVR12210",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003437",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR12206",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): halwa with rose water of Muscat"
+  },
+  {
+    "Name": "OVR12213",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 191702,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 8,
+    "Ingredients": [
+      {
+        "Name": "OVR12211",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003413",
+        "Amount": 2,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR12207",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): boiled dates of Muscat"
+  }
+]

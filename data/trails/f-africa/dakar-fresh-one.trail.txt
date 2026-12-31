@@ -1,0 +1,98 @@
+use ../pieces.txt
+use pieces.txt
+trail 1993411 dakar-fresh-one
+title Three Wells
+size 52 52
+seed 4111
+climate senegal
+hour 13.4
+haze 0.26
+music 1013_1.ogg
+sound SE4052 0 26 60
+# early afternoon: a hollow behind the dunes with three wells, a stone one, one of planks, and a hole with goat tracks; a ship's boat by the water
+hills 0.4 10
+hump -15 16 11 2.4
+hump 15 17 10 2.1
+hump -22 -2 10 1.8
+hump 23 -4 10 1.8
+far 7
+level -7 4 3.2 soft=3
+level 0.5 6.4 3 soft=3
+level 7 3 3 soft=3 up=-0.35
+layer sand SCENE/ays004.bmp metres=5
+layer earth SCENE/dlbl011.bmp metres=6 patch=9,0.12
+layer green SCENE/mahs027.bmp metres=4 patch=9,0.02
+layer path SCENE/di01.bmp metres=4
+spot green 7.6 3.4 2.6
+path 3 : 3 -34 | 2 -22 | 0 -10 | 0 0
+path 2.6 : 0 0 | 0.5 12 | 0 22
+bounds : -24 -25 | 24 -25 | 24 20.6 | -24 20.6
+hump 0 40 22 -3.4
+set sea 0 22 turn=0
+  box SCENE/water.bmp 0 -1.55 60 260 1.2 120 metres=9 tint=0.7,1.0,1.05 block=no
+end
+set walled -7 4.4 turn=30
+  lathe SCENE/JQ008.bmp 0 -0.3 0 sides=22 metres=1.6 tint=1.35,1.3,1.2 : 1.25 0 | 1.25 1.1 | 0.9 1.1 | 0.9 0.35 | 0 0.35
+  lathe SCENE/ays004.bmp 0 0.35 0 sides=22 metres=1.6 tint=1.8,1.8,1.8 block=no : 0.895 0 | 0.885 0.2
+  disc SCENE/water.bmp 0 0.42 0 0.88 metres=2 tint=0.5,0.7,0.75
+  box SCENE/br018.bmp -1.4 -0.2 0 0.14 2.4 0.14 tint=0.9,0.8,0.65
+  box SCENE/br018.bmp 1.4 -0.2 0 0.14 2.4 0.14 tint=0.9,0.8,0.65
+  box SCENE/br018.bmp 0 2.1 0 3.1 0.14 0.14 tint=0.9,0.8,0.65 block=no
+  box SCENE/ays004.bmp 0.1 1.15 0 0.03 0.98 0.03 tint=1.3,1.1,0.75 block=no
+  lathe SCENE/br018.bmp 0.1 0.86 0 sides=12 metres=0.6 tint=1.5,1.25,0.9 block=no : 0.13 0 | 0.17 0.3 | 0.14 0.3 | 0.12 0.06 | 0 0.06
+  box SCENE/JQ008.bmp 0 -0.1 -2.1 1.7 0.5 0.4 metres=1.4 tint=1.35,1.3,1.2
+end
+set middle 0.5 7 turn=-10
+  box SCENE/br018.bmp -0.62 -0.05 0 0.42 0.12 1.9 tint=0.9,0.8,0.65 metres=1.5
+  box SCENE/br018.bmp 0.62 -0.05 0 0.42 0.12 1.9 turn=3 tint=0.9,0.8,0.65 metres=1.5
+  box SCENE/br018.bmp 0 -0.02 0.72 1.7 0.12 0.4 turn=-2 tint=0.9,0.8,0.65 metres=1.5
+  box SCENE/di03.bmp 0 0.01 -0.05 0.84 0.02 1.1 tint=0.07,0.08,0.08 block=no
+end
+scatter 4000609 26 0.5 7 2.6 keep=0 beyond=1.3 apart=0.4 size=0.35,0.6 tint=1.1,1.15,1.05 block=no
+set low 7.2 3.4 turn=20
+  lathe SCENE/di01.bmp 0 -0.12 0 sides=20 metres=2 tint=0.8,0.72,0.62 block=no : 1.5 0 | 0.95 0.24 | 0.7 0.24 | 0.62 0.13
+  disc SCENE/di03.bmp 0 0.045 0 0.72 metres=2 tint=0.06,0.07,0.08
+  box SCENE/br018.bmp 0 0.1 -0.62 1.9 0.16 0.2 tint=0.9,0.8,0.65 metres=1.5
+  box SCENE/di03.bmp -0.3 0.245 -0.62 0.05 0.02 0.21 tint=0.15,0.12,0.1 block=no
+  box SCENE/di03.bmp 0 0.245 -0.62 0.05 0.02 0.21 tint=0.15,0.12,0.1 block=no
+  box SCENE/di03.bmp 0.3 0.245 -0.62 0.05 0.02 0.21 tint=0.15,0.12,0.1 block=no
+  disc SCENE/water.bmp 1.7 0.03 -0.6 0.42 metres=2 tint=0.6,0.8,0.85
+  lathe SCENE/dd025.bmp -1.6 -0.03 -0.5 sides=14 metres=1 tint=0.95,0.62,0.45 : 0.1 0 | 0.21 0.14 | 0.23 0.27 | 0.15 0.41 | 0.09 0.46 | 0.12 0.52 | 0.08 0.52 | 0 0.42
+  lathe SCENE/dd025.bmp -1.95 -0.03 0.1 sides=14 metres=1 tint=0.95,0.62,0.45 : 0.08 0 | 0.17 0.11 | 0.18 0.21 | 0.12 0.32 | 0.07 0.36 | 0.09 0.41 | 0.07 0.41 | 0 0.33
+end
+scatter tuft 14 8.8 2.6 1.3 keep=0 apart=0.3 size=0.7,1.2 tint=1.5,1.2,0.9 block=no
+set casks -1.9 1.6 turn=10
+  lathe SCENE/br018.bmp 0 -0.05 0 sides=14 metres=1.2 tint=1.2,1.0,0.8 : 0.27 0 | 0.35 0.4 | 0.35 0.55 | 0.27 0.95 | 0.24 0.95 | 0.24 0.9 | 0 0.9
+  lathe SCENE/di03.bmp 0 0.1 0 sides=14 metres=1.2 tint=0.22,0.2,0.2 block=no : 0.315 0 | 0.325 0.06
+  lathe SCENE/di03.bmp 0 0.68 0 sides=14 metres=1.2 tint=0.22,0.2,0.2 block=no : 0.325 0 | 0.315 0.06
+  lathe SCENE/br018.bmp 0.8 -0.05 0.25 sides=14 metres=1.2 tint=1.2,1.0,0.8 : 0.27 0 | 0.35 0.4 | 0.35 0.55 | 0.27 0.95 | 0.24 0.95 | 0.24 0.9 | 0 0.9
+  lathe SCENE/di03.bmp 0.8 0.1 0.25 sides=14 metres=1.2 tint=0.22,0.2,0.2 block=no : 0.315 0 | 0.325 0.06
+  lathe SCENE/di03.bmp 0.8 0.68 0.25 sides=14 metres=1.2 tint=0.22,0.2,0.2 block=no : 0.325 0 | 0.315 0.06
+  lathe SCENE/br018.bmp 0.35 -0.05 0.85 sides=14 metres=1.2 tint=1.2,1.0,0.8 : 0.27 0 | 0.35 0.4 | 0.35 0.55 | 0.27 0.95 | 0.24 0.95 | 0.24 0.9 | 0 0.9
+  lathe SCENE/di03.bmp 0.35 0.1 0.85 sides=14 metres=1.2 tint=0.22,0.2,0.2 block=no : 0.315 0 | 0.325 0.06
+  lathe SCENE/di03.bmp 0.35 0.68 0.85 sides=14 metres=1.2 tint=0.22,0.2,0.2 block=no : 0.325 0 | 0.315 0.06
+end
+set boat 1.6 19 turn=96
+  box SCENE/br018.bmp -0.44 -0.05 0 0.09 0.75 2.88 tint=0.9,0.8,0.65 metres=2
+  box SCENE/br018.bmp -0.29 0.05 2.08 0.09 0.75 1.44 turn=14 tint=0.9,0.8,0.65 metres=2
+  box SCENE/br018.bmp -0.29 0.05 -2.08 0.09 0.75 1.44 turn=-14 tint=0.9,0.8,0.65 metres=2
+  box SCENE/br018.bmp 0.44 -0.05 0 0.09 0.75 2.88 tint=0.9,0.8,0.65 metres=2
+  box SCENE/br018.bmp 0.29 0.05 2.08 0.09 0.75 1.44 turn=-14 tint=0.9,0.8,0.65 metres=2
+  box SCENE/br018.bmp 0.29 0.05 -2.08 0.09 0.75 1.44 turn=14 tint=0.9,0.8,0.65 metres=2
+  box SCENE/br018.bmp 0 0 0 0.8 0.12 4.48 tint=0.9,0.8,0.65 metres=2
+  box SCENE/br018.bmp 0 0.3 3.12 0.12 0.75 1.12 lean=-14 tint=0.9,0.8,0.65 metres=2 block=no
+  box SCENE/br018.bmp 0 0.3 -3.12 0.12 0.75 1.12 lean=14 tint=0.9,0.8,0.65 metres=2 block=no
+  box SCENE/br018.bmp 0 0.5 -0.96 0.84 0.05 0.25 tint=0.9,0.8,0.65 block=no
+  box SCENE/br018.bmp 0 0.5 0.16 0.84 0.05 0.25 tint=0.9,0.8,0.65 block=no
+  box SCENE/br018.bmp 0 0.5 1.2 0.84 0.05 0.25 tint=0.9,0.8,0.65 block=no
+end
+scatter palm,palm-pair,palm-low 9 0 0 28 beyond=14 keep=3.6 apart=6 size=0.42,0.7 tint=0.9,0.9,0.8
+scatter 4000553,4000548 24 0 0 24 beyond=10 keep=2 apart=1.4 size=0.5,0.9 tint=1.3,1.05,0.7 block=no
+rocks SCENE/JQ015.bmp 16 0.15 0.5 0 0 24 beyond=9 keep=1 metres=1.4 tint=1.5,1.3,1.1
+place entrance 1.8 -20.5 -4
+place packmaster -2.4 -9 40
+place teun -0.4 1.8 180
+place ndella 3.4 0.6 235
+thing walled -5.4 2.4 1.6 kind=look
+thing middle 0.6 5.2 1.4 kind=look
+thing low 6 1.8 1.5 kind=look

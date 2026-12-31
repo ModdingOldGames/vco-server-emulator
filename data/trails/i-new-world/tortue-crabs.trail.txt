@@ -1,0 +1,1134 @@
+# A small house with a front door and a back door in one line, and a road of crabs running into it
+use ../pieces.txt
+use pieces.txt
+trail 1995307 tortue-crabs
+title House on the Way to the Sea
+size 56 56
+seed 5307
+climate ceylon
+hour 18.2
+haze 0.28
+shadow 0.82
+tint tint=1.06,0.98,0.86
+music 1006_1.ogg
+sound SE4055 0 6 40
+state crabs there|gone
+hills 0.5 11
+hump 0 46 30 -3.4
+hump -30 46 28 -3.4
+hump 30 46 28 -3.4
+far 10
+level 0 4 9 soft=5
+layer turf SCENE/ylsd011.bmp metres=5 tint=1.55,1.52,1.2
+layer pale SCENE/JQ009.bmp metres=4 patch=8,0.42
+layer earth SCENE/JQ005.bmp metres=3 patch=6,0.12
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.75,1.15 side=yes
+path 3.2 : -3 -44 | -2 -24 | -1 -12 | -1.4 -1
+set sea 0 14 turn=0
+  box SCENE/water.bmp 0 -0.85 60 200 0.3 110 metres=9 tint=0.5,0.86,0.86 block=no
+  box SCENE/water.bmp 0 -0.82 9 200 0.3 16 metres=7 tint=0.72,1.02,0.94 block=no
+end
+set house 1.6 6.4 turn=0
+  box SCENE/603/002/ays029.bmp -1.4 -0.2 -2 1.8 2.5 0.12 metres=1.4 tint=0.98,0.92,0.8 
+  box SCENE/603/002/ays029.bmp -1.4 -0.2 2 1.8 2.5 0.12 metres=1.4 tint=0.98,0.92,0.8 
+  box SCENE/603/002/ays029.bmp 1.4 -0.2 -2 1.8 2.5 0.12 metres=1.4 tint=0.98,0.92,0.8 
+  box SCENE/603/002/ays029.bmp 1.4 -0.2 2 1.8 2.5 0.12 metres=1.4 tint=0.98,0.92,0.8 
+  box SCENE/603/002/ays029.bmp -2.3 -0.2 0 0.12 2.5 4 metres=1.4 tint=0.98,0.92,0.8 
+  box SCENE/603/002/ays029.bmp 2.3 -0.2 -1.2 0.12 2.5 1.6 metres=1.4 tint=0.98,0.92,0.8 
+  box SCENE/603/002/ays029.bmp 2.3 -0.2 1.2 0.12 2.5 1.6 metres=1.4 tint=0.98,0.92,0.8 
+  box SCENE/603/002/ays029.bmp 2.3 -0.2 0 0.12 1.1 0.82 metres=1.4 tint=0.98,0.92,0.8 
+  box SCENE/603/002/ays029.bmp 2.3 1.7 0 0.12 0.6 0.82 metres=1.4 tint=0.98,0.92,0.8 block=no
+  box SCENE/603/002/ays029.bmp 0 1.95 -2 1 0.35 0.12 metres=1.4 tint=0.98,0.92,0.8 block=no
+  box SCENE/ays030.bmp -0.5 0 -2 0.1 2 0.18 tint=0.7,0.86,0.86 block=no
+  box SCENE/ays030.bmp 0.5 0 -2 0.1 2 0.18 tint=0.7,0.86,0.86 block=no
+  box SCENE/603/002/ays029.bmp 0 1.95 2 1 0.35 0.12 metres=1.4 tint=0.98,0.92,0.8 block=no
+  box SCENE/ays030.bmp -0.5 0 2 0.1 2 0.18 tint=0.7,0.86,0.86 block=no
+  box SCENE/ays030.bmp 0.5 0 2 0.1 2 0.18 tint=0.7,0.86,0.86 block=no
+  box SCENE/603/002/ays029.bmp 0 0 1.94 0.94 1.92 0.07 metres=0.9 tint=0.45,0.66,0.7
+  box SCENE/603/002/ays029.bmp -0.52 0 -2.5 0.07 1.92 0.94 metres=0.9 tint=0.45,0.66,0.7 block=no
+  box SCENE/603/002/ays029.bmp -2.3 2.3 0 0.12 0.195 3.8 metres=1.4 tint=0.94,0.88,0.76 block=no
+  box SCENE/603/002/ays029.bmp -2.3 2.475 0 0.12 0.195 3.3 metres=1.4 tint=0.94,0.88,0.76 block=no
+  box SCENE/603/002/ays029.bmp -2.3 2.65 0 0.12 0.195 2.8 metres=1.4 tint=0.94,0.88,0.76 block=no
+  box SCENE/603/002/ays029.bmp -2.3 2.825 0 0.12 0.195 2.3 metres=1.4 tint=0.94,0.88,0.76 block=no
+  box SCENE/603/002/ays029.bmp -2.3 3 0 0.12 0.195 1.8 metres=1.4 tint=0.94,0.88,0.76 block=no
+  box SCENE/603/002/ays029.bmp -2.3 3.175 0 0.12 0.195 1.3 metres=1.4 tint=0.94,0.88,0.76 block=no
+  box SCENE/603/002/ays029.bmp -2.3 3.35 0 0.12 0.195 0.8 metres=1.4 tint=0.94,0.88,0.76 block=no
+  box SCENE/603/002/ays029.bmp -2.3 3.525 0 0.12 0.195 0.3 metres=1.4 tint=0.94,0.88,0.76 block=no
+  box SCENE/603/002/ays029.bmp 2.3 2.3 0 0.12 0.195 3.8 metres=1.4 tint=0.94,0.88,0.76 block=no
+  box SCENE/603/002/ays029.bmp 2.3 2.475 0 0.12 0.195 3.3 metres=1.4 tint=0.94,0.88,0.76 block=no
+  box SCENE/603/002/ays029.bmp 2.3 2.65 0 0.12 0.195 2.8 metres=1.4 tint=0.94,0.88,0.76 block=no
+  box SCENE/603/002/ays029.bmp 2.3 2.825 0 0.12 0.195 2.3 metres=1.4 tint=0.94,0.88,0.76 block=no
+  box SCENE/603/002/ays029.bmp 2.3 3 0 0.12 0.195 1.8 metres=1.4 tint=0.94,0.88,0.76 block=no
+  box SCENE/603/002/ays029.bmp 2.3 3.175 0 0.12 0.195 1.3 metres=1.4 tint=0.94,0.88,0.76 block=no
+  box SCENE/603/002/ays029.bmp 2.3 3.35 0 0.12 0.195 0.8 metres=1.4 tint=0.94,0.88,0.76 block=no
+  box SCENE/603/002/ays029.bmp 2.3 3.525 0 0.12 0.195 0.3 metres=1.4 tint=0.94,0.88,0.76 block=no
+  box SCENE/521/001/wa001.bmp -2.1 2.346 -2.318 1.44 0.13 0.591 turn=0 lean=-28.496 metres=1.3 tint=0.78,0.8,0.62 block=no
+  box SCENE/521/001/wa001.bmp -0.7 2.353 -2.279 1.44 0.13 0.517 turn=0 lean=-31.221 metres=1.3 tint=0.68,0.7,0.54 block=no
+  box SCENE/521/001/wa001.bmp 0.7 2.363 -2.328 1.44 0.13 0.593 turn=0 lean=-24.592 metres=1.3 tint=0.86,0.88,0.7 block=no
+  box SCENE/521/001/wa001.bmp 2.1 2.342 -2.28 1.44 0.13 0.529 turn=0 lean=-33.119 metres=1.3 tint=0.78,0.8,0.62 block=no
+  box SCENE/521/001/wa001.bmp -2.1 2.593 -1.895 1.44 0.13 0.596 turn=0 lean=-25.223 metres=1.3 tint=0.86,0.88,0.7 block=no
+  box SCENE/521/001/wa001.bmp -0.7 2.575 -1.894 1.44 0.13 0.611 turn=0 lean=-28.331 metres=1.3 tint=0.78,0.8,0.62 block=no
+  box SCENE/521/001/wa001.bmp 0.7 2.582 -1.831 1.44 0.13 0.497 turn=0 lean=-33.799 metres=1.3 tint=0.68,0.7,0.54 block=no
+  box SCENE/521/001/wa001.bmp 2.1 2.595 -1.845 1.44 0.13 0.505 turn=0 lean=-29.629 metres=1.3 tint=0.86,0.88,0.7 block=no
+  box SCENE/521/001/wa001.bmp -2.1 2.835 -1.436 1.44 0.13 0.542 turn=0 lean=-25.816 metres=1.3 tint=0.68,0.7,0.54 block=no
+  box SCENE/521/001/wa001.bmp -0.7 2.829 -1.401 1.44 0.13 0.486 turn=0 lean=-30.744 metres=1.3 tint=0.86,0.88,0.7 block=no
+  box SCENE/521/001/wa001.bmp 0.7 2.812 -1.452 1.44 0.13 0.591 turn=0 lean=-28.489 metres=1.3 tint=0.78,0.8,0.62 block=no
+  box SCENE/521/001/wa001.bmp 2.1 2.824 -1.39 1.44 0.13 0.474 turn=0 lean=-33.211 metres=1.3 tint=0.68,0.7,0.54 block=no
+  box SCENE/521/001/wa001.bmp -2.1 3.063 -1.012 1.44 0.13 0.564 turn=0 lean=-26.094 metres=1.3 tint=0.78,0.8,0.62 block=no
+  box SCENE/521/001/wa001.bmp -0.7 3.053 -0.969 1.44 0.13 0.5 turn=0 lean=-32.429 metres=1.3 tint=0.68,0.7,0.54 block=no
+  box SCENE/521/001/wa001.bmp 0.7 3.059 -1.026 1.44 0.13 0.593 turn=0 lean=-25.442 metres=1.3 tint=0.86,0.88,0.7 block=no
+  box SCENE/521/001/wa001.bmp 2.1 3.052 -1.003 1.44 0.13 0.559 turn=0 lean=-28.77 metres=1.3 tint=0.78,0.8,0.62 block=no
+  box SCENE/521/001/wa001.bmp -2.1 3.292 -0.517 1.44 0.13 0.463 turn=0 lean=-33.707 metres=1.3 tint=0.86,0.88,0.7 block=no
+  box SCENE/521/001/wa001.bmp -0.7 3.302 -0.559 1.44 0.13 0.524 turn=0 lean=-26.686 metres=1.3 tint=0.78,0.8,0.62 block=no
+  box SCENE/521/001/wa001.bmp 0.7 3.3 -0.544 1.44 0.13 0.499 turn=0 lean=-28.701 metres=1.3 tint=0.68,0.7,0.54 block=no
+  box SCENE/521/001/wa001.bmp 2.1 3.303 -0.571 1.44 0.13 0.545 turn=0 lean=-25.461 metres=1.3 tint=0.86,0.88,0.7 block=no
+  box SCENE/521/001/wa001.bmp -2.1 3.508 -0.097 1.44 0.13 0.503 turn=0 lean=-35.322 metres=1.3 tint=0.68,0.7,0.54 block=no
+  box SCENE/521/001/wa001.bmp -0.7 3.542 -0.162 1.44 0.13 0.584 turn=0 lean=-22.378 metres=1.3 tint=0.86,0.88,0.7 block=no
+  box SCENE/521/001/wa001.bmp 0.7 3.539 -0.092 1.44 0.13 0.461 turn=0 lean=-29.648 metres=1.3 tint=0.78,0.8,0.62 block=no
+  box SCENE/521/001/wa001.bmp 2.1 3.53 -0.1 1.44 0.13 0.484 turn=0 lean=-30.576 metres=1.3 tint=0.68,0.7,0.54 block=no
+  box SCENE/521/001/wa001.bmp -2.1 2.372 2.318 1.44 0.13 0.568 turn=180 lean=-23.898 metres=1.3 tint=0.78,0.8,0.62 block=no
+  box SCENE/521/001/wa001.bmp -0.7 2.365 2.279 1.44 0.13 0.504 turn=180 lean=-28.753 metres=1.3 tint=0.68,0.7,0.54 block=no
+  box SCENE/521/001/wa001.bmp 0.7 2.345 2.328 1.44 0.13 0.61 turn=180 lean=-27.765 metres=1.3 tint=0.86,0.88,0.7 block=no
+  box SCENE/521/001/wa001.bmp 2.1 2.372 2.28 1.44 0.13 0.499 turn=180 lean=-27.354 metres=1.3 tint=0.78,0.8,0.62 block=no
+  box SCENE/521/001/wa001.bmp -2.1 2.608 1.895 1.44 0.13 0.585 turn=180 lean=-22.613 metres=1.3 tint=0.86,0.88,0.7 block=no
+  box SCENE/521/001/wa001.bmp -0.7 2.588 1.894 1.44 0.13 0.599 turn=180 lean=-26.095 metres=1.3 tint=0.78,0.8,0.62 block=no
+  box SCENE/521/001/wa001.bmp 0.7 2.604 1.831 1.44 0.13 0.474 turn=180 lean=-29.44 metres=1.3 tint=0.68,0.7,0.54 block=no
+  box SCENE/521/001/wa001.bmp 2.1 2.601 1.845 1.44 0.13 0.5 turn=180 lean=-28.448 metres=1.3 tint=0.86,0.88,0.7 block=no
+  box SCENE/521/001/wa001.bmp -2.1 2.812 1.436 1.44 0.13 0.564 turn=180 lean=-30.061 metres=1.3 tint=0.68,0.7,0.54 block=no
+  box SCENE/521/001/wa001.bmp -0.7 2.828 1.401 1.44 0.13 0.487 turn=180 lean=-30.946 metres=1.3 tint=0.86,0.88,0.7 block=no
+  box SCENE/521/001/wa001.bmp 0.7 2.808 1.452 1.44 0.13 0.596 turn=180 lean=-29.207 metres=1.3 tint=0.78,0.8,0.62 block=no
+  box SCENE/521/001/wa001.bmp 2.1 2.823 1.39 1.44 0.13 0.474 turn=180 lean=-33.243 metres=1.3 tint=0.68,0.7,0.54 block=no
+  box SCENE/521/001/wa001.bmp -2.1 3.068 1.012 1.44 0.13 0.559 turn=180 lean=-25.062 metres=1.3 tint=0.78,0.8,0.62 block=no
+  box SCENE/521/001/wa001.bmp -0.7 3.07 0.969 1.44 0.13 0.483 turn=180 lean=-28.971 metres=1.3 tint=0.68,0.7,0.54 block=no
+  box SCENE/521/001/wa001.bmp 0.7 3.071 1.026 1.44 0.13 0.584 turn=180 lean=-23.4 metres=1.3 tint=0.86,0.88,0.7 block=no
+  box SCENE/521/001/wa001.bmp 2.1 3.052 1.003 1.44 0.13 0.559 turn=180 lean=-28.708 metres=1.3 tint=0.78,0.8,0.62 block=no
+  box SCENE/521/001/wa001.bmp -2.1 3.28 0.517 1.44 0.13 0.475 turn=180 lean=-35.942 metres=1.3 tint=0.86,0.88,0.7 block=no
+  box SCENE/521/001/wa001.bmp -0.7 3.289 0.559 1.44 0.13 0.536 turn=180 lean=-29.218 metres=1.3 tint=0.78,0.8,0.62 block=no
+  box SCENE/521/001/wa001.bmp 0.7 3.286 0.544 1.44 0.13 0.513 turn=180 lean=-31.487 metres=1.3 tint=0.68,0.7,0.54 block=no
+  box SCENE/521/001/wa001.bmp 2.1 3.287 0.571 1.44 0.13 0.56 turn=180 lean=-28.489 metres=1.3 tint=0.86,0.88,0.7 block=no
+  box SCENE/521/001/wa001.bmp -2.1 3.523 0.097 1.44 0.13 0.486 turn=180 lean=-32.481 metres=1.3 tint=0.68,0.7,0.54 block=no
+  box SCENE/521/001/wa001.bmp -0.7 3.513 0.162 1.44 0.13 0.609 turn=180 lean=-27.506 metres=1.3 tint=0.86,0.88,0.7 block=no
+  box SCENE/521/001/wa001.bmp 0.7 3.508 0.092 1.44 0.13 0.495 turn=180 lean=-36.016 metres=1.3 tint=0.78,0.8,0.62 block=no
+  box SCENE/521/001/wa001.bmp 2.1 3.538 0.1 1.44 0.13 0.476 turn=180 lean=-28.908 metres=1.3 tint=0.68,0.7,0.54 block=no
+  box SCENE/521/001/wa001.bmp 0 3.62 0 0.42 0.2 5.7 turn=90 lean=0 metres=1.3 tint=0.6,0.64,0.5 block=no
+  box SCENE/JQ005.bmp 0 -0.06 0 4.6 0.09 4 metres=1.6 tint=0.55,0.46,0.36 block=no
+  box SCENE/br016.bmp -1.9 1.643 -0.259 0.015 0.015 1.1 turn=0 lean=90 tint=1.2,1.1,0.8 block=no
+  lathe SCENE/br016.bmp -1.9 0.75 -0.259 sides=13 metres=0.35 tint=1.25,1.0,0.66 block=no  : 0.144 0 | 0.2 0.18 | 0.208 0.3 | 0.18 0.3 | 0.172 0.24 | 0 0.234
+  box SCENE/br016.bmp -1.28 1.643 0.135 0.015 0.015 1.1 turn=0 lean=90 tint=1.2,1.1,0.8 block=no
+  lathe SCENE/br016.bmp -1.28 0.75 0.135 sides=13 metres=0.35 tint=1.25,1.0,0.66 block=no  : 0.144 0 | 0.2 0.18 | 0.208 0.3 | 0.18 0.3 | 0.172 0.24 | 0 0.234
+  box SCENE/br016.bmp 1.36 1.643 0.223 0.015 0.015 1.1 turn=0 lean=90 tint=1.2,1.1,0.8 block=no
+  lathe SCENE/br016.bmp 1.36 0.75 0.223 sides=13 metres=0.35 tint=1.25,1.0,0.66 block=no  : 0.144 0 | 0.2 0.18 | 0.208 0.3 | 0.18 0.3 | 0.172 0.24 | 0 0.234
+  box SCENE/br016.bmp 1.98 1.643 0.099 0.015 0.015 1.1 turn=0 lean=90 tint=1.2,1.1,0.8 block=no
+  lathe SCENE/br016.bmp 1.98 0.75 0.099 sides=13 metres=0.35 tint=1.25,1.0,0.66 block=no  : 0.144 0 | 0.2 0.18 | 0.208 0.3 | 0.18 0.3 | 0.172 0.24 | 0 0.234
+  box SCENE/br016.bmp 1.2 1.643 -0.387 0.015 0.015 1.1 turn=0 lean=90 tint=1.2,1.1,0.8 block=no
+  lathe SCENE/br016.bmp 1.2 0.75 -0.387 sides=13 metres=0.35 tint=1.25,1.0,0.66 block=no  : 0.144 0 | 0.2 0.18 | 0.208 0.3 | 0.18 0.3 | 0.172 0.24 | 0 0.234
+  box SCENE/br016.bmp 1.82 1.643 -0.386 0.015 0.015 1.1 turn=0 lean=90 tint=1.2,1.1,0.8 block=no
+  lathe SCENE/br016.bmp 1.82 0.75 -0.386 sides=13 metres=0.35 tint=1.25,1.0,0.66 block=no  : 0.144 0 | 0.2 0.18 | 0.208 0.3 | 0.18 0.3 | 0.172 0.24 | 0 0.234
+  lathe SCENE/026/001/n03S045.bmp -1.48 0.098 1.723 sides=8 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -1.605 0.086 1.586 0.022 0.02 0.203 turn=-130.238 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.627 0.086 1.671 0.022 0.02 0.186 turn=-108.053 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.649 0.086 1.756 0.022 0.02 0.195 turn=-84.761 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.609 0.108 1.824 0.055 0.045 0.09 turn=-34.351 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.305 0.086 1.663 0.022 0.02 0.203 turn=101.536 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.327 0.086 1.748 0.022 0.02 0.186 turn=79.351 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.348 0.086 1.833 0.022 0.02 0.195 turn=56.059 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.416 0.108 1.873 0.055 0.045 0.09 turn=5.649 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -1.065 0.195 1.702 sides=8 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -1.208 0.182 1.584 0.022 0.02 0.203 turn=-122.298 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.218 0.182 1.671 0.022 0.02 0.186 turn=-100.113 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.227 0.182 1.759 0.022 0.02 0.195 turn=-76.821 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.179 0.205 1.82 0.055 0.045 0.09 turn=-26.41 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.9 0.182 1.619 0.022 0.02 0.203 turn=109.477 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.91 0.182 1.706 0.022 0.02 0.186 turn=87.292 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.919 0.182 1.793 0.022 0.02 0.195 turn=64 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.98 0.205 1.842 0.055 0.045 0.09 turn=13.59 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.669 0.073 1.754 sides=8 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.833 0.06 1.668 0.022 0.02 0.203 turn=-110.306 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.825 0.06 1.755 0.022 0.02 0.186 turn=-88.121 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.816 0.06 1.843 0.022 0.02 0.195 turn=-64.829 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.756 0.083 1.893 0.055 0.045 0.09 turn=-14.419 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.525 0.06 1.638 0.022 0.02 0.203 turn=121.468 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.516 0.06 1.725 0.022 0.02 0.186 turn=99.283 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.507 0.06 1.812 0.022 0.02 0.195 turn=75.991 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.557 0.083 1.873 0.055 0.045 0.09 turn=25.581 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.333 0.193 1.735 sides=8 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.448 0.181 1.59 0.022 0.02 0.203 turn=-134.433 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.475 0.181 1.673 0.022 0.02 0.186 turn=-112.248 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.503 0.181 1.756 0.022 0.02 0.195 turn=-88.956 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.469 0.203 1.827 0.055 0.045 0.09 turn=-38.546 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.154 0.181 1.689 0.022 0.02 0.203 turn=97.341 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.182 0.181 1.772 0.022 0.02 0.186 turn=75.156 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.209 0.181 1.855 0.022 0.02 0.195 turn=51.864 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.279 0.203 1.89 0.055 0.045 0.09 turn=1.454 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.01 0.268 1.857 sides=8 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.102 0.256 1.71 0.022 0.02 0.203 turn=-135.404 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.132 0.256 1.792 0.022 0.02 0.186 turn=-113.219 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.161 0.256 1.875 0.022 0.02 0.195 turn=-89.927 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.128 0.278 1.946 0.055 0.045 0.09 turn=-39.517 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.19 0.256 1.813 0.022 0.02 0.203 turn=96.37 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.16 0.256 1.896 0.022 0.02 0.186 turn=74.185 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.131 0.256 1.979 0.022 0.02 0.195 turn=50.893 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.061 0.278 2.013 0.055 0.045 0.09 turn=0.483 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.302 0.114 1.831 sides=8 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.173 0.102 1.698 0.022 0.02 0.203 turn=-128.684 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.154 0.102 1.784 0.022 0.02 0.186 turn=-106.499 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.134 0.102 1.869 0.022 0.02 0.195 turn=-83.207 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.175 0.124 1.936 0.055 0.045 0.09 turn=-32.797 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.475 0.102 1.767 0.022 0.02 0.203 turn=103.09 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.456 0.102 1.853 0.022 0.02 0.186 turn=80.906 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.437 0.102 1.938 0.022 0.02 0.195 turn=57.614 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.371 0.124 1.98 0.055 0.045 0.09 turn=7.203 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.662 0.219 1.784 sides=8 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.512 0.207 1.675 0.022 0.02 0.203 turn=-118.794 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.508 0.207 1.762 0.022 0.02 0.186 turn=-96.61 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.503 0.207 1.85 0.022 0.02 0.195 turn=-73.318 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.555 0.229 1.908 0.055 0.045 0.09 turn=-22.907 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.822 0.207 1.69 0.022 0.02 0.203 turn=112.98 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.817 0.207 1.778 0.022 0.02 0.186 turn=90.795 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.813 0.207 1.866 0.022 0.02 0.195 turn=67.503 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.755 0.229 1.919 0.055 0.045 0.09 turn=17.093 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 1.068 0.077 1.729 sides=8 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.925 0.065 1.611 0.022 0.02 0.203 turn=-122.265 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.915 0.065 1.698 0.022 0.02 0.186 turn=-100.081 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.905 0.065 1.785 0.022 0.02 0.195 turn=-76.789 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.954 0.087 1.847 0.055 0.045 0.09 turn=-26.378 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.233 0.065 1.645 0.022 0.02 0.203 turn=109.509 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.223 0.065 1.733 0.022 0.02 0.186 turn=87.324 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.213 0.065 1.82 0.022 0.02 0.195 turn=64.032 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.153 0.087 1.869 0.055 0.045 0.09 turn=13.622 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 1.383 0.134 1.794 sides=8 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 1.239 0.122 1.677 0.022 0.02 0.203 turn=-121.76 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.23 0.122 1.765 0.022 0.02 0.186 turn=-99.575 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.221 0.122 1.852 0.022 0.02 0.195 turn=-76.283 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.27 0.144 1.913 0.055 0.045 0.09 turn=-25.873 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.548 0.122 1.709 0.022 0.02 0.203 turn=110.014 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.539 0.122 1.796 0.022 0.02 0.186 turn=87.83 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.53 0.122 1.884 0.022 0.02 0.195 turn=64.538 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.469 0.144 1.933 0.055 0.045 0.09 turn=14.127 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -1.414 0.07 1.337 sides=8 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -1.583 0.058 1.263 0.022 0.02 0.203 turn=-106.398 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.569 0.058 1.35 0.022 0.02 0.186 turn=-84.213 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.554 0.058 1.436 0.022 0.02 0.195 turn=-60.921 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.491 0.08 1.482 0.055 0.045 0.09 turn=-10.511 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.278 0.058 1.212 0.022 0.02 0.203 turn=125.376 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.263 0.058 1.299 0.022 0.02 0.186 turn=103.191 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.249 0.058 1.385 0.022 0.02 0.195 turn=79.899 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.294 0.08 1.449 0.055 0.045 0.09 turn=29.489 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -1.093 0.07 1.321 sides=8 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -1.264 0.058 1.249 0.022 0.02 0.203 turn=-105.576 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.248 0.058 1.335 0.022 0.02 0.186 turn=-83.391 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.232 0.058 1.422 0.022 0.02 0.195 turn=-60.099 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.168 0.08 1.467 0.055 0.045 0.09 turn=-9.689 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.959 0.058 1.193 0.022 0.02 0.203 turn=126.198 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.943 0.058 1.28 0.022 0.02 0.186 turn=104.013 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.927 0.058 1.366 0.022 0.02 0.195 turn=80.722 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.971 0.08 1.431 0.055 0.045 0.09 turn=30.311 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.667 0.07 1.373 sides=8 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.827 0.058 1.28 0.022 0.02 0.203 turn=-112.807 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.823 0.058 1.368 0.022 0.02 0.186 turn=-90.622 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.818 0.058 1.456 0.022 0.02 0.195 turn=-67.33 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.76 0.08 1.508 0.055 0.045 0.09 turn=-16.92 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.518 0.058 1.264 0.022 0.02 0.203 turn=118.967 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.513 0.058 1.351 0.022 0.02 0.186 turn=96.782 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.508 0.058 1.439 0.022 0.02 0.195 turn=73.49 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.56 0.08 1.498 0.055 0.045 0.09 turn=23.08 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.281 0.07 1.443 sides=8 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.394 0.058 1.297 0.022 0.02 0.203 turn=-135.119 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.423 0.058 1.379 0.022 0.02 0.186 turn=-112.934 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.452 0.058 1.462 0.022 0.02 0.195 turn=-89.642 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.418 0.08 1.533 0.055 0.045 0.09 turn=-39.232 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.101 0.058 1.399 0.022 0.02 0.203 turn=96.655 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.13 0.058 1.482 0.022 0.02 0.186 turn=74.47 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.159 0.058 1.564 0.022 0.02 0.195 turn=51.178 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.229 0.08 1.599 0.055 0.045 0.09 turn=0.768 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.048 0.07 1.463 sides=8 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.066 0.058 1.317 0.022 0.02 0.203 turn=-134.8 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.094 0.058 1.4 0.022 0.02 0.186 turn=-112.616 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.122 0.058 1.483 0.022 0.02 0.195 turn=-89.324 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.088 0.08 1.554 0.055 0.045 0.09 turn=-38.913 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.228 0.058 1.418 0.022 0.02 0.203 turn=96.974 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.199 0.058 1.501 0.022 0.02 0.186 turn=74.789 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.171 0.058 1.584 0.022 0.02 0.195 turn=51.497 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.101 0.08 1.618 0.055 0.045 0.09 turn=1.087 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.39 0.07 1.441 sides=8 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.233 0.058 1.343 0.022 0.02 0.203 turn=-114.92 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.234 0.058 1.43 0.022 0.02 0.186 turn=-92.735 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.236 0.058 1.518 0.022 0.02 0.195 turn=-69.443 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.292 0.08 1.573 0.055 0.045 0.09 turn=-19.033 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.543 0.058 1.337 0.022 0.02 0.203 turn=116.854 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.544 0.058 1.425 0.022 0.02 0.186 turn=94.67 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.546 0.058 1.513 0.022 0.02 0.195 turn=71.378 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.492 0.08 1.57 0.055 0.045 0.09 turn=20.967 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.691 0.07 1.346 sides=8 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.515 0.058 1.289 0.022 0.02 0.203 turn=-100.75 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.538 0.058 1.374 0.022 0.02 0.186 turn=-78.566 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.561 0.058 1.458 0.022 0.02 0.195 turn=-55.274 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.628 0.08 1.498 0.055 0.045 0.09 turn=-4.863 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.814 0.058 1.208 0.022 0.02 0.203 turn=131.024 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.837 0.058 1.293 0.022 0.02 0.186 turn=108.839 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.86 0.058 1.377 0.022 0.02 0.195 turn=85.547 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.821 0.08 1.446 0.055 0.045 0.09 turn=35.137 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 1.039 0.07 1.415 sides=8 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.867 0.058 1.347 0.022 0.02 0.203 turn=-104.406 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.884 0.058 1.433 0.022 0.02 0.186 turn=-82.221 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.902 0.058 1.519 0.022 0.02 0.195 turn=-58.929 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.967 0.08 1.563 0.055 0.045 0.09 turn=-8.519 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.171 0.058 1.285 0.022 0.02 0.203 turn=127.368 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.188 0.058 1.371 0.022 0.02 0.186 turn=105.183 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.206 0.058 1.457 0.022 0.02 0.195 turn=81.891 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.163 0.08 1.523 0.055 0.045 0.09 turn=31.481 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 1.453 0.07 1.428 sides=8 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 1.287 0.058 1.346 0.022 0.02 0.203 turn=-108.916 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.298 0.058 1.433 0.022 0.02 0.186 turn=-86.731 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.309 0.058 1.52 0.022 0.02 0.195 turn=-63.439 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.37 0.08 1.569 0.055 0.045 0.09 turn=-13.029 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.595 0.058 1.308 0.022 0.02 0.203 turn=122.858 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.606 0.058 1.396 0.022 0.02 0.186 turn=100.673 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.616 0.058 1.483 0.022 0.02 0.195 turn=77.381 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.569 0.08 1.545 0.055 0.045 0.09 turn=26.971 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -1.395 0.07 1.072 sides=8 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -1.513 0.058 0.929 0.022 0.02 0.203 turn=-133.406 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.539 0.058 1.013 0.022 0.02 0.186 turn=-111.221 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.566 0.058 1.096 0.022 0.02 0.195 turn=-87.929 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.53 0.08 1.166 0.055 0.045 0.09 turn=-37.519 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.217 0.058 1.022 0.022 0.02 0.203 turn=98.368 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.244 0.058 1.106 0.022 0.02 0.186 turn=76.184 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.27 0.058 1.19 0.022 0.02 0.195 turn=52.892 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.339 0.08 1.226 0.055 0.045 0.09 turn=2.481 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -1.013 0.07 1.063 sides=8 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -1.158 0.058 0.948 0.022 0.02 0.203 turn=-121.163 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.166 0.058 1.035 0.022 0.02 0.186 turn=-98.978 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.174 0.058 1.123 0.022 0.02 0.195 turn=-75.687 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.124 0.08 1.183 0.055 0.045 0.09 turn=-25.276 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.849 0.058 0.976 0.022 0.02 0.203 turn=110.611 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.857 0.058 1.064 0.022 0.02 0.186 turn=88.426 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.865 0.058 1.151 0.022 0.02 0.195 turn=65.134 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.925 0.08 1.202 0.055 0.045 0.09 turn=14.724 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.643 0.07 1.09 sides=8 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.801 0.058 0.994 0.022 0.02 0.203 turn=-114.044 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.798 0.058 1.082 0.022 0.02 0.186 turn=-91.86 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.795 0.058 1.169 0.022 0.02 0.195 turn=-68.568 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.739 0.08 1.223 0.055 0.045 0.09 turn=-18.157 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.491 0.058 0.984 0.022 0.02 0.203 turn=117.73 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.488 0.058 1.072 0.022 0.02 0.186 turn=95.545 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.486 0.058 1.159 0.022 0.02 0.195 turn=72.253 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.539 0.08 1.217 0.055 0.045 0.09 turn=21.843 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.415 0.07 1.081 sides=8 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.532 0.058 0.937 0.022 0.02 0.203 turn=-133.663 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.558 0.058 1.02 0.022 0.02 0.186 turn=-111.478 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.585 0.058 1.104 0.022 0.02 0.195 turn=-88.186 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.55 0.08 1.174 0.055 0.045 0.09 turn=-37.776 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.236 0.058 1.031 0.022 0.02 0.203 turn=98.111 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.263 0.058 1.115 0.022 0.02 0.186 turn=75.927 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.29 0.058 1.199 0.022 0.02 0.195 turn=52.635 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.359 0.08 1.235 0.055 0.045 0.09 turn=2.224 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.024 0.07 1.059 sides=8 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.116 0.058 0.938 0.022 0.02 0.203 turn=-123.706 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.128 0.058 1.025 0.022 0.02 0.186 turn=-101.521 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.14 0.058 1.112 0.022 0.02 0.195 turn=-78.229 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.093 0.08 1.174 0.055 0.045 0.09 turn=-27.819 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.191 0.058 0.98 0.022 0.02 0.203 turn=108.068 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.179 0.058 1.067 0.022 0.02 0.186 turn=85.883 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.167 0.058 1.154 0.022 0.02 0.195 turn=62.591 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.105 0.08 1.202 0.055 0.045 0.09 turn=12.181 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.364 0.07 1.066 sides=8 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.212 0.058 0.961 0.022 0.02 0.203 turn=-117.425 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.21 0.058 1.049 0.022 0.02 0.186 turn=-95.24 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.208 0.058 1.136 0.022 0.02 0.195 turn=-71.948 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.261 0.08 1.193 0.055 0.045 0.09 turn=-21.538 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.522 0.058 0.969 0.022 0.02 0.203 turn=114.349 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.52 0.058 1.057 0.022 0.02 0.186 turn=92.165 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.517 0.058 1.145 0.022 0.02 0.195 turn=68.873 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.461 0.08 1.199 0.055 0.045 0.09 turn=18.462 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.705 0.07 0.975 sides=8 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.569 0.058 0.85 0.022 0.02 0.203 turn=-125.322 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.554 0.058 0.936 0.022 0.02 0.186 turn=-103.137 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.54 0.058 1.023 0.022 0.02 0.195 turn=-79.845 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.585 0.08 1.087 0.055 0.045 0.09 turn=-29.435 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.875 0.058 0.901 0.022 0.02 0.203 turn=106.452 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.86 0.058 0.987 0.022 0.02 0.186 turn=84.267 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.846 0.058 1.074 0.022 0.02 0.195 turn=60.975 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.782 0.08 1.12 0.055 0.045 0.09 turn=10.565 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 1.135 0.07 1.014 sides=8 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.964 0.058 0.943 0.022 0.02 0.203 turn=-105.295 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.98 0.058 1.029 0.022 0.02 0.186 turn=-83.11 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.996 0.058 1.115 0.022 0.02 0.195 turn=-59.818 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.061 0.08 1.16 0.055 0.045 0.09 turn=-9.408 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.269 0.058 0.886 0.022 0.02 0.203 turn=126.479 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.285 0.058 0.972 0.022 0.02 0.186 turn=104.294 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.301 0.058 1.058 0.022 0.02 0.195 turn=81.002 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.257 0.08 1.123 0.055 0.045 0.09 turn=30.592 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 1.471 0.07 1.071 sides=8 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 1.325 0.058 0.957 0.022 0.02 0.203 turn=-120.645 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.318 0.058 1.045 0.022 0.02 0.186 turn=-98.461 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.311 0.058 1.132 0.022 0.02 0.195 turn=-75.169 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.361 0.08 1.192 0.055 0.045 0.09 turn=-24.758 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.634 0.058 0.983 0.022 0.02 0.203 turn=111.129 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.627 0.058 1.07 0.022 0.02 0.186 turn=88.944 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.62 0.058 1.158 0.022 0.02 0.195 turn=65.652 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.56 0.08 1.209 0.055 0.045 0.09 turn=15.242 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -1.377 0.07 0.665 sides=8 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -1.554 0.058 0.612 0.022 0.02 0.203 turn=-99.539 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.53 0.058 0.696 0.022 0.02 0.186 turn=-77.354 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.505 0.058 0.78 0.022 0.02 0.195 turn=-54.062 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.436 0.08 0.818 0.055 0.045 0.09 turn=-3.652 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.257 0.058 0.525 0.022 0.02 0.203 turn=132.235 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.232 0.058 0.609 0.022 0.02 0.186 turn=110.05 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.207 0.058 0.693 0.022 0.02 0.195 turn=86.758 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.245 0.08 0.762 0.055 0.045 0.09 turn=36.348 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -1.138 0.07 0.647 sides=8 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -1.272 0.058 0.519 0.022 0.02 0.203 turn=-126.707 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.288 0.058 0.605 0.022 0.02 0.186 turn=-104.522 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.304 0.058 0.691 0.022 0.02 0.195 turn=-81.23 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.261 0.08 0.756 0.055 0.045 0.09 turn=-30.82 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.967 0.058 0.577 0.022 0.02 0.203 turn=105.067 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.984 0.058 0.663 0.022 0.02 0.186 turn=82.883 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1 0.058 0.749 0.022 0.02 0.195 turn=59.591 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.064 0.08 0.794 0.055 0.045 0.09 turn=9.18 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.736 0.07 0.613 sides=8 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.868 0.058 0.482 0.022 0.02 0.203 turn=-127.59 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.885 0.058 0.568 0.022 0.02 0.186 turn=-105.405 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.903 0.058 0.654 0.022 0.02 0.195 turn=-82.113 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.861 0.08 0.72 0.055 0.045 0.09 turn=-31.703 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.564 0.058 0.545 0.022 0.02 0.203 turn=104.184 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.582 0.058 0.631 0.022 0.02 0.186 turn=81.999 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.6 0.058 0.717 0.022 0.02 0.195 turn=58.707 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.665 0.08 0.761 0.055 0.045 0.09 turn=8.297 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.347 0.07 0.67 sides=8 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.504 0.058 0.573 0.022 0.02 0.203 turn=-114.341 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.502 0.058 0.66 0.022 0.02 0.186 turn=-92.156 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.5 0.058 0.748 0.022 0.02 0.195 turn=-68.864 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.443 0.08 0.802 0.055 0.045 0.09 turn=-18.454 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.195 0.058 0.564 0.022 0.02 0.203 turn=117.434 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.192 0.058 0.652 0.022 0.02 0.186 turn=95.249 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.19 0.058 0.74 0.022 0.02 0.195 turn=71.957 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.243 0.08 0.797 0.055 0.045 0.09 turn=21.546 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.063 0.07 0.662 sides=8 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.107 0.058 0.591 0.022 0.02 0.203 turn=-105.423 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.092 0.058 0.677 0.022 0.02 0.186 turn=-83.238 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.076 0.058 0.763 0.022 0.02 0.195 turn=-59.947 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.011 0.08 0.808 0.055 0.045 0.09 turn=-9.536 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.197 0.058 0.534 0.022 0.02 0.203 turn=126.351 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.213 0.058 0.621 0.022 0.02 0.186 turn=104.166 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.229 0.058 0.707 0.022 0.02 0.195 turn=80.874 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.185 0.08 0.772 0.055 0.045 0.09 turn=30.464 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.434 0.07 0.598 sides=8 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.28 0.058 0.495 0.022 0.02 0.203 turn=-116.466 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.279 0.058 0.583 0.022 0.02 0.186 turn=-94.281 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.278 0.058 0.67 0.022 0.02 0.195 turn=-70.989 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.332 0.08 0.727 0.055 0.045 0.09 turn=-20.579 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.59 0.058 0.498 0.022 0.02 0.203 turn=115.308 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.589 0.058 0.586 0.022 0.02 0.186 turn=93.123 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.588 0.058 0.673 0.022 0.02 0.195 turn=69.831 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.532 0.08 0.729 0.055 0.045 0.09 turn=19.421 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.678 0.07 0.707 sides=8 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.533 0.058 0.592 0.022 0.02 0.203 turn=-121.1 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.525 0.058 0.68 0.022 0.02 0.186 turn=-98.916 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.517 0.058 0.767 0.022 0.02 0.195 turn=-75.624 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.567 0.08 0.828 0.055 0.045 0.09 turn=-25.213 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.842 0.058 0.62 0.022 0.02 0.203 turn=110.674 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.834 0.058 0.708 0.022 0.02 0.186 turn=88.489 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.826 0.058 0.795 0.022 0.02 0.195 turn=65.197 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.766 0.08 0.846 0.055 0.045 0.09 turn=14.787 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 1.13 0.07 0.57 sides=8 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 1 0.058 0.438 0.022 0.02 0.203 turn=-128.161 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.981 0.058 0.524 0.022 0.02 0.186 turn=-105.976 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.962 0.058 0.61 0.022 0.02 0.195 turn=-82.684 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.004 0.08 0.676 0.055 0.045 0.09 turn=-32.274 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.303 0.058 0.504 0.022 0.02 0.203 turn=103.613 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.284 0.058 0.59 0.022 0.02 0.186 turn=81.428 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.265 0.058 0.675 0.022 0.02 0.195 turn=58.137 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.2 0.08 0.718 0.055 0.045 0.09 turn=7.726 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 1.405 0.07 0.682 sides=8 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 1.229 0.058 0.624 0.022 0.02 0.203 turn=-101.019 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.252 0.058 0.709 0.022 0.02 0.186 turn=-78.834 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.274 0.058 0.794 0.022 0.02 0.195 turn=-55.542 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.342 0.08 0.834 0.055 0.045 0.09 turn=-5.132 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.529 0.058 0.545 0.022 0.02 0.203 turn=130.755 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.552 0.058 0.63 0.022 0.02 0.186 turn=108.57 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.574 0.058 0.714 0.022 0.02 0.195 turn=85.278 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.535 0.08 0.782 0.055 0.045 0.09 turn=34.868 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -1.439 0.07 0.327 sides=8 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -1.569 0.058 0.196 0.022 0.02 0.203 turn=-128.064 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.588 0.058 0.281 0.022 0.02 0.186 turn=-105.879 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.606 0.058 0.367 0.022 0.02 0.195 turn=-82.587 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.564 0.08 0.433 0.055 0.045 0.09 turn=-32.177 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.266 0.058 0.261 0.022 0.02 0.203 turn=103.71 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.285 0.058 0.347 0.022 0.02 0.186 turn=81.525 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.303 0.058 0.433 0.022 0.02 0.195 turn=58.233 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.369 0.08 0.476 0.055 0.045 0.09 turn=7.823 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -1.132 0.07 0.226 sides=8 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -1.246 0.058 0.08 0.022 0.02 0.203 turn=-134.54 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.274 0.058 0.163 0.022 0.02 0.186 turn=-112.355 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.302 0.058 0.246 0.022 0.02 0.195 turn=-89.063 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.268 0.08 0.317 0.055 0.045 0.09 turn=-38.653 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.952 0.058 0.179 0.022 0.02 0.203 turn=97.234 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.98 0.058 0.262 0.022 0.02 0.186 turn=75.049 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.008 0.058 0.345 0.022 0.02 0.195 turn=51.757 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.078 0.08 0.381 0.055 0.045 0.09 turn=1.347 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.682 0.07 0.328 sides=8 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.858 0.058 0.272 0.022 0.02 0.203 turn=-100.453 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.835 0.058 0.356 0.022 0.02 0.186 turn=-78.269 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.811 0.058 0.441 0.022 0.02 0.195 turn=-54.977 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.743 0.08 0.48 0.055 0.045 0.09 turn=-4.566 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.559 0.058 0.189 0.022 0.02 0.203 turn=131.321 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.536 0.058 0.274 0.022 0.02 0.186 turn=109.136 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.513 0.058 0.358 0.022 0.02 0.195 turn=85.844 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.551 0.08 0.427 0.055 0.045 0.09 turn=35.434 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.364 0.07 0.203 sides=8 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.496 0.058 0.073 0.022 0.02 0.203 turn=-127.228 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.513 0.058 0.159 0.022 0.02 0.186 turn=-105.043 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.53 0.058 0.245 0.022 0.02 0.195 turn=-81.751 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.487 0.08 0.311 0.055 0.045 0.09 turn=-31.341 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.192 0.058 0.134 0.022 0.02 0.203 turn=104.546 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.209 0.058 0.22 0.022 0.02 0.186 turn=82.361 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.226 0.058 0.306 0.022 0.02 0.195 turn=59.069 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.291 0.08 0.35 0.055 0.045 0.09 turn=8.659 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.022 0.07 0.192 sides=8 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.149 0.058 0.122 0.022 0.02 0.203 turn=-105.169 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.133 0.058 0.208 0.022 0.02 0.186 turn=-82.984 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.116 0.058 0.294 0.022 0.02 0.195 turn=-59.692 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.052 0.08 0.338 0.055 0.045 0.09 turn=-9.282 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.156 0.058 0.064 0.022 0.02 0.203 turn=126.605 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.172 0.058 0.15 0.022 0.02 0.186 turn=104.42 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.188 0.058 0.236 0.022 0.02 0.195 turn=81.128 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.145 0.08 0.301 0.055 0.045 0.09 turn=30.718 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.416 0.07 0.204 sides=8 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.249 0.058 0.123 0.022 0.02 0.203 turn=-108.634 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.26 0.058 0.21 0.022 0.02 0.186 turn=-86.449 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.271 0.058 0.297 0.022 0.02 0.195 turn=-63.157 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.333 0.08 0.346 0.055 0.045 0.09 turn=-12.747 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.557 0.058 0.084 0.022 0.02 0.203 turn=123.14 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.568 0.058 0.171 0.022 0.02 0.186 turn=100.955 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.579 0.058 0.258 0.022 0.02 0.195 turn=77.663 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.531 0.08 0.321 0.055 0.045 0.09 turn=27.253 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.72 0.07 0.266 sides=8 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.561 0.058 0.171 0.022 0.02 0.203 turn=-113.814 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.564 0.058 0.258 0.022 0.02 0.186 turn=-91.629 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.568 0.058 0.346 0.022 0.02 0.195 turn=-68.337 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.625 0.08 0.4 0.055 0.045 0.09 turn=-17.927 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.871 0.058 0.159 0.022 0.02 0.203 turn=117.96 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.874 0.058 0.247 0.022 0.02 0.186 turn=95.775 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.877 0.058 0.335 0.022 0.02 0.195 turn=72.484 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.824 0.08 0.392 0.055 0.045 0.09 turn=22.073 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 1.041 0.07 0.263 sides=8 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.869 0.058 0.194 0.022 0.02 0.203 turn=-104.613 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.887 0.058 0.28 0.022 0.02 0.186 turn=-82.428 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.904 0.058 0.366 0.022 0.02 0.195 turn=-59.136 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.969 0.08 0.41 0.055 0.045 0.09 turn=-8.726 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.173 0.058 0.133 0.022 0.02 0.203 turn=127.161 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.191 0.058 0.219 0.022 0.02 0.186 turn=104.976 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.208 0.058 0.305 0.022 0.02 0.195 turn=81.684 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.165 0.08 0.371 0.055 0.045 0.09 turn=31.274 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 1.448 0.07 0.273 sides=8 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 1.311 0.058 0.148 0.022 0.02 0.203 turn=-124.985 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.297 0.058 0.235 0.022 0.02 0.186 turn=-102.8 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.283 0.058 0.322 0.022 0.02 0.195 turn=-79.508 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.328 0.08 0.385 0.055 0.045 0.09 turn=-29.098 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.617 0.058 0.197 0.022 0.02 0.203 turn=106.789 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.603 0.058 0.284 0.022 0.02 0.186 turn=84.604 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.589 0.058 0.371 0.022 0.02 0.195 turn=61.312 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 1.526 0.08 0.417 0.055 0.045 0.09 turn=10.902 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -1.485 0.07 -0.188 sides=8 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -1.618 0.058 -0.316 0.022 0.02 0.203 turn=-126.63 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.634 0.058 -0.23 0.022 0.02 0.186 turn=-104.445 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.651 0.058 -0.144 0.022 0.02 0.195 turn=-81.153 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.607 0.08 -0.079 0.055 0.045 0.09 turn=-30.743 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.314 0.058 -0.258 0.022 0.02 0.203 turn=105.144 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.33 0.058 -0.172 0.022 0.02 0.186 turn=82.959 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.346 0.058 -0.086 0.022 0.02 0.195 turn=59.667 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.411 0.08 -0.041 0.055 0.045 0.09 turn=9.257 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+end
+set trail 1.6 4.6 turn=0
+  lathe SCENE/026/001/n03S045.bmp -0.488 0.04 -1.572 sides=8 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.604 0.027 -1.716 0.022 0.02 0.203 turn=-133.826 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.631 0.027 -1.632 0.022 0.02 0.186 turn=-111.641 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.658 0.027 -1.549 0.022 0.02 0.195 turn=-88.349 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.623 0.05 -1.479 0.055 0.045 0.09 turn=-37.939 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.31 0.027 -1.62 0.022 0.02 0.203 turn=97.948 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.337 0.027 -1.537 0.022 0.02 0.186 turn=75.764 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.364 0.027 -1.453 0.022 0.02 0.195 turn=52.472 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.433 0.05 -1.417 0.055 0.045 0.09 turn=2.061 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.223 0.04 -1.952 sides=8 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.065 0.027 -2.048 0.022 0.02 0.203 turn=-114.117 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.067 0.027 -1.961 0.022 0.02 0.186 turn=-91.932 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.07 0.027 -1.873 0.022 0.02 0.195 turn=-68.64 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.127 0.05 -1.819 0.055 0.045 0.09 turn=-18.23 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.374 0.027 -2.058 0.022 0.02 0.203 turn=117.657 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.377 0.027 -1.97 0.022 0.02 0.186 turn=95.473 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.38 0.027 -1.883 0.022 0.02 0.195 turn=72.181 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.327 0.05 -1.825 0.055 0.045 0.09 turn=21.77 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.704 0.04 -2.312 sides=8 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.879 0.027 -2.371 0.022 0.02 0.203 turn=-101.226 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.857 0.027 -2.286 0.022 0.02 0.186 turn=-79.041 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.835 0.027 -2.201 0.022 0.02 0.195 turn=-55.749 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.767 0.05 -2.161 0.055 0.045 0.09 turn=-5.339 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.579 0.027 -2.449 0.022 0.02 0.203 turn=130.548 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.557 0.027 -2.364 0.022 0.02 0.186 turn=108.363 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.535 0.027 -2.279 0.022 0.02 0.195 turn=85.071 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.574 0.05 -2.212 0.055 0.045 0.09 turn=34.661 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.187 0.04 -2.853 sides=8 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.022 0.027 -2.937 0.022 0.02 0.203 turn=-109.732 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.032 0.027 -2.85 0.022 0.02 0.186 turn=-87.548 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.041 0.027 -2.762 0.022 0.02 0.195 turn=-64.256 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.102 0.05 -2.713 0.055 0.045 0.09 turn=-13.845 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.331 0.027 -2.97 0.022 0.02 0.203 turn=122.042 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.34 0.027 -2.883 0.022 0.02 0.186 turn=99.857 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.349 0.027 -2.796 0.022 0.02 0.195 turn=76.565 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.301 0.05 -2.734 0.055 0.045 0.09 turn=26.155 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.74 0.04 -3.278 sides=8 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.585 0.027 -3.379 0.022 0.02 0.203 turn=-115.962 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.585 0.027 -3.291 0.022 0.02 0.186 turn=-93.777 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.585 0.027 -3.204 0.022 0.02 0.195 turn=-70.485 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.64 0.05 -3.148 0.055 0.045 0.09 turn=-20.075 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.895 0.027 -3.379 0.022 0.02 0.203 turn=115.812 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.895 0.027 -3.291 0.022 0.02 0.186 turn=93.627 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.895 0.027 -3.203 0.022 0.02 0.195 turn=70.335 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.84 0.05 -3.147 0.055 0.045 0.09 turn=19.925 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.43 0.04 -3.664 sides=8 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.529 0.027 -3.82 0.022 0.02 0.203 turn=-140.245 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.566 0.027 -3.74 0.022 0.02 0.186 turn=-118.06 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.602 0.027 -3.66 0.022 0.02 0.195 turn=-94.768 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.575 0.05 -3.587 0.055 0.045 0.09 turn=-44.358 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.247 0.027 -3.692 0.022 0.02 0.203 turn=91.529 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.283 0.027 -3.612 0.022 0.02 0.186 turn=69.344 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.319 0.027 -3.532 0.022 0.02 0.195 turn=46.052 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.392 0.05 -3.504 0.055 0.045 0.09 turn=-4.358 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.348 0.04 -4.035 sides=8 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.248 0.027 -4.191 0.022 0.02 0.203 turn=-140.205 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.212 0.027 -4.111 0.022 0.02 0.186 turn=-118.021 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.176 0.027 -4.031 0.022 0.02 0.195 turn=-94.729 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.203 0.05 -3.957 0.055 0.045 0.09 turn=-44.318 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.531 0.027 -4.063 0.022 0.02 0.203 turn=91.569 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.495 0.027 -3.983 0.022 0.02 0.186 turn=69.384 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.459 0.027 -3.903 0.022 0.02 0.195 turn=46.092 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.385 0.05 -3.875 0.055 0.045 0.09 turn=-4.318 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.729 0.04 -4.472 sides=8 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.869 0.027 -4.594 0.022 0.02 0.203 turn=-123.9 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.881 0.027 -4.507 0.022 0.02 0.186 turn=-101.715 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.893 0.027 -4.42 0.022 0.02 0.195 turn=-78.423 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.847 0.05 -4.357 0.055 0.045 0.09 turn=-28.013 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.562 0.027 -4.551 0.022 0.02 0.203 turn=107.874 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.574 0.027 -4.464 0.022 0.02 0.186 turn=85.689 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.586 0.027 -4.377 0.022 0.02 0.195 turn=62.397 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.649 0.05 -4.329 0.055 0.045 0.09 turn=11.987 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.313 0.04 -4.889 sides=8 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.414 0.027 -5.045 0.022 0.02 0.203 turn=-139.745 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.449 0.027 -4.964 0.022 0.02 0.186 turn=-117.56 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.485 0.027 -4.884 0.022 0.02 0.195 turn=-94.268 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.457 0.05 -4.811 0.055 0.045 0.09 turn=-43.858 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.13 0.027 -4.919 0.022 0.02 0.203 turn=92.029 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.166 0.027 -4.839 0.022 0.02 0.186 turn=69.844 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.201 0.027 -4.759 0.022 0.02 0.195 turn=46.552 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.274 0.05 -4.73 0.055 0.045 0.09 turn=-3.858 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.509 0.04 -5.233 sides=8 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.344 0.027 -5.318 0.022 0.02 0.203 turn=-110.112 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.353 0.027 -5.23 0.022 0.02 0.186 turn=-87.927 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.362 0.027 -5.143 0.022 0.02 0.195 turn=-64.635 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.422 0.05 -5.093 0.055 0.045 0.09 turn=-14.225 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.653 0.027 -5.349 0.022 0.02 0.203 turn=121.662 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.662 0.027 -5.262 0.022 0.02 0.186 turn=99.477 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.671 0.027 -5.174 0.022 0.02 0.195 turn=76.185 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.621 0.05 -5.113 0.055 0.045 0.09 turn=25.775 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.035 0.04 -5.648 sides=8 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.174 0.027 -5.771 0.022 0.02 0.203 turn=-124.155 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.186 0.027 -5.684 0.022 0.02 0.186 turn=-101.971 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.199 0.027 -5.597 0.022 0.02 0.195 turn=-78.679 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.153 0.05 -5.534 0.055 0.045 0.09 turn=-28.268 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.133 0.027 -5.726 0.022 0.02 0.203 turn=107.619 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.12 0.027 -5.64 0.022 0.02 0.186 turn=85.434 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.108 0.027 -5.553 0.022 0.02 0.195 turn=62.142 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.045 0.05 -5.505 0.055 0.045 0.09 turn=11.732 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.636 0.04 -6.105 sides=8 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.812 0.027 -6.161 0.022 0.02 0.203 turn=-100.584 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.789 0.027 -6.077 0.022 0.02 0.186 turn=-78.4 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.766 0.027 -5.992 0.022 0.02 0.195 turn=-55.108 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.698 0.05 -5.953 0.055 0.045 0.09 turn=-4.697 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.513 0.027 -6.243 0.022 0.02 0.203 turn=131.19 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.49 0.027 -6.159 0.022 0.02 0.186 turn=109.005 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.467 0.027 -6.074 0.022 0.02 0.195 turn=85.713 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.505 0.05 -6.006 0.055 0.045 0.09 turn=35.303 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.191 0.04 -6.636 sides=8 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.375 0.027 -6.664 0.022 0.02 0.203 turn=-91.279 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.338 0.027 -6.584 0.022 0.02 0.186 turn=-69.094 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.301 0.027 -6.504 0.022 0.02 0.195 turn=-45.802 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.228 0.05 -6.476 0.055 0.045 0.09 turn=4.608 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.093 0.027 -6.793 0.022 0.02 0.203 turn=140.495 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.056 0.027 -6.713 0.022 0.02 0.186 turn=118.311 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.02 0.027 -6.633 0.022 0.02 0.195 turn=95.019 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.046 0.05 -6.56 0.055 0.045 0.09 turn=44.608 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.253 0.04 -7.055 sides=8 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.427 0.027 -7.116 0.022 0.02 0.203 turn=-102.218 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.407 0.027 -7.031 0.022 0.02 0.186 turn=-80.033 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.386 0.027 -6.946 0.022 0.02 0.195 turn=-56.741 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.319 0.05 -6.905 0.055 0.045 0.09 turn=-6.331 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.126 0.027 -7.19 0.022 0.02 0.203 turn=129.556 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.105 0.027 -7.104 0.022 0.02 0.186 turn=107.371 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.085 0.027 -7.019 0.022 0.02 0.195 turn=84.079 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.125 0.05 -6.952 0.055 0.045 0.09 turn=33.669 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.227 0.04 -7.375 sides=8 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.393 0.027 -7.457 0.022 0.02 0.203 turn=-108.911 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.383 0.027 -7.37 0.022 0.02 0.186 turn=-86.726 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.372 0.027 -7.283 0.022 0.02 0.195 turn=-63.434 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.31 0.05 -7.234 0.055 0.045 0.09 turn=-13.024 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.085 0.027 -7.494 0.022 0.02 0.203 turn=122.863 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.075 0.027 -7.407 0.022 0.02 0.186 turn=100.678 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.064 0.027 -7.32 0.022 0.02 0.195 turn=77.386 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.112 0.05 -7.258 0.055 0.045 0.09 turn=26.976 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.716 0.04 -7.724 sides=8 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.842 0.027 -7.86 0.022 0.02 0.203 turn=-129.886 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.863 0.027 -7.775 0.022 0.02 0.186 turn=-107.701 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.884 0.027 -7.69 0.022 0.02 0.195 turn=-84.409 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.844 0.05 -7.622 0.055 0.045 0.09 turn=-33.999 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.541 0.027 -7.785 0.022 0.02 0.203 turn=101.888 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.562 0.027 -7.7 0.022 0.02 0.186 turn=79.703 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.584 0.027 -7.615 0.022 0.02 0.195 turn=56.411 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.65 0.05 -7.574 0.055 0.045 0.09 turn=6.001 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.389 0.04 -8.163 sides=8 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.273 0.027 -8.307 0.022 0.02 0.203 turn=-134.073 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.246 0.027 -8.224 0.022 0.02 0.186 turn=-111.888 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.219 0.027 -8.14 0.022 0.02 0.195 turn=-88.596 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.254 0.05 -8.07 0.055 0.045 0.09 turn=-38.186 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.568 0.027 -8.21 0.022 0.02 0.203 turn=97.701 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.541 0.027 -8.127 0.022 0.02 0.186 turn=75.516 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.513 0.027 -8.044 0.022 0.02 0.195 turn=52.224 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.444 0.05 -8.008 0.055 0.045 0.09 turn=1.814 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.259 0.04 -8.605 sides=8 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.416 0.027 -8.703 0.022 0.02 0.203 turn=-114.639 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.414 0.027 -8.615 0.022 0.02 0.186 turn=-92.454 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.412 0.027 -8.528 0.022 0.02 0.195 turn=-69.162 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.356 0.05 -8.473 0.055 0.045 0.09 turn=-18.752 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.106 0.027 -8.71 0.022 0.02 0.203 turn=117.135 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.104 0.027 -8.622 0.022 0.02 0.186 turn=94.95 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.102 0.027 -8.534 0.022 0.02 0.195 turn=71.658 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.156 0.05 -8.477 0.055 0.045 0.09 turn=21.248 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.232 0.04 -9.148 sides=8 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.405 0.027 -9.213 0.022 0.02 0.203 turn=-103.558 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.387 0.027 -9.128 0.022 0.02 0.186 turn=-81.373 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.368 0.027 -9.042 0.022 0.02 0.195 turn=-58.081 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.302 0.05 -8.999 0.055 0.045 0.09 turn=-7.671 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.103 0.027 -9.28 0.022 0.02 0.203 turn=128.216 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.084 0.027 -9.194 0.022 0.02 0.186 turn=106.031 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.065 0.027 -9.108 0.022 0.02 0.195 turn=82.739 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.107 0.05 -9.042 0.055 0.045 0.09 turn=32.329 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.395 0.04 -9.506 sides=8 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.215 0.027 -9.547 0.022 0.02 0.203 turn=-95.463 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.245 0.027 -9.465 0.022 0.02 0.186 turn=-73.278 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.276 0.027 -9.383 0.022 0.02 0.195 turn=-49.986 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.347 0.05 -9.35 0.055 0.045 0.09 turn=0.424 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.505 0.027 -9.655 0.022 0.02 0.203 turn=136.311 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.536 0.027 -9.573 0.022 0.02 0.186 turn=114.126 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.567 0.027 -9.491 0.022 0.02 0.195 turn=90.834 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.534 0.05 -9.419 0.055 0.045 0.09 turn=40.424 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.215 0.04 -9.891 sides=8 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.032 0.027 -9.92 0.022 0.02 0.203 turn=-91.902 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.068 0.027 -9.84 0.022 0.02 0.186 turn=-69.717 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.104 0.027 -9.76 0.022 0.02 0.195 turn=-46.425 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.177 0.05 -9.731 0.055 0.045 0.09 turn=3.985 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.316 0.027 -10.046 0.022 0.02 0.203 turn=139.872 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.351 0.027 -9.966 0.022 0.02 0.186 turn=117.687 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.387 0.027 -9.886 0.022 0.02 0.195 turn=94.395 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.359 0.05 -9.813 0.055 0.045 0.09 turn=43.985 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.154 0.04 -10.409 sides=8 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.051 0.027 -10.563 0.022 0.02 0.203 turn=-139.069 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.017 0.027 -10.482 0.022 0.02 0.186 turn=-116.884 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.018 0.027 -10.402 0.022 0.02 0.195 turn=-93.593 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.011 0.05 -10.329 0.055 0.045 0.09 turn=-43.182 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.336 0.027 -10.441 0.022 0.02 0.203 turn=92.705 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.302 0.027 -10.36 0.022 0.02 0.186 turn=70.52 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.267 0.027 -10.28 0.022 0.02 0.195 turn=47.228 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.195 0.05 -10.25 0.055 0.045 0.09 turn=-3.182 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.61 0.04 -10.779 sides=8 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.773 0.027 -10.867 0.022 0.02 0.203 turn=-111.037 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.765 0.027 -10.779 0.022 0.02 0.186 turn=-88.852 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.758 0.027 -10.692 0.022 0.02 0.195 turn=-65.56 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.698 0.05 -10.641 0.055 0.045 0.09 turn=-15.15 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.464 0.027 -10.893 0.022 0.02 0.203 turn=120.737 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.456 0.027 -10.806 0.022 0.02 0.186 turn=98.552 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.449 0.027 -10.718 0.022 0.02 0.195 turn=75.26 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.499 0.05 -10.658 0.055 0.045 0.09 turn=24.85 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.403 0.04 -11.168 sides=8 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.554 0.027 -11.274 0.022 0.02 0.203 turn=-117.869 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.557 0.027 -11.187 0.022 0.02 0.186 turn=-95.685 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.56 0.027 -11.099 0.022 0.02 0.195 turn=-72.393 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.507 0.05 -11.041 0.055 0.045 0.09 turn=-21.982 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.245 0.027 -11.264 0.022 0.02 0.203 turn=113.905 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.248 0.027 -11.176 0.022 0.02 0.186 turn=91.72 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.251 0.027 -11.088 0.022 0.02 0.195 turn=68.428 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.308 0.05 -11.034 0.055 0.045 0.09 turn=18.018 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.936 0.04 -11.627 sides=8 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -1.073 0.027 -11.751 0.022 0.02 0.203 turn=-124.785 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.087 0.027 -11.664 0.022 0.02 0.186 turn=-102.601 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.1 0.027 -11.578 0.022 0.02 0.195 turn=-79.309 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.055 0.05 -11.514 0.055 0.045 0.09 turn=-28.898 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.767 0.027 -11.703 0.022 0.02 0.203 turn=106.989 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.781 0.027 -11.617 0.022 0.02 0.186 turn=84.804 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.794 0.027 -11.53 0.022 0.02 0.195 turn=61.512 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.857 0.05 -11.483 0.055 0.045 0.09 turn=11.102 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.753 0.04 -11.947 sides=8 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.93 0.027 -12.002 0.022 0.02 0.203 turn=-99.844 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.906 0.027 -11.917 0.022 0.02 0.186 turn=-77.659 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.882 0.027 -11.833 0.022 0.02 0.195 turn=-54.367 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.814 0.05 -11.794 0.055 0.045 0.09 turn=-3.957 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.632 0.027 -12.087 0.022 0.02 0.203 turn=131.93 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.608 0.027 -12.003 0.022 0.02 0.186 turn=109.745 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.584 0.027 -11.919 0.022 0.02 0.195 turn=86.453 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.621 0.05 -11.85 0.055 0.045 0.09 turn=36.043 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.167 0.04 -12.444 sides=8 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0 0.027 -12.524 0.022 0.02 0.203 turn=-108.264 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.011 0.027 -12.437 0.022 0.02 0.186 turn=-86.079 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.023 0.027 -12.35 0.022 0.02 0.195 turn=-62.787 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.085 0.05 -12.302 0.055 0.045 0.09 turn=-12.377 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.307 0.027 -12.565 0.022 0.02 0.203 turn=123.51 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.318 0.027 -12.478 0.022 0.02 0.186 turn=101.325 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.33 0.027 -12.391 0.022 0.02 0.195 turn=78.033 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.283 0.05 -12.328 0.055 0.045 0.09 turn=27.623 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.637 0.04 -12.758 sides=8 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.816 0.027 -12.804 0.022 0.02 0.203 turn=-96.992 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.788 0.027 -12.721 0.022 0.02 0.186 turn=-74.807 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.76 0.027 -12.638 0.022 0.02 0.195 turn=-51.515 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.69 0.05 -12.603 0.055 0.045 0.09 turn=-1.105 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.523 0.027 -12.904 0.022 0.02 0.203 turn=134.782 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.495 0.027 -12.821 0.022 0.02 0.186 turn=112.597 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.466 0.027 -12.738 0.022 0.02 0.195 turn=89.305 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.5 0.05 -12.668 0.055 0.045 0.09 turn=38.895 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -1.007 0.04 -13.314 sides=8 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -1.107 0.027 -13.47 0.022 0.02 0.203 turn=-140.284 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.143 0.027 -13.39 0.022 0.02 0.186 turn=-118.099 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.179 0.027 -13.311 0.022 0.02 0.195 turn=-94.807 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.152 0.05 -13.237 0.055 0.045 0.09 turn=-44.396 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.824 0.027 -13.342 0.022 0.02 0.203 turn=91.491 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.86 0.027 -13.262 0.022 0.02 0.186 turn=69.306 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.897 0.027 -13.182 0.022 0.02 0.195 turn=46.014 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.97 0.05 -13.154 0.055 0.045 0.09 turn=-4.396 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.891 0.04 -13.739 sides=8 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -1.028 0.027 -13.864 0.022 0.02 0.203 turn=-125.328 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.042 0.027 -13.777 0.022 0.02 0.186 turn=-103.143 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.056 0.027 -13.691 0.022 0.02 0.195 turn=-79.851 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.011 0.05 -13.627 0.055 0.045 0.09 turn=-29.441 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.722 0.027 -13.813 0.022 0.02 0.203 turn=106.446 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.736 0.027 -13.726 0.022 0.02 0.186 turn=84.261 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.751 0.027 -13.64 0.022 0.02 0.195 turn=60.969 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.814 0.05 -13.594 0.055 0.045 0.09 turn=10.559 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.18 0.04 -14.092 sides=8 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.023 0.027 -14.19 0.022 0.02 0.203 turn=-114.721 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.025 0.027 -14.103 0.022 0.02 0.186 turn=-92.537 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.027 0.027 -14.015 0.022 0.02 0.195 turn=-69.245 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.083 0.05 -13.96 0.055 0.045 0.09 turn=-18.834 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.333 0.027 -14.197 0.022 0.02 0.203 turn=117.053 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.335 0.027 -14.109 0.022 0.02 0.186 turn=94.868 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.337 0.027 -14.021 0.022 0.02 0.195 turn=71.576 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.283 0.05 -13.964 0.055 0.045 0.09 turn=21.166 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.073 0.04 -14.468 sides=8 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.253 0.027 -14.513 0.022 0.02 0.203 turn=-96.836 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.224 0.027 -14.43 0.022 0.02 0.186 turn=-74.651 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.195 0.027 -14.347 0.022 0.02 0.195 turn=-51.359 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.125 0.05 -14.312 0.055 0.045 0.09 turn=-0.949 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.04 0.027 -14.614 0.022 0.02 0.203 turn=134.938 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.069 0.027 -14.531 0.022 0.02 0.186 turn=112.753 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.098 0.027 -14.448 0.022 0.02 0.195 turn=89.461 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.064 0.05 -14.377 0.055 0.045 0.09 turn=39.051 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.502 0.04 -14.943 sides=8 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.684 0.027 -14.976 0.022 0.02 0.203 turn=-93.099 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.65 0.027 -14.895 0.022 0.02 0.186 turn=-70.915 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.616 0.027 -14.814 0.022 0.02 0.195 turn=-47.623 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.543 0.05 -14.784 0.055 0.045 0.09 turn=2.788 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.398 0.027 -15.096 0.022 0.02 0.203 turn=138.675 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.364 0.027 -15.015 0.022 0.02 0.186 turn=116.49 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.33 0.027 -14.934 0.022 0.02 0.195 turn=93.198 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.359 0.05 -14.862 0.055 0.045 0.09 turn=42.788 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.993 0.04 -15.386 sides=8 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -1.108 0.027 -15.531 0.022 0.02 0.203 turn=-134.35 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.136 0.027 -15.448 0.022 0.02 0.186 turn=-112.165 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.164 0.027 -15.365 0.022 0.02 0.195 turn=-88.873 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -1.129 0.05 -15.294 0.055 0.045 0.09 turn=-38.463 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.814 0.027 -15.433 0.022 0.02 0.203 turn=97.424 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.842 0.027 -15.35 0.022 0.02 0.186 turn=75.239 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.87 0.027 -15.267 0.022 0.02 0.195 turn=51.947 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.94 0.05 -15.231 0.055 0.045 0.09 turn=1.537 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+end
+set stone -6 2.6 turn=8
+  lathe SCENE/JQ008.bmp 0 -0.3 0 sides=12 rough=0.16 metres=2 tint=1.22,1.15,1.0 : 1.25 0 | 1.2 0.5 | 1 1.05 | 0.6 1.38 | 0 1.45
+  lathe SCENE/026/001/n03S045.bmp 0 0.16 -1.32 sides=8 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.125 0.147 -1.457 0.022 0.02 0.203 turn=-130.238 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.147 0.147 -1.371 0.022 0.02 0.186 turn=-108.053 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.169 0.147 -1.286 0.022 0.02 0.195 turn=-84.761 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.129 0.17 -1.219 0.055 0.045 0.09 turn=-34.351 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.175 0.147 -1.38 0.022 0.02 0.203 turn=101.536 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.154 0.147 -1.295 0.022 0.02 0.186 turn=79.351 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.132 0.147 -1.21 0.022 0.02 0.195 turn=56.059 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.065 0.17 -1.169 0.055 0.045 0.09 turn=5.649 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.3 0.49 -1.24 sides=8 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.143 0.478 -1.337 0.022 0.02 0.203 turn=-114.471 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.145 0.478 -1.25 0.022 0.02 0.186 turn=-92.286 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.147 0.478 -1.162 0.022 0.02 0.195 turn=-68.994 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.203 0.5 -1.108 0.055 0.045 0.09 turn=-18.584 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.452 0.478 -1.345 0.022 0.02 0.203 turn=117.303 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.455 0.478 -1.257 0.022 0.02 0.186 turn=95.118 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.457 0.478 -1.17 0.022 0.02 0.195 turn=71.826 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.403 0.5 -1.113 0.055 0.045 0.09 turn=21.416 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.3 0.84 -1.1 sides=8 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.472 0.828 -1.168 0.022 0.02 0.203 turn=-104.158 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.455 0.828 -1.082 0.022 0.02 0.186 turn=-81.973 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.437 0.828 -0.996 0.022 0.02 0.195 turn=-58.681 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.371 0.85 -0.952 0.055 0.045 0.09 turn=-8.271 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.169 0.828 -1.231 0.022 0.02 0.203 turn=127.616 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.151 0.828 -1.145 0.022 0.02 0.186 turn=105.431 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.133 0.828 -1.059 0.022 0.02 0.195 turn=82.139 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.176 0.85 -0.993 0.055 0.045 0.09 turn=31.729 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.15 1.14 -0.72 sides=8 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.013 1.128 -0.808 0.022 0.02 0.203 turn=-110.963 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.006 1.128 -0.72 0.022 0.02 0.186 turn=-88.779 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.002 1.128 -0.633 0.022 0.02 0.195 turn=-65.487 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.062 1.15 -0.582 0.055 0.045 0.09 turn=-15.076 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.296 1.128 -0.834 0.022 0.02 0.203 turn=120.811 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.303 1.128 -0.747 0.022 0.02 0.186 turn=98.626 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.311 1.128 -0.659 0.022 0.02 0.195 turn=75.334 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.261 1.15 -0.599 0.055 0.045 0.09 turn=24.924 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.1 1.24 -0.2 sides=8 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.255 1.227 -0.301 0.022 0.02 0.203 turn=-115.947 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.255 1.227 -0.214 0.022 0.02 0.186 turn=-93.762 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.255 1.227 -0.126 0.022 0.02 0.195 turn=-70.47 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.2 1.25 -0.07 0.055 0.045 0.09 turn=-20.06 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.055 1.227 -0.301 0.022 0.02 0.203 turn=115.827 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.055 1.227 -0.213 0.022 0.02 0.186 turn=93.642 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.055 1.227 -0.126 0.022 0.02 0.195 turn=70.35 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0 1.25 -0.07 0.055 0.045 0.09 turn=19.94 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.25 1.2 0.35 sides=8 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.138 1.187 0.203 0.022 0.02 0.203 turn=-135.373 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.108 1.187 0.286 0.022 0.02 0.186 turn=-113.189 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.079 1.187 0.368 0.022 0.02 0.195 turn=-89.897 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.112 1.21 0.439 0.055 0.045 0.09 turn=-39.486 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.43 1.187 0.306 0.022 0.02 0.203 turn=96.401 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.401 1.187 0.389 0.022 0.02 0.186 turn=74.216 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.371 1.187 0.472 0.022 0.02 0.195 turn=50.924 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.301 1.21 0.506 0.055 0.045 0.09 turn=0.514 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0 0.92 0.9 sides=8 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.112 0.907 0.753 0.022 0.02 0.203 turn=-135.342 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.142 0.907 0.836 0.022 0.02 0.186 turn=-113.157 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.171 0.907 0.918 0.022 0.02 0.195 turn=-89.865 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.138 0.93 0.989 0.055 0.045 0.09 turn=-39.455 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.18 0.907 0.856 0.022 0.02 0.203 turn=96.432 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.151 0.907 0.939 0.022 0.02 0.186 turn=74.247 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.121 0.907 1.022 0.022 0.02 0.195 turn=50.956 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.051 0.93 1.056 0.055 0.045 0.09 turn=0.545 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.25 0.54 1.16 sides=8 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.393 0.527 1.042 0.022 0.02 0.203 turn=-122.298 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.403 0.527 1.129 0.022 0.02 0.186 turn=-100.113 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.412 0.527 1.216 0.022 0.02 0.195 turn=-76.821 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.364 0.55 1.278 0.055 0.045 0.09 turn=-26.41 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.085 0.527 1.077 0.022 0.02 0.203 turn=109.477 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.094 0.527 1.164 0.022 0.02 0.186 turn=87.292 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.104 0.527 1.251 0.022 0.02 0.195 turn=64 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.165 0.55 1.3 0.055 0.045 0.09 turn=13.59 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.2 0.04 -1.9 sides=8 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.087 0.027 -2.046 0.022 0.02 0.203 turn=-134.973 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.058 0.027 -1.963 0.022 0.02 0.186 turn=-112.789 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.029 0.027 -1.881 0.022 0.02 0.195 turn=-89.497 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.063 0.05 -1.81 0.055 0.045 0.09 turn=-39.086 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.38 0.027 -1.945 0.022 0.02 0.203 turn=96.801 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.351 0.027 -1.862 0.022 0.02 0.186 turn=74.616 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.322 0.027 -1.779 0.022 0.02 0.195 turn=51.324 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.252 0.05 -1.744 0.055 0.045 0.09 turn=0.914 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp -0.2 0.04 -2.5 sides=8 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.363 0.027 -2.588 0.022 0.02 0.203 turn=-111.267 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.356 0.027 -2.501 0.022 0.02 0.186 turn=-89.082 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.349 0.027 -2.414 0.022 0.02 0.195 turn=-65.79 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.289 0.05 -2.362 0.055 0.045 0.09 turn=-15.38 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.054 0.027 -2.613 0.022 0.02 0.203 turn=120.507 lean=21.648 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.047 0.027 -2.526 0.022 0.02 0.186 turn=98.322 lean=23.762 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.04 0.027 -2.438 0.022 0.02 0.195 turn=75.03 lean=22.57 metres=0.4 tint=0.6,0.24,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.09 0.05 -2.378 0.055 0.045 0.09 turn=24.62 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.1 0.04 1.8 sides=8 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.042 0.027 1.682 0.022 0.02 0.203 turn=-122.502 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.052 0.027 1.769 0.022 0.02 0.186 turn=-100.317 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.063 0.027 1.856 0.022 0.02 0.195 turn=-77.025 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.014 0.05 1.918 0.055 0.045 0.09 turn=-26.615 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.266 0.027 1.717 0.022 0.02 0.203 turn=109.272 lean=21.648 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.256 0.027 1.804 0.022 0.02 0.186 turn=87.087 lean=23.762 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.245 0.027 1.892 0.022 0.02 0.195 turn=63.795 lean=22.57 metres=0.4 tint=0.9,0.42,0.26 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.184 0.05 1.941 0.055 0.045 0.09 turn=13.385 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0 0.04 2.4 sides=8 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp -0.173 0.027 2.334 0.022 0.02 0.203 turn=-103.645 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.154 0.027 2.42 0.022 0.02 0.186 turn=-81.46 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.136 0.027 2.505 0.022 0.02 0.195 turn=-58.168 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp -0.07 0.05 2.548 0.055 0.045 0.09 turn=-7.758 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.13 0.027 2.268 0.022 0.02 0.203 turn=128.129 lean=21.648 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.149 0.027 2.354 0.022 0.02 0.186 turn=105.944 lean=23.762 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.167 0.027 2.44 0.022 0.02 0.195 turn=82.652 lean=22.57 metres=0.4 tint=0.4,0.24,0.3 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.125 0.05 2.506 0.055 0.045 0.09 turn=32.242 metres=0.3 tint=0.95,0.45,0.36 block=no when=crabs=there
+  lathe SCENE/026/001/n03S045.bmp 0.2 0.04 -3.2 sides=8 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there : 0.05 0 | 0.12 0.035 | 0.115 0.07 | 0 0.095
+  box SCENE/026/001/n03S045.bmp 0.02 0.027 -3.243 0.022 0.02 0.203 turn=-96.2 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.05 0.027 -3.16 0.022 0.02 0.186 turn=-74.016 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.079 0.027 -3.078 0.022 0.02 0.195 turn=-50.724 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.15 0.05 -3.044 0.055 0.045 0.09 turn=-0.313 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.312 0.027 -3.348 0.022 0.02 0.203 turn=135.574 lean=21.648 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.341 0.027 -3.265 0.022 0.02 0.186 turn=113.389 lean=23.762 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.371 0.027 -3.182 0.022 0.02 0.195 turn=90.097 lean=22.57 metres=0.4 tint=0.75,0.3,0.24 block=no when=crabs=there
+  box SCENE/026/001/n03S045.bmp 0.338 0.05 -3.111 0.055 0.045 0.09 turn=39.687 metres=0.3 tint=1.1,0.6,0.4 block=no when=crabs=there
+end
+set planks 5.4 7.6 turn=20
+  box SCENE/603/002/ays029.bmp 0.028 0.02 0 0.3 0.05 2.6 turn=0 metres=1.2 tint=1.0,0.86,0.68 block=no
+  box SCENE/603/002/ays029.bmp 0.107 0.07 0.1 0.3 0.05 2.6 turn=7 metres=1.2 tint=0.86,0.74,0.6 block=no
+  box SCENE/603/002/ays029.bmp 0.159 0.12 0.2 0.3 0.05 2.6 turn=14 metres=1.2 tint=1.1,0.95,0.76 block=no
+end
+set hold0 -11.624 -16.056 turn=0
+  lathe SCENE/JQ008.bmp -0.269 -0.3 -0.337 sides=9 rough=0.189 metres=2 turn=497 tint=1.12,1.06,0.93 block=no : 0.872 0 | 0.836 0.291 | 0.691 0.582 | 0.363 0.814 | 0 0.872
+  lathe SCENE/JQ008.bmp 0 -0.3 0 sides=10 rough=0.174 metres=2.2 turn=259 tint=1.22,1.15,1.0 : 0.872 0 | 0.829 0.327 | 0.712 0.727 | 0.48 1.032 | 0.218 1.163 | 0 1.178
+  lathe SCENE/JQ008.bmp 0.8 -0.25 0.363 sides=9 rough=0.109 metres=1.8 tint=1.1,1.04,0.92 block=no : 0.582 0 | 0.538 0.254 | 0.291 0.545 | 0 0.596
+  box SCENE/JQ005.bmp 0.189 0.965 0.032 0.137 0.137 0.268 turn=81.914 lean=27.015 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 0.433 0.819 0.027 0.122 0.122 0.347 turn=98.74 lean=40.156 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 0.661 0.594 0.022 0.107 0.107 0.357 turn=82.297 lean=52.032 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 0.83 0.332 0.017 0.093 0.093 0.334 turn=104.211 lean=62.51 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 0.946 0.064 0.044 0.078 0.078 0.332 turn=51.888 lean=63.244 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 1.166 -0.198 0.207 0.064 0.064 0.517 turn=56.82 lean=33.004 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 0.141 0.995 0.13 0.077 0.077 0.268 turn=46.094 lean=27.017 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp 0.332 0.846 0.279 0.069 0.069 0.343 turn=57.278 lean=40.629 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp 0.543 0.618 0.376 0.061 0.061 0.364 turn=73.056 lean=50.774 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp 0.702 0.353 0.444 0.052 0.052 0.331 turn=55.278 lean=63.343 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp 0.778 0.081 0.54 0.044 0.044 0.328 turn=25.355 lean=64.668 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp 0.896 -0.184 0.776 0.036 0.036 0.508 turn=29.595 lean=33.669 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp -0.016 0.973 0.191 0.12 0.12 0.269 turn=-0.764 lean=26.937 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.032 0.827 0.433 0.107 0.107 0.342 turn=-6.811 lean=40.853 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.051 0.601 0.66 0.094 0.094 0.357 turn=-2.44 lean=52.163 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.036 0.338 0.829 0.081 0.081 0.334 turn=13.985 lean=62.379 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.067 0.068 0.944 0.068 0.068 0.333 turn=-40.768 lean=62.863 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.168 -0.194 1.175 0.056 0.056 0.49 turn=-15.703 lean=35.059 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.192 0.989 -0.011 0.088 0.088 0.268 turn=-90.512 lean=26.983 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.434 0.841 -0.011 0.078 0.078 0.342 turn=-89.743 lean=40.87 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.659 0.613 0.038 0.069 0.069 0.367 turn=-65.496 lean=50.167 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.827 0.349 0.067 0.059 0.059 0.335 turn=-103.98 lean=62.103 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.945 0.078 0.065 0.05 0.05 0.321 turn=-73.252 lean=67.176 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -1.185 -0.187 0.079 0.041 0.041 0.488 turn=-90.503 lean=35.222 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.019 0.952 -0.191 0.162 0.162 0.268 turn=-172.967 lean=27.015 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.088 0.808 -0.424 0.145 0.145 0.347 turn=-155.504 lean=40.103 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.176 0.584 -0.638 0.128 0.128 0.357 turn=-161.078 lean=52.126 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.176 0.324 -0.81 0.11 0.11 0.345 turn=159.239 lean=59.075 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.111 0.056 -0.94 0.093 0.093 0.329 turn=154.952 lean=64.216 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.104 -0.204 -1.183 0.075 0.075 0.488 turn=-172.752 lean=35.281 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 0.168 0.95 -0.094 0.167 0.167 0.268 turn=117.179 lean=27.002 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 0.389 0.806 -0.193 0.149 0.149 0.342 turn=111.499 lean=40.772 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 0.616 0.582 -0.24 0.131 0.131 0.365 turn=92.131 lean=50.54 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 0.775 0.322 -0.296 0.113 0.113 0.338 turn=134.602 lean=61.274 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 0.853 0.055 -0.411 0.095 0.095 0.331 turn=150.506 lean=63.434 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 1.02 -0.205 -0.607 0.077 0.077 0.496 turn=133.525 lean=34.607 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+end
+prop oak-broad -11.624 -16.056 scale=0.354 up=0.836 turn=581 block=no tint=1.0,1.0,0.8
+set hold1 9.932 -15.865 turn=0
+  lathe SCENE/JQ008.bmp -0.437 -0.3 0.028 sides=9 rough=0.309 metres=2 turn=710 tint=1.12,1.06,0.93 block=no : 1.427 0 | 1.367 0.476 | 1.13 0.951 | 0.595 1.332 | 0 1.427
+  lathe SCENE/JQ008.bmp 0 -0.3 0 sides=10 rough=0.285 metres=2.2 turn=370 tint=1.22,1.15,1.0 : 1.427 0 | 1.355 0.535 | 1.165 1.189 | 0.785 1.688 | 0.357 1.902 | 0 1.926
+  lathe SCENE/JQ008.bmp 1.308 -0.25 0.595 sides=9 rough=0.178 metres=1.8 tint=1.1,1.04,0.92 block=no : 0.951 0 | 0.88 0.416 | 0.476 0.892 | 0 0.975
+  box SCENE/JQ005.bmp 0.31 1.711 0.05 0.225 0.225 0.433 turn=82.204 lean=25.515 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 0.694 1.473 0.148 0.2 0.2 0.554 turn=69.921 lean=39.581 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 1.022 1.105 0.349 0.176 0.176 0.595 turn=47.731 lean=48.904 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 1.23 0.677 0.572 0.152 0.152 0.542 turn=40.635 lean=60.482 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 1.364 0.237 0.736 0.128 0.128 0.516 turn=43.644 lean=66.101 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 1.733 -0.191 0.87 0.104 0.104 0.804 turn=77.064 lean=33.881 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 0.117 1.702 0.291 0.242 0.242 0.433 turn=21.738 lean=25.526 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp 0.233 1.466 0.671 0.216 0.216 0.553 turn=12.652 lean=39.686 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp 0.253 1.098 1.05 0.19 0.19 0.588 turn=-6.253 lean=49.638 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp 0.144 0.671 1.347 0.164 0.164 0.565 turn=-32.368 lean=56.586 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp 0.178 0.232 1.536 0.138 0.138 0.555 turn=53.715 lean=58.177 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp 0.316 -0.195 1.915 0.112 0.112 0.789 turn=4.515 lean=34.579 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp -0.116 1.759 0.292 0.128 0.128 0.433 turn=-20.104 lean=25.513 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.296 1.516 0.645 0.114 0.114 0.554 turn=-32.998 lean=39.551 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.509 1.143 0.955 0.1 0.1 0.575 turn=-35.742 lean=51.143 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.733 0.71 1.141 0.087 0.087 0.552 turn=-64.801 lean=58.66 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.801 0.265 1.322 0.073 0.073 0.56 turn=17.353 lean=57.45 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.832 -0.168 1.753 0.059 0.059 0.795 turn=-16.019 lean=34.308 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.277 1.747 0.148 0.152 0.152 0.434 turn=-65.099 lean=25.468 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp -0.658 1.506 0.263 0.135 0.135 0.558 turn=-80.004 lean=39.222 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp -0.997 1.133 0.418 0.119 0.119 0.585 turn=-49.221 lean=49.945 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp -1.251 0.702 0.525 0.103 0.103 0.543 turn=-92.448 lean=60.327 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp -1.42 0.258 0.616 0.087 0.087 0.533 turn=-29.891 lean=62.265 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp -1.734 -0.174 0.871 0.07 0.07 0.788 turn=-60.067 lean=34.633 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp -0.313 1.725 -0.026 0.196 0.196 0.433 turn=-96.489 lean=25.51 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.708 1.486 -0.054 0.175 0.175 0.551 turn=-91.763 lean=39.852 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -1.079 1.116 -0.087 0.154 0.154 0.574 turn=-99.013 lean=51.317 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -1.342 0.687 -0.196 0.133 0.133 0.547 turn=-126.829 lean=59.59 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -1.525 0.245 -0.275 0.112 0.112 0.513 turn=-90.597 lean=66.86 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -1.927 -0.184 -0.207 0.091 0.091 0.812 turn=-79.233 lean=33.469 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.291 1.699 -0.118 0.248 0.248 0.434 turn=-108.776 lean=25.465 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp -0.645 1.463 -0.295 0.221 0.221 0.555 turn=-123.45 lean=39.513 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp -1.003 1.096 -0.401 0.195 0.195 0.594 turn=-88.661 lean=48.97 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp -1.261 0.669 -0.5 0.168 0.168 0.55 turn=-142.061 lean=59.108 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp -1.427 0.231 -0.604 0.142 0.142 0.517 turn=-92.56 lean=65.792 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp -1.854 -0.196 -0.556 0.115 0.115 0.837 turn=-83.377 lean=32.362 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp -0.107 1.73 -0.295 0.187 0.187 0.434 turn=-163.405 lean=25.465 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.192 1.49 -0.684 0.167 0.167 0.553 turn=-171.315 lean=39.654 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.271 1.12 -1.048 0.147 0.147 0.573 turn=-163.26 lean=51.379 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.383 0.69 -1.302 0.127 0.127 0.535 turn=-147.995 lean=61.853 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.506 0.248 -1.465 0.107 0.107 0.517 turn=-142.076 lean=65.992 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.547 -0.182 -1.859 0.087 0.087 0.817 turn=177.959 lean=33.236 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 0.298 1.686 -0.097 0.274 0.274 0.433 turn=110.308 lean=25.498 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 0.657 1.451 -0.269 0.245 0.245 0.554 turn=120.069 lean=39.595 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 0.967 1.085 -0.486 0.215 0.215 0.579 turn=129.633 lean=50.657 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 1.18 0.66 -0.672 0.186 0.186 0.533 turn=130.746 lean=62.301 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 1.365 0.223 -0.732 0.156 0.156 0.526 turn=87.256 lean=63.816 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 1.703 -0.202 -0.929 0.127 0.127 0.8 turn=130.818 lean=34.05 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+end
+prop leafy 9.932 -15.865 scale=0.304 up=1.367 turn=830 block=no tint=1.0,1.0,0.8
+set hold2 6.962 -12.763 turn=0
+  lathe SCENE/JQ008.bmp -0.798 -0.3 -0.133 sides=9 rough=0.354 metres=2 turn=923 tint=1.12,1.06,0.93 block=no : 1.633 0 | 1.565 0.544 | 1.293 1.089 | 0.68 1.524 | 0 1.633
+  lathe SCENE/JQ008.bmp 0 -0.3 0 sides=10 rough=0.327 metres=2.2 turn=481 tint=1.22,1.15,1.0 : 1.633 0 | 1.552 0.612 | 1.334 1.361 | 0.898 1.933 | 0.408 2.178 | 0 2.205
+  lathe SCENE/JQ008.bmp 1.497 -0.25 0.68 sides=9 rough=0.204 metres=1.8 tint=1.1,1.04,0.92 block=no : 1.089 0 | 1.007 0.476 | 0.544 1.021 | 0 1.116
+  box SCENE/JQ005.bmp -0.018 2 0.359 0.235 0.235 0.495 turn=-6.014 lean=25.167 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 0.02 1.726 0.811 0.21 0.21 0.638 turn=14.008 lean=38.927 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 0.134 1.303 1.231 0.185 0.185 0.658 turn=15.696 lean=50.848 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 0.199 0.813 1.542 0.16 0.16 0.605 turn=5.15 lean=62.604 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 0.114 0.308 1.768 0.135 0.135 0.617 turn=-37.826 lean=60.456 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.171 -0.183 2.362 0.109 0.109 1.206 turn=-20.546 lean=25.02 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.224 1.961 0.281 0.312 0.312 0.495 turn=-41.01 lean=25.192 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp -0.477 1.692 0.658 0.279 0.279 0.633 turn=-27.602 lean=39.351 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp -0.682 1.273 1.035 0.245 0.245 0.654 turn=-30.096 lean=51.196 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp -0.747 0.786 1.359 0.212 0.212 0.638 turn=7.294 lean=57.289 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp -0.811 0.286 1.577 0.178 0.178 0.593 turn=-52.42 lean=64.9 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp -1.107 -0.201 2.1 0.145 0.145 1.166 turn=-24.182 lean=25.947 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp -0.359 1.971 -0.016 0.292 0.292 0.495 turn=-95.349 lean=25.181 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.812 1.701 -0.04 0.261 0.261 0.628 turn=-90.916 lean=39.664 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -1.237 1.281 0.024 0.229 0.229 0.666 turn=-71.844 lean=49.941 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -1.551 0.793 0.102 0.198 0.198 0.605 turn=-84.622 lean=62.612 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -1.756 0.292 0.23 0.167 0.167 0.619 turn=-40.305 lean=60.181 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -2.353 -0.196 0.291 0.136 0.136 1.187 turn=-95.333 lean=25.44 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp -0.228 2.02 -0.277 0.194 0.194 0.495 turn=-143.56 lean=25.174 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp -0.523 1.745 -0.622 0.173 0.173 0.629 turn=-135.741 lean=39.598 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp -0.889 1.32 -0.859 0.152 0.152 0.679 turn=-110.492 lean=48.72 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp -1.194 0.827 -0.995 0.132 0.132 0.606 turn=-123.208 lean=62.464 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp -1.298 0.32 -1.205 0.111 0.111 0.619 turn=-175.138 lean=60.161 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp -1.563 -0.173 -1.785 0.09 0.09 1.178 turn=-148.571 lean=25.649 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp 0.263 2.033 -0.245 0.168 0.168 0.495 turn=130.739 lean=25.198 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp 0.628 1.757 -0.516 0.15 0.15 0.631 turn=123.182 lean=39.498 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp 1 1.33 -0.73 0.132 0.132 0.657 turn=116.856 lean=50.865 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp 1.329 0.835 -0.802 0.114 0.114 0.632 turn=87.909 lean=58.204 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp 1.529 0.327 -0.898 0.096 0.096 0.6 turn=151.979 lean=63.551 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp 1.926 -0.167 -1.383 0.078 0.078 1.182 turn=136.617 lean=25.562 metres=3 rough=0.012 tint=0.9,0.8,0.66 block=no
+  box SCENE/JQ005.bmp 0.274 2.026 -0.233 0.183 0.183 0.494 turn=131.456 lean=25.218 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 0.641 1.75 -0.5 0.163 0.163 0.631 turn=121.206 lean=39.466 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 0.964 1.324 -0.777 0.144 0.144 0.66 turn=141.204 lean=50.571 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 1.096 0.83 -1.097 0.124 0.124 0.642 turn=172.651 lean=56.755 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 1.23 0.323 -1.276 0.105 0.105 0.603 turn=102.503 lean=63.035 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+  box SCENE/JQ005.bmp 1.663 -0.171 -1.693 0.085 0.085 1.169 turn=141.764 lean=25.854 metres=3 rough=0.012 tint=1.05,0.95,0.8 block=no
+end
+prop leafy 6.962 -12.763 scale=0.398 up=1.565 turn=1079 block=no tint=1.0,1.0,0.8
+prop fan-palm 4.872 -17.728 scale=0.719 turn=0
+prop banana 5.912 -10.003 scale=0.943 turn=97
+prop fan-palm -7.371 -17.751 scale=0.646 turn=194
+prop coco-low 4.91 -6.13 scale=0.894 turn=291
+prop fan-palm -8.456 -7.856 scale=0.695 turn=388
+prop banana 7.942 -8.199 scale=0.612 turn=485
+prop fan-palm -6.728 -14.972 scale=0.836 turn=582
+prop coco-low 8.883 -17.985 scale=0.783 turn=679
+rocks SCENE/JQ008.bmp 34 0.3 1.5 0 0 30 keep=1.2 metres=1.8 tint=1.22,1.15,1.0
+scatter coco 14 0 0 46 beyond=13 keep=3.6 apart=5 size=0.36,0.56
+scatter coco-low 16 0 0 40 beyond=11 keep=3.4 apart=4 size=0.6,1.0
+scatter banana 26 0 0 34 beyond=9 keep=2.6 apart=2.2 size=0.6,1.05
+scatter fan-palm 40 0 0 32 beyond=8 keep=2.2 apart=1.6 size=0.6,1.3
+scatter leafy 9 0 0 56 beyond=24 keep=8 apart=9 size=0.5,0.8
+grass 4 2.2 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,earth,pale,cliff patch=6,0.65 tint=1.1,1.12,0.68
+place entrance -2 -21 5
+place packmaster -4.6 -10.5 35
+place zabeth -1.8 1.6 200
+place corentin 5.4 4.6 230
+thing house 1.6 3.4 1.2 kind=look
+thing stone -5.6 1.2 1.3 kind=look

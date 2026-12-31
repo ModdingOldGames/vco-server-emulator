@@ -1,0 +1,49 @@
+# A sandy road between great brown rocks; a camel and its driver stand beside it, two rocks behind them are large enough to hide men
+use ../pieces.txt
+use pieces.txt
+trail 1996412 e-not-lame
+title The Road between the Rocks
+size 52 52
+seed 4412
+climate north-africa
+hour 9.4
+haze 0.18
+tint tint=0.92,0.8,0.64
+music 1006_1.ogg
+sound SE4055 0 0 40
+state fight off|on|won
+state camel lame|yours
+hills 0.3 16
+far 7
+level 0 4 10 soft=6
+hump -17 14 8 3
+hump 17 12 9 3.4
+layer sand SCENE/assd004.bmp metres=6
+layer ripple SCENE/ays004.bmp metres=3.5 patch=13,0.35
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.8,1.2 side=yes
+path 3.6 : -3 -44 | -3 -26 | -1 -12 | 0 0 | 1 12 | -2 40
+rock SCENE/JQ008.bmp -9.6 10.6 9 flat=0.95 turn=20 metres=4 tint=1.05,0.86,0.66
+rock SCENE/JQ008.bmp -14.5 4.4 7 flat=0.8 turn=80 metres=4 tint=1.05,0.86,0.66
+rock SCENE/JQ008.bmp 10 11.4 10 flat=0.95 turn=140 metres=4 tint=1.05,0.86,0.66
+rock SCENE/JQ008.bmp 15 4.6 7 flat=0.8 turn=40 metres=4 tint=1.05,0.86,0.66
+rock SCENE/JQ008.bmp -7 17.4 6 flat=0.8 turn=10 metres=4 tint=1.05,0.86,0.66
+rock SCENE/JQ008.bmp 8 18.6 6.5 flat=0.85 turn=70 metres=4 tint=1.05,0.86,0.66
+rock SCENE/JQ008.bmp -14 -6 5 flat=0.65 turn=30 metres=4 tint=1.05,0.86,0.66
+rock SCENE/JQ008.bmp 14.6 -6.6 5.4 flat=0.7 turn=100 metres=4 tint=1.05,0.86,0.66
+rock SCENE/JQ008.bmp -11.6 0.2 2.2 flat=0.6 turn=10 metres=4 tint=1.05,0.86,0.66
+rock SCENE/JQ008.bmp 11 0.8 2 flat=0.6 turn=60 metres=4 tint=1.05,0.86,0.66
+rocks SCENE/JQ008.bmp 50 0.15 0.7 0 0 30 keep=1 metres=1.6 tint=1.0,0.82,0.62
+scatter broom,4000553 22 0 4 30 beyond=11 keep=2.5 apart=2 size=0.4,0.8
+scatter acacia 6 0 0 40 beyond=20 keep=5 apart=9 size=0.22,0.32
+place entrance -3 -22 6
+place packmaster -5 -12 40
+place dahham -.6 3.4 185
+place camel 2.6 4.6 250 body=2.4,1.2 when=camel=lame
+place camel2 -4.4 -6.4 200 body=2.4,1.2 when=camel=yours
+foe dahham -.6 3.4 185
+foe foe2 -4.2 9 170
+foe foe3 4.2 9.6 195
+foe foe4 -2 11 180
+foe foe5 1.8 11.4 185
+fight 0 4 7

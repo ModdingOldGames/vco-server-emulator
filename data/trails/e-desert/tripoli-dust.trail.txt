@@ -1,0 +1,173 @@
+# Tripoli 8, Dust behind the Caravan: a stony plain, eight great light bales with white feathers looking out, a standing cloud of dust behind the road and a donkey with thorn bushes at its tail
+use ../pieces.txt
+use pieces.txt
+trail 1992808 tripoli-dust
+title The Plain with the Dust
+size 64 64
+seed 8108
+climate north-africa
+hour 14.2
+haze 0.3
+tint tint=0.92,0.8,0.64
+music 1006_1.ogg
+sound SE4055 0 0 40
+state men there|gone
+state fight off|on|won
+hills 0.35 16
+far 7
+level 0 4 10 soft=6
+layer stone SCENE/di01.bmp metres=5
+layer sand SCENE/assd004.bmp metres=6 patch=12,0.4
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.8,1.2 side=yes
+path 3.6 : -8 -44 | -6 -26 | -3 -12 | 0 0 | 4 14 | 9 38
+set bales -4.4 0.8 turn=0
+  box SCENE/assd004.bmp -1.9 -0.05 0.2 1.75 1.05 1.15 turn=8 rough=0.1 metres=1 tint=0.95,0.86,0.7
+  box SCENE/ays030.bmp -2.395 -0.03 0.27 0.07 1.06 1.25 turn=8 metres=0.4 tint=0.8,0.62,0.45 block=no
+  box SCENE/ays030.bmp -1.405 -0.03 0.13 0.07 1.06 1.25 turn=8 metres=0.4 tint=0.8,0.62,0.45 block=no
+  box SCENE/assd004.bmp 0.1 -0.05 0 1.75 1.05 1.15 turn=-6 rough=0.1 metres=1 tint=0.85,0.77,0.62
+  box SCENE/ays030.bmp -0.397 -0.03 -0.052 0.07 1.06 1.25 turn=-6 metres=0.4 tint=0.8,0.62,0.45 block=no
+  box SCENE/ays030.bmp 0.597 -0.03 0.052 0.07 1.06 1.25 turn=-6 metres=0.4 tint=0.8,0.62,0.45 block=no
+  box SCENE/assd004.bmp 2.1 -0.05 0.5 1.75 1.05 1.15 turn=14 rough=0.1 metres=1 tint=1.0,0.92,0.78
+  box SCENE/ays030.bmp 1.615 -0.03 0.621 0.07 1.06 1.25 turn=14 metres=0.4 tint=0.8,0.62,0.45 block=no
+  box SCENE/ays030.bmp 2.585 -0.03 0.379 0.07 1.06 1.25 turn=14 metres=0.4 tint=0.8,0.62,0.45 block=no
+  box SCENE/assd004.bmp -1.6 -0.05 1.9 1.75 1.05 1.15 turn=-10 rough=0.1 metres=1 tint=0.85,0.77,0.62
+  box SCENE/ays030.bmp -2.092 -0.03 1.813 0.07 1.06 1.25 turn=-10 metres=0.4 tint=0.8,0.62,0.45 block=no
+  box SCENE/ays030.bmp -1.108 -0.03 1.987 0.07 1.06 1.25 turn=-10 metres=0.4 tint=0.8,0.62,0.45 block=no
+  box SCENE/assd004.bmp 0.5 -0.05 2 1.75 1.05 1.15 turn=4 rough=0.1 metres=1 tint=1.0,0.92,0.78
+  box SCENE/ays030.bmp 0.001 -0.03 2.035 0.07 1.06 1.25 turn=4 metres=0.4 tint=0.8,0.62,0.45 block=no
+  box SCENE/ays030.bmp 0.999 -0.03 1.965 0.07 1.06 1.25 turn=4 metres=0.4 tint=0.8,0.62,0.45 block=no
+  box SCENE/assd004.bmp 2.4 -0.05 2.2 1.75 1.05 1.15 turn=-8 rough=0.1 metres=1 tint=0.95,0.86,0.7
+  box SCENE/ays030.bmp 1.905 -0.03 2.13 0.07 1.06 1.25 turn=-8 metres=0.4 tint=0.8,0.62,0.45 block=no
+  box SCENE/ays030.bmp 2.895 -0.03 2.27 0.07 1.06 1.25 turn=-8 metres=0.4 tint=0.8,0.62,0.45 block=no
+  box SCENE/assd004.bmp -0.9 0.97 0.9 1.75 1.05 1.15 turn=12 rough=0.1 metres=1 tint=1.0,0.92,0.78 block=no
+  box SCENE/ays030.bmp -1.389 0.99 1.004 0.07 1.06 1.25 turn=12 metres=0.4 tint=0.8,0.62,0.45 block=no
+  box SCENE/ays030.bmp -0.411 0.99 0.796 0.07 1.06 1.25 turn=12 metres=0.4 tint=0.8,0.62,0.45 block=no
+  box SCENE/assd004.bmp 1.1 0.97 1.1 1.75 1.05 1.15 turn=-5 rough=0.1 metres=1 tint=0.85,0.77,0.62 block=no
+  box SCENE/ays030.bmp 0.602 0.99 1.056 0.07 1.06 1.25 turn=-5 metres=0.4 tint=0.8,0.62,0.45 block=no
+  box SCENE/ays030.bmp 1.598 0.99 1.144 0.07 1.06 1.25 turn=-5 metres=0.4 tint=0.8,0.62,0.45 block=no
+  box SCENE/assd004.bmp 0.3 0.8 -0.75 0.2 0.02 0.6 turn=170 lean=-30 metres=1 tint=1.9,1.85,1.75 block=no
+  box SCENE/assd004.bmp 0.363 0.76 -1.105 0.13 0.02 0.25 turn=170 lean=-5 metres=1 tint=1.9,1.85,1.75 block=no
+  box SCENE/assd004.bmp 0.05 0.95 -0.75 0.2 0.02 0.6 turn=200 lean=-40 metres=1 tint=1.9,1.85,1.75 block=no
+  box SCENE/assd004.bmp -0.073 0.91 -1.088 0.13 0.02 0.25 turn=200 lean=-15 metres=1 tint=1.9,1.85,1.75 block=no
+  box SCENE/assd004.bmp 2 0.9 -0.2 0.2 0.02 0.6 turn=150 lean=-20 metres=1 tint=1.9,1.85,1.75 block=no
+  box SCENE/assd004.bmp 2.18 0.86 -0.512 0.13 0.02 0.25 turn=150 lean=5 metres=1 tint=1.9,1.85,1.75 block=no
+  box SCENE/assd004.bmp 1.2 1.8 0.4 0.2 0.02 0.6 turn=190 lean=-35 metres=1 tint=1.9,1.85,1.75 block=no
+  box SCENE/assd004.bmp 1.137 1.76 0.045 0.13 0.02 0.25 turn=190 lean=-10 metres=1 tint=1.9,1.85,1.75 block=no
+  box SCENE/assd004.bmp -1.9 0.8 -0.5 0.2 0.02 0.6 turn=215 lean=-25 metres=1 tint=1.9,1.85,1.75 block=no
+  box SCENE/assd004.bmp -2.106 0.76 -0.795 0.13 0.02 0.25 turn=215 lean=0 metres=1 tint=1.9,1.85,1.75 block=no
+end
+set snow 0 4 turn=0
+  box SCENE/assd004.bmp 0 1.33 0.533 0.14 0.015 0.42 turn=0 lean=-14 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp 0.624 0.03 -0.681 0.14 0.015 0.42 turn=47 lean=-7 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp -1.187 0.03 0.104 0.14 0.015 0.42 turn=94 lean=0 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp 1.119 0.03 0.858 0.14 0.015 0.42 turn=141 lean=7 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp -0.279 0.03 -1.575 0.14 0.015 0.42 turn=188 lean=14 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp -0.949 0.03 1.492 0.14 0.015 0.42 turn=235 lean=-14 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp 1.856 0.03 -0.499 0.14 0.015 0.42 turn=282 lean=-7 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp -1.832 0.43 -0.951 0.14 0.015 0.42 turn=329 lean=0 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp 0.754 0.03 2.064 0.14 0.015 0.42 turn=16 lean=7 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp 0.886 0.93 -2.148 0.14 0.015 0.42 turn=63 lean=14 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp -2.212 0.03 1.036 0.14 0.015 0.42 turn=110 lean=-14 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp 2.439 0.03 0.764 0.14 0.015 0.42 turn=157 lean=-7 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp -1.337 0.03 -2.305 0.14 0.015 0.42 turn=204 lean=0 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp -0.593 0.03 2.705 0.14 0.015 0.42 turn=251 lean=7 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp 2.347 0.43 -1.652 0.14 0.015 0.42 turn=298 lean=14 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp -2.943 0.03 -0.38 0.14 0.015 0.42 turn=345 lean=-14 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp 1.975 0.03 2.34 0.14 0.015 0.42 turn=32 lean=-7 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp 0.128 0.03 -3.151 0.14 0.015 0.42 turn=79 lean=0 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp -2.285 0.93 2.3 0.14 0.015 0.42 turn=126 lean=7 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp 3.325 0.03 -0.156 0.14 0.015 0.42 turn=173 lean=14 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp -2.622 0.03 -2.185 0.14 0.015 0.42 turn=220 lean=-14 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp 0.469 0.43 3.464 0.14 0.015 0.42 turn=267 lean=-7 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp 2.04 0.03 -2.937 0.14 0.015 0.42 turn=314 lean=0 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp -3.564 0.03 0.805 0.14 0.015 0.42 turn=1 lean=7 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp 3.239 0.03 1.852 0.14 0.015 0.42 turn=48 lean=14 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp -1.16 0.03 -3.625 0.14 0.015 0.42 turn=95 lean=-14 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp -1.624 0.03 3.524 0.14 0.015 0.42 turn=142 lean=-7 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp 3.645 0.93 -1.53 0.14 0.015 0.42 turn=189 lean=0 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp -3.788 0.43 -1.358 0.14 0.015 0.42 turn=236 lean=7 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp 1.909 0.03 3.622 0.14 0.015 0.42 turn=283 lean=14 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp 1.057 0.03 -4.027 0.14 0.015 0.42 turn=330 lean=-14 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp -3.556 0.03 2.292 0.14 0.015 0.42 turn=17 lean=-7 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp 4.236 0.03 0.723 0.14 0.015 0.42 turn=64 lean=0 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp -2.676 0.03 -3.446 0.14 0.015 0.42 turn=111 lean=7 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp -0.36 0.03 4.413 0.14 0.015 0.42 turn=158 lean=14 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp 3.293 0.43 -3.054 0.14 0.015 0.42 turn=205 lean=-14 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp -4.554 0.93 0.028 0.14 0.015 0.42 turn=252 lean=-7 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp 3.423 0.03 3.097 0.14 0.015 0.42 turn=299 lean=0 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp -0.438 0.03 -4.657 0.14 0.015 0.42 turn=346 lean=7 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp -2.859 0.03 3.778 0.14 0.015 0.42 turn=33 lean=14 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp 4.718 0.03 -0.866 0.14 0.015 0.42 turn=80 lean=-14 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp -4.114 0.03 -2.58 0.14 0.015 0.42 turn=127 lean=-7 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp 1.306 0.43 4.737 0.14 0.015 0.42 turn=174 lean=0 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+  box SCENE/assd004.bmp 2.263 0.03 -4.427 0.14 0.015 0.42 turn=221 lean=7 metres=1 tint=1.9,1.85,1.75 when=fight=won block=no
+end
+set dustdonkey 11 17 turn=110
+  lathe SCENE/di01.bmp 0 0.62 -0.55 sides=10 lie=yes turn=0 metres=1 tint=0.75,0.68,0.6 block=no : 0 0 | 0.2 0.05 | 0.26 0.4 | 0.24 0.9 | 0.14 1.15 | 0 1.2
+  box SCENE/di01.bmp -0.13 0 -0.4 0.08 0.72 0.09 metres=1 tint=0.65,0.6,0.54 block=no
+  box SCENE/di01.bmp 0.13 0 -0.4 0.08 0.72 0.09 metres=1 tint=0.65,0.6,0.54 block=no
+  box SCENE/di01.bmp -0.13 0 0.42 0.08 0.72 0.09 metres=1 tint=0.65,0.6,0.54 block=no
+  box SCENE/di01.bmp 0.13 0 0.42 0.08 0.72 0.09 metres=1 tint=0.65,0.6,0.54 block=no
+  box SCENE/di01.bmp 0 0.95 0.72 0.14 0.5 0.18 lean=28 metres=1 tint=0.75,0.68,0.6 block=no
+  box SCENE/di01.bmp 0 1.3 1.02 0.15 0.17 0.42 lean=20 metres=1 tint=0.7,0.63,0.56 block=no
+  box SCENE/di01.bmp -0.07 1.45 0.88 0.04 0.22 0.05 metres=1 tint=0.6,0.53,0.46 block=no
+  box SCENE/di01.bmp 0.07 1.45 0.88 0.04 0.22 0.05 metres=1 tint=0.6,0.53,0.46 block=no
+  box SCENE/br016.bmp 0 0.35 -1.3 0.03 0.03 1.5 lean=-20 metres=0.3 block=no
+  prop shrub 0 -2.6 scale=0.35 block=no
+  prop broom .5 -3.1 scale=0.6 block=no
+  prop broom -.5 -3.3 turn=70 scale=0.6 block=no
+end
+set cloud 10 17 turn=0
+  lamp smoke 0 0.3 0 7 1.6
+  lamp smoke -3 0.8999999999999999 2 6 1.6
+  lamp smoke 3 0.6 1 7 1.6
+  lamp smoke -1 1.9000000000000001 3 6 1.6
+  lamp smoke 2.6 2.3 -1.6 6 1.6
+  lamp smoke -3.6 0.5 -1.6 6 1.6
+  lamp smoke 5 0.5 2.6 6 1.6
+end
+set tracks 4.6 8.4 turn=32
+  box SCENE/JQ005.bmp -0.8 0 -3 0.13 0.02 0.3 turn=-10 metres=1 tint=0.75,0.58,0.42 block=no
+  box SCENE/JQ005.bmp 0.04 0 -2.68 0.13 0.02 0.3 turn=3 metres=1 tint=0.75,0.58,0.42 block=no
+  box SCENE/JQ005.bmp 0.88 0 -2.36 0.13 0.02 0.3 turn=-4 metres=1 tint=0.75,0.58,0.42 block=no
+  box SCENE/JQ005.bmp -0.38 0 -2.04 0.13 0.02 0.3 turn=9 metres=1 tint=0.75,0.58,0.42 block=no
+  box SCENE/JQ005.bmp 0.46 0 -1.72 0.13 0.02 0.3 turn=2 metres=1 tint=0.75,0.58,0.42 block=no
+  box SCENE/JQ005.bmp -0.8 0 -1.4 0.13 0.02 0.3 turn=-5 metres=1 tint=0.75,0.58,0.42 block=no
+  box SCENE/JQ005.bmp 0.04 0 -1.08 0.13 0.02 0.3 turn=8 metres=1 tint=0.75,0.58,0.42 block=no
+  box SCENE/JQ005.bmp 0.88 0 -0.76 0.13 0.02 0.3 turn=1 metres=1 tint=0.75,0.58,0.42 block=no
+  box SCENE/JQ005.bmp -0.38 0 -0.44 0.13 0.02 0.3 turn=-6 metres=1 tint=0.75,0.58,0.42 block=no
+  box SCENE/JQ005.bmp 0.46 0 -0.12 0.13 0.02 0.3 turn=7 metres=1 tint=0.75,0.58,0.42 block=no
+  box SCENE/JQ005.bmp -0.8 0 0.2 0.13 0.02 0.3 turn=0 metres=1 tint=0.75,0.58,0.42 block=no
+  box SCENE/JQ005.bmp 0.04 0 0.52 0.13 0.02 0.3 turn=-7 metres=1 tint=0.75,0.58,0.42 block=no
+  box SCENE/JQ005.bmp 0.88 0 0.84 0.13 0.02 0.3 turn=6 metres=1 tint=0.75,0.58,0.42 block=no
+  box SCENE/JQ005.bmp -0.38 0 1.16 0.13 0.02 0.3 turn=-1 metres=1 tint=0.75,0.58,0.42 block=no
+  box SCENE/JQ005.bmp 0.46 0 1.48 0.13 0.02 0.3 turn=-8 metres=1 tint=0.75,0.58,0.42 block=no
+  box SCENE/JQ005.bmp -0.8 0 1.8 0.13 0.02 0.3 turn=5 metres=1 tint=0.75,0.58,0.42 block=no
+  box SCENE/JQ005.bmp 0.04 0 2.12 0.13 0.02 0.3 turn=-2 metres=1 tint=0.75,0.58,0.42 block=no
+  box SCENE/JQ005.bmp 0.88 0 2.44 0.13 0.02 0.3 turn=-9 metres=1 tint=0.75,0.58,0.42 block=no
+  box SCENE/JQ005.bmp -0.38 0 2.76 0.13 0.02 0.3 turn=4 metres=1 tint=0.75,0.58,0.42 block=no
+  box SCENE/JQ005.bmp 0.46 0 3.08 0.13 0.02 0.3 turn=-3 metres=1 tint=0.75,0.58,0.42 block=no
+  box SCENE/JQ005.bmp -0.8 0 3.4 0.13 0.02 0.3 turn=-10 metres=1 tint=0.75,0.58,0.42 block=no
+  box SCENE/JQ005.bmp 0.04 0 3.72 0.13 0.02 0.3 turn=3 metres=1 tint=0.75,0.58,0.42 block=no
+end
+set box -2.2 -3.2 turn=30
+  box SCENE/ays030.bmp 0 0 0 1 0.55 0.6 metres=1 tint=1.1,0.9,0.7
+  box SCENE/026/001/y002.bmp 0 0.55 0 1.04 0.05 0.64 metres=0.8 tint=1.2,0.5,0.4 block=no
+end
+rocks SCENE/JQ008.bmp 90 0.15 0.8 0 0 34 keep=1 metres=1.6 tint=1.0,0.82,0.62
+scatter broom,4000553 26 0 0 32 beyond=11 keep=2.5 apart=2 size=0.4,0.8
+scatter acacia 6 0 0 44 beyond=22 keep=5 apart=9 size=0.22,0.32
+place entrance -6.4 -24 14
+place packmaster -7.6 -14 50
+place yunis -2.0 -1.6 180
+place mabruk 1.6 5.6 200
+foe mabruk 1.6 5.6 200
+foe foe2 3.8 4.4 220
+foe foe3 -.6 7.4 185
+foe foe4 5.6 6.6 215
+foe foe5 1.6 8.8 190
+thing bales -4.4 -1.2 1.3 kind=look
+thing dust 7.4 12.0 1.6 kind=look
+thing tracks 4.0 1.6 1.1 kind=look
+fight 0 4 8

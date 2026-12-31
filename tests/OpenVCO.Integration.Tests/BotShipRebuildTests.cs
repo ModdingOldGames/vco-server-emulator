@@ -79,6 +79,7 @@ public sealed class BotShipRebuildTests
             bot.Persona = persona;
             record.Fleet = [new OwnedShip { Model = model, Port = port }];
             record.ActiveShip = 0;
+            record.HasEveryAchievement(server.Context);
             record.Money = money;
             record.Bank = 0;
             record.Items?.Clear();
@@ -551,6 +552,7 @@ public sealed class BotShipRebuildTests
         ShipDefinition freighter = Ship(yard, ShipRebuildRules.Merchant, 1);
         lock (server.Context.World.Sync)
         {
+            session.Character.HasEveryAchievement(server.Context);
             session.SetMoney(12_000); // 500 silver + 2 x 2,000 timber + 2 x 2,000 pig iron + mast and helm at the yard
             session.Character.Fleet = [new OwnedShip { Model = server.Context.Settings.World.ShipModel, Port = "Athens" }];
             session.Character.ActiveShip = 0;

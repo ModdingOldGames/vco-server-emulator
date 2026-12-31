@@ -20,11 +20,21 @@ level by level as you and she gain experience. This is a slow road, and it is me
   many places are free.
 - You change ships in port, through the Docker's **Dock**, for example [[npc:120|the Docker of Athens]]. A docked ship can
   only be taken out in the port where you left her.
+- **Have a ship brought to you:** at the Docker, choose a ship that lies in another port and click **Have her brought
+  here**. It costs 10,000 x level x level silver, for example 90,000 for a level 3 ship, paid at once. She then sails the
+  way in her own time, also while you are offline, with all her equipment aboard. **My ships** shows the minutes left.
+  Only one ship can be under way like this, and she can't be called back. Nobody sails to or from a colony for you:
+  fetch a ship that lies there yourself.
+- **Every ship keeps her own equipment:** cannons, figurehead, armour, ram, grappling hook, thrower, fishing net and
+  mines stay on her when you change ships. Crew, cargo, ammunition and your telescope come with you. The small
+  pictures in **My ships** and in the dock show what each ship carries. In the port where a ship lies, click a piece
+  to bring it to your flagship.
 - Shipyards sell only the starter ship (1,000 silver). Every larger ship comes from a rebuild.
 - A Shipyard Boss buys a ship you no longer want: **Sell a ship**, in the port where she lies. He pays 20 % of the silver
   spent on her, that is the purchase and the fee of each rebuild. Timber and metal bring nothing, and neither does a ship
-  you got for free, like your first one. Your flagship can't be sold. Her cannons go onto your flagship's Equip page, her
-  attribute levels are lost, and a sale can't be undone.
+  you got for free, like your first one. Your flagship can't be sold. Her cannons and the rest of her
+  equipment go onto your flagship's Equip page, or into your warehouse when that is full; with no room for them she is
+  not sold. Her attribute levels are lost, and a sale can't be undone.
 - Renaming your ship is free, at a Shipyard Boss as well as in the ship window.
 
 ![The shipyard window with its equipment, powder, item and sail tabs](shot:ship-stats-shipyard.png)
@@ -185,6 +195,10 @@ Rebuilding turns your ship into one of the next level. To rebuild you need:
 | 12 | 50,000,000 | 250 of each: Timber level 10, metal level 10 | 40 x Dutch Angle Timber, 40 x Titaniumgold Ore | 100 | 61 | Seward, San Francisco, San Diego |
 <!-- /gen -->
 
+The rebuild window lists every ship this yard builds, class by class. You can look at all of them: values, price, materials and skills. Only the next level of your own ship can be built. If this yard does not build it, the window names the nearest ones that do.
+
+The nearest yards are sorted by the time your ship needs to sail there, round the land, and the minutes stand beside them. They are reckoned for your ship as she is loaded now, with a full crew and whole sails. Encounters, storms and stops come on top.
+
 A level 11 adventure ship also needs 100 grade-10 sea discoveries.
 
 A rebuild does three things to your ship:
@@ -332,8 +346,9 @@ waits on your ship's Equip page, not in your bag.
 | [[item:IDName00004210\|Golden Ram Proof Shield]] | Ram Proof | 10 | 96 | 0 | 56 | 24,400 | 1,200,000 |
 <!-- /gen -->
 
-- **Rams and grappling hooks:** these need Sea Battle at least their level. Throwers (Greek Fire, Smoke) go in the hook
-  slot.
+- **Rams, grappling hooks and throwers:** a ram needs the Ramming stunt at its own level, a grappling hook or thrower the
+  Grappling stunt. Throwers (Greek Fire, Smoke), a fishing net and mines go in the three auxiliary slots (the round
+  shields), one of each, in any order.
 - **Fishing nets and mines** are on the shipyard's item tab.
 
 ## Repair

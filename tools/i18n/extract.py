@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the English source catalogues of the translation tables (docs/i18n.md).
 
-  python tools/i18n/extract.py [--client <OpenVCO2007Client repo>] [--only company-quests]
+  python tools/i18n/extract.py [--client <OpenVCO2007Client repo>] [--only company-quests|achievements]
 
 Writes data/i18n/en/<catalogue>.json: flat JSON objects, key = the English text the game shows (or a template with
 {0}, {1} holes for text built at run time), value = the same English. Translations in data/i18n/<lang>/ use the same
@@ -11,9 +11,11 @@ keys. Catalogues:
   names      NPC names and titles, monster names, quest categories (data/game, generated)
   dialogue   NPC greetings and menu options (data/game/npcs.json, generated/npcs.json)
   quests     quest names, offers, journal, turn-in and ending texts (data/game/quests.json, generated/quests.json)
-  company-quests  the companies one joins: quests with their conversations, people, ranks, articles, doors, opponents and ships
-             (data/game/company-quests.json, companies.json, company-articles.json, story-monsters.json, sea-battles.json and the rooms and ways
+  overland-names  people, places, articles and effects of the overland expeditions
+  company-quests  the companies one joins and the tutorial's steps to them: quests with their conversations, people, ranks, articles, doors, opponents and ships
+             (data/game/company-quests.json, tutorial-steps.json, companies.json, company-articles.json, story-monsters.json, sea-battles.json and the rooms and ways
              of the stories); a text another catalogue has stays there
+  achievements  names, conditions and categories of the achievements (data/game/achievements.json)
   chatter    town chatter (data/game/town-chatter.json), what beggars and monks say (devout.json "Speech") and the gossip templates of TownLife.cs
   codex      Codex pages and guide tables (Data/Codex, Data/GuideTables.*.cs)
   guides     the Captain's Handbook guides shown in the Codex (docs/guides/*.md), one key per paragraph
@@ -324,10 +326,12 @@ def company_catalogue():
             add(cat, node.get('Says'))
             for answer in node.get('Answers') or []: add(cat, answer.get('Text'))
             for other in node.get('Instead') or []: add(cat, other.get('Says'))
-    for q in items(load('data/game/company-quests.json') or [], 'Quests'):
+    # and the steps of Verne's chain that lead to them
+    for q in items(load('data/game/company-quests.json') or [], 'Quests') + items(load('data/game/tutorial-steps.json') or [], 'Quests'):
         for f in ('Name', 'Category', 'TargetName', 'TooSoon', 'TooPoor', 'Waiting', 'Journal', 'Done', 'Tip'): add(cat, q.get(f))
         for target in q.get('Targets') or []: add(cat, target.get('Name'))
         talk(q.get('OfferTalk')); talk(q.get('DoneTalk'))
+    for greeting in (load('data/game/companies.json') or {}).get('Greetings', []): add(cat, greeting.get('Text'))
     for c in items(load('data/game/companies.json') or {}, 'Companies'):
         add(cat, c.get('Name')); add(cat, c.get('JoinHint'))
         for rank in c.get('Ranks') or []: add(cat, rank.get('Title'))
@@ -335,6 +339,7 @@ def company_catalogue():
         for person in c.get('People') or []:
             add(cat, person.get('Name')); add(cat, person.get('Title'))
             for line in person.get('Lines') or []: add(cat, line.get('Text'))
+            talk(person.get('Talk'))
     for line in (load('data/game/company-ships.json') or {}).get('Lines', []):
         person = line.get('Shipwright') or {}
         add(cat, person.get('Name')); add(cat, person.get('Title'))
@@ -360,6 +365,92 @@ def company_catalogue():
         if os.path.basename(path) != 'company-quests.json':
             for key in json.load(open(path, encoding='utf-8')): cat.pop(key, None)
     return cat
+
+def overland_names():
+    """Names of the overland expeditions, which the client shows as well: people, enemies, places, articles and effects. What is said on
+    the road is the catalogue of its own that the server alone needs (overland, made when a country's texts are settled)."""
+    cat = {}
+    for path in sorted(glob.glob(os.path.join(ROOT, 'data', 'game', 'overland', '*.json'))):
+        trip = json.load(open(path, encoding='utf-8-sig'))
+        if isinstance(trip, list): trip = {'Stops': trip}   # shared-<region>.json
+        for length in trip.get('Lengths') or []: add(cat, length.get('Name'))   # rules.json: the choices of every Waymaster
+        for effect in trip.get('Effects') or []: add(cat, effect.get('Title')); add(cat, effect.get('Text'))
+        if 'Stops' not in trip: continue
+        add(cat, trip.get('Name'))
+        for guide in ('Waymaster', 'Packmaster'): add(cat, (trip.get(guide) or {}).get('Name'))
+        add(cat, (trip.get('Waymaster') or {}).get('Greeting'))
+        for stop in trip['Stops']:
+            add(cat, stop.get('Name'))
+            for person in stop.get('People') or []: add(cat, person.get('Name')); add(cat, person.get('Title'))
+            for page in stop.get('Talk') or []:
+                for feeling in (page.get('Do') or {}).get('Feel') or []: add(cat, feeling.get('Why'))
+            for fight in (stop.get('Fights') or {}).values():
+                for foe in (fight.get('Foes') or []) + (fight.get('More') or []): add(cat, foe.get('Name'))
+    for path in sorted(glob.glob(os.path.join(ROOT, 'data', 'trails', '*', '*.trail.txt'))):
+        for line in open(path, encoding='utf-8'):
+            if line.startswith('title '): add(cat, line[6:].strip())
+    # what a way is and how a last fight would go: single words out of a switch, put into a longer line
+    for source, method in (('ClientSession.Overland.cs', 'string MarkOf('), ('OverlandDirectory.cs', 'string LastFightWords(')):
+        code = open(os.path.join(ROOT, 'src', 'VoyageCentury.Core', 'Sessions', source), encoding='utf-8-sig').read()
+        body = code[code.index(method):]
+        for words in re.findall(r'(?:=>|\?) "([^"]+)"', body[:body.index('};')]): add(cat, words)
+    for words in (', {0} % of a find that nobody sells', ', {0} % instead of {1} % of a find that nobody sells'): add(cat, words)
+    cities = sorted(os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, 'data', 'game', 'overland', 'articles', '*.json')))
+    for path in ['data/game/overland-articles.json'] + cities:
+        for article in (load(path) or {}).get('Articles', {}).values():
+            add(cat, article.get('Name')); add(cat, article.get('Note'))
+    for path in glob.glob(os.path.join(ROOT, 'data', 'i18n', 'en', '*.json')):
+        if os.path.basename(path) != 'overland-names.json':
+            for key in json.load(open(path, encoding='utf-8')): cat.pop(key, None)
+    return cat
+
+# What is said on the road, by file: only what is settled. A line in English in here must have its five translations.
+SETTLED_ROADS = ['shared-a', 'athens', 'athens-honey-road']
+
+def overland_talk():
+    """What is said and offered on the overland expeditions, for the server alone (it sends each page in the player's language)."""
+    cat = {}
+    def walk(o):
+        if isinstance(o, dict):
+            for key, value in o.items():
+                if key == 'Rules' and isinstance(value, list):
+                    for line in value: add(cat, line)
+                elif key in ('Greeting', 'Hearsay', 'Arrive', 'Says', 'Text', 'Say', 'Cry') and isinstance(value, str): add(cat, value)
+                else: walk(value)
+        elif isinstance(o, list):
+            for value in o: walk(value)
+    for name in SETTLED_ROADS: walk(json.load(open(os.path.join(ROOT, 'data', 'game', 'overland', name + '.json'), encoding='utf-8-sig')))
+    for path in glob.glob(os.path.join(ROOT, 'data', 'i18n', 'en', '*.json')):
+        if os.path.basename(path) != 'overland.json':
+            for key in json.load(open(path, encoding='utf-8')): cat.pop(key, None)
+    return cat
+
+def achievement_catalogue():
+    """data/game/achievements.json: a condition as AchievementDefinition.TextOf sends it, the goal's number in it (a table row
+    with a hole, {0}), and the sentence of its own for a goal of one."""
+    cat = {}
+    book = load('data/game/achievements.json') or {}
+    for category in book.get('Categories') or []: add(cat, category.get('Name'))
+    for line in book.get('Achievements') or []:
+        for f in ('Name', 'Text', 'One'): add(cat, line.get(f))
+    for path in glob.glob(os.path.join(ROOT, 'data', 'i18n', 'en', '*.json')):
+        if os.path.basename(path) != 'achievements.json':
+            for key in json.load(open(path, encoding='utf-8')): cat.pop(key, None)
+    return cat
+
+def overland_english(names):
+    """The names of the roads that a language has no translation for, each mapped to itself (overland-english.json): they are shown in
+    clean English, and no name is put together from a translated half and an English one."""
+    greetings = {(json.load(open(p, encoding='utf-8-sig')).get('Waymaster') or {}).get('Greeting') for p in glob.glob(os.path.join(ROOT, 'data', 'game', 'overland', '*.json'))
+                 if not os.path.basename(p).startswith('shared-') and isinstance(json.load(open(p, encoding='utf-8-sig')), dict)}
+    for language in ('de', 'fr', 'es', 'tr', 'zh'):
+        known = set()
+        for path in glob.glob(os.path.join(ROOT, 'data', 'i18n', language, '*.json')):
+            if os.path.basename(path) != 'overland-english.json': known |= set(json.load(open(path, encoding='utf-8')))
+        left = {k: k for k in sorted(names) if k not in known and k not in greetings}
+        with open(os.path.join(ROOT, 'data', 'i18n', language, 'overland-english.json'), 'w', encoding='utf-8', newline='\n') as f:
+            json.dump(left, f, ensure_ascii=False, indent=1); f.write('\n')
+        print(f'{language}: {len(left)} names of the roads stay English')
 
 STORY_WAYS = range(720, 726)   # scenelinks.json: the ways of the companies' stories
 
@@ -415,21 +506,28 @@ def shown(name):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--client', default=os.path.join(ROOT, '..', '..', 'OpenVCO2007Client'))
-    ap.add_argument('--only', choices=['company-quests'], help='write this catalogue alone')
+    ap.add_argument('--only', choices=['company-quests', 'overland-names', 'overland', 'achievements'], help='write this catalogue alone')
     a = ap.parse_args()
+    if a.only == 'achievements':
+        write('achievements', achievement_catalogue(), 'the achievements')
+        return
     company = company_catalogue()
-    write('company-quests', company, "the companies' quests, people, ranks and articles")
+    if a.only in (None, 'company-quests'): write('company-quests', company, "the companies' quests, people, ranks and articles")
+    road = overland_names()
+    if a.only in (None, 'overland-names'): write('overland-names', road, 'overland expeditions: people, places, articles, effects'); overland_english(road)
+    if a.only in (None, 'overland'): write('overland', overland_talk(), 'overland expeditions: what is said on the road')
+    if a.only is None: write('achievements', achievement_catalogue(), 'the achievements')
     if a.only: return
     core = os.path.join(ROOT, 'src', 'VoyageCentury.Core')
     codex_dirs = ('/Data/Codex/', '/Data/GuideTables')
     system = literals(cs_files(core), skip_files=codex_dirs)
     words(system)
-    write('system', {**{k: k for k in system if k not in company}, **shown('system')}, 'server C# literals')
+    write('system', {**{k: k for k in system if k not in company and k not in road}, **shown('system')}, 'server C# literals')
     codex = literals([p for p in cs_files(core) if any(s in p.replace('\\', '/') for s in codex_dirs)])
     write('codex', {**{k: k for k in codex}, **shown('codex')}, 'Codex and guide tables')
     bots = literals(cs_files(os.path.join(ROOT, 'src', 'OpenVCO.Bots')))
     write('bots', {k: k for k in bots}, 'bot chat')
-    write('names', {**{k: k for k in names_catalogue() if k not in company}, **shown('names')}, 'NPC, monster names')
+    write('names', {**{k: k for k in names_catalogue() if k not in company and k not in road}, **shown('names')}, 'NPC, monster names')
     write('dialogue', dialogue_catalogue(), 'NPC greetings, options')
     write('quests', quests_catalogue(), 'quests')
     chatter = chatter_catalogue()

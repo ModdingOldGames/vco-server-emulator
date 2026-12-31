@@ -1,3 +1,4 @@
+using VoyageCentury.Core.Data;
 using System.Collections.Concurrent;
 using OpenVCO.Bots;
 using OpenVCO.Bots.Behaviours;
@@ -345,7 +346,9 @@ public sealed class TownLifeTests
     {
         static bool stray(int model) => model is >= 3324128 and <= 3324143;
         Assert.DoesNotContain(Context.Data.Monsters.Values, m => stray(m.Model));
-        Assert.DoesNotContain(Context.Data.Npcs.Values, n => stray(n.Model));
+        // the dogs of the overland expeditions belong to somebody and stay on their own maps
+        HashSet<int> roads = [.. OverlandBook.For(Context.Settings).Trips.SelectMany(t => t.Stops).Select(s => s.Map)];
+        Assert.DoesNotContain(Context.Data.Npcs.Values, n => stray(n.Model) && !roads.Contains(n.Scene));
     }
 
     /// <summary>The low roofs a parasol is folded under (Headroom): some in the towns with arches and awnings, never most of the ground.</summary>

@@ -1,0 +1,136 @@
+{
+  "Note": "Articles of the country behind Bordeaux, all our own (reborn additions, docs/design/expeditions.md 6). Like: the 0.70 article whose values it takes; Set lays ours over them.",
+  "Articles": {
+    "OVR11101": {
+      "Name": "Ramon's Axe",
+      "Like": "IDName00000450",
+      "Note": "A carpenter's axe with a long edge, for squaring oak. On the handle, where the hand covers it, somebody has cut a small leaf.",
+      "Set": {
+        "NeedSkillLevel": 36,
+        "Binding": 1,
+        "AddAT": 50,
+        "AddMaxHP": 200,
+        "AddCritical": 4
+      }
+    },
+    "OVR11102": {
+      "Name": "Vintager's Hook",
+      "Like": "IDName00000403",
+      "Note": "A vine knife that has grown up: a broad blade, bent inwards at the tip. It knows where the knot is.",
+      "Set": {
+        "NeedSkillLevel": 36,
+        "Binding": 1,
+        "AddAT": 50,
+        "AddMaxHP": 200,
+        "AddCritical": 4
+      }
+    },
+    "OVR11103": {
+      "Name": "The Stilt Shepherd's Fleece",
+      "Like": "ZZB001690",
+      "Note": "Sheepskin over dark blue linen, with straps below the knee. There are knitting needles in the belt. The stilts are not included; the shepherd is still using them.",
+      "Set": {
+        "NeedSkillLevel": 36,
+        "NeedWork": null,
+        "Binding": 1,
+        "AddDF": 65,
+        "AddMaxHP": 210,
+        "AddAT": 11,
+        "AddDodgeRatio": 26
+      }
+    },
+    "OVR11104": {
+      "Name": "River Skipper's Cap",
+      "Like": "OVR475",
+      "Note": "Wool, once blue. It is lifted to the river and to nobody else.",
+      "Set": {
+        "NeedSkillLevel": 36,
+        "Binding": 1,
+        "AddDF": 23,
+        "AddMaxHP": 210
+      }
+    },
+    "OVR11105": {
+      "Name": "Recipe: Sheepfold Soup",
+      "Photo": 190130,
+      "Price": 1200,
+      "Note": "Mutton and pepper. The first line says a pinch. The second line, in another hand, says that it depends whose.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11106": {
+      "Name": "Recipe: Vintager's Cordial",
+      "Photo": 190130,
+      "Price": 1200,
+      "Note": "Brandy and honey, warmed and not boiled. Not boiled is underlined, and there is a scorch mark on the paper.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11110": {
+      "Name": "Stone from Far Away",
+      "Photo": 191296,
+      "Price": 80,
+      "Note": "Red granite, no bigger than an egg. It came to Bordeaux to keep a ship upright, and stayed when the wine came on board.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11111": {
+      "Name": "The Heron's Stocking",
+      "Photo": 190419,
+      "Price": 110,
+      "Note": "Grey wool, knitted without looking. The heel should have come yesterday.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11112": {
+      "Name": "Sheepfold Soup",
+      "Photo": 170211,
+      "Price": 700,
+      "Heal": 700,
+      "Note": "It takes one's breath away and gives it back warm.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR11113": {
+      "Name": "Vintager's Cordial",
+      "Photo": 170219,
+      "Price": 1000,
+      "Sp": 200,
+      "Note": "One small cup, standing up, before the first row.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

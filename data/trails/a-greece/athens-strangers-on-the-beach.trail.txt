@@ -1,0 +1,107 @@
+# Athens 9, Strangers on the Beach: a small shore, grey afternoon, a boat that is not here for fish
+use ../pieces.txt
+trail 1991009 athens-strangers-on-the-beach
+title The Shore
+size 64 64
+seed 6079
+climate mediterranean
+hour 15.5
+haze 0.35
+music 1006_1.ogg
+sound SE4052 0 22 70
+state fight off|on|won
+hills 0.4 11
+slope 180 5
+hump 0 76 70 -22
+far 14
+level 0 6 9 soft=5
+level 10 -6 5 soft=3
+layer turf SCENE/mahs027.bmp metres=5
+layer earth SCENE/JQ005.bmp metres=2.6 patch=8,0.3
+layer path SCENE/di01.bmp metres=4
+layer sand SCENE/kxj012.bmp metres=2.6
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.75,1.15 side=yes
+spot sand 0 14 14
+spot sand -14 16 13
+spot sand 14 16 13
+path 3 : -6 -40 | -5 -27 | -2 -14 | 0 -3 | 0 6
+path 2.6 : 0 -5 | 6 -6 | 10 -6
+bounds : -28 -32 | 28 -32 | 28 17 | 10 17.6 | -10 17.6 | -28 17
+set sea 0 17 turn=0
+  box SCENE/water.bmp 0 -1.55 60 260 1.2 120 metres=9 tint=0.75,0.9,1.0 block=no
+end
+set boat -4.6 14.4 turn=62
+  box SCENE/wood_c0.bmp -0.82 -0.05 0 0.1 0.78 3.4 tint=0.55,0.62,0.62 metres=1.6
+  box SCENE/wood_c0.bmp -0.58 0.03 2.5 0.1 0.8 1.95 turn=15 tint=0.55,0.62,0.62 metres=1.6
+  box SCENE/wood_c0.bmp -0.19 0.12 3.95 0.1 0.86 1.25 turn=22 tint=0.55,0.62,0.62 metres=1.6
+  box SCENE/wood_c0.bmp -0.62 0.02 -2.4 0.1 0.8 1.75 turn=-13 tint=0.55,0.62,0.62 metres=1.6
+  box SCENE/wood_c0.bmp -0.87 0.62 0 0.12 0.09 3.4 tint=0.8,0.85,0.8 block=no
+  box SCENE/wood_c0.bmp -1.55 0.72 -1.4 2.3 0.05 0.07 turn=-16 lean=0 tint=0.85,0.9,0.85 block=no
+  box SCENE/wood_c0.bmp -1.55 0.72 -0.3 2.3 0.05 0.07 turn=-16 lean=0 tint=0.85,0.9,0.85 block=no
+  box SCENE/wood_c0.bmp -1.55 0.72 0.8 2.3 0.05 0.07 turn=-16 lean=0 tint=0.85,0.9,0.85 block=no
+  box SCENE/wood_c0.bmp -1.55 0.72 1.9 2.3 0.05 0.07 turn=-16 lean=0 tint=0.85,0.9,0.85 block=no
+  box SCENE/wood_c0.bmp 0.82 -0.05 0 0.1 0.78 3.4 tint=0.55,0.62,0.62 metres=1.6
+  box SCENE/wood_c0.bmp 0.58 0.03 2.5 0.1 0.8 1.95 turn=-15 tint=0.55,0.62,0.62 metres=1.6
+  box SCENE/wood_c0.bmp 0.19 0.12 3.95 0.1 0.86 1.25 turn=-22 tint=0.55,0.62,0.62 metres=1.6
+  box SCENE/wood_c0.bmp 0.62 0.02 -2.4 0.1 0.8 1.75 turn=13 tint=0.55,0.62,0.62 metres=1.6
+  box SCENE/wood_c0.bmp 0.87 0.62 0 0.12 0.09 3.4 tint=0.8,0.85,0.8 block=no
+  box SCENE/wood_c0.bmp 1.55 0.72 -1.4 2.3 0.05 0.07 turn=16 lean=0 tint=0.85,0.9,0.85 block=no
+  box SCENE/wood_c0.bmp 1.55 0.72 -0.3 2.3 0.05 0.07 turn=16 lean=0 tint=0.85,0.9,0.85 block=no
+  box SCENE/wood_c0.bmp 1.55 0.72 0.8 2.3 0.05 0.07 turn=16 lean=0 tint=0.85,0.9,0.85 block=no
+  box SCENE/wood_c0.bmp 1.55 0.72 1.9 2.3 0.05 0.07 turn=16 lean=0 tint=0.85,0.9,0.85 block=no
+  box SCENE/wood_c0.bmp 0 0.05 -3.25 0.95 0.85 0.12 tint=0.55,0.62,0.62 metres=1.6
+  box SCENE/wood_c0.bmp 0 0.15 4.5 0.14 1.25 0.2 tint=0.55,0.62,0.62 metres=1.6
+  box SCENE/wood_c0.bmp 0 -0.05 0 1.6 0.14 5.4 tint=0.55,0.62,0.62 metres=1.6
+  box SCENE/wood_c0.bmp 0 0.42 -2 1.5 0.06 0.28 tint=0.8,0.85,0.8 block=no
+  box SCENE/wood_c0.bmp 0 0.42 -0.9 1.5 0.06 0.28 tint=0.8,0.85,0.8 block=no
+  box SCENE/wood_c0.bmp 0 0.42 0.2 1.5 0.06 0.28 tint=0.8,0.85,0.8 block=no
+  box SCENE/wood_c0.bmp 0 0.42 1.3 1.5 0.06 0.28 tint=0.8,0.85,0.8 block=no
+  box SCENE/wood_c0.bmp 0 0.42 2.4 1.1 0.06 0.28 tint=0.8,0.85,0.8 block=no
+end
+set net 6.8 9.8 turn=100
+  box SCENE/wood_c0.bmp -2 -0.3 0 0.12 1.9 0.12 tint=0.6,0.76,0.82
+  box SCENE/wood_c0.bmp 0.2 -0.3 0 0.12 1.9 0.12 tint=0.6,0.76,0.82
+  box SCENE/wood_c0.bmp 2.4 -0.3 0 0.12 1.9 0.12 tint=0.6,0.76,0.82
+  box SCENE/wood_c0.bmp 0.2 1.5 0 4.6 0.07 0.07 tint=0.6,0.76,0.82 block=no
+  box SCENE/br016.bmp -0.9 0.25 0 1.5 1.25 0.02 tint=0.8,0.7,0.5 metres=0.7 block=no
+  box SCENE/br016.bmp 1.3 0.55 0 1.3 0.95 0.02 tint=0.8,0.7,0.5 metres=0.7 block=no
+end
+set hut1 -10.4 4.6 turn=110
+  box SCENE/n02o021.bmp 0 -0.4 0 4.6 3 3.8 metres=3.4 tint=1.45,1.42,1.35
+  box SCENE/br023.bmp 0 2.6 0 5 0.18 4.2 metres=2 tint=0.9,0.75,0.6 block=no
+  box SCENE/JQ004.bmp 0 2.7800000000000002 0 4.699999999999999 0.22 3.9 rough=0.04 metres=2 block=no
+  arch SCENE/JQ004.bmp SCENE/ays030.bmp -0.83 -0.05 1.92 1.05 1.9 0.12 stones=0.22
+  arch SCENE/JQ004.bmp SCENE/night.bmp 1.24 1.1 1.92 0.55 0.75 0.08 stones=0.14
+end
+set hut2 -9.4 -3.4 turn=80
+  box SCENE/n02o021.bmp 0 -0.4 0 4.4 2.9 3.8 metres=3.4 tint=1.4,1.36,1.28
+  box SCENE/br023.bmp 0 2.5 0 4.800000000000001 0.18 4.2 metres=2 tint=0.9,0.75,0.6 block=no
+  box SCENE/JQ004.bmp 0 2.68 0 4.5 0.22 3.9 rough=0.04 metres=2 block=no
+  arch SCENE/JQ004.bmp SCENE/ays030.bmp -0.79 -0.05 1.92 1.05 1.9 0.12 stones=0.22
+  arch SCENE/JQ004.bmp SCENE/night.bmp 1.19 1.1 1.92 0.55 0.75 0.08 stones=0.14
+end
+set cave 11.4 -8.6 turn=330
+  arch SCENE/bslnshi0002.bmp SCENE/n03S100.bmp 0 -0.3 0 2.6 2.2 1.6 tint=0.12,0.1,0.1 stones=0.6
+end
+rock SCENE/JQ008.bmp 9.2 -9.8 3 flat=1 turn=20
+rock SCENE/JQ008.bmp 14 -8.2 3.2 flat=1 turn=80
+rock SCENE/JQ008.bmp 12.4 -11.4 4.4 flat=0.8 turn=130
+prop 4000554 3.4 8.6
+prop 4000617 5 7.2 turn=70
+rocks SCENE/JQ008.bmp 40 0.3 1.3 0 0 32 keep=1 metres=1.6
+scatter leafy 16 0 -18 26 beyond=13 keep=3.5 apart=4.5 size=0.24,0.38 tint=1.0,1.0,0.82
+scatter broom,shrub 24 0 -16 24 beyond=9 keep=3 apart=2.5 size=0.5,1
+scatter 4000553,4000548,4000549 60 0 -14 20 keep=2 apart=1 size=0.45,0.85 block=no
+grass 4 1.6 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=sand,path,earth,cliff patch=6,0.6 tint=1.1,1.03,0.8
+place entrance -5 -26 12
+place packmaster -5 -11.6 50
+place kalliope 9.6 -5.8 320
+thing nets 6 8.4 1.5 kind=look
+thing boat -3.4 12.4 1.6 kind=look
+fight 0 7 7
+foe foe1 1.4 11 180
+foe foe2 -4.6 9.6 150
+foe foe3 3.6 13.6 190
+foe foe4 -1.2 13.8 180
+foe foe5 -6.4 11.6 140
+foe foe6 -0.4 15.6 180

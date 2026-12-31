@@ -115,12 +115,12 @@ public sealed class ShipServiceTests
         client.Say("/go 1024002");
         Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == 1024002 && client.World.Self.MoveCount > 0, Wait), "not in Athens Port");
         await Pump(client, 500);
-        long money = OnServer(() => { session.SetMoney(7); return session.Money; });
+        (long money, long paid) = OnServer(() => { session.SetMoney(7); return (session.Money, session.AchievementSilver()); });
 
         // the ship window: the command alone
         client.RenameShip("Sea Horse");
         Assert.True(await client.PumpUntilAsync(() => OnServer(() => session.ShipName) == "Sea Horse", Wait), "not renamed: " + string.Join(" | ", Log(client).TakeLast(8)));
-        Assert.Equal(money, OnServer(() => session.Money));
+        Assert.Equal(money, OnServer(() => session.Money - (session.AchievementSilver() - paid)));
 
         // the Shipyard Boss: the line, the box, the same command
         var yard = Context.Data.Npcs.Values.First(n => n.Scene == 1024002 && n.Name == "Shipyard Boss");
@@ -131,7 +131,7 @@ public sealed class ShipServiceTests
         Assert.True(await client.PumpUntilAsync(() => Heard(client, "script ShowRenameShip"), Wait), "no box for the name");
         client.RenameShip("Sea Star");
         Assert.True(await client.PumpUntilAsync(() => OnServer(() => session.ShipName) == "Sea Star", Wait), "not renamed: " + string.Join(" | ", Log(client).TakeLast(8)));
-        Assert.Equal(money, OnServer(() => session.Money));
+        Assert.Equal(money, OnServer(() => session.Money - (session.AchievementSilver() - paid)));
         Assert.False(Heard(client, "not enough money"));
     }
 

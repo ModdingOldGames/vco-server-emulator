@@ -1,0 +1,174 @@
+{
+  "Articles": {
+    "OVR14401": {
+      "Name": "The Silver Road Pistol",
+      "Like": "OVR803",
+      "Note": "There's silver on the grip, one coin deep. Underneath it's wood. That's how one learns to look.",
+      "Set": {
+        "NeedSkillLevel": 102,
+        "Binding": 1,
+        "AddAT": 368,
+        "AddHitRatio": 60,
+        "AddMaxHP": 517
+      }
+    },
+    "OVR14402": {
+      "Name": "The Shingle Splitter's Axe",
+      "Like": "IDName00000477",
+      "Note": "It splits a pine along the grain, as thin as one likes. It's made four roofs for the same house.",
+      "Set": {
+        "NeedSkillLevel": 102,
+        "Binding": 1,
+        "AddAT": 335,
+        "AddHitRatio": 60,
+        "AddMaxHP": 517
+      }
+    },
+    "OVR14403": {
+      "Name": "The Harper's Coat",
+      "Like": "IDName00000756",
+      "Note": "Black, with silver buttons, and worn shiny on the right shoulder. In the left pocket there's a dry bean. It's from abroad.",
+      "Set": {
+        "NeedSkillLevel": 102,
+        "Binding": 1,
+        "AddDF": 260,
+        "AddDodgeRatio": 94,
+        "AddMaxHP": 1800,
+        "AddAT": 11
+      }
+    },
+    "OVR14404": {
+      "Name": "Muleteer's Hat with a Strap",
+      "Like": "OVR477",
+      "Note": "Straw, with a leather strap for the days of the north wind. An L has been burnt into the strap. It keeps still when one doesn't.",
+      "Set": {
+        "NeedSkillLevel": 102,
+        "Binding": 1,
+        "AddDF": 90,
+        "AddDodgeRatio": 7,
+        "AddMaxHP": 2150
+      }
+    },
+    "OVR14405": {
+      "Name": "Recipe: Chocolate for People",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Pepper, thin honey, and then beat it until a spoon stands up in it. The last line's been cut out. She doesn't tell.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14406": {
+      "Name": "Recipe: Red Almonds",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Sugar, almonds, and three black grains. Below that, in another hand: The white ones will do as well. - That's been crossed out.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14410": {
+      "Name": "Pot of Thin Honey",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "As thin as water, and a little sour. Nobody was stung for it. It's better not to say so in the port.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14411": {
+      "Name": "Bag of Black Cochineal",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "Small black grains. One of them's enough for a scarf, and for all one's fingers.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14412": {
+      "Name": "Chocolate for People",
+      "Photo": 191702,
+      "Price": 300,
+      "Sp": 60,
+      "Note": "With foam, pepper and honey. For the fleet it costs four times as much, and isn't any better.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR14413": {
+      "Name": "Red Almonds",
+      "Photo": 191702,
+      "Price": 200,
+      "Heal": 200,
+      "Note": "So red that one can always tell who's had one.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR14414": {
+      "Name": "The Colonel's Commission",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "It says that he's a colonel, and is signed by a colonel. The handwriting's the same.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14415": {
+      "Name": "Isidora's Wick",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "Short, and black at one end. It's burnt on what came out of a well, and a whole village was looking on.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14416": {
+      "Name": "Handful of Tree Wool",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "It weighs so little that one's always got to look whether it's still there.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    }
+  }
+}

@@ -52,6 +52,18 @@ public sealed class ManeuverSettings
     /// <summary>Speed share left when the ship arrives (she glides the last metres, she does not stop dead).</summary>
     public float ArrivalShare { get; set; } = 0.2f;
 
+    /// <summary>Most speed (share of cruise) while the bow is off the course: below 1 the same rate of turn gives a tighter
+    /// circle, for narrow water (<see cref="ShipManeuver.PlanInside"/>). The rate itself never changes.</summary>
+    public float TurningSpeedCap { get; set; } = 1f;
+
+    /// <summary>How many times faster the bow may swing at walking pace beside land (<see cref="ShipManeuver.PlanInside"/>), as a
+    /// ship warped round with boats and lines; 1 = never. For a captain's order outside a fight only.</summary>
+    public float HarbourTurn { get; set; } = 1f;
+
+    /// <summary>The wind's factor on her speed for a heading (tenths of a degree); null = no wind. The planner sails with it, so
+    /// the bow never swings faster than TurnRate because a fair wind shortens the time of an arc.</summary>
+    public Func<int, float>? Wind { get; set; }
+
     /// <summary>Longest leg while the bow is swinging or the speed is changing (seconds); straight legs at a steady speed are
     /// one leg each.</summary>
     public float LegSeconds { get; set; } = 0.4f;
@@ -87,10 +99,11 @@ public static class ShipManeuver
     /// The last leg ends exactly on the last waypoint.
     /// <para>Handling follows the engine's ship rules, written from their description (docs/sea-and-sky.md "Ship
     /// inertia"): speed and rate of turn are two axes that each approach their ordered value exponentially (gathering way
-    /// at the acceleration rate, losing it at the deceleration rate when nothing is ordered); the helm is scaled by how far
-    /// off course the bow is (full helm from 90 degrees off, a tenth of it when nearly on course) and centred as soon as the
-    /// predicted remaining swing covers the angle still to turn; a hard turn (more than about 40 degrees off) is sailed at half
-    /// speed; and the sails are shortened when the braking distance reaches the distance to go, so she coasts in.</para></summary>
+    /// at the acceleration rate, losing it at the deceleration rate when nothing is ordered); the helm stays
+    /// hard over until about one and a half TurnDecelerationSeconds before the course is reached, is eased from there and
+    /// centred as soon as the predicted remaining swing covers the angle still to turn (constant rate between a soft start and
+    /// a soft end; until 2026-12-29 it was eased from 90 degrees off); she keeps her speed in a turn, as BBO's ships do (1,004
+    /// reports within 1.3 %, docs/bbo-sea-1229.md; before, half speed); and the sails are shortened when the braking distance reaches the distance to go, so she coasts in.</para></summary>
     public static List<ManeuverLeg>? Plan(float x, float z, int heading, IReadOnlyList<(float X, float Z)> waypoints, ManeuverSettings settings,
         Func<float, float, float, float, bool>? clear = null)
     {
@@ -98,7 +111,9 @@ public static class ShipManeuver
         if (waypoints.Count == 0) return legs;
         float cruise = MathF.Max(0.1f, settings.CruiseSpeed);
         int rate = Math.Clamp(settings.TurnRate, 1, 36000);
-        double omega = rate * Math.PI / 1800.0;
+        double own = rate * Math.PI / 1800.0, omega = own;
+        double harbour = HarbourFactor(rate, settings.HarbourTurn);
+        int rateMost = (int)Math.Round(rate * harbour);
         float steerage = MathF.Max(0.2f, cruise * Math.Clamp(settings.SteerageShare, 0.02f, 1f));
         float arrival = MathF.Max(0.2f, cruise * Math.Clamp(settings.ArrivalShare, 0.02f, 1f));
         // exponential approach rates (per second): 95% of the way in the given seconds
@@ -109,17 +124,19 @@ public static class ShipManeuver
         float margin = MathF.Max(1f, cruise * MathF.Max(0.1f, settings.ArrivalMarginSeconds));
         float legSeconds = Math.Clamp(settings.LegSeconds, Step, 5f);
         // a leg while turning lasts at most LegDegrees of swing at the full rate (at least two steps)
-        float turnSeconds = Math.Clamp((float)(settings.LegDegrees * Math.PI / 180.0 / omega), Step * 2f, legSeconds);
+        float turnSeconds = Math.Clamp((float)(settings.LegDegrees * Math.PI / 180.0 / (own * harbour)), Step * 2f, legSeconds);
 
         double th = heading * Math.PI / 1800.0;
-        double w = Math.Clamp(settings.StartTurn * Math.PI / 1800.0, -omega, omega);
-        float v = Math.Clamp(settings.StartSpeed, 0f, cruise);
+        double w = Math.Clamp(settings.StartTurn * Math.PI / 1800.0, -own * harbour, own * harbour);
+        float Wind() => settings.Wind is { } wind ? Math.Clamp(wind(Tenths(th)), 0.1f, 10f) : 1f;
+        // v is her own way, v x the wind's factor the speed over the ground (StartSpeed is the latter)
+        float v = Math.Clamp(settings.StartSpeed / Wind(), 0f, cruise);
         double px = x, pz = z;
         int index = 0;
 
         // the leg being built
         double lx = px, lz = pz, lth = th;
-        float lv = v, lt = 0f;
+        float lv = v * Wind(), lt = 0f;
         int lsign = 0;
 
         void Close(int sign)
@@ -132,10 +149,10 @@ public static class ShipManeuver
                 int swing = Math.Abs(WrapTenths(end - start));
                 int legSign = swing == 0 ? 0 : TurnSign(start, end) != 0 ? TurnSign(start, end) : sign;
                 // the wire's TURN is the bow's mean rate over the chord, so the client's swing ends with the chord
-                int turn = legSign == 0 ? 0 : legSign * Math.Clamp((int)Math.Round(swing / lt), 1, rate);
+                int turn = legSign == 0 ? 0 : legSign * Math.Clamp((int)Math.Round(swing / lt), 1, rateMost);
                 legs.Add(new ManeuverLeg((float)lx, (float)lz, (float)px, (float)pz, speed, start, end, turn));
             }
-            lx = px; lz = pz; lth = th; lv = v; lt = 0f; lsign = 0;
+            lx = px; lz = pz; lth = th; lv = v * Wind(); lt = 0f; lsign = 0;
         }
 
         // route length still to go after waypoint i (the straight legs between the remaining waypoints)
@@ -154,6 +171,9 @@ public static class ShipManeuver
             bool last = index == waypoints.Count - 1;
             double dx = tx - px, dz = tz - pz;
             double d = Math.Sqrt(dx * dx + dz * dz);
+            float wind = Wind(), way = v * wind;
+            // beside land the bow comes round faster the slower she goes: all of it at a quarter of her speed, nothing at half
+            omega = own * (1.0 + (harbour - 1.0) * Math.Clamp((0.5 - v / cruise) * 4.0, 0.0, 1.0));
             if (!last)
             {
                 // a corner is cut by the lead of an arc of the current radius tangent to both legs
@@ -161,18 +181,18 @@ public static class ShipManeuver
                 double ox = nx - tx, oz = nz - tz;
                 double outLength = Math.Sqrt(ox * ox + oz * oz);
                 double corner = d > 1e-6 && outLength > 1e-6 ? Math.Abs(Wrap(Math.Atan2(ox, oz) - Math.Atan2(dx, dz))) : 0.0;
-                double radius = Math.Max(v, steerage) / omega;
+                double radius = Math.Max(way, steerage * wind) / omega;
                 double lead = Math.Min(radius * Math.Tan(Math.Min(corner, 2.97) / 2.0), outLength * 0.5);
-                if (d <= Math.Max(lead, v * Step * 1.5) || outLength < 1e-6)
+                if (d <= Math.Max(lead, way * Step * 1.5) || outLength < 1e-6)
                 {
                     index++;
                     continue;
                 }
             }
-            else if (d <= Math.Max(0.02, v * Step * 1.01))
+            else if (d <= Math.Max(0.02, way * Step * 1.01))
             {
                 px = tx; pz = tz;
-                lt += (float)(d / Math.Max(0.05f, v));
+                lt += (float)(d / Math.Max(0.05f, way));
                 Close(lsign);
                 return Validate(legs, clear);
             }
@@ -180,12 +200,11 @@ public static class ShipManeuver
             double bearing = Math.Atan2(dx, dz);
             double diff = Wrap(bearing - th);
 
-            // --- the helm: scaled by alignment, centred once the predicted swing covers the angle to go ---
-            double dot = Math.Cos(diff);
-            double helm = dot > 0 ? 1.0 - 0.9 * dot : 1.0;
+            // --- the helm: eased in the last degrees, centred once the predicted swing covers the angle to go ---
+            double helm = Math.Clamp(Math.Abs(diff) / (omega * Math.Max(0.05, settings.TurnDecelerationSeconds) * 1.5), 0.1, 1.0);
             // ... but never less helm than the circle through the target needs (else she would sail past it and circle:
             // the server must end on the goal, where the engine's AI only stops near it and re-routes)
-            double through = 2.0 * Math.Max(v, 0.05f) * Math.Sin(Math.Min(Math.Abs(diff), Math.PI / 2)) / Math.Max(1e-3, d);
+            double through = 2.0 * Math.Max(way, 0.05f) * Math.Sin(Math.Min(Math.Abs(diff), Math.PI / 2)) / Math.Max(1e-3, d);
             double rateWanted = Math.Min(omega, Math.Max(omega * helm, through * 1.25));
             double targetW;
             if (Math.Abs(diff) < 1e-3) targetW = 0;
@@ -198,14 +217,14 @@ public static class ShipManeuver
 
             // --- the sails: shortened when the braking distance reaches the distance to go ---
             double toGo = d + after[index];
-            float braking = v / brake;
+            float braking = way / brake;
             // (the engine's AI shortens sail from braking distance + margin and lets fly within half the margin, then stops
             // near the point; the server must end on the goal, so she lets fly when the braking distance reaches the
             // distance to go and coasts in on the decay)
             float throttle = braking >= toGo - margin * 0.05f ? 0f : 1f;
-            if (helm > 0.3) throttle *= 0.5f;
             float target = throttle * cruise;
             float turnCap = float.MaxValue;
+            bool narrow = settings.TurningSpeedCap < 1f && Math.Abs(diff) > 0.05;
             if (Math.Abs(diff) > 1e-3)
             {
                 // the circle through the target tangent to the bow: sailed faster than radius * rate the ship would circle
@@ -214,8 +233,9 @@ public static class ShipManeuver
                 // a goal inside the turning circle at steerage way (a click close beside or behind her) is taken at a crawl:
                 // she slows below steerage until the circle through it fits, instead of circling it for ever
                 float crawl = MathF.Max(0.05f, cruise * CrawlShare);
-                float fits = (float)(need * omega) * 0.9f;
+                float fits = (float)(need * omega) * 0.9f / wind;
                 turnCap = fits >= steerage ? fits : MathF.Max(crawl, fits);
+                if (narrow) turnCap = MathF.Min(turnCap, cruise * settings.TurningSpeedCap);
                 target = MathF.Min(target, turnCap);
             }
             if (throttle <= 0f) v += (0f - v) * MathF.Min(1f, brake * Step);
@@ -228,12 +248,12 @@ public static class ShipManeuver
 
             double turn = w * Step;
             int sign = Math.Abs(turn) > 1e-6 ? Math.Sign(turn) : 0;
-            if (lt > 0f && (sign != lsign || (sign != 0 && lt >= turnSeconds - Step * 0.5f) || (MathF.Abs(v - lv) > cruise * 0.12f && lt >= legSeconds)))
+            if (lt > 0f && (sign != lsign || (sign != 0 && lt >= turnSeconds - Step * 0.5f) || (MathF.Abs(v * wind - lv) > cruise * 0.12f && lt >= legSeconds)))
                 Close(lsign);
             lsign = sign;
             double mid = th + turn / 2.0;
-            px += Math.Sin(mid) * v * Step;
-            pz += Math.Cos(mid) * v * Step;
+            px += Math.Sin(mid) * v * wind * Step;
+            pz += Math.Cos(mid) * v * wind * Step;
             th += turn;
             swung += Math.Abs(turn);
             lt += Step;
@@ -242,10 +262,51 @@ public static class ShipManeuver
             {
                 // never reached (a target the ship keeps circling): the rest is one straight leg
                 Close(lsign);
-                legs.Add(new ManeuverLeg((float)px, (float)pz, waypoints[^1].X, waypoints[^1].Z, cruise, Tenths(th), Tenths(th), 0));
+                legs.Add(new ManeuverLeg((float)px, (float)pz, waypoints[^1].X, waypoints[^1].Z, cruise * Wind(), Tenths(th), Tenths(th), 0));
                 return Validate(legs, clear);
             }
         }
+    }
+
+    /// <summary>Speed shares tried in turn where the arc at full speed does not fit the water.</summary>
+    private static readonly float[] NarrowShares = [1f, 0.5f, 0.25f, 0.1f, 0.04f];
+
+    /// <summary>The faster bow beside land swings at most this fast (tenths of a degree a second): the help is for slow hulls. A
+    /// nimble one at twice her rate (26 degrees a second) would spin, and the drawn ship would lag behind.</summary>
+    public const int HarbourRateMost = 150;
+
+    /// <summary>How many times faster than her own rate a ship may swing beside land.</summary>
+    public static float HarbourFactor(int rate, float harbourTurn) => Math.Clamp(Math.Min(harbourTurn, HarbourRateMost / (float)Math.Max(1, rate)), 1f, 4f);
+
+    /// <summary>Speed shares tried with the faster bow of <see cref="ManeuverSettings.HarbourTurn"/>.</summary>
+    private static readonly float[] HarbourShares = [0.25f, 0.1f, 0.04f];
+
+    /// <summary>A plan that stays on the water: where the arc at full speed touches land it is tried again slower, which
+    /// tightens the circle (radius = speed / rate of turn), never with a faster bow. Null when none fits. Before, the rate was
+    /// doubled and then quadrupled near a coast: the ship suddenly spun round (tester, 2026-12-29).
+    /// <para>With <see cref="ManeuverSettings.HarbourTurn"/> the slow turns are also tried with the faster bow, and the plan that
+    /// brings her there first is sailed. Where the arc at full speed fits, nothing changes: this is for narrow water.</para></summary>
+    public static List<ManeuverLeg>? PlanInside(float x, float z, int heading, IReadOnlyList<(float X, float Z)> waypoints, ManeuverSettings settings,
+        Func<float, float, float, float, bool>? clear)
+    {
+        float cap = settings.TurningSpeedCap, harbour = settings.HarbourTurn;
+        List<ManeuverLeg>? best = null;
+        settings.HarbourTurn = 1f;
+        foreach (float share in NarrowShares)
+        {
+            settings.TurningSpeedCap = Math.Min(cap, share);
+            best = Plan(x, z, heading, waypoints, settings, clear);
+            if (best != null && (share >= 1f || harbour <= 1f)) return best;
+            if (best != null) break;
+        }
+        if (harbour <= 1f) return best;
+        settings.HarbourTurn = harbour;
+        foreach (float share in HarbourShares)
+        {
+            settings.TurningSpeedCap = Math.Min(cap, share);
+            if (Plan(x, z, heading, waypoints, settings, clear) is { } plan && (best == null || plan.Sum(l => l.Seconds) < best.Sum(l => l.Seconds))) best = plan;
+        }
+        return best;
     }
 
     /// <summary>Braking distance of a ship making <paramref name="speed"/> with the sails let fly (exponential decay at

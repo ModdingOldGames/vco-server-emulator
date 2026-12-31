@@ -1,0 +1,22 @@
+area,location,key,value,client070,period,bbo,class,source,reason,decided
+overland,data/game/overland/articles/muscat.json,Articles.OVR12201.Set.Level,2,-,-,-,reborn-addition,docs/design/expeditions.md,"tower gun: as the guns of Alexandria and Algiers",2026-12-28
+overland,data/game/overland/articles/muscat.json,Articles.OVR12201.Set.NeedSkillLevel,64,-,-,-,reborn-addition,docs/design/expeditions.md,"tower gun: the level of the country; else the values of IDName00003546",2026-12-28
+overland,data/game/overland/articles/muscat.json,Articles.OVR12202.Set.NeedSkillLevel,64,-,-,-,reborn-addition,docs/design/expeditions.md,"boat sewer's sword: the level of the country; else the values of IDName00000361",2026-12-28
+overland,data/game/overland/articles/muscat.json,Articles.OVR12204.Set.NeedSkillLevel,64,-,-,-,reborn-addition,docs/design/expeditions.md,"pearl diver's cotton: the level of the country; else the values of the suit IDName00000695",2026-12-28
+overland,data/game/overland/articles/muscat.json,Articles.OVR12205.Set.NeedSkillLevel,64,-,-,-,reborn-addition,docs/design/expeditions.md,"star watcher's cloth: the level of the country; else the values of OVR475",2026-12-28
+overland,data/game/overland/articles/muscat.json,Articles.OVR12206.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"recipe, found on the road only; as in Athens",2026-12-28
+overland,data/game/overland/articles/muscat.json,Articles.OVR12207.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"recipe, found on the road only; as in Athens",2026-12-28
+overland,data/game/overland/articles/muscat.json,Articles.OVR12210.Price,60,-,-,-,reborn-addition,docs/design/expeditions.md,"jar of date syrup: a find worth a few minutes; as the Sack of Lime",2026-12-28
+overland,data/game/overland/articles/muscat.json,Articles.OVR12211.Price,60,-,-,-,reborn-addition,docs/design/expeditions.md,"basket of yellow dates: a find worth a few minutes; as the Sack of Lime",2026-12-28
+overland,data/game/overland/articles/muscat.json,Articles.OVR12213.Price,200,-,-,-,reborn-addition,docs/design/expeditions.md,"boiled dates: as the honey cake of Athens",2026-12-28
+overland,data/game/overland/articles/muscat.json,Articles.OVR12213.Heal,200,-,-,-,reborn-addition,docs/design/expeditions.md,"hit points of a cake; the low healing potion gives 150",2026-12-28
+overland,data/game/overland/articles/muscat.json,Articles.OVR12212.Price,300,-,-,-,reborn-addition,docs/design/expeditions.md,"halwa with rose water: as the olive soap of Athens",2026-12-28
+overland,data/game/overland/articles/muscat.json,Articles.OVR12212.Sp,60,-,-,-,reborn-addition,docs/design/expeditions.md,"stamina of a sweet; the low recovery potion gives 100",2026-12-28
+overland,data/game/overland/articles/muscat.json,Articles.OVR12214.Price,120,-,-,-,reborn-addition,docs/design/expeditions.md,"the Creditor's last book: as the Seed Pot of Archedemos in Athens",2026-12-28
+overland,data/game/overland/articles/muscat.json,Articles.OVR12215.Price,120,-,-,-,reborn-addition,docs/design/expeditions.md,"lamp without a wick: as the Seed Pot of Archedemos in Athens",2026-12-28
+overland,data/game/overland/recipes/muscat.json,{Name=OVR12212}.SkillLevel,8,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/muscat.json,{Name=OVR12212}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/muscat.json,{Name=OVR12212}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/muscat.json,{Name=OVR12213}.SkillLevel,8,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/muscat.json,{Name=OVR12213}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/muscat.json,{Name=OVR12213}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-28

@@ -1,0 +1,867 @@
+[
+  {
+    "Key": "e-tent",
+    "Name": "The Tent Faces the Other Way",
+    "Kind": "people",
+    "Map": 1996411,
+    "Landform": "lonely tent",
+    "Hearsay": "A tent, and a man in front of it. Or behind it.",
+    "Arrive": "I wouldn't go straight up to it. - A nod towards the tent. - When a tent's been turned round, some people say it was the wind. And some know which side they're standing on.",
+    "People": [
+      {
+        "Id": "salih",
+        "Name": "Salih",
+        "Title": "Has Come Home",
+        "Model": 3202028,
+        "Page": "salih",
+        "When": "salih=outside"
+      },
+      {
+        "Id": "inside",
+        "Name": "Salih",
+        "Title": "A Guest",
+        "Model": 3202028,
+        "Page": "salih",
+        "When": "salih=inside",
+        "Pose": "sit"
+      },
+      {
+        "Id": "rahma",
+        "Name": "Rahma",
+        "Title": "Lives Here",
+        "Model": 3202026,
+        "Page": "rahma",
+        "Pose": "sit"
+      }
+    ],
+    "Things": {
+      "pegs": "pegs",
+      "bowls": "bowls"
+    },
+    "Talk": [
+      {
+        "Id": "salih",
+        "Who": "salih",
+        "Says": "Three weeks on the road, and I come home, and there's no door. - He walks along the cloth, as if it might have slipped. - The wind has turned it, he says.",
+        "Instead": [
+          {
+            "When": "tent-guest",
+            "Says": "It's a good tent, he says. One's very well received."
+          },
+          {
+            "When": "tent-over",
+            "Says": "It'll turn again, he says. He means the wind."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "What happened before you left?",
+            "To": "before",
+            "When": "!tent-over"
+          },
+          {
+            "Text": "The wind will turn again.",
+            "To": "wind",
+            "When": "!tent-over"
+          },
+          {
+            "Text": "You could come as a guest.",
+            "To": "guest",
+            "When": "tent-goat&tent-ask&!tent-over"
+          },
+          {
+            "Text": "We don't want to disturb you.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "before",
+        "Who": "salih",
+        "Says": "Nothing! Seven travellers came, tired people. Should I let them go hungry? So I killed the goat. - He thinks. - It was her goat.",
+        "Do": {
+          "Learn": "tent-goat"
+        },
+        "Answers": [
+          {
+            "Text": "I see.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "rahma",
+        "Who": "rahma",
+        "Says": "The wind? - She's sitting on the other side, in front of the door, grinding barley. - He gives. That's the most beautiful thing about him. He gives the goat, and last winter the tent pole. And I'm married to a generous man.",
+        "Instead": [
+          {
+            "When": "tent-guest",
+            "Says": "Three days, she says. That's the custom. On the third I'll ask him what he wants."
+          },
+          {
+            "When": "tent-over",
+            "Says": "Has he said it was the wind? - She grinds. - Then it was the wind."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "What would he have to do?",
+            "To": "do",
+            "Else": "eighth",
+            "Check": {
+              "Skills": [
+                "SKILL_SPEECHCRAFT"
+              ],
+              "Help": [
+                {
+                  "When": "tent-goat",
+                  "Add": 10,
+                  "Say": "You know about the goat"
+                }
+              ]
+            },
+            "When": "!tent-over&!tent-ask"
+          },
+          {
+            "Text": "Good evening.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "do",
+        "Who": "rahma",
+        "Says": "Do? He's always doing something. - The millstone goes round twice. - He knows the name of every guest he's ever had, and how they slept. He might ask me for once.",
+        "Do": {
+          "Learn": "tent-ask"
+        },
+        "Answers": [
+          {
+            "Text": "How did you sleep?",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "eighth",
+        "Who": "rahma",
+        "Says": "You're the eighth, she says. There isn't even a goat left for you.",
+        "Answers": [
+          {
+            "Text": "Good evening.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "pegs",
+        "Says": "Twelve pegs, pulled out and driven in again, each with four blows. It must have been a careful wind."
+      },
+      {
+        "Id": "bowls",
+        "Says": "Seven guests' bowls, washed and stacked. Beside them stand two more, a little apart. Nobody's used those for a while.",
+        "Do": {
+          "Learn": "tent-ask"
+        }
+      },
+      {
+        "Id": "guest",
+        "Who": "inside",
+        "Says": "- He walks round the tent, slowly, the long way. Ten steps in front of it he stops, as one does. - Peace to this house, he calls. I'm a stranger here. - The millstone stops.",
+        "Do": {
+          "Learn": "tent-over",
+          "Set": {
+            "salih": "inside"
+          }
+        },
+        "Answers": [
+          {
+            "Text": "Say nothing at all.",
+            "To": "come"
+          }
+        ]
+      },
+      {
+        "Id": "come",
+        "Who": "rahma",
+        "Says": "- She looks at him, as one looks at somebody who's come a long way. - Sit down, she says at last. You must be tired. - She puts one of the two bowls in front of him. - And you? he asks. How did you sleep? - She has to think about it.",
+        "Do": {
+          "Learn": "tent-guest",
+          "End": "guest"
+        }
+      },
+      {
+        "Id": "wind",
+        "Who": "salih",
+        "Says": "Do you think so? - He holds up a wet finger for quite a while. - From the west, he says. One could wait for it.",
+        "Do": {
+          "Learn": "tent-over",
+          "End": "wind"
+        }
+      }
+    ],
+    "Ends": {
+      "guest": {
+        "Pay": 100,
+        "Say": "A guest has three days. On the fourth, people passing by say, he was still sitting there. But he was the one who was grinding the barley."
+      },
+      "wind": {
+        "Pay": 80,
+        "Say": "In the night it does blow. In the morning the tent's standing sideways, with its door to the north, where neither of them is. Perhaps it was the wind. But he's holding a peg, and she's holding the hammer."
+      }
+    }
+  },
+  {
+    "Key": "e-not-lame",
+    "Name": "The Camel Isn't Lame",
+    "Kind": "fight",
+    "Twist": "the camel only plays lame, and carries the robbers' swords under her blanket; whoever lures her away with barley takes their weapons, and may not have to fight at all",
+    "Map": 1996412,
+    "Landform": "road between rocks",
+    "Hearsay": "There's a man beside the road with a lame camel. He was there last week, too.",
+    "Arrive": "One has to help. That's the custom, and it's a good one. - The hand goes to the stick all the same. - That's why some people sit down beside it.",
+    "People": [
+      {
+        "Id": "dahham",
+        "Name": "Dahham",
+        "Title": "Has Bad Luck",
+        "Model": 3205066,
+        "Page": "dahham",
+        "When": "fight=off"
+      },
+      {
+        "Id": "camel",
+        "Name": "A Camel",
+        "Title": "",
+        "Model": 4998194,
+        "Page": "camel",
+        "When": "camel=lame",
+        "PackLoad": 1
+      },
+      {
+        "Id": "camel2",
+        "Name": "A Camel",
+        "Title": "",
+        "Model": 4998194,
+        "Page": "camel",
+        "When": "camel=yours",
+        "PackLoad": 1
+      },
+      {
+        "Id": "sore",
+        "Name": "Dahham",
+        "Title": "",
+        "Model": 3205066,
+        "Page": "sore",
+        "When": "fight=won",
+        "Place": "dahham",
+        "Pose": "sit"
+      }
+    ],
+    "Talk": [
+      {
+        "Id": "dahham",
+        "Who": "dahham",
+        "Says": "Friends! She can't take another step! - He's wringing his hands, and there isn't a speck of dust on them. - Come here, all of you. And put down those heavy weapons.",
+        "Instead": [
+          {
+            "When": "lame-over",
+            "Says": "A sad story, he says. But he doesn't say which."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Which leg is it?",
+            "To": "leg",
+            "When": "!lame-over"
+          },
+          {
+            "Text": "We'll keep our weapons.",
+            "To": "fight",
+            "When": "!lame-over"
+          },
+          {
+            "Text": "We'll think about it.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "leg",
+        "Who": "dahham",
+        "Says": "The left one! In front! - He strokes it. The camel looks round to see what he's doing there, and lifts the right one, at the back. - It wanders, says Dahham.",
+        "Answers": [
+          {
+            "Text": "A bad sign.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "camel",
+        "Who": "camel",
+        "Says": "She's chewing. When nobody's looking, she stands on all four. She's smelt the barley in your packs. Under her blanket something clinks.",
+        "Instead": [
+          {
+            "When": "lame-over",
+            "Says": "She's chewing. All four legs are on the ground."
+          },
+          {
+            "When": "lame-fed",
+            "Says": "She's chewing. All four legs are on the ground."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Look under the blanket.",
+            "To": "saddle",
+            "When": "!lame-saddle&!lame-fed&!lame-over"
+          },
+          {
+            "Text": "Hold out some barley, and walk backwards.",
+            "To": "fed",
+            "Else": "spits",
+            "Check": {
+              "Skills": [
+                "SKILL_PLANTING",
+                "SKILL_HAND"
+              ],
+              "Help": [
+                {
+                  "When": "lame-saddle",
+                  "Add": 10,
+                  "Say": "You know what's under the blanket"
+                }
+              ]
+            },
+            "When": "!lame-fed&!lame-over"
+          },
+          {
+            "Text": "Poor animal.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "saddle",
+        "Says": "Three swords, wrapped in straw. Who'd search a lame camel?",
+        "Do": {
+          "Learn": "lame-saddle"
+        },
+        "Answers": [
+          {
+            "Text": "Pull the blanket straight.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "fed",
+        "Says": "One step. Another one. Then she trots after you, cured, across the whole road, with everything she's got on her back. Dahham calls her name. She doesn't turn round.",
+        "Do": {
+          "Learn": "lame-fed",
+          "Set": {
+            "camel": "yours"
+          }
+        },
+        "Answers": [
+          {
+            "Text": "And what's clinking there?",
+            "To": "home"
+          },
+          {
+            "Text": "Good girl.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "spits",
+        "Says": "She takes the barley, all of it, and then your sleeve. Then she remembers her work, and lifts a leg. It's a new one.",
+        "Answers": [
+          {
+            "Text": "Pull.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "home",
+        "Who": "dahham",
+        "Says": "- He looks at the camel, and at the blanket, and up at the rocks. - You can come out, he calls. She's told them.",
+        "Do": {
+          "Learn": "lame-over",
+          "End": "home"
+        }
+      },
+      {
+        "Id": "fight",
+        "Who": "dahham",
+        "Says": "As you like! - He whistles. Two men come out from behind the rocks, and run to the camel for their swords.",
+        "Instead": [
+          {
+            "When": "lame-fed",
+            "Says": "As you like! - He whistles. Two men come out, and run to where the camel was."
+          }
+        ],
+        "Do": {
+          "Fight": "lame"
+        }
+      },
+      {
+        "Id": "won",
+        "Says": "The men are sitting in the road, and the camel lies down beside them. This time she's only tired.",
+        "Answers": [
+          {
+            "Text": "She's coming with us to the next well.",
+            "To": "well"
+          },
+          {
+            "Text": "Load your friends on her, and go home.",
+            "To": "load"
+          }
+        ]
+      },
+      {
+        "Id": "well",
+        "Says": "At the well somebody recognises her at once. - That's my camel! She was never lame in her life! - He thinks. - Lazy, he says. That's something else.",
+        "Do": {
+          "Learn": "lame-over",
+          "End": "well"
+        }
+      },
+      {
+        "Id": "load",
+        "Says": "They try. She lifts a leg. They try the other side. She lifts that one.",
+        "Do": {
+          "Learn": "lame-over",
+          "End": "load"
+        }
+      },
+      {
+        "Id": "sore",
+        "Who": "sore",
+        "Says": "She learned it in two days, he says. For a handful of dates."
+      }
+    ],
+    "Fights": {
+      "lame": {
+        "Won": "won",
+        "Foes": [
+          {
+            "Name": "Dahham",
+            "Kin": "Thief",
+            "Model": 3205066,
+            "Place": "dahham",
+            "Level": 0,
+            "Unless": "lame-fed"
+          },
+          {
+            "Name": "Dahham",
+            "Kin": "Thief",
+            "Model": 3205066,
+            "Place": "dahham",
+            "Level": 0,
+            "Attack": 70,
+            "Unless": "!lame-fed"
+          },
+          {
+            "Name": "Man behind the Rock",
+            "Kin": "Thief",
+            "Model": 3205069,
+            "Place": "foe2",
+            "Level": -1,
+            "Unless": "lame-fed"
+          },
+          {
+            "Name": "Man behind the Rock",
+            "Kin": "Thief",
+            "Model": 3205069,
+            "Place": "foe2",
+            "Level": -1,
+            "Attack": 70,
+            "Unless": "!lame-fed"
+          },
+          {
+            "Name": "Man behind the Rock",
+            "Kin": "Thief",
+            "Model": 3205048,
+            "Place": "foe3",
+            "Level": -1,
+            "Unless": "lame-fed"
+          },
+          {
+            "Name": "Man behind the Rock",
+            "Kin": "Thief",
+            "Model": 3205048,
+            "Place": "foe3",
+            "Level": -1,
+            "Attack": 70,
+            "Unless": "!lame-fed"
+          }
+        ],
+        "More": [
+          {
+            "Name": "Man behind the Rock",
+            "Kin": "Thief",
+            "Model": 3205069,
+            "Place": "foe4",
+            "Level": -1
+          },
+          {
+            "Name": "Man behind the Rock",
+            "Kin": "Thief",
+            "Model": 3205048,
+            "Place": "foe5",
+            "Level": -1
+          }
+        ]
+      }
+    },
+    "Ends": {
+      "home": {
+        "Pay": 100,
+        "Say": "They get their camel back, without the blanket and what's in it. You lay the three swords beside the trough at the next well. Next year there's millet growing there, in very straight rows."
+      },
+      "well": {
+        "Pay": 100,
+        "Say": "Behind you one hears her owner, first very happy, and then very loud. He's asked her to get up, and she's lifted a leg."
+      },
+      "load": {
+        "Pay": 100,
+        "Say": "From the next hill you look for them. They're walking home, all three, carrying the saddle between them. Behind them comes the camel, with nothing at all."
+      }
+    }
+  },
+  {
+    "Key": "e-cairn",
+    "Name": "The Cairn That Moved",
+    "Kind": "find",
+    "Map": 1996413,
+    "Landform": "empty plain",
+    "Hearsay": "There's a heap of stones that shows the way. Somebody has carried it off, people say, and put it down again.",
+    "Arrive": "Everybody who comes past lays a stone on it. That's how it stays a heap. - A look to the left, and one to the right. - It used to be further over. I'm quite sure. Nearly.",
+    "People": [],
+    "Things": {
+      "cairn": "cairn",
+      "ring": "ring",
+      "row": "row"
+    },
+    "Talk": [
+      {
+        "Id": "cairn",
+        "Says": "A heap of stones, as high as a man, with a pole in it. It was put up lately, and carefully: there isn't a grain of dust between the stones. Who carries three hundred stones twelve steps to one side?",
+        "Instead": [
+          {
+            "When": "cairn-over",
+            "Says": "A heap of stones. One of them's from you."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Lay a stone on it, and go on.",
+            "To": "stone",
+            "When": "!cairn-over"
+          },
+          {
+            "Text": "Put it back where it belongs.",
+            "To": "back",
+            "When": "cairn-ring&!cairn-over"
+          },
+          {
+            "Text": "Lay an arrow, so that the road's right again.",
+            "To": "arrow",
+            "Else": "crooked",
+            "Check": {
+              "Skills": [
+                "SKILL_NAVIGATE"
+              ]
+            },
+            "When": "cairn-nest&!cairn-over"
+          },
+          {
+            "Text": "Look round a little.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "ring",
+        "Says": "The old place. A round patch of darker sand, where for a hundred years no sun has come. In the middle one single stone has been left lying. In its shade there's a hollow the size of a hand, lined with camel hair.",
+        "Do": {
+          "Learn": "cairn-ring"
+        },
+        "Answers": [
+          {
+            "Text": "Bend down.",
+            "To": "nest",
+            "When": "!cairn-over"
+          },
+          {
+            "Text": "Stay where you are.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "nest",
+        "Says": "Three eggs, the colour of sand. A small bird's sitting two steps away, dragging her wing, and is terribly lame. As soon as you take a step back, she's quite well again.",
+        "Do": {
+          "Learn": "cairn-nest"
+        },
+        "Answers": [
+          {
+            "Text": "Go backwards. On tiptoe.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "row",
+        "Says": "Small white stones, laid in a row, from the heap round the dark patch in a wide bend. The tracks of whole caravans follow it. Nobody has cut the corner."
+      },
+      {
+        "Id": "stone",
+        "Says": "You look for a good one. It takes longer than one would think, since they've all been used already.",
+        "Do": {
+          "Learn": "cairn-over",
+          "End": "stone"
+        }
+      },
+      {
+        "Id": "back",
+        "Says": "You take the first stone, and carry it over. The little bird gets up. She stands in front of the hollow, spreads both her wings, and is as large as she can be. You carry the stone back again.",
+        "Do": {
+          "Learn": "cairn-over",
+          "End": "back"
+        }
+      },
+      {
+        "Id": "arrow",
+        "Says": "Twelve steps are nothing. But at the next well they've turned into a mile. You take the bearing from the hill, and lay an arrow of flat stones, and beside it a very small one, which points at the ground. It means: careful.",
+        "Do": {
+          "Learn": "cairn-over",
+          "Set": {
+            "arrow": "laid"
+          },
+          "End": "arrow"
+        }
+      },
+      {
+        "Id": "crooked",
+        "Says": "You lay an arrow of flat stones. You go twenty steps along it, look back, come back, and turn it a little. Then you do that again. In the end it's a very handsome fan.",
+        "Do": {
+          "Learn": "cairn-over",
+          "Set": {
+            "arrow": "laid"
+          },
+          "End": "crooked"
+        }
+      }
+    ],
+    "Ends": {
+      "stone": {
+        "Pay": 80,
+        "Say": "Three hundred and one. If the bird has any sense, she'll stay where she is next year as well. By then somebody will have to carry one stone more."
+      },
+      "back": {
+        "Pay": 80,
+        "Say": "The heap's still standing in the wrong place, and the road still goes round in a bend. In a hundred years somebody will explain the reason, and he'll be mistaken."
+      },
+      "arrow": {
+        "Pay": 100,
+        "Say": "The next caravan finds the well at the first try. It has gone round the bend, all sixty camels, one behind the other, and on the hollow there isn't a grain of dust."
+      },
+      "crooked": {
+        "Pay": 60,
+        "Say": "In the evening you're sitting at the well, and you can see them coming from all directions. But they're all coming."
+      }
+    }
+  },
+  {
+    "Key": "e-coffee",
+    "Name": "Whoever Smells It Is Invited",
+    "Kind": "rest",
+    "Map": 1996414,
+    "Landform": "tent in a hollow",
+    "Hearsay": "There's a smell of coffee in the air. In the middle of nowhere. The animals have noticed it, too.",
+    "Arrive": "That's an invitation. Whoever smells it may come. - The step gets quicker. - It isn't rude. Going past would be rude.",
+    "People": [
+      {
+        "Id": "mubarak",
+        "Name": "Mubarak",
+        "Title": "Roasts Coffee",
+        "Model": 3202020,
+        "Page": "mubarak"
+      },
+      {
+        "Id": "g1",
+        "Name": "A Guest",
+        "Title": "",
+        "Model": 3202001,
+        "Page": "guests",
+        "Pose": "sit",
+        "When": "guests=there"
+      },
+      {
+        "Id": "g2",
+        "Name": "A Guest",
+        "Title": "",
+        "Model": 3202005,
+        "Page": "guests",
+        "Pose": "sit",
+        "When": "guests=there"
+      },
+      {
+        "Id": "g3",
+        "Name": "A Guest",
+        "Title": "",
+        "Model": 3202010,
+        "Page": "guests",
+        "Pose": "sit",
+        "When": "guests=there"
+      },
+      {
+        "Id": "g4",
+        "Name": "A Guest",
+        "Title": "",
+        "Model": 3202015,
+        "Page": "guests",
+        "Pose": "sit",
+        "When": "guests=there"
+      },
+      {
+        "Id": "g5",
+        "Name": "A Guest",
+        "Title": "",
+        "Model": 3202022,
+        "Page": "guests",
+        "Pose": "sit",
+        "When": "guests=there"
+      },
+      {
+        "Id": "g6",
+        "Name": "A Guest",
+        "Title": "",
+        "Model": 3202029,
+        "Page": "guests",
+        "Pose": "sit",
+        "When": "guests=there"
+      },
+      {
+        "Id": "g7",
+        "Name": "A Guest",
+        "Title": "",
+        "Model": 3202036,
+        "Page": "guests",
+        "Pose": "sit",
+        "When": "guests=there"
+      },
+      {
+        "Id": "g8",
+        "Name": "A Boy",
+        "Title": "",
+        "Model": 3202007,
+        "Page": "guests",
+        "Pose": "sit",
+        "When": "guests=there"
+      }
+    ],
+    "Things": {
+      "mortar": "mortar"
+    },
+    "Talk": [
+      {
+        "Id": "mubarak",
+        "Who": "mubarak",
+        "Says": "Welcome, sit down, sit down. - He's pouring, a mouthful in each cup. More quietly he says: - I've tried it behind the hill, and at midnight, and against the wind. Just once I'd like to drink a cup alone. And they come. They always come. - He looks round the circle, and beams.",
+        "Instead": [
+          {
+            "When": "coffee-over",
+            "Says": "Welcome, he says. - The pot's empty. He looks into it all the same."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "One cup, and gladly.",
+            "To": "cup",
+            "When": "!coffee-over"
+          },
+          {
+            "Text": "We'll take them all off with us, as far as the road.",
+            "To": "alone",
+            "When": "!coffee-over"
+          },
+          {
+            "Text": "We'll stand here a moment.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "mortar",
+        "Says": "A wooden mortar with a brass ring. When he pounds in it, it sounds like a small song. One can hear it as far as the next valley. One could pound more quietly. He's evidently never thought of that."
+      },
+      {
+        "Id": "guests",
+        "Says": "Seven men and a boy, sitting in a circle. None of them knows the others, and each has moved up a little for the next one. There's exactly as much room left as you need.",
+        "Instead": [
+          {
+            "When": "coffee-over",
+            "Says": "- He moves up again. One never knows."
+          }
+        ]
+      },
+      {
+        "Id": "cup",
+        "Who": "mubarak",
+        "Says": "- Three mouthfuls, hot and bitter, with cardamom. After the first one your feet stop hurting. After the second you hear the fire. After the third you shake the cup, so that he'll stop pouring. He pours. You shake it again. - He doesn't like to see that, says the boy.",
+        "Do": {
+          "Learn": "coffee-over",
+          "Heal": 60,
+          "Feel": [
+            {
+              "Effect": "ROAD_CLEAR",
+              "Why": "from three cups that Mubarak wanted to drink alone"
+            }
+          ],
+          "End": "cup"
+        }
+      },
+      {
+        "Id": "alone",
+        "Who": "mubarak",
+        "Says": "- They all get up, politely, and thank him, and go along with you. After a hundred steps you look round. He's sitting in front of the pot. He's poured himself a cup. He looks to the left, and to the right. Then he takes the pestle, and pounds a little.",
+        "Do": {
+          "Learn": "coffee-over",
+          "Heal": 40,
+          "End": "alone",
+          "Set": {
+            "guests": "gone"
+          }
+        }
+      }
+    ],
+    "Ends": {
+      "cup": {
+        "Pay": 100,
+        "Say": "Behind you the mortar's starting up again. From the other side two riders are coming down the hill, quite slowly, like people who just happen to be passing."
+      },
+      "alone": {
+        "Pay": 100,
+        "Say": "The boy's the first to turn round. \"He's calling,\" he says. By the time you reach the road, you're alone again."
+      }
+    }
+  },
+  {
+    "Key": "e-thorn-tree",
+    "Name": "The Thorn Tree",
+    "Kind": "camp",
+    "Map": 1996415,
+    "Landform": "lone tree",
+    "Hearsay": "One tree, for a day's march in every direction. Everybody knows it. Some people say good evening to it.",
+    "Arrive": "We'll stay here. Don't break anything off, not even the dry wood. We bring our own. Everybody does. That's why it's still standing.",
+    "People": [],
+    "Talk": []
+  }
+]

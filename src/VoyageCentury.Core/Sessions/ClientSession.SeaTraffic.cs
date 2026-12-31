@@ -98,8 +98,11 @@ public sealed partial class ClientSession
             else SystemMessage("Your hold is full: the salvaged cargo is lost.", SystemMessageKind.Prompt);
         }
         if (sea.Random.Next(100) < Math.Clamp(rules.DrawingPercent, 0, 100) && SeaWorld.CaptainDrawing(definition.Rank, sea.Random) is { } drawing
-            && ItemCatalog.Find(drawing) != null && ReceiveIntoBag(drawing, 190101, 1, "(captain's drawing)"))
-            AnnounceGain(drawing, 1);
+            && ItemCatalog.Find(drawing) != null)
+        {
+            if (ReceiveIntoBag(drawing, 190101, 1, "(captain's drawing)")) AnnounceGain(drawing, 1);
+            else SystemMessage("Your bag is full: the spoils are lost.", SystemMessageKind.Prompt);
+        }
         SeaEvent(definition.Id, "TrafficSunk", definition.Nation, NationAmity(definition.Nation), enemy, NationAmity(enemy), Character.Notoriety);
         Log.Info(Tag, $"{Name} sank traffic ship {definition.Name} of {definition.Nation}: amity {NationAmity(definition.Nation)}, {enemy} {NationAmity(enemy)}, notoriety {Character.Notoriety}");
     }

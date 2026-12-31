@@ -22,6 +22,7 @@ public sealed class FullBotHost : IAsyncDisposable
     private readonly CancellationTokenSource _stopping = new();
     private readonly Func<string, int?> _locate;
     private readonly Func<string, long>? _marketPrice;
+    private readonly bool _huntPeopleShaped;
     private readonly Func<string, string, bool>? _friendOf;
     private readonly Func<string, string>? _summon;
     private readonly OpenVCO.Bots.Behaviours.IChatComposer? _composer;
@@ -40,6 +41,7 @@ public sealed class FullBotHost : IAsyncDisposable
         _composer = composer;
         _summon = summon;
         _marketPrice = marketPrice;
+        _huntPeopleShaped = settings.Population.HuntPeopleShapedMonsters;
         _friendOf = friendOf;
         string? clientPath = null;
         string candidate = Path.GetFullPath(Path.Combine(settings.Root, settings.ClientPath));
@@ -146,6 +148,7 @@ public sealed class FullBotHost : IAsyncDisposable
             (BotHandle handle, Task loop) = _runner.StartBot(bot.Account, brain, stop.Token, bot.Seed, context =>
             {
                 context.Persona = played;
+                context.HuntsPeopleShaped = _huntPeopleShaped;
                 context.LocatePlayer = _locate;
                 context.MarketPrice = _marketPrice;
                 string self = played.CharacterName.Length > 0 ? played.CharacterName : bot.Name;

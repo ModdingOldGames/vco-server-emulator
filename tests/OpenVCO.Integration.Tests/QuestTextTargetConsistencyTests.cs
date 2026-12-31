@@ -37,9 +37,13 @@ public sealed class QuestTextTargetConsistencyTests
         [63501] = ["Tomb Raider Leader"],
         [675] = ["King Sea Serpent"],       // "you have seen the King Sea Serpent"
         [742] = ["Crab"],                   // crab pincers brought along (Requires)
-        [878] = ["Phantom"],                // the explorers' diaries
+        [801] = ["Tomb Raider Leader"],     // the offer says who carries the Pyramid's key, as in 630
+        [60701] = ["Tomb Raider Leader"],
+        [696] = ["Giant"],                  // the Giant Ship, his lair
+        [868] = ["Hilton Lace"],            // his ship is boarded (Board, "Hilton Laces" at sea)
+        [878] = ["Phantom", "Tomb Raider Leader"], // the explorers' diaries; the key
         [1077] = ["Anubis"],                // the way into the Pyramid; 1079 tells the fight afterwards
-        [1079] = ["Anubis"],                // NewTask 100-1079 asks for the three mummies only
+        [1079] = ["Anubis", "Tomb Raider Leader"],                // NewTask 100-1079 asks for the three mummies only
         [65601] = ["Shogun"],               // the Shogun's house
         [65602] = ["Shogun"],
         [1064] = ["Grave Robber"],          // the offer's word for the Tomb Raiders; also the name of the six in Tripoli's cave (story-monsters.json)

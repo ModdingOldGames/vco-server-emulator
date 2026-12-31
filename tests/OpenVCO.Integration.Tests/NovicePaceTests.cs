@@ -49,7 +49,8 @@ public sealed class NovicePaceTests
     [
         ("prologue", 24100, 24101, 4),
         ("Novice Task", 1000, 1006, 6),
-        ("Newbie Guide Quest", 614, 617, 9),
+        // 616 (5 Seafood, the same as 750) is retired and 617 waits for the voyages (quest-order-reborn.json)
+        ("Newbie Guide Quest", 614, 615, 9),
         // 0.70 NewTask.idres pays each of these steps exactly the next level's EXP (50, 400, 1,350, 3,200, 6,250, 10,800 ...):
         // the 0.70 chain is meant to carry a new captain up one vocation level a step [high]
         ("The Birth of New Hero 740-749", 740, 749, 13),
@@ -79,6 +80,12 @@ public sealed class NovicePaceTests
                 {
                     Assert.True(Play(context, s, q), $"{part}: quest {q.Id} {q.Name} did not complete");
                     played.Add(q.Id);
+                    // the step beside the chain (docs/design/tutorial-companies.md) pays its share here too
+                    if (book.StepAfter(q.Id) is { } beside && !book.IsHidden(beside.Id))
+                    {
+                        Assert.True(Play(context, s, beside), $"{part}: step {beside.Id} {beside.Name} did not complete");
+                        played.Add(beside.Id);
+                    }
                     if (played.Count > 40) break;
                 }
                 Assert.Contains(last, played);
@@ -114,6 +121,9 @@ public sealed class NovicePaceTests
         }
         switch (quest.Kind)
         {
+            case QuestKind.Expedition: // home is home, however the run ended
+                s.ExpeditionEnded(quest.Expedition, ClientSession.RunEarly, GameClock.UnixSeconds + 1);
+                break;
             case QuestKind.Kill:
                 var targets = quest.Targets.Count > 0 ? quest.Targets.Select(t => (t.Name, Math.Max(1, t.Amount))).ToList()
                     : [(context.Data.Monsters.TryGetValue(quest.Target, out MonsterDefinition? m) ? m.Name : quest.TargetName, quest.Count)];
@@ -165,6 +175,8 @@ public sealed class NovicePaceTests
         if (quest.Fee > 0 && s.Money < quest.Fee) s.SetMoney(quest.Fee);
         if (quest.Sailors > 0) c.Sailors = Math.Max(c.Sailors, Math.Min(quest.Sailors, s.FleetSailorsMax));
         s.OnNpcTalked(quest.ReturnTo);
+        if ((quest.TalkAt != 0 || quest.Kind == QuestKind.Expedition) && c.Quests.FirstOrDefault(q => q.Id == quest.Id) is { } open)
+            typeof(ClientSession).GetMethod("HandInQuest", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(s, [quest, open, null, false]);
         return s.QuestCompleted(quest.Id);
     }
 
@@ -403,9 +415,10 @@ public sealed class NovicePaceTests
                 if (at > PeriodAttackCap(type, need)) strong.Add($"{q.Id} {item.Name} {type} need {need} attack {at}");
             }
         Assert.True(strong.Count == 0, "early quest weapons above the 2007 shop ladder: " + string.Join("; ", strong));
-        // nor any weapon of the catalog a low skill level may wear (shops, drops, crafting, gifts)
+        // nor any weapon of the catalog a low skill level may wear (shops, drops, crafting, gifts); what only the expeditions give has a ladder
+        // of its own (better than anything made or sold at its level, no better than the best made ten levels higher: OverlandRewardTests, OverlandPrizeTests)
         Assert.True(ItemCatalog.Names.Count(n => ItemCatalog.Text(n, "WearProp") == "RightHand" && ItemCatalog.Number(n, "AddAT") > 0) > 100, "the weapon catalog is not loaded");
-        var catalog = ItemCatalog.Names.Where(n => ItemCatalog.Text(n, "WearProp") == "RightHand" && ItemCatalog.Number(n, "AddAT") > 0)
+        var catalog = ItemCatalog.Names.Where(n => ItemCatalog.Text(n, "WearProp") == "RightHand" && ItemCatalog.Number(n, "AddAT") > 0 && !OverlandFinds.Given(n))
             .Where(n => ItemCatalog.Number(n, "AddAT") > PeriodAttackCap(ItemCatalog.Text(n, "GoodsType"), ItemCatalog.Number(n, "NeedSkillLevel")))
             .Select(n => $"{n} {ItemCatalog.Text(n, "GoodsType")} need {ItemCatalog.Number(n, "NeedSkillLevel")} attack {ItemCatalog.Number(n, "AddAT")}").ToList();
         Assert.True(catalog.Count == 0, "low-level weapons above the 2007 shop ladder: " + string.Join("; ", catalog));

@@ -1,0 +1,101 @@
+# A1, The Reader of Stones: a lime kiln in an old marble quarry below a temple, four in the afternoon
+use ../pieces.txt
+trail 1991003 athens-lime-kiln
+title The Lime Kiln
+size 56 56
+seed 4107
+climate mediterranean
+hour 16
+haze 0.18
+music 1006_1.ogg
+state slab there|gone
+sound SE4052 -14 -14 40
+sound SE4055 18 6 40
+sound SE4058 2 -20 40
+
+# the land: a floor cut into the hill, open to the south-east, where the way comes up
+hills 0.5 11
+quarry 15.5 8 2 open=150 wide=100 ledge=2.4 fall=0.07
+far 16
+level -7.5 7.5 4.5 soft=3
+level 0 1.5 3 soft=3
+
+layer grass SCENE/mahs027.bmp metres=5
+layer gravel SCENE/JQ005.bmp metres=3.5 patch=9,0.42
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=5 slope=0.75,1.15 side=yes
+spot gravel -5 6 8
+spot gravel 2 0 7
+spot gravel 8 5 6
+
+path 3.2 : 14 -29 | 12 -22 | 8 -14 | 4 -6 | 0 0 | -5 4
+path 2.6 layer=gravel : 4 -6 | 7 -1 | 8 3
+
+# the kiln, built against the quarry's wall
+set kiln -8.2 10.8 turn=140
+  lathe SCENE/br017.bmp 0 -0.4 0 sides=18 metres=2.6 : 3.1 0 | 2.95 1.6 | 2.6 3.2 | 2.35 4.6 | 2.45 4.75 | 2.4 5.0 | 1.75 5.0 | 1.6 4.3
+  disc SCENE/di03.bmp 0 4.1 0 1.7 tint=1,0.62,0.35 glow=0.6
+  arch SCENE/bslnshi0002.bmp SCENE/di03.bmp 0 -0.1 2.9 1.3 1.7 0.5 tint=1,0.5,0.14 glow=1 fade=0.12 stones=0.34
+  lamp fire 0 0.8 3.7 7 1.1
+  lamp fire 0 5.4 0 4 0.7
+  lamp flames 0 0.05 3.3 0.9 1
+  lamp flames -0.35 0.05 3.25 0.6 1
+  lamp flames 0.35 0.05 3.25 0.65 1
+  lamp smoke 0 4.2 0 2.6 1.35
+end
+
+# fuel and lime beside it
+prop 4000628 -3.9 12.0 turn=50 up=0.45 block=no
+prop 4000617 -12.8 -4.6 turn=40
+prop 4000617 11.6 -9.4 turn=110
+prop 4000617 -8.5 -9.8 turn=10
+prop 4000628 -4.4 12.2 turn=20
+prop 4000628 -3.4 11.2 turn=75
+prop 4000554 -4.0 8.2
+prop 4000555 -9.8 6.2 turn=30
+prop 4000556 -10.3 5.6 turn=80
+prop 4000562 -3.3 7.4 turn=30 block=no
+prop 4000827 -9.0 5.0 block=no
+prop 4002055 -9.7 4.6 block=no
+prop 4001130 -11.0 3.4 turn=60
+prop 4000388 -12.6 0.2 turn=80
+prop 4000390 3.0 13.2 turn=10
+
+# the cart with the slab leaning on it
+set cart -1.4 4.6 turn=-30
+  prop 4002036 0 0
+  relief when=slab=there SCENE/JQ009.bmp 0.2 0 -1.35 0.8 1.25 thick=0.13 turn=180 lean=-12 metres=2.5 words=ΦΙΛΤΩ_ΕΙΜΙ/ΤΑΧΕΙΑ_ΗΝ/ΘΑΣΣΩΝ_Ο_ΛΑΓΩΣ/ΕΩΣ_ΕΦΙΛΗΣΕ_ΜΕ at=-0.315,0.212 high=0.031 broken=0.26,0.17 : 0.2 1.2 0.012 0.255 1.03 0.011 -1.8 | 0.255 1.03 0.011 0.23 0.9 0.011 -1.7 | 0.23 0.9 0.011 0.3 0.76 0.01 -1.5 | 0.3 0.76 0.01 0.4 0.7 0.009 -1.3 | 0 1.05 0.085 0 1 0.07 3.5 | 0 1.03 0.058 0 0.985 0.044 6 | 0 0.95 0.03 0 0.9 0.036 4 | -0.115 0.87 0.045 0.115 0.87 0.045 5 | 0 0.85 0.1 0 0.63 0.1 5.2 | 0 0.62 0.115 0 0.36 0.165 5 | -0.07 0.32 0.034 -0.075 0.3 0.034 6.5 | 0.07 0.32 0.034 0.075 0.3 0.034 6.5 | -0.15 0.85 0.042 -0.165 0.68 0.038 6 | -0.165 0.67 0.038 0 0.645 0.034 8.5 | 0.15 0.85 0.042 0.17 0.73 0.038 6 | 0.17 0.72 0.036 0.06 0.69 0.032 8 | -0.05 0.715 0.05 0.05 0.755 0.044 10 | 0.085 0.81 0.033 0.1 0.8 0.028 10.5 | 0.075 0.84 0.013 0.05 0.93 0.011 9.5 | 0.095 0.84 0.013 0.095 0.935 0.011 9.5 | -0.022 1.03 0.009 -0.021 1.03 0.009 -0.7 | 0.022 1.03 0.009 0.021 1.03 0.009 -0.7 | -0.014 0.985 0.006 0.014 0.985 0.006 -0.6 | -0.1 0.6 0.011 -0.14 0.35 0.014 -1.5 | -0.05 0.61 0.011 -0.07 0.35 0.014 -1.5 | 0 0.6 0.011 0 0.35 0.014 -1.5 | 0.05 0.61 0.011 0.07 0.35 0.014 -1.5 | 0.1 0.6 0.011 0.14 0.35 0.014 -1.5 | -0.1 0.625 0.01 0.1 0.625 0.01 -1.2
+end
+
+# what is left of the temple
+set drums 9.2 3.6 turn=25
+  lathe SCENE/JQ009.bmp 0 -0.1 0 sides=16 metres=1.6 : 0.62 0 | 0.6 1.05 | 0 1.05
+  lathe SCENE/JQ009.bmp 0.04 0.95 0.03 sides=16 metres=1.6 : 0.6 0 | 0.58 0.95 | 0 0.95
+  lathe SCENE/JQ009.bmp -0.02 1.9 0.05 sides=16 metres=1.6 : 0.58 0 | 0.56 0.9 | 0 0.9
+  lathe SCENE/JQ009.bmp 3.0 -0.12 0.8 sides=16 metres=1.6 : 0.62 0 | 0.6 0.8 | 0 0.8
+  lathe SCENE/JQ009.bmp -2.4 -0.1 -1.2 sides=16 metres=1.6 lie=yes turn=65 : 0 0 | 0.6 0 | 0.58 1.1 | 0 1.1
+  lathe SCENE/JQ009.bmp 1.6 -0.1 -2.5 sides=16 metres=1.6 lie=yes turn=-20 : 0 0 | 0.58 0 | 0.56 0.9 | 0 0.9
+  box SCENE/JQ004.bmp 4.4 -0.1 2.6 1.3 0.6 0.9 turn=12 rough=0.05
+  box SCENE/JQ004.bmp 4.5 0.48 2.6 1.0 0.5 0.8 turn=31 rough=0.05
+  box SCENE/JQ004.bmp -0.8 -0.1 2.9 1.6 0.45 0.8 turn=80 rough=0.05
+end
+wall SCENE/024/001/kxj030.bmp 0.6 0.9 tint=1.5,1.45,1.32 : 15.5 -12 | 17 -18 | 17.5 -27
+wall SCENE/024/001/kxj030.bmp 0.6 0.9 tint=1.5,1.45,1.32 : 5.5 -18 | 7 -23 | 8.5 -28
+
+rocks SCENE/JQ008.bmp 44 0.3 1.5 0 0 18 beyond=11 keep=0.9 metres=1.6
+rocks SCENE/JQ008.bmp 12 0.3 0.9 0 0 12 keep=0.9 metres=1.6
+rocks SCENE/JQ008.bmp 9 1.4 3.0 0 0 26 beyond=16 keep=1.5 metres=2.5
+
+scatter pine,pine-tall,pine-broad 46 0 0 56 beyond=20 keep=3 apart=4 steep=0.8 size=0.6,1.05
+scatter thicket 60 0 0 44 beyond=15 keep=2.2 apart=1.6 steep=1.2 size=0.13,0.3
+scatter thicket 5 8 -12 9 keep=2.2 apart=2 size=0.12,0.2
+grass 4 2.2 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=gravel,path,cliff patch=6,0.66
+grass 5 0.5 frames=1,2,9,13,15 bare=gravel,path,cliff patch=9,0.5
+
+place entrance 12.6 -24 -20
+place packmaster 7.6 -16.4 60
+place stamatis -4.4 6.2 130
+place crusius 0.4 2.4 150
+thing slab -0.8 3.4 1.2 kind=look when=slab=there
+thing kiln -6.4 8.6 1.6 kind=look
+thing drums 8.2 1.6 1.4 kind=look

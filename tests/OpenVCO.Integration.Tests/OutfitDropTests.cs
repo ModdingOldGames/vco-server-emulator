@@ -16,8 +16,9 @@ public sealed class OutfitDropTests(ServerFixture fixture)
     public void Every_piece_exists_for_a_boss_that_stands_there()
     {
         GameData data = fixture.Server!.Context.Data;
-        Assert.Equal(4, Gameplay.Outfits.Count);
-        foreach (OutfitDrop drop in Gameplay.Outfits)
+        List<OutfitDrop> outfits = Gameplay.Outfits.Where(drop => ItemCatalog.NeedSex(drop.Items[0]) != null).ToList();
+        Assert.Equal(4, outfits.Count);
+        foreach (OutfitDrop drop in outfits)
         {
             MonsterDefinition boss = Assert.Single(data.Monsters.Values, m => m.Scene == drop.Scene && m.Name == drop.Monster);
             Assert.Same(drop, Gameplay.OutfitsOf(boss));
@@ -33,6 +34,24 @@ public sealed class OutfitDropTests(ServerFixture fixture)
             // a bot finds its own profession's piece only, and without a profession none
             foreach (int route in new[] { 1, 2, 3, 4, 5 }) Assert.Equal(route, ProfessionOutfits.RouteOf(Assert.Single(drop.For(true, route))));
             Assert.Empty(drop.For(false, 0));
+        }
+    }
+
+    /// <summary>The off-hand blades two pirates leave: for everybody, and seldom.</summary>
+    [Client070InstallFact]
+    public void The_pirates_blades_exist_for_a_monster_that_stands_there()
+    {
+        GameData data = fixture.Server!.Context.Data;
+        List<OutfitDrop> blades = Gameplay.Outfits.Where(drop => ItemCatalog.NeedSex(drop.Items[0]) == null).ToList();
+        Assert.Equal(3, blades.Count);
+        foreach (OutfitDrop drop in blades)
+        {
+            MonsterDefinition pirate = Assert.Single(data.Monsters.Values, m => m.Scene == drop.Scene && m.Name == drop.Monster);
+            Assert.Same(drop, Gameplay.OutfitsOf(pirate));
+            Assert.InRange(drop.ChancePercent, 1, 5);
+            Assert.All(drop.Items, blade => Assert.True(ClientSession.OneHandedBlade(blade), blade));
+            Assert.All(drop.Items, blade => Assert.InRange(ItemCatalog.Number(blade, "NeedSkillLevel"), 1, pirate.Level));
+            foreach (bool female in new[] { false, true }) Assert.Equal(drop.Items, drop.For(female, 0));
         }
     }
 

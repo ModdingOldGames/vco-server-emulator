@@ -350,7 +350,7 @@ client sets (`data/game/generated` = 0.70, `data/game/generated-121` = beta 1.21
 | Hand-made Athens monsters (data/game/monsters.json) | ad-hoc | research stats and silver ranges, research loot tables | medium |
 | Loot | keyword tables | `research:<name>` tables from the research drops (body parts become items, equipment only if the server knows it; chances [low]); the Tomb Raider Leader drops the Key of the Pyramid | medium (chances low) |
 | Dungeons | curated guesses per instance | 2007 open-world floors (no instancing before 2008): Pyramid 1F/2F (1032021/1032022), Sicily Caves 1508008, Mallorca Caves 1508018, Crete maze 1F-3F (1505005-7), Goree 1038020, Taj Mahal 1048020, Borobudur -> Semarang Suburb 1051999 (no scene), Shogun's Residence 1056020, Tomb of the Living Dead -> Beijing Suburb 1058999 (no scene), Imperial Mausoleum 1F 1058020 and 2F 1058021 with the boss floor's Guardian Beast (the client has two floor scenes), plus Madagascar cave, Congo Jungle, Santa Maria, Taiwan, Mallorca inland | medium (spawn counts low) |
-| Dungeon entrances | Pyramid via 1032020 (no walk patch) | Alexander Suburb -> Pyramid Passage directly, needs the Key of the Pyramid (`SceneLink.RequiredItem`); 1032020 hangs off the passage; Goree charges 100,000 silver (`SceneLink.Fee`, StrategyWiki [medium]); Taj Mahal entrance at the research spot (-314.6, -172.9) of Bombay Suburb | high / medium |
+| Dungeon entrances | Pyramid via 1032020 (no walk patch) | Alexander Suburb -> Pyramid Passage directly, needs the Key of the Pyramid (`SceneLink.RequiredItem`); 1032020 hangs off the passage; Goree charges 100,000 silver (`SceneLink.Fee`, StrategyWiki [medium]; the guard's question before he takes them is ours: no source says whether the game asked, the VCO Almanac 1.09 of 2008 says only "Entry through Dakar NPC"); Taj Mahal entrance at the research spot (-314.6, -172.9) of Bombay Suburb | high / medium |
 | Models of humanoid monsters | guesses | still guesses: client-named models where they exist, else unnamed 33240xx families grouped by animation/height (`ResearchCreatures` says which) | low |
 | Skills | 8 phase-2 skills (7 free) | 7 incl. Voyage, the 7th costs 5,000,000; XP 50(L+1)^3 checked against all research rows | high |
 | Skill titles | 500 silver | first milestone Lv 11: 3,500 silver, +35 reputation; the Lv 31/51/71/91 fees (60,000 / 280,000 / 840,000 / 1,800,500, +600/2,800/8,400/18,000 rep) are in rules.json `TitleFees` | high |
@@ -1030,7 +1030,7 @@ Source ("HP refit", "rewards refit", "was ...") and stays [estimate]/[low]. Repo
   give later/0.70 = **1.04** (geometric mean, all within 15 %: stable). Open-world low-level video HP is exactly 2x ours
   (BBO-era doubling), so it is not converted.
 - 18 still-estimated Hurricane monsters get HP = median clear reading / 1.04 [low] (readings marked uncertain/partly hidden
-  are skipped; a result above 8x or below 1/4 of ours is rejected). E.g. cliff valley lions 46,745 -> 145,924, Deinonychus and
+  are skipped; a result above 8x or below 1/4 of ours is rejected). Since 2026-12-30 (owner) seven kinds of the Cliff valley keep our estimate (`CliffValleyEstimates`: both lions, Grey-winged vulture, Deinonychus, Stegosaur, Barbarian beast trainer, Barbarian Witch), because with the videos' HP a lone captain could not beat them; the readings below were the values before. E.g. cliff valley lions 46,745 -> 145,924, Deinonychus and
   Stegosaur ~47,000 -> 324,084, Barbarian chieftain Patty 480,918 -> 717,477, Dante 508,647 -> 628,838, Cave manis 41,512 ->
   72,020, crocodiles about equal. Seven monsters with only unclear readings keep theirs (lion king, Giant vulture, the two
   Hoiins, War Dancer, Grave zombie, Grave blood corpse).
@@ -1660,7 +1660,10 @@ docs/research/bbo-wiki-crossref-merchants-world.md.
 notebook and the 2009 wiki rows) sets DFG/DFGMax and Weight of 727 worn articles that still had the placeholders
 (DFGMax 100, weight 3 / 2 / 1): 2009 wiki 79, BBO tooltip 249 / 245, class model [estimate] 327 / 364. Quest jewellery seen
 in BBO takes the BBO stats and level (24 articles, no 0.70 source); quest weapons/outfits are only capped at BBO (17
-values). Model and tables: [gear-progression.md](gear-progression.md); decisions: [research/bbo-wiki-crossref-items.md](research/bbo-wiki-crossref-items.md).
+values). Since 2026-12-29 the same step reads `made_weapon_variants_070.csv`: attack and needed skill of the 76 better kinds of the
+plain weapons (Broad, Light, High-Level, Rapid-fire, Accurate), which had been copies of the plain ones. Five are BBO's own
+(checkpoint 20261229T0550Z), 71 come from the later Fandom tables (low trust; their ratio to the plain weapon agrees with the
+five); ledger: docs/values/made-weapons.csv. Model and tables: [gear-progression.md](gear-progression.md); decisions: [research/bbo-wiki-crossref-items.md](research/bbo-wiki-crossref-items.md).
 
 ## No timed items, no cash shop (`data/game/no-cash-shop.json`, `CashShopPolicy`, 2026-12-17)
 
@@ -1910,10 +1913,43 @@ ordinary monsters of each kind stand there in the end. The numbers are ours [est
   people, the ways between the gates, seats, plants, finds and planned camps, and off walls and the edge of the map. Where a scene has kinds of
   different levels, a new group stands in the part its kind already lives in.
 * **What stays.** Elites, bosses, treasure guardians and every monster that stood there before keep their place and values. Only the respawn
-  of the ordinary ones grows.
+  of the ordinary ones grows. (The Crete Maze, Goree, Sicily and Mallorca are the exception for places, next points.)
+* **Crete Maze: singly** (owner's decision 2026-12-29, `Singly` in the file, `MonsterGroups.Scatter`). BBO's stand 10.0, 7.2 and 6.3 m from the
+  next (median, floors 1-3), nine of ten groups no larger than 2 or 3. All ordinary ones of the three floors, also the twelve that stood there
+  before, now stand in loose pairs at that distance, spread evenly: the farthest walkable spot is 52, 62 and 52 m from a monster (was 94, 113 and
+  85). They keep 26 m from gates and arrivals, 20 m from bosses, 24 m from people, the treasure guardians and the place of the tamable spiders on
+  floor 2, and stand on reachable ground off the walls. Numbers, values and return times are as before. Two notice a captain at one place, no longer four (three at the treasure, when its
+  guardians are out). Truly even spacing would put the same number about 40 m apart, so 6-10 m and no empty ground together only work as pairs.
+* **Goree Island Dungeon, Sicily Caves, Mallorca Caves: singly too** (owner's second decision 2026-12-29, the same rule). BBO 5.8, 6.5 and 5.5 m to
+  the next, ours 5.8, 6.5 and 5.9 (was 3.0, 3.5 and 4.0); Sicily rests on only 5 visits. The farthest walkable spot is 61, 50 and 55 m from a monster
+  (was 86, 84 and 74). They also keep 24 m from the people of the companies' stories (`story-monsters.json`: Goree's wardens, level 38 among level
+  65). Wherever they roam, at most two can notice a captain at one place; one of the lowest level there, in gear ten levels behind, wins 20 of 20
+  simulated fights against two of any kind (`MonsterDensityTests`). Every other dungeon keeps its groups.
 * **Respawn.** Three times as long is the rule. Where a lone captain or a party of five would earn more than about 5 % less an hour, the
   factor is smaller (decided by the coordinator within the owner's yes). Calculated, not played: skill and shop gear at the monster's level, 8 s between fights,
   rest when a fight could be lost, the real walking ways.
+* **BBO's numbers at BBO's spots** (owner's decision 2026-12-29: "the amount of monsters close to what is being scanned in bbo"; `Spots`, `Strong`
+  and `AtOnce` in the file, `MonsterGroups.AtSpots`). The three floors of the Crete Maze, Goree, Madagascar Cave and Sicily Caves have as many
+  ordinary and strong monsters as BBO shows at one time, each as near to its spot there as the rules allow; the open country got BBO's
+  strong ones (Tomb Raider Leaders, Queen Bees, Giant Lords, White-eyed Tigers, Wolf Lords). This replaces the "singly" places above for these six.
+  BBO's figure is the most proven to be alive together at one moment of a walk (scene serial numbers). On these six floors that walk came within
+  sight of every place where a monster was ever seen, so it holds for the whole floor and nothing is added beyond it; figure, ours, share walked and
+  visits: `docs/values/world.csv` and `docs/bbo-density-1229.csv`. The most of each kind may not be added up (74, 75, 83 and 131 for 51, 66, 70 and 121 on the
+  maze floors and in the Madagascar Cave): they come from different moments, and about four in ten places are filled again by another kind. Return
+  times stay, and nothing was lowered to make up for the quicker levelling.
+* **No limit on how many come at once** (owner 2026-12-30: "I think there should be no limit", "its ok if they are harder, players can always take
+  bots"). From 2026-12-29 on at most two could come at one place, which had moved many away from BBO's spots and left 21 out of the Madagascar Cave;
+  they stand at the spots now. A monster still keeps off walls, gates, arrivals, people, story and quest places, treasure guardians and tamable
+  animals, and no two of a kind stand on two sides of one wall. `MonsterDensityTests` and `LoneWalkTests` write down how many come.
+* **Taj Mahal and Mallorca Caves: our estimate** (approved by the owner 2026-12-30, `Estimate` in the file). BBO has no scan of the Taj Mahal, and of the
+  Mallorca Caves only the entry was walked (12 %). Both have about twice as many ordinary monsters as before: 48 for 24 and 60 for 30, bosses and
+  the six Vampire Bats unchanged. The numbers and places are ours, spread evenly over the whole floor, each kind near where it lived before, so
+  that at most two can come at once (`AtOnce`; not a rule any more, but with no scanned spots to go to they stay there). The Taj Mahal stood in groups of four before. The Mausoleum waits.
+* **Found weapons of the added strong ones: 4 % each** (coordinator 2026-12-29, `StrongWeapons` in the file). BBO: 14 weapons in 298 chances, a
+  chance being one opened parcel times one weapon line of our table, so 4.7 % (95 % range 2.8-7.7) over eleven strong kinds. No kind has 100
+  parcels; Queen Bee, Giant Lord and White-eyed Tiger have none, 4 % is carried over to them. The strong ones that stood there before keep our 30 %.
+  Both are one kind with the same values: the added ones have the loot table `research:<kind>:further`, in which only the weapon lines differ.
+  Trophies, silver, experience and map pieces are the same.
 * **Not counted elsewhere.** The added monsters carry `Further`: bounties and deck pirates take the usual strength of a level from the
   monsters that were there before, or a fuller field would change every bounty. Athens' animals are hand-made (`data/game/monsters.json`,
   respawn written there); the further ones stand beside them.
@@ -1923,14 +1959,14 @@ ordinary monsters of each kind stand there in the end. The numbers are ours [est
 
 | Scene | Place | Ordinary monsters | Respawn times |
 |---|---|---|---|
-| 1505005 | First Floor of Crete Maze | 24 | 3 |
-| 1505006 | Second Floor of Crete Maze | 29 | 3 |
-| 1505007 | Third Floor of Crete Maze | 32 | 1.75 |
-| 1503018 | Madagascar Cave | 53 | 1 |
-| 1038020 | Goree Island Dungeon | 34 | 1.5 |
-| 1508008 | Sicily Caves | 21 | 2 |
-| 1508018 | Mallorca Caves | 30 | 1.5 |
-| 1048020 | Inside Taj Mahal | 24 | 3 |
+| 1505005 | First Floor of Crete Maze | 46 | 3 |
+| 1505006 | Second Floor of Crete Maze | 64 | 3 |
+| 1505007 | Third Floor of Crete Maze | 55 | 1.75 |
+| 1503018 | Madagascar Cave | 110 | 1 |
+| 1038020 | Goree Island Dungeon | 77 | 1.5 |
+| 1508008 | Sicily Caves | 41 | 2 |
+| 1508018 | Mallorca Caves | 60 | 1.5 |
+| 1048020 | Inside Taj Mahal | 48 | 3 |
 | 1056020 | Shogun's Residence | 21 | 1.5 |
 | 1032021 | Pyramid Passage | 26 | 1 |
 | 1032022 | Pyramid Top Level | 39 | 1 |

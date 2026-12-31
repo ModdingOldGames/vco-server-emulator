@@ -33,8 +33,10 @@ when the player moves, as in 0.70; the resumed harvest starts it again).
   `NpcFinder.TalkReach` (2.1 m), inside the 2.5 m within which the client opens an NPC menu (`NpcDialogPanel.InRange`).
   A route that ends short (an exit's clearance, a blocked cell) walks up to him again, to an open spot beside him when his
   own cell is blocked; after 4 tries it stops with "could not get within talking distance" instead of a silent "Talking".
-- **Doors.** A door the server refuses ("The tavern is closed.", "You need the ...", "Passing costs ...") stops the walk
+- **Doors.** A door the server refuses ("The tavern is closed.", "You need the ...", "The guard asks ...") stops the walk
   at once with the server's line; a door that neither opens nor answers is given up after 4 tries (it waited 240 s).
+  A door with a price (Goree, 100,000 silver) asks first: the walk stops at the question and never answers it.
+  So does a task that takes 100,000 silver or more, when the walk ends at the person who waits for it.
 
 ## Land auto farm (`FarmBehaviour`, `FarmSettings`)
 
@@ -52,7 +54,8 @@ when the player moves, as in 0.70; the resumed harvest starts it again).
   - Rest below RestBelow % until RestUntil %.
   - Run away below FleeBelow % HP, by default only when no HP potion is left (FleeWithPotions). The character runs 20 m
     away from the attacker. Once safe it rests; if it is cornered for 25 s it fights on.
-- **Loot.** Goods lying within the radius are picked up.
+- **Loot.** Goods lying within the radius are picked up. Treasure map pieces are taken even with "Leave heavy items" on or the load over the
+  "Weight Warning Line".
 - **Ends when:** knocked out (StopOnKnockOut), the scene changes, or the kill or minute limit is reached. A click of the
   player's own in the world pauses it (see above).
 
@@ -67,6 +70,9 @@ when the player moves, as in 0.70; the resumed harvest starts it again).
   | Aggressive | 30 % of gun range | Rams with the US_BUMP stunt within 25 m (Ram). |
   | Defensive | — | Only answers ships that hit this ship. |
 
+- **Steering** (2026-12-29). A ship turns only 5 to 10 degrees a second, so she takes the side the target is on already and leans
+  her course towards or away from it to hold the distance. With the target on the quarter or astern she lets the way off and
+  swings almost on the spot: circling at speed, a pirate who follows stays where no gun bears.
 - **Range and arc.** Gun range and arc come from SeaEvent Arc. "out of range" notices shrink the range used; "firing arc"
   notices steer again at once.
 - **Targets.** Within HuntRadius (0 = only attackers), up to LevelsAbove the own Sea Battle level. Priority: nearest,
@@ -99,6 +105,18 @@ A route is a loop of stops (ports, id = scene / 1000). At each stop the captain 
 Then it travels to the next stop over the atlas route: it walks to the NPC, asks the docker to sail, sails and lands.
 
 **Rounds.** A route runs for Rounds rounds (0 = until stopped), optionally until its quests are completed.
+
+- **Goods only.** A round is over when the last stop is left. Goods bought there for the first stop stay aboard after the last round;
+  let a route begin where it buys.
+- **With quests.** While goods bought for one of its quests are aboard, the round goes on: it ends where they are handed in. After the
+  last round the captain sails there and does nothing else on the way that the quest does not need (no new quest, no trade goods
+  bought; supplies only for a voyage that follows). If the goods cannot be handed in on two more ways round, the route stops and says so.
+- **Quests done.** When all quests of a route are completed, cannot be taken again now, and it has no goods to trade, it stops where it is.
+  The same when their givers refuse them (level, too many quests): he asks once and says so.
+- **Quests that can be repeated.** They are taken again while rounds are left, when the server offers them again (nearly all after 24
+  hours); not after the last round.
+- **Stop and Resume.** Resume keeps the rounds done. After a restart of the game a route is started at its first stop with its rounds
+  at 0; goods still aboard are handed in there.
 
 **At sea:**
 

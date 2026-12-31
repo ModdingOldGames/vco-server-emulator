@@ -1,0 +1,50 @@
+[
+  {
+    "Name": "OVR12514",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 191623,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 44,
+    "Ingredients": [
+      {
+        "Name": "OVR12510",
+        "Amount": 2,
+        "Level": 5
+      },
+      {
+        "Name": "OVR12513",
+        "Amount": 2,
+        "Level": 5
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR12506",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): palm nut soup of Accra"
+  },
+  {
+    "Name": "OVR12515",
+    "Category": "SKILL_FOUNDRY",
+    "Photo": 190670,
+    "Amount": 1,
+    "Seconds": 3,
+    "SkillLevel": 44,
+    "Ingredients": [
+      {
+        "Name": "IDName00003826",
+        "Amount": 2,
+        "Level": 3
+      },
+      {
+        "Name": "OVR12512",
+        "Amount": 2,
+        "Level": 5
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR12507",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): brass beetle of Accra"
+  }
+]

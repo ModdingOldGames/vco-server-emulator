@@ -52,8 +52,11 @@ public sealed partial class ClientSession
         string signature = string.Join(";", marks.Select(mark => $"{mark.Npc}:{mark.Quest}:{mark.State}"));
         if (signature == _questMarksSent) return;
         _questMarksSent = signature;
-        SendTable(ProgressTables.QuestOffers, marks.Select(mark => new object[] { mark.Npc, mark.Quest, mark.State, DialogueText(mark.Name) }));
+        SendTable(ProgressTables.QuestOffers, marks.Select(mark => new object[] { mark.Npc, mark.Quest, mark.State, DialogueText(mark.Name), QuestAnswer(mark.Quest) }));
     }
+
+    /// <summary>The number of a task's answer in the dialogue of its giver.</summary>
+    private int QuestAnswer(int quest) => QuestBook.Find(quest) is { } task ? FirstQuestOption + QuestBook.IndexOf(task) : 0;
 
     /// <summary>After a stat refresh: the marks again only when a level that gates tasks moved (QuestAvailable's minimums).</summary>
     private void RefreshQuestMarks()

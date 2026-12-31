@@ -32,6 +32,11 @@ public sealed partial class ClientSession
     private long _helmHeldUntil;
     private (float X, float Z)? _heldOrder;
 
+    /// <summary>When the ram charge under way began (0 = none). In its first seconds an order waits as in every stunt (the click
+    /// that chose the target must not end it); after that it breaks the charge off [server].</summary>
+    private long _ramStarted;
+    private const int RamHoldMilliseconds = 3000;
+
     /// <summary>True while a ram charge, a grapple or boarders hauling the ship alongside hold the helm.</summary>
     public bool HelmHeld => _helmHeldUntil > GameClock.TickCount64;
 
@@ -47,6 +52,7 @@ public sealed partial class ClientSession
     {
         _helmHeldUntil = GameClock.TickCount64 + (long)(Math.Max(0.5f, seconds) * 1000);
         _heldOrder = null;
+        _ramStarted = 0;
         ClearRoute();
         return ++_helmSerial;
     }
@@ -56,6 +62,7 @@ public sealed partial class ClientSession
     {
         if (serial != _helmSerial) return;
         _helmHeldUntil = 0;
+        _ramStarted = 0;
         if (_heldOrder is not { } order) return;
         _heldOrder = null;
         if (Mover != null && InWorld && AtSea) MoveTo(order.X, order.Z);
@@ -67,6 +74,7 @@ public sealed partial class ClientSession
         if (_helmHeldUntil == 0) return;
         _helmSerial++;
         _helmHeldUntil = 0;
+        _ramStarted = 0;
         _heldOrder = null;
     }
 
@@ -74,6 +82,12 @@ public sealed partial class ClientSession
     private bool HoldsOrder(float x, float z)
     {
         if (!AtSea || !HelmHeld) return false;
+        // a long charge can be broken off: "Right-click sea surface to cancel Ramming" (BBO)
+        if (_ramStarted > 0 && GameClock.TickCount64 - _ramStarted >= RamHoldMilliseconds)
+        {
+            RamMissed(_helmSerial, "You break off the ram.");
+            return false;
+        }
         _heldOrder = (x, z);
         return true;
     }
@@ -138,8 +152,8 @@ public sealed partial class ClientSession
 
     // ---------------------------------------------------------------- ramming charge
 
-    /// <summary>The target within 40 degrees of the bow: the charge proper. Further off she turns first at a share of cruise
-    /// (a ship at ram speed turns a circle wider than the ram reach and would never close).</summary>
+    /// <summary>The target within 40 degrees of the bow: the charge proper. Further off and nearer than her turning circle is
+    /// wide she comes round first at a share of cruise (at full speed she would circle it and never close).</summary>
     private const double RamBowOnTenths = 400;
     private const float RamTurningShare = 0.4f;
 
@@ -147,10 +161,10 @@ public sealed partial class ClientSession
     {
         string enemy = npc != null ? npc.Definition.Name : player!.ShipName;
         float cruise = ShipSpeed;
-        float charge = MathF.Max(cruise * Math.Max(100, Pvp.RamChargeSpeedPercent) / 100f, cruise + 1f);
+        float charge = cruise * Math.Max(100, Pvp.RamChargeSpeedPercent) / 100f;
         int serial = HoldHelm(Pvp.RamChargeSeconds + Pvp.RamRecoilSeconds + 1f);
         int scene = Scene;
-        long started = GameClock.TickCount64;
+        long started = _ramStarted = GameClock.TickCount64;
         (float X, float Z)? aimed = null;
         int planned = -1;
         bool wasBowOn = false;
@@ -194,18 +208,18 @@ public sealed partial class ClientSession
             // with the bow on it does she pile on all sail for the blow
             double off = Math.Abs(RelativeBearing(Mover.HeadingNow(), at.X - x, at.Z - z));
             bool bowOn = off <= RamBowOnTenths;
-            float speed = bowOn ? charge : MathF.Max(1.5f, cruise * RamTurningShare);
+            float circle = 2f * cruise / (Math.Max(10, ShipTurnRate) * MathF.PI / 1800f);
+            float speed = bowOn || distance > circle ? charge : MathF.Max(1.5f, cruise * RamTurningShare);
             bool arrived = RouteLegsLeft == 0 && Mover.SecondsLeft <= 0f;
             if (aimed == null || planned != _routeSerial || arrived || bowOn != wasBowOn || SeaDistance(aimed.Value.X, aimed.Value.Z, ax, az) > (bowOn ? 1.5f : 4f))
             {
                 wasBowOn = bowOn;
                 SailStunt(ax, az, speed, s =>
                 {
-                    // helm hard over and full way on at the blow: no braking before the goal
-                    s.TurnRate = Math.Clamp(s.TurnRate * Math.Max(100, Pvp.RamTurnPercent) / 100, 30, 3600);
-                    // the helm is put over at once (a re-aim every 0.15 s must not start the turn from rest again)
-                    s.TurnAccelerationSeconds = 0.2f;
-                    s.TurnDecelerationSeconds = 0.2f;
+                    // full way on at the blow: no braking before the goal. The bow turns no faster than on any course (BBO:
+                    // the same rate in a charge; it was twice the ship's)
+                    s.TurnAccelerationSeconds = 0.6f;
+                    s.TurnDecelerationSeconds = 0.6f;
                     s.AccelerationSeconds = Math.Max(0.1f, Pvp.RamAccelerationSeconds);
                     s.DecelerationSeconds = 0.05f;
                     s.ArrivalShare = 1f;
@@ -231,19 +245,18 @@ public sealed partial class ClientSession
     private void RamStrike(int serial, int level, SeaNpcState? npc, ClientSession? player, float x, float z, (float X, float Z) at)
     {
         RamStrikes++;
+        _ramStarted = 0;
         int force = Math.Max(1, ItemCatalog.Number(Character.ShipRam, "S/BumpPower", 20));
-        // the cruise speed, not the charge: the ram's damage is what it was before the charge was drawn
-        float speed = ShipSpeed;
+        // her speed over the ground at the blow and her whole hull (CombatRules.RamHull); +10 % a stunt rank above the first and
+        // the power of a better ram than the first (20) as before [estimate: BBO shows rank 1 and power 20 only]
+        float speed = MathF.Max(1f, Mover!.Speed);
         // Ramming (route passive): +N % ram damage.
-        int hull = RoutePercent("WORK_USKILL_ZJZS", (int)Math.Round(force * (1f + speed / 4f) * (100 + 10 * level) / 100f));
-        int crew = Math.Max(1, hull / 25);
+        int hull = RoutePercent("WORK_USKILL_ZJZS", (int)Math.Round((CombatRules.RamHull(speed, ShipHullMax) + Math.Max(0, force - 20) * (1f + speed / 4f)) * (90 + 10 * Math.Max(1, level)) / 100f));
         SetBumping(1);
         Sea.Later(2, () => { if (InWorld) SetBumping(0); });
         ShipEffect(npc != null ? npc.Definition.Id : player!.ObjectId, player, "bump", x, z);
         GainSkillExperience("SKILL_SEABATTLE", (long)hull * Rule.Skills.SeaBattleExperiencePerDamage * (npc != null ? Math.Max(0, npc.Definition.HitExperiencePercent) : 100) / 100);
         WearShipArm(ram: true, (int)Math.Ceiling(hull * Pvp.RamWearPercentOfDamage / 100.0));
-        int recoil = Math.Max(1, hull / 10);
-        if (ShipHull - recoil > Sea.Data.Rules.SunkDurability) SetShipHull(ShipHull - recoil);
         SystemMessage($"You ram the {(npc != null ? npc.Definition.Name : player!.ShipName)} for {hull} hull damage.");
         Log.Info(Tag, $"{Name} rams {(npc != null ? npc.Definition.Name : player!.Name)} for {hull}");
         if (npc != null)
@@ -252,13 +265,15 @@ public sealed partial class ClientSession
             byte[] number = SeaPackets.Volley(npc.Definition.Id, 1, 1, 1f, x, z, $"-{hull}", 0xff8000);
             byte[] plain = SeaPackets.Volley(npc.Definition.Id, 1, 1, 1f, x, z);
             foreach (ClientSession session in Sea.Sailors(Scene, Copy)) session.Send(session == this ? number : plain, "(ram lands)");
-            ApplySeaNpcDamage(npc, hull, 0, crew);
+            bool afloat = !npc.Dead;
+            ApplySeaNpcDamage(npc, hull, 0, 0);
+            if (afloat && npc.Dead && !SeaWorld.IsDrifter(npc.Definition)) Deed("ram");
         }
         else
         {
             player!.MarkAttacked();
             player.NoticeSeaAttacker(this);
-            player.TakeShipDamage(this, 1, 1, 1, player.ArmourRamTaken(player.RamTaken(hull)), 0, crew, x, z);
+            player.TakeShipDamage(this, 1, 1, 1, CombatRules.RamOnCaptain(player.ArmourRamTaken(player.RamTaken(hull)), player.ShipHullMax), 0, 0, x, z);
         }
         if (serial != _helmSerial || Mover == null) return;
         // the blow takes her way off: she sheers off from the target's side and coasts to a stop

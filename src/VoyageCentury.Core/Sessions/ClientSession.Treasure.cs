@@ -72,7 +72,7 @@ public sealed partial class ClientSession
 
     // guide: "Level of map does not equate level of treasure": own level, else lower [estimate: the split] (TreasureBook.NewMap,
     // shared with the population bots)
-    private TreasureMapRecord? NewTreasureMap(int level, int material) => Treasures.NewMap(level, material, Random.Shared);
+    private TreasureMapRecord? NewTreasureMap(int level, int material) => MapForTask(level, material, Random.Shared) ?? Treasures.NewMap(level, material, Random.Shared);
 
     private bool NearTreasureNpc(int target)
     {
@@ -216,6 +216,26 @@ public sealed partial class ClientSession
         return OpenDigs().Any(d => Near(d.Spot)) || TreasureMaps.Any(m => Treasures.Spots.TryGetValue(m.Spot, out TreasureSpot? s) && Near(s));
     }
 
+    /// <summary>True when a treasure map's or a Dig quest's cross lies near enough for a hint: the magnifier then looks for the treasure, not
+    /// for the ore or wood of the district the player crosses.</summary>
+    public bool NearACross()
+    {
+        if (Mover == null || AtSea || !Treasures.Present) return false;
+        (float x, float z) = Mover.Now();
+        float radius = Treasures.Rules.HintRadius;
+        bool Near(TreasureSpot s) => s.Scene == Scene && MathF.Sqrt((s.X - x) * (s.X - x) + (s.Z - z) * (s.Z - z)) <= radius;
+        return OpenDigs().Any(d => Near(d.Spot)) || TreasureMaps.Any(m => Treasures.Spots.TryGetValue(m.Spot, out TreasureSpot? s) && Near(s));
+    }
+
+    /// <summary>Whole sentences: "in the {0}" with a translated direction reads wrong in most languages.</summary>
+    internal static string StrangeIn(string direction) => direction switch
+    {
+        "north" => "Something is strange in the north.",
+        "south" => "Something is strange in the south.",
+        "east" => "Something is strange in the east.",
+        _ => "Something is strange in the west.",
+    };
+
     /// <summary>The land Explore skill: 20 SP, a hint, or the dig at the cross. False when there is nothing to explore for (no
     /// treasure map), so the magnifier keeps its plain search.</summary>
     public bool TreasureExplore(bool always)
@@ -250,11 +270,12 @@ public sealed partial class ClientSession
         {
             // ActGroup 315 "search0": looking about (the dig at the cross is 302 "gather0", the ground worked by hand)
             PlayAction(Context.Data.Actions.IndexOf("315") is >= 0 and int search ? search : 0, "(explore)");
+            Deed("hole");
             // the nearest cross, a map's or a Dig quest's, gives the hint
             (TreasureSpot Spot, float Distance)? near = here.Count > 0 ? (here[0].Spot, here[0].Distance) : null;
             if (digs.Count > 0 && (near == null || quested.Distance < near.Value.Distance)) near = (quested.Spot, quested.Distance);
             SystemMessage(near == null ? "Seems to be nothing here."
-                : near.Value.Distance <= book.Rules.HintRadius ? $"Something is strange in the {Compass4(near.Value.Spot.X - x, near.Value.Spot.Z - z)}."
+                : near.Value.Distance <= book.Rules.HintRadius ? StrangeIn(Compass4(near.Value.Spot.X - x, near.Value.Spot.Z - z))
                 // a task's cross has no map to look at: which way to go on
                 : digs.Count > 0 && near.Value.Spot == quested.Spot ? Compass4(near.Value.Spot.X - x, near.Value.Spot.Z - z) switch
                 {
@@ -311,6 +332,8 @@ public sealed partial class ClientSession
             Send(UiPackets.Found(discovery.Catalogue, discovery.Section), "(treasure found)");
             SendTable(ProgressTables.TaskFinding, [FindingRow(discovery)], clear: false);
         }
+        Deed("dig");
+        DeedMet("treasures", treasure.Key);
         AnnounceGain(treasure.Key, 1);
         SystemMessage($"Treasure! You dig up the {Context.Data.NameOf(treasure.Key)} (level {treasure.Level} treasure)."
             + (treasure.Kind == "art" ? " An identifier will authenticate it for reputation and silver." : ""), SystemMessageKind.Upgrade);
@@ -319,17 +342,17 @@ public sealed partial class ClientSession
     }
 
     /// <summary>The kill roll's treasure map piece (ClientSession.Gameplay RollLoot): land monsters of LandPieceMinLevel and up,
-    /// not summoned (guardians, boss adds), LandPieceDropPercent, one piece of a random kind. It goes to the spoils window
+    /// not summoned (guardians, boss adds), at LandPiecePercent, LandPieceAmount pieces of a random kind. They go to the spoils window
     /// with the monster's other loot ("Kill land monsters such as goats and wolves - random drop", treasure guide 2008-02-17
     /// line 7; "very rare", RU forum 2007-08 drop lists: Bellwether, Reindeer, Coyote, Wild Boar, Killer Bee, Tomb Raider
-    /// Swordsman) [estimate: rate and level floor].</summary>
+    /// Swordsman) [rate and amount: BBO live, docs/bbo-ingest-1229.md].</summary>
     private IEnumerable<(string Item, int Amount)> TreasurePieceLoot(MonsterDefinition monster)
     {
         TreasureRules rules = Treasures.Rules;
         // chests and other loot holders that are no spawned monster (Id 0) give none
         if (AtSea || rules.PieceItems.Count == 0 || monster.Id == 0 || monster.SummonedBy.Length > 0 || monster.Level < rules.LandPieceMinLevel) yield break;
-        if (rules.LandPieceDropPercent <= 0 || Random.Shared.NextDouble() * 100 >= rules.LandPieceDropPercent) yield break;
-        yield return (rules.PieceItems[Random.Shared.Next(rules.PieceItems.Count)], 1);
+        if (Random.Shared.NextDouble() * 100 >= rules.LandPiecePercent(monster)) yield break;
+        yield return (rules.PieceItems[Random.Shared.Next(rules.PieceItems.Count)], Math.Max(1, rules.LandPieceAmount));
     }
 
     /// <summary>A drifter broken up by this captain can yield pieces and a telescope.</summary>
@@ -338,6 +361,7 @@ public sealed partial class ClientSession
         SeaNpcDefinition definition = ship.Definition;
         TreasureDrifter? kind = Sea.DrifterKindOf(definition);
         TreasureRules rules = Treasures.Rules;
+        Deed("salvage");
         SystemMessage($"You break up the {definition.Name}.");
         SeaEvent(definition.Id, "Sank", 0, 0, definition.Level);
         bool recoveredTelescope = kind != null && RecoverDrifterTelescope(kind);
@@ -386,7 +410,11 @@ public sealed partial class ClientSession
         TreasureRules rules = Treasures.Rules;
         if (rules.PieceItems.Count == 0 || percent <= 0 || Random.Shared.NextDouble() * 100 >= percent) return;
         string piece = rules.PieceItems[Random.Shared.Next(rules.PieceItems.Count)];
-        if (!HasRoomFor(piece) || !ReceiveIntoBag(piece, Context.Data.PhotoOf(piece), 1, note)) return;
+        if (!HasRoomFor(piece) || !ReceiveIntoBag(piece, Context.Data.PhotoOf(piece), 1, note))
+        {
+            SystemMessage("Your bag is full: the spoils are lost.", SystemMessageKind.Prompt);
+            return;
+        }
         AnnounceGain(piece, 1);
     }
 

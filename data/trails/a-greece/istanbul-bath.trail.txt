@@ -1,0 +1,125 @@
+# Istanbul 7, A Bath on the Wrong Side of the Hill: an aqueduct in the morning, a small domed bath house that has no business there
+use ../pieces.txt
+use pieces.txt
+trail 1991107 istanbul-bath
+title The Aqueduct
+size 68 68
+seed 7717
+climate mediterranean
+hour 8.4
+haze 0.22
+music 1006_1.ogg
+sound SE4055 0 12 50
+state fight off|on|won
+state water city|ditch
+hills 0.45 12
+hump -30 14 16 6
+hump 32 16 16 6
+far 22
+level 0 5 11 soft=5
+layer turf SCENE/ylsd011.bmp metres=5 tint=0.92,1.06,0.78
+layer earth SCENE/JQ005.bmp metres=2.6 patch=8,0.35
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.75,1.15 side=yes
+path 3.6 : 2 -40 | 2 -24 | 0 -12 | 0 -2 | 1 6
+set arches 0 15 turn=180
+  box SCENE/kxj08.bmp -16 -1.5 0 1.9 7.5 2.4 metres=3.2 tint=1.15,1.1,1
+  box SCENE/kxj08.bmp -9.6 -1.5 0 1.9 7.5 2.4 metres=3.2 tint=1.15,1.1,1
+  box SCENE/kxj08.bmp -3.2 -1.5 0 1.9 7.5 2.4 metres=3.2 tint=1.15,1.1,1
+  box SCENE/kxj08.bmp 3.2 -1.5 0 1.9 7.5 2.4 metres=3.2 tint=1.15,1.1,1
+  box SCENE/kxj08.bmp 9.6 -1.5 0 1.9 7.5 2.4 metres=3.2 tint=1.15,1.1,1
+  box SCENE/kxj08.bmp 16 -1.5 0 1.9 7.5 2.4 metres=3.2 tint=1.15,1.1,1
+  box SCENE/kxj08.bmp 0 6.6 0 40 2.2 2.4 metres=3.2 tint=1.15,1.1,1 block=no
+  box SCENE/JQ004.bmp 0 8.8 0 41 0.35 2.8 metres=2.4 block=no
+  box SCENE/kxj08.bmp -14.90 4.9 0 0.4 1.8 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp -10.70 4.9 0 0.4 1.8 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp -14.55 5.5 0 0.4 1.2 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp -11.05 5.5 0 0.4 1.2 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp -14.15 5.9 0 0.45 0.8 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp -11.45 5.9 0 0.45 0.8 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp -13.65 6.2 0 0.6 0.5 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp -11.95 6.2 0 0.6 0.5 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp -8.50 4.9 0 0.4 1.8 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp -4.30 4.9 0 0.4 1.8 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp -8.15 5.5 0 0.4 1.2 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp -4.65 5.5 0 0.4 1.2 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp -7.75 5.9 0 0.45 0.8 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp -5.05 5.9 0 0.45 0.8 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp -7.25 6.2 0 0.6 0.5 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp -5.55 6.2 0 0.6 0.5 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp -2.10 4.9 0 0.4 1.8 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp 2.10 4.9 0 0.4 1.8 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp -1.75 5.5 0 0.4 1.2 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp 1.75 5.5 0 0.4 1.2 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp -1.35 5.9 0 0.45 0.8 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp 1.35 5.9 0 0.45 0.8 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp -0.85 6.2 0 0.6 0.5 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp 0.85 6.2 0 0.6 0.5 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp 4.30 4.9 0 0.4 1.8 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp 8.50 4.9 0 0.4 1.8 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp 4.65 5.5 0 0.4 1.2 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp 8.15 5.5 0 0.4 1.2 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp 5.05 5.9 0 0.45 0.8 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp 7.75 5.9 0 0.45 0.8 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp 5.55 6.2 0 0.6 0.5 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp 7.25 6.2 0 0.6 0.5 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp 10.70 4.9 0 0.4 1.8 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp 14.90 4.9 0 0.4 1.8 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp 11.05 5.5 0 0.4 1.2 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp 14.55 5.5 0 0.4 1.2 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp 11.45 5.9 0 0.45 0.8 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp 14.15 5.9 0 0.45 0.8 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp 11.95 6.2 0 0.6 0.5 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+  box SCENE/kxj08.bmp 13.65 6.2 0 0.6 0.5 2.38 metres=3.2 tint=1.1,1.05,0.95 block=no
+end
+set bath 9.6 8.4 turn=235
+  box SCENE/n02o021.bmp 0 -0.5 0 5.2 3.3 4.8 metres=3.4 tint=1.4,1.3,1.15
+  lathe SCENE/JQ004.bmp 0 2.7 0 sides=16 metres=2 block=no : 2.5 0 | 2.3 0.7 | 1.6 1.4 | 0.7 1.8 | 0 1.9
+  arch SCENE/JQ004.bmp SCENE/ays030.bmp 0 -0.05 2.42 1.2 2.0 0.14 stones=0.25
+  lamp smoke 0 4.6 0 1.4 1
+  lamp smoke 1.6 3.0 1 0.8 0.8
+end
+set line 7.2 3.4 turn=60
+  box SCENE/wood_c0.bmp -1.8 -0.2 0 0.08 2.1 0.08 tint=0.6,0.76,0.82
+  box SCENE/wood_c0.bmp 1.8 -0.2 0 0.08 2.1 0.08 tint=0.6,0.76,0.82
+  box SCENE/br016.bmp 0 1.75 0 3.6 0.03 0.03 tint=1.3,1.1,0.8 block=no
+  box SCENE/JQ009.bmp -1.2 0.95 0 0.6 0.8 0.03 tint=1.5,1.45,1.35 block=no
+  box SCENE/JQ009.bmp -0.4 0.95 0 0.6 0.8 0.03 tint=1.3,0.6,0.5 block=no
+  box SCENE/JQ009.bmp 0.4 0.95 0 0.6 0.8 0.03 tint=1.5,1.45,1.35 block=no
+  box SCENE/JQ009.bmp 1.2 0.95 0 0.6 0.8 0.03 tint=1.3,0.6,0.5 block=no
+end
+set pipe 5.2 12.6 turn=235
+  lathe SCENE/ays022.bmp 0 0.35 -2.2 sides=12 metres=0.8 lie=yes tint=1.3,0.9,0.7 : 0 0 | 0.2 0 | 0.2 4.4 | 0 4.4
+  box SCENE/JQ004.bmp 0 -0.2 -2.0 0.8 1.0 0.6 rough=0.06 metres=1.4
+end
+set ditch -6.6 7.2 turn=100
+  box SCENE/JQ004.bmp -0.85 -0.3 0 0.3 0.62 11 rough=0.06 metres=2 block=no
+  box SCENE/JQ004.bmp 0.85 -0.3 0 0.3 0.62 11 rough=0.06 metres=2 block=no
+  box SCENE/water.bmp 0 -0.02 0 1.4 0.16 11 metres=1.6 tint=1.0,1.1,1.05 glow=0.1 block=no when=water=ditch
+  box SCENE/JQ005.bmp 0 -0.1 0 1.4 0.12 11 metres=1.6 tint=0.7,0.65,0.6 block=no when=water=city
+end
+set sluice -2.2 10.6 turn=170
+  box SCENE/JQ004.bmp -0.7 -0.2 0 0.3 1.7 0.4 rough=0.03 metres=1.4
+  box SCENE/JQ004.bmp 0.7 -0.2 0 0.3 1.7 0.4 rough=0.03 metres=1.4
+  box SCENE/wood_c0.bmp 0 0 0 1.1 1.0 0.09 tint=0.6,0.76,0.82 block=no when=water=city
+  box SCENE/wood_c0.bmp 0 0.95 0 1.1 1.0 0.09 tint=0.6,0.76,0.82 block=no when=water=ditch
+  box SCENE/water.bmp 0 0.1 -0.6 1.1 0.12 1.0 metres=1.2 tint=1.0,1.1,1.05 glow=0.1 block=no
+end
+prop lime-tree -11 3.4 scale=1.2
+rocks SCENE/JQ008.bmp 22 0.3 1.2 0 0 30 keep=1 metres=1.6
+scatter lime-tree,chestnut 18 0 0 42 beyond=18 keep=3.5 apart=4.5 size=0.7,1.05
+scatter poplar,chestnut,dark-fir 46 0 0 60 beyond=28 keep=4 apart=5 steep=0.8 size=0.75,1.25
+scatter broom,shrub 18 0 0 34 beyond=14 keep=3 apart=2.5 size=0.5,1
+scatter 4000553,4000548,4000549 50 0 0 30 keep=2 apart=1 size=0.45,0.85 block=no
+grass 4 1.8 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,earth,cliff patch=6,0.66 tint=1.0,1.08,0.85
+place entrance 1.8 -26 0
+place packmaster -2.8 -9.8 35
+place yani -1.8 5.0 200
+place sadik 4.6 5.6 220
+thing pipe 3.6 10.8 1.3 kind=look
+thing sluice -2.4 9.2 1.3 kind=look
+fight 0 4 7
+foe foe2 -4.4 4.6 130
+foe foe3 -3.4 2.6 130
+foe foe4 6.2 3 240
+foe foe5 -5.4 2.8 120

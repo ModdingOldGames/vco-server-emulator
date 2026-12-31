@@ -81,13 +81,15 @@ if (args.Contains("--no-population")) settings.Population.Enabled = false;
 if (Number("--full-bots") is { } fullBots) settings.Population.MaxFullBots = Math.Max(0, fullBots);
 if (Option("--personas") is { } personas) settings.PlayerBots.Personas = personas.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
 Log.PacketsToConsole = args.Contains("-v");
+// a click into the console window must not freeze the world (ConsoleQuickEdit); the old mode comes back at the end
+ConsoleQuickEdit.SwitchOff();
 
 using var stopping = new CancellationTokenSource();
 using var saved = new ManualResetEventSlim();
 Console.CancelKeyPress += (_, eventArgs) =>
 {
     eventArgs.Cancel = true;
-    stopping.Cancel();
+    stopping.Cancel(); // the end below (or ProcessExit) gives the window its old console mode back
 };
 // Closing the console window / logoff / shutdown (SIGHUP, SIGTERM on Windows): stop and save before the process goes
 // (Windows allows ~5 s after a close event).
@@ -107,6 +109,7 @@ stopping.Token.Register(() =>
     {
         Thread.Sleep(TimeSpan.FromSeconds(90));
         Log.Error("Server", "The stop took longer than 90 s; ending now.");
+        ConsoleQuickEdit.Restore();
         Environment.Exit(3);
     }) { IsBackground = true, Name = "stop limit" };
     last.Start();
@@ -196,6 +199,7 @@ finally
     if (playerBots != null) await playerBots.DisposeAsync();
     await server.DisposeAsync();
     stopEvent?.Dispose();
+    ConsoleQuickEdit.Restore();
     saved.Set();
 }
 return 0;

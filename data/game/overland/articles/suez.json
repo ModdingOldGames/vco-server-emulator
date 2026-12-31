@@ -1,0 +1,163 @@
+{
+  "Note": "Articles of the expeditions from Suez, all our own (reborn additions, docs/design/expeditions.md 6). The form is that of data/game/overland-articles.json.",
+  "Articles": {
+    "OVR12001": {
+      "Name": "Turquoise Miner's Sword",
+      "Like": "IDName00000361",
+      "Note": "Short, straight, and set with three blue stones. A fourth one's gone green. He's left it in, so that nobody can say he didn't mention it.",
+      "Set": {
+        "NeedSkillLevel": 38,
+        "Binding": 1,
+        "AddAT": 40,
+        "AddMaxHP": 200,
+        "AddCritical": 4,
+        "AddHitRatio": 24
+      }
+    },
+    "OVR12002": {
+      "Name": "Shipwright's Desert Axe",
+      "Like": "IDName00000455",
+      "Note": "It's built fourteen ships, all of them a week's march from the water. There's a number burnt into the handle, and an arrow that points up.",
+      "Set": {
+        "NeedSkillLevel": 38,
+        "Binding": 1,
+        "AddAT": 51,
+        "AddDamagePercent": 4,
+        "AddMaxHP": 200,
+        "AddHitRatio": 20
+      }
+    },
+    "OVR12004": {
+      "Name": "Cloak of the Camel Road",
+      "Like": "IDName00000693",
+      "Note": "Camel hair, woven in broad stripes. By day it's a coat, at night it's a tent, and at noon it's the only shade for miles.",
+      "Set": {
+        "NeedSkillLevel": 38,
+        "Binding": 1,
+        "AddDF": 66,
+        "AddDodgeRatio": 26,
+        "AddMaxHP": 210,
+        "AddAT": 11
+      }
+    },
+    "OVR12005": {
+      "Name": "Fort Guard's Cap",
+      "Like": "OVR472",
+      "Note": "With a cloth down the back of the neck. Inside, in small strokes, somebody has counted two hundred rounds, and then stopped.",
+      "Set": {
+        "Binding": 1,
+        "AddDF": 24,
+        "AddMaxHP": 210,
+        "NeedSkillLevel": 38
+      }
+    },
+    "OVR12006": {
+      "Name": "Recipe: Pilgrim's Water Skin",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Scratched on a piece of leather. The last line says: Then fill it with water, hang it up, and see where you've made a mistake.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR12007": {
+      "Name": "Recipe: Manna Bread",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "There are four lines on it. The third one says: Stop now.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR12010": {
+      "Name": "Tanned Goatskin",
+      "Photo": 170205,
+      "Price": 60,
+      "Note": "Whole, with all four legs, and as soft as a glove. It'll hold water, once it's been told how.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR12011": {
+      "Name": "Bag of Manna",
+      "Photo": 170205,
+      "Price": 60,
+      "Note": "Small pale drops from the tamarisk. They have to be kept cool, dry, and away from oneself.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR12012": {
+      "Name": "Pilgrim's Water Skin",
+      "Photo": 191702,
+      "Price": 300,
+      "Sp": 60,
+      "Note": "Full, tight, and always a little cooler than the day. It gurgles when one walks. One gets used to the company.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR12013": {
+      "Name": "Manna Bread",
+      "Photo": 191702,
+      "Price": 200,
+      "Heal": 200,
+      "Note": "Flat bread with pale drops melted into it. First sweet, then like resin, then gone.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR12014": {
+      "Name": "Key of the Cistern",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "Iron, as long as a hand. It's never been turned. It was only ever needed for hanging up.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR12015": {
+      "Name": "The Digger's Board",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "A line from the river to the sea, and very many notches. The last thirty lie one on top of the other.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "Name": "OVR13612",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 191701,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 33,
+    "Ingredients": [
+      {
+        "Name": "OVR13610",
+        "Amount": 2,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003434",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR13604",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): sponge cake of Nagasaki"
+  },
+  {
+    "Name": "OVR13613",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 191703,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 33,
+    "Ingredients": [
+      {
+        "Name": "OVR13610",
+        "Amount": 2,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003411",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR13605",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): eggs out of the steam of Nagasaki"
+  }
+]

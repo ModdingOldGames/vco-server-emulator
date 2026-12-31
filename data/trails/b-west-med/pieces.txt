@@ -1,0 +1,8 @@
+# Things cut out of 0.70 scenes for the Western Mediterranean, by a name of ours (form as in ../pieces.txt).
+# a round tree of the plain: an elm or a field maple; small and pale (tint=1.1,1.15,0.8) it passes for a willow
+piece elm         scene/022/001/tree.gm 46.17 4.04 53.32     5.59 8 5.59        folders=SCENE/022/001;SCENE trunk=0.3 sink=0.1
+# tall slim trunks with leaves at the top: beeches of the oar wood
+piece beech       scene/016/999/tree.gm -253.79 49.7 305.2   13.66 20.83 13.7   folders=SCENE/016/999;SCENE/016/001;SCENE trunk=0.45 sink=0.4
+piece beech-old   scene/016/999/tree.gm -7.21 30.66 622.45   14 19.49 13.64     folders=SCENE/016/999;SCENE/016/001;SCENE trunk=0.45 sink=0.4
+# a striped awning on poles
+piece awning      scene/022/001/tree.gm 26.82 1.58 149.64    8.18 3.41 6.01     folders=SCENE/022/001;SCENE trunk=0.01 sink=0

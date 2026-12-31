@@ -1,0 +1,608 @@
+# Semarang 2: a road between rice fields, two carts with bronze gongs, kettles and bar instruments stacked the wrong way
+use ../pieces.txt
+use pieces.txt
+trail 1994302 semarang-gamelan
+title An Orchestra with a Cold
+size 60 60 60 60
+seed 9802
+climate java
+hour 15.4
+haze 0.2
+music 1013_1.ogg
+state fight off|on|won
+state gang there|gone
+sound SE4058 0 6 60
+hills 0.15 13
+hump -30 36 24 6
+hump 32 36 24 7
+far 10
+level 0 2 9 soft=6
+hump -20.125 -9.961 1.656 0.045
+hump -19.17 -10.049 1.547 0.108
+hump -18.447 -9.851 1.684 0.178
+hump -17.718 -9.924 1.553 0.196
+hump -16.878 -9.905 1.683 0.183
+hump -16.156 -9.753 1.689 0.196
+hump -15.33 -9.651 1.592 0.181
+hump -14.579 -9.63 1.61 0.202
+hump -13.731 -9.645 1.636 0.196
+hump -12.979 -9.456 1.691 0.203
+hump -12.171 -9.37 1.623 0.201
+hump -11.376 -9.455 1.532 0.187
+hump -10.56 -9.448 1.666 0.186
+hump -9.815 -9.347 1.659 0.203
+hump -8.964 -9.266 1.609 0.182
+hump -8.152 -9.205 1.616 0.194
+hump -7.26 -9.165 1.566 0.188
+hump -6.519 -9.138 1.601 0.19
+hump -5.818 -9.035 1.63 0.107
+hump -4.949 -9.062 1.662 0.051
+hump -20.09 -1.968 1.516 0.047
+hump -19.227 -2.026 1.636 0.114
+hump -18.251 -1.889 1.533 0.175
+hump -17.499 -1.796 1.691 0.179
+hump -16.86 -1.823 1.569 0.173
+hump -15.891 -1.728 1.587 0.206
+hump -15.058 -1.535 1.502 0.177
+hump -14.269 -1.564 1.655 0.2
+hump -13.432 -1.512 1.525 0.178
+hump -12.613 -1.547 1.615 0.196
+hump -11.886 -1.407 1.503 0.173
+hump -11.154 -1.3 1.638 0.178
+hump -10.149 -1.228 1.587 0.18
+hump -9.375 -1.211 1.686 0.208
+hump -8.625 -1.066 1.687 0.164
+hump -7.7 -0.993 1.656 0.116
+hump -6.896 -1.114 1.642 0.051
+hump 6.94 -10.014 1.564 0.051
+hump 7.822 -9.823 1.619 0.103
+hump 8.612 -9.956 1.522 0.156
+hump 9.303 -9.872 1.689 0.171
+hump 10.068 -9.787 1.526 0.198
+hump 11.007 -9.849 1.631 0.187
+hump 11.727 -9.606 1.571 0.203
+hump 12.468 -9.588 1.683 0.181
+hump 13.378 -9.639 1.509 0.196
+hump 14.045 -9.632 1.58 0.192
+hump 14.832 -9.523 1.571 0.191
+hump 15.56 -9.524 1.656 0.182
+hump 16.538 -9.452 1.539 0.175
+hump 17.249 -9.313 1.687 0.201
+hump 17.992 -9.277 1.637 0.193
+hump 18.846 -9.318 1.677 0.185
+hump 19.557 -9.121 1.569 0.193
+hump 20.297 -9.097 1.642 0.159
+hump 21.193 -9.021 1.563 0.107
+hump 22.017 -9.014 1.568 0.047
+hump 9.124 0.021 1.566 0.047
+hump 9.844 0.049 1.55 0.121
+hump 10.473 -0.067 1.616 0.177
+hump 11.345 -0.075 1.568 0.171
+hump 12.239 -0.111 1.699 0.201
+hump 12.86 -0.105 1.501 0.17
+hump 13.829 0.034 1.619 0.174
+hump 14.504 -0.024 1.505 0.177
+hump 15.327 -0.089 1.595 0.186
+hump 16.185 -0.088 1.514 0.173
+hump 16.871 0.111 1.652 0.2
+hump 17.797 -0.038 1.592 0.187
+hump 18.57 0.105 1.522 0.186
+hump 19.381 -0.111 1.692 0.207
+hump 19.983 -0.1 1.636 0.21
+hump 20.718 0.096 1.528 0.202
+hump 21.742 -0.054 1.534 0.19
+hump 22.32 -0.082 1.596 0.192
+hump 23.206 0.066 1.57 0.103
+hump 23.946 0.123 1.527 0.048
+layer meadow SCENE/kxj021.bmp metres=6
+layer lush SCENE/ays001.bmp metres=7 patch=10,0.3
+layer turf SCENE/mahs027.bmp metres=6 patch=9,0.18
+layer earth SCENE/dlbl011.bmp metres=6 patch=8,0.2
+layer path SCENE/di01.bmp metres=4
+grass 4 1.8 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path patch=7,0.7 tint=0.95,1.12,0.7
+path 3.4 : 4 -42 | 3 -28 | 1 -14 | 0 -4 | 0 4 | 2 14 | 6 26
+set c1 -3.6 5.4 turn=56
+  box SCENE/ays029.bmp 0 0.66 0 1.7 0.1 3 metres=1.4 tint=0.64,0.52,0.42
+  box SCENE/ays029.bmp -0.81 0.74 0 0.06 0.36 3 metres=1.4 tint=0.6,0.48,0.38 block=no
+  box SCENE/ays029.bmp 0.81 0.74 0 0.06 0.36 3 metres=1.4 tint=0.6,0.48,0.38 block=no
+  box SCENE/br018.bmp -0.99 0.57 0.67 0.09 0.1 0.26 lean=90 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 0.788 0.627 0.09 0.1 0.26 lean=67.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 0.973 0.503 0.09 0.1 0.26 lean=45 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 1.097 0.318 0.09 0.1 0.26 lean=22.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 1.14 0.1 0.09 0.1 0.26 lean=0 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 1.097 -0.118 0.09 0.1 0.26 lean=-22.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 0.973 -0.303 0.09 0.1 0.26 lean=-45 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 0.788 -0.427 0.09 0.1 0.26 lean=-67.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 0.57 -0.47 0.09 0.1 0.26 lean=-90 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 0.352 -0.427 0.09 0.1 0.26 lean=-112.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 0.167 -0.303 0.09 0.1 0.26 lean=-135 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 0.043 -0.118 0.09 0.1 0.26 lean=-157.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 0 0.1 0.09 0.1 0.26 lean=-180 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 0.043 0.318 0.09 0.1 0.26 lean=-202.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 0.167 0.503 0.09 0.1 0.26 lean=-225 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 0.352 0.627 0.09 0.1 0.26 lean=-247.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 0.06 0.1 0.05 1.12 0.07 lean=0 metres=1 tint=0.6,0.49,0.4 block=no
+  box SCENE/br018.bmp -0.99 0.224 -0.296 0.05 1.12 0.07 lean=45 metres=1 tint=0.6,0.49,0.4 block=no
+  box SCENE/br018.bmp -0.99 0.62 -0.46 0.05 1.12 0.07 lean=90 metres=1 tint=0.6,0.49,0.4 block=no
+  box SCENE/br018.bmp -0.99 1.016 -0.296 0.05 1.12 0.07 lean=135 metres=1 tint=0.6,0.49,0.4 block=no
+  lathe SCENE/br018.bmp -1.11 0.52 0.1 sides=9 lie=yes turn=90 metres=1 tint=0.5,0.4,0.32 block=no : 0 0 | 0.1 0 | 0.1 0.24 | 0 0.24
+  box SCENE/br018.bmp 0.99 0.57 0.67 0.09 0.1 0.26 lean=90 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 0.788 0.627 0.09 0.1 0.26 lean=67.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 0.973 0.503 0.09 0.1 0.26 lean=45 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 1.097 0.318 0.09 0.1 0.26 lean=22.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 1.14 0.1 0.09 0.1 0.26 lean=0 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 1.097 -0.118 0.09 0.1 0.26 lean=-22.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 0.973 -0.303 0.09 0.1 0.26 lean=-45 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 0.788 -0.427 0.09 0.1 0.26 lean=-67.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 0.57 -0.47 0.09 0.1 0.26 lean=-90 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 0.352 -0.427 0.09 0.1 0.26 lean=-112.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 0.167 -0.303 0.09 0.1 0.26 lean=-135 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 0.043 -0.118 0.09 0.1 0.26 lean=-157.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 0 0.1 0.09 0.1 0.26 lean=-180 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 0.043 0.318 0.09 0.1 0.26 lean=-202.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 0.167 0.503 0.09 0.1 0.26 lean=-225 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 0.352 0.627 0.09 0.1 0.26 lean=-247.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 0.06 0.1 0.05 1.12 0.07 lean=0 metres=1 tint=0.6,0.49,0.4 block=no
+  box SCENE/br018.bmp 0.99 0.224 -0.296 0.05 1.12 0.07 lean=45 metres=1 tint=0.6,0.49,0.4 block=no
+  box SCENE/br018.bmp 0.99 0.62 -0.46 0.05 1.12 0.07 lean=90 metres=1 tint=0.6,0.49,0.4 block=no
+  box SCENE/br018.bmp 0.99 1.016 -0.296 0.05 1.12 0.07 lean=135 metres=1 tint=0.6,0.49,0.4 block=no
+  lathe SCENE/br018.bmp 0.87 0.52 0.1 sides=9 lie=yes turn=90 metres=1 tint=0.5,0.4,0.32 block=no : 0 0 | 0.1 0 | 0.1 0.24 | 0 0.24
+  lathe SCENE/br018.bmp -0.3 0.6 -1.5 sides=7 lie=yes turn=180 metres=1 tint=0.62,0.5,0.4 block=no : 0.05 0 | 0.045 2 | 0 2
+  lathe SCENE/br018.bmp 0.3 0.6 -1.5 sides=7 lie=yes turn=180 metres=1 tint=0.62,0.5,0.4 block=no : 0.05 0 | 0.045 2 | 0 2
+  lathe SCENE/assd004.bmp -0.1 0.8 -1.1 sides=26 lie=yes turn=14 metres=1.4 tint=0.36,0.3,0.19 block=no : 0.583 0 | 0.62 0.012 | 0.608 0.136 | 0.558 0.161 | 0.186 0.186 | 0.149 0.248 | 0.062 0.279 | 0 0.279
+  box SCENE/br018.bmp 0 0.78 0.3 1.46 0.26 0.76 metres=1 tint=0.62,0.24,0.18 block=no
+  lathe SCENE/assd004.bmp -0.51 1.04 0.12 sides=12 metres=0.6 tint=0.36,0.3,0.19 block=no : 0.13 0 | 0.15 0.06 | 0.14 0.12 | 0.05 0.14 | 0.035 0.18 | 0 0.18
+  lathe SCENE/assd004.bmp -0.17 1.04 0.12 sides=12 metres=0.6 tint=0.36,0.3,0.19 block=no : 0.13 0 | 0.15 0.06 | 0.14 0.12 | 0.05 0.14 | 0.035 0.18 | 0 0.18
+  lathe SCENE/assd004.bmp 0.17 1.04 0.12 sides=12 metres=0.6 tint=0.36,0.3,0.19 block=no : 0.13 0 | 0.15 0.06 | 0.14 0.12 | 0.05 0.14 | 0.035 0.18 | 0 0.18
+  lathe SCENE/assd004.bmp 0.51 1.04 0.12 sides=12 metres=0.6 tint=0.36,0.3,0.19 block=no : 0.13 0 | 0.15 0.06 | 0.14 0.12 | 0.05 0.14 | 0.035 0.18 | 0 0.18
+  lathe SCENE/assd004.bmp -0.51 1.04 0.48 sides=12 metres=0.6 tint=0.36,0.3,0.19 block=no : 0.13 0 | 0.15 0.06 | 0.14 0.12 | 0.05 0.14 | 0.035 0.18 | 0 0.18
+  lathe SCENE/assd004.bmp -0.17 1.04 0.48 sides=12 metres=0.6 tint=0.36,0.3,0.19 block=no : 0.13 0 | 0.15 0.06 | 0.14 0.12 | 0.05 0.14 | 0.035 0.18 | 0 0.18
+  lathe SCENE/assd004.bmp 0.17 1.04 0.48 sides=12 metres=0.6 tint=0.36,0.3,0.19 block=no : 0.13 0 | 0.15 0.06 | 0.14 0.12 | 0.05 0.14 | 0.035 0.18 | 0 0.18
+  lathe SCENE/assd004.bmp 0.51 1.04 0.48 sides=12 metres=0.6 tint=0.36,0.3,0.19 block=no : 0.13 0 | 0.15 0.06 | 0.14 0.12 | 0.05 0.14 | 0.035 0.18 | 0 0.18
+  box SCENE/assd004.bmp 0 0.8 1.2 1.4 0.3 0.5 turn=6 metres=1 rough=0.03 tint=0.6,0.5,0.36 block=no
+end
+set c2 4.6 6.6 turn=-48
+  box SCENE/ays029.bmp 0 0.66 0 1.7 0.1 3 metres=1.4 tint=0.64,0.52,0.42
+  box SCENE/ays029.bmp -0.81 0.74 0 0.06 0.36 3 metres=1.4 tint=0.6,0.48,0.38 block=no
+  box SCENE/ays029.bmp 0.81 0.74 0 0.06 0.36 3 metres=1.4 tint=0.6,0.48,0.38 block=no
+  box SCENE/br018.bmp -0.99 0.57 0.67 0.09 0.1 0.26 lean=90 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 0.788 0.627 0.09 0.1 0.26 lean=67.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 0.973 0.503 0.09 0.1 0.26 lean=45 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 1.097 0.318 0.09 0.1 0.26 lean=22.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 1.14 0.1 0.09 0.1 0.26 lean=0 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 1.097 -0.118 0.09 0.1 0.26 lean=-22.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 0.973 -0.303 0.09 0.1 0.26 lean=-45 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 0.788 -0.427 0.09 0.1 0.26 lean=-67.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 0.57 -0.47 0.09 0.1 0.26 lean=-90 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 0.352 -0.427 0.09 0.1 0.26 lean=-112.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 0.167 -0.303 0.09 0.1 0.26 lean=-135 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 0.043 -0.118 0.09 0.1 0.26 lean=-157.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 0 0.1 0.09 0.1 0.26 lean=-180 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 0.043 0.318 0.09 0.1 0.26 lean=-202.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 0.167 0.503 0.09 0.1 0.26 lean=-225 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 0.352 0.627 0.09 0.1 0.26 lean=-247.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.99 0.06 0.1 0.05 1.12 0.07 lean=0 metres=1 tint=0.6,0.49,0.4 block=no
+  box SCENE/br018.bmp -0.99 0.224 -0.296 0.05 1.12 0.07 lean=45 metres=1 tint=0.6,0.49,0.4 block=no
+  box SCENE/br018.bmp -0.99 0.62 -0.46 0.05 1.12 0.07 lean=90 metres=1 tint=0.6,0.49,0.4 block=no
+  box SCENE/br018.bmp -0.99 1.016 -0.296 0.05 1.12 0.07 lean=135 metres=1 tint=0.6,0.49,0.4 block=no
+  lathe SCENE/br018.bmp -1.11 0.52 0.1 sides=9 lie=yes turn=90 metres=1 tint=0.5,0.4,0.32 block=no : 0 0 | 0.1 0 | 0.1 0.24 | 0 0.24
+  box SCENE/br018.bmp 0.99 0.57 0.67 0.09 0.1 0.26 lean=90 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 0.788 0.627 0.09 0.1 0.26 lean=67.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 0.973 0.503 0.09 0.1 0.26 lean=45 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 1.097 0.318 0.09 0.1 0.26 lean=22.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 1.14 0.1 0.09 0.1 0.26 lean=0 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 1.097 -0.118 0.09 0.1 0.26 lean=-22.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 0.973 -0.303 0.09 0.1 0.26 lean=-45 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 0.788 -0.427 0.09 0.1 0.26 lean=-67.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 0.57 -0.47 0.09 0.1 0.26 lean=-90 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 0.352 -0.427 0.09 0.1 0.26 lean=-112.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 0.167 -0.303 0.09 0.1 0.26 lean=-135 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 0.043 -0.118 0.09 0.1 0.26 lean=-157.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 0 0.1 0.09 0.1 0.26 lean=-180 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 0.043 0.318 0.09 0.1 0.26 lean=-202.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 0.167 0.503 0.09 0.1 0.26 lean=-225 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 0.352 0.627 0.09 0.1 0.26 lean=-247.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.99 0.06 0.1 0.05 1.12 0.07 lean=0 metres=1 tint=0.6,0.49,0.4 block=no
+  box SCENE/br018.bmp 0.99 0.224 -0.296 0.05 1.12 0.07 lean=45 metres=1 tint=0.6,0.49,0.4 block=no
+  box SCENE/br018.bmp 0.99 0.62 -0.46 0.05 1.12 0.07 lean=90 metres=1 tint=0.6,0.49,0.4 block=no
+  box SCENE/br018.bmp 0.99 1.016 -0.296 0.05 1.12 0.07 lean=135 metres=1 tint=0.6,0.49,0.4 block=no
+  lathe SCENE/br018.bmp 0.87 0.52 0.1 sides=9 lie=yes turn=90 metres=1 tint=0.5,0.4,0.32 block=no : 0 0 | 0.1 0 | 0.1 0.24 | 0 0.24
+  lathe SCENE/br018.bmp -0.3 0.6 -1.5 sides=7 lie=yes turn=180 metres=1 tint=0.62,0.5,0.4 block=no : 0.05 0 | 0.045 2 | 0 2
+  lathe SCENE/br018.bmp 0.3 0.6 -1.5 sides=7 lie=yes turn=180 metres=1 tint=0.62,0.5,0.4 block=no : 0.05 0 | 0.045 2 | 0 2
+  box SCENE/br018.bmp 0 0.78 -0.8 1.5 0.3 0.46 metres=1 tint=0.62,0.24,0.18 block=no
+  box SCENE/br018.bmp -0.78 0.78 -0.8 0.08 0.44 0.54 metres=1 tint=0.62,0.24,0.18 block=no
+  box SCENE/br018.bmp 0.78 0.78 -0.8 0.08 0.44 0.54 metres=1 tint=0.62,0.24,0.18 block=no
+  box SCENE/assd004.bmp -0.6 1.1 -0.8 0.13 0.03 0.5 metres=0.8 tint=0.36,0.3,0.19 block=no
+  box SCENE/assd004.bmp -0.4 1.1 -0.8 0.13 0.03 0.48 metres=0.8 tint=0.36,0.3,0.19 block=no
+  box SCENE/assd004.bmp -0.2 1.1 -0.8 0.13 0.03 0.46 metres=0.8 tint=0.36,0.3,0.19 block=no
+  box SCENE/assd004.bmp 0 1.1 -0.8 0.13 0.03 0.44 metres=0.8 tint=0.36,0.3,0.19 block=no
+  box SCENE/assd004.bmp 0.2 1.1 -0.8 0.13 0.03 0.42 metres=0.8 tint=0.36,0.3,0.19 block=no
+  box SCENE/assd004.bmp 0.4 1.1 -0.8 0.13 0.03 0.4 metres=0.8 tint=0.36,0.3,0.19 block=no
+  box SCENE/assd004.bmp 0.6 1.1 -0.8 0.13 0.03 0.38 metres=0.8 tint=0.36,0.3,0.19 block=no
+  box SCENE/br018.bmp 0 1.4 -0.7 1.5 0.3 0.46 metres=1 tint=0.62,0.24,0.18 block=no
+  box SCENE/br018.bmp -0.78 1.4 -0.7 0.08 0.44 0.54 metres=1 tint=0.62,0.24,0.18 block=no
+  box SCENE/br018.bmp 0.78 1.4 -0.7 0.08 0.44 0.54 metres=1 tint=0.62,0.24,0.18 block=no
+  box SCENE/assd004.bmp -0.6 1.08 -0.7 0.13 0.03 0.5 metres=0.8 tint=0.36,0.3,0.19 block=no
+  box SCENE/assd004.bmp -0.36 1.08 -0.7 0.13 0.03 0.48 metres=0.8 tint=0.36,0.3,0.19 block=no
+  box SCENE/assd004.bmp -0.12 1.08 -0.7 0.13 0.03 0.46 metres=0.8 tint=0.36,0.3,0.19 block=no
+  box SCENE/assd004.bmp 0.12 1.08 -0.7 0.13 0.03 0.44 metres=0.8 tint=0.36,0.3,0.19 block=no
+  box SCENE/assd004.bmp 0.36 1.08 -0.7 0.13 0.03 0.42 metres=0.8 tint=0.36,0.3,0.19 block=no
+  box SCENE/assd004.bmp 0.6 1.08 -0.7 0.13 0.03 0.4 metres=0.8 tint=0.36,0.3,0.19 block=no
+  box SCENE/br018.bmp 0 0.78 0.7 1.46 0.26 0.76 metres=1 tint=0.62,0.24,0.18 block=no
+  lathe SCENE/assd004.bmp -0.51 1.04 0.52 sides=12 metres=0.6 tint=0.36,0.3,0.19 block=no : 0.13 0 | 0.15 0.06 | 0.14 0.12 | 0.05 0.14 | 0.035 0.18 | 0 0.18
+  lathe SCENE/assd004.bmp -0.17 1.04 0.52 sides=12 metres=0.6 tint=0.36,0.3,0.19 block=no : 0.13 0 | 0.15 0.06 | 0.14 0.12 | 0.05 0.14 | 0.035 0.18 | 0 0.18
+  lathe SCENE/assd004.bmp 0.17 1.04 0.52 sides=12 metres=0.6 tint=0.36,0.3,0.19 block=no : 0.13 0 | 0.15 0.06 | 0.14 0.12 | 0.05 0.14 | 0.035 0.18 | 0 0.18
+  lathe SCENE/assd004.bmp 0.51 1.04 0.52 sides=12 metres=0.6 tint=0.36,0.3,0.19 block=no : 0.13 0 | 0.15 0.06 | 0.14 0.12 | 0.05 0.14 | 0.035 0.18 | 0 0.18
+  lathe SCENE/assd004.bmp -0.51 1.04 0.88 sides=12 metres=0.6 tint=0.36,0.3,0.19 block=no : 0.13 0 | 0.15 0.06 | 0.14 0.12 | 0.05 0.14 | 0.035 0.18 | 0 0.18
+  lathe SCENE/assd004.bmp -0.17 1.04 0.88 sides=12 metres=0.6 tint=0.36,0.3,0.19 block=no : 0.13 0 | 0.15 0.06 | 0.14 0.12 | 0.05 0.14 | 0.035 0.18 | 0 0.18
+  lathe SCENE/assd004.bmp 0.17 1.04 0.88 sides=12 metres=0.6 tint=0.36,0.3,0.19 block=no : 0.13 0 | 0.15 0.06 | 0.14 0.12 | 0.05 0.14 | 0.035 0.18 | 0 0.18
+  lathe SCENE/assd004.bmp 0.51 1.04 0.88 sides=12 metres=0.6 tint=0.36,0.3,0.19 block=no : 0.13 0 | 0.15 0.06 | 0.14 0.12 | 0.05 0.14 | 0.035 0.18 | 0 0.18
+end
+set big 0.9 4.4 turn=-8
+  lathe SCENE/assd004.bmp 0 0.02 0 sides=30 metres=1.6 tint=0.36,0.3,0.19 block=no : 0.82 0 | 0.86 0.03 | 0.84 0.24 | 0.77 0.28 | 0.27 0.32 | 0.21 0.42 | 0.09 0.47 | 0 0.47
+  box SCENE/di03.bmp 0.3 0.32 -0.2 0.2 0.02 0.07 turn=30 metres=0.4 tint=1.6,1.4,0.5 block=no
+  box SCENE/di03.bmp 0.36 0.32 -0.14 0.18 0.02 0.07 turn=80 metres=0.4 tint=1.5,1.3,0.45 block=no
+  block 0 0 1.3 1.3 .6
+end
+set bars -1.4 3.4 turn=30
+  box SCENE/br018.bmp 0 0 0 1.5 0.3 0.46 metres=1 tint=0.62,0.24,0.18 block=no
+  box SCENE/br018.bmp -0.78 0 0 0.08 0.44 0.54 metres=1 tint=0.62,0.24,0.18 block=no
+  box SCENE/br018.bmp 0.78 0 0 0.08 0.44 0.54 metres=1 tint=0.62,0.24,0.18 block=no
+  box SCENE/assd004.bmp -0.6 0.32 0 0.13 0.03 0.5 metres=0.8 tint=0.36,0.3,0.19 block=no
+  box SCENE/assd004.bmp -0.4 0.32 0 0.13 0.03 0.48 metres=0.8 tint=0.36,0.3,0.19 block=no
+  box SCENE/assd004.bmp -0.2 0.32 0 0.13 0.03 0.46 metres=0.8 tint=0.36,0.3,0.19 block=no
+  box SCENE/assd004.bmp 0 0.32 0 0.13 0.03 0.44 metres=0.8 tint=0.36,0.3,0.19 block=no
+  box SCENE/assd004.bmp 0.2 0.32 0 0.13 0.03 0.42 metres=0.8 tint=0.36,0.3,0.19 block=no
+  box SCENE/assd004.bmp 0.4 0.32 0 0.13 0.03 0.4 metres=0.8 tint=0.36,0.3,0.19 block=no
+  box SCENE/assd004.bmp 0.6 0.32 0 0.13 0.03 0.38 metres=0.8 tint=0.36,0.3,0.19 block=no
+end
+set stick 2.4 3.1 turn=20
+  lathe SCENE/br018.bmp -0.4 0 0 sides=6 lie=yes turn=80 metres=0.6 tint=0.8,0.62,0.44 block=no : 0.02 0 | 0.018 0.4 | 0.05 0.42 | 0.05 0.5 | 0 0.5
+  lathe SCENE/br018.bmp -0.4 0 0.07 sides=6 lie=yes turn=86 metres=0.6 tint=0.8,0.62,0.44 block=no : 0.02 0 | 0.018 0.4 | 0.05 0.42 | 0.05 0.5 | 0 0.5
+  lathe SCENE/br018.bmp -0.4 0 0.14 sides=6 lie=yes turn=92 metres=0.6 tint=0.8,0.62,0.44 block=no : 0.02 0 | 0.018 0.4 | 0.05 0.42 | 0.05 0.5 | 0 0.5
+end
+prop tuft -21.25 -8.843 turn=329 scale=1.381 block=no tint=0.95,1.12,0.6
+prop tuft -21.025 -7.925 turn=131 scale=1.612 block=no tint=0.95,1.12,0.6
+prop tuft -20.9 -6.897 turn=44 scale=1.238 block=no tint=0.95,1.12,0.6
+prop tuft -21.201 -5.799 turn=198 scale=1.417 block=no tint=0.95,1.12,0.6
+prop tuft -21.018 -4.538 turn=43 scale=1.763 block=no tint=0.95,1.12,0.6
+prop tuft -21.196 -3.042 turn=29 scale=1.79 block=no tint=0.95,1.12,0.6
+prop tuft -19.831 -9.11 turn=240 scale=1.778 block=no tint=0.95,1.12,0.6
+prop tuft -20.068 -7.933 turn=144 scale=1.262 block=no tint=0.95,1.12,0.6
+prop tuft -19.794 -6.762 turn=125 scale=1.511 block=no tint=0.95,1.12,0.6
+prop tuft -19.927 -5.332 turn=266 scale=1.557 block=no tint=0.95,1.12,0.6
+prop tuft -20.018 -4.403 turn=345 scale=1.708 block=no tint=0.95,1.12,0.6
+prop tuft -19.653 -3.446 turn=114 scale=1.594 block=no tint=0.95,1.12,0.6
+prop tuft -18.496 -8.922 turn=82 scale=1.713 block=no tint=0.95,1.12,0.6
+prop tuft -18.502 -7.614 turn=151 scale=1.697 block=no tint=0.95,1.12,0.6
+prop tuft -18.895 -6.934 turn=132 scale=1.654 block=no tint=0.95,1.12,0.6
+prop tuft -18.833 -5.484 turn=350 scale=1.351 block=no tint=0.95,1.12,0.6
+prop tuft -18.644 -4.487 turn=259 scale=1.579 block=no tint=0.95,1.12,0.6
+prop tuft -18.707 -3.431 turn=187 scale=1.284 block=no tint=0.95,1.12,0.6
+prop tuft -17.782 -9 turn=131 scale=1.481 block=no tint=0.95,1.12,0.6
+prop tuft -17.656 -7.874 turn=30 scale=1.402 block=no tint=0.95,1.12,0.6
+prop tuft -17.797 -6.632 turn=166 scale=1.779 block=no tint=0.95,1.12,0.6
+prop tuft -17.71 -5.672 turn=126 scale=1.222 block=no tint=0.95,1.12,0.6
+prop tuft -17.308 -4.266 turn=275 scale=1.73 block=no tint=0.95,1.12,0.6
+prop tuft -17.71 -3.058 turn=51 scale=1.52 block=no tint=0.95,1.12,0.6
+prop tuft -16.175 -9.048 turn=292 scale=1.228 block=no tint=0.95,1.12,0.6
+prop tuft -16.359 -7.815 turn=118 scale=1.303 block=no tint=0.95,1.12,0.6
+prop tuft -16.421 -6.661 turn=97 scale=1.775 block=no tint=0.95,1.12,0.6
+prop tuft -16.4 -5.572 turn=254 scale=1.62 block=no tint=0.95,1.12,0.6
+prop tuft -16.609 -4.234 turn=43 scale=1.451 block=no tint=0.95,1.12,0.6
+prop tuft -16.333 -3.415 turn=262 scale=1.669 block=no tint=0.95,1.12,0.6
+prop tuft -15.181 -8.768 turn=31 scale=1.209 block=no tint=0.95,1.12,0.6
+prop tuft -15.11 -7.808 turn=72 scale=1.774 block=no tint=0.95,1.12,0.6
+prop tuft -15.377 -6.846 turn=260 scale=1.746 block=no tint=0.95,1.12,0.6
+prop tuft -15.32 -5.42 turn=68 scale=1.346 block=no tint=0.95,1.12,0.6
+prop tuft -15.254 -4.511 turn=10 scale=1.513 block=no tint=0.95,1.12,0.6
+prop tuft -15.443 -3.147 turn=46 scale=1.378 block=no tint=0.95,1.12,0.6
+prop tuft -14.092 -8.823 turn=41 scale=1.429 block=no tint=0.95,1.12,0.6
+prop tuft -14.194 -8.017 turn=164 scale=1.723 block=no tint=0.95,1.12,0.6
+prop tuft -14.023 -6.554 turn=93 scale=1.349 block=no tint=0.95,1.12,0.6
+prop tuft -14.013 -5.357 turn=10 scale=1.373 block=no tint=0.95,1.12,0.6
+prop tuft -14.256 -4.242 turn=104 scale=1.737 block=no tint=0.95,1.12,0.6
+prop tuft -13.939 -3.426 turn=133 scale=1.271 block=no tint=0.95,1.12,0.6
+prop tuft -12.961 -8.8 turn=290 scale=1.61 block=no tint=0.95,1.12,0.6
+prop tuft -12.863 -7.748 turn=22 scale=1.557 block=no tint=0.95,1.12,0.6
+prop tuft -13.031 -6.491 turn=256 scale=1.322 block=no tint=0.95,1.12,0.6
+prop tuft -13.132 -5.742 turn=165 scale=1.211 block=no tint=0.95,1.12,0.6
+prop tuft -12.751 -4.529 turn=255 scale=1.415 block=no tint=0.95,1.12,0.6
+prop tuft -13.073 -3.018 turn=240 scale=1.604 block=no tint=0.95,1.12,0.6
+prop tuft -11.844 -8.895 turn=331 scale=1.443 block=no tint=0.95,1.12,0.6
+prop tuft -11.755 -7.925 turn=267 scale=1.75 block=no tint=0.95,1.12,0.6
+prop tuft -11.56 -6.768 turn=226 scale=1.607 block=no tint=0.95,1.12,0.6
+prop tuft -11.707 -5.605 turn=211 scale=1.751 block=no tint=0.95,1.12,0.6
+prop tuft -11.55 -4.647 turn=261 scale=1.452 block=no tint=0.95,1.12,0.6
+prop tuft -11.669 -3.419 turn=75 scale=1.652 block=no tint=0.95,1.12,0.6
+prop tuft -10.79 -9.005 turn=184 scale=1.532 block=no tint=0.95,1.12,0.6
+prop tuft -10.553 -7.988 turn=157 scale=1.734 block=no tint=0.95,1.12,0.6
+prop tuft -10.555 -6.86 turn=131 scale=1.668 block=no tint=0.95,1.12,0.6
+prop tuft -10.506 -5.509 turn=40 scale=1.686 block=no tint=0.95,1.12,0.6
+prop tuft -10.513 -4.632 turn=22 scale=1.615 block=no tint=0.95,1.12,0.6
+prop tuft -10.775 -3.033 turn=56 scale=1.755 block=no tint=0.95,1.12,0.6
+prop tuft -9.468 -8.874 turn=201 scale=1.436 block=no tint=0.95,1.12,0.6
+prop tuft -9.455 -8.033 turn=351 scale=1.473 block=no tint=0.95,1.12,0.6
+prop tuft -9.608 -6.513 turn=6 scale=1.215 block=no tint=0.95,1.12,0.6
+prop tuft -9.536 -5.754 turn=92 scale=1.268 block=no tint=0.95,1.12,0.6
+prop tuft -9.354 -4.282 turn=343 scale=1.354 block=no tint=0.95,1.12,0.6
+prop tuft -9.471 -3.484 turn=267 scale=1.422 block=no tint=0.95,1.12,0.6
+prop tuft -8.522 -9.121 turn=73 scale=1.316 block=no tint=0.95,1.12,0.6
+prop tuft -8.425 -7.962 turn=221 scale=1.487 block=no tint=0.95,1.12,0.6
+prop tuft -8.447 -6.546 turn=26 scale=1.342 block=no tint=0.95,1.12,0.6
+prop tuft -8.335 -5.434 turn=90 scale=1.31 block=no tint=0.95,1.12,0.6
+prop tuft -8.287 -4.486 turn=203 scale=1.508 block=no tint=0.95,1.12,0.6
+prop tuft -8.561 -3.114 turn=345 scale=1.528 block=no tint=0.95,1.12,0.6
+prop tuft -7.235 -9.185 turn=8 scale=1.545 block=no tint=0.95,1.12,0.6
+prop tuft -7.125 -7.871 turn=279 scale=1.768 block=no tint=0.95,1.12,0.6
+prop tuft -7.269 -6.747 turn=66 scale=1.229 block=no tint=0.95,1.12,0.6
+prop tuft -7.354 -5.382 turn=150 scale=1.422 block=no tint=0.95,1.12,0.6
+prop tuft -7.132 -4.476 turn=210 scale=1.347 block=no tint=0.95,1.12,0.6
+prop tuft -7.302 -3.297 turn=41 scale=1.355 block=no tint=0.95,1.12,0.6
+prop tuft 7.782 -9.224 turn=202 scale=1.432 block=no tint=0.95,1.12,0.6
+prop tuft 7.824 -7.756 turn=27 scale=1.768 block=no tint=0.95,1.12,0.6
+prop tuft 8.042 -6.876 turn=155 scale=1.299 block=no tint=0.95,1.12,0.6
+prop tuft 8.212 -5.636 turn=4 scale=1.233 block=no tint=0.95,1.12,0.6
+prop tuft 7.762 -4.403 turn=182 scale=1.642 block=no tint=0.95,1.12,0.6
+prop tuft 7.949 -3.02 turn=288 scale=1.348 block=no tint=0.95,1.12,0.6
+prop tuft 7.8 -2.215 turn=260 scale=1.418 block=no tint=0.95,1.12,0.6
+prop tuft 7.991 -0.895 turn=325 scale=1.278 block=no tint=0.95,1.12,0.6
+prop tuft 9.351 -9.051 turn=130 scale=1.359 block=no tint=0.95,1.12,0.6
+prop tuft 9.063 -7.924 turn=359 scale=1.308 block=no tint=0.95,1.12,0.6
+prop tuft 9.227 -6.668 turn=219 scale=1.417 block=no tint=0.95,1.12,0.6
+prop tuft 9.116 -5.315 turn=255 scale=1.297 block=no tint=0.95,1.12,0.6
+prop tuft 8.924 -4.433 turn=343 scale=1.588 block=no tint=0.95,1.12,0.6
+prop tuft 9.319 -3.191 turn=263 scale=1.28 block=no tint=0.95,1.12,0.6
+prop tuft 8.978 -2.112 turn=46 scale=1.33 block=no tint=0.95,1.12,0.6
+prop tuft 9.248 -0.88 turn=238 scale=1.501 block=no tint=0.95,1.12,0.6
+prop tuft 10.313 -8.919 turn=320 scale=1.68 block=no tint=0.95,1.12,0.6
+prop tuft 10.427 -8.013 turn=38 scale=1.717 block=no tint=0.95,1.12,0.6
+prop tuft 10.532 -6.888 turn=135 scale=1.391 block=no tint=0.95,1.12,0.6
+prop tuft 10.415 -5.702 turn=254 scale=1.592 block=no tint=0.95,1.12,0.6
+prop tuft 10.378 -4.558 turn=345 scale=1.222 block=no tint=0.95,1.12,0.6
+prop tuft 10.519 -3.112 turn=109 scale=1.355 block=no tint=0.95,1.12,0.6
+prop tuft 10.144 -2.261 turn=41 scale=1.542 block=no tint=0.95,1.12,0.6
+prop tuft 10.361 -1.136 turn=238 scale=1.671 block=no tint=0.95,1.12,0.6
+prop tuft 11.648 -8.753 turn=98 scale=1.206 block=no tint=0.95,1.12,0.6
+prop tuft 11.254 -7.85 turn=144 scale=1.562 block=no tint=0.95,1.12,0.6
+prop tuft 11.224 -6.626 turn=356 scale=1.568 block=no tint=0.95,1.12,0.6
+prop tuft 11.434 -5.372 turn=93 scale=1.248 block=no tint=0.95,1.12,0.6
+prop tuft 11.674 -4.47 turn=105 scale=1.306 block=no tint=0.95,1.12,0.6
+prop tuft 11.287 -3.122 turn=271 scale=1.562 block=no tint=0.95,1.12,0.6
+prop tuft 11.533 -2.04 turn=263 scale=1.229 block=no tint=0.95,1.12,0.6
+prop tuft 11.615 -0.774 turn=342 scale=1.32 block=no tint=0.95,1.12,0.6
+prop tuft 12.705 -9.035 turn=252 scale=1.531 block=no tint=0.95,1.12,0.6
+prop tuft 12.366 -7.824 turn=82 scale=1.476 block=no tint=0.95,1.12,0.6
+prop tuft 12.444 -6.545 turn=223 scale=1.591 block=no tint=0.95,1.12,0.6
+prop tuft 12.367 -5.467 turn=126 scale=1.383 block=no tint=0.95,1.12,0.6
+prop tuft 12.477 -4.394 turn=106 scale=1.383 block=no tint=0.95,1.12,0.6
+prop tuft 12.639 -3.48 turn=33 scale=1.235 block=no tint=0.95,1.12,0.6
+prop tuft 12.425 -2.298 turn=232 scale=1.38 block=no tint=0.95,1.12,0.6
+prop tuft 12.54 -1.161 turn=107 scale=1.717 block=no tint=0.95,1.12,0.6
+prop tuft 13.588 -9.198 turn=137 scale=1.515 block=no tint=0.95,1.12,0.6
+prop tuft 13.696 -7.632 turn=318 scale=1.35 block=no tint=0.95,1.12,0.6
+prop tuft 13.793 -6.836 turn=309 scale=1.398 block=no tint=0.95,1.12,0.6
+prop tuft 13.667 -5.643 turn=31 scale=1.353 block=no tint=0.95,1.12,0.6
+prop tuft 13.715 -4.498 turn=180 scale=1.637 block=no tint=0.95,1.12,0.6
+prop tuft 13.743 -3.116 turn=341 scale=1.233 block=no tint=0.95,1.12,0.6
+prop tuft 13.843 -2.136 turn=114 scale=1.756 block=no tint=0.95,1.12,0.6
+prop tuft 13.941 -0.814 turn=187 scale=1.666 block=no tint=0.95,1.12,0.6
+prop tuft 15.119 -8.844 turn=208 scale=1.58 block=no tint=0.95,1.12,0.6
+prop tuft 14.841 -8.001 turn=224 scale=1.515 block=no tint=0.95,1.12,0.6
+prop tuft 14.671 -6.945 turn=182 scale=1.512 block=no tint=0.95,1.12,0.6
+prop tuft 14.756 -5.333 turn=144 scale=1.534 block=no tint=0.95,1.12,0.6
+prop tuft 15.054 -4.622 turn=139 scale=1.737 block=no tint=0.95,1.12,0.6
+prop tuft 15.07 -3.331 turn=203 scale=1.526 block=no tint=0.95,1.12,0.6
+prop tuft 15.116 -2.073 turn=344 scale=1.782 block=no tint=0.95,1.12,0.6
+prop tuft 15.052 -1.074 turn=353 scale=1.436 block=no tint=0.95,1.12,0.6
+prop tuft 15.82 -8.954 turn=95 scale=1.585 block=no tint=0.95,1.12,0.6
+prop tuft 15.807 -8.075 turn=146 scale=1.613 block=no tint=0.95,1.12,0.6
+prop tuft 15.946 -6.705 turn=249 scale=1.636 block=no tint=0.95,1.12,0.6
+prop tuft 15.942 -5.305 turn=94 scale=1.376 block=no tint=0.95,1.12,0.6
+prop tuft 15.941 -4.589 turn=202 scale=1.5 block=no tint=0.95,1.12,0.6
+prop tuft 16.123 -3.401 turn=234 scale=1.784 block=no tint=0.95,1.12,0.6
+prop tuft 16.005 -2.237 turn=252 scale=1.442 block=no tint=0.95,1.12,0.6
+prop tuft 15.822 -1.062 turn=93 scale=1.377 block=no tint=0.95,1.12,0.6
+prop tuft 17.148 -9.227 turn=25 scale=1.581 block=no tint=0.95,1.12,0.6
+prop tuft 17.273 -8.049 turn=126 scale=1.4 block=no tint=0.95,1.12,0.6
+prop tuft 17.327 -6.917 turn=90 scale=1.256 block=no tint=0.95,1.12,0.6
+prop tuft 17.309 -5.662 turn=119 scale=1.451 block=no tint=0.95,1.12,0.6
+prop tuft 17.42 -4.206 turn=29 scale=1.461 block=no tint=0.95,1.12,0.6
+prop tuft 17.432 -3.213 turn=306 scale=1.246 block=no tint=0.95,1.12,0.6
+prop tuft 17.191 -1.96 turn=342 scale=1.317 block=no tint=0.95,1.12,0.6
+prop tuft 16.983 -0.923 turn=94 scale=1.393 block=no tint=0.95,1.12,0.6
+prop tuft 18.257 -9.149 turn=161 scale=1.347 block=no tint=0.95,1.12,0.6
+prop tuft 18.495 -8.07 turn=340 scale=1.437 block=no tint=0.95,1.12,0.6
+prop tuft 18.566 -6.66 turn=105 scale=1.492 block=no tint=0.95,1.12,0.6
+prop tuft 18.272 -5.504 turn=229 scale=1.784 block=no tint=0.95,1.12,0.6
+prop tuft 18.509 -4.277 turn=233 scale=1.569 block=no tint=0.95,1.12,0.6
+prop tuft 18.587 -3.33 turn=321 scale=1.796 block=no tint=0.95,1.12,0.6
+prop tuft 18.195 -1.891 turn=303 scale=1.294 block=no tint=0.95,1.12,0.6
+prop tuft 18.532 -0.921 turn=263 scale=1.536 block=no tint=0.95,1.12,0.6
+prop tuft 19.494 -8.898 turn=228 scale=1.224 block=no tint=0.95,1.12,0.6
+prop tuft 19.583 -8.021 turn=13 scale=1.382 block=no tint=0.95,1.12,0.6
+prop tuft 19.715 -6.677 turn=207 scale=1.215 block=no tint=0.95,1.12,0.6
+prop tuft 19.266 -5.477 turn=254 scale=1.567 block=no tint=0.95,1.12,0.6
+prop tuft 19.559 -4.444 turn=295 scale=1.504 block=no tint=0.95,1.12,0.6
+prop tuft 19.346 -3.018 turn=69 scale=1.68 block=no tint=0.95,1.12,0.6
+prop tuft 19.272 -2.025 turn=102 scale=1.71 block=no tint=0.95,1.12,0.6
+prop tuft 19.745 -0.919 turn=136 scale=1.353 block=no tint=0.95,1.12,0.6
+prop tuft 20.731 -8.966 turn=165 scale=1.218 block=no tint=0.95,1.12,0.6
+prop tuft 20.861 -8.06 turn=256 scale=1.457 block=no tint=0.95,1.12,0.6
+prop tuft 20.412 -6.453 turn=307 scale=1.658 block=no tint=0.95,1.12,0.6
+prop tuft 20.421 -5.746 turn=251 scale=1.345 block=no tint=0.95,1.12,0.6
+prop tuft 20.452 -4.23 turn=346 scale=1.49 block=no tint=0.95,1.12,0.6
+prop tuft 20.737 -3.447 turn=237 scale=1.468 block=no tint=0.95,1.12,0.6
+prop tuft 20.896 -2.32 turn=84 scale=1.609 block=no tint=0.95,1.12,0.6
+prop tuft 20.554 -0.872 turn=333 scale=1.447 block=no tint=0.95,1.12,0.6
+prop tuft 21.679 -9.078 turn=297 scale=1.748 block=no tint=0.95,1.12,0.6
+prop tuft 21.906 -7.915 turn=129 scale=1.546 block=no tint=0.95,1.12,0.6
+prop tuft 21.589 -6.551 turn=139 scale=1.54 block=no tint=0.95,1.12,0.6
+prop tuft 21.655 -5.341 turn=179 scale=1.284 block=no tint=0.95,1.12,0.6
+prop tuft 21.699 -4.642 turn=39 scale=1.265 block=no tint=0.95,1.12,0.6
+prop tuft 21.603 -3.498 turn=114 scale=1.633 block=no tint=0.95,1.12,0.6
+prop tuft 21.611 -2.156 turn=317 scale=1.268 block=no tint=0.95,1.12,0.6
+prop tuft 21.977 -1.094 turn=295 scale=1.271 block=no tint=0.95,1.12,0.6
+prop tuft -21.793 -0.948 turn=177 scale=1.214 block=no tint=0.95,1.12,0.6
+prop tuft -21.97 -0.038 turn=143 scale=1.431 block=no tint=0.95,1.12,0.6
+prop tuft -22.145 1.463 turn=357 scale=1.396 block=no tint=0.95,1.12,0.6
+prop tuft -21.896 2.544 turn=275 scale=1.688 block=no tint=0.95,1.12,0.6
+prop tuft -22.103 3.689 turn=60 scale=1.252 block=no tint=0.95,1.12,0.6
+prop tuft -20.954 -0.803 turn=50 scale=1.285 block=no tint=0.95,1.12,0.6
+prop tuft -20.607 0.352 turn=32 scale=1.572 block=no tint=0.95,1.12,0.6
+prop tuft -20.751 1.333 turn=28 scale=1.423 block=no tint=0.95,1.12,0.6
+prop tuft -20.771 2.262 turn=79 scale=1.738 block=no tint=0.95,1.12,0.6
+prop tuft -20.702 3.846 turn=221 scale=1.783 block=no tint=0.95,1.12,0.6
+prop tuft -19.542 -0.954 turn=221 scale=1.573 block=no tint=0.95,1.12,0.6
+prop tuft -19.913 0.336 turn=115 scale=1.354 block=no tint=0.95,1.12,0.6
+prop tuft -19.913 1.182 turn=236 scale=1.405 block=no tint=0.95,1.12,0.6
+prop tuft -19.598 2.514 turn=243 scale=1.397 block=no tint=0.95,1.12,0.6
+prop tuft -19.663 3.369 turn=226 scale=1.38 block=no tint=0.95,1.12,0.6
+prop tuft -18.322 -0.806 turn=339 scale=1.646 block=no tint=0.95,1.12,0.6
+prop tuft -18.491 -0.084 turn=239 scale=1.281 block=no tint=0.95,1.12,0.6
+prop tuft -18.634 1.527 turn=216 scale=1.746 block=no tint=0.95,1.12,0.6
+prop tuft -18.653 2.272 turn=355 scale=1.223 block=no tint=0.95,1.12,0.6
+prop tuft -18.692 3.359 turn=103 scale=1.527 block=no tint=0.95,1.12,0.6
+prop tuft -17.528 -1.122 turn=65 scale=1.69 block=no tint=0.95,1.12,0.6
+prop tuft -17.287 0.171 turn=290 scale=1.498 block=no tint=0.95,1.12,0.6
+prop tuft -17.375 1.474 turn=178 scale=1.268 block=no tint=0.95,1.12,0.6
+prop tuft -17.353 2.446 turn=152 scale=1.563 block=no tint=0.95,1.12,0.6
+prop tuft -17.315 3.394 turn=287 scale=1.54 block=no tint=0.95,1.12,0.6
+prop tuft -16.342 -0.961 turn=168 scale=1.387 block=no tint=0.95,1.12,0.6
+prop tuft -16.29 0.4 turn=171 scale=1.265 block=no tint=0.95,1.12,0.6
+prop tuft -16.36 1.524 turn=35 scale=1.764 block=no tint=0.95,1.12,0.6
+prop tuft -16.235 2.314 turn=56 scale=1.711 block=no tint=0.95,1.12,0.6
+prop tuft -16.225 3.801 turn=122 scale=1.38 block=no tint=0.95,1.12,0.6
+prop tuft -15.233 -0.873 turn=127 scale=1.506 block=no tint=0.95,1.12,0.6
+prop tuft -14.891 -0.083 turn=157 scale=1.279 block=no tint=0.95,1.12,0.6
+prop tuft -15.12 1.066 turn=26 scale=1.494 block=no tint=0.95,1.12,0.6
+prop tuft -15.109 2.226 turn=253 scale=1.344 block=no tint=0.95,1.12,0.6
+prop tuft -15.255 3.515 turn=73 scale=1.702 block=no tint=0.95,1.12,0.6
+prop tuft -13.743 -0.784 turn=61 scale=1.647 block=no tint=0.95,1.12,0.6
+prop tuft -13.823 0.246 turn=300 scale=1.617 block=no tint=0.95,1.12,0.6
+prop tuft -13.816 1.542 turn=199 scale=1.607 block=no tint=0.95,1.12,0.6
+prop tuft -14.156 2.402 turn=164 scale=1.389 block=no tint=0.95,1.12,0.6
+prop tuft -13.982 3.783 turn=88 scale=1.608 block=no tint=0.95,1.12,0.6
+prop tuft -12.735 -0.867 turn=3 scale=1.712 block=no tint=0.95,1.12,0.6
+prop tuft -12.911 0.357 turn=192 scale=1.649 block=no tint=0.95,1.12,0.6
+prop tuft -12.699 1.136 turn=340 scale=1.423 block=no tint=0.95,1.12,0.6
+prop tuft -12.902 2.547 turn=41 scale=1.321 block=no tint=0.95,1.12,0.6
+prop tuft -12.823 3.519 turn=280 scale=1.276 block=no tint=0.95,1.12,0.6
+prop tuft -11.81 -1.017 turn=58 scale=1.622 block=no tint=0.95,1.12,0.6
+prop tuft -11.862 0.39 turn=356 scale=1.596 block=no tint=0.95,1.12,0.6
+prop tuft -11.681 1.138 turn=219 scale=1.442 block=no tint=0.95,1.12,0.6
+prop tuft -11.694 2.342 turn=334 scale=1.512 block=no tint=0.95,1.12,0.6
+prop tuft -11.44 3.507 turn=120 scale=1.231 block=no tint=0.95,1.12,0.6
+prop tuft -10.617 -1.065 turn=18 scale=1.379 block=no tint=0.95,1.12,0.6
+prop tuft -10.288 0.328 turn=151 scale=1.635 block=no tint=0.95,1.12,0.6
+prop tuft -10.507 1.464 turn=162 scale=1.285 block=no tint=0.95,1.12,0.6
+prop tuft -10.314 2.41 turn=41 scale=1.352 block=no tint=0.95,1.12,0.6
+prop tuft -10.577 3.599 turn=92 scale=1.421 block=no tint=0.95,1.12,0.6
+prop tuft -9.555 -1.203 turn=253 scale=1.457 block=no tint=0.95,1.12,0.6
+prop tuft -9.496 0.095 turn=276 scale=1.478 block=no tint=0.95,1.12,0.6
+prop tuft -9.15 1.191 turn=252 scale=1.237 block=no tint=0.95,1.12,0.6
+prop tuft -9.2 2.216 turn=106 scale=1.301 block=no tint=0.95,1.12,0.6
+prop tuft -9.171 3.4 turn=172 scale=1.529 block=no tint=0.95,1.12,0.6
+prop tuft -8.089 -0.927 turn=23 scale=1.301 block=no tint=0.95,1.12,0.6
+prop tuft -8.407 0.337 turn=44 scale=1.365 block=no tint=0.95,1.12,0.6
+prop tuft -8.347 1.118 turn=66 scale=1.589 block=no tint=0.95,1.12,0.6
+prop tuft -8.382 2.456 turn=94 scale=1.428 block=no tint=0.95,1.12,0.6
+prop tuft -8.347 3.764 turn=224 scale=1.214 block=no tint=0.95,1.12,0.6
+prop tuft 10.05 0.95 turn=23 scale=1.353 block=no tint=0.95,1.12,0.6
+prop tuft 10.207 2.227 turn=93 scale=1.526 block=no tint=0.95,1.12,0.6
+prop tuft 10.113 3.533 turn=81 scale=1.232 block=no tint=0.95,1.12,0.6
+prop tuft 9.901 4.352 turn=236 scale=1.297 block=no tint=0.95,1.12,0.6
+prop tuft 10.108 5.695 turn=261 scale=1.346 block=no tint=0.95,1.12,0.6
+prop tuft 9.985 6.537 turn=116 scale=1.487 block=no tint=0.95,1.12,0.6
+prop tuft 11.078 0.884 turn=127 scale=1.412 block=no tint=0.95,1.12,0.6
+prop tuft 10.901 2.203 turn=84 scale=1.309 block=no tint=0.95,1.12,0.6
+prop tuft 11.228 3.518 turn=69 scale=1.678 block=no tint=0.95,1.12,0.6
+prop tuft 11.277 4.291 turn=258 scale=1.643 block=no tint=0.95,1.12,0.6
+prop tuft 11.195 5.403 turn=301 scale=1.27 block=no tint=0.95,1.12,0.6
+prop tuft 11.231 6.51 turn=281 scale=1.338 block=no tint=0.95,1.12,0.6
+prop tuft 12.529 0.769 turn=46 scale=1.507 block=no tint=0.95,1.12,0.6
+prop tuft 12.538 2.2 turn=349 scale=1.735 block=no tint=0.95,1.12,0.6
+prop tuft 12.535 3.5 turn=168 scale=1.251 block=no tint=0.95,1.12,0.6
+prop tuft 12.372 4.616 turn=247 scale=1.729 block=no tint=0.95,1.12,0.6
+prop tuft 12.479 5.502 turn=73 scale=1.615 block=no tint=0.95,1.12,0.6
+prop tuft 12.281 6.921 turn=216 scale=1.577 block=no tint=0.95,1.12,0.6
+prop tuft 13.688 1.121 turn=329 scale=1.532 block=no tint=0.95,1.12,0.6
+prop tuft 13.21 2.223 turn=96 scale=1.46 block=no tint=0.95,1.12,0.6
+prop tuft 13.294 3.249 turn=18 scale=1.329 block=no tint=0.95,1.12,0.6
+prop tuft 13.377 4.251 turn=17 scale=1.548 block=no tint=0.95,1.12,0.6
+prop tuft 13.26 5.747 turn=301 scale=1.567 block=no tint=0.95,1.12,0.6
+prop tuft 13.527 6.531 turn=162 scale=1.481 block=no tint=0.95,1.12,0.6
+prop tuft 14.655 1.178 turn=117 scale=1.709 block=no tint=0.95,1.12,0.6
+prop tuft 14.442 2.179 turn=169 scale=1.743 block=no tint=0.95,1.12,0.6
+prop tuft 14.594 3.285 turn=266 scale=1.625 block=no tint=0.95,1.12,0.6
+prop tuft 14.751 4.657 turn=245 scale=1.374 block=no tint=0.95,1.12,0.6
+prop tuft 14.447 5.834 turn=224 scale=1.311 block=no tint=0.95,1.12,0.6
+prop tuft 14.688 6.964 turn=170 scale=1.273 block=no tint=0.95,1.12,0.6
+prop tuft 15.982 1.127 turn=196 scale=1.664 block=no tint=0.95,1.12,0.6
+prop tuft 15.664 2.111 turn=70 scale=1.55 block=no tint=0.95,1.12,0.6
+prop tuft 15.98 3.525 turn=27 scale=1.633 block=no tint=0.95,1.12,0.6
+prop tuft 15.99 4.695 turn=169 scale=1.322 block=no tint=0.95,1.12,0.6
+prop tuft 15.596 5.369 turn=13 scale=1.756 block=no tint=0.95,1.12,0.6
+prop tuft 15.579 6.94 turn=252 scale=1.4 block=no tint=0.95,1.12,0.6
+prop tuft 16.814 1.12 turn=111 scale=1.766 block=no tint=0.95,1.12,0.6
+prop tuft 16.773 2.165 turn=249 scale=1.393 block=no tint=0.95,1.12,0.6
+prop tuft 17.127 3.542 turn=11 scale=1.254 block=no tint=0.95,1.12,0.6
+prop tuft 16.768 4.504 turn=186 scale=1.51 block=no tint=0.95,1.12,0.6
+prop tuft 17.039 5.555 turn=61 scale=1.269 block=no tint=0.95,1.12,0.6
+prop tuft 16.878 6.879 turn=345 scale=1.392 block=no tint=0.95,1.12,0.6
+prop tuft 18.052 0.855 turn=122 scale=1.551 block=no tint=0.95,1.12,0.6
+prop tuft 18.058 2.141 turn=110 scale=1.621 block=no tint=0.95,1.12,0.6
+prop tuft 18.12 3.363 turn=78 scale=1.275 block=no tint=0.95,1.12,0.6
+prop tuft 17.882 4.527 turn=57 scale=1.556 block=no tint=0.95,1.12,0.6
+prop tuft 18.084 5.608 turn=110 scale=1.65 block=no tint=0.95,1.12,0.6
+prop tuft 18.192 6.562 turn=232 scale=1.591 block=no tint=0.95,1.12,0.6
+prop tuft 19.368 1.183 turn=214 scale=1.593 block=no tint=0.95,1.12,0.6
+prop tuft 19.391 2.283 turn=21 scale=1.385 block=no tint=0.95,1.12,0.6
+prop tuft 19.417 3.453 turn=262 scale=1.701 block=no tint=0.95,1.12,0.6
+prop tuft 19.129 4.586 turn=153 scale=1.491 block=no tint=0.95,1.12,0.6
+prop tuft 19.182 5.541 turn=115 scale=1.649 block=no tint=0.95,1.12,0.6
+prop tuft 18.981 6.547 turn=84 scale=1.558 block=no tint=0.95,1.12,0.6
+prop tuft 20.389 0.938 turn=0 scale=1.535 block=no tint=0.95,1.12,0.6
+prop tuft 20.402 2.178 turn=358 scale=1.754 block=no tint=0.95,1.12,0.6
+prop tuft 20.167 3.18 turn=53 scale=1.477 block=no tint=0.95,1.12,0.6
+prop tuft 20.198 4.654 turn=285 scale=1.261 block=no tint=0.95,1.12,0.6
+prop tuft 20.327 5.653 turn=16 scale=1.792 block=no tint=0.95,1.12,0.6
+prop tuft 20.542 6.529 turn=234 scale=1.735 block=no tint=0.95,1.12,0.6
+prop tuft 21.709 1.213 turn=8 scale=1.605 block=no tint=0.95,1.12,0.6
+prop tuft 21.561 1.948 turn=346 scale=1.612 block=no tint=0.95,1.12,0.6
+prop tuft 21.507 3.427 turn=225 scale=1.215 block=no tint=0.95,1.12,0.6
+prop tuft 21.564 4.325 turn=335 scale=1.5 block=no tint=0.95,1.12,0.6
+prop tuft 21.262 5.847 turn=356 scale=1.641 block=no tint=0.95,1.12,0.6
+prop tuft 21.262 6.856 turn=132 scale=1.509 block=no tint=0.95,1.12,0.6
+prop tuft 22.862 1.089 turn=147 scale=1.486 block=no tint=0.95,1.12,0.6
+prop tuft 22.405 1.969 turn=211 scale=1.283 block=no tint=0.95,1.12,0.6
+prop tuft 22.577 3.056 turn=223 scale=1.274 block=no tint=0.95,1.12,0.6
+prop tuft 22.729 4.489 turn=222 scale=1.587 block=no tint=0.95,1.12,0.6
+prop tuft 22.894 5.625 turn=351 scale=1.206 block=no tint=0.95,1.12,0.6
+prop tuft 22.702 6.539 turn=212 scale=1.784 block=no tint=0.95,1.12,0.6
+prop tuft 23.698 1.242 turn=33 scale=1.721 block=no tint=0.95,1.12,0.6
+prop tuft 23.779 2.353 turn=293 scale=1.552 block=no tint=0.95,1.12,0.6
+prop tuft 23.841 3.536 turn=293 scale=1.71 block=no tint=0.95,1.12,0.6
+prop tuft 23.934 4.673 turn=264 scale=1.413 block=no tint=0.95,1.12,0.6
+prop tuft 23.63 5.354 turn=74 scale=1.228 block=no tint=0.95,1.12,0.6
+prop tuft 23.892 6.637 turn=129 scale=1.343 block=no tint=0.95,1.12,0.6
+prop palm -9 10 scale=0.55 turn=0
+prop palm-pair 10 12 scale=0.5 turn=0
+prop banana -12 7 scale=0.85 turn=0
+prop mango 12 -13 scale=0.5 turn=0
+prop bamboo -11 -13 scale=0.55 turn=0
+scatter mango,mango-low,mango-pair 13 0 0 42 beyond=24 keep=4 apart=6 size=0.315,0.525
+scatter toddy-palm,palm 11 0 0 39 beyond=24 keep=4 apart=8 size=0.42,0.62
+scatter thorn,scrub 14 0 0 38 beyond=23 keep=3.4 apart=3 size=0.14,0.26 block=no
+scatter cycad,fan-palm 10 0 0 36 beyond=23 keep=3 apart=3 size=0.4,0.75
+scatter tuft 28 0 0 36 beyond=21 keep=2 apart=1.5 size=1.2,2 block=no
+place entrance 3 -20 -6
+place packmaster -2 -8.6 20
+place leader -1.2 1.6 185
+place second 2.2 4.6 200
+place sastro 5 -1.6 250
+place foe1 -3.4 2.8 160
+place foe2 5.2 3 215
+thing gong .8 3 .9 kind=look
+thing keys -2.6 2.6 .9 kind=look
+fight 0 -4 8

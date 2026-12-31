@@ -1,0 +1,93 @@
+# London 8: a hedge between two parishes at night, a small fire and lanterns, a blanket, a boundary stone, an old oak
+use ../pieces.txt
+use pieces.txt
+trail 1992308 london-parishes
+title The Hedge
+size 48 48
+seed 8153
+climate north-sea
+hour 20.4
+haze 0.35
+music 1007_1.ogg
+sound SE4058 0 4 40
+hills 0.25 12
+level 0 4 8 soft=5
+far 4
+layer meadow SCENE/green_wns.bmp metres=6
+layer turf SCENE/mahs027.bmp metres=5 patch=9,0.22
+layer path SCENE/di01.bmp metres=4
+path 3 : -4 -34 | -3 -18 | -1 -9 | 0 -2
+set shelter 0.4 6.2 turn=178
+  box SCENE/br018.bmp -1.6 -0.3 0.8 0.1 2.3 0.1 tint=0.94,0.92,0.87 block=no
+  box SCENE/br018.bmp 1.6 -0.3 0.8 0.1 2.3 0.1 tint=0.94,0.92,0.87 block=no
+  box SCENE/assd004.bmp 0 1.3 -0.3 3.6 0.04 2.7 lean=-30 metres=2 tint=0.62,0.56,0.46 block=no
+  box SCENE/ays031.bmp 0 -0.04 0 2.5 0.2 1.25 metres=1.2 tint=0.9,0.8,0.55 rough=0.04
+  lathe SCENE/assd004.bmp -0.95 -0.12 0 sides=10 lie=yes turn=90 metres=1.4 tint=0.5,0.58,0.72 block=no : 0 0 | 0.2 0.05 | 0.3 0.4 | 0.36 0.9 | 0.24 1.5 | 0.12 1.75 | 0 1.8
+  lathe SCENE/assd004.bmp 0.95 0.12 -0.3 sides=8 lie=yes metres=1 tint=1.3,1.26,1.12 block=no : 0.1 0 | 0.14 0.08 | 0.14 0.52 | 0.1 0.6
+  lamp fire -1.3 1.5 1 9 1.3
+end
+set fire -2.6 2.8 turn=0
+  lathe SCENE/br018.bmp -0.35 0.04 0 sides=7 lie=yes turn=90 metres=1 tint=0.35,0.3,0.28 block=no : 0 0 | 0.07 0 | 0.06 0.7 | 0 0.7
+  lathe SCENE/br018.bmp -0.175 0.04 0.303 sides=7 lie=yes turn=150 metres=1 tint=0.35,0.3,0.28 block=no : 0 0 | 0.07 0 | 0.06 0.7 | 0 0.7
+  lathe SCENE/br018.bmp 0.175 0.04 0.303 sides=7 lie=yes turn=210 metres=1 tint=0.35,0.3,0.28 block=no : 0 0 | 0.07 0 | 0.06 0.7 | 0 0.7
+  lamp flames 0 0.15 0 0.45 0.6
+  lamp fire 0 0.9 0 12 1.9
+  box SCENE/br018.bmp -0.75 -0.2 0 0.06 1.3 0.06 tint=0.94,0.92,0.87 block=no
+  box SCENE/br018.bmp 0.75 -0.2 0 0.06 1.3 0.06 tint=0.94,0.92,0.87 block=no
+  box SCENE/br018.bmp 0 1.05 0 1.7 0.05 0.05 tint=0.94,0.92,0.87 block=no
+  lathe SCENE/JQ004.bmp 0 0.55 0 sides=10 metres=1 tint=0.35,0.33,0.32 block=no : 0.1 0 | 0.2 0.08 | 0.2 0.28 | 0.14 0.32 | 0 0.3
+end
+set stone 5.6 3.2 turn=12
+  box SCENE/024/001/kxj030.bmp 0 -0.3 0 0.6 1.5 0.4 tint=1.5,1.45,1.32 metres=2 rough=0.05
+  lathe SCENE/024/001/kxj030.bmp 0 1.18 0 sides=10 tint=1.5,1.45,1.32 metres=2 block=no : 0.32 0 | 0.24 0.12 | 0 0.2
+  lathe SCENE/JQ005.bmp 0 -0.12 0 sides=10 metres=1 tint=0.6,0.5,0.42 block=no : 0.8 0 | 0.6 0.16 | 0 0.2
+end
+set hole -6.6 7.6 turn=0
+  box SCENE/JQ004.bmp 0 0.01 0 0.62 0.03 0.42 tint=0.12,0.1,0.09 block=no
+  box SCENE/JQ005.bmp -0.42 -0.02 0 0.2 0.09 0.5 metres=1 tint=0.6,0.5,0.42 block=no
+  box SCENE/JQ005.bmp 0.42 -0.02 0 0.2 0.09 0.5 metres=1 tint=0.6,0.5,0.42 block=no
+  box SCENE/JQ005.bmp 0 -0.02 -0.32 1 0.09 0.2 metres=1 tint=0.6,0.5,0.42 block=no
+  box SCENE/JQ005.bmp 0 -0.02 0.32 1 0.09 0.2 metres=1 tint=0.6,0.5,0.42 block=no
+end
+set lm0 -3 -10 turn=0
+  box SCENE/br018.bmp 0 -0.3 0 0.12 2.3 0.12 tint=0.94,0.92,0.87
+  box SCENE/br018.bmp 0.2 1.95 0 0.5 0.06 0.06 tint=0.94,0.92,0.87 block=no
+  lathe SCENE/di03.bmp 0.4 1.6 0 sides=8 metres=1 tint=1,0.8,0.45 glow=1.4 block=no : 0 0 | 0.08 0.02 | 0.08 0.2 | 0 0.22
+  lathe SCENE/JQ004.bmp 0.4 1.8 0 sides=8 metres=1 tint=0.4,0.38,0.35 block=no : 0.12 0 | 0.03 0.1 | 0 0.1
+  lamp fire 0.4 1.9 0 13 1.6
+end
+set lm1 4.6 1.4 turn=20
+  box SCENE/br018.bmp 0 -0.3 0 0.12 2.3 0.12 tint=0.94,0.92,0.87
+  box SCENE/br018.bmp 0.2 1.95 0 0.5 0.06 0.06 tint=0.94,0.92,0.87 block=no
+  lathe SCENE/di03.bmp 0.4 1.6 0 sides=8 metres=1 tint=1,0.8,0.45 glow=1.4 block=no : 0 0 | 0.08 0.02 | 0.08 0.2 | 0 0.22
+  lathe SCENE/JQ004.bmp 0.4 1.8 0 sides=8 metres=1 tint=0.4,0.38,0.35 block=no : 0.12 0 | 0.03 0.1 | 0 0.1
+  lamp fire 0.4 1.9 0 11 1.5
+end
+set lm2 -6.4 5.4 turn=180
+  box SCENE/br018.bmp 0 -0.3 0 0.12 2.3 0.12 tint=0.94,0.92,0.87
+  box SCENE/br018.bmp 0.2 1.95 0 0.5 0.06 0.06 tint=0.94,0.92,0.87 block=no
+  lathe SCENE/di03.bmp 0.4 1.6 0 sides=8 metres=1 tint=1,0.8,0.45 glow=1.4 block=no : 0 0 | 0.08 0.02 | 0.08 0.2 | 0 0.22
+  lathe SCENE/JQ004.bmp 0.4 1.8 0 sides=8 metres=1 tint=0.4,0.38,0.35 block=no : 0.12 0 | 0.03 0.1 | 0 0.1
+  lamp fire 0.4 1.9 0 10 1.4
+end
+prop oak 11 6.4 scale=1.05
+prop low-thicket -19 9.6 turn=0 scale=0.42
+prop low-thicket -16 10.1 turn=70 scale=0.42
+prop low-thicket -13 9.6 turn=140 scale=0.42
+prop low-thicket -10 10.1 turn=210 scale=0.42
+prop low-thicket -7 9.6 turn=280 scale=0.42
+prop low-thicket -4 10.1 turn=350 scale=0.42
+prop low-thicket 5 9.6 turn=560 scale=0.42
+prop low-thicket 8 10.1 turn=630 scale=0.42
+prop low-thicket 11 9.6 turn=700 scale=0.42
+prop low-thicket 14 10.1 turn=770 scale=0.42
+prop low-thicket 17 9.6 turn=840 scale=0.42
+scatter oak,oak-broad,leafy 16 0 0 58 beyond=24 keep=5 apart=7 steep=0.9 size=0.5,0.85
+grass 4 2 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path patch=7,0.7 tint=0.85,1,0.78
+place entrance -3 -18 6
+place packmaster -4.6 -7.6 30
+place hannah 1.7 4 150
+place amos 3.4 2.2 230
+place gil -.9 1.4 160
+thing stone 5.4 2.2 1.2 kind=look
+thing ditch -6.4 6.6 1.2 kind=look

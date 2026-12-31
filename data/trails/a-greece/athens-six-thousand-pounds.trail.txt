@@ -1,0 +1,88 @@
+# Athens 5, Six Thousand Pounds: a monastery's terrace under Penteli, late morning, the shelves with the jars
+use ../pieces.txt
+trail 1991005 athens-six-thousand-pounds
+title The Honey Terrace
+size 48 48
+seed 6029
+climate mediterranean
+hour 10.5
+haze 0.1
+music 1006_1.ogg
+sound SE4055 6 8 40
+hills 0.4 10
+slope 0 9
+hump 0 30 20 7
+far 26
+level 0 6 9.5 soft=4
+layer turf SCENE/mahs027.bmp metres=5
+layer earth SCENE/JQ005.bmp metres=2.6 patch=9,0.3
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.75,1.15 side=yes
+layer paving SCENE/floor_tile_stoneIrregular.bmp metres=3.5
+spot paving 0 6 7
+path 3.2 : 6 -28 | 5 -19 | 1 -11 | 0 -3 | 0 5
+set store -2 12.8 turn=180
+  box SCENE/n02o021.bmp 0 -0.4 -1.6 11 3.6 2.2 metres=3.4 tint=1.38,1.32,1.2
+  box SCENE/006ys.tga 0 3.15 -0.7 11.6 0.2 4.4 lean=-7 metres=2.4 block=no
+  box SCENE/wood_c0.bmp -5 -0.2 1.1 0.24 3.3 0.24 tint=0.6,0.76,0.82
+  box SCENE/wood_c0.bmp 0 -0.2 1.1 0.24 3.3 0.24 tint=0.6,0.76,0.82
+  box SCENE/wood_c0.bmp 5 -0.2 1.1 0.24 3.3 0.24 tint=0.6,0.76,0.82
+  box SCENE/wood_c0.bmp 2.5 0.5 -0.25 4.4 0.08 0.6 tint=0.6,0.76,0.82
+  box SCENE/wood_c0.bmp 2.5 1.2 -0.25 4.4 0.08 0.6 tint=0.6,0.76,0.82 block=no
+  box SCENE/wood_c0.bmp -2.5 0.5 -0.25 4.4 0.08 0.6 tint=0.6,0.76,0.82
+  box SCENE/wood_c0.bmp -2.5 1.2 -0.25 4.4 0.08 0.6 tint=0.6,0.76,0.82 block=no
+end
+set jars -2 12.8 turn=180
+  lathe SCENE/ays022.bmp 0.7 0.58 -0.25 sides=10 metres=0.6 tint=1,0.72,0.42 block=no : 0.08 0 | 0.18 0.13 | 0.17 0.32 | 0.09 0.40 | 0 0.41
+  lathe SCENE/ays022.bmp 1.2 0.58 -0.25 sides=10 metres=0.6 tint=1,0.72,0.42 block=no : 0.08 0 | 0.18 0.13 | 0.17 0.32 | 0.09 0.40 | 0 0.41
+  lathe SCENE/ays022.bmp 1.7 0.58 -0.25 sides=10 metres=0.6 tint=1,0.72,0.42 block=no : 0.08 0 | 0.18 0.13 | 0.17 0.32 | 0.09 0.40 | 0 0.41
+  lathe SCENE/ays022.bmp 2.2 0.58 -0.25 sides=10 metres=0.6 tint=1,0.72,0.42 block=no : 0.08 0 | 0.18 0.13 | 0.17 0.32 | 0.09 0.40 | 0 0.41
+  lathe SCENE/ays022.bmp 2.7 0.58 -0.25 sides=10 metres=0.6 tint=1,0.72,0.42 block=no : 0.08 0 | 0.18 0.13 | 0.17 0.32 | 0.09 0.40 | 0 0.41
+  lathe SCENE/ays022.bmp 3.2 0.58 -0.25 sides=10 metres=0.6 tint=1,0.72,0.42 block=no : 0.08 0 | 0.18 0.13 | 0.17 0.32 | 0.09 0.40 | 0 0.41
+  lathe SCENE/ays022.bmp 3.7 0.58 -0.25 sides=10 metres=0.6 tint=1,0.72,0.42 block=no : 0.08 0 | 0.18 0.13 | 0.17 0.32 | 0.09 0.40 | 0 0.41
+  lathe SCENE/ays022.bmp 4.2 0.58 -0.25 sides=10 metres=0.6 tint=1,0.72,0.42 block=no : 0.08 0 | 0.18 0.13 | 0.17 0.32 | 0.09 0.40 | 0 0.41
+  lathe SCENE/ays022.bmp 0.7 1.28 -0.25 sides=10 metres=0.6 tint=1,0.72,0.42 block=no : 0.08 0 | 0.18 0.13 | 0.17 0.32 | 0.09 0.40 | 0 0.41
+  lathe SCENE/ays022.bmp 1.2 1.28 -0.25 sides=10 metres=0.6 tint=1,0.72,0.42 block=no : 0.08 0 | 0.18 0.13 | 0.17 0.32 | 0.09 0.40 | 0 0.41
+  lathe SCENE/ays022.bmp 1.7 1.28 -0.25 sides=10 metres=0.6 tint=1,0.72,0.42 block=no : 0.08 0 | 0.18 0.13 | 0.17 0.32 | 0.09 0.40 | 0 0.41
+  lathe SCENE/ays022.bmp 2.2 1.28 -0.25 sides=10 metres=0.6 tint=1,0.72,0.42 block=no : 0.08 0 | 0.18 0.13 | 0.17 0.32 | 0.09 0.40 | 0 0.41
+  lathe SCENE/ays022.bmp 2.7 1.28 -0.25 sides=10 metres=0.6 tint=1,0.72,0.42 block=no : 0.08 0 | 0.18 0.13 | 0.17 0.32 | 0.09 0.40 | 0 0.41
+  lathe SCENE/ays022.bmp 3.2 1.28 -0.25 sides=10 metres=0.6 tint=1,0.72,0.42 block=no : 0.08 0 | 0.18 0.13 | 0.17 0.32 | 0.09 0.40 | 0 0.41
+  lathe SCENE/ays022.bmp 3.7 1.28 -0.25 sides=10 metres=0.6 tint=1,0.72,0.42 block=no : 0.08 0 | 0.18 0.13 | 0.17 0.32 | 0.09 0.40 | 0 0.41
+  lathe SCENE/ays022.bmp 4.2 1.28 -0.25 sides=10 metres=0.6 tint=1,0.72,0.42 block=no : 0.08 0 | 0.18 0.13 | 0.17 0.32 | 0.09 0.40 | 0 0.41
+  lathe SCENE/ays022.bmp -1.2 1.28 -0.25 sides=10 metres=0.6 tint=1,0.72,0.42 block=no : 0.08 0 | 0.18 0.13 | 0.17 0.32 | 0.09 0.40 | 0 0.41
+  lathe SCENE/ays022.bmp -0.7 1.28 -0.25 sides=10 metres=0.6 tint=1,0.72,0.42 block=no : 0.08 0 | 0.18 0.13 | 0.17 0.32 | 0.09 0.40 | 0 0.41
+end
+set desk 4.6 6.6 turn=200
+  box SCENE/wood_c0.bmp 0 0.72 0 1.4 0.08 0.7 tint=0.6,0.76,0.82
+  box SCENE/wood_c0.bmp -0.6 0 0 0.08 0.74 0.6 tint=0.6,0.76,0.82 block=no
+  box SCENE/wood_c0.bmp 0.6 0 0 0.08 0.74 0.6 tint=0.6,0.76,0.82 block=no
+  box SCENE/br023.bmp -0.1 0.8 0 0.5 0.05 0.36 turn=8 metres=0.6 tint=1.6,1.5,1.2 block=no
+end
+set cart -6.4 2.6 turn=60
+  prop 4002036 0 0
+end
+prop 4000796 -7.2 5.2
+prop 4000796 -6.6 5.8 turn=60
+prop 4000617 7.4 10.6 turn=20
+set cells 10.8 12.2 turn=215
+  box SCENE/n02o021.bmp 0 -0.4 0 5.4 3.4 4.2 metres=3.4 tint=1.35,1.3,1.18
+  box SCENE/br023.bmp 0 3 0 5.800000000000001 0.18 4.6000000000000005 metres=2 tint=0.9,0.75,0.6 block=no
+  box SCENE/JQ004.bmp 0 3.18 0 5.5 0.22 4.3 rough=0.04 metres=2 block=no
+  arch SCENE/JQ004.bmp SCENE/ays030.bmp -0.97 -0.05 2.12 1.05 1.9 0.12 stones=0.22
+  arch SCENE/JQ004.bmp SCENE/night.bmp 1.46 1.1 2.12 0.55 0.75 0.08 stones=0.14
+end
+prop dark-fir -10.6 11.4 scale=0.42
+prop leafy 8.8 3.6 scale=0.45
+wall SCENE/024/001/kxj030.bmp 0.6 0.9 tint=1.45,1.4,1.25 : 2.4 -4.4 | 8 -3.6 | 13 -1
+wall SCENE/024/001/kxj030.bmp 0.6 0.9 tint=1.45,1.4,1.25 : -2.4 -4.6 | -9 -4 | -13 0
+rocks SCENE/JQ008.bmp 26 0.3 1.3 0 0 25 keep=1 metres=1.6
+scatter leafy 18 0 0 32 beyond=15 keep=3.5 apart=4.5 size=0.24,0.38 tint=1.0,1.0,0.82
+scatter pine,pine-tall,pine-broad 36 0 0 60 beyond=22 keep=4 apart=5 steep=0.8 size=0.6,1.05
+scatter 4000553,4000548,4000549 50 0 0 24 keep=2 apart=1 size=0.45,0.85 block=no
+grass 4 1.6 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=paving,path,earth,cliff patch=6,0.6 tint=1.1,1.03,0.8
+place entrance 4.8 -19 -10
+place packmaster -2.8 -8 50
+place gerasimos 3.4 5.2 210
+place loukas -3.4 8.2 170
+thing shelf -4.4 11 1.6 kind=look
+thing book 4.4 5.8 1.2 kind=look

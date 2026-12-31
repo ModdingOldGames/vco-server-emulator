@@ -35,7 +35,7 @@ public sealed partial class ActivitySimulator
     /// never gathered again (MarketPricesTests price spike: logs stayed at the cap for want of lumberjacks).</summary>
     private bool KeepsArticle(CharacterRecord record, string item)
     {
-        if (Keep.Contains(item)) return true;
+        if (Keep.Contains(item) || item.StartsWith("OVR", StringComparison.Ordinal) && Roads.Trips.Any(t => t.Pieces.Exists(p => p.Item == item && p.Kind != "recipe"))) return true;
         TreasureRules rules = TreasureData.Rules;
         if (rules.PieceItems.Contains(item) || rules.MapItems.Contains(item) || TreasureData.Art(item) != null) return true;
         return DiscoveryData.Items.ContainsKey(item) && CanAppraise(record, item);
@@ -56,6 +56,7 @@ public sealed partial class ActivitySimulator
         bool full = Crowded(record);
         if (Appraisable(record).Sum(stack => TreasureData.Art(stack.Name) != null ? 5 : stack.Amount) >= (full ? 1 : 5)) options.Add((Appraise, (full ? 1.0 : 0.3) + 0.3 * explore));
         if (explore > 0 && _world.Ports.Count > 0 && record.Sailors > 0) options.Add((Explore, 0.2 * explore));
+        AddOverland(options, bot, record, now);
     }
 
     private PopulationActivity? PlanPursuit(string kind, PopulationBot bot, CharacterRecord record, int scene, long now, Random random) => kind switch
@@ -64,6 +65,7 @@ public sealed partial class ActivitySimulator
         TreasureMap => PlanTreasureMap(bot, record, scene, now, random),
         Appraise => PlanAppraise(record, scene, now, random),
         Explore => PlanExplore(record, scene, now, random),
+        Overland => PlanOverland(record, now, random),
         _ => null,
     };
 
@@ -82,6 +84,8 @@ public sealed partial class ActivitySimulator
             case Explore:
                 FinishExplore(bot, record, a, at, random);
                 return null;
+            case Overland:
+                return FinishOverland(bot, record, a, at, random);
             default:
                 return null;
         }
@@ -92,14 +96,14 @@ public sealed partial class ActivitySimulator
 
     // ------------------------------------------------------------------ treasure: pieces, maps, digging
 
-    /// <summary>A kill's extras (ClientSession.TreasurePieceLoot, DiscoverCreature): a map piece of a random kind from land
-    /// monsters of LandPieceMinLevel and up, not summoned, at LandPieceDropPercent; the creature's discovery on its first kill.</summary>
+    /// <summary>A kill's extras (ClientSession.TreasurePieceLoot, DiscoverCreature): map pieces of a random kind from land
+    /// monsters of LandPieceMinLevel and up, not summoned, at LandPiecePercent; the creature's discovery on its first kill.</summary>
     private void OnLandKill(PopulationBot bot, CharacterRecord record, MonsterDefinition prey, long at, Random random)
     {
         TreasureRules rules = TreasureData.Rules;
         if (rules.PieceItems.Count > 0 && prey.Id != 0 && prey.SummonedBy.Length == 0 && prey.Level >= rules.LandPieceMinLevel
-            && random.NextDouble() * 100 < rules.LandPieceDropPercent
-            && _progress.AddItem(record, rules.PieceItems[random.Next(rules.PieceItems.Count)], 1))
+            && random.NextDouble() * 100 < rules.LandPiecePercent(prey)
+            && _progress.AddItem(record, rules.PieceItems[random.Next(rules.PieceItems.Count)], Math.Max(1, rules.LandPieceAmount)))
             bot.Count("map piece");
         if (DiscoveryData.Creatures.TryGetValue(prey.Name, out DiscoveryDefinition? creature) && !record.Discoveries.Contains(creature.Id))
             Discover(bot, record, creature, at);
@@ -257,6 +261,8 @@ public sealed partial class ActivitySimulator
         _progress.RemoveItem(record, mapItem, 1);
         if (treasure.Discovery != 0) record.Discoveries.Add(treasure.Discovery);
         bot.Count("treasure dug");
+        AchievementMeasures.Count(record, "dig");
+        AchievementMeasures.Meet(record, "treasures", treasure.Key);
         bot.Count($"treasure L{treasure.Level}");
         bot.Note($"dug up the {Data.NameOf(treasure.Key)} (level {treasure.Level} treasure)", at);
     }
@@ -269,7 +275,7 @@ public sealed partial class ActivitySimulator
         int telescope = 0;
         if (record.Bags != null && record.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn))
             foreach (ItemStack item in worn.Values)
-                if (item.Name != ExpeditionRules.Compass || Flagship(record).LevelMove >= 91)
+                if (ClientSession.TelescopeFits(item.Name, FlagshipTier(record), Flagship(record).LevelMove))
                     telescope = Math.Max(telescope, ClientSession.TelescopeLevel(item.Name, Data.NameOf));
         return telescope;
     }
@@ -307,9 +313,8 @@ public sealed partial class ActivitySimulator
         int map = port.Market.Map, grade = DiscoveryGrade(record);
         float Distance(float x, float z) => MathF.Sqrt((x - port.Market.X) * (x - port.Market.X) + (z - port.Market.Z) * (z - port.Market.Z));
         DateTime utc = DateTimeOffset.FromUnixTimeSeconds(now).UtcDateTime;
-        bool pilot = FlagshipTier(record) >= 3 && Flagship(record).LevelMove >= 21 &&
-            record.Bags?.GetValueOrDefault(ViewId.Equipped)?.Values.Any(i => ClientSession.TelescopeLevel(i.Name, Data.NameOf) >= 2) == true;
         int telescope = SurveyTelescope(record), move = Flagship(record).LevelMove;
+        bool pilot = telescope >= 2 && FlagshipTier(record) >= 3 && move >= 21;
         var targets = DiscoveryData.ByScene[map].Where(s => DiscoveryBook.CanSurvey(s, grade, pilot, telescope, move) && !record.Discoveries.Contains(s.Id))
             .Select(s => (Target: "d" + s.Id, s.X, s.Z))
             .Concat(TreasureData.PieceSpots.Where(p => p.Scene == map && (!record.TreasurePieceSpots.TryGetValue(p.Id, out DateTime again) || again <= utc))
@@ -345,8 +350,7 @@ public sealed partial class ActivitySimulator
         if (!DiscoveryData.ById.TryGetValue(id, out DiscoveryDefinition? spot) || record.Discoveries.Contains(id)) return;
         var gear = record.Bags?.GetValueOrDefault(ViewId.Equipped)?.Values.Select(v => v.Name).ToHashSet() ?? [];
         int move = Flagship(record).LevelMove;
-        bool pilot = DiscoveryGrade(record) >= 2 && move >= 21 && FlagshipTier(record) >= 3 &&
-            gear.Any(key => ClientSession.TelescopeLevel(key, Data.NameOf) >= 2);
+        bool pilot = DiscoveryGrade(record) >= 2 && move >= 21 && FlagshipTier(record) >= 3 && SurveyTelescope(record) >= 2;
         if (!spot.AtSea || !DiscoveryBook.CanSurvey(spot, DiscoveryGrade(record), pilot, SurveyTelescope(record), move) || record.Sailors < 1) return;
         int sailors = Math.Max(1, record.Sailors / 2);
         bool clue = false, rescued = false, provisioned = false;
@@ -726,6 +730,7 @@ public sealed partial class ActivitySimulator
         {
             bot.Sinkings++;
             bot.Hp = 0.3;
+            AchievementMeasures.Count(record, "wrecked");
             bot.Note($"sunk by the {ship.Name}", at);
             return false;
         }
@@ -733,6 +738,7 @@ public sealed partial class ActivitySimulator
         _progress.AddMoney(record, ship.Gold);
         bot.SilverEarned += ship.Gold;
         record.ShipsSunk++;
+        DeedSunk(record, ship);
         OnShipSunk(bot, record, at, random);
         return true;
     }
@@ -755,6 +761,7 @@ public sealed partial class ActivitySimulator
         {
             bot.Sinkings++;
             bot.Hp = 0.3;
+            AchievementMeasures.Count(record, "wrecked");
             bot.Note($"beaten on the deck of the {ship.Name}", at);
             return false;
         }
@@ -762,6 +769,8 @@ public sealed partial class ActivitySimulator
         _progress.AddMoney(record, ship.Gold);
         bot.SilverEarned += ship.Gold;
         record.ShipsSunk++;
+        DeedSunk(record, ship);
+        AchievementMeasures.Count(record, "boarding");
         bot.Note($"boarded and took the {ship.Name}", at);
         return true;
     }

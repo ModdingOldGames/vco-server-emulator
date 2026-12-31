@@ -67,7 +67,7 @@ namespace OpenVCO.Bots.Behaviours
             };
             c.Client.SystemMessageReceived += message =>
             {
-                string text = message.Text;
+                string text = c.Client.Notice(message.Text);
                 if (text.Contains("You tamed a")) { s.LastOutcome = "tamed"; s.LastTamed = c.Time; }
                 else if (text.Contains("breaks free") || text.Contains("capture failed") || text.Contains("does not care for that food")) s.LastOutcome = "failed";
                 else if (text.Contains("Get closer")) s.LastOutcome = "closer";
@@ -295,7 +295,7 @@ namespace OpenVCO.Bots.Behaviours
                     return BehaviourResult.Running;
                 case 4: // find a marked animal and walk up to it
                 {
-                    Entity? animal = c.See.Monsters.Where(m => m.Name == "Tamable " + _spot.Name).OrderBy(m => c.See.DistanceTo(m)).FirstOrDefault();
+                    Entity? animal = c.See.Monsters.Where(m => m.Name == "Tamable " + _spot.Name && c.Hunts(m)).OrderBy(m => c.See.DistanceTo(m)).FirstOrDefault();
                     if (animal == null) return c.Time - _stageAt > 120 ? BehaviourResult.Failed : BehaviourResult.Running; // wait for one to come back
                     _target = animal.Id;
                     if (c.See.DistanceTo(animal) > 6f)

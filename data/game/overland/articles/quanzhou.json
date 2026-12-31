@@ -1,0 +1,136 @@
+{
+  "Articles": {
+    "OVR13501": {
+      "Name": "Coat of the Puppet Company",
+      "Like": "IDName00000739",
+      "Note": "Black, so that nobody looks at the man behind the general. Sixteen small loops are sewn inside the cuffs. Nobody has ever found out what they're all for.",
+      "Set": {
+        "NeedSkillLevel": 84,
+        "Binding": 1,
+        "AddDF": 174,
+        "AddDodgeRatio": 46,
+        "AddMaxHP": 420,
+        "AddAT": 11
+      }
+    },
+    "OVR13502": {
+      "Name": "Tea-Knife Falchion",
+      "Like": "IDName00000492",
+      "Note": "It cut back old tea bushes for forty springs before anybody thought of anything else. It smells of green leaves when it's warm.",
+      "Set": {
+        "NeedSkillLevel": 84,
+        "Binding": 1,
+        "AddAT": 213,
+        "AddMaxHP": 450,
+        "AddCritical": 2,
+        "AddHitRatio": 45
+      }
+    },
+    "OVR13503": {
+      "Name": "Oyster Gatherer's Hat",
+      "Like": "OVR472",
+      "Note": "Plaited bamboo, tied on with cloth against the wind on the flats. There's salt in every seam, and one small oyster that means to stay.",
+      "Set": {
+        "NeedSkillLevel": 84,
+        "Binding": 1,
+        "AddDF": 48,
+        "AddMaxHP": 475
+      }
+    },
+    "OVR13504": {
+      "Name": "Recipe: Smoked Tea",
+      "Photo": 190130,
+      "Price": 2400,
+      "Note": "Dry the leaves over pine that's burning badly. If somebody coughs, it's nearly ready.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13505": {
+      "Name": "Recipe: Oyster Pancake",
+      "Photo": 190130,
+      "Price": 2400,
+      "Note": "Old Mother Guo's. It says: one goes in, and puts the pan down. After that it's quite simple.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13506": {
+      "Name": "Kiln Stoker's Axe",
+      "Like": "IDName00000471",
+      "Note": "It splits pine into pieces that fit through a hole no wider than a hand. The edge is blue from being left too close to the fire.",
+      "Set": {
+        "NeedSkillLevel": 84,
+        "Binding": 1,
+        "AddAT": 238,
+        "AddMaxHP": 450,
+        "AddDamagePercent": 3,
+        "AddHitRatio": 45
+      }
+    },
+    "OVR13510": {
+      "Name": "Fresh Tea Leaves",
+      "Photo": 191673,
+      "Price": 70,
+      "Note": "Picked before the dew was off, two leaves and a bud. They're already beginning to think of something else.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13511": {
+      "Name": "Dried Oysters",
+      "Photo": 191649,
+      "Price": 120,
+      "Note": "A string of them, as hard as buttons. In water they remember everything.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13512": {
+      "Name": "Smoked Tea",
+      "Photo": 170404,
+      "Price": 2520,
+      "Sp": 504,
+      "Note": "Black, and with a smell of forest fire. The people who make it drink the other kind.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR13513": {
+      "Name": "Oyster Pancake",
+      "Photo": 191702,
+      "Price": 1680,
+      "Heal": 1680,
+      "Note": "Crisp at the edge, and soft where the oysters are. It's eaten standing up, because nobody can wait.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

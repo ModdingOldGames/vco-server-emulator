@@ -1,0 +1,83 @@
+# Region A, shared, Nobody Leaves before the Counting: the yard of an inn in the morning, the gate still shut
+use ../pieces.txt
+trail 1996011 a-han-counting
+title The Inn with the Shut Gate
+size 48 48
+seed 7011
+climate mediterranean
+hour 7.5
+haze 0.16
+music 1006_1.ogg
+sound SE4055 6 8 40
+hills 0.3 10
+far 22
+level 0 3 15 soft=4
+layer turf SCENE/mahs027.bmp metres=5
+layer earth SCENE/JQ005.bmp metres=2.6 patch=8,0.35
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.75,1.15 side=yes
+layer paving SCENE/floor_tile_stoneIrregular.bmp metres=3.5
+spot paving 0 3 14
+path 3 : 0 -34 | 0 -22 | 0 -12 | 0 -5 | 0 0
+bounds : -8.8 -8.6 | 8.8 -8.6 | 8.8 12.6 | -8.8 12.6
+set north 0 14 turn=180
+  box SCENE/n02o021.bmp 0 -0.4 -1.4 18 4.4 2 metres=3.4 tint=1.38,1.32,1.2
+  box SCENE/JQ004.bmp 0 3.95 -1.35 18.4 0.24 2.3 rough=0.03 metres=2 block=no
+  arch SCENE/JQ004.bmp SCENE/night.bmp -7 -0.05 -0.38 1.8 2.6 0.25 stones=0.3
+  arch SCENE/JQ004.bmp SCENE/night.bmp -4.2 -0.05 -0.38 1.8 2.6 0.25 stones=0.3
+  arch SCENE/JQ004.bmp SCENE/ays030.bmp -1.4 -0.05 -0.38 1.1 1.9 0.25 stones=0.3
+  arch SCENE/JQ004.bmp SCENE/night.bmp 1.4 -0.05 -0.38 1.8 2.6 0.25 stones=0.3
+  arch SCENE/JQ004.bmp SCENE/night.bmp 4.2 -0.05 -0.38 1.8 2.6 0.25 stones=0.3
+  arch SCENE/JQ004.bmp SCENE/night.bmp 7 -0.05 -0.38 1.8 2.6 0.25 stones=0.3
+end
+set west -10 2.6 turn=90
+  box SCENE/n02o021.bmp 0 -0.4 -1.4 21 4.4 2 metres=3.4 tint=1.38,1.32,1.2
+  box SCENE/JQ004.bmp 0 3.95 -1.35 21.4 0.24 2.3 rough=0.03 metres=2 block=no
+  arch SCENE/JQ004.bmp SCENE/night.bmp -8.6 -0.05 -0.38 1.8 2.6 0.25 stones=0.3
+  arch SCENE/JQ004.bmp SCENE/night.bmp -5.6 -0.05 -0.38 1.8 2.6 0.25 stones=0.3
+  arch SCENE/JQ004.bmp SCENE/night.bmp -2.6 -0.05 -0.38 1.8 2.6 0.25 stones=0.3
+  arch SCENE/JQ004.bmp SCENE/ays030.bmp 0.4 -0.05 -0.38 1.1 1.9 0.25 stones=0.3
+  arch SCENE/JQ004.bmp SCENE/night.bmp 3.4 -0.05 -0.38 1.8 2.6 0.25 stones=0.3
+  arch SCENE/JQ004.bmp SCENE/night.bmp 6.4 -0.05 -0.38 1.8 2.6 0.25 stones=0.3
+end
+set east 10 2.6 turn=270
+  box SCENE/n02o021.bmp 0 -0.4 -1.4 21 4.4 2 metres=3.4 tint=1.38,1.32,1.2
+  box SCENE/JQ004.bmp 0 3.95 -1.35 21.4 0.24 2.3 rough=0.03 metres=2 block=no
+  arch SCENE/JQ004.bmp SCENE/night.bmp -8.6 -0.05 -0.38 1.8 2.6 0.25 stones=0.3
+  arch SCENE/JQ004.bmp SCENE/night.bmp -5.6 -0.05 -0.38 1.8 2.6 0.25 stones=0.3
+  arch SCENE/JQ004.bmp SCENE/ays030.bmp -2.6 -0.05 -0.38 1.1 1.9 0.25 stones=0.3
+  arch SCENE/JQ004.bmp SCENE/night.bmp 0.4 -0.05 -0.38 1.8 2.6 0.25 stones=0.3
+  arch SCENE/JQ004.bmp SCENE/night.bmp 3.4 -0.05 -0.38 1.8 2.6 0.25 stones=0.3
+  arch SCENE/JQ004.bmp SCENE/night.bmp 6.4 -0.05 -0.38 1.8 2.6 0.25 stones=0.3
+end
+set front 0 -9.8 turn=0
+  box SCENE/n02o021.bmp -5.9 -0.4 0 8.2 4.4 1.2 metres=3.4 tint=1.38,1.32,1.2
+  box SCENE/n02o021.bmp 5.9 -0.4 0 8.2 4.4 1.2 metres=3.4 tint=1.38,1.32,1.2
+  box SCENE/kxj08.bmp 0 -0.4 0 3.8 5.6 1.5 metres=3.2
+  arch SCENE/JQ004.bmp SCENE/ays030.bmp 0 -0.05 0.78 2.3 3.2 0.25 stones=0.36
+  box SCENE/wood_c0.bmp 0 1.3 0.98 2.5 0.18 0.14 tint=0.6,0.76,0.82 block=no
+end
+set well 0 5.4 turn=0
+  lathe SCENE/JQ004.bmp 0 -0.3 0 sides=16 metres=1.6 : 1.3 0 | 1.25 1.05 | 0.88 1.05 | 0.85 0.75
+  disc SCENE/night.bmp 0 0.55 0 0.87
+  box SCENE/wood_c0.bmp -1.3 -0.2 0 0.16 2.5 0.16 tint=0.6,0.76,0.82
+  box SCENE/wood_c0.bmp 1.3 -0.2 0 0.16 2.5 0.16 tint=0.6,0.76,0.82
+  box SCENE/wood_c0.bmp 0 1.95 0 2.9 0.2 0.2 tint=0.6,0.76,0.82 block=no
+  box SCENE/br016.bmp 0.2 0.7 0 0.04 1.5 0.04 tint=1.3,1.1,0.8 block=no
+end
+prop 4000572 -7.2 9.8 turn=20 scale=1.6 block=no
+prop 4000572 -6 10.6 turn=70 scale=1.6 block=no
+prop 4000628 7.2 9.8 turn=30
+prop 4000796 6.4 -6.6
+prop 4000796 7 -5.8 turn=60
+prop 4000554 -7.2 -5.4
+prop 4000822 7.4 1.2 turn=270 scale=1.5
+scatter pine,pine-tall,pine-broad 34 0 0 60 beyond=24 keep=4 apart=5 steep=0.8 size=0.6,1.05
+scatter leafy 18 0 0 34 beyond=18 keep=3.5 apart=4.5 size=0.24,0.38 tint=1.0,1.0,0.82
+grass 4 1.6 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=paving,path,earth,cliff patch=6,0.6 tint=1.1,1.03,0.8
+place entrance -2.6 -6.6 10
+place packmaster 3.4 -6.4 330
+place nuri -0.4 -3.2 20
+place hagop 3.6 2.2 240
+place zoe -4.2 6.8 130
+thing well 0 3.8 1.3 kind=look

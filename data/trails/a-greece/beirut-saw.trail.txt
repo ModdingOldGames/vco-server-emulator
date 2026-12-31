@@ -1,0 +1,117 @@
+# Beirut 5, The Saw Is Stuck: old cedars in deep snow, a saw in the thickest trunk, a ladder with nobody holding it
+use ../pieces.txt
+use pieces.txt
+trail 1991205 beirut-saw
+title The Cedar with the Saw in It
+size 60 60
+seed 7405
+climate east-mediterranean
+hour 9
+haze 0.25
+music 1006_1.ogg
+sound SE4055 0 10 30
+state fight off|on|won
+state ladder up|down
+state men there|gone
+hills 0.6 10
+slope 350 8
+hump -24 20 18 6
+hump 24 14 16 5
+far 34
+level 0 5 10 soft=5
+layer snow SCENE/602/201/hanghai2ayssnow006.bmp metres=6
+layer earth SCENE/JQ005.bmp metres=2.6 patch=9,0.1 tint=0.8,0.8,0.85
+layer path SCENE/602/201/hanghai2ayssnow006.bmp metres=3 tint=0.86,0.88,0.94
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.8,1.2 side=yes
+path 3.4 : -3 -34 | -4 -22 | -1 -11 | 0 -2 | 0 3
+prop pine-broad 0.452 8.36 scale=1.55 turn=20 tint=0.72,0.8,0.78
+prop pine-broad 2.92 11.412 scale=1.15 turn=150 up=1.4 block=no tint=0.72,0.8,0.78
+prop pine-broad 4.304 8.407 scale=1.3 turn=265 up=-0.8 block=no tint=0.72,0.8,0.78
+set trunk 2.6 9.6 turn=180
+  box SCENE/ays030.bmp 1.597 -0.35 1.204 0.52 0.62 1.9 turn=53 lean=10 rough=0.09 metres=1.6 tint=0.95,0.9,0.92 block=no
+  box SCENE/ays030.bmp 1.923 -0.35 -0.551 0.42 0.62 1.9 turn=106 lean=10 rough=0.09 metres=1.6 tint=0.95,0.9,0.92 block=no
+  box SCENE/ays030.bmp 1.732 -0.35 -1 0.52 0.62 1.9 turn=120 lean=10 rough=0.09 metres=1.6 tint=0.95,0.9,0.92 block=no
+  box SCENE/ays030.bmp 0.244 -0.35 -1.985 0.42 0.62 1.9 turn=173 lean=10 rough=0.09 metres=1.6 tint=0.95,0.9,0.92 block=no
+  box SCENE/ays030.bmp -1.439 -0.35 -1.389 0.52 0.62 1.9 turn=226 lean=10 rough=0.09 metres=1.6 tint=0.95,0.9,0.92 block=no
+  box SCENE/ays030.bmp -1.732 -0.35 -1 0.42 0.62 1.9 turn=240 lean=10 rough=0.09 metres=1.6 tint=0.95,0.9,0.92 block=no
+  box SCENE/ays030.bmp -1.841 -0.35 0.781 0.52 0.62 1.9 turn=293 lean=10 rough=0.09 metres=1.6 tint=0.95,0.9,0.92 block=no
+  box SCENE/ays030.bmp -0.484 -0.35 1.941 0.42 0.62 1.9 turn=346 lean=10 rough=0.09 metres=1.6 tint=0.95,0.9,0.92 block=no
+  lathe SCENE/ays030.bmp 0 -0.5 0 sides=14 metres=2.2 tint=1.0,0.95,0.95 rough=0.05 : 2.5 0 | 1.95 0.5 | 1.42 0.95 | 1.2 1.7 | 1.05 4.5 | 0.8 7 | 0.35 11
+  box SCENE/JQ005.bmp 0 1.05 0.75 1.9 0.09 0.75 metres=1 tint=0.35,0.3,0.28 block=no
+  box SCENE/JQ004.bmp 0 1.02 1.12 3.9 0.13 0.03 metres=0.6 tint=0.75,0.78,0.85 block=no
+  box SCENE/wood_c0.bmp -1.95 0.92 1.12 0.09 0.42 0.09 tint=0.6,0.76,0.82 block=no
+  box SCENE/wood_c0.bmp 1.95 0.92 1.12 0.09 0.42 0.09 tint=0.6,0.76,0.82 block=no
+  lathe SCENE/JQ005.bmp 0.2 0 1.75 sides=12 metres=1 tint=1.0,0.75,0.55 block=no : 0.9 0 | 0.5 0.12 | 0 0.2
+  box SCENE/wood_c0.bmp 0 4.45 1.9 2.6 0.22 0.24 tint=0.6,0.76,0.82 block=no
+  box SCENE/ays004.bmp -0.95 4.05 2.05 0.16 0.34 0.18 metres=0.4 tint=1.1,1.05,1.0 block=no when=men=there
+  box SCENE/ays004.bmp -0.95 4.05 2.15 0.16 0.12 0.34 metres=0.4 tint=0.8,0.75,0.7 block=no when=men=there
+  box SCENE/ays030.bmp -0.95 4.35 2.05 0.17 0.6 0.2 metres=0.6 tint=0.8,0.8,0.95 block=no when=men=there
+  box SCENE/ays004.bmp -0.65 4.02 2.05 0.16 0.34 0.18 metres=0.4 tint=1.1,1.05,1.0 block=no when=men=there
+  box SCENE/ays004.bmp -0.65 4.02 2.15 0.16 0.12 0.34 metres=0.4 tint=0.8,0.75,0.7 block=no when=men=there
+  box SCENE/ays030.bmp -0.65 4.32 2.05 0.17 0.6 0.2 metres=0.6 tint=0.8,0.8,0.95 block=no when=men=there
+  box SCENE/ays004.bmp 0.6 4.08 2.05 0.16 0.34 0.18 metres=0.4 tint=1.1,1.05,1.0 block=no when=men=there
+  box SCENE/ays004.bmp 0.6 4.08 2.15 0.16 0.12 0.34 metres=0.4 tint=0.8,0.75,0.7 block=no when=men=there
+  box SCENE/ays030.bmp 0.6 4.38 2.05 0.17 0.6 0.2 metres=0.6 tint=0.8,0.8,0.95 block=no when=men=there
+  box SCENE/ays004.bmp 0.92 4.02 2.05 0.16 0.34 0.18 metres=0.4 tint=1.1,1.05,1.0 block=no when=men=there
+  box SCENE/ays004.bmp 0.92 4.02 2.15 0.16 0.12 0.34 metres=0.4 tint=0.8,0.75,0.7 block=no when=men=there
+  box SCENE/ays030.bmp 0.92 4.32 2.05 0.17 0.6 0.2 metres=0.6 tint=0.8,0.8,0.95 block=no when=men=there
+end
+set ladder 4.1 7.7 turn=321
+  box SCENE/wood_c0.bmp -0.25 -0.1 0 0.07 4.9 0.07 lean=12 tint=0.6,0.76,0.82 block=no when=ladder=up
+  box SCENE/wood_c0.bmp 0.25 -0.1 0 0.07 4.9 0.07 lean=12 tint=0.6,0.76,0.82 block=no when=ladder=up
+  box SCENE/wood_c0.bmp 0 0.25 -0.15 0.5 0.05 0.05 tint=0.6,0.76,0.82 block=no when=ladder=up
+  box SCENE/wood_c0.bmp 0 0.63 -0.07 0.5 0.05 0.05 tint=0.6,0.76,0.82 block=no when=ladder=up
+  box SCENE/wood_c0.bmp 0 1.01 0.01 0.5 0.05 0.05 tint=0.6,0.76,0.82 block=no when=ladder=up
+  box SCENE/wood_c0.bmp 0 1.39 0.09 0.5 0.05 0.05 tint=0.6,0.76,0.82 block=no when=ladder=up
+  box SCENE/wood_c0.bmp 0 1.77 0.17 0.5 0.05 0.05 tint=0.6,0.76,0.82 block=no when=ladder=up
+  box SCENE/wood_c0.bmp 0 2.15 0.25 0.5 0.05 0.05 tint=0.6,0.76,0.82 block=no when=ladder=up
+  box SCENE/wood_c0.bmp 0 2.53 0.33 0.5 0.05 0.05 tint=0.6,0.76,0.82 block=no when=ladder=up
+  box SCENE/wood_c0.bmp 0 2.91 0.41 0.5 0.05 0.05 tint=1.1,1.15,1.05 block=no when=ladder=up
+  box SCENE/wood_c0.bmp 0 3.29 0.49 0.5 0.05 0.05 tint=0.6,0.76,0.82 block=no when=ladder=up
+  box SCENE/wood_c0.bmp 0 3.67 0.57 0.5 0.05 0.05 tint=0.6,0.76,0.82 block=no when=ladder=up
+  box SCENE/wood_c0.bmp 0 4.05 0.65 0.5 0.05 0.05 tint=0.6,0.76,0.82 block=no when=ladder=up
+  box SCENE/wood_c0.bmp 0 4.43 0.73 0.5 0.05 0.05 tint=0.6,0.76,0.82 block=no when=ladder=up
+end
+set ladder2 6.2 3.6 turn=70
+  box SCENE/wood_c0.bmp -0.25 0.12 0 0.07 0.07 4.9 tint=0.6,0.76,0.82 block=no when=ladder=down
+  box SCENE/wood_c0.bmp 0.25 0.12 0 0.07 0.07 4.9 tint=0.6,0.76,0.82 block=no when=ladder=down
+  box SCENE/wood_c0.bmp 0 0.13 -2.2 0.5 0.05 0.05 tint=0.6,0.76,0.82 block=no when=ladder=down
+  box SCENE/wood_c0.bmp 0 0.13 -1.8 0.5 0.05 0.05 tint=0.6,0.76,0.82 block=no when=ladder=down
+  box SCENE/wood_c0.bmp 0 0.13 -1.4 0.5 0.05 0.05 tint=0.6,0.76,0.82 block=no when=ladder=down
+  box SCENE/wood_c0.bmp 0 0.13 -1 0.5 0.05 0.05 tint=0.6,0.76,0.82 block=no when=ladder=down
+  box SCENE/wood_c0.bmp 0 0.13 -0.6 0.5 0.05 0.05 tint=0.6,0.76,0.82 block=no when=ladder=down
+  box SCENE/wood_c0.bmp 0 0.13 -0.2 0.5 0.05 0.05 tint=0.6,0.76,0.82 block=no when=ladder=down
+  box SCENE/wood_c0.bmp 0 0.13 0.2 0.5 0.05 0.05 tint=0.6,0.76,0.82 block=no when=ladder=down
+  box SCENE/wood_c0.bmp 0 0.13 0.6 0.5 0.05 0.05 tint=0.6,0.76,0.82 block=no when=ladder=down
+  box SCENE/wood_c0.bmp 0 0.13 1 0.5 0.05 0.05 tint=0.6,0.76,0.82 block=no when=ladder=down
+  box SCENE/wood_c0.bmp 0 0.13 1.4 0.5 0.05 0.05 tint=0.6,0.76,0.82 block=no when=ladder=down
+  box SCENE/wood_c0.bmp 0 0.13 1.8 0.5 0.05 0.05 tint=0.6,0.76,0.82 block=no when=ladder=down
+  box SCENE/wood_c0.bmp 0 0.13 2.2 0.5 0.05 0.05 tint=0.6,0.76,0.82 block=no when=ladder=down
+end
+prop pine-broad -9 11 scale=1.35 turn=80 tint=0.72,0.8,0.78
+prop pine-broad -14 2 scale=1.2 turn=140 tint=0.72,0.8,0.78
+prop pine-broad 14 8 scale=1.4 turn=200 tint=0.72,0.8,0.78
+prop pine-broad 12 -6 scale=1.1 turn=260 tint=0.72,0.8,0.78
+prop pine-broad -11 -9 scale=1.15 turn=310 tint=0.72,0.8,0.78
+prop pine-broad 3 20 scale=1.5 turn=30 tint=0.72,0.8,0.78
+prop pine-broad -5 22 scale=1.3 turn=100 tint=0.72,0.8,0.78
+prop pine-broad 19 -1 scale=1.2 turn=10 tint=0.72,0.8,0.78
+set log -5.6 7.6 turn=50
+  lathe SCENE/ays030.bmp 0 0.35 -1.8 sides=12 metres=1.4 lie=yes tint=1.0,0.95,0.95 : 0 0 | 0.4 0 | 0.38 3.6 | 0 3.6
+  box SCENE/602/201/hanghai2ayssnow006.bmp 0 0.68 0 0.5 0.1 3.3 rough=0.04 metres=2 block=no
+end
+rocks SCENE/JQ008.bmp 18 0.4 1.6 0 0 28 keep=1 metres=1.6 tint=1.2,1.2,1.25
+rocks SCENE/602/201/hanghai2ayssnow006.bmp 26 0.4 1.5 0 0 28 keep=1 metres=2
+scatter pine-broad 10 0 0 60 beyond=30 keep=4 apart=8 steep=0.8 size=1.0,1.5 tint=0.72,0.8,0.78
+place entrance -3.8 -20 6
+place packmaster -5.6 -11 40
+place daoud 1.0 5.6 200
+foe daoud 1.0 5.6 200
+foe foe2 -2.2 7.0 190
+foe foe3 4.4 4.2 210
+foe foe4 -4.0 3.4 170
+foe foe5 6.8 1.4 230
+foe foe6 -6.4 5.0 140
+thing ladder 4.7 6.6 1.1 kind=look
+thing trunk 3.2 7.4 1.4 kind=look
+fight 0 1 8

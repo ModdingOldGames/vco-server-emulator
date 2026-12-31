@@ -1,0 +1,50 @@
+[
+  {
+    "Name": "OVR14712",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 170208,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 36,
+    "Ingredients": [
+      {
+        "Name": "OVR14710",
+        "Amount": 2,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003415",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR14704",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): baked agave of San Diego"
+  },
+  {
+    "Name": "OVR14713",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 110509,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 36,
+    "Ingredients": [
+      {
+        "Name": "IDName00003422",
+        "Amount": 2,
+        "Level": 1
+      },
+      {
+        "Name": "OVR14711",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR14706",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): small fish with toasted seeds of San Diego"
+  }
+]

@@ -57,6 +57,7 @@ What must be shared or real comes from the server:
 |---|---|---|
 | `TownLife Gossip` | `TownGossip <culture> <place> <count> (<kind> <tok line>)...` | lines (`Population/TownLife.cs`, `data/game/town-chatter.json`) |
 | `TownLife Seats` | `TownSeats <scene> <count> (<x> <y> <z> <heading> <kind> <standX> <standZ> <held>)...` | seats and who holds them (`Sessions/SeatBoard.cs`) |
+| `TownLife Outdoor` | `TownOutdoor <scene> <count> (<index>)...` | which of those seats a loitering bot may use: the ones seats.json lists, not the finder's guesses |
 | `TownLife Props` | `TownProps <scene> <count> (<prop> <x> <y> <z> <heading>)...` | the benches, stools and crates put down out of doors, for the client to draw |
 | `TownLife Devout` | `TownDevout <scene> <people> (<kind> <model> <dye> <size> <legs> <hands> <lift> <props> <speech> <x> <y> <z> <heading>)... <lines> (<speech> <plea> <tok line>)...` | beggars, monks, worshippers and their words (`Population/TownDevout.cs`, `data/game/devout.json`); `-` = none, props with commas, a walking monk has legs `-` and no place; `carpet` with the variant as model is followed by its three `smoker`s |
 | `TownLife Voices` | `TownVoices <scene> <tongue or -> <count> (<npc> <tongue> <seller 0 or 1>)...`: who greets in recorded words (docs/voices.md) |
@@ -388,6 +389,25 @@ The client draws them with the baked light of the street (`BakedPropLight`) and 
 copy of the walk grid (`NavGrid.Without`). The player's way is unchanged. Statics: `SitDay` .17, `SitEvening` .25 (17-21 h),
 `SitNight` .12, `SitRain` .05 of the crowd (the rain of docs/city-weather.md); `SitSeconds` 60-240. Guards, carriers, merchants and children do not sit. Two on
 a bench turn to each other and talk. Women in hooped skirts (`Hoops`) stay standing: sitting, the skirt would rise like a tub. The feet reach in front of the piece by its depth.
+
+### The scenes' own benches (2026-12-27)
+
+The 0.70 scenes have few benches of their own out of doors. All 69 towns were searched for the bench, stool, chair, stump and log shapes of
+`SeatProps` (same triangles, area and height), and 88 examples of the seats `SeatFinder` guesses were looked at. Kept:
+
+| Scene | What | Places | In seats.json |
+|---|---|---|---|
+| 1022001 Venice City | 5 garden benches with a back | 10 | `Add` (the finder misses them) |
+| 1022002 Venice Port | 3 garden benches with a back | 6 | `Add` |
+| 1039002 Accra Port | the plank bench along the log house | 1 | `Real` (the finder has it) |
+| 1057002 Zhigu Port | 4 benches at the tea tables | 12 | `Real` |
+
+Left out: two more garden benches of Venice City, two of the six benches of Zhigu and the four of Beijing (no way to walk up to their
+front), the stools of Accra (inside walls). Everything else the finder guesses is a railing, cart, counter, barrel, goods, a hearth
+or a tree top. `Add`, `Real`, `Remove` and `NoFound` are put in by hand; the placers keep them.
+
+Towns with the fewest places (all 69 have at least 8, from 5 to 10 pieces): Lisbon City 8, Tripoli Port 8, Algiers City 8, Muscat Port 8, Athens City 9, Madeira City 9, Dakar Dock 9, Suez Port 9, Basra Port 9, Quanzhou Port 9, Istanbul City 10, Beirut City 10, Tripoli City 10, Mogadishu Port 10, Salinas 10, Genoa City 11, Las Palmas Port 11, Nagasaki Dock 11, Colony 1 stage 2 11. No further scenery to sit on was
+found in them; more seats there would be pieces of ours, written by the placer.
 
 ## Ledges and pier edges (`LedgePoses`, `seats.json` `Ledges`, client `TownLedges.cs`)
 

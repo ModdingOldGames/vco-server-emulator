@@ -1,0 +1,100 @@
+use ../pieces.txt
+use pieces.txt
+trail 1993705 mogadishu-bells
+title The Silent Caravan
+size 68 68
+seed 7105
+climate senegal
+hour 20.1
+haze 0.18
+tint 1.0,1.06,1.2
+music 1013_1.ogg
+sound SE4058 0 6 60
+state fight off|on|won
+state bells here|gone
+# moonlight: a caravan lying in a row between dunes with its bells taken off, one camel hung with bells, a gap between rocks ahead, a side valley to the left
+hills 0.5 13
+far 6
+level 0 -2 12 soft=6
+hump -30 9 8.79 3.35
+hump -25.8 11 7.84 4.6
+hump -21.6 13 6.36 5.31
+hump -17.4 15 8.54 5.31
+hump -13.2 17 8.21 4.6
+hump -9 19 6.3 3.35
+hump 9 21 8.79 3.47
+hump 13.2 18.4 7.84 4.77
+hump 17.4 15.8 6.36 5.5
+hump 21.6 13.2 8.54 5.5
+hump 25.8 10.6 8.21 4.77
+hump 30 8 6.3 3.47
+hump 17 -4 7.81 2.6
+hump 17.75 -9.5 6.97 3.76
+hump 18.5 -15 5.65 4.2
+hump 19.25 -20.5 7.59 3.76
+hump 20 -26 7.29 2.6
+hump -14 -15 7.81 2.36
+hump -18 -18.67 6.97 3.62
+hump -22 -22.33 5.65 3.62
+hump -26 -26 7.59 2.36
+layer sand SCENE/ays004.bmp metres=5 tint=0.62,0.6,0.5
+layer earth SCENE/dlbl011.bmp metres=6 patch=11,0.12
+layer path SCENE/di01.bmp metres=4
+path 3.6 : 3 -44 | 2 -28 | 0 -14 | 0 0 | 0.6 12 | 0 24 | 0 40
+path 2.6 : 0 -4 | -8 -5 | -18 -3 | -32 -2
+set gap0 -6.6 14 turn=0
+  lathe SCENE/JQ015.bmp 0 -0.6 0 sides=6 turn=0 metres=3 rough=0.25 tint=0.95,0.9,0.85 : 2.6 0 | 2.29 1.76 | 1.3 3.2 | 0 3.39
+end
+set gap1 -5 17.4 turn=0
+  lathe SCENE/JQ015.bmp 0 -0.6 0 sides=7 turn=37 metres=3 rough=0.25 tint=0.95,0.9,0.85 : 2.2 0 | 1.94 1.43 | 1.1 2.6 | 0 2.76
+end
+set gap2 7 13.6 turn=0
+  lathe SCENE/JQ015.bmp 0 -0.6 0 sides=8 turn=74 metres=3 rough=0.25 tint=0.95,0.9,0.85 : 2.8 0 | 2.46 1.98 | 1.4 3.6 | 0 3.82
+end
+set gap3 6 17.6 turn=0
+  lathe SCENE/JQ015.bmp 0 -0.6 0 sides=6 turn=111 metres=3 rough=0.25 tint=0.95,0.9,0.85 : 2.2 0 | 1.94 1.65 | 1.1 3 | 0 3.18
+end
+set bells 4.2 -9.4 turn=0
+  box SCENE/assd006.bmp 0 0.02 0 1.6 0.03 1.2 turn=10 metres=1.2 tint=1.1,1.0,0.75 block=no
+  lathe SCENE/br018.bmp -0.55 0.05 -0.4 sides=8 turn=0 metres=0.4 tint=1.05,0.78,0.52 block=no : 0.14 0 | 0.15 0.13 | 0.08 0.23 | 0 0.25
+  lathe SCENE/br018.bmp -0.05 0.05 -0.4 sides=8 turn=40 metres=0.4 tint=1.05,0.78,0.52 block=no : 0.14 0 | 0.15 0.13 | 0.08 0.23 | 0 0.25
+  lathe SCENE/br018.bmp 0.45 0.05 -0.4 sides=8 turn=80 metres=0.4 tint=1.05,0.78,0.52 block=no : 0.14 0 | 0.15 0.13 | 0.08 0.23 | 0 0.25
+  lathe SCENE/br018.bmp -0.55 0.05 0 sides=8 turn=120 metres=0.4 tint=1.05,0.78,0.52 block=no : 0.14 0 | 0.15 0.13 | 0.08 0.23 | 0 0.25
+  lathe SCENE/br018.bmp -0.05 0.05 0 sides=8 turn=160 metres=0.4 tint=1.05,0.78,0.52 block=no : 0.14 0 | 0.15 0.13 | 0.08 0.23 | 0 0.25
+  lathe SCENE/br018.bmp 0.45 0.05 0 sides=8 turn=200 metres=0.4 tint=1.05,0.78,0.52 block=no : 0.14 0 | 0.15 0.13 | 0.08 0.23 | 0 0.25
+  lathe SCENE/br018.bmp -0.55 0.05 0.4 sides=8 turn=240 metres=0.4 tint=1.05,0.78,0.52 block=no : 0.14 0 | 0.15 0.13 | 0.08 0.23 | 0 0.25
+  lathe SCENE/br018.bmp -0.05 0.05 0.4 sides=8 turn=280 metres=0.4 tint=1.05,0.78,0.52 block=no : 0.14 0 | 0.15 0.13 | 0.08 0.23 | 0 0.25
+  lathe SCENE/br018.bmp 0.45 0.05 0.4 sides=8 turn=320 metres=0.4 tint=1.05,0.78,0.52 block=no : 0.14 0 | 0.15 0.13 | 0.08 0.23 | 0 0.25
+  box SCENE/assd006.bmp -0.55 0.02 -0.52 0.1 0.06 0.12 turn=0 tint=1.5,1.3,0.6 block=no
+  box SCENE/assd006.bmp -0.05 0.02 -0.52 0.1 0.06 0.12 turn=30 tint=1.5,1.3,0.6 block=no
+  box SCENE/assd006.bmp 0.45 0.02 -0.52 0.1 0.06 0.12 turn=60 tint=1.5,1.3,0.6 block=no
+  box SCENE/assd006.bmp -0.55 0.02 -0.12 0.1 0.06 0.12 turn=90 tint=1.5,1.3,0.6 block=no
+  box SCENE/assd006.bmp -0.05 0.02 -0.12 0.1 0.06 0.12 turn=120 tint=1.5,1.3,0.6 block=no
+  box SCENE/assd006.bmp 0.45 0.02 -0.12 0.1 0.06 0.12 turn=150 tint=1.5,1.3,0.6 block=no
+  box SCENE/assd006.bmp -0.55 0.02 0.28 0.1 0.06 0.12 turn=180 tint=1.5,1.3,0.6 block=no
+  box SCENE/assd006.bmp -0.05 0.02 0.28 0.1 0.06 0.12 turn=210 tint=1.5,1.3,0.6 block=no
+  box SCENE/assd006.bmp 0.45 0.02 0.28 0.1 0.06 0.12 turn=240 tint=1.5,1.3,0.6 block=no
+end
+set lantern 2.6 -6.6 turn=0
+  box SCENE/br018.bmp 0 -0.3 0 0.07 1.7 0.07 tint=0.9,0.8,0.65 
+  box SCENE/di03.bmp 0 1.1 -0.12 0.18 0.26 0.18 tint=1.8,1.3,0.5 glow=0.9 block=no
+  lamp fire 0 1.3 -0.4 7 0.7
+end
+scatter broom,shrub 16 0 0 32 beyond=13 keep=2.8 apart=2.6 size=0.4,0.95 tint=1.05,0.95,0.68
+scatter tuft 32 0 0 32 beyond=11 keep=2 apart=1.3 size=1,1.9 tint=1.7,1.3,0.7 block=no
+rocks SCENE/JQ015.bmp 24 0.2 1.0 0 4 30 beyond=10 keep=2.4 metres=1.6 tint=1.1,1.05,0.95
+place entrance 2.4 -29 -4
+place packmaster 5 -17 335
+place dalmar 1.8 -5 200
+place loud -3.6 -3.4 270 body=2.4,1.2 when=bells=here
+place row 6.8 -7.4 260 body=2.4,1.2
+place row2 7.6 -11.6 265 body=2.4,1.2
+place calf -9.6 -7.4 60
+place kabir -2.6 10 160
+foe foe1 3.6 9.6 200
+foe foe2 -5.4 6.6 130
+foe foe3 5.6 6 230
+foe foe4 0.6 11.4 180
+foe foe5 -1 4 180
+thing bells 4.2 -10.8 1 kind=look
+fight 0 6 8

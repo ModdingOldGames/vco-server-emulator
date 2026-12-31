@@ -177,6 +177,27 @@ public sealed class LevelGapTests
             }
             Assert.Equal(20000, Kill(52));
             Assert.Equal(8000, Kill(40));
+
+            // a pair of two schools: half for each skill, the far weaker one held to its own level
+            weapon = Sword;
+            const string other = Falchion;
+            record.AdvancedSkills.Add(weapon);
+            string Blade(string skill) => ItemCatalog.Names.Where(n => ClientSession.OneHandedBlade(n) && ItemCatalog.Text(n, "NeedSkill") == skill && ItemCatalog.Number(n, "AddAT") > 0).Order(StringComparer.Ordinal).First();
+            record.AdvancedSkills.Add(other);
+            (long Main, long Off) PairKill(int main, int off, bool sameSchool = false)
+            {
+                progress.SetSkillLevel(record, weapon, main);
+                progress.SetSkillLevel(record, other, off);
+                record.Bags![ViewId.Equipped] = new() { [1] = new ItemStack { Name = Blade(weapon), Amount = 1 }, [ViewId.OffHandSlot] = new ItemStack { Name = Blade(sameSchool ? weapon : other), Amount = 1 } };
+                record.SkillExperience[other] = 0;
+                Assert.Equal(weapon, progress.FightSkill(record));
+                return (Kill(100), record.SkillExperience[other]);
+            }
+            Assert.Equal((10000, 10000), PairKill(100, 100));
+            Assert.Equal((20000, 0), PairKill(100, 100, sameSchool: true));
+            (long strong, long weak) = PairKill(100, 40);
+            Assert.Equal(10000, strong);
+            Assert.InRange(weak - Math.Min(10000, (long)BountyDirectory.Of(server.Context).WildAt(40).KillExp), -1, 1);
         }
     }
 
@@ -196,6 +217,161 @@ public sealed class LevelGapTests
     {
         Id = m.Id, Scene = m.Scene, Model = m.Model, Name = "Old Crab", Level = level, Hp = 100, Attack = 1, Gold = 700, GoldMax = 700, KillExp = 10000, X = m.X, Y = m.Y, Z = m.Z,
     };
+
+    private const string Falchion = "SKILL_FALCHION", Hand = "SKILL_HAND";
+
+    /// <summary>Two weapons of different schools share blow and kill half and half, whichever hand struck; the bare hands learn once
+    /// (owner 2026-12-29).</summary>
+    [Client070InstallFact]
+    public async Task Two_schools_share_the_experience_and_one_school_keeps_it()
+    {
+        using GameClient a = await JoinAsync("pairshare");
+        using GameClient b = await JoinAsync("pairmate");
+        MonsterDefinition crab = Context.Data.Monsters[203];
+        lock (World.Sync)
+        {
+            ClientSession s = Find("pairshare")!, mate = Find("pairmate")!;
+            FieldInfo offHand = typeof(ClientSession).GetField("_offHandBlow", BindingFlags.NonPublic | BindingFlags.Instance)!;
+            MonsterDefinition prey = Beast(crab, 60);
+            Revive(prey);
+            MonsterState state = World.Monster(prey);
+            (long Sword, long Falchion, long Hand) Fight(ClientSession who, bool left)
+            {
+                (long x, long y, long z) = (Total(who, Sword), Total(who, Falchion), Total(who, Hand));
+                Revive(prey);
+                offHand.SetValue(s, left);
+                try { Wound(s, prey, state, 50); Wound(s, prey, state, 50); }
+                finally { offHand.SetValue(s, false); }
+                return (Total(who, Sword) - x, Total(who, Falchion) - y, Total(who, Hand) - z);
+            }
+            try
+            {
+                Pair(s, 60, 60, null);
+                (long one, long none, long bare) = Fight(s, false);
+                Assert.Equal((15000, 0), (one, none));
+                Assert.True(bare > 0);
+
+                Pair(s, 60, 60, 6);
+                Assert.Equal((7500, 7500, bare), Fight(s, false));
+                Assert.Equal((7500, 7500, bare), Fight(s, true));
+
+                Pair(s, 60, 60, 5); // one school twice
+                Assert.Equal((one, 0, bare), Fight(s, false));
+                Assert.Equal((one, 0, bare), Fight(s, true));
+
+                // each skill has its own level gap: 60 is 20 below 80 (40 %) and whole for 70 (90 %)
+                Pair(s, 80, 70, 6);
+                Assert.Equal((3000, 6750), (Fight(s, false) is var gap ? gap.Sword : 0, gap.Falchion));
+
+                // a teammate's 30 % is shared the same way
+                Pair(s, 60, 60, null);
+                Pair(mate, 60, 60, 6);
+                var team = new Team(992, s);
+                team.Members.Add(mate);
+                PropertyInfo teamProperty = typeof(ClientSession).GetProperty(nameof(ClientSession.Team))!;
+                teamProperty.SetValue(s, team);
+                teamProperty.SetValue(mate, team);
+                try { Assert.Equal((1500, 1500), (Fight(mate, false) is var part ? part.Sword : 0, part.Falchion)); }
+                finally { teamProperty.SetValue(s, null); teamProperty.SetValue(mate, null); }
+            }
+            finally { Revive(crab); }
+        }
+    }
+
+    /// <summary>A strong fighter does not rush a weak second skill: its half is held to a monster of its own level, the rest is lost. In
+    /// either hand, on bounty targets and against captains too, and never more than one weapon alone would bring.</summary>
+    [Client070InstallFact]
+    public async Task A_skill_far_below_the_other_earns_what_its_own_level_pays()
+    {
+        using GameClient a = await JoinAsync("pairgap");
+        using GameClient b = await JoinAsync("pairfoe");
+        MonsterDefinition crab = Context.Data.Monsters[203];
+        lock (World.Sync)
+        {
+            ClientSession s = Find("pairgap")!, foe = Find("pairfoe")!;
+            int own = (int)BountyDirectory.Of(Context).WildAt(40).KillExp;
+            MonsterDefinition prey = Beast(crab, 100);
+            prey.KillExp = own * 10;
+            Revive(prey);
+            MonsterState state = World.Monster(prey);
+            (long Sword, long Falchion) Kill(int damage = 100)
+            {
+                (long x, long y) = (Total(s, Sword), Total(s, Falchion));
+                Revive(prey);
+                Wound(s, prey, state, damage);
+                return (Total(s, Sword) - x, Total(s, Falchion) - y);
+            }
+            try
+            {
+                Pair(s, 100, 40, 6);
+                (long strong, long weak) = Kill();
+                Assert.Equal(prey.KillExp / 2, strong);
+                Assert.InRange(weak, own / 2 - 1, own / 2);
+                Assert.InRange(Kill(50).Falchion, own / 4 - 1, own / 4);
+                Pair(s, 40, 100, 6); // the weak one in the main hand
+                (weak, strong) = Kill();
+                Assert.Equal(prey.KillExp / 2, strong);
+                Assert.InRange(weak, own / 2 - 1, own / 2);
+                Pair(s, 48, 40, 6); // eight levels are no wide gap
+                Assert.Equal((prey.KillExp / 2, prey.KillExp / 2), Kill());
+
+                prey.Bounty = new BountyTarget { Holder = s, BountyId = 1 };
+                Pair(s, 100, 40, 6);
+                MethodInfo gain = typeof(ClientSession).GetMethod("GainFightExperience", BindingFlags.NonPublic | BindingFlags.Instance)!;
+                (long x0, long y0) = (Total(s, Sword), Total(s, Falchion));
+                gain.Invoke(s, [(long)prey.KillExp, (double)prey.KillExp, 0, 100]);
+                Assert.Equal(prey.KillExp / 2, Total(s, Sword) - x0);
+                Assert.InRange(Total(s, Falchion) - y0, own / 2 - 1, own / 2);
+
+                // a duel: a tenth of the other's health
+                MethodInfo land = typeof(ClientSession).GetMethod("LandPlayerBlow", BindingFlags.NonPublic | BindingFlags.Instance)!;
+                (long Sword, long Falchion) Duel()
+                {
+                    foe.SetHp(foe.MaxHp);
+                    (long x, long y) = (Total(s, Sword), Total(s, Falchion));
+                    land.Invoke(s, [foe, Math.Max(1, foe.MaxHp / 10)]);
+                    return (Total(s, Sword) - x, Total(s, Falchion) - y);
+                }
+                Pair(foe, 100, 100, null);
+                Pair(s, 100, 40, null);
+                long alone = Duel().Sword;
+                Pair(s, 100, 100, 6);
+                Assert.Equal(alone, Duel() is var even ? even.Sword + even.Falchion : 0);
+                Assert.InRange(even.Sword - even.Falchion, 0, 1);
+                Pair(s, 100, 40, 6);
+                (strong, weak) = Duel();
+                Assert.Equal(even.Sword, strong);
+                Assert.InRange(weak, 0, Math.Min(even.Falchion, own / 10 + 1));
+            }
+            finally { Revive(crab); }
+        }
+    }
+
+    [Theory]
+    [InlineData(500, 40, 48, 100, 1000, 500)] // eight levels below: whole
+    [InlineData(500, 40, 49, 100, 1000, 50)]  // nine: held to its own level
+    [InlineData(500, 40, 100, 2000, 1000, 500)] // a weak monster pays what it pays
+    [InlineData(500, 100, 40, 100, 1000, 500)] // the higher skill is never held
+    public void The_safeguard_holds_only_a_skill_far_below(long part, int level, int other, double own, double worth, long gets)
+        => Assert.Equal(gets, Context.Data.Rules.Skills.PairPart(part, level, other, own, worth));
+
+    private void Pair(ClientSession s, int sword, int falchion, int? offKind)
+    {
+        foreach ((string skill, int level) in new[] { (Sword, sword), (Falchion, falchion), (Hand, 30) })
+        {
+            Research070Helpers.SetSkill(Context, s, skill, level);
+            s.Character.SkillExperience[skill] = 0;
+            if (!s.Character.AdvancedSkills.Contains(skill)) s.Character.AdvancedSkills.Add(skill);
+        }
+        s.Character.Bags ??= [];
+        var worn = new Dictionary<int, ItemStack> { [1] = new ItemStack { Name = "IDName00000347", Amount = 1 } };
+        if (offKind is { } kind)
+            worn[ViewId.OffHandSlot] = new ItemStack { Name = ItemCatalog.Names.Where(n => ItemCatalog.Number(n, "Kind") == kind && ClientSession.OneHanded(n) && ItemCatalog.Number(n, "AddAT") > 0).Order(StringComparer.Ordinal).First(), Amount = 1 };
+        s.Character.Bags[ViewId.Equipped] = worn;
+        s.RefreshStats();
+        Assert.Equal(Sword, s.FightingSkill());
+        Assert.Equal(offKind != null, s.OffHandWeapon != null);
+    }
 
     private void Arm(ClientSession s, int level)
     {

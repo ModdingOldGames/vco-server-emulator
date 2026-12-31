@@ -174,8 +174,10 @@ public sealed class Research070Tests
             try
             {
                 Assert.All(lizards, l => Assert.True(World.Monster(l, copy).Dead));
-                Assert.Equal(10, World.Summon(lens, Research.Boss("hurricane-2f")!, copy, null));
-                Assert.All(lizards, l => Assert.False(World.Monster(l, copy).Dead));
+                // 6 a wave since 2026-12-28 (bounty refit, owner decision "the middle way"); the next wave wakes those that still lie
+                Assert.Equal(6, World.Summon(lens, Research.Boss("hurricane-2f")!, copy, null));
+                Assert.Equal(6, lizards.Count(l => !World.Monster(l, copy).Dead));
+                Assert.Equal(4, World.Summon(lens, Research.Boss("hurricane-2f")!, copy, null));
                 Assert.Equal(0, World.Summon(lens, Research.Boss("hurricane-2f")!, copy, null));
                 // Dante's skeleton is his second phase: it rises where he falls with the research's 650,000 HP at the floor's
                 // MonsterHpPercent 50: 325,000.
@@ -457,7 +459,7 @@ public sealed class Research070Tests
         Assert.True(await HearAsync(a, "inside a guild"), "a fleet without a guild");
         OnServer(a, s => Research070Helpers.FoundGuild(Context, s, "R70Guild").Name);
         long money = OnServer(a, s => (long)s.Money);
-        a.Command("AskFleetOpen Gannets");
+        await a.PayAsync(() => a.Command("AskFleetOpen Gannets"));
         Assert.True(await HearAsync(a, "open the fleet Gannets"), "fleet not opened");
         Systems070Directory systems = Systems070Directory.Of(Context);
         lock (World.Sync)

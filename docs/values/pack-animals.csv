@@ -1,0 +1,93 @@
+area,location,key,value,client070,period,bbo,class,source,reason,decided
+pack animals,data/game/pack-animals.json,Animals{Key=donkey}.Price,20000,-,-,-,reborn-addition,docs/design/packanimal.md,Donkey: silver at the Stable Keeper; half of it back,-
+pack animals,data/game/pack-animals.json,Animals{Key=donkey}.Skill,15,-,-,-,reborn-addition,docs/design/packanimal.md,"Donkey: level any one skill must have, so no early power",-
+pack animals,data/game/pack-animals.json,Animals{Key=donkey}.Slots,6,-,-,-,reborn-addition,docs/design/packanimal.md,Donkey: slots without packs,2026-12-27
+pack animals,data/game/pack-animals.json,Animals{Key=donkey}.Load,60,-,-,-,reborn-addition,docs/design/packanimal.md,"Donkey: load without packs; at most 300 with the best packs, as the smallest ship",2026-12-27
+pack animals,data/game/pack-animals.json,Animals{Key=donkey}.MaxGrade,2,-,-,-,reborn-addition,docs/design/packanimal.md,Donkey: best sewn pack it can wear,-
+pack animals,data/game/pack-animals.json,Animals{Key=mule}.Price,90000,-,-,-,reborn-addition,docs/design/packanimal.md,Mule: silver at the Stable Keeper; half of it back,-
+pack animals,data/game/pack-animals.json,Animals{Key=mule}.Skill,35,-,-,-,reborn-addition,docs/design/packanimal.md,"Mule: level any one skill must have, so no early power",-
+pack animals,data/game/pack-animals.json,Animals{Key=mule}.Slots,9,-,-,-,reborn-addition,docs/design/packanimal.md,Mule: slots without packs,2026-12-27
+pack animals,data/game/pack-animals.json,Animals{Key=mule}.Load,100,-,-,-,reborn-addition,docs/design/packanimal.md,"Mule: load without packs; at most 300 with the best packs, as the smallest ship",2026-12-27
+pack animals,data/game/pack-animals.json,Animals{Key=mule}.MaxGrade,3,-,-,-,reborn-addition,docs/design/packanimal.md,Mule: best sewn pack it can wear,-
+pack animals,data/game/pack-animals.json,Animals{Key=horse}.Price,300000,-,-,-,reborn-addition,docs/design/packanimal.md,Pack Horse: silver at the Stable Keeper; half of it back,-
+pack animals,data/game/pack-animals.json,Animals{Key=horse}.Skill,60,-,-,-,reborn-addition,docs/design/packanimal.md,"Pack Horse: level any one skill must have, so no early power",-
+pack animals,data/game/pack-animals.json,Animals{Key=horse}.Slots,12,-,-,-,reborn-addition,docs/design/packanimal.md,Pack Horse: slots without packs,2026-12-27
+pack animals,data/game/pack-animals.json,Animals{Key=horse}.Load,160,-,-,-,reborn-addition,docs/design/packanimal.md,"Pack Horse: load without packs; at most 300 with the best packs, as the smallest ship",2026-12-27
+pack animals,data/game/pack-animals.json,Animals{Key=horse}.MaxGrade,3,-,-,-,reborn-addition,docs/design/packanimal.md,Pack Horse: best sewn pack it can wear,-
+pack animals,data/game/pack-animals.json,Packs{Key=OVR331}.Load,20,-,-,-,reborn-addition,docs/design/packanimal.md,Simple Pack Saddle: load it adds,-
+pack animals,data/game/pack-animals.json,Packs{Key=OVR332}.Slots,4,-,-,-,reborn-addition,docs/design/packanimal.md,Simple Side Packs: slots it adds,-
+pack animals,data/game/pack-animals.json,Packs{Key=OVR332}.Load,30,-,-,-,reborn-addition,docs/design/packanimal.md,Simple Side Packs: load it adds,-
+pack animals,data/game/pack-animals.json,Packs{Key=OVR333}.Slots,2,-,-,-,reborn-addition,docs/design/packanimal.md,Simple Top Roll: slots it adds,-
+pack animals,data/game/pack-animals.json,Packs{Key=OVR334}.Load,35,-,-,-,reborn-addition,docs/design/packanimal.md,Sturdy Pack Saddle: load it adds,-
+pack animals,data/game/pack-animals.json,Packs{Key=OVR335}.Slots,8,-,-,-,reborn-addition,docs/design/packanimal.md,Sturdy Side Packs: slots it adds,-
+pack animals,data/game/pack-animals.json,Packs{Key=OVR335}.Load,60,-,-,-,reborn-addition,docs/design/packanimal.md,Sturdy Side Packs: load it adds,-
+pack animals,data/game/pack-animals.json,Packs{Key=OVR336}.Slots,4,-,-,-,reborn-addition,docs/design/packanimal.md,Sturdy Top Roll: slots it adds,-
+pack animals,data/game/pack-animals.json,Packs{Key=OVR337}.Load,50,-,-,-,reborn-addition,docs/design/packanimal.md,Caravan Pack Saddle: load it adds,-
+pack animals,data/game/pack-animals.json,Packs{Key=OVR338}.Slots,12,-,-,-,reborn-addition,docs/design/packanimal.md,Caravan Side Packs: slots it adds,-
+pack animals,data/game/pack-animals.json,Packs{Key=OVR338}.Load,90,-,-,-,reborn-addition,docs/design/packanimal.md,Caravan Side Packs: load it adds,-
+pack animals,data/game/pack-animals.json,Packs{Key=OVR339}.Slots,6,-,-,-,reborn-addition,docs/design/packanimal.md,Caravan Top Roll: slots it adds,-
+pack animals,data/game/pack-animals.json,Packs{Key=OVR340}.Load,28,-,-,-,reborn-addition,docs/design/packanimal.md,Old Drover's Pack Saddle: load it adds,-
+pack animals,data/game/pack-animals.json,Packs{Key=OVR341}.Slots,6,-,-,-,reborn-addition,docs/design/packanimal.md,Old Drover's Side Packs: slots it adds,-
+pack animals,data/game/pack-animals.json,Packs{Key=OVR341}.Load,45,-,-,-,reborn-addition,docs/design/packanimal.md,Old Drover's Side Packs: load it adds,-
+pack animals,data/game/pack-animals.json,Packs{Key=OVR342}.Slots,3,-,-,-,reborn-addition,docs/design/packanimal.md,Old Drover's Top Roll: slots it adds,-
+pack animals,data/game/pack-animals.json,Drops[0].ChancePercent,2,-,-,-,reborn-addition,docs/design/packanimal.md,Giant Lizard: chance of one of the three Old Drover's packs,-
+pack animals,data/game/pack-animals.json,Drops[1].ChancePercent,3,-,-,-,reborn-addition,docs/design/packanimal.md,Dragon Lizard: chance of one of the three Old Drover's packs,-
+pack animals,data/game/pack-animals.json,Drops[2].ChancePercent,1,-,-,-,reborn-addition,docs/design/packanimal.md,Zebra: chance of one of the three Old Drover's packs,-
+pack animals,data/game/research-070/reborn-slots.json,Items{Key=OVR331}.Price,1300,-,-,-,reborn-addition,docs/design/packanimal.md,"Simple Pack Saddle: near the cost of the materials, so a shop never pays for sewing it",-
+pack animals,data/game/research-070/reborn-slots.json,Recipes{Product=OVR331}.SkillLevel,15,-,-,-,reborn-addition,docs/design/packanimal.md,Simple Pack Saddle: Sewing level,-
+pack animals,data/game/research-070/reborn-slots.json,Items{Key=OVR332}.Price,1600,-,-,-,reborn-addition,docs/design/packanimal.md,"Simple Side Packs: near the cost of the materials, so a shop never pays for sewing it",-
+pack animals,data/game/research-070/reborn-slots.json,Recipes{Product=OVR332}.SkillLevel,20,-,-,-,reborn-addition,docs/design/packanimal.md,Simple Side Packs: Sewing level,-
+pack animals,data/game/research-070/reborn-slots.json,Items{Key=OVR333}.Price,1600,-,-,-,reborn-addition,docs/design/packanimal.md,"Simple Top Roll: near the cost of the materials, so a shop never pays for sewing it",-
+pack animals,data/game/research-070/reborn-slots.json,Recipes{Product=OVR333}.SkillLevel,25,-,-,-,reborn-addition,docs/design/packanimal.md,Simple Top Roll: Sewing level,-
+pack animals,data/game/research-070/reborn-slots.json,Items{Key=OVR334}.Price,7000,-,-,-,reborn-addition,docs/design/packanimal.md,"Sturdy Pack Saddle: near the cost of the materials, so a shop never pays for sewing it",-
+pack animals,data/game/research-070/reborn-slots.json,Recipes{Product=OVR334}.SkillLevel,45,-,-,-,reborn-addition,docs/design/packanimal.md,Sturdy Pack Saddle: Sewing level,-
+pack animals,data/game/research-070/reborn-slots.json,Items{Key=OVR335}.Price,8500,-,-,-,reborn-addition,docs/design/packanimal.md,"Sturdy Side Packs: near the cost of the materials, so a shop never pays for sewing it",-
+pack animals,data/game/research-070/reborn-slots.json,Recipes{Product=OVR335}.SkillLevel,50,-,-,-,reborn-addition,docs/design/packanimal.md,Sturdy Side Packs: Sewing level,-
+pack animals,data/game/research-070/reborn-slots.json,Items{Key=OVR336}.Price,7000,-,-,-,reborn-addition,docs/design/packanimal.md,"Sturdy Top Roll: near the cost of the materials, so a shop never pays for sewing it",-
+pack animals,data/game/research-070/reborn-slots.json,Recipes{Product=OVR336}.SkillLevel,55,-,-,-,reborn-addition,docs/design/packanimal.md,Sturdy Top Roll: Sewing level,-
+pack animals,data/game/research-070/reborn-slots.json,Items{Key=OVR337}.Price,18500,-,-,-,reborn-addition,docs/design/packanimal.md,"Caravan Pack Saddle: near the cost of the materials, so a shop never pays for sewing it",-
+pack animals,data/game/research-070/reborn-slots.json,Recipes{Product=OVR337}.SkillLevel,80,-,-,-,reborn-addition,docs/design/packanimal.md,Caravan Pack Saddle: Sewing level,-
+pack animals,data/game/research-070/reborn-slots.json,Items{Key=OVR338}.Price,26000,-,-,-,reborn-addition,docs/design/packanimal.md,"Caravan Side Packs: near the cost of the materials, so a shop never pays for sewing it",-
+pack animals,data/game/research-070/reborn-slots.json,Recipes{Product=OVR338}.SkillLevel,85,-,-,-,reborn-addition,docs/design/packanimal.md,Caravan Side Packs: Sewing level,-
+pack animals,data/game/research-070/reborn-slots.json,Items{Key=OVR339}.Price,17500,-,-,-,reborn-addition,docs/design/packanimal.md,"Caravan Top Roll: near the cost of the materials, so a shop never pays for sewing it",-
+pack animals,data/game/research-070/reborn-slots.json,Recipes{Product=OVR339}.SkillLevel,90,-,-,-,reborn-addition,docs/design/packanimal.md,Caravan Top Roll: Sewing level,-
+pack animals,data/game/research-070/reborn-slots.json,Items{Key=OVR340}.Price,4000,-,-,-,reborn-addition,docs/design/packanimal.md,Old Drover's Pack Saddle: found only,-
+pack animals,data/game/research-070/reborn-slots.json,Items{Key=OVR341}.Price,5000,-,-,-,reborn-addition,docs/design/packanimal.md,Old Drover's Side Packs: found only,-
+pack animals,data/game/research-070/reborn-slots.json,Items{Key=OVR342}.Price,4000,-,-,-,reborn-addition,docs/design/packanimal.md,Old Drover's Top Roll: found only,-
+pack animals,src/VoyageCentury.Core/Population/ActivitySimulator.PackAnimals.cs,PackAnimalHours,24,-,-,-,reborn-addition,docs/design/packanimal.md,"Bots: expected online hours between having the silver and buying",-
+pack animals,src/VoyageCentury.Core/Population/ActivitySimulator.PackAnimals.cs,PackPurse,3,-,-,-,reborn-addition,docs/design/packanimal.md,"Bots: buy only with this many times the price in the purse",-
+pack animals,src/VoyageCentury.Core/Sessions/ClientSession.PetCombat.cs,PetBesidePack,1.2,-,-,-,reborn-addition,docs/design/packanimal.md,"Metres a pet keeps to the right of the way while a pack animal walks on the left",-
+pack animals,src/VoyageCentury.Core/Population/ActivitySimulator.PackAnimals.cs,GathererShare,60,-,-,-,reborn-addition,docs/design/packanimal.md,"Bots: of a hundred gatherers, those who ever want an animal",-
+pack animals,src/VoyageCentury.Core/Population/ActivitySimulator.PackAnimals.cs,TraderShare,40,-,-,-,reborn-addition,docs/design/packanimal.md,"Bots: of a hundred traders, those who ever want an animal",-
+pack animals,src/VoyageCentury.Core/Population/ActivitySimulator.PackAnimals.cs,AdventurerShare,35,-,-,-,reborn-addition,docs/design/packanimal.md,"Bots: of a hundred adventurers, those who ever want an animal",-
+pack animals,src/VoyageCentury.Core/Population/ActivitySimulator.PackAnimals.cs,CrafterShare,30,-,-,-,reborn-addition,docs/design/packanimal.md,"Bots: of a hundred crafters, those who ever want an animal",-
+pack animals,src/VoyageCentury.Core/Population/ActivitySimulator.PackAnimals.cs,GrinderShare,25,-,-,-,reborn-addition,docs/design/packanimal.md,"Bots: of a hundred grinders, those who ever want an animal",-
+pack animals,src/VoyageCentury.Core/Population/ActivitySimulator.PackAnimals.cs,SeldomShare,5,-,-,-,reborn-addition,docs/design/packanimal.md,"Bots: of a hundred socialites and pirates, those who ever want an animal",-
+pack animals,docs/client-values.csv,name=PackBehind.value,3.2,-,-,-,reborn-addition,docs/design/packanimal.md,"Behind: metres the animal walks behind its owner",-
+pack animals,docs/client-values.csv,name=PackLeft.value,1.2,-,-,-,reborn-addition,docs/design/packanimal.md,"Left: metres to the left of his steps",-
+pack animals,docs/client-values.csv,name=PackInLine.value,4.5,-,-,-,reborn-addition,docs/design/packanimal.md,"InLine: metres behind him in a narrow lane",-
+pack animals,docs/client-values.csv,name=PackLetPass.value,3,-,-,-,reborn-addition,docs/design/packanimal.md,"LetPass: nearer than this it stands and lets him pass",-
+pack animals,docs/client-values.csv,name=PackLongStep.value,6,-,-,-,reborn-addition,docs/design/packanimal.md,"LongStep: a step this long in one frame is a teleport and it appears behind him",-
+pack animals,docs/client-values.csv,name=PackSnapDistance.value,24,-,-,-,reborn-addition,docs/design/packanimal.md,"SnapDistance: farther behind than this it appears at its place",-
+pack animals,docs/client-values.csv,name=PackMuleScale.value,1.08,-,-,-,reborn-addition,docs/design/packanimal.md,"PackAnimalScale: the mule is a little larger than the rig",-
+pack animals,docs/client-values.csv,name=PackDonkeyScale.value,0.94,-,-,-,reborn-addition,docs/design/packanimal.md,"PackAnimalScale: the donkey is 87 % of the mule",-
+pack animals,docs/client-values.csv,name=PackTrotSwing.value,24,-,-,-,reborn-addition,docs/design/packanimal.md,"PackGait: degrees a leg swings to each side of upright in the trot",-
+pack animals,docs/client-values.csv,name=PackTrotStands.value,0.4,-,-,-,reborn-addition,docs/design/packanimal.md,"PackGait: share of a round of the trot a hoof stands",-
+pack animals,docs/client-values.csv,name=PackMostLift.value,0.08,-,-,-,reborn-addition,docs/design/packanimal.md,"PackGait: metres all four hooves leave the ground at most in the gallop",-
+pack animals,docs/client-values.csv,name=PackGallopFrom.value,6.5,-,-,-,reborn-addition,docs/design/packanimal.md,"m/s from which it gallops",-
+pack animals,docs/client-values.csv,name=PackGallopTo.value,5.8,-,-,-,reborn-addition,docs/design/packanimal.md,"m/s below which it trots again",-
+pack animals,src/VoyageCentury.Core/Sessions/ClientSession.PackOverland.cs,PackBesideMaster,1.9,-,-,-,reborn-addition,docs/design/packanimal.md,"Expeditions: metres from the Packmaster to the middle of the animal at a stop",-
+pack animals,src/VoyageCentury.Core/Sessions/ClientSession.PackOverland.cs,PackHalfLength,1.1,-,-,-,reborn-addition,docs/design/packanimal.md,"Expeditions: metres from the middle of the animal to its head and tail, for free ground",-
+pack animals,src/VoyageCentury.Core/Data/PackAnimals.cs,LentLook,1,-,-,-,reborn-addition,docs/design/packanimal.md,"Expeditions: grade of the packs a lent donkey is seen with, looks only",2026-12-27
+pack animals,docs/client-values.csv,name=PackHorseAhead.value,1.7,-,-,-,reborn-addition,docs/design/packanimal.md,"Metres the middle of the carriage horse lies before its origin (measured on the 0.70 body), so it stands on its own place",-
+pack animals,docs/client-values.csv,name=PackLentLook.value,1,-,-,-,reborn-addition,docs/design/packanimal.md,"Expeditions: grade of the packs a lent donkey has in the picture of the pack window, as on the road",2026-12-27
+pack animals,docs/client-values.csv,name=PackSlowest.value,0.9,-,-,-,reborn-addition,docs/design/packanimal.md,"Slowest: m/s it keeps until it stands at its place, so it does not creep up with a leg in the air",-
+pack animals,src/VoyageCentury.Core/Data/OwnAnimals.cs,BullHalt,1.8,-,-,-,reborn-addition,docs/design/expedition-new-models.md,"m from its middle to the captain's where a fighting bull halts; its horns reach 1.4 m ahead of its middle, the usual 1.5 m put them into him; its reach stays 2.5 m",2026-12-28
+pack animals,src/VoyageCentury.Core/Data/OwnAnimals.cs,BuffaloHalt,1.8,-,-,-,reborn-addition,docs/design/expedition-new-models.md,"the same for the buffalo",2026-12-28
+pack animals,docs/client-values.csv,name=GorillaHeight.value,1.23,-,-,-,reborn-addition,docs/design/packanimal.md,"metres the 0.70 gorilla 3205098 is high on all fours, measured on its model",-
+pack animals,docs/client-values.csv,name=MacaqueHeight.value,0.57,-,-,-,reborn-addition,docs/design/packanimal.md,"metres the stand-in for the long-tailed macaque 4998903 is high",-
+pack animals,docs/client-values.csv,name=BarbaryApeHeight.value,0.64,-,-,-,reborn-addition,docs/design/packanimal.md,"metres the stand-in for the Barbary ape 4998904 is high, as its label",-
+pack animals,docs/client-values.csv,name=BaboonHeight.value,0.79,-,-,-,reborn-addition,docs/design/packanimal.md,"metres the stand-in for the baboon 4998905 is high, as its label",-
+pack animals,src/VoyageCentury.Core/Data/OwnAnimals.cs,FoeSpace,0.8,-,-,-,reborn-addition,docs/design/expeditions.md,"m between the middles of two enemies of an expedition round one captain, people and small animals; before they often stood in each other",2026-12-28
+pack animals,src/VoyageCentury.Core/Data/OwnAnimals.cs,BigFoeSpace,1,-,-,-,reborn-addition,docs/design/expeditions.md,"the same for our animals of the size of a horse or an ox",2026-12-28
+pack animals,src/VoyageCentury.Core/Data/OwnAnimals.cs,TightSpace,0.76,-,-,-,reborn-addition,docs/design/expeditions.md,"share of that room they make do with when there is no more: 0.6 m between people",2026-12-28

@@ -1,0 +1,169 @@
+{
+  "Note": "Articles of the expeditions from Algiers, all our own (reborn additions, docs/design/expeditions.md 6). The form is that of data/game/overland-articles.json.",
+  "Articles": {
+    "OVR11901": {
+      "Name": "Mountain Long Knife",
+      "Like": "IDName00000398",
+      "Note": "Straight in the back and curved in front, with a small brass animal at the end of the handle. It's never been explained what kind.",
+      "Set": {
+        "Level": 2,
+        "NeedSkillLevel": 20,
+        "Binding": 1,
+        "AddAT": 20,
+        "AddDodgeRatio": 4,
+        "AddMaxHP": 100,
+        "AddHitRatio": 10
+      }
+    },
+    "OVR11902": {
+      "Name": "Mountain Gun",
+      "Like": "IDName00003546",
+      "Note": "As long as its owner, with coral and silver on the stock. It takes a while to load. Up here one knows early on who's coming.",
+      "Set": {
+        "Level": 2,
+        "NeedSkillLevel": 20,
+        "Binding": 1,
+        "AddAT": 26,
+        "AddDamagePercent": 5,
+        "AddMaxHP": 100,
+        "AddHitRatio": 10,
+        "LongGun": 1
+      }
+    },
+    "OVR11904": {
+      "Name": "Village Burnous",
+      "Like": "IDName00000669",
+      "Note": "White wool, woven by three aunts, with a hood deep enough to hide an opinion.",
+      "Set": {
+        "Level": 2,
+        "NeedSkillLevel": 20,
+        "Binding": 1,
+        "AddMaxHP": 105,
+        "AddDF": 29,
+        "AddDodgeRatio": 16,
+        "AddAT": 11,
+        "AddStallSellMax": 0,
+        "AddStallBuyMax": 0
+      }
+    },
+    "OVR11905": {
+      "Name": "Fig Watcher's Hat",
+      "Like": "OVR475",
+      "Note": "Plaited palm leaves, as wide as a tray. When it rains, two people and a drum fit under it.",
+      "Set": {
+        "Binding": 1,
+        "AddDF": 15,
+        "NeedSkillLevel": 20,
+        "AddMaxHP": 105
+      }
+    },
+    "OVR11906": {
+      "Name": "Recipe: Fig Cake",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "On the back of a tax bill that nobody's paid. The figs are underlined. The tax isn't.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11907": {
+      "Name": "Recipe: Butter Couscous",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Dictated by a grandmother, who said \"until it's enough\" four times.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11910": {
+      "Name": "Basket of Dried Figs",
+      "Photo": 170205,
+      "Price": 60,
+      "Note": "Turned over by hand every evening. The tooth marks are at the bottom.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11911": {
+      "Name": "Jar of Mountain Butter",
+      "Photo": 170205,
+      "Price": 60,
+      "Note": "Salted, a year old, and in the best of health. One smells it before one sees it.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11912": {
+      "Name": "Fig Cake",
+      "Photo": 191702,
+      "Price": 200,
+      "Heal": 200,
+      "Note": "Figs, flour and oil, pressed into a loaf that's as heavy as a stone. It's been used as one, once.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR11913": {
+      "Name": "Butter Couscous",
+      "Photo": 191702,
+      "Price": 300,
+      "Sp": 60,
+      "Note": "Steamed three times. After the second time everybody was asking if it was ready.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR11914": {
+      "Name": "Coral Brooch",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "Good silver, red coral. On the back, quite small, there's a name.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11915": {
+      "Name": "Compartment Label",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "A small brass plate with the word \"thanks\" on it. It comes from a chest that's been emptied.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    }
+  }
+}

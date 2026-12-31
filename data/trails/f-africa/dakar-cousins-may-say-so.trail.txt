@@ -1,0 +1,252 @@
+use ../pieces.txt
+use pieces.txt
+trail 1993412 dakar-cousins-may-say-so
+title The Cousins' Fire
+size 48 48
+seed 4112
+climate senegal
+hour 19.8
+haze 0.24
+tint 1.4,1.45,1.55
+music 1013_1.ogg
+sound SE4058 0 2 60
+# night: a fire under a baobab, two bowls, a pot, mats, the open savanna
+hills 0.35 12
+far 9
+level 0 3 9 soft=5
+layer dry SCENE/mahs027.bmp metres=5
+layer earth SCENE/dlbl011.bmp metres=6 patch=8,0.4
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ015.bmp metres=6 slope=0.8,1.2 side=yes
+spot earth 0 3 5
+path 3 : 5 -34 | 3 -20 | 1 -8 | 0 0
+set fire 0 3.4 turn=0
+  box SCENE/JQ015.bmp 0 -0.05 0.55 0.26 0.22 0.2 turn=0 rough=0.03 block=no
+  box SCENE/JQ015.bmp 0.43 -0.05 0.34 0.26 0.22 0.2 turn=50 rough=0.03 block=no
+  box SCENE/JQ015.bmp 0.54 -0.05 -0.12 0.26 0.22 0.2 turn=100 rough=0.03 block=no
+  box SCENE/JQ015.bmp 0.24 -0.05 -0.5 0.26 0.22 0.2 turn=150 rough=0.03 block=no
+  box SCENE/JQ015.bmp -0.24 -0.05 -0.49 0.26 0.22 0.2 turn=200 rough=0.03 block=no
+  box SCENE/JQ015.bmp -0.54 -0.05 -0.12 0.26 0.22 0.2 turn=250 rough=0.03 block=no
+  box SCENE/JQ015.bmp -0.43 -0.05 0.35 0.26 0.22 0.2 turn=300 rough=0.03 block=no
+  prop 4000628 0 0 scale=0.7 block=no
+  lamp flames 0 0.12 0 0.6 1
+  lamp flames 0.14 0.1 0.08 0.4 1
+  lamp fire 0 0.8 0 12 1.9
+  lamp smoke 0 0.9 0 0.9 0.4
+end
+set pot 0.95 3.4 turn=0
+  lathe SCENE/dd025.bmp 0 0 0 sides=16 metres=0.8 tint=0.55,0.42,0.35 block=no : 0.1 0 | 0.3 0.12 | 0.34 0.3 | 0.25 0.46 | 0.28 0.52 | 0.24 0.52 | 0.2 0.44
+  disc SCENE/ays004.bmp 0 0.42 0 0.22 metres=1 tint=1.3,1.2,1.0
+end
+set mats 0 3.4 turn=0
+  box SCENE/assd006.bmp -1.9 0.02 0.9 1.5 0.03 1 turn=60 metres=1.2 tint=1.1,1.0,0.75 block=no
+  box SCENE/assd006.bmp 1.9 0.02 1.1 1.5 0.03 1 turn=-60 metres=1.2 tint=0.9,0.5,0.35 block=no
+  box SCENE/assd006.bmp 0.1 0.02 -2.1 1.6 0.03 1 turn=4 metres=1.2 tint=1.1,1.0,0.75 block=no
+end
+set things 2.9 5.1 turn=40
+  lathe SCENE/dd025.bmp 0 -0.02 0 sides=14 metres=0.8 tint=1.1,0.75,0.45 block=no : 0.08 0 | 0.2 0.12 | 0.18 0.28 | 0.06 0.42 | 0.05 0.55 | 0 0.55
+  box SCENE/br018.bmp 0.5 0.02 0.1 0.05 0.05 1.9 tint=1.2,1,0.75 block=no
+  box SCENE/assd004.bmp -0.5 0 0.3 0.6 0.18 0.4 rough=0.05 tint=0.16,0.24,0.5 block=no
+end
+set things2 -3 4.8 turn=0
+  prop 4001150 0 0
+  box SCENE/assd004.bmp 0.8 0 0.3 0.6 0.16 0.4 rough=0.05 tint=0.95,0.7,0.35 block=no
+end
+set baobab -3.4 10.6
+  lathe SCENE/treepi.bmp 0 -0.4 0 sides=20 metres=3 tint=1.35,1.25,1.2 : 2.56 0 | 2.05 0.96 | 1.9 2.88 | 1.98 4.48 | 1.56 5.76 | 0.76 6.72 | 0 7.04
+  lathe SCENE/treepi.bmp -0.16 4.99 0.65 sides=7 metres=1.6 turn=-14 lean=63 tint=1.35,1.25,1.2 block=no : 0.65 0 | 0.49 1.9 | 0.32 3.8
+  lathe SCENE/treepi.bmp -0.95 6.62 3.81 sides=7 metres=1.6 turn=-60 lean=49 tint=1.35,1.25,1.2 block=no : 0.29 0 | 0.19 1.23 | 0.08 2.46
+  lathe SCENE/treepi.bmp -2.43 8.1 4.67 sides=5 metres=1.6 turn=-94 lean=29 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.54 | 0.02 1.08
+  lathe SCENE/treepi.bmp -2.43 8.1 4.67 sides=5 metres=1.6 turn=-34 lean=46 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.7 | 0.02 1.4
+  lathe SCENE/treepi.bmp -1.84 7.51 4.32 sides=5 metres=1.6 turn=-53 lean=21 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.55 | 0.02 1.11
+  lathe SCENE/treepi.bmp -0.95 6.62 3.81 sides=7 metres=1.6 turn=-18 lean=29 tint=1.35,1.25,1.2 block=no : 0.29 0 | 0.19 1.07 | 0.08 2.14
+  lathe SCENE/treepi.bmp -1.25 8.34 4.72 sides=5 metres=1.6 turn=-48 lean=46 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.45 | 0.02 0.89
+  lathe SCENE/treepi.bmp -1.25 8.34 4.72 sides=5 metres=1.6 turn=16 lean=26 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.48 | 0.02 0.97
+  lathe SCENE/treepi.bmp -1.13 7.65 4.35 sides=5 metres=1.6 turn=-5 lean=33 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.48 | 0.02 0.96
+  lathe SCENE/treepi.bmp -0.95 6.62 3.81 sides=7 metres=1.6 turn=30 lean=31 tint=1.35,1.25,1.2 block=no : 0.29 0 | 0.19 1.02 | 0.08 2.04
+  lathe SCENE/treepi.bmp -0.46 8.23 4.65 sides=5 metres=1.6 turn=-11 lean=75 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.44 | 0.02 0.88
+  lathe SCENE/treepi.bmp -0.46 8.23 4.65 sides=5 metres=1.6 turn=59 lean=69 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.56 | 0.02 1.12
+  lathe SCENE/treepi.bmp -0.66 7.58 4.31 sides=5 metres=1.6 turn=-39 lean=53 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.46 | 0.02 0.92
+  lathe SCENE/treepi.bmp 0.48 4.99 0.46 sides=7 metres=1.6 turn=46 lean=52 tint=1.35,1.25,1.2 block=no : 0.65 0 | 0.49 2.24 | 0.32 4.48
+  lathe SCENE/treepi.bmp 2.93 7.65 2.79 sides=7 metres=1.6 turn=-4 lean=72 tint=1.35,1.25,1.2 block=no : 0.29 0 | 0.19 1.72 | 0.08 3.44
+  lathe SCENE/treepi.bmp 2.7 8.62 5.79 sides=5 metres=1.6 turn=-43 lean=30 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.97 | 0.02 1.95
+  lathe SCENE/treepi.bmp 2.7 8.62 5.79 sides=5 metres=1.6 turn=36 lean=48 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.7 | 0.02 1.41
+  lathe SCENE/treepi.bmp 2.79 8.23 4.58 sides=5 metres=1.6 turn=75 lean=58 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.77 | 0.02 1.55
+  lathe SCENE/treepi.bmp 2.93 7.65 2.79 sides=7 metres=1.6 turn=46 lean=67 tint=1.35,1.25,1.2 block=no : 0.29 0 | 0.19 1.64 | 0.08 3.28
+  lathe SCENE/treepi.bmp 4.94 8.81 4.71 sides=5 metres=1.6 turn=4 lean=51 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.7 | 0.02 1.41
+  lathe SCENE/treepi.bmp 4.94 8.81 4.71 sides=5 metres=1.6 turn=88 lean=60 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.66 | 0.02 1.32
+  lathe SCENE/treepi.bmp 4.13 8.34 3.94 sides=5 metres=1.6 turn=19 lean=38 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.74 | 0.02 1.47
+  lathe SCENE/treepi.bmp 2.93 7.65 2.79 sides=7 metres=1.6 turn=79 lean=49 tint=1.35,1.25,1.2 block=no : 0.29 0 | 0.19 1.53 | 0.08 3.05
+  lathe SCENE/treepi.bmp 5.02 9.48 3.19 sides=5 metres=1.6 turn=39 lean=70 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.67 | 0.02 1.34
+  lathe SCENE/treepi.bmp 5.02 9.48 3.19 sides=5 metres=1.6 turn=123 lean=64 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.89 | 0.02 1.78
+  lathe SCENE/treepi.bmp 4.18 8.75 3.03 sides=5 metres=1.6 turn=93 lean=39 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.69 | 0.02 1.37
+  lathe SCENE/treepi.bmp 0.66 4.99 -0.01 sides=7 metres=1.6 turn=91 lean=53 tint=1.35,1.25,1.2 block=no : 0.65 0 | 0.49 1.67 | 0.32 3.34
+  lathe SCENE/treepi.bmp 3.23 6.91 -0.04 sides=7 metres=1.6 turn=40 lean=70 tint=1.35,1.25,1.2 block=no : 0.29 0 | 0.19 0.86 | 0.08 1.73
+  lathe SCENE/treepi.bmp 4.19 7.45 1.11 sides=5 metres=1.6 turn=-5 lean=33 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.37 | 0.02 0.75
+  lathe SCENE/treepi.bmp 4.19 7.45 1.11 sides=5 metres=1.6 turn=67 lean=80 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.4 | 0.02 0.8
+  lathe SCENE/treepi.bmp 3.81 7.23 0.64 sides=5 metres=1.6 turn=-31 lean=20 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.39 | 0.02 0.78
+  lathe SCENE/treepi.bmp 3.23 6.91 -0.04 sides=7 metres=1.6 turn=80 lean=66 tint=1.35,1.25,1.2 block=no : 0.29 0 | 0.19 1.3 | 0.08 2.61
+  lathe SCENE/treepi.bmp 5.38 7.9 0.33 sides=5 metres=1.6 turn=42 lean=34 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.54 | 0.02 1.08
+  lathe SCENE/treepi.bmp 5.38 7.9 0.33 sides=5 metres=1.6 turn=114 lean=27 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.66 | 0.02 1.32
+  lathe SCENE/treepi.bmp 4.52 7.5 0.18 sides=5 metres=1.6 turn=58 lean=62 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.59 | 0.02 1.17
+  lathe SCENE/treepi.bmp 3.23 6.91 -0.04 sides=7 metres=1.6 turn=136 lean=56 tint=1.35,1.25,1.2 block=no : 0.29 0 | 0.19 0.97 | 0.08 1.93
+  lathe SCENE/treepi.bmp 4.25 7.92 -1.1 sides=5 metres=1.6 turn=88 lean=60 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.53 | 0.02 1.06
+  lathe SCENE/treepi.bmp 4.25 7.92 -1.1 sides=5 metres=1.6 turn=171 lean=59 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.42 | 0.02 0.84
+  lathe SCENE/treepi.bmp 3.84 7.51 -0.67 sides=5 metres=1.6 turn=70 lean=70 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.43 | 0.02 0.87
+  lathe SCENE/treepi.bmp 0.43 4.99 -0.51 sides=7 metres=1.6 turn=140 lean=45 tint=1.35,1.25,1.2 block=no : 0.65 0 | 0.49 2.02 | 0.32 4.04
+  lathe SCENE/treepi.bmp 2.22 7.71 -2.62 sides=7 metres=1.6 turn=94 lean=30 tint=1.35,1.25,1.2 block=no : 0.29 0 | 0.19 1.48 | 0.08 2.96
+  lathe SCENE/treepi.bmp 3.56 10.08 -2.72 sides=5 metres=1.6 turn=59 lean=78 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.69 | 0.02 1.38
+  lathe SCENE/treepi.bmp 3.56 10.08 -2.72 sides=5 metres=1.6 turn=133 lean=51 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.82 | 0.02 1.65
+  lathe SCENE/treepi.bmp 3.02 9.13 -2.68 sides=5 metres=1.6 turn=16 lean=24 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.67 | 0.02 1.33
+  lathe SCENE/treepi.bmp 2.22 7.71 -2.62 sides=7 metres=1.6 turn=134 lean=31 tint=1.35,1.25,1.2 block=no : 0.29 0 | 0.19 1.16 | 0.08 2.32
+  lathe SCENE/treepi.bmp 3.02 9.54 -3.37 sides=5 metres=1.6 turn=103 lean=52 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.47 | 0.02 0.94
+  lathe SCENE/treepi.bmp 3.02 9.54 -3.37 sides=5 metres=1.6 turn=175 lean=47 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.54 | 0.02 1.08
+  lathe SCENE/treepi.bmp 2.69 8.81 -3.07 sides=5 metres=1.6 turn=197 lean=21 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.52 | 0.02 1.05
+  lathe SCENE/treepi.bmp 2.22 7.71 -2.62 sides=7 metres=1.6 turn=179 lean=61 tint=1.35,1.25,1.2 block=no : 0.29 0 | 0.19 1.56 | 0.08 3.13
+  lathe SCENE/treepi.bmp 2.27 9.11 -5.13 sides=5 metres=1.6 turn=140 lean=75 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.64 | 0.02 1.28
+  lathe SCENE/treepi.bmp 2.27 9.11 -5.13 sides=5 metres=1.6 turn=209 lean=46 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.81 | 0.02 1.63
+  lathe SCENE/treepi.bmp 2.25 8.55 -4.12 sides=5 metres=1.6 turn=146 lean=66 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.7 | 0.02 1.41
+  lathe SCENE/treepi.bmp -0.15 4.99 -0.65 sides=7 metres=1.6 turn=193 lean=50 tint=1.35,1.25,1.2 block=no : 0.65 0 | 0.49 1.71 | 0.32 3.42
+  lathe SCENE/treepi.bmp -0.74 7.11 -3.09 sides=7 metres=1.6 turn=145 lean=51 tint=1.35,1.25,1.2 block=no : 0.29 0 | 0.19 0.91 | 0.08 1.83
+  lathe SCENE/treepi.bmp 0.01 8.16 -4.17 sides=5 metres=1.6 turn=100 lean=39 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.41 | 0.02 0.82
+  lathe SCENE/treepi.bmp 0.01 8.16 -4.17 sides=5 metres=1.6 turn=172 lean=61 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.39 | 0.02 0.78
+  lathe SCENE/treepi.bmp -0.29 7.74 -3.73 sides=5 metres=1.6 turn=118 lean=58 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.41 | 0.02 0.82
+  lathe SCENE/treepi.bmp -0.74 7.11 -3.09 sides=7 metres=1.6 turn=185 lean=33 tint=1.35,1.25,1.2 block=no : 0.29 0 | 0.19 1.36 | 0.08 2.73
+  lathe SCENE/treepi.bmp -0.86 9.21 -4.46 sides=5 metres=1.6 turn=150 lean=27 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.71 | 0.02 1.41
+  lathe SCENE/treepi.bmp -0.86 9.21 -4.46 sides=5 metres=1.6 turn=218 lean=27 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.71 | 0.02 1.42
+  lathe SCENE/treepi.bmp -0.81 8.37 -3.91 sides=5 metres=1.6 turn=134 lean=49 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.61 | 0.02 1.23
+  lathe SCENE/treepi.bmp -0.74 7.11 -3.09 sides=7 metres=1.6 turn=236 lean=71 tint=1.35,1.25,1.2 block=no : 0.29 0 | 0.19 0.94 | 0.08 1.88
+  lathe SCENE/treepi.bmp -2.09 7.67 -4.01 sides=5 metres=1.6 turn=191 lean=61 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.49 | 0.02 0.98
+  lathe SCENE/treepi.bmp -2.09 7.67 -4.01 sides=5 metres=1.6 turn=264 lean=60 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.44 | 0.02 0.88
+  lathe SCENE/treepi.bmp -1.55 7.45 -3.64 sides=5 metres=1.6 turn=278 lean=16 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.42 | 0.02 0.85
+  lathe SCENE/treepi.bmp -0.42 4.99 -0.52 sides=7 metres=1.6 turn=219 lean=58 tint=1.35,1.25,1.2 block=no : 0.65 0 | 0.49 2.22 | 0.32 4.44
+  lathe SCENE/treepi.bmp -2.7 7.26 -3.31 sides=7 metres=1.6 turn=177 lean=70 tint=1.35,1.25,1.2 block=no : 0.29 0 | 0.19 1.14 | 0.08 2.28
+  lathe SCENE/treepi.bmp -2.59 7.98 -5.27 sides=5 metres=1.6 turn=134 lean=84 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.52 | 0.02 1.03
+  lathe SCENE/treepi.bmp -2.59 7.98 -5.27 sides=5 metres=1.6 turn=204 lean=21 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.51 | 0.02 1.01
+  lathe SCENE/treepi.bmp -2.63 7.69 -4.48 sides=5 metres=1.6 turn=201 lean=65 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.51 | 0.02 1.02
+  lathe SCENE/treepi.bmp -2.7 7.26 -3.31 sides=7 metres=1.6 turn=215 lean=74 tint=1.35,1.25,1.2 block=no : 0.29 0 | 0.19 1.19 | 0.08 2.37
+  lathe SCENE/treepi.bmp -3.89 7.85 -5.04 sides=5 metres=1.6 turn=178 lean=30 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.66 | 0.02 1.32
+  lathe SCENE/treepi.bmp -3.89 7.85 -5.04 sides=5 metres=1.6 turn=246 lean=83 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.58 | 0.02 1.16
+  lathe SCENE/treepi.bmp -3.41 7.61 -4.34 sides=5 metres=1.6 turn=212 lean=10 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.53 | 0.02 1.07
+  lathe SCENE/treepi.bmp -2.7 7.26 -3.31 sides=7 metres=1.6 turn=251 lean=26 tint=1.35,1.25,1.2 block=no : 0.29 0 | 0.19 1.27 | 0.08 2.55
+  lathe SCENE/treepi.bmp -3.65 9.37 -3.63 sides=5 metres=1.6 turn=214 lean=26 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.71 | 0.02 1.42
+  lathe SCENE/treepi.bmp -3.65 9.37 -3.63 sides=5 metres=1.6 turn=277 lean=36 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.59 | 0.02 1.17
+  lathe SCENE/treepi.bmp -3.27 8.52 -3.5 sides=5 metres=1.6 turn=200 lean=46 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.57 | 0.02 1.15
+  lathe SCENE/treepi.bmp -0.65 4.99 0.13 sides=7 metres=1.6 turn=281 lean=51 tint=1.35,1.25,1.2 block=no : 0.65 0 | 0.49 2.12 | 0.32 4.25
+  lathe SCENE/treepi.bmp -3.75 7.57 0.72 sides=7 metres=1.6 turn=232 lean=35 tint=1.35,1.25,1.2 block=no : 0.29 0 | 0.19 1.4 | 0.08 2.79
+  lathe SCENE/treepi.bmp -4.92 9.67 -0.2 sides=5 metres=1.6 turn=185 lean=78 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.65 | 0.02 1.3
+  lathe SCENE/treepi.bmp -4.92 9.67 -0.2 sides=5 metres=1.6 turn=259 lean=71 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.71 | 0.02 1.41
+  lathe SCENE/treepi.bmp -4.45 8.82 0.17 sides=5 metres=1.6 turn=175 lean=65 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.63 | 0.02 1.26
+  lathe SCENE/treepi.bmp -3.75 7.57 0.72 sides=7 metres=1.6 turn=281 lean=61 tint=1.35,1.25,1.2 block=no : 0.29 0 | 0.19 1.58 | 0.08 3.17
+  lathe SCENE/treepi.bmp -6.26 8.97 1.21 sides=5 metres=1.6 turn=250 lean=52 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.86 | 0.02 1.72
+  lathe SCENE/treepi.bmp -6.26 8.97 1.21 sides=5 metres=1.6 turn=307 lean=83 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.7 | 0.02 1.39
+  lathe SCENE/treepi.bmp -5.25 8.41 1.02 sides=5 metres=1.6 turn=245 lean=50 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.71 | 0.02 1.42
+  lathe SCENE/treepi.bmp -3.75 7.57 0.72 sides=7 metres=1.6 turn=316 lean=55 tint=1.35,1.25,1.2 block=no : 0.29 0 | 0.19 1.45 | 0.08 2.89
+  lathe SCENE/treepi.bmp -5.26 9.11 2.29 sides=5 metres=1.6 turn=272 lean=59 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.84 | 0.02 1.67
+  lathe SCENE/treepi.bmp -5.26 9.11 2.29 sides=5 metres=1.6 turn=352 lean=39 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.75 | 0.02 1.49
+  lathe SCENE/treepi.bmp -4.65 8.49 1.66 sides=5 metres=1.6 turn=248 lean=16 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.65 | 0.02 1.3
+  lathe SCENE/treepi.bmp -0.45 4.99 0.49 sides=7 metres=1.6 turn=317 lean=36 tint=1.35,1.25,1.2 block=no : 0.65 0 | 0.49 2.03 | 0.32 4.07
+  lathe SCENE/treepi.bmp -2.02 8.14 2.18 sides=7 metres=1.6 turn=272 lean=55 tint=1.35,1.25,1.2 block=no : 0.29 0 | 0.19 1.23 | 0.08 2.46
+  lathe SCENE/treepi.bmp -3.89 9.43 2.24 sides=5 metres=1.6 turn=241 lean=33 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.68 | 0.02 1.37
+  lathe SCENE/treepi.bmp -3.89 9.43 2.24 sides=5 metres=1.6 turn=301 lean=49 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.71 | 0.02 1.42
+  lathe SCENE/treepi.bmp -3.14 8.91 2.21 sides=5 metres=1.6 turn=263 lean=21 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.55 | 0.02 1.11
+  lathe SCENE/treepi.bmp -2.02 8.14 2.18 sides=7 metres=1.6 turn=319 lean=69 tint=1.35,1.25,1.2 block=no : 0.29 0 | 0.19 1.51 | 0.08 3.02
+  lathe SCENE/treepi.bmp -3.72 9.12 4.15 sides=5 metres=1.6 turn=272 lean=34 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.8 | 0.02 1.6
+  lathe SCENE/treepi.bmp -3.72 9.12 4.15 sides=5 metres=1.6 turn=347 lean=57 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.83 | 0.02 1.66
+  lathe SCENE/treepi.bmp -3.04 8.73 3.35 sides=5 metres=1.6 turn=298 lean=10 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.68 | 0.02 1.36
+  lathe SCENE/treepi.bmp -2.02 8.14 2.18 sides=7 metres=1.6 turn=363 lean=30 tint=1.35,1.25,1.2 block=no : 0.29 0 | 0.19 1.1 | 0.08 2.21
+  lathe SCENE/treepi.bmp -1.98 9.89 3.2 sides=5 metres=1.6 turn=324 lean=44 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.49 | 0.02 0.98
+  lathe SCENE/treepi.bmp -1.98 9.89 3.2 sides=5 metres=1.6 turn=406 lean=54 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.48 | 0.02 0.96
+  lathe SCENE/treepi.bmp -1.99 9.19 2.79 sides=5 metres=1.6 turn=364 lean=21 tint=1.35,1.25,1.2 block=no : 0.08 0 | 0.05 0.5 | 0.02 0.99
+end
+set baobab 17 14
+  lathe SCENE/treepi.bmp 0 -0.4 0 sides=20 metres=3 tint=1.35,1.25,1.2 : 2.16 0 | 1.73 0.93 | 1.6 2.79 | 1.66 4.34 | 1.31 5.58 | 0.64 6.51 | 0 6.82
+  lathe SCENE/treepi.bmp -0.14 4.84 0.54 sides=7 metres=1.6 turn=-14 lean=37 tint=1.35,1.25,1.2 block=no : 0.54 0 | 0.42 1.47 | 0.27 2.94
+  lathe SCENE/treepi.bmp -0.55 7.08 2.21 sides=7 metres=1.6 turn=-53 lean=78 tint=1.35,1.25,1.2 block=no : 0.24 0 | 0.16 1.05 | 0.07 2.1
+  lathe SCENE/treepi.bmp -2.05 7.48 3.35 sides=5 metres=1.6 turn=-86 lean=73 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.6 | 0.02 1.21
+  lathe SCENE/treepi.bmp -2.05 7.48 3.35 sides=5 metres=1.6 turn=-28 lean=71 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.5 | 0.02 0.99
+  lathe SCENE/treepi.bmp -1.45 7.32 2.89 sides=5 metres=1.6 turn=-72 lean=23 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.47 | 0.02 0.94
+  lathe SCENE/treepi.bmp -0.55 7.08 2.21 sides=7 metres=1.6 turn=-18 lean=58 tint=1.35,1.25,1.2 block=no : 0.24 0 | 0.16 1.12 | 0.07 2.25
+  lathe SCENE/treepi.bmp -1.08 8.18 3.87 sides=5 metres=1.6 turn=-47 lean=70 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.48 | 0.02 0.97
+  lathe SCENE/treepi.bmp -1.08 8.18 3.87 sides=5 metres=1.6 turn=25 lean=71 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.64 | 0.02 1.28
+  lathe SCENE/treepi.bmp -0.87 7.74 3.2 sides=5 metres=1.6 turn=-15 lean=24 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.51 | 0.02 1.01
+  lathe SCENE/treepi.bmp -0.55 7.08 2.21 sides=7 metres=1.6 turn=23 lean=36 tint=1.35,1.25,1.2 block=no : 0.24 0 | 0.16 1.08 | 0.07 2.16
+  lathe SCENE/treepi.bmp -0.1 8.68 3.28 sides=5 metres=1.6 turn=-10 lean=55 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.44 | 0.02 0.89
+  lathe SCENE/treepi.bmp -0.1 8.68 3.28 sides=5 metres=1.6 turn=66 lean=21 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.6 | 0.02 1.2
+  lathe SCENE/treepi.bmp -0.28 8.04 2.85 sides=5 metres=1.6 turn=71 lean=13 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.48 | 0.02 0.97
+  lathe SCENE/treepi.bmp 0.44 4.84 0.35 sides=7 metres=1.6 turn=51 lean=44 tint=1.35,1.25,1.2 block=no : 0.54 0 | 0.42 1.9 | 0.27 3.8
+  lathe SCENE/treepi.bmp 2.42 7.44 1.96 sides=7 metres=1.6 turn=6 lean=31 tint=1.35,1.25,1.2 block=no : 0.24 0 | 0.16 1.45 | 0.07 2.89
+  lathe SCENE/treepi.bmp 2.57 9.71 3.34 sides=5 metres=1.6 turn=-38 lean=79 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.72 | 0.02 1.44
+  lathe SCENE/treepi.bmp 2.57 9.71 3.34 sides=5 metres=1.6 turn=48 lean=24 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.85 | 0.02 1.7
+  lathe SCENE/treepi.bmp 2.51 8.8 2.78 sides=5 metres=1.6 turn=-30 lean=25 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.65 | 0.02 1.3
+  lathe SCENE/treepi.bmp 2.42 7.44 1.96 sides=7 metres=1.6 turn=47 lean=39 tint=1.35,1.25,1.2 block=no : 0.24 0 | 0.16 0.95 | 0.07 1.91
+  lathe SCENE/treepi.bmp 3.24 8.8 2.71 sides=5 metres=1.6 turn=10 lean=74 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.44 | 0.02 0.88
+  lathe SCENE/treepi.bmp 3.24 8.8 2.71 sides=5 metres=1.6 turn=78 lean=53 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.56 | 0.02 1.12
+  lathe SCENE/treepi.bmp 2.91 8.25 2.41 sides=5 metres=1.6 turn=30 lean=32 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.43 | 0.02 0.86
+  lathe SCENE/treepi.bmp 2.42 7.44 1.96 sides=7 metres=1.6 turn=92 lean=77 tint=1.35,1.25,1.2 block=no : 0.24 0 | 0.16 1.48 | 0.07 2.95
+  lathe SCENE/treepi.bmp 5.07 8.03 1.87 sides=5 metres=1.6 turn=51 lean=37 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.73 | 0.02 1.46
+  lathe SCENE/treepi.bmp 5.07 8.03 1.87 sides=5 metres=1.6 turn=117 lean=61 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.88 | 0.02 1.77
+  lathe SCENE/treepi.bmp 4.01 7.79 1.9 sides=5 metres=1.6 turn=26 lean=62 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.66 | 0.02 1.33
+  lathe SCENE/treepi.bmp 0.44 4.84 -0.35 sides=7 metres=1.6 turn=129 lean=51 tint=1.35,1.25,1.2 block=no : 0.54 0 | 0.42 1.73 | 0.27 3.47
+  lathe SCENE/treepi.bmp 2.45 6.95 -1.95 sides=7 metres=1.6 turn=85 lean=67 tint=1.35,1.25,1.2 block=no : 0.24 0 | 0.16 0.92 | 0.07 1.85
+  lathe SCENE/treepi.bmp 4.01 7.61 -1.82 sides=5 metres=1.6 turn=55 lean=83 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.55 | 0.02 1.11
+  lathe SCENE/treepi.bmp 4.01 7.61 -1.82 sides=5 metres=1.6 turn=115 lean=81 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.55 | 0.02 1.11
+  lathe SCENE/treepi.bmp 3.38 7.35 -1.87 sides=5 metres=1.6 turn=153 lean=58 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.42 | 0.02 0.83
+  lathe SCENE/treepi.bmp 2.45 6.95 -1.95 sides=7 metres=1.6 turn=130 lean=51 tint=1.35,1.25,1.2 block=no : 0.24 0 | 0.16 1.35 | 0.07 2.71
+  lathe SCENE/treepi.bmp 3.94 8.52 -3.18 sides=5 metres=1.6 turn=90 lean=49 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.64 | 0.02 1.28
+  lathe SCENE/treepi.bmp 3.94 8.52 -3.18 sides=5 metres=1.6 turn=170 lean=60 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.57 | 0.02 1.15
+  lathe SCENE/treepi.bmp 3.34 7.89 -2.69 sides=5 metres=1.6 turn=83 lean=26 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.61 | 0.02 1.22
+  lathe SCENE/treepi.bmp 2.45 6.95 -1.95 sides=7 metres=1.6 turn=171 lean=70 tint=1.35,1.25,1.2 block=no : 0.24 0 | 0.16 1.22 | 0.07 2.44
+  lathe SCENE/treepi.bmp 2.78 7.71 -4.04 sides=5 metres=1.6 turn=134 lean=26 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.5 | 0.02 1
+  lathe SCENE/treepi.bmp 2.78 7.71 -4.04 sides=5 metres=1.6 turn=210 lean=69 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.67 | 0.02 1.34
+  lathe SCENE/treepi.bmp 2.65 7.4 -3.2 sides=5 metres=1.6 turn=234 lean=12 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.55 | 0.02 1.1
+  lathe SCENE/treepi.bmp 0.08 4.84 -0.55 sides=7 metres=1.6 turn=172 lean=60 tint=1.35,1.25,1.2 block=no : 0.54 0 | 0.42 1.69 | 0.27 3.38
+  lathe SCENE/treepi.bmp 0.49 6.44 -3.35 sides=7 metres=1.6 turn=122 lean=60 tint=1.35,1.25,1.2 block=no : 0.24 0 | 0.16 1.18 | 0.07 2.37
+  lathe SCENE/treepi.bmp 2.08 7.54 -4.35 sides=5 metres=1.6 turn=79 lean=67 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.59 | 0.02 1.18
+  lathe SCENE/treepi.bmp 2.08 7.54 -4.35 sides=5 metres=1.6 turn=165 lean=33 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.69 | 0.02 1.38
+  lathe SCENE/treepi.bmp 1.44 7.1 -3.95 sides=5 metres=1.6 turn=58 lean=40 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.53 | 0.02 1.07
+  lathe SCENE/treepi.bmp 0.49 6.44 -3.35 sides=7 metres=1.6 turn=166 lean=53 tint=1.35,1.25,1.2 block=no : 0.24 0 | 0.16 0.99 | 0.07 1.97
+  lathe SCENE/treepi.bmp 0.85 7.52 -4.76 sides=5 metres=1.6 turn=129 lean=48 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.45 | 0.02 0.9
+  lathe SCENE/treepi.bmp 0.85 7.52 -4.76 sides=5 metres=1.6 turn=191 lean=68 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.44 | 0.02 0.87
+  lathe SCENE/treepi.bmp 0.71 7.08 -4.19 sides=5 metres=1.6 turn=174 lean=30 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.44 | 0.02 0.89
+  lathe SCENE/treepi.bmp 0.49 6.44 -3.35 sides=7 metres=1.6 turn=206 lean=28 tint=1.35,1.25,1.2 block=no : 0.24 0 | 0.16 1 | 0.07 2
+  lathe SCENE/treepi.bmp 0.12 8.06 -4.12 sides=5 metres=1.6 turn=177 lean=85 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.53 | 0.02 1.05
+  lathe SCENE/treepi.bmp 0.12 8.06 -4.12 sides=5 metres=1.6 turn=233 lean=85 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.51 | 0.02 1.02
+  lathe SCENE/treepi.bmp 0.27 7.41 -3.81 sides=5 metres=1.6 turn=262 lean=14 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.45 | 0.02 0.9
+  lathe SCENE/treepi.bmp -0.54 4.84 -0.16 sides=7 metres=1.6 turn=253 lean=62 tint=1.35,1.25,1.2 block=no : 0.54 0 | 0.42 1.54 | 0.27 3.08
+  lathe SCENE/treepi.bmp -3.03 6.22 -0.93 sides=7 metres=1.6 turn=214 lean=65 tint=1.35,1.25,1.2 block=no : 0.24 0 | 0.16 1.05 | 0.07 2.09
+  lathe SCENE/treepi.bmp -4 7.03 -2.38 sides=5 metres=1.6 turn=178 lean=36 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.5 | 0.02 0.99
+  lathe SCENE/treepi.bmp -4 7.03 -2.38 sides=5 metres=1.6 turn=245 lean=82 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.58 | 0.02 1.16
+  lathe SCENE/treepi.bmp -3.61 6.71 -1.8 sides=5 metres=1.6 turn=207 lean=37 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.47 | 0.02 0.94
+  lathe SCENE/treepi.bmp -3.03 6.22 -0.93 sides=7 metres=1.6 turn=254 lean=77 tint=1.35,1.25,1.2 block=no : 0.24 0 | 0.16 0.88 | 0.07 1.76
+  lathe SCENE/treepi.bmp -4.55 6.59 -1.35 sides=5 metres=1.6 turn=209 lean=52 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.49 | 0.02 0.98
+  lathe SCENE/treepi.bmp -4.55 6.59 -1.35 sides=5 metres=1.6 turn=288 lean=20 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.36 | 0.02 0.71
+  lathe SCENE/treepi.bmp -3.94 6.44 -1.18 sides=5 metres=1.6 turn=227 lean=46 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.4 | 0.02 0.79
+  lathe SCENE/treepi.bmp -3.03 6.22 -0.93 sides=7 metres=1.6 turn=286 lean=24 tint=1.35,1.25,1.2 block=no : 0.24 0 | 0.16 0.79 | 0.07 1.59
+  lathe SCENE/treepi.bmp -3.61 7.55 -0.76 sides=5 metres=1.6 turn=243 lean=71 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.42 | 0.02 0.85
+  lathe SCENE/treepi.bmp -3.61 7.55 -0.76 sides=5 metres=1.6 turn=321 lean=77 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.39 | 0.02 0.79
+  lathe SCENE/treepi.bmp -3.38 7.01 -0.83 sides=5 metres=1.6 turn=293 lean=43 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.36 | 0.02 0.71
+  lathe SCENE/treepi.bmp -0.46 4.84 0.31 sides=7 metres=1.6 turn=304 lean=41 tint=1.35,1.25,1.2 block=no : 0.54 0 | 0.42 1.77 | 0.27 3.54
+  lathe SCENE/treepi.bmp -2.33 7.39 1.57 sides=7 metres=1.6 turn=261 lean=51 tint=1.35,1.25,1.2 block=no : 0.24 0 | 0.16 1.02 | 0.07 2.05
+  lathe SCENE/treepi.bmp -3.78 8.57 1.33 sides=5 metres=1.6 turn=231 lean=78 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.52 | 0.02 1.03
+  lathe SCENE/treepi.bmp -3.78 8.57 1.33 sides=5 metres=1.6 turn=285 lean=52 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.56 | 0.02 1.12
+  lathe SCENE/treepi.bmp -3.19 8.09 1.43 sides=5 metres=1.6 turn=220 lean=55 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.46 | 0.02 0.92
+  lathe SCENE/treepi.bmp -2.33 7.39 1.57 sides=7 metres=1.6 turn=295 lean=45 tint=1.35,1.25,1.2 block=no : 0.24 0 | 0.16 0.92 | 0.07 1.84
+  lathe SCENE/treepi.bmp -3.42 8.58 2.09 sides=5 metres=1.6 turn=251 lean=59 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.48 | 0.02 0.96
+  lathe SCENE/treepi.bmp -3.42 8.58 2.09 sides=5 metres=1.6 turn=320 lean=63 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.45 | 0.02 0.9
+  lathe SCENE/treepi.bmp -2.98 8.1 1.88 sides=5 metres=1.6 turn=286 lean=61 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.41 | 0.02 0.83
+  lathe SCENE/treepi.bmp -2.33 7.39 1.57 sides=7 metres=1.6 turn=341 lean=55 tint=1.35,1.25,1.2 block=no : 0.24 0 | 0.16 1.29 | 0.07 2.58
+  lathe SCENE/treepi.bmp -2.97 8.76 3.4 sides=5 metres=1.6 turn=305 lean=53 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.61 | 0.02 1.22
+  lathe SCENE/treepi.bmp -2.97 8.76 3.4 sides=5 metres=1.6 turn=384 lean=65 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.52 | 0.02 1.05
+  lathe SCENE/treepi.bmp -2.71 8.21 2.66 sides=5 metres=1.6 turn=269 lean=29 tint=1.35,1.25,1.2 block=no : 0.07 0 | 0.04 0.58 | 0.02 1.16
+end
+scatter acacia 9 0 0 34 beyond=14 keep=4 apart=7 size=0.32,0.5 tint=0.8,0.85,0.7
+scatter tuft 60 0 2 24 beyond=6 keep=2.2 apart=1 size=1.2,2 tint=2.3,1.25,0.75 block=no
+scatter 4000548,4000617 20 0 0 24 beyond=7 keep=2.4 apart=1.6 size=0.6,1.1 tint=1.2,1.1,0.7 block=no
+rocks SCENE/JQ015.bmp 22 0.15 0.8 0 0 24 beyond=7 keep=1.5 metres=1.4 tint=1.3,1.1,0.9
+grass 4 1.4 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=earth,path,cliff patch=6,0.55 tint=1.45,1.2,0.62
+place entrance 3 -19.5 -8
+place packmaster 4 -7.4 320
+place diokel -1.9 4.3 115
+place sadio 1.9 4.5 245
+thing pot 0.9 2.4 1.2 kind=look

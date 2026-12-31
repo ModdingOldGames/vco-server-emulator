@@ -155,7 +155,7 @@ public sealed class FleetBattleDirectory
         {
             (string winner, long points) = (ranking[0].Key, ranking[0].Value);
             if (Fleets.Fleet(winner) is { } fleet) fleet.Fund += Rule.WinnerFund;
-            text = $"The Oslo Fleet Contention ends: {winner} wins with {points} points and {Rule.WinnerFund} silver for its fleet fund!";
+            text = $"The Oslo Fleet Contention ends: {winner} wins with {points} points and {Rule.WinnerFund:N0} silver for its fleet fund!";
         }
         Fleets.Save();
         Announce(text);

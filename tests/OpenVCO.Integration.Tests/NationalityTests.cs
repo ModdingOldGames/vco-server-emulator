@@ -87,7 +87,7 @@ public sealed class NationalityTests(ServerFixture fixture)
 
         page = await Answer(p, Edo, ClientSession.CitizenOption);
         // the numbers of this captain, and the first answer is no
-        Assert.Contains(page.Entries, entry => entry.Text.Contains("(Knight)") && entry.Text.Contains("noble titles: 3") && entry.Text.Contains("amity with Greece: 50") && entry.Text.Contains("5000 silver"));
+        Assert.Contains(page.Entries, entry => entry.Text.Contains("(Knight)") && entry.Text.Contains("noble titles: 3") && entry.Text.Contains("amity with Greece: 50") && entry.Text.Contains("5,000 silver"));
         Assert.Equal([ClientSession.TalkMenuOption, ClientSession.CitizenConsiderOption], Options(page));
         page = await Answer(p, Edo, ClientSession.CitizenConsiderOption);
         Assert.Equal([ClientSession.TalkMenuOption, ClientSession.CitizenOption, ClientSession.CitizenConfirmOption], Options(page));
@@ -101,7 +101,7 @@ public sealed class NationalityTests(ServerFixture fixture)
             Assert.Equal(("Japan", 0, ""), (record.Nation, record.Rank, record.Title));
             Assert.Equal(["Merchant"], record.Titles);
             Assert.Equal((0, 30, 17), (Nations.Of(record, "Greece"), Nations.Of(record, "Japan"), Nations.Of(record, "Spain")));
-            Assert.Equal((5000L, 35000L), (record.Reputation, (long)p.Session.Money));
+            Assert.Equal((5000L, 35000L), (record.Reputation, p.Session.MoneyWithoutAchievements()));
             Assert.Equal("Japan", (string)p.Session.Properties["CountryName"]);
             // as it is written to the save and read again
             CharacterRecord read = System.Text.Json.JsonSerializer.Deserialize<CharacterRecord>(System.Text.Json.JsonSerializer.Serialize(record))!;
@@ -138,7 +138,7 @@ public sealed class NationalityTests(ServerFixture fixture)
         // no; after it the questions start from the beginning
         Assert.Contains(ClientSession.CitizenOption, Options(await Answer(p, Edo, ClientSession.TalkMenuOption)));
         Assert.Equal([ClientSession.TalkMenuOption, ClientSession.CitizenConsiderOption], Options(await Answer(p, Edo, ClientSession.CitizenConfirmOption)));
-        Assert.Equal(("Greece", 3, "Knight", 40000L), Locked(() => (p.Session.Nation, p.Session.Character.Rank, p.Session.Character.Title, (long)p.Session.Money)));
+        Assert.Equal(("Greece", 3, "Knight", 40000L), Locked(() => (p.Session.Nation, p.Session.Character.Rank, p.Session.Character.Title, p.Session.MoneyWithoutAchievements())));
     }
 
     [ClientInstallFact]
@@ -214,7 +214,7 @@ public sealed class NationalityTests(ServerFixture fixture)
             "You start again as a Commoner: every title of Japan asks for its reputation, amity and fee anew.", "Titles you lose: Warrior, Hero, Knight.",
             "You wear the Halberd, which asks for a noble title. Take it off first.", "too little amity", "too little silver", "not during a fight", "finish your trade first", "take off what needs your title",
             "Articles in your bag that ask for a noble title: 2. You can use them again once you hold that title in the new country.",
-            "You lose your noble rank (Knight), noble titles: 3, amity with Greece: 50. The fee is 5000 silver coins.",
+            "You lose your noble rank (Knight), noble titles: 3, amity with Greece: 50. The fee is 5,000 silver coins.",
             "No, I stay a citizen of Greece", "Yes, I want to belong to Japan", "Let me read it once more", "Yes, make me a citizen of Japan",
             "Are you sure? You leave Greece for Japan. Your rank (Knight) and your amity with Greece (50) are lost for good.",
             "You are now a citizen of Japan. Takahisa Tokugawa grants its titles, from the first one on.",

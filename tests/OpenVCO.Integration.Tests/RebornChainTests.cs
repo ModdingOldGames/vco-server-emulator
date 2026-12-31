@@ -320,7 +320,9 @@ public sealed class RebornChainTests
             ("Axe", 120, 359, 405, 562, 620), ("Gun", 120, 395, 445, 562, 620),
             ("Clothes", 120, 234, 330, 3330, 3600), ("Hat", 120, 104, 120, 2350, 2550),
         ];
-        var reborn = ItemCatalog.Names.Where(n => n.StartsWith("OVR", StringComparison.Ordinal) && ItemCatalog.Number(n, "ItemType") == 10 && ItemCatalog.Number(n, "NeedSkillLevel") >= 101).ToList();
+        HashSet<string> roads = [.. OverlandBook.For(_fixture.Server!.Settings).Trips.SelectMany(trip => trip.Pieces.Select(p => p.Item).Concat(trip.Gear.Select(g => g.Item)))];
+        var reborn = ItemCatalog.Names.Where(n => n.StartsWith("OVR", StringComparison.Ordinal) && ItemCatalog.Number(n, "ItemType") == 10 && ItemCatalog.Number(n, "NeedSkillLevel") >= 101
+            && !roads.Contains(n)).ToList(); // the pieces of the expeditions have a ceiling of their own (OverlandBalanceTests)
         Assert.Equal(36, reborn.Count);
         foreach (string item in reborn)
         {

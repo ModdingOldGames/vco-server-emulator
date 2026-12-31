@@ -343,7 +343,7 @@ public sealed class PvpAndContentTests
         Assert.Equal("05-01..05-07", mayDay.Event);
         bool inMay = GameClock.Now.Month == 5 && GameClock.Now.Day <= 7;
         Assert.Equal(inMay, OnServer(_ => Session("Itevents").QuestAvailable(mayDay)));
-        Assert.True(OnServer(_ => Session("Itevents").EventActive(FormattableString.Invariant($"{GameClock.Now.Month:00}-01..{GameClock.Now.Month:00}-28"))));
+        Assert.True(OnServer(_ => Session("Itevents").EventActive("01-01..12-31")));
         Assert.NotEmpty(mayDay.Requires);
 
         // the pet food is the Meat drop IDName00004621 (ClientSession.MeatItem); other articles share the name "Meat"

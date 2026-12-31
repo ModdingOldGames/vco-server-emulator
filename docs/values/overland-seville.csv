@@ -1,0 +1,24 @@
+area,location,key,value,client070,period,bbo,class,source,reason,decided
+overland,data/game/overland/articles/seville.json,Articles.OVR1701.Set.NeedSkillLevel,28,-,-,-,reborn-addition,docs/design/expeditions.md,"the level of the city in the plan (28)",2026-12-28
+overland,data/game/overland/articles/seville.json,Articles.OVR1702.Set.NeedSkillLevel,28,-,-,-,reborn-addition,docs/design/expeditions.md,"the level of the city in the plan (28)",2026-12-28
+overland,data/game/overland/articles/seville.json,Articles.OVR1703.Set.NeedSkillLevel,28,-,-,-,reborn-addition,docs/design/expeditions.md,"the level of the city in the plan (28)",2026-12-28
+overland,data/game/overland/articles/seville.json,Articles.OVR1704.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/seville.json,Articles.OVR1705.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/seville.json,Articles.OVR1706.Set.NeedSkillLevel,28,-,-,-,reborn-addition,docs/design/expeditions.md,"the level of the city in the plan (28)",2026-12-28
+overland,data/game/overland/articles/seville.json,Articles.OVR1710.Price,95,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/seville.json,Articles.OVR1711.Price,310,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/seville.json,Articles.OVR1711.Sp,85,-,-,-,reborn-addition,docs/design/expeditions.md,"a small help on the road, below the shops' own of this level",2026-12-28
+overland,data/game/overland/articles/seville.json,Articles.OVR1712.Price,420,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/seville.json,Articles.OVR1712.Heal,255,-,-,-,reborn-addition,docs/design/expeditions.md,"a small help on the road, below the shops' own of this level",2026-12-28
+overland,data/game/overland/recipes/seville.json,{Name=OVR1711}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"two for one round of work, as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/seville.json,{Name=OVR1711}.Seconds,3,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/seville.json,{Name=OVR1711}.SkillLevel,14,-,-,-,reborn-addition,docs/design/expeditions.md,"below the level of the city, so that the finder can use it",2026-12-28
+overland,data/game/overland/recipes/seville.json,{Name=OVR1711}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/seville.json,{Name=OVR1711}.Ingredients{Name=OVR1710}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-28
+overland,data/game/overland/recipes/seville.json,{Name=OVR1711}.Ingredients{Name=IDName00003413}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-28
+overland,data/game/overland/recipes/seville.json,{Name=OVR1712}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"two for one round of work, as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/seville.json,{Name=OVR1712}.Seconds,3,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/seville.json,{Name=OVR1712}.SkillLevel,14,-,-,-,reborn-addition,docs/design/expeditions.md,"below the level of the city, so that the finder can use it",2026-12-28
+overland,data/game/overland/recipes/seville.json,{Name=OVR1712}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/seville.json,{Name=OVR1712}.Ingredients{Name=IDName00003472}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-28
+overland,data/game/overland/recipes/seville.json,{Name=OVR1712}.Ingredients{Name=IDName00003440}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-28

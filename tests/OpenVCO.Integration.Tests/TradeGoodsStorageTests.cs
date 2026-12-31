@@ -372,7 +372,8 @@ public sealed class TradeGoodsStorageTests
             SceneLinkData links = SceneLinks.Load(s.Context.Settings);
             var good = s.Context.Data.Npcs.Values.Where(n => n.Options.Any(o => o.Action == DialogueAction.Sail)).Select(n => n.Scene)
                 .Concat(links.Links.Where(l => l.TargetScene > 0 && (l.Sail || s.Context.Data.Scenes.IsSea(l.TargetScene))).Select(l => l.Scene)).ToHashSet();
-            var instances = InstanceDirectory.Of(s.Context).Data.Instances.SelectMany(i => i.Floors).ToHashSet();
+            var instances = InstanceDirectory.Of(s.Context).Data.Instances.SelectMany(i => i.Floors)
+                .Concat(OverlandBook.For(s.Context.Settings).Trips.SelectMany(t => t.Stops).Select(stop => stop.Map)).ToHashSet(); // one goes home from there: OverlandTests
             bool Reaches(int scene)
             {
                 var seen = new HashSet<int> { scene };

@@ -1,0 +1,256 @@
+# seward-parka
+use ../pieces.txt
+use pieces.txt
+trail 1995908 seward-parka
+title The Shed on the Shore
+size 56 56
+seed 4918
+climate iceland
+hour 12.2
+haze 0.8
+music 1020_1.ogg
+weather rain 0.7
+sound SE4052 0 22 60
+hills 0.25 12
+slope 180 3
+hump 0 78 70 -20
+far 20
+level 0 1 9 soft=5
+tint 0.88,0.93,1.0
+layer turf SCENE/603/011/qingao052.bmp metres=5
+layer moss SCENE/603/011/qingao053.bmp metres=5 patch=8,0.4
+layer path SCENE/di01.bmp metres=4
+layer stones SCENE/603/002/lspms00005.bmp metres=3
+layer cliff SCENE/603/001/sea2yythome0015.bmp metres=8 slope=0.7,1.1 side=yes
+spot stones -24 15 8 share=1
+spot stones -12 15 8 share=1
+spot stones 0 15 8 share=1
+spot stones 12 15 8 share=1
+spot stones 24 15 8 share=1
+path 3 : 0 -54 | 0 -22 | 0 -8 | 0 1
+bounds : -26 -27 | 26 -27 | 26 14 | -26 14
+set sea 0 14 turn=0
+  box SCENE/water.bmp 0 -1.5 90 320 1.2 180 metres=9 tint=0.45,0.6,0.68 block=no
+end
+set shed 0 3.6 turn=0
+  lathe SCENE/603/011/qingao028.bmp -3.4 -0.2 -1.7 turn=0 lean=0 sides=8 block=no metres=1.4 tint=0.95,0.85,0.75 : 0.1 0 | 0.08 2.85 | 0 2.86
+  lathe SCENE/603/011/qingao028.bmp -3.4 -0.2 1.8 turn=0 lean=0 sides=8 block=no metres=1.4 tint=0.95,0.85,0.75 : 0.1 0 | 0.08 2.3 | 0 2.31
+  lathe SCENE/603/011/qingao028.bmp 0 -0.2 -1.7 turn=0 lean=0 sides=8 block=no metres=1.4 tint=0.95,0.85,0.75 : 0.1 0 | 0.08 2.85 | 0 2.86
+  lathe SCENE/603/011/qingao028.bmp 0 -0.2 1.8 turn=0 lean=0 sides=8 block=no metres=1.4 tint=0.95,0.85,0.75 : 0.1 0 | 0.08 2.3 | 0 2.31
+  lathe SCENE/603/011/qingao028.bmp 3.4 -0.2 -1.7 turn=0 lean=0 sides=8 block=no metres=1.4 tint=0.95,0.85,0.75 : 0.1 0 | 0.08 2.85 | 0 2.86
+  lathe SCENE/603/011/qingao028.bmp 3.4 -0.2 1.8 turn=0 lean=0 sides=8 block=no metres=1.4 tint=0.95,0.85,0.75 : 0.1 0 | 0.08 2.3 | 0 2.31
+  lathe SCENE/603/011/qingao028.bmp -3.4 2.72 -2.2 turn=0 lean=98.84 sides=7 block=no metres=1.4 tint=0.9,0.8,0.7 : 0.08 0 | 0.07 4.55 | 0 4.56
+  lathe SCENE/603/011/qingao028.bmp 0 2.72 -2.2 turn=0 lean=98.84 sides=7 block=no metres=1.4 tint=0.9,0.8,0.7 : 0.08 0 | 0.07 4.55 | 0 4.56
+  lathe SCENE/603/011/qingao028.bmp 3.4 2.72 -2.2 turn=0 lean=98.84 sides=7 block=no metres=1.4 tint=0.9,0.8,0.7 : 0.08 0 | 0.07 4.55 | 0 4.56
+  lathe SCENE/603/011/qingao028.bmp -3.8 2.6 -1.7 turn=90 lean=90 sides=7 block=no metres=1.4 tint=0.9,0.8,0.7 : 0.08 0 | 0.08 7.6 | 0 7.61
+  lathe SCENE/603/011/qingao028.bmp -3.8 2.06 1.8 turn=90 lean=90 sides=7 block=no metres=1.4 tint=0.9,0.8,0.7 : 0.08 0 | 0.08 7.6 | 0 7.61
+  box SCENE/603/001/N05o00057.bmp -3.83 2.38 0.05 0.44 0.05 4.9 lean=8.6 metres=2 block=no tint=0.52,0.53,0.52
+  box SCENE/603/001/N05o00057.bmp -3.38 2.4 0.05 0.44 0.05 4.9 lean=8.6 metres=2 block=no tint=0.6,0.6,0.58
+  box SCENE/603/001/N05o00057.bmp -2.93 2.38 0.05 0.44 0.05 4.9 lean=8.6 metres=2 block=no tint=0.6,0.6,0.58
+  box SCENE/603/001/N05o00057.bmp -2.48 2.4 0.05 0.44 0.05 4.9 lean=8.6 metres=2 block=no tint=0.52,0.53,0.52
+  box SCENE/603/001/N05o00057.bmp -2.03 2.38 0.05 0.44 0.05 4.9 lean=8.6 metres=2 block=no tint=0.6,0.6,0.58
+  box SCENE/603/001/N05o00057.bmp -1.58 2.4 0.05 0.44 0.05 4.9 lean=8.6 metres=2 block=no tint=0.6,0.6,0.58
+  box SCENE/603/001/N05o00057.bmp -1.13 2.38 0.05 0.44 0.05 4.9 lean=8.6 metres=2 block=no tint=0.52,0.53,0.52
+  box SCENE/603/001/N05o00057.bmp -0.68 2.4 0.05 0.44 0.05 4.9 lean=8.6 metres=2 block=no tint=0.6,0.6,0.58
+  box SCENE/603/001/N05o00057.bmp -0.23 2.38 0.05 0.44 0.05 4.9 lean=8.6 metres=2 block=no tint=0.6,0.6,0.58
+  box SCENE/603/001/N05o00057.bmp 0.22 2.4 0.05 0.44 0.05 4.9 lean=8.6 metres=2 block=no tint=0.52,0.53,0.52
+  box SCENE/603/001/N05o00057.bmp 0.67 2.38 0.05 0.44 0.05 4.9 lean=8.6 metres=2 block=no tint=0.6,0.6,0.58
+  box SCENE/603/001/N05o00057.bmp 1.12 2.4 0.05 0.44 0.05 4.9 lean=8.6 metres=2 block=no tint=0.6,0.6,0.58
+  box SCENE/603/001/N05o00057.bmp 1.57 2.38 0.05 0.44 0.05 4.9 lean=8.6 metres=2 block=no tint=0.52,0.53,0.52
+  box SCENE/603/001/N05o00057.bmp 2.02 2.4 0.05 0.44 0.05 4.9 lean=8.6 metres=2 block=no tint=0.6,0.6,0.58
+  box SCENE/603/001/N05o00057.bmp 2.47 2.38 0.05 0.44 0.05 4.9 lean=8.6 metres=2 block=no tint=0.6,0.6,0.58
+  box SCENE/603/001/N05o00057.bmp 2.92 2.4 0.05 0.44 0.05 4.9 lean=8.6 metres=2 block=no tint=0.52,0.53,0.52
+  box SCENE/603/001/N05o00057.bmp 3.37 2.38 0.05 0.44 0.05 4.9 lean=8.6 metres=2 block=no tint=0.6,0.6,0.58
+  box SCENE/603/001/N05o00057.bmp 3.82 2.4 0.05 0.44 0.05 4.9 lean=8.6 metres=2 block=no tint=0.6,0.6,0.58
+  box SCENE/603/001/N05o00057.bmp -3.6 -0.05 1.88 0.43 2.05 0.05 metres=2 block=no tint=0.62,0.58,0.54
+  box SCENE/603/001/N05o00057.bmp -3.15 -0.05 1.88 0.43 2.05 0.05 metres=2 block=no tint=0.72,0.66,0.6
+  box SCENE/603/001/N05o00057.bmp -2.7 -0.05 1.88 0.43 2.05 0.05 metres=2 block=no tint=0.72,0.66,0.6
+  box SCENE/603/001/N05o00057.bmp -2.25 -0.05 1.88 0.43 2.05 0.05 metres=2 block=no tint=0.62,0.58,0.54
+  box SCENE/603/001/N05o00057.bmp -1.8 -0.05 1.88 0.43 2.05 0.05 metres=2 block=no tint=0.72,0.66,0.6
+  box SCENE/603/001/N05o00057.bmp -1.35 -0.05 1.88 0.43 2.05 0.05 metres=2 block=no tint=0.72,0.66,0.6
+  box SCENE/603/001/N05o00057.bmp -0.9 -0.05 1.88 0.43 2.05 0.05 metres=2 block=no tint=0.62,0.58,0.54
+  box SCENE/603/001/N05o00057.bmp -0.45 -0.05 1.88 0.43 2.05 0.05 metres=2 block=no tint=0.72,0.66,0.6
+  box SCENE/603/001/N05o00057.bmp 0 -0.05 1.88 0.43 2.05 0.05 metres=2 block=no tint=0.72,0.66,0.6
+  box SCENE/603/001/N05o00057.bmp 0.45 -0.05 1.88 0.43 2.05 0.05 metres=2 block=no tint=0.62,0.58,0.54
+  box SCENE/603/001/N05o00057.bmp 0.9 -0.05 1.88 0.43 2.05 0.05 metres=2 block=no tint=0.72,0.66,0.6
+  box SCENE/603/001/N05o00057.bmp 1.35 -0.05 1.88 0.43 2.05 0.05 metres=2 block=no tint=0.72,0.66,0.6
+  box SCENE/603/001/N05o00057.bmp 1.8 -0.05 1.88 0.43 2.05 0.05 metres=2 block=no tint=0.62,0.58,0.54
+  box SCENE/603/001/N05o00057.bmp 2.25 -0.05 1.88 0.43 2.05 0.05 metres=2 block=no tint=0.72,0.66,0.6
+  box SCENE/603/001/N05o00057.bmp 2.7 -0.05 1.88 0.43 2.05 0.05 metres=2 block=no tint=0.72,0.66,0.6
+  box SCENE/603/001/N05o00057.bmp 3.15 -0.05 1.88 0.43 2.05 0.05 metres=2 block=no tint=0.62,0.58,0.54
+  box SCENE/603/001/N05o00057.bmp 3.6 -0.05 1.88 0.43 2.05 0.05 metres=2 block=no tint=0.72,0.66,0.6
+  block 0 1.9 7.4 0.3 2
+end
+set coat 1.9 5.05 turn=180
+  lathe SCENE/603/011/qingao028.bmp -0.95 1.72 0.24 turn=90 lean=90 sides=6 block=no metres=1.4  : 0.03 0 | 0.03 1.9 | 0 1.91
+  lathe SCENE/603/004/cloth001.bmp 0 0.16 0 sides=13 rough=0.05 metres=0.8 block=no tint=0.3,0.33,0.42 : 0.5 0 | 0.46 0.45 | 0.36 0.95 | 0.3 1.3 | 0.13 1.5 | 0 1.5
+  lathe SCENE/603/004/cloth001.bmp -0.25 1.52 0 turn=-87.99 lean=144.51 sides=8 block=no metres=1.4 metres=0.8 tint=0.28,0.31,0.4 : 0.13 0 | 0.1 0.98 | 0 0.99
+  lathe SCENE/603/004/cloth001.bmp 0.25 1.52 0 turn=87.99 lean=144.51 sides=8 block=no metres=1.4 metres=0.8 tint=0.28,0.31,0.4 : 0.13 0 | 0.1 0.98 | 0 0.99
+  box SCENE/603/004/cloth001.bmp 0 1 -0.4 0.03 0.6 0.02 block=no tint=0.18,0.2,0.26
+  box SCENE/JQ009.bmp 0.09 0.5 -0.4 0.04 0.04 0.03 block=no tint=1.5,1.2,0.5
+  box SCENE/JQ009.bmp 0.09 0.75 -0.38 0.04 0.04 0.03 block=no tint=1.5,1.2,0.5
+  box SCENE/JQ009.bmp 0.09 1 -0.36 0.04 0.04 0.03 block=no tint=1.5,1.2,0.5
+  box SCENE/JQ009.bmp 0.09 1.25 -0.34 0.04 0.04 0.03 block=no tint=1.5,1.2,0.5
+  lathe SCENE/603/011/qingao028.bmp -0.7 1.66 0.2 turn=180 lean=68.96 sides=5 block=no metres=1.4  : 0.03 0 | 0.02 0.28 | 0 0.29
+  lathe SCENE/603/011/qingao028.bmp 0 1.66 0.2 turn=180 lean=68.96 sides=5 block=no metres=1.4  : 0.03 0 | 0.02 0.28 | 0 0.29
+  lathe SCENE/603/011/qingao028.bmp 0.7 1.66 0.2 turn=180 lean=68.96 sides=5 block=no metres=1.4  : 0.03 0 | 0.02 0.28 | 0 0.29
+end
+set pud0 1.8 4.6 turn=0
+  lathe SCENE/water.bmp 0 -0.02 0 sides=16 rough=0.05 metres=2 block=no tint=0.55,0.62,0.66 : 0.95 0 | 0.87 0.04 | 0 0.04
+end
+set pud1 1.3 3.7 turn=0
+  lathe SCENE/water.bmp 0 -0.02 0 sides=16 rough=0.05 metres=2 block=no tint=0.55,0.62,0.66 : 0.75 0 | 0.69 0.04 | 0 0.04
+end
+set pud2 0.9 2.8 turn=0
+  lathe SCENE/water.bmp 0 -0.02 0 sides=16 rough=0.05 metres=2 block=no tint=0.55,0.62,0.66 : 0.6 0 | 0.55 0.04 | 0 0.04
+end
+set pud3 0.7 2 turn=0
+  lathe SCENE/water.bmp 0 -0.02 0 sides=16 rough=0.05 metres=2 block=no tint=0.55,0.62,0.66 : 0.45 0 | 0.41 0.04 | 0 0.04
+end
+set gutparka -1.9 5 turn=180
+  lathe SCENE/603/011/qingao028.bmp -0.9 1.78 0.05 turn=90 lean=90 sides=6 block=no metres=1.4 tint=1.1,1,0.85 : 0.02 0 | 0.02 1.8 | 0 1.81
+  lathe SCENE/assd004.bmp 0 0.5 0 sides=14 metres=0.6 block=no tint=1.32,1.2,0.94 : 0.45 0 | 0.44 0.09 | 0.42 0.1 | 0 0.1
+  lathe SCENE/assd004.bmp 0 0.6 0 sides=14 metres=0.6 block=no tint=1.42,1.32,1.06 : 0.43 0 | 0.42 0.09 | 0.4 0.1 | 0 0.1
+  lathe SCENE/assd004.bmp 0 0.7 0 sides=14 metres=0.6 block=no tint=1.32,1.2,0.94 : 0.42 0 | 0.41 0.09 | 0.39 0.1 | 0 0.1
+  lathe SCENE/assd004.bmp 0 0.79 0 sides=14 metres=0.6 block=no tint=1.42,1.32,1.06 : 0.41 0 | 0.39 0.09 | 0.38 0.1 | 0 0.1
+  lathe SCENE/assd004.bmp 0 0.89 0 sides=14 metres=0.6 block=no tint=1.32,1.2,0.94 : 0.39 0 | 0.38 0.09 | 0.36 0.1 | 0 0.1
+  lathe SCENE/assd004.bmp 0 0.99 0 sides=14 metres=0.6 block=no tint=1.42,1.32,1.06 : 0.38 0 | 0.36 0.09 | 0.35 0.1 | 0 0.1
+  lathe SCENE/assd004.bmp 0 1.09 0 sides=14 metres=0.6 block=no tint=1.32,1.2,0.94 : 0.36 0 | 0.35 0.09 | 0.33 0.1 | 0 0.1
+  lathe SCENE/assd004.bmp 0 1.19 0 sides=14 metres=0.6 block=no tint=1.42,1.32,1.06 : 0.34 0 | 0.33 0.09 | 0.32 0.1 | 0 0.1
+  lathe SCENE/assd004.bmp 0 1.28 0 sides=14 metres=0.6 block=no tint=1.32,1.2,0.94 : 0.33 0 | 0.32 0.09 | 0.31 0.1 | 0 0.1
+  lathe SCENE/assd004.bmp 0 1.38 0 sides=14 metres=0.6 block=no tint=1.42,1.32,1.06 : 0.31 0 | 0.3 0.09 | 0.29 0.1 | 0 0.1
+  lathe SCENE/assd004.bmp 0 1.48 0 sides=14 metres=0.6 block=no tint=1.32,1.2,0.94 : 0.27 0 | 0.26 0.09 | 0.25 0.1 | 0 0.1
+  lathe SCENE/assd004.bmp 0 1.58 0 sides=14 metres=0.6 block=no tint=1.42,1.32,1.06 : 0.2 0 | 0.19 0.09 | 0.19 0.1 | 0 0.1
+  lathe SCENE/assd004.bmp -0.2 1.58 0.02 turn=-90 lean=144.46 sides=9 block=no metres=1.4 metres=0.6 tint=1.32,1.2,0.94 : 0.13 0 | 0.13 0.13 | 0 0.14
+  lathe SCENE/assd004.bmp -0.28 1.48 0.02 turn=-90 lean=144.46 sides=9 block=no metres=1.4 metres=0.6 tint=1.42,1.32,1.06 : 0.13 0 | 0.12 0.13 | 0 0.14
+  lathe SCENE/assd004.bmp -0.35 1.37 0.02 turn=-90 lean=144.46 sides=9 block=no metres=1.4 metres=0.6 tint=1.32,1.2,0.94 : 0.12 0 | 0.12 0.13 | 0 0.14
+  lathe SCENE/assd004.bmp -0.42 1.27 0.02 turn=-90 lean=144.46 sides=9 block=no metres=1.4 metres=0.6 tint=1.42,1.32,1.06 : 0.12 0 | 0.11 0.13 | 0 0.14
+  lathe SCENE/assd004.bmp -0.5 1.16 0.02 turn=-90 lean=144.46 sides=9 block=no metres=1.4 metres=0.6 tint=1.32,1.2,0.94 : 0.11 0 | 0.1 0.13 | 0 0.14
+  lathe SCENE/assd004.bmp -0.57 1.06 0.02 turn=-90 lean=144.46 sides=9 block=no metres=1.4 metres=0.6 tint=1.42,1.32,1.06 : 0.11 0 | 0.1 0.13 | 0 0.14
+  lathe SCENE/assd004.bmp -0.65 0.95 0.02 turn=-90 lean=144.46 sides=9 block=no metres=1.4 metres=0.6 tint=1.32,1.2,0.94 : 0.1 0 | 0.1 0.13 | 0 0.14
+  lathe SCENE/assd004.bmp -0.73 0.85 0.02 turn=-90 lean=144.46 sides=9 block=no metres=1.4 metres=0.6 tint=1.42,1.32,1.06 : 0.1 0 | 0.09 0.13 | 0 0.14
+  lathe SCENE/assd004.bmp 0.2 1.58 0.02 turn=90 lean=144.46 sides=9 block=no metres=1.4 metres=0.6 tint=1.32,1.2,0.94 : 0.13 0 | 0.13 0.13 | 0 0.14
+  lathe SCENE/assd004.bmp 0.28 1.48 0.02 turn=90 lean=144.46 sides=9 block=no metres=1.4 metres=0.6 tint=1.42,1.32,1.06 : 0.13 0 | 0.12 0.13 | 0 0.14
+  lathe SCENE/assd004.bmp 0.35 1.37 0.02 turn=90 lean=144.46 sides=9 block=no metres=1.4 metres=0.6 tint=1.32,1.2,0.94 : 0.12 0 | 0.12 0.13 | 0 0.14
+  lathe SCENE/assd004.bmp 0.42 1.27 0.02 turn=90 lean=144.46 sides=9 block=no metres=1.4 metres=0.6 tint=1.42,1.32,1.06 : 0.12 0 | 0.11 0.13 | 0 0.14
+  lathe SCENE/assd004.bmp 0.5 1.16 0.02 turn=90 lean=144.46 sides=9 block=no metres=1.4 metres=0.6 tint=1.32,1.2,0.94 : 0.11 0 | 0.1 0.13 | 0 0.14
+  lathe SCENE/assd004.bmp 0.57 1.06 0.02 turn=90 lean=144.46 sides=9 block=no metres=1.4 metres=0.6 tint=1.42,1.32,1.06 : 0.11 0 | 0.1 0.13 | 0 0.14
+  lathe SCENE/assd004.bmp 0.65 0.95 0.02 turn=90 lean=144.46 sides=9 block=no metres=1.4 metres=0.6 tint=1.32,1.2,0.94 : 0.1 0 | 0.1 0.13 | 0 0.14
+  lathe SCENE/assd004.bmp 0.73 0.85 0.02 turn=90 lean=144.46 sides=9 block=no metres=1.4 metres=0.6 tint=1.42,1.32,1.06 : 0.1 0 | 0.09 0.13 | 0 0.14
+  lathe SCENE/assd004.bmp 0 1.68 0.02 sides=11 metres=0.6 block=no tint=1.4,1.28,1.0 : 0.17 0 | 0.19 0.14 | 0.13 0.27 | 0 0.3
+end
+set bale 4.6 3.4 turn=20
+  box SCENE/603/004/cloth001.bmp 0 -0.03 0 1.2 0.37 0.8 turn=-6 rough=0.04 metres=1 tint=0.3,0.33,0.42
+  box SCENE/ays031.bmp 0 -0.03 0 0.05 0.39 0.83 turn=-6 block=no tint=1.2,1,0.7
+  box SCENE/603/004/cloth001.bmp 0.1 0.33 0 1.2 0.37 0.8 turn=1 rough=0.04 metres=1 tint=0.36,0.34,0.36
+  box SCENE/ays031.bmp 0.1 0.33 0 0.05 0.39 0.83 turn=1 block=no tint=1.2,1,0.7
+  box SCENE/603/004/cloth001.bmp 0 0.69 0 1.2 0.37 0.8 turn=8 rough=0.04 metres=1 tint=0.28,0.31,0.4
+  box SCENE/ays031.bmp 0 0.69 0 0.05 0.39 0.83 turn=8 block=no tint=1.2,1,0.7
+end
+set b1 -10 10.6 turn=80
+  lathe SCENE/603/004/cloth001.bmp -0.07 0.16 -2.7 turn=-26.88 lean=93.52 sides=6 block=no metres=1.4 metres=1.1 tint=0.72,0.55,0.36 : 0.11 0 | 0.11 0.42 | 0 0.43
+  lathe SCENE/603/004/cloth001.bmp -0.26 0.13 -2.32 turn=-11.27 lean=93.04 sides=6 block=no metres=1.4 metres=1.1 tint=0.72,0.55,0.36 : 0.11 0 | 0.11 0.72 | 0 0.73
+  lathe SCENE/603/004/cloth001.bmp -0.4 0.1 -1.62 turn=-5.3 lean=91.9 sides=6 block=no metres=1.4 metres=1.1 tint=0.72,0.55,0.36 : 0.11 0 | 0.11 0.81 | 0 0.82
+  lathe SCENE/603/004/cloth001.bmp -0.48 0.07 -0.81 turn=-1.6 lean=90.64 sides=6 block=no metres=1.4 metres=1.1 tint=0.72,0.55,0.36 : 0.11 0 | 0.11 0.81 | 0 0.82
+  lathe SCENE/603/004/cloth001.bmp -0.5 0.06 0 turn=1.6 lean=89.36 sides=6 block=no metres=1.4 metres=1.1 tint=0.72,0.55,0.36 : 0.11 0 | 0.11 0.81 | 0 0.82
+  lathe SCENE/603/004/cloth001.bmp -0.48 0.07 0.81 turn=5.3 lean=88.1 sides=6 block=no metres=1.4 metres=1.1 tint=0.72,0.55,0.36 : 0.11 0 | 0.11 0.81 | 0 0.82
+  lathe SCENE/603/004/cloth001.bmp -0.4 0.1 1.62 turn=11.27 lean=86.96 sides=6 block=no metres=1.4 metres=1.1 tint=0.72,0.55,0.36 : 0.11 0 | 0.11 0.72 | 0 0.73
+  lathe SCENE/603/004/cloth001.bmp -0.26 0.13 2.32 turn=26.88 lean=86.48 sides=6 block=no metres=1.4 metres=1.1 tint=0.72,0.55,0.36 : 0.11 0 | 0.11 0.42 | 0 0.43
+  lathe SCENE/603/004/cloth001.bmp -0.09 0.4 -2.78 turn=-30.82 lean=95.26 sides=6 block=no metres=1.4 metres=1.1 tint=0.8,0.62,0.42 : 0.11 0 | 0.11 0.45 | 0 0.46
+  lathe SCENE/603/004/cloth001.bmp -0.32 0.36 -2.39 turn=-13.21 lean=94.69 sides=6 block=no metres=1.4 metres=1.1 tint=0.8,0.62,0.42 : 0.11 0 | 0.11 0.74 | 0 0.75
+  lathe SCENE/603/004/cloth001.bmp -0.49 0.3 -1.66 turn=-6.24 lean=92.95 sides=6 block=no metres=1.4 metres=1.1 tint=0.8,0.62,0.42 : 0.11 0 | 0.11 0.84 | 0 0.85
+  lathe SCENE/603/004/cloth001.bmp -0.58 0.25 -0.83 turn=-1.88 lean=90.99 sides=6 block=no metres=1.4 metres=1.1 tint=0.8,0.62,0.42 : 0.11 0 | 0.11 0.83 | 0 0.84
+  lathe SCENE/603/004/cloth001.bmp -0.6 0.24 0 turn=1.88 lean=89.01 sides=6 block=no metres=1.4 metres=1.1 tint=0.8,0.62,0.42 : 0.11 0 | 0.11 0.83 | 0 0.84
+  lathe SCENE/603/004/cloth001.bmp -0.58 0.25 0.83 turn=6.24 lean=87.05 sides=6 block=no metres=1.4 metres=1.1 tint=0.8,0.62,0.42 : 0.11 0 | 0.11 0.84 | 0 0.85
+  lathe SCENE/603/004/cloth001.bmp -0.49 0.3 1.66 turn=13.21 lean=85.31 sides=6 block=no metres=1.4 metres=1.1 tint=0.8,0.62,0.42 : 0.11 0 | 0.11 0.74 | 0 0.75
+  lathe SCENE/603/004/cloth001.bmp -0.32 0.36 2.39 turn=30.82 lean=84.74 sides=6 block=no metres=1.4 metres=1.1 tint=0.8,0.62,0.42 : 0.11 0 | 0.11 0.45 | 0 0.46
+  lathe SCENE/603/004/cloth001.bmp -0.1 0.64 -2.85 turn=-34.29 lean=96.77 sides=6 block=no metres=1.4 metres=1.1 tint=0.86,0.67,0.45 : 0.11 0 | 0.11 0.49 | 0 0.5
+  lathe SCENE/603/004/cloth001.bmp -0.37 0.58 -2.45 turn=-15.01 lean=96.21 sides=6 block=no metres=1.4 metres=1.1 tint=0.86,0.67,0.45 : 0.11 0 | 0.11 0.77 | 0 0.78
+  lathe SCENE/603/004/cloth001.bmp -0.57 0.5 -1.71 turn=-7.12 lean=93.94 sides=6 block=no metres=1.4 metres=1.1 tint=0.86,0.67,0.45 : 0.11 0 | 0.11 0.86 | 0 0.87
+  lathe SCENE/603/004/cloth001.bmp -0.68 0.44 -0.85 turn=-2.15 lean=91.33 sides=6 block=no metres=1.4 metres=1.1 tint=0.86,0.67,0.45 : 0.11 0 | 0.11 0.86 | 0 0.87
+  lathe SCENE/603/004/cloth001.bmp -0.71 0.42 0 turn=2.15 lean=88.67 sides=6 block=no metres=1.4 metres=1.1 tint=0.86,0.67,0.45 : 0.11 0 | 0.11 0.86 | 0 0.87
+  lathe SCENE/603/004/cloth001.bmp -0.68 0.44 0.85 turn=7.12 lean=86.06 sides=6 block=no metres=1.4 metres=1.1 tint=0.86,0.67,0.45 : 0.11 0 | 0.11 0.86 | 0 0.87
+  lathe SCENE/603/004/cloth001.bmp -0.57 0.5 1.71 turn=15.01 lean=83.79 sides=6 block=no metres=1.4 metres=1.1 tint=0.86,0.67,0.45 : 0.11 0 | 0.11 0.77 | 0 0.78
+  lathe SCENE/603/004/cloth001.bmp -0.37 0.58 2.45 turn=34.29 lean=83.23 sides=6 block=no metres=1.4 metres=1.1 tint=0.86,0.67,0.45 : 0.11 0 | 0.11 0.49 | 0 0.5
+  lathe SCENE/603/004/cloth001.bmp -0.12 0.88 -2.93 turn=-37.33 lean=98.06 sides=6 block=no metres=1.4 metres=1.1 tint=0.9,0.71,0.48 : 0.11 0 | 0.11 0.52 | 0 0.53
+  lathe SCENE/603/004/cloth001.bmp -0.43 0.81 -2.52 turn=-16.7 lean=97.62 sides=6 block=no metres=1.4 metres=1.1 tint=0.9,0.71,0.48 : 0.11 0 | 0.11 0.8 | 0 0.81
+  lathe SCENE/603/004/cloth001.bmp -0.66 0.7 -1.75 turn=-7.95 lean=94.88 sides=6 block=no metres=1.4 metres=1.1 tint=0.9,0.71,0.48 : 0.11 0 | 0.11 0.89 | 0 0.9
+  lathe SCENE/603/004/cloth001.bmp -0.78 0.63 -0.88 turn=-2.4 lean=91.64 sides=6 block=no metres=1.4 metres=1.1 tint=0.9,0.71,0.48 : 0.11 0 | 0.11 0.88 | 0 0.89
+  lathe SCENE/603/004/cloth001.bmp -0.81 0.6 0 turn=2.4 lean=88.36 sides=6 block=no metres=1.4 metres=1.1 tint=0.9,0.71,0.48 : 0.11 0 | 0.11 0.88 | 0 0.89
+  lathe SCENE/603/004/cloth001.bmp -0.78 0.63 0.88 turn=7.95 lean=85.12 sides=6 block=no metres=1.4 metres=1.1 tint=0.9,0.71,0.48 : 0.11 0 | 0.11 0.89 | 0 0.9
+  lathe SCENE/603/004/cloth001.bmp -0.66 0.7 1.75 turn=16.7 lean=82.38 sides=6 block=no metres=1.4 metres=1.1 tint=0.9,0.71,0.48 : 0.11 0 | 0.11 0.8 | 0 0.81
+  lathe SCENE/603/004/cloth001.bmp -0.43 0.81 2.52 turn=37.33 lean=81.94 sides=6 block=no metres=1.4 metres=1.1 tint=0.9,0.71,0.48 : 0.11 0 | 0.11 0.52 | 0 0.53
+  lathe SCENE/603/011/qingao028.bmp -0.13 1.12 -3 turn=-40.01 lean=99.17 sides=6 block=no metres=1.4 metres=1.1 tint=0.95,0.8,0.62 : 0.05 0 | 0.05 0.56 | 0 0.57
+  lathe SCENE/603/011/qingao028.bmp -0.48 1.03 -2.58 turn=-18.27 lean=98.93 sides=6 block=no metres=1.4 metres=1.1 tint=0.95,0.8,0.62 : 0.05 0 | 0.05 0.83 | 0 0.84
+  lathe SCENE/603/011/qingao028.bmp -0.74 0.9 -1.8 turn=-8.74 lean=95.76 sides=6 block=no metres=1.4 metres=1.1 tint=0.95,0.8,0.62 : 0.05 0 | 0.05 0.92 | 0 0.93
+  lathe SCENE/603/011/qingao028.bmp -0.88 0.81 -0.9 turn=-2.64 lean=91.95 sides=6 block=no metres=1.4 metres=1.1 tint=0.95,0.8,0.62 : 0.05 0 | 0.05 0.9 | 0 0.91
+  lathe SCENE/603/011/qingao028.bmp -0.92 0.78 0 turn=2.64 lean=88.05 sides=6 block=no metres=1.4 metres=1.1 tint=0.95,0.8,0.62 : 0.05 0 | 0.05 0.9 | 0 0.91
+  lathe SCENE/603/011/qingao028.bmp -0.88 0.81 0.9 turn=8.74 lean=84.24 sides=6 block=no metres=1.4 metres=1.1 tint=0.95,0.8,0.62 : 0.05 0 | 0.05 0.92 | 0 0.93
+  lathe SCENE/603/011/qingao028.bmp -0.74 0.9 1.8 turn=18.27 lean=81.07 sides=6 block=no metres=1.4 metres=1.1 tint=0.95,0.8,0.62 : 0.05 0 | 0.05 0.83 | 0 0.84
+  lathe SCENE/603/011/qingao028.bmp -0.48 1.03 2.58 turn=40.01 lean=80.83 sides=6 block=no metres=1.4 metres=1.1 tint=0.95,0.8,0.62 : 0.05 0 | 0.05 0.56 | 0 0.57
+  lathe SCENE/603/004/cloth001.bmp 0.07 0.16 -2.7 turn=26.88 lean=93.52 sides=6 block=no metres=1.4 metres=1.1 tint=0.72,0.55,0.36 : 0.11 0 | 0.11 0.42 | 0 0.43
+  lathe SCENE/603/004/cloth001.bmp 0.26 0.13 -2.32 turn=11.27 lean=93.04 sides=6 block=no metres=1.4 metres=1.1 tint=0.72,0.55,0.36 : 0.11 0 | 0.11 0.72 | 0 0.73
+  lathe SCENE/603/004/cloth001.bmp 0.4 0.1 -1.62 turn=5.3 lean=91.9 sides=6 block=no metres=1.4 metres=1.1 tint=0.72,0.55,0.36 : 0.11 0 | 0.11 0.81 | 0 0.82
+  lathe SCENE/603/004/cloth001.bmp 0.48 0.07 -0.81 turn=1.6 lean=90.64 sides=6 block=no metres=1.4 metres=1.1 tint=0.72,0.55,0.36 : 0.11 0 | 0.11 0.81 | 0 0.82
+  lathe SCENE/603/004/cloth001.bmp 0.5 0.06 0 turn=-1.6 lean=89.36 sides=6 block=no metres=1.4 metres=1.1 tint=0.72,0.55,0.36 : 0.11 0 | 0.11 0.81 | 0 0.82
+  lathe SCENE/603/004/cloth001.bmp 0.48 0.07 0.81 turn=-5.3 lean=88.1 sides=6 block=no metres=1.4 metres=1.1 tint=0.72,0.55,0.36 : 0.11 0 | 0.11 0.81 | 0 0.82
+  lathe SCENE/603/004/cloth001.bmp 0.4 0.1 1.62 turn=-11.27 lean=86.96 sides=6 block=no metres=1.4 metres=1.1 tint=0.72,0.55,0.36 : 0.11 0 | 0.11 0.72 | 0 0.73
+  lathe SCENE/603/004/cloth001.bmp 0.26 0.13 2.32 turn=-26.88 lean=86.48 sides=6 block=no metres=1.4 metres=1.1 tint=0.72,0.55,0.36 : 0.11 0 | 0.11 0.42 | 0 0.43
+  lathe SCENE/603/004/cloth001.bmp 0.09 0.4 -2.78 turn=30.82 lean=95.26 sides=6 block=no metres=1.4 metres=1.1 tint=0.8,0.62,0.42 : 0.11 0 | 0.11 0.45 | 0 0.46
+  lathe SCENE/603/004/cloth001.bmp 0.32 0.36 -2.39 turn=13.21 lean=94.69 sides=6 block=no metres=1.4 metres=1.1 tint=0.8,0.62,0.42 : 0.11 0 | 0.11 0.74 | 0 0.75
+  lathe SCENE/603/004/cloth001.bmp 0.49 0.3 -1.66 turn=6.24 lean=92.95 sides=6 block=no metres=1.4 metres=1.1 tint=0.8,0.62,0.42 : 0.11 0 | 0.11 0.84 | 0 0.85
+  lathe SCENE/603/004/cloth001.bmp 0.58 0.25 -0.83 turn=1.88 lean=90.99 sides=6 block=no metres=1.4 metres=1.1 tint=0.8,0.62,0.42 : 0.11 0 | 0.11 0.83 | 0 0.84
+  lathe SCENE/603/004/cloth001.bmp 0.6 0.24 0 turn=-1.88 lean=89.01 sides=6 block=no metres=1.4 metres=1.1 tint=0.8,0.62,0.42 : 0.11 0 | 0.11 0.83 | 0 0.84
+  lathe SCENE/603/004/cloth001.bmp 0.58 0.25 0.83 turn=-6.24 lean=87.05 sides=6 block=no metres=1.4 metres=1.1 tint=0.8,0.62,0.42 : 0.11 0 | 0.11 0.84 | 0 0.85
+  lathe SCENE/603/004/cloth001.bmp 0.49 0.3 1.66 turn=-13.21 lean=85.31 sides=6 block=no metres=1.4 metres=1.1 tint=0.8,0.62,0.42 : 0.11 0 | 0.11 0.74 | 0 0.75
+  lathe SCENE/603/004/cloth001.bmp 0.32 0.36 2.39 turn=-30.82 lean=84.74 sides=6 block=no metres=1.4 metres=1.1 tint=0.8,0.62,0.42 : 0.11 0 | 0.11 0.45 | 0 0.46
+  lathe SCENE/603/004/cloth001.bmp 0.1 0.64 -2.85 turn=34.29 lean=96.77 sides=6 block=no metres=1.4 metres=1.1 tint=0.86,0.67,0.45 : 0.11 0 | 0.11 0.49 | 0 0.5
+  lathe SCENE/603/004/cloth001.bmp 0.37 0.58 -2.45 turn=15.01 lean=96.21 sides=6 block=no metres=1.4 metres=1.1 tint=0.86,0.67,0.45 : 0.11 0 | 0.11 0.77 | 0 0.78
+  lathe SCENE/603/004/cloth001.bmp 0.57 0.5 -1.71 turn=7.12 lean=93.94 sides=6 block=no metres=1.4 metres=1.1 tint=0.86,0.67,0.45 : 0.11 0 | 0.11 0.86 | 0 0.87
+  lathe SCENE/603/004/cloth001.bmp 0.68 0.44 -0.85 turn=2.15 lean=91.33 sides=6 block=no metres=1.4 metres=1.1 tint=0.86,0.67,0.45 : 0.11 0 | 0.11 0.86 | 0 0.87
+  lathe SCENE/603/004/cloth001.bmp 0.71 0.42 0 turn=-2.15 lean=88.67 sides=6 block=no metres=1.4 metres=1.1 tint=0.86,0.67,0.45 : 0.11 0 | 0.11 0.86 | 0 0.87
+  lathe SCENE/603/004/cloth001.bmp 0.68 0.44 0.85 turn=-7.12 lean=86.06 sides=6 block=no metres=1.4 metres=1.1 tint=0.86,0.67,0.45 : 0.11 0 | 0.11 0.86 | 0 0.87
+  lathe SCENE/603/004/cloth001.bmp 0.57 0.5 1.71 turn=-15.01 lean=83.79 sides=6 block=no metres=1.4 metres=1.1 tint=0.86,0.67,0.45 : 0.11 0 | 0.11 0.77 | 0 0.78
+  lathe SCENE/603/004/cloth001.bmp 0.37 0.58 2.45 turn=-34.29 lean=83.23 sides=6 block=no metres=1.4 metres=1.1 tint=0.86,0.67,0.45 : 0.11 0 | 0.11 0.49 | 0 0.5
+  lathe SCENE/603/004/cloth001.bmp 0.12 0.88 -2.93 turn=37.33 lean=98.06 sides=6 block=no metres=1.4 metres=1.1 tint=0.9,0.71,0.48 : 0.11 0 | 0.11 0.52 | 0 0.53
+  lathe SCENE/603/004/cloth001.bmp 0.43 0.81 -2.52 turn=16.7 lean=97.62 sides=6 block=no metres=1.4 metres=1.1 tint=0.9,0.71,0.48 : 0.11 0 | 0.11 0.8 | 0 0.81
+  lathe SCENE/603/004/cloth001.bmp 0.66 0.7 -1.75 turn=7.95 lean=94.88 sides=6 block=no metres=1.4 metres=1.1 tint=0.9,0.71,0.48 : 0.11 0 | 0.11 0.89 | 0 0.9
+  lathe SCENE/603/004/cloth001.bmp 0.78 0.63 -0.88 turn=2.4 lean=91.64 sides=6 block=no metres=1.4 metres=1.1 tint=0.9,0.71,0.48 : 0.11 0 | 0.11 0.88 | 0 0.89
+  lathe SCENE/603/004/cloth001.bmp 0.81 0.6 0 turn=-2.4 lean=88.36 sides=6 block=no metres=1.4 metres=1.1 tint=0.9,0.71,0.48 : 0.11 0 | 0.11 0.88 | 0 0.89
+  lathe SCENE/603/004/cloth001.bmp 0.78 0.63 0.88 turn=-7.95 lean=85.12 sides=6 block=no metres=1.4 metres=1.1 tint=0.9,0.71,0.48 : 0.11 0 | 0.11 0.89 | 0 0.9
+  lathe SCENE/603/004/cloth001.bmp 0.66 0.7 1.75 turn=-16.7 lean=82.38 sides=6 block=no metres=1.4 metres=1.1 tint=0.9,0.71,0.48 : 0.11 0 | 0.11 0.8 | 0 0.81
+  lathe SCENE/603/004/cloth001.bmp 0.43 0.81 2.52 turn=-37.33 lean=81.94 sides=6 block=no metres=1.4 metres=1.1 tint=0.9,0.71,0.48 : 0.11 0 | 0.11 0.52 | 0 0.53
+  lathe SCENE/603/011/qingao028.bmp 0.13 1.12 -3 turn=40.01 lean=99.17 sides=6 block=no metres=1.4 metres=1.1 tint=0.95,0.8,0.62 : 0.05 0 | 0.05 0.56 | 0 0.57
+  lathe SCENE/603/011/qingao028.bmp 0.48 1.03 -2.58 turn=18.27 lean=98.93 sides=6 block=no metres=1.4 metres=1.1 tint=0.95,0.8,0.62 : 0.05 0 | 0.05 0.83 | 0 0.84
+  lathe SCENE/603/011/qingao028.bmp 0.74 0.9 -1.8 turn=8.74 lean=95.76 sides=6 block=no metres=1.4 metres=1.1 tint=0.95,0.8,0.62 : 0.05 0 | 0.05 0.92 | 0 0.93
+  lathe SCENE/603/011/qingao028.bmp 0.88 0.81 -0.9 turn=2.64 lean=91.95 sides=6 block=no metres=1.4 metres=1.1 tint=0.95,0.8,0.62 : 0.05 0 | 0.05 0.9 | 0 0.91
+  lathe SCENE/603/011/qingao028.bmp 0.92 0.78 0 turn=-2.64 lean=88.05 sides=6 block=no metres=1.4 metres=1.1 tint=0.95,0.8,0.62 : 0.05 0 | 0.05 0.9 | 0 0.91
+  lathe SCENE/603/011/qingao028.bmp 0.88 0.81 0.9 turn=-8.74 lean=84.24 sides=6 block=no metres=1.4 metres=1.1 tint=0.95,0.8,0.62 : 0.05 0 | 0.05 0.92 | 0 0.93
+  lathe SCENE/603/011/qingao028.bmp 0.74 0.9 1.8 turn=-18.27 lean=81.07 sides=6 block=no metres=1.4 metres=1.1 tint=0.95,0.8,0.62 : 0.05 0 | 0.05 0.83 | 0 0.84
+  lathe SCENE/603/011/qingao028.bmp 0.48 1.03 2.58 turn=-40.01 lean=80.83 sides=6 block=no metres=1.4 metres=1.1 tint=0.95,0.8,0.62 : 0.05 0 | 0.05 0.56 | 0 0.57
+  box SCENE/603/004/cloth001.bmp 0 0.02 0 1 0.07 3.72 metres=1.1 tint=0.6,0.46,0.3 block=no
+  box SCENE/603/004/cloth001.bmp 0 0.03 -2.22 0.55 0.08 1.08 metres=1.1 tint=0.6,0.46,0.3 block=no
+  box SCENE/603/004/cloth001.bmp 0 0.03 2.22 0.55 0.08 1.08 metres=1.1 tint=0.6,0.46,0.3 block=no
+  lathe SCENE/603/011/qingao028.bmp -0.76 0.79 -1.48 turn=90 lean=90 sides=6 block=no metres=1.4 tint=0.95,0.82,0.65 : 0.06 0 | 0.06 1.53 | 0 1.54
+  lathe SCENE/603/011/qingao028.bmp -0.88 0.71 0 turn=90 lean=90 sides=6 block=no metres=1.4 tint=0.95,0.82,0.65 : 0.06 0 | 0.06 1.76 | 0 1.77
+  lathe SCENE/603/011/qingao028.bmp -0.76 0.79 1.48 turn=90 lean=90 sides=6 block=no metres=1.4 tint=0.95,0.82,0.65 : 0.06 0 | 0.06 1.53 | 0 1.54
+  block 0 0 1.6 5.4 0.8
+end
+set d1 9 9.4 turn=100
+  lathe SCENE/603/011/qingao028.bmp 0 -0.08 -2.3 lie=yes turn=0 sides=10 rough=0.02 metres=2 tint=1.15,1.1,1.02 : 0.14 0 | 0.28 0.08 | 0.27 2.76 | 0.2 4.55 | 0 4.6
+  lathe SCENE/603/011/qingao028.bmp 0 0.28 0.92 turn=48.14 lean=61.56 sides=6 block=no metres=1.4 tint=1.15,1.1,1.02 : 0.08 0 | 0.03 0.94 | 0 0.95
+end
+set d2 13.6 5 turn=70
+  lathe SCENE/603/011/qingao028.bmp 0 -0.08 -1.8 lie=yes turn=0 sides=10 rough=0.01 metres=2 tint=1.15,1.1,1.02 : 0.11 0 | 0.22 0.08 | 0.21 2.16 | 0.15 3.55 | 0 3.6
+  lathe SCENE/603/011/qingao028.bmp 0 0.22 0.72 turn=48.25 lean=61.52 sides=6 block=no metres=1.4 tint=1.15,1.1,1.02 : 0.07 0 | 0.03 0.74 | 0 0.75
+end
+scatter dark-fir 34 0 -40 38 beyond=0 keep=5 apart=5 size=0.3,0.6 tint=0.62,0.78,0.62
+scatter lowbush,shrub 22 0 0 26 beyond=10 keep=2.2 apart=1.8 size=0.28,0.65 tint=0.7,0.95,0.6 
+rocks SCENE/JQ008.bmp 18 0.2 0.8 0 0 27 beyond=10 keep=1.2 metres=1.6 tint=0.5,0.54,0.57
+grass 4 2.3 frames=0,1,2,3,4,5,6,8,9 bare=path,stones,cliff patch=6,0.7 tint=0.8,0.9,0.6
+place entrance 0 -22 0
+place packmaster 2.2 -14 -15
+place tobit 2.6 1.4 190
+place seamstress -0.7 2.4 150
+thing coat 1.6 2.9 1.2 kind=look
+thing gut -2.1 3.2 1.2 kind=look

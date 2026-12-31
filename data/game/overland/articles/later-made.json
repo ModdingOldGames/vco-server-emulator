@@ -1,0 +1,41 @@
+{
+  "Note": "Copies of two articles whose original values are too strong for what a road may give. The originals keep their values and have no source.",
+  "Articles": {
+    "OVR15001": {
+      "Name": "Male Worn Infantry Captain Uniform",
+      "Like": "IDName_XZB001013",
+      "Note": "The third captain wears it now. Each one let it out a little, and nobody ever took it in again.",
+      "Set": {
+        "Binding": 1,
+        "AddDF": 117,
+        "AddMaxHP": 315,
+        "AddAT": 11,
+        "AddDodgeRatio": 36
+      }
+    },
+    "OVR15002": {
+      "Name": "Female Worn Infantry Captain Uniform",
+      "Like": "IDName_XZB001014",
+      "Note": "The third captain wears it now. Each one took it in a little, and nobody ever let it out again.",
+      "Set": {
+        "Binding": 1,
+        "AddDF": 117,
+        "AddMaxHP": 315,
+        "AddAT": 11,
+        "AddDodgeRatio": 36
+      }
+    },
+    "OVR15003": {
+      "Name": "Later-Made Timur Chain Mail",
+      "Like": "IDName00000755",
+      "Note": "Made long after Timur, from an old pattern. The smith says so himself. It's the buyers who don't.",
+      "Set": {
+        "Binding": 1,
+        "AddDF": 203,
+        "AddMaxHP": 470,
+        "AddAT": 11,
+        "AddDodgeRatio": 51
+      }
+    }
+  }
+}

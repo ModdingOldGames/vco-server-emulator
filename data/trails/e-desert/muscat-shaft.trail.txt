@@ -1,0 +1,119 @@
+# Muscat 9: a wide stony plain with a row of round holes, each with a low bank of earth, running straight towards the mountain; one has a rope and a few stones that were pulled up
+use ../pieces.txt
+use pieces.txt
+trail 1993209 muscat-shaft
+title The Row of Shafts
+size 56 56
+seed 8663
+climate north-africa
+hour 8.2
+haze 0.24
+shadow 0.82
+tint tint=0.96,0.88,0.77
+music 1006_1.ogg
+sound SE4055 0 6 40
+hills 0.42 15
+far 34
+level 0 5 12 soft=5
+layer turf SCENE/ylsd011.bmp metres=5 tint=1.0,0.88,0.6
+layer gravel SCENE/di01.bmp metres=4 patch=8,0.6
+layer earth SCENE/JQ005.bmp metres=2.6 patch=9,0.2
+layer path SCENE/di01.bmp metres=3
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.75,1.15 side=yes
+path 3.2 : -3 -44 | -2 -24 | -1 -12 | 0 -2
+set shaft0 -2.2 1.6 turn=0
+  lathe SCENE/JQ005.bmp 0 -0.12 0 sides=17 rough=0.09 turn=0 metres=1.6 tint=0.98,0.78,0.58 block=no : 2.5 0 | 2 0.3 | 1.35 0.62 | 1 0.66 | 0.8 0.5 | 0.76 0.2 | 0 0.16
+  lathe SCENE/JQ005.bmp 0 0.09 0 sides=15 tint=0.05,0.045,0.04 block=no : 0.79 0 | 0 0.02
+  lathe SCENE/JQ008.bmp 1.15 0.42 0 sides=7 rough=0.14 turn=0 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp 0.308 0.42 1.108 sides=7 rough=0.14 turn=50 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp -0.985 0.42 0.593 sides=7 rough=0.14 turn=100 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp -0.835 0.42 -0.791 sides=7 rough=0.14 turn=150 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp 0.539 0.42 -1.016 sides=7 rough=0.14 turn=200 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  block 0 0 1.9 1.9 .7
+end
+set shaft1 1.6 8.4 turn=0
+  lathe SCENE/JQ005.bmp 0 -0.12 0 sides=17 rough=0.09 turn=40 metres=1.6 tint=0.9,0.71,0.53 block=no : 2.5 0 | 2 0.3 | 1.35 0.62 | 1 0.66 | 0.8 0.5 | 0.76 0.2 | 0 0.16
+  lathe SCENE/JQ005.bmp 0 0.09 0 sides=15 tint=0.05,0.045,0.04 block=no : 0.79 0 | 0 0.02
+  lathe SCENE/JQ008.bmp 0.621 0.42 0.968 sides=7 rough=0.14 turn=0 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp -0.766 0.42 0.858 sides=7 rough=0.14 turn=50 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp -1.031 0.42 -0.509 sides=7 rough=0.14 turn=100 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp 0.214 0.42 -1.13 sides=7 rough=0.14 turn=150 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp 1.146 0.42 -0.096 sides=7 rough=0.14 turn=200 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  block 0 0 1.9 1.9 .7
+end
+set shaft2 5.4 15.2 turn=0
+  lathe SCENE/JQ005.bmp 0 -0.12 0 sides=17 rough=0.09 turn=80 metres=1.6 tint=0.98,0.78,0.58 block=no : 2.5 0 | 2 0.3 | 1.35 0.62 | 1 0.66 | 0.8 0.5 | 0.76 0.2 | 0 0.16
+  lathe SCENE/JQ005.bmp 0 0.09 0 sides=15 tint=0.05,0.045,0.04 block=no : 0.79 0 | 0 0.02
+  lathe SCENE/JQ008.bmp -0.479 0.42 1.046 sides=7 rough=0.14 turn=0 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp -1.136 0.42 -0.181 sides=7 rough=0.14 turn=50 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp -0.129 0.42 -1.143 sides=7 rough=0.14 turn=100 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp 1.067 0.42 -0.43 sides=7 rough=0.14 turn=150 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp 0.7 0.42 0.913 sides=7 rough=0.14 turn=200 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  block 0 0 1.9 1.9 .7
+end
+set shaft3 9.2 22 turn=0
+  lathe SCENE/JQ005.bmp 0 -0.12 0 sides=17 rough=0.09 turn=120 metres=1.6 tint=0.9,0.71,0.53 block=no : 2.5 0 | 2 0.3 | 1.35 0.62 | 1 0.66 | 0.8 0.5 | 0.76 0.2 | 0 0.16
+  lathe SCENE/JQ005.bmp 0 0.09 0 sides=15 tint=0.05,0.045,0.04 block=no : 0.79 0 | 0 0.02
+  lathe SCENE/JQ008.bmp -1.138 0.42 0.162 sides=7 rough=0.14 turn=0 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp -0.461 0.42 -1.054 sides=7 rough=0.14 turn=50 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp 0.892 0.42 -0.726 sides=7 rough=0.14 turn=100 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp 0.938 0.42 0.665 sides=7 rough=0.14 turn=150 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp -0.39 0.42 1.082 sides=7 rough=0.14 turn=200 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  block 0 0 1.9 1.9 .7
+end
+set shaft4 13 28.8 turn=0
+  lathe SCENE/JQ005.bmp 0 -0.12 0 sides=17 rough=0.09 turn=160 metres=1.6 tint=0.98,0.78,0.58 block=no : 2.5 0 | 2 0.3 | 1.35 0.62 | 1 0.66 | 0.8 0.5 | 0.76 0.2 | 0 0.16
+  lathe SCENE/JQ005.bmp 0 0.09 0 sides=15 tint=0.05,0.045,0.04 block=no : 0.79 0 | 0 0.02
+  lathe SCENE/JQ008.bmp -0.752 0.42 -0.87 sides=7 rough=0.14 turn=0 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp 0.638 0.42 -0.957 sides=7 rough=0.14 turn=50 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp 1.093 0.42 0.358 sides=7 rough=0.14 turn=100 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp -0.053 0.42 1.149 sides=7 rough=0.14 turn=150 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp -1.121 0.42 0.256 sides=7 rough=0.14 turn=200 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  block 0 0 1.9 1.9 .7
+end
+set shaft5 16.8 35.6 turn=0
+  lathe SCENE/JQ005.bmp 0 -0.12 0 sides=17 rough=0.09 turn=200 metres=1.6 tint=0.9,0.71,0.53 block=no : 3.125 0 | 2.5 0.3 | 1.688 0.62 | 1.25 0.66 | 1 0.5 | 0.95 0.2 | 0 0.16
+  lathe SCENE/JQ005.bmp 0 0.09 0 sides=15 tint=0.05,0.045,0.04 block=no : 0.988 0 | 0 0.02
+  lathe SCENE/JQ008.bmp 0.326 0.42 -1.103 sides=7 rough=0.14 turn=0 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp 1.15 0.42 0.019 sides=7 rough=0.14 turn=50 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp 0.289 0.42 1.113 sides=7 rough=0.14 turn=100 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp -0.995 0.42 0.576 sides=7 rough=0.14 turn=150 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp -0.821 0.42 -0.805 sides=7 rough=0.14 turn=200 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  block 0 0 2.375 2.375 .7
+end
+set shaft6 20.6 42.4 turn=0
+  lathe SCENE/JQ005.bmp 0 -0.12 0 sides=17 rough=0.09 turn=240 metres=1.6 tint=0.98,0.78,0.58 block=no : 3.125 0 | 2.5 0.3 | 1.688 0.62 | 1.25 0.66 | 1 0.5 | 0.95 0.2 | 0 0.16
+  lathe SCENE/JQ005.bmp 0 0.09 0 sides=15 tint=0.05,0.045,0.04 block=no : 0.988 0 | 0 0.02
+  lathe SCENE/JQ008.bmp 1.104 0.42 -0.321 sides=7 rough=0.14 turn=0 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp 0.605 0.42 0.978 sides=7 rough=0.14 turn=50 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp -0.781 0.42 0.845 sides=7 rough=0.14 turn=100 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp -1.023 0.42 -0.526 sides=7 rough=0.14 turn=150 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  lathe SCENE/JQ008.bmp 0.233 0.42 -1.126 sides=7 rough=0.14 turn=200 metres=0.7 tint=0.95,0.84,0.7 block=no : 0.2 0 | 0.18 0.16 | 0 0.22
+  block 0 0 2.375 2.375 .7
+end
+set hoist 5.4 15.2 turn=29
+  box SCENE/ays030.bmp -1.3 -0.1 0 0.13 1.75 0.13 block=no
+  box SCENE/ays030.bmp 1.3 -0.1 0 0.13 1.75 0.13 block=no
+  box SCENE/ays030.bmp 0 1.48 0 0.14 0.14 3 turn=90 lean=0 block=no
+  box SCENE/br016.bmp 0 0.82 0.1 0.06 0.06 1.5 turn=0 lean=90 block=no
+  lathe SCENE/br016.bmp 0 1.42 0 sides=9 metres=0.2 tint=1.1,0.9,0.65 block=no : 0.13 0 | 0.16 0.12 | 0.13 0.24 | 0 0.24
+end
+set stones 8.4 13.4 turn=0
+  lathe SCENE/JQ008.bmp -0.502 -0.05 -0.345 sides=7 rough=0.16 turn=0 metres=0.8 tint=0.72,0.63,0.54 block=no : 0.26 0 | 0.24 0.2 | 0 0.3
+  lathe SCENE/JQ008.bmp 0.05 -0.05 0.185 sides=7 rough=0.16 turn=50 metres=0.8 tint=0.72,0.63,0.54 block=no : 0.26 0 | 0.24 0.2 | 0 0.3
+  lathe SCENE/JQ008.bmp 0.411 -0.05 -0.485 sides=7 rough=0.16 turn=100 metres=0.8 tint=0.72,0.63,0.54 block=no : 0.26 0 | 0.24 0.2 | 0 0.3
+  lathe SCENE/JQ008.bmp 0.172 -0.05 0.177 sides=7 rough=0.16 turn=150 metres=0.8 tint=0.72,0.63,0.54 block=no : 0.26 0 | 0.24 0.2 | 0 0.3
+  lathe SCENE/JQ008.bmp -0.002 -0.05 0.591 sides=7 rough=0.16 turn=200 metres=0.8 tint=0.72,0.63,0.54 block=no : 0.26 0 | 0.24 0.2 | 0 0.3
+  lathe SCENE/JQ008.bmp -0.682 -0.05 -0.258 sides=7 rough=0.16 turn=250 metres=0.8 tint=0.72,0.63,0.54 block=no : 0.26 0 | 0.24 0.2 | 0 0.3
+  lathe SCENE/JQ008.bmp -0.681 -0.05 0.321 sides=7 rough=0.16 turn=300 metres=0.8 tint=0.72,0.63,0.54 block=no : 0.26 0 | 0.24 0.2 | 0 0.3
+end
+grass 4 0.6 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,earth,cliff,gravel patch=6,0.6 tint=1.05,0.98,0.7
+rocks SCENE/JQ008.bmp 30 0.2 1 0 0 30 keep=1.2 metres=1.6 tint=0.95,0.82,0.68
+scatter broom,shrub 18 0 0 30 beyond=13 keep=3 apart=2.4 size=0.4,0.9 tint=0.95,0.95,0.75
+scatter leafy 10 0 0 40 beyond=18 keep=4 apart=6 size=0.22,0.36 tint=0.9,0.95,0.75
+scatter acacia 5 0 0 46 beyond=22 keep=5 apart=9 size=0.22,0.34
+place entrance -2 -23 5
+place packmaster -4.6 -11 35
+thing first -2.8 -1.2 .9 kind=look
+thing second .8 5.6 .9 kind=look
+thing last 4.6 12.4 .9 kind=look

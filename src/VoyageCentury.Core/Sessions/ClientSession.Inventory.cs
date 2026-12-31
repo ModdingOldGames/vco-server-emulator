@@ -49,7 +49,7 @@ public sealed partial class ClientSession
 
     /// <summary>What a stall or a trade takes: a bag stack, or gear on the Equipment page, where all gear arrives (ReceiveGear).</summary>
     private bool TryTradeStack(int view, int slot, [System.Diagnostics.CodeAnalysis.NotNullWhen(true)] out ItemStack? item)
-        => view == ViewId.BagEquip ? Bags[view].TryGetValue(slot, out item) : TryBagStack(view, slot, out item);
+        => (view == ViewId.BagEquip ? Bags[view].TryGetValue(slot, out item) : TryBagStack(view, slot, out item)) && ItemCatalog.Number(item.Name, "Binding") != 1;
 
     private bool RoomForStacks(IEnumerable<string> names, int gear = 0)
     {
@@ -101,6 +101,9 @@ public sealed partial class ClientSession
         => item.Photo != 0 && !OnceShared.Contains(item.Photo) && !ItemCatalog.PictureDecided(item.Name) ? item.Photo
             : ItemCatalog.PictureOf(item.Name) is not 0 and var picture ? picture : item.Photo;
 
+    /// <summary>The catalogue's picture of an article nobody holds here.</summary>
+    public static int PictureOf(GameData data, string article) => ItemCatalog.PictureOf(article) is not 0 and var picture ? picture : data.PhotoOf(article);
+
     /// <summary>Picture numbers many articles were stored with before each kind got its own: the red potion (buff articles), the
     /// plain cannon (cannons, throwers, rams), the letter and the medal (drawings), the olive (plants), the hide, the fish and the first cloth roll (monster drops), the crystals and the numbered planks (cold iron, eaglewood) and the
     /// timber row (logs), the book (animals, shells, treasures, relics). An article one of them really belongs to has it in the catalogue as well.</summary>
@@ -130,6 +133,7 @@ public sealed partial class ClientSession
         ItemCatalog.Extend(bag, item.Name);
         if (item.Pet == null && !ItemUse.Works(item.Name)) bag["NoUse"] = 1;
         if (FitCells(item.Name) is { Length: > 0 } cells) bag["FitCells"] = cells;
+        if (DiscoveryBook.KeysOf(item.Name) is { Length: > 0 } finding) bag["Finding"] = finding;
         // what a Trader pays for goods that also drop; a shelf and goods bought from a Trader show their own prices
         if (cost == null && item.Cost <= 0) FoundGoods.Show(bag, item);
         // Throwers go into the ship's hook cell and count as hooks for the rules; the tooltip's type line names what they are
@@ -140,6 +144,9 @@ public sealed partial class ClientSession
         if (item.Bonus != null)
             foreach ((string stat, int points) in item.Bonus)
                 bag[stat] = ItemCatalog.Number(item.Name, stat) + points;
+        // a better copy from a long expedition says so with the stops; its points are in the values above
+        if (OverlandFinds.RoadOf(item) is > 0 and var road)
+            bag["ExpeditionStops"] = road;
         if ((item.Wear > 0 || item.MaxLoss > 0) && ItemCatalog.Number(item.Name, "DFGMax") > 0)
         {
             bag["DFG"] = Durability(item);
@@ -256,6 +263,7 @@ public sealed partial class ClientSession
         CloseShop();
         CloseWarehouse();
         SetHand(null);
+        BotUnpacks();
         if (stock.ContainsKey(ViewId.TradeGoods) && !DrawsItemModels) StowTradeGoods();
         foreach ((int view, List<string> goods) in stock)
         {
@@ -275,6 +283,7 @@ public sealed partial class ClientSession
             }
             if (bourse) SendGoodsInfo(shelf);
         }
+        if (stock.ContainsKey(ViewId.TradeGoods)) CatchAtTrader();
         PriceOwnItems();
     }
 
@@ -325,17 +334,19 @@ public sealed partial class ClientSession
 
     private void PriceOwnItems()
     {
-        foreach (int view in new[] { ViewId.BagEquip, ViewId.BagArticle, ViewId.BagItems, ViewId.Cargo })
+        // the catch on the ship's Article page is sold from there (ClientSession.FishHold)
+        foreach (int view in new[] { ViewId.BagEquip, ViewId.BagArticle, ViewId.BagItems, ViewId.Cargo, CatchPage })
         {
             foreach (int slot in OwnSlots(view)!.Keys.Order().ToList()) PriceOwnItem(view, slot);
         }
+        foreach (int slot in Train?.Goods.Keys.Order().ToList() ?? []) PriceOwnItem(ViewId.PackGoods, slot);
         if (ShopOpen && Character.ShipMine is { } mines)
-            Send(ViewPackets.UpdateItem(SeaPackets.ShipEquipmentView, MineSlot, new PropertyBag { ["ShowPrice"] = Sellable(mines.Name) ? SalePrice(mines) : 0 }), "(sale price)");
+            Send(ViewPackets.UpdateItem(SeaPackets.ShipEquipmentView, CellOf(MineSlot), new PropertyBag { ["ShowPrice"] = Sellable(mines.Name) ? SalePrice(mines) : 0 }), "(sale price)");
     }
 
     private void PriceOwnItem(int view, int slot)
     {
-        if (!ShopOpen || OwnSlots(view) is not { } slots || !slots.TryGetValue(slot, out ItemStack? item)) return;
+        if (!ShopOpen || SaleSlots(view) is not { } slots || !slots.TryGetValue(slot, out ItemStack? item)) return;
         var prices = new PropertyBag { ["ShowPrice"] = Sellable(item.Name) ? SalePrice(item) : 0 };
         if (view == ViewId.Cargo) prices["Cost"] = item.Cost;
         Send(ViewPackets.UpdateItem(view, slot, prices), "(sale price)");
@@ -505,9 +516,9 @@ public sealed partial class ClientSession
 
     /// <summary>Right-click on gear: wears it (from the equipment tab, or from the article/item tabs where loot, mail, trades
     /// and quest rewards put it) or takes it off (from the equipped view back to the equipment tab).</summary>
-    /// <remarks>A pistol goes to the off hand beside a one-handed sword or falchion (ClientSession.DualWield.cs), unless
-    /// <paramref name="mainHand"/> asks for the weapon hand.</remarks>
-    public bool MoveGear(int view, int index, bool mainHand = false)
+    /// <remarks>A one-handed weapon fills the empty off hand beside another one-handed weapon, otherwise it takes the main hand's place
+    /// (ClientSession.DualWield.cs); <paramref name="hand"/> 1 or ViewId.OffHandSlot asks for that hand.</remarks>
+    public bool MoveGear(int view, int index, int hand = 0)
     {
         if (view is not (ViewId.BagEquip or ViewId.Equipped or ViewId.BagItems or ViewId.BagArticle)) return false;
         Dictionary<int, ItemStack> source = GearSlots(view);
@@ -537,7 +548,12 @@ public sealed partial class ClientSession
                     RefreshDurability(target, SecondBadgeSlot);
                 }
             }
-            else if (gear == 1 && !mainHand && GoesToOffHand(item.Name)) free = ViewId.OffHandSlot;
+            else if (hand == ViewId.OffHandSlot && gear == 1 && MainWeapon(Bags[target]) != null)
+            {
+                if (!MayHoldInOffHand(item.Name)) return true;
+                free = ViewId.OffHandSlot;
+            }
+            else if (gear == 1 && hand == 0 && GoesToOffHand(item.Name)) free = ViewId.OffHandSlot;
             else
             {
                 if (gear == 1 && !ClearOffHandFor(item.Name)) return true;
@@ -576,12 +592,21 @@ public sealed partial class ClientSession
         if (view == ViewId.Equipped) OffHandTakesOver();
         // putting it on or off starts the reload afresh: no free shot by swapping
         if (OffHandWeapon != offBefore) RestartOffHandReload();
+        if (target == ViewId.Equipped && GearClass(item.Name) is 2 or 3) DeedMet("clothes", item.Name);
         RefreshAppearance();
         RefreshStats();
         RefreshActionSet();
         Save();
         Log.Info(Tag, $"{Name} {(target == ViewId.Equipped ? "wears" : "takes off")} {item.Name}");
         return true;
+    }
+
+    /// <summary>"WearHand view slot hand article": a weapon from the bag dropped on the cell of one hand (1 the main hand,
+    /// ViewId.OffHandSlot the off hand); the article's key guards against a request that comes too late.</summary>
+    public bool WearInHand(int view, int index, int hand, string article)
+    {
+        if (hand is not (1 or ViewId.OffHandSlot) || view is not (ViewId.BagEquip or ViewId.BagItems or ViewId.BagArticle)) return false;
+        return GearSlots(view).TryGetValue(index, out ItemStack? item) && item.Name == article && MoveGear(view, index, hand);
     }
 
     private Dictionary<int, ItemStack> GearSlots(int view) => view == ViewId.Equipped ? Bags[ViewId.Equipped] : OwnSlots(view)!;
@@ -612,9 +637,9 @@ public sealed partial class ClientSession
             SystemMessage("This is ship equipment: fit it to your ship in port (right-click it, or drop it on the Ship Property cells).", SystemMessageKind.Prompt);
             return false;
         }
-        if (name == ExpeditionRules.Compass && ActiveShip.LevelMove < 91)
+        if (TelescopeRefusal(name) is { } ship)
         {
-            SystemMessage("Golden Compasses require ship Maneuverability 91.", SystemMessageKind.Prompt);
+            SystemMessage(ship, SystemMessageKind.Prompt);
             return false;
         }
         // Male / female cuts (ItemSex: NeedSex from the English name) [server text; the 0.70 client has no such message].
@@ -643,7 +668,8 @@ public sealed partial class ClientSession
         {
             SystemMessage(CraftTool(name) && any.Split(',') is [var one, var two]
                 ? $"Skill requirement not met: you need {Context.Data.NameOf(one)} or {Context.Data.NameOf(two)} at Level {anyLevel}."
-                : $"Skill requirement not met: one of the skills this article asks for must reach Level {anyLevel}.", SystemMessageKind.Prompt);
+                : !any.Contains(',') ? $"Skill requirement not met: you need {Context.Data.NameOf(any)} Level {Math.Max(1, anyLevel)}."
+                : $"Skill requirement not met: one of these skills must reach Level {anyLevel}: {string.Join(", ", any.Split(',').Select(key => Tr(Context.Data.NameOf(key))))}.", SystemMessageKind.Prompt);
             return false;
         }
         int rank = ItemCatalog.Number(name, "NeedRank");
@@ -775,11 +801,13 @@ public sealed partial class ClientSession
         if (!Items.TryGetValue(index, out ItemStack? item)) return false;
         if (item.Name == ProvisionItem) return true;
         if (TryUseSlotUnlock(ViewId.BagItems, index)) return true;
+        if (TryWearPack(ViewId.BagItems, index)) return true;
         // whistles, capture food, kits, pet medicine, pet skill books, pet bags and gear (ClientSession.PetTaming.cs)
         if (ReadDiscoveryChart(item.Name)) return true;
         if (UseCrewKit(index, item.Name)) return true;
         if (TryUsePetItem(index, item)) return true;
         if (TryUseProtectingFlag(index, item)) return true;
+        if (TryFitMermaid(item)) return true;
         if (TryLayMine(index, item)) return true;
         if (TryUseCabinet(item.Name)) return true;
         if (TryUseBuffItem(index, item)) return true;
@@ -1025,7 +1053,7 @@ public sealed partial class ClientSession
             return true;
         }
         if (view == SeaPackets.ShipEquipmentView) return SellFromShipCell(index, quantity);
-        if (OwnSlots(view) is not { } slots || !slots.TryGetValue(index, out ItemStack? item)) return true;
+        if (SaleSlots(view) is not { } slots || !slots.TryGetValue(index, out ItemStack? item)) return true;
         if (PetProtected(item)) return true;
         if (!Sellable(item.Name))
         {
@@ -1160,7 +1188,7 @@ public sealed partial class ClientSession
         _seaShortcutsShown = AtSea;
         List<object[]> rows = ShownShortcuts
             .OrderBy(pair => pair.Key)
-            .Select(pair => new object[] { pair.Key, pair.Value.Kind, ShortcutName(pair.Value) })
+            .Select(pair => new object[] { pair.Key, pair.Value.Kind, ShortcutName(pair.Value), PictureOf(Context.Data, pair.Value.Name) })
             .ToList();
         if (rows.Count > 0) Send(TablePackets.Rows(GameTables.Shortcut, rows), "(shortcuts)");
         // each bar keeps its own page: the land page ashore, the sea page at sea
@@ -1244,7 +1272,7 @@ public sealed partial class ClientSession
 
     private void TakeFrom(int view, int index, int quantity, string note)
     {
-        Dictionary<int, ItemStack> slots = OwnSlots(view)!;
+        Dictionary<int, ItemStack> slots = SaleSlots(view)!;
         ItemStack item = slots[index];
         item.Amount -= quantity;
         if (item.Amount > 0)

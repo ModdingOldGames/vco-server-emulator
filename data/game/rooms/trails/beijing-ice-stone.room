@@ -1,0 +1,42 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1995202 beijing-ice-stone trail
+state stone copy there|gone
+place entrance 0 -0.03 -19 0 0
+place packmaster 2.2 -0.026 -10 -15 0
+place lei 5.6 -0.03 1.4 190 0
+place fu -5.6 -0.03 -1.2 150 0
+place zhao -3.2 -0.03 1.6 170 0
+trigger runner use -0.6 -0.03 3.6 1.3 - - keep - - look -
+trigger well use 7.4 -0.03 7.4 1.3 - - keep - - look -
+block box 0.5 11.2 6 2.5 180 -1.03 2.87 -
+block box -1.4 6.5 5.1 1.55 0 0.09 2.24 stone=there
+block box 10.6 9 4 0.18 0 -1.13 1.02 -
+block box 14.6 13 4 0.18 90 -1.13 1.02 -
+block box 10.4 17 4.2 0.18 0 -1.13 1.02 -
+block lathe 9.8 12.2 0.744 0.744 0 -0.73 0.72 -
+block lathe 9.8 12.2 0.744 0.744 30 -0.73 0.72 -
+block lathe 9.8 12.2 0.744 0.744 60 -0.73 0.72 -
+block lathe -7.6 -0.6 0.7 0.7 0 -0.73 0.52 -
+block lathe -7.6 -0.6 0.7 0.7 30 -0.73 0.52 -
+block lathe -7.6 -0.6 0.7 0.7 60 -0.73 0.52 -
+block rock 12.956 23.89 0.491 0.491 0 -0.538 0.535 -
+block rock -16.917 17.717 0.431 0.431 0 -0.5 0.503 -
+block rock -25.785 -0.958 0.411 0.411 0 -0.459 0.52 -
+block rock -29.263 -9.116 0.478 0.478 0 -0.524 0.533 -
+block rock -31.606 9.852 0.451 0.451 0 -0.368 0.658 -
+block rock -22.553 -18.401 0.528 0.528 0 -0.52 0.596 -
+block rock 7.908 -23.936 0.476 0.476 0 -0.5 0.555 -
+block rock 6.745 23.125 0.427 0.427 0 -0.53 0.469 -
+block rock 20.025 -17.492 0.423 0.423 0 -0.48 0.513 -
+block spruce 42.091 -4.327 0.188 0.188 0 -0.545 2.955 -
+block spruce -35.966 -21.101 0.293 0.293 0 -0.514 2.986 -
+block spruce 19.582 35.121 0.291 0.291 0 -0.525 2.975 -
+block spruce 41.787 -14.994 0.18 0.18 0 -0.47 3.03 -
+block spruce 31.599 -6.786 0.274 0.274 0 -0.526 2.974 -
+block pine-old -15.477 27.013 0.425 0.425 0 -0.428 3.072 -
+block pine-old -6.141 34.371 0.369 0.369 0 -0.533 2.967 -
+block pine-old 4.246 42.303 0.4 0.4 0 -0.393 3.107 -
+block pine-old 30.654 15.86 0.342 0.342 0 -0.555 2.945 -
+block pine-old 21.297 -39.921 0.356 0.356 0 -0.422 3.078 -
+block closed 10 -4.75 0.75 0 0 -1.025 0.59 -
+ground -28 -26 0.5 113 105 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

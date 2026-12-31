@@ -25,6 +25,9 @@ public sealed class InstanceDefinition
     /// <summary>Item carried to enter from outside (the Swamp map); consumed when &lt;see cref="ConsumeEntryItem"/&gt;.</summary>
     public string EntryItem { get; set; } = "";
     public bool ConsumeEntryItem { get; set; }
+    /// <summary>Quests that lead to the first floor: while one is open, its captain gets in there without the level or the item, alone with the quest's monsters
+    /// (<see cref="Sessions.InstanceCopy.Visit"/>). The deeper floors keep every rule.</summary>
+    public List<int> FreeFor { get; set; } = [];
     /// <summary>Largest team allowed in (0 = any).</summary>
     public int TeamMax { get; set; }
     /// <summary>Only a team (two or more, playerbots count) may enter from outside: the 0.70 Ebook's "Entry requirements: ...,
@@ -43,7 +46,7 @@ public sealed class InstanceDefinition
     /// opens a team copy with the entry rules; every other way in leads into the shared scene (Soldier96 rc8 INST-01).</summary>
     public bool SharedFloors { get; set; }
     /// <summary>The instance's own loot (the 0.70 e-book's "Loot:" line, ebooktask.ini EB040701-EB040705): rolled on top of
-    /// the monster's table when a floor's boss (&lt;see cref="Sessions.InstanceDirectory.BossOf"/&gt;) dies in a team copy, never
+    /// the monster's table when a floor's boss (&lt;see cref="Sessions.InstanceDirectory.BossOf"/&gt;) dies in a copy (alone: once in a copy's lifetime), never
     /// on the shared open-world floor. The instances have no end chest: their loot comes from the monsters and the bosses
     /// (docs/research/instances-bbo-screens.md).</summary>
     public List<LootDrop> FloorBossLoot { get; set; } = [];
@@ -55,6 +58,11 @@ public sealed class InstanceDefinition
     /// (182 / 124 min), 50 % clears them in 171 of 180 and 117 of 120 min (docs/research/bbo-deep/land.md, InstanceBalanceTests).
     /// </summary>
     public int MonsterHpPercent { get; set; } = 100;
+    /// <summary>Floor bosses whose hit points this remake sets outright (monster name -> HP, instead of MonsterHpPercent of the
+    /// documented value); GameData.Load applies it.</summary>
+    public Dictionary<string, int> BossHp { get; set; } = [];
+    /// <summary>Boss rules (research070 BossRule.Key) whose summoned helpers this remake sets outright (key -> how many a wave).</summary>
+    public Dictionary<string, int> BossSummonCount { get; set; } = [];
     public string Source { get; set; } = "";
 
     public bool Has(int scene) => Floors.Contains(scene);

@@ -36,6 +36,24 @@ public sealed class GearBboWikiTests
         Assert.True(placeholder.Count == 0, "DFGMax 100: " + string.Join(", ", placeholder));
     }
 
+    /// <summary>The 76 better kinds (Broad, Light, High-Level, Rapid-fire, Accurate) beat the plain weapon of their line, and the more
+    /// skilled recipe never makes the weaker one.</summary>
+    [Client070InstallFact]
+    public void The_better_kinds_of_a_weapon_beat_the_plain_one()
+    {
+        Assert.NotNull(_fixture.Server);
+        string[][] rows = File.ReadAllLines(Path.Combine(TestEnvironment.RepositoryRoot, "data", "game", "research-070", "items", "made_weapon_variants_070.csv")).Skip(1).Select(l => l.Split(',')).ToArray();
+        Assert.Equal(76, rows.Select(r => r[0]).Distinct().Count());
+        foreach (string[] row in rows)
+        {
+            Assert.Equal(int.Parse(row[4]), ItemCatalog.Number(row[0], row[2]));
+            Assert.True(int.Parse(row[4]) >= int.Parse(row[3]), string.Join(",", row));
+        }
+        // BBO's own values
+        foreach ((string item, int attack, int skill) in new[] { ("IDName00000364", 75, 57), ("IDName00000415", 116, 67), ("IDName00000454", 68, 47), ("IDName00003555", 75, 47), ("IDName00003556", 65, 44) })
+            Assert.Equal((attack, skill), (ItemCatalog.Number(item, "AddAT"), ItemCatalog.Number(item, "NeedSkillLevel")));
+    }
+
     [ClientInstallFact]
     public void Quest_gear_never_exceeds_BBO_and_quest_jewellery_takes_BBO()
     {

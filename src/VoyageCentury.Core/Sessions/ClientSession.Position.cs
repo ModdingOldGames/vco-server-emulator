@@ -24,7 +24,8 @@ public sealed partial class ClientSession
             Character.Position = at;
             return;
         }
-        (float x, float z) = Mover.Now();
+        // who sits is saved where he gets up: the seat itself may hang over the water or stand off the walkable ground
+        (float x, float z) = _seat != null ? (_seat.StandX, _seat.StandZ) : Mover.Now();
         Character.Position = [MathF.Round(x, 2), MathF.Round(Height, 2), MathF.Round(z, 2)];
         Character.Scene = Scene;
     }

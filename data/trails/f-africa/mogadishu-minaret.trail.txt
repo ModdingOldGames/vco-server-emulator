@@ -1,0 +1,60 @@
+use ../pieces.txt
+use pieces.txt
+trail 1993709 mogadishu-minaret
+title The Lamp on the Dune
+size 56 56
+seed 7109
+climate senegal
+hour 20
+haze 0.14
+tint 1.0,1.06,1.2
+music 1013_1.ogg
+sound SE4052 0 30 40
+# moonlight: the crest of a great smooth dune; the top of a white tower looks out of it as high as a knee, with small arches and a lamp
+hills 0.5 15
+far 6
+level 0 5 5 soft=16 up=3.2
+hump -32 24 10.74 3.72
+hump -28.4 20.4 9.58 5.11
+hump -24.8 16.8 7.77 5.9
+hump -21.2 13.2 10.43 5.9
+hump -17.6 9.6 10.03 5.11
+hump -14 6 7.7 3.72
+hump 14 20 10.74 3.47
+hump 17.6 16.4 9.58 4.77
+hump 21.2 12.8 7.77 5.5
+hump 24.8 9.2 10.43 5.5
+hump 28.4 5.6 10.03 4.77
+hump 32 2 7.7 3.47
+hump -18 -16 8.79 2.48
+hump -22 -18 7.84 3.81
+hump -26 -20 6.36 3.81
+hump -30 -22 8.54 2.48
+layer sand SCENE/ays004.bmp metres=5 tint=0.62,0.6,0.5
+layer path SCENE/di01.bmp metres=4
+path 2.6 : 5 -38 | 4 -24 | 1 -12 | 0 -2
+set tower 0 5.6 turn=0
+  lathe SCENE/assd004.bmp 0 -1.4 0 sides=28 metres=2 tint=1.3,1.27,1.18 : 1.3 0 | 1.3 2.02 | 1.42 2.06 | 1.42 2.18 | 1.3 2.2 | 1.16 2.2 | 1.16 1.5 | 0 1.5
+  arch SCENE/assd004.bmp SCENE/night.bmp 1.24 0.02 0.4 0.36 0.42 0.07 stones=0.06 turn=72
+  arch SCENE/assd004.bmp SCENE/night.bmp 1.24 0.02 -0.4 0.36 0.42 0.07 stones=0.06 turn=108
+  arch SCENE/assd004.bmp SCENE/night.bmp 0.76 0.02 -1.05 0.36 0.42 0.07 stones=0.06 turn=144
+  arch SCENE/assd004.bmp SCENE/night.bmp 0 0.02 -1.3 0.36 0.42 0.07 stones=0.06 turn=180
+  arch SCENE/assd004.bmp SCENE/night.bmp -1.24 0.02 -0.4 0.36 0.42 0.07 stones=0.06 turn=252
+  arch SCENE/assd004.bmp SCENE/night.bmp -1.24 0.02 0.4 0.36 0.42 0.07 stones=0.06 turn=288
+  arch SCENE/assd004.bmp SCENE/night.bmp -0.76 0.02 1.05 0.36 0.42 0.07 stones=0.06 turn=324
+  arch SCENE/assd004.bmp SCENE/night.bmp -0.79 -0.1 -1.08 0.66 0.66 0.14 stones=0.08 turn=216
+  box SCENE/assd004.bmp -0.88 0.02 -1.21 0.56 0.05 0.3 turn=216 metres=1 tint=1.3,1.27,1.18 block=no
+  box SCENE/assd004.bmp -0.87 0.09 -1.2 0.56 0.05 0.21 turn=216 metres=1 tint=1.3,1.27,1.18 block=no
+  box SCENE/assd004.bmp -0.86 0.16 -1.18 0.56 0.05 0.12 turn=216 metres=1 tint=1.3,1.27,1.18 block=no
+  lathe SCENE/assd004.bmp 0 0.05 0 sides=16 metres=2 tint=1.3,1.27,1.18 block=no : 0.5 0 | 0.46 0.62 | 0.52 0.66 | 0.4 0.86 | 0.16 1.08 | 0.05 1.16 | 0.05 1.3 | 0 1.34
+  lathe SCENE/dd025.bmp -0.36 0.8 -1.18 sides=10 metres=0.3 tint=0.9,0.55,0.38 block=no : 0.06 0 | 0.13 0.05 | 0.12 0.09 | 0 0.08
+  lamp flames -0.36 0.89 -1.2 0.2 1
+  lamp fire -0.36 1.2 -1.7 8 1.3
+end
+scatter tuft 14 0 0 27 beyond=15 keep=2 apart=2 size=0.9,1.6 tint=1.5,1.3,0.8 block=no
+place entrance 3.6 -25 -8
+place packmaster 3.4 -10 345
+thing tower 0 2.6 0.8 kind=look
+thing lamp 1.7 3.1 0.9 kind=look
+thing stair -1.6 2.9 0.8 kind=look
+thing sand -5.4 1.4 1.4 kind=look

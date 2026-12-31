@@ -120,6 +120,7 @@ public static class CommandHelp
         new("/roman", "world", "open|close", "/roman open", "Opens or closes the Roman Arena."),
         new("/fleetbattle", "world", "start|stop|status", "/fleetbattle start", "Starts or ends the Oslo Fleet Contention."),
         new("/growcrops", "world", "[seconds]", "/growcrops 600", "Makes your plants grow."),
+        new("/overland", "world", "start <trip> <stops> [encounter]", "/overland start athens 5", "Sets out on an overland expedition, if wanted at a given encounter."),
         new("/roomstate", "world", "\n<name> <value>", "/roomstate", "Shows or sets the state of a room the project built itself."),
 
         new("/botstall", "bots", "[number] [minutes]", "/botstall 3 20", "Lets bots open booths around you."),

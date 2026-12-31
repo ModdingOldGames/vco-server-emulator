@@ -227,6 +227,7 @@ public sealed partial class ClientSession
         info = Commands.TypedText.Cut(info, StallInfoLength);
         if (info.Length == 0) info = $"{Name}'s stall";
         StopSmoking();
+        BreakOffCraft();
         StallOpen = true;
         SetProperty("StallInfo", info, visibleToOthers: true);
         SetProperty("SelectState", StallState, visibleToOthers: true);
@@ -322,6 +323,7 @@ public sealed partial class ClientSession
         owner.CreditSale(cost, amount, Name);
         entry.Done += amount;
         owner.StallProgress(index, entry);
+        owner.Deed("lot");
         Save();
         owner.Save();
         Economy.MarketLedger.Of(Context).Record(Economy.MarketLedger.Stall, entry.Name, amount, entry.Price, Scene, owner.Name, Name, copy: sold);
@@ -368,6 +370,7 @@ public sealed partial class ClientSession
         CreditSale(cost, amount, buyer.Name);
         entry.Done += amount;
         StallProgress(index, entry);
+        Deed("lot");
         Save();
         Economy.MarketLedger.Of(Context).Record(Economy.MarketLedger.Stall, entry.Name, amount, entry.Price, Scene, Name, buyer.Name, copy: sold);
         Log.Info(Tag, $"{buyer.Name} (away) buys {amount} x {entry.Name} for {cost} from the stall of {Name}");
@@ -390,7 +393,7 @@ public sealed partial class ClientSession
         if (cost > owner.Money)
         {
             SystemMessage($"{owner.Name} does not have enough money.");
-            owner.TellStallMissed(Name, slot, $"{Name} wanted to sell you {amount} x {Context.Data.NameOf(item.Name)}, but you do not have the {cost} silver.");
+            owner.TellStallMissed(Name, slot, $"{Name} wanted to sell you {amount} x {Context.Data.NameOf(item.Name)}, but you do not have the {cost:N0} silver.");
             return;
         }
         if (Money + cost > int.MaxValue) return;
@@ -412,7 +415,7 @@ public sealed partial class ClientSession
         owner.StallProgress(slot, entry);
         Save();
         owner.Save();
-        owner.SystemMessage($"{Name} sold you {amount} x {Context.Data.NameOf(name)} for {cost} silver.");
+        owner.SystemMessage($"{Name} sold you {amount} x {Context.Data.NameOf(name)} for {cost:N0} silver.");
         Economy.MarketLedger.Of(Context).Record(Economy.MarketLedger.BuyStall, name, amount, entry.Price, Scene, Name, owner.Name, copy: sold);
         Log.Info(Tag, $"{Name} sells {amount} x {name} for {cost} to the stall of {owner.Name}");
     }
@@ -438,17 +441,18 @@ public sealed partial class ClientSession
         {
             long silver = (long)entry.Done * entry.Price;
             string article = Context.Data.NameOf(entry.Name);
-            SystemMessage(entry.Buying ? $"Your booth bought {entry.Done} x {article} for {silver} silver." : $"Your booth sold {entry.Done} x {article} for {silver} silver.");
+            SystemMessage(entry.Buying ? $"Your booth bought {entry.Done} x {article} for {silver:N0} silver." : $"Your booth sold {entry.Done} x {article} for {silver:N0} silver.");
             if (entry.Buying) spent += silver;
             else earned += silver;
         }
-        if (earned > 0 || spent > 0) SystemMessage($"Your booth is closed: {earned} silver earned, {spent} silver spent.");
+        if (earned > 0 || spent > 0) SystemMessage($"Your booth is closed: {earned:N0} silver earned, {spent:N0} silver spent.");
     }
 
     /// <summary>What a purchase list may ask for: an article of the bag that a player can hold and hand over.</summary>
     public static bool BoothArticle(ServerContext context, string name)
         => context.Data.Items.Goods.ContainsKey(name)
            && (name == FoundGoods.Wool || ItemCatalog.Text(name, "GoodsType") is not ("Logbook" or "Task" or "Trade Goods"))
+           && ItemCatalog.Number(name, "Binding") != 1
            && !context.Data.CashShop.IsBlocked(name);
 
     /// <summary>"BoothFind &lt;text&gt;": the articles of that name in the player's language, for the purchase list

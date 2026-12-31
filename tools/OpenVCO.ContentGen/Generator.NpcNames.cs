@@ -57,6 +57,7 @@ public sealed partial class Generator
         // made by the server (GameData, PetCatalog, GameEvents, JewelExchange)
         ["Apothecary"] = "Apothecary",
         ["Pet Merchant"] = "Pet Merchant",
+        ["Stable Keeper"] = "Stable Keeper",
         ["Fleet Contention Envoy"] = "Fleet Contention Envoy",
         ["Gold Exchange Staff"] = "Gold Exchange Clerk",
         ["Mayan Jeweler"] = "Jeweler",
@@ -206,6 +207,14 @@ public sealed partial class Generator
             {
                 int scene = m.GetProperty("Scene").GetInt32();
                 Add(new NpcNameSubject(m.GetProperty("Id").GetInt32().ToString(System.Globalization.CultureInfo.InvariantCulture), scene, m.GetProperty("Name").GetString() ?? "", 0, PlaceOfScene(scene), null, ""));
+            }
+        JsonElement stables = ReadJson("pack-animals.json");
+        if (stables.TryGetProperty("Keepers", out JsonElement keepers))
+            foreach (JsonElement k in keepers.EnumerateArray())
+            {
+                int scene = k.GetProperty("Scene").GetInt32();
+                Add(new NpcNameSubject(k.GetProperty("Id").GetInt32().ToString(System.Globalization.CultureInfo.InvariantCulture), scene, "Stable Keeper",
+                    k.TryGetProperty("Model", out JsonElement km) ? km.GetInt32() : 0, PlaceOfScene(scene), null, ""));
             }
         JsonElement jewel = ReadJson("jewel-exchange.json");
         if (jewel.TryGetProperty("Npcs", out JsonElement jewellers))

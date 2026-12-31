@@ -144,12 +144,15 @@ public static partial class GuideTables
             QuestKind.Earn => $"carry {Cell(quest.Count)} silver",
             QuestKind.Visit => $"go to {context.Scene(quest.Scene)}",
             QuestKind.Board => $"board and take {quest.Count} {quest.TargetName}",
+            QuestKind.Hear => "hear the people of the three companies, then choose one of them or none",
+            QuestKind.Join => "sign on with a company",
+            QuestKind.Expedition => $"go on the expedition {quest.TargetName}",
             QuestKind.Dig => quest.Item.Length > 0 ? $"dig up {context.Name(quest.Item)} at a marked spot" : "dig at a marked spot",
             _ => "",
         };
         if (quest.Kind == QuestKind.Kill && quest.Requires.Count > 0) text += " and bring " + Items(quest.Requires);
         if (quest.ExactSilver > 0) text += $", with exactly {Cell(quest.ExactSilver)} silver in the purse";
-        if (quest.Sailors > 0) text += $", with {quest.Sailors} sailors aboard";
+        if (quest.Sailors > 0) text += $", with {quest.Sailors} sailors aboard (a full crew, if your ship holds fewer)";
         if (quest.Id == ClientSession.ProfessionQuestId) text = "optional: choose a profession (Ctrl+S) when you are ready, then " + text;
         return text.Length > 0 ? char.ToUpperInvariant(text[0]) + text[1..] : text;
     }
@@ -164,8 +167,10 @@ public static partial class GuideTables
         int first = int.TryParse(args, NumberStyles.Integer, CultureInfo.InvariantCulture, out int f) && f > 0 ? f : ClientSession.ProfessionQuestId;
         var rows = new List<object?[]>();
         var seen = new HashSet<int>();
-        for (QuestDefinition? quest = context.Quests.Find(first); quest != null && seen.Add(quest.Id) && rows.Count < 60;
-             quest = quest.Next != 0 ? context.Quests.Find(quest.Next) : null)
+        // a step beside the chain is told where it is offered (QuestDefinition.After)
+        QuestDefinition? After(QuestDefinition quest) => (context.Quests.StepAfter(quest.Id) is { WaitsFor: "" } beside ? beside : null) ?? context.Quests.Find(quest.Next)
+            ?? (quest.After != 0 && context.Quests.Find(quest.After) is { } before ? context.Quests.Find(before.Next) : null);
+        for (QuestDefinition? quest = context.Quests.Find(first); quest != null && seen.Add(quest.Id) && rows.Count < 60; quest = After(quest))
         {
             long profession = (quest.Skill == "PROFESSION" && quest.Kind != QuestKind.Skill ? quest.Experience : 0)
                 + quest.SkillRewards.GetValueOrDefault("PROFESSION");

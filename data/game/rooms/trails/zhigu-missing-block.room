@@ -1,0 +1,51 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1995111 zhigu-missing-block trail
+place entrance 0 -0.08 -20 0 0
+place packmaster 2.2 -0.02 -10 -15 0
+place kuang 1.6 -0.02 5.1 200 0
+place qiu 3.8 -0.02 -0.4 215 0
+trigger good use 0.2 -0.02 8.3 1 - - keep - - look -
+trigger bad use -3.5 -0.02 5 1 - - keep - - look -
+trigger spoilt use -1.6 -0.02 1.4 0.9 - - keep - - look -
+block box -8.2 3 6 0.18 90 -1.12 2.28 -
+block box 8.2 3 6 0.18 90 -1.12 2.28 -
+block box -5.6 -3.4 2.7 0.18 0 -1.12 1.98 -
+block box 5.6 -3.4 2.7 0.18 0 -1.12 1.98 -
+block box 0 12.6 6.5 2.7 180 -1.02 3.28 -
+block block 2.7 3.4 1.1 0.5 348 -0.52 0.73 -
+block willow -10.8 8.6 0.36 0.36 0 -0.52 2.98 -
+block jars -6.898 0.195 0.8 0.8 0 -0.52 2.98 -
+block broadleaf 10.889 8.57 0.216 0.216 0 -0.52 2.98 -
+block broadleaf 9.631 7.078 0.216 0.216 0 -0.52 2.98 -
+block willow 20.914 -27.212 0.363 0.363 0 -0.521 2.979 -
+block willow -1.346 40.301 0.318 0.318 0 -0.322 3.178 -
+block willow -14.297 -30.353 0.4 0.4 0 -0.528 2.972 -
+block willow 8.742 30.251 0.335 0.335 0 -0.513 2.987 -
+block willow 27.162 7.007 0.334 0.334 0 -0.505 2.995 -
+block willow -23.902 -28.933 0.292 0.292 0 -0.488 3.012 -
+block willow -26.511 17.49 0.354 0.354 0 -0.523 2.977 -
+block willow 27.851 -6.113 0.328 0.328 0 -0.506 2.994 -
+block broadleaf -22.342 -13.083 0.27 0.27 0 -0.502 2.998 -
+block broadleaf -20.999 -11.05 0.27 0.27 0 -0.502 2.998 -
+block broadleaf 27.248 21.592 0.25 0.25 0 -0.479 3.021 -
+block broadleaf 28.557 23.433 0.25 0.25 0 -0.479 3.021 -
+block broadleaf 16.962 -38.569 0.235 0.235 0 -0.454 3.046 -
+block broadleaf 15.929 -36.718 0.235 0.235 0 -0.454 3.046 -
+block broadleaf 40.534 2.649 0.194 0.194 0 -0.412 3.088 -
+block broadleaf 40.424 4.398 0.194 0.194 0 -0.412 3.088 -
+block broadleaf 35.488 -15.627 0.221 0.221 0 -0.505 2.995 -
+block broadleaf 36.608 -13.973 0.221 0.221 0 -0.505 2.995 -
+block broadleaf -38.341 -16.156 0.228 0.228 0 -0.436 3.064 -
+block broadleaf -39.476 -17.872 0.228 0.228 0 -0.436 3.064 -
+block pine-old -43.372 7.699 0.409 0.409 0 -0.269 3.231 -
+block pine-old 30.66 30.968 0.311 0.311 0 -0.506 2.994 -
+block pine-old -30.246 29.933 0.339 0.339 0 -0.496 3.004 -
+block closed -6.5 5.75 0.25 0 0 -1.02 0.58 -
+block closed 6 5.75 0.25 0 0 -1.02 0.58 -
+block closed -5.5 6.25 0.25 0 0 -1.02 0.58 -
+block closed 5 6.25 0.25 0 0 -1.02 0.58 -
+block closed -4.5 6.75 0.25 0 0 -1.02 0.58 -
+block closed 4 6.75 0.25 0 0 -1.02 0.58 -
+block closed -3.5 7.25 0.25 0 0 -1.02 0.58 -
+block closed 3.5 7.25 0.25 0 0 -1.02 0.58 -
+ground -23 -24 0.5 93 97 7ZlfctQwDMZj7w594Qg8cBRe6LGAo3GUnqTL2LKlT7KSzR+XYQapbdo6yS/KZ9mytZ+WJS3lJ/Gh/gvWG+mY6Ye/26FbJhoj6OZOhhP1RjjLbZl4ja7g7BD7A9/gY7uvNcPLZIE38sAHL8FrpQrdk3y4wlo6kDScMf2Oyk7yxAI3UAMncMbXXmHXRoEvOd+NGOKFK4/A68H2UxrgA9hFl9hJyvFyEd3d+rMcbxru9OPIbs3G8QaHt1Xwe757AejSJRpEdAWvstw03AtuLxQk0lbhy03BuyzlCuMv9dfgN47XrPhVlhG+LgzfZQcgvBrHRLLwUfPxHUqcD+MP6azdAAfXQYmkHG+u40Ofwu9FFyNLD1rqr84ZHPd00bLcq+aO6kSnEzxzUX8OY5inbIrzG8CrLBqPUzUMPg6W+jz1qiLmjcd/LppDrgC6jRZSXc+okHNYQB3nBIcZRkUzqO7BsWPIjXRrwqVcXCeyCFPmZIajwGtwTAdqVrzXObd2Kr2dGYi9SzfhIAzNm130OrfUSG3CV8cRXhtNMNZAksEGcJPmSHN2vsO7nNyj+EYOXGYA6b3Grq5XOsNbSPPLw3zrwN0M1gOR4UMKN3HuwNUoqeMAfrdwacmaogXgZlGhhO6h6OYE9L+vBPQUwl67cLl/yyRknAkXf/U+1Su/bXjXXSYqi8c0ARGxi83KA8edYcdH72DbjKU9FylcXfbS1z3kyeekyXDQa2RgX6NzcCOmrOZkoLhBtR+/x8dJdBN6F+AjvUiipwSVCk/DgaKWj2pYnaeDi3qhdDZogN6Xs+w9B/vFiIQ0sTJmm70u37do9jQMRpxpeYGgH/a6yR7PQ3rDrMxw9SJH4X2UJicUr8MZJA+ZCCdnxzAf2WdkwcSpU8gA344WFy4pn/a44vgkuNl8uo6fkkXgvbDQPb8KH0SX5dYE+GJ2s+j4JLidUmi9NwOupnBuK+yLcS5o3u41XSbAwWtVkiH2NLjeqFZZZsHb6pTx8+BcUIHN1ww4OM77Nd5rzoCD2kkW2FPgWBWoaX8ifKhOy4bMBvqZWbHtUbml/j8ProolXBCaATeOc7TUPfZ1ODuet+FHTWo87LuCn18qoiqouRQHrsM1G4sHF1134Lj2hVLVebjdDMky9xS9re8F3optin+S3mdahmNlj/9Un3MdYwtd4Iou65kjdJU4e3FqgPdLj23pYDuu4fk6PdkxhAVHOWMrO0fZGl56cK28so8uznBWxmLmevFmBx53yZInqu8bn2fupKuNj4pz+LBn6+Ytvj6PqrDmW1WtYcdnzxK/CwyOl8T5BO4XruAc1OCa6lLh9VVvHdQ3ISvotAKX7rR0I6F1XhfyJLsYOKY5Olr36vNxWHmOWzhP6DyIfNXZgRVR5Et3KPajjkgJWpNTsEaIGRd1ZPCI127bNO5/oq4iHT7eUT2ZN+DSkbhTwAVaf11cD2VdEGVhVO9Ih6E7fatg4SCG9yk4KE5PgDpV3oSjjOBHfiY5XNfn/U24jsEtzfUCoedx3BRrOD8greFVSJnBQLMZFAtkPvcuDwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLCwsLC/v/7PHUfsrFby/y949o/gebfy3L8g2ab2cgv6H5CzQnt/mw358/6uWPNX9d6Mde/f54vLTmN4r+D29e/vrLn2t+fz5b/AE=

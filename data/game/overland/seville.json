@@ -1,0 +1,2638 @@
+{
+  "Key": "seville",
+  "Name": "The Marshes of Seville",
+  "Region": "b",
+  "Level": 28,
+  "Waymaster": {
+    "Name": "Inés",
+    "Model": 3201010,
+    "Scene": 1012001,
+    "X": 7,
+    "Y": 4.53,
+    "Z": 6.2,
+    "Facing": 3500,
+    "Greeting": "Everybody who comes to Seville wants to go to the Indies. Hardly anybody wants to go to Coria, and that's only three hours away. - She points down the river. - Bulls, orange water, a ship in a field. You don't even need a licence.",
+    "Rules": [
+      "Curro takes the mules. When a stop's done he asks whether you want to go on, or home. What you've found is yours, either way. The mules would always say home. He doesn't ask them.",
+      "Where the road forks he tells you what he's heard. He believes about half of it. Which half, he won't say.",
+      "A number beside an answer is how many times out of a hundred it goes well. Don't be too proud of a ninety. The bull hasn't read it.",
+      "If you're all lying on the ground, it's over. Curro lifts you on to the mules and brings you back to me. He's always very polite about it. That's the worst thing.",
+      "Do a stop a second time, and you learn a quarter of what you learnt the first time. Once you've walked a road to its end, all of it counts in full again. But then they'll be stronger out there, too."
+    ]
+  },
+  "Packmaster": {
+    "Name": "Curro",
+    "Model": 3201018,
+    "Greeting": "Bread, water, a blanket each, and a lemon against the heat. If something's lying in the grass, walk round it. If it gets up, stand still. Shall we?"
+  },
+  "Stops": [
+    {
+      "Key": "seville-book-in-the-wall",
+      "Name": "The Book in the Wall",
+      "Kind": "people",
+      "Map": 1991701,
+      "Landform": "farmhouse with a lemon tree",
+      "Hearsay": "A farmer's found a book in his wall. He's sleeping in the stable now, and the cow's sleeping in the house.",
+      "Piece": "OVR1705",
+      "Arrive": "That village used to have other people in it. They were sent away, all of them, in one spring. He got the house cheap. Nobody's ever asked him whether he sleeps well.",
+      "People": [
+        {
+          "Id": "blas",
+          "Name": "Blas",
+          "Title": "Farmer, Sleeps in the Stable",
+          "Model": 3201017,
+          "Page": "blas"
+        },
+        {
+          "Id": "catalina",
+          "Name": "Catalina",
+          "Title": "Gleans the Olives",
+          "Model": 3201026,
+          "Page": "catalina"
+        }
+      ],
+      "Things": {
+        "wall": "wall",
+        "tree": "tree"
+      },
+      "Talk": [
+        {
+          "Id": "blas",
+          "Who": "blas",
+          "Says": "I only wanted to put in a shelf. - He's holding it with the fire tongs. - Look at it! It runs the wrong way, and it's all hooks. What if it's a curse? What if I've been living in it for twelve years?",
+          "Instead": [
+            {
+              "When": "book-over",
+              "Says": "- He's looking at the wall, as one looks at a neighbour. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Catalina can read it to you.",
+              "To": "read",
+              "When": "book-catalina&!book-over"
+            },
+            {
+              "Text": "Put it back. It isn't yours.",
+              "To": "back",
+              "When": "!book-over"
+            },
+            {
+              "Text": "Give it to me. I'll take it away.",
+              "To": "take",
+              "When": "!book-over"
+            },
+            {
+              "Text": "Leave the cow in the house, for now.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "catalina",
+          "Who": "catalina",
+          "Says": "- She looks at the book, and then at her hands. - My grandmother wrote like that. If one sits beside somebody long enough, it comes by itself. - She lowers her voice. - I've never told anybody. Whom would I have told?",
+          "Instead": [
+            {
+              "When": "book-over",
+              "Says": "- She's moving her lips. She sees you looking, and nods. -"
+            }
+          ],
+          "Do": {
+            "Learn": "book-catalina"
+          },
+          "Answers": [
+            {
+              "Text": "He's more afraid of it than you are.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "wall",
+          "Says": "A hole between two stones, lined with straw, and exactly as big as the book. Nobody was throwing anything away here. Somebody meant to come back."
+        },
+        {
+          "Id": "tree",
+          "Says": "An old lemon tree, with leaves, and with thorns, and without a single lemon. Round the trunk there's a ring of stones. It's full of earth."
+        },
+        {
+          "Id": "read",
+          "Who": "catalina",
+          "Says": "- She reads slowly, with her finger, from right to left. - For a cough: honey. For my daughter's wedding: forty almond cakes. - Blas puts down the tongs. - But that's Spanish, he says. - Yes, says Catalina. They were from here. - She turns the page. - The lemon tree wants its water in the ring, and in the evening. Otherwise it sulks.",
+          "Do": {
+            "Learn": "book-over",
+            "End": "read"
+          }
+        },
+        {
+          "Id": "back",
+          "Who": "blas",
+          "Says": "You put it in the way it was, and he sets the stone in front of it. He does it carefully, because he's afraid. - And if somebody comes for it? he asks. - Then you'll be at home, you say.",
+          "Do": {
+            "Learn": "book-over",
+            "End": "back",
+            "Set": {
+              "wall": "shut"
+            }
+          }
+        },
+        {
+          "Id": "take",
+          "Who": "blas",
+          "Says": "- He lets go at once. Catalina has stood up. - Away where? she asks. - You don't know that yourself. She holds out her basket. You lay it in, and she pulls the olives over it, like a blanket.",
+          "Do": {
+            "Learn": "book-over",
+            "End": "gone"
+          }
+        }
+      ],
+      "Ends": {
+        "read": {
+          "Pay": 100,
+          "Say": "In autumn there are nine lemons. Blas puts the first one into the wall, beside the book. The stone's loose now. One can take it out."
+        },
+        "back": {
+          "Pay": 80,
+          "Say": "He sleeps in the house again. In the evenings he says good night to the wall. It costs nothing, he says."
+        },
+        "gone": {
+          "Pay": 60,
+          "Say": "Blas has been told that it's gone. It's three doors further on. In the evenings one can hear somebody reading there, very quietly."
+        }
+      }
+    },
+    {
+      "Key": "seville-whose-blossom",
+      "Name": "Whose Blossom Falls in the Lane",
+      "Kind": "people",
+      "Map": 1991702,
+      "Landform": "lane under a convent wall",
+      "Hearsay": "Somebody's sweeping the lane, and somebody on the wall's telling her to stop. It smells so good that one would like to join in.",
+      "Piece": "OVR1704",
+      "Arrive": "In April the whole town smells of it. People get married, and can't say why. - He breathes in. - Water made from that blossom costs more than wine.",
+      "People": [
+        {
+          "Id": "mencia",
+          "Name": "Mencia",
+          "Title": "Makes Orange Water",
+          "Model": 3201075,
+          "Page": "mencia"
+        },
+        {
+          "Id": "beatriz",
+          "Name": "Sister Beatriz",
+          "Title": "On a Ladder",
+          "Model": 3201040,
+          "Page": "beatriz"
+        }
+      ],
+      "Things": {
+        "drum": "drum",
+        "lane": "lane"
+      },
+      "Talk": [
+        {
+          "Id": "mencia",
+          "Who": "mencia",
+          "Says": "It's their tree. But it's my lane, and that's where it's lying. - She goes on sweeping. - I've got a still, and customers who faint if they don't get it. They've got a tree. I've got a broom.",
+          "Instead": [
+            {
+              "When": "blossom-over",
+              "Says": "- She's stopped sweeping. She's only smelling. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Put it in the drum, and see what comes back.",
+              "To": "turn",
+              "When": "blossom-drum&!blossom-over"
+            },
+            {
+              "Text": "Hang up a sheet. Then it won't fall at all.",
+              "To": "sheet",
+              "When": "!blossom-over"
+            },
+            {
+              "Text": "Bless you.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "beatriz",
+          "Who": "beatriz",
+          "Says": "The king's law says that what falls from my tree is mine, and that I may go in next door and fetch it. - One only sees her head. - My rule says that I mayn't set foot outside until I die. So I've been asking her. Since Palm Sunday.",
+          "Instead": [
+            {
+              "When": "blossom-over",
+              "Says": "- The ladder's still standing there. She only comes up to say good evening now. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "What does the law say, exactly?",
+              "To": "fruit",
+              "When": "!blossom-over",
+              "Check": {
+                "Skills": [
+                  "SKILL_SPEECHCRAFT"
+                ]
+              },
+              "Else": "wind"
+            },
+            {
+              "Text": "Be careful on that ladder.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "drum",
+          "Says": "A wooden drum in the wall, open on one side. One puts something in and turns it, and it's inside. Neither sees the other.",
+          "Do": {
+            "Learn": "blossom-drum"
+          }
+        },
+        {
+          "Id": "lane",
+          "Says": "White, as far as the corner. The wind takes a handful from the tree, thinks about it, and puts it down on the other side."
+        },
+        {
+          "Id": "turn",
+          "Who": "mencia",
+          "Says": "The drum creaks round, full of white. For a while there's nothing. Then it comes back, with a cake on it, and a note: how long does one boil it? - Two hours! calls Mencia, through the wood. - The next question's already on its way.",
+          "Do": {
+            "Learn": "blossom-over",
+            "End": "turn"
+          }
+        },
+        {
+          "Id": "sheet",
+          "Who": "mencia",
+          "Says": "One end's tied to the wall, and the other to Mencia's door. Now nothing falls in the lane, or in the garden. It lies in between, and it's getting heavy. - And whose is it now? asks Sister Beatriz.",
+          "Do": {
+            "Learn": "blossom-over",
+            "End": "sheet",
+            "Set": {
+              "lane": "sheet"
+            }
+          }
+        },
+        {
+          "Id": "fruit",
+          "Who": "beatriz",
+          "Says": "- She has fetched the book. - Fruit, she reads. It says fruit. - She looks at the blossom, for quite a while. - Then it isn't mine until it's an orange. - And what's lying here won't ever be one, says Mencia. - Both of them look at the tree, as if it had been listening.",
+          "Do": {
+            "Learn": "blossom-over",
+            "End": "fruit"
+          }
+        },
+        {
+          "Id": "wind",
+          "Who": "beatriz",
+          "Says": "- She has fetched the book. She reads out all of it. When she's got as far as pigs it's getting dark, and the wind has settled the matter. The lane's clean, right down to the river.",
+          "Do": {
+            "Learn": "blossom-over",
+            "End": "wind"
+          }
+        }
+      ],
+      "Ends": {
+        "turn": {
+          "Pay": 100,
+          "Say": "By May there are two stills, one on each side of the wall. The two have never seen each other. They know each other's cough."
+        },
+        "sheet": {
+          "Pay": 80,
+          "Say": "They empty it together, every evening, one from above and one from below. The bishop's been asked whether the sheet is inside or outside. He's thinking about it."
+        },
+        "fruit": {
+          "Pay": 80,
+          "Say": "Mencia sweeps, and leaves the low branches in peace. In winter a basket of oranges comes over the wall, on a string."
+        },
+        "wind": {
+          "Pay": 60,
+          "Say": "They've agreed on one thing: one shouldn't read out laws in a wind."
+        }
+      }
+    },
+    {
+      "Key": "seville-ship-in-the-barley",
+      "Name": "The Ship in the Barley",
+      "Kind": "people",
+      "Map": 1991703,
+      "Landform": "barley field beside the old river bed",
+      "Hearsay": "There's a ship standing in a barley field. The watch called down to me, and asked how deep it was.",
+      "OnlyHere": "Seville alone might unload the ships of the Indies, eighty kilometres up a river that was silting up and changing its bed. No other city of the plan has a ship that is by law still at sea.",
+      "Piece": "OVR1703",
+      "Arrive": "In January the river was here. Then it thought better of it. - He points to a line of water, a long way off. - A ship from the Indies may only unload in Seville, and nobody gets off before the clerk has been on board. So by law they're still at sea.",
+      "People": [
+        {
+          "Id": "gines",
+          "Name": "Gines",
+          "Title": "Bosun, on Board",
+          "Model": 3201020,
+          "Page": "gines"
+        },
+        {
+          "Id": "robles",
+          "Name": "Robles",
+          "Title": "Clerk, on Land",
+          "Model": 3201063,
+          "Page": "robles"
+        },
+        {
+          "Id": "leonor",
+          "Name": "Leonor",
+          "Title": "It's Her Barley",
+          "Model": 3201077,
+          "Page": "leonor"
+        }
+      ],
+      "Things": {
+        "ship": "ship",
+        "trough": "trough"
+      },
+      "Talk": [
+        {
+          "Id": "gines",
+          "Who": "gines",
+          "Says": "- He's standing in the barley, on a plank. The plank's tied to the ship. - I'm on board, he says. A hundred and twelve days now. Calm sea. A little yellow. - She bakes on Saturdays. One can smell it from the deck.",
+          "Instead": [
+            {
+              "When": "ship-over",
+              "Says": "- He's chewing, with his eyes shut. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Hold your course.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "robles",
+          "Who": "robles",
+          "Says": "I'm to inspect her as soon as I come alongside. In a boat of the House of Trade. It says so: in a boat. I've got a boat. - He points to the horizon. - It's on the river.",
+          "Instead": [
+            {
+              "When": "ship-over",
+              "Says": "- He's writing. One can see that he's enjoying it. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "The pigs over there are eating out of a boat.",
+              "To": "boat",
+              "When": "ship-trough&!ship-over",
+              "Check": {
+                "Skills": [
+                  "SKILL_SHIPBUILDING"
+                ]
+              },
+              "Else": "leak"
+            },
+            {
+              "Text": "A fine boat, no doubt.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "leonor",
+          "Who": "leonor",
+          "Says": "I've sown round them. - She's leaning on a broom. - They mean well. They call down to me when it's going to rain. But they've been looking at my oven for sixteen weeks, and I mayn't so much as sell them a crust.",
+          "Instead": [
+            {
+              "When": "ship-over",
+              "Says": "- She's got flour on her arms, up to the elbow. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Ships meet at sea, and sell each other bread.",
+              "To": "bread",
+              "When": "!ship-over"
+            },
+            {
+              "Text": "Mind the anchor.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "ship",
+          "Says": "She's leaning a little. The barley comes up to the gunports, and there's a stork in the crow's nest. Forty men are looking over the rail, all in the direction of the oven."
+        },
+        {
+          "Id": "trough",
+          "Says": "Beside the sty stands an old rowing boat, and three pigs are eating out of it. On the stern one can still read: House of Trade.",
+          "Do": {
+            "Learn": "ship-trough"
+          }
+        },
+        {
+          "Id": "boat",
+          "Who": "robles",
+          "Says": "You stop two seams, and tip out the pigs. The oxen pull. He comes through the barley, bolt upright, with his pen, and three pigs walk behind him. - Boat ahoy! shouts Gines, much too loudly.",
+          "Do": {
+            "Learn": "ship-over",
+            "End": "port"
+          }
+        },
+        {
+          "Id": "leak",
+          "Who": "robles",
+          "Says": "In the first ditch it turns out how well you stopped the seams. Robles is sitting in the water up to his belt, holding his list over his head. - But I'm afloat! he calls. You're all witnesses!",
+          "Do": {
+            "Learn": "ship-over",
+            "End": "wet"
+          }
+        },
+        {
+          "Id": "bread",
+          "Who": "leonor",
+          "Says": "- She thinks about it. Then she ties her apron to the broom, takes the basket, and walks past, quite close, from left to right. - Ahoy! calls Gines. His voice isn't quite steady. What ship? - The Leonor, says Leonor. With bread.",
+          "Do": {
+            "Learn": "ship-over",
+            "End": "bread"
+          }
+        }
+      ],
+      "Ends": {
+        "port": {
+          "Pay": 100,
+          "Say": "It says on the list: port, Leonor's. Depth, none. Bread, very good. The stork has been entered as crew."
+        },
+        "wet": {
+          "Pay": 80,
+          "Say": "It counts. Seville asked how high the water had been. Up to the belt, he wrote. That's enough for a small harbour."
+        },
+        "bread": {
+          "Pay": 80,
+          "Say": "She sails past every Saturday. The clerk has put her down as a small vessel, always punctual, and handled well."
+        }
+      }
+    },
+    {
+      "Key": "seville-word-he-may-not-write",
+      "Name": "A Word He May Not Write",
+      "Kind": "people",
+      "Map": 1991704,
+      "Landform": "smithy at the end of a village",
+      "Hearsay": "A clerk's sitting in front of the smithy, and hasn't written anything for two hours. And there's a queue.",
+      "Piece": "none",
+      "Arrive": "There's a law. It says that certain people don't exist any more, and that nobody may use the word for them. And then it says that somebody has to go round and count them. That smith has shod every mule in this valley. Mine, too.",
+      "People": [
+        {
+          "Id": "olmedo",
+          "Name": "Olmedo",
+          "Title": "Clerk, with a List",
+          "Model": 3201063,
+          "Page": "olmedo"
+        },
+        {
+          "Id": "bastian",
+          "Name": "Bastian",
+          "Title": "Smith",
+          "Model": 3201016,
+          "Page": "bastian"
+        },
+        {
+          "Id": "juana",
+          "Name": "Juana",
+          "Title": "His Mother",
+          "Model": 3201026,
+          "Page": "juana"
+        },
+        {
+          "Id": "anton",
+          "Name": "Anton",
+          "Title": "With a Broken Plough",
+          "Model": 3201017,
+          "Page": "anton"
+        },
+        {
+          "Id": "q1",
+          "Name": "Farmer",
+          "Title": "With a Loose Wheel",
+          "Model": 3201018,
+          "Page": "anton"
+        },
+        {
+          "Id": "q2",
+          "Name": "Farmer",
+          "Title": "With a Hoe in Two Parts",
+          "Model": 3201019,
+          "Page": "anton"
+        },
+        {
+          "Id": "q3",
+          "Name": "Farmer's Wife",
+          "Title": "With a Hole in Her Pot",
+          "Model": 3201066,
+          "Page": "anton"
+        }
+      ],
+      "Things": {
+        "list": "list"
+      },
+      "Talk": [
+        {
+          "Id": "olmedo",
+          "Who": "olmedo",
+          "Says": "I'm to write down this family, and what they are. The word for what they are is forbidden. By the same paper. - He has wiped his pen dry four times. - If I leave the line empty, somebody'll come from Seville and fill it in.",
+          "Instead": [
+            {
+              "When": "word-over",
+              "Says": "- He's shut the book. He's having his mule shod. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Write: neighbour. That's a word, too.",
+              "To": "neighbour",
+              "When": "word-queue&!word-over"
+            },
+            {
+              "Text": "What if there'd been nobody at home?",
+              "To": "nobody",
+              "When": "!word-over",
+              "Check": {
+                "Skills": [
+                  "SKILL_SPEECHCRAFT"
+                ]
+              },
+              "Else": "seen"
+            },
+            {
+              "Text": "Write down what you can see.",
+              "To": "seen",
+              "When": "!word-over"
+            },
+            {
+              "Text": "I don't know a word for you.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "bastian",
+          "Who": "bastian",
+          "Says": "- He doesn't look up. - He asked what we are. I said, smiths. He asked since when. I said, since the anvil. We're to live like everybody else, it says there. - He turns the iron over in the fire. - My father was born in this street.",
+          "Instead": [
+            {
+              "When": "word-over",
+              "Says": "- He's hammering. It's just a horseshoe. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Good work, that.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "juana",
+          "Who": "juana",
+          "Says": "When they make a list, one doesn't unpack. - She's sitting on a bundle. - My mother was on one. She could sew so that one didn't see the seam. That wasn't on it.",
+          "Instead": [
+            {
+              "When": "word-over",
+              "Says": "- The bundle's open. She's taken out the pan. Only the pan, for now. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "How many children are there?",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "anton",
+          "Who": "anton",
+          "Says": "My plough's been ready since Tuesday. - He's standing there with four others, and every one of them has brought something that's broken. - We thought we'd wait. In case somebody has to be asked something.",
+          "Do": {
+            "Learn": "word-queue"
+          },
+          "Instead": [
+            {
+              "When": "word-over",
+              "Says": "- The plough's still ready. He's in no hurry. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Then stay a little longer.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "list",
+          "Says": "Names, ages, four children. Then there's a line with nothing on it but a small, clean hole, where something has been scratched out."
+        },
+        {
+          "Id": "neighbour",
+          "Who": "olmedo",
+          "Says": "- Neighbour, he says, and tries it out, quite small. A neighbour can't be moved. But I'd need somebody to swear to it. - He looks up. There are five of them, and they've all put down what they were holding. - Then write faster, says Anton.",
+          "Do": {
+            "Learn": "word-over",
+            "End": "neighbour"
+          }
+        },
+        {
+          "Id": "nobody",
+          "Who": "olmedo",
+          "Says": "- He looks at the fire, which is burning, and at the smith, who's hammering. He looks for a long time. - Nobody here, he says, and shuts the book. - Bastian goes on hammering, a little more quietly. The old woman counts the children.",
+          "Do": {
+            "Learn": "word-over",
+            "End": "nobody"
+          }
+        },
+        {
+          "Id": "seen",
+          "Who": "olmedo",
+          "Says": "I have to write something, he says. - One forge, lit. One anvil, worn hollow. One smith, busy. Four children, and the second one's reading this. - And the word? asks the old woman. - There wasn't any room left, he says.",
+          "Do": {
+            "Learn": "word-over",
+            "End": "seen"
+          }
+        }
+      ],
+      "Ends": {
+        "neighbour": {
+          "Pay": 100,
+          "Say": "It stands in the book: Bastian, smith, neighbour, sworn to by five. The clerk has underlined it, twice."
+        },
+        "nobody": {
+          "Pay": 80,
+          "Say": "In autumn the next one comes. He finds nobody, either. He's heard that the shoes hold very well."
+        },
+        "seen": {
+          "Pay": 80,
+          "Say": "In Seville they've read it, and can't find the law that it belongs to. It's lying on a pile, quite far down."
+        }
+      }
+    },
+    {
+      "Key": "seville-paid-up-to-michaelmas",
+      "Name": "Paid Up to Michaelmas",
+      "Kind": "fight",
+      "Map": 1991705,
+      "Landform": "olive grove by the bread road",
+      "Hearsay": "The bread hasn't come through since Tuesday. They're being robbed properly up there, with a receipt.",
+      "Twist": "the robbers are run like a guild, and by their own rule nobody who is behind with his dues may draw a knife; who reads the register sits two of them down, or finds that the master owes most of all",
+      "Piece": "OVR1704",
+      "Arrive": "All the bread in Seville comes along this road, on mules, every day. - He holds up a slip of paper. - Robbers, yes. But orderly ones. They've got a register, and a treasurer. That's my receipt from the spring.",
+      "People": [
+        {
+          "Id": "corrales",
+          "Name": "Master Corrales",
+          "Title": "Head of the Company",
+          "Model": 3205069,
+          "Page": "corrales",
+          "When": "fight=off"
+        },
+        {
+          "Id": "pascuala",
+          "Name": "Pascuala",
+          "Title": "Baker, with Nine Mules",
+          "Model": 3201066,
+          "Page": "pascuala"
+        },
+        {
+          "Id": "lazaro",
+          "Name": "Lázaro",
+          "Title": "Behind since Lent",
+          "Model": 3205049,
+          "Page": "sitting",
+          "When": "dues=read",
+          "Pose": "sit"
+        },
+        {
+          "Id": "gil",
+          "Name": "Gil",
+          "Title": "Behind since Easter",
+          "Model": 3205065,
+          "Page": "sitting",
+          "When": "dues=read",
+          "Pose": "sit"
+        },
+        {
+          "Id": "mule",
+          "Name": "A Mule",
+          "Title": "With Ninety Loaves",
+          "Model": 4998192,
+          "Page": "mule"
+        },
+        {
+          "Id": "mule2",
+          "Name": "Another Mule",
+          "Title": "Also with Ninety Loaves",
+          "Model": 4998192,
+          "Page": "mule"
+        }
+      ],
+      "Things": {
+        "register": "register",
+        "board": "board"
+      },
+      "Talk": [
+        {
+          "Id": "corrales",
+          "Who": "corrales",
+          "Says": "One loaf in ten, says the tariff. And something for the clerk. - He's got a table, a bell, and clean cuffs. - With us nobody lifts a hand who isn't entitled to.",
+          "Instead": [
+            {
+              "When": "dues-over",
+              "Says": "- He's sitting on the grass, looking at his cuffs. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Two of your men are behind with their dues.",
+              "To": "dues",
+              "When": "dues-seen&!dues-read&!dues-over"
+            },
+            {
+              "Text": "And when did you last pay, master?",
+              "To": "master",
+              "When": "dues-seen&!dues-over",
+              "Check": {
+                "Skills": [
+                  "SKILL_SPEECHCRAFT"
+                ],
+                "Help": [
+                  {
+                    "When": "dues-read",
+                    "Add": 10,
+                    "Say": "Two of his men are sitting already."
+                  }
+                ]
+              },
+              "Else": "fight"
+            },
+            {
+              "Text": "The bread's going to Seville. All of it.",
+              "To": "fight",
+              "When": "!dues-over"
+            },
+            {
+              "Text": "We're only looking at the olives.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "pascuala",
+          "Who": "pascuala",
+          "Says": "I get up at midnight, so that Seville can have breakfast. - She's sitting on a sack. - It was one loaf in twenty, at first. Then they got a treasurer. Now it's one in ten, and he counts them with his thumb in the crust.",
+          "Instead": [
+            {
+              "When": "dues-over",
+              "Says": "- She's tightening the girths, one after another. The loaves are still warm in the middle. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Keep the mules back.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "sitting",
+          "Says": "- He's sitting on the grass, with his knife in front of him. He may look at it. -",
+          "Answers": [
+            {
+              "Text": "Good evening.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "mule",
+          "Says": "It smells of breakfast, and it knows it.",
+          "Answers": [
+            {
+              "Text": "Wait here.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "board",
+          "Says": "The rules, nailed to an olive tree. No shouting before breakfast. No robbing of bakers' boys. Whoever's behind with his dues shall sit down, and draw no knife, until he's paid."
+        },
+        {
+          "Id": "register",
+          "Says": "Two columns: taken, and paid in. Lázaro has paid up to Lent. Gil's paid up to Easter. The others have paid up to Michaelmas. On the first line it says Corrales, and beside that somebody has drawn a very small question mark.",
+          "Do": {
+            "Learn": "dues-seen"
+          }
+        },
+        {
+          "Id": "dues",
+          "Who": "corrales",
+          "Says": "- He runs his finger down the page, and shuts his eyes for a moment. - Lázaro. Gil. Sit down. - Now? asks Gil. - It's the rule, says Corrales. - They sit down. It's a very quiet moment.",
+          "Do": {
+            "Learn": "dues-read",
+            "Set": {
+              "dues": "read"
+            }
+          },
+          "Answers": [
+            {
+              "Text": "Then there are fewer of you.",
+              "To": "fight"
+            },
+            {
+              "Text": "Let's go back to the table.",
+              "To": "corrales"
+            }
+          ]
+        },
+        {
+          "Id": "master",
+          "Who": "corrales",
+          "Says": "- It's gone so quiet that one can hear the mules chewing. The treasurer turns the register round. - Since the founding, he says. - Corrales opens his mouth. Then he looks at the board, and sits down on the grass, cuffs and all.",
+          "Do": {
+            "Learn": "dues-over",
+            "End": "master"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "corrales",
+          "Says": "- He rings the bell. - Those who are entitled! he calls.",
+          "Do": {
+            "Fight": "grove"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "pascuala",
+          "Says": "- She's holding the register. She can't use it, she says, it's got no crumbs in it. - Then she tears out one page, quite calmly. It's the one with her name on it.",
+          "Do": {
+            "Learn": "dues-over",
+            "End": "bread"
+          }
+        }
+      ],
+      "Fights": {
+        "grove": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Master Corrales",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "corrales"
+            },
+            {
+              "Name": "The Treasurer",
+              "Kin": "Thief",
+              "Model": 3205050,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Lázaro",
+              "Kin": "Thief",
+              "Model": 3205049,
+              "Place": "foe2",
+              "Level": -1,
+              "Unless": "dues-read"
+            },
+            {
+              "Name": "Gil",
+              "Kin": "Thief",
+              "Model": 3205065,
+              "Place": "foe3",
+              "Level": -1,
+              "Unless": "dues-read"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Paid-Up Member",
+              "Kin": "Thief",
+              "Model": 3205070,
+              "Place": "foe4",
+              "Level": -1
+            },
+            {
+              "Name": "Paid-Up Member",
+              "Kin": "Thief",
+              "Model": 3205049,
+              "Place": "foe5",
+              "Level": -2
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "master": {
+          "Pay": 100,
+          "Say": "With nobody entitled to be master, there can't be any meetings. And without a meeting nobody may rob anybody. They're still looking for the rule that would help."
+        },
+        "bread": {
+          "Pay": 80,
+          "Say": "Seville has breakfast again. At the baker's there's a loaf on the counter with a thumbprint in it. It isn't for sale."
+        }
+      }
+    },
+    {
+      "Key": "seville-seat-that-hears",
+      "Name": "The Seat That Hears",
+      "Kind": "fight",
+      "Map": 1991706,
+      "Landform": "ruined amphitheatre in a meadow",
+      "Hearsay": "There are people digging in the old ring of stones. They whisper all the time. And up at the top there's a man eating bread, who knows everything.",
+      "Twist": "the ruin carries every whisper to one seat; who sits there learns that the leader has already found the treasure and means to leave with it, and can break up the diggers before or without the fight",
+      "Piece": "OVR1703",
+      "Arrive": "The Romans built that. Twenty thousand people could sit there, and see somebody have a bad day. - He looks at the arches. - The stones have been going to Seville ever since, one cart at a time.",
+      "People": [
+        {
+          "Id": "casilda",
+          "Name": "Casilda",
+          "Title": "Leads the Diggers",
+          "Model": 3201075,
+          "Page": "casilda",
+          "When": "fight=off"
+        },
+        {
+          "Id": "ambrosio",
+          "Name": "Ambrosio",
+          "Title": "Eats Bread up Here",
+          "Model": 3201017,
+          "Page": "ambrosio",
+          "Pose": "sit"
+        },
+        {
+          "Id": "two",
+          "Name": "Mateo and His Shovel",
+          "Title": "Has Dug for a Month",
+          "Model": 3205049,
+          "Page": "two",
+          "When": "seat=told&fight=off"
+        }
+      ],
+      "Things": {
+        "seat": "seat",
+        "pit": "pit"
+      },
+      "Talk": [
+        {
+          "Id": "casilda",
+          "Who": "casilda",
+          "Says": "This is a private hole. - She's wiping her hands, which are clean. The others' aren't. - We haven't found anything. We've been finding nothing for a month. If you want to help us with it, there isn't enough for everybody.",
+          "Instead": [
+            {
+              "When": "seat-over",
+              "Says": "- She's shovelling. Her hands aren't clean any more. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "It's under the third cart, I hear.",
+              "To": "told",
+              "When": "seat-heard&!seat-told&!seat-over"
+            },
+            {
+              "Text": "Fill it in, Casilda. All of it.",
+              "To": "talk",
+              "When": "seat-told&!seat-over",
+              "Check": {
+                "Skills": [
+                  "SKILL_SPEECHCRAFT"
+                ],
+                "Help": [
+                  {
+                    "When": "seat-heard",
+                    "Add": 10,
+                    "Say": "She doesn't know what else you've heard."
+                  }
+                ]
+              },
+              "Else": "fight"
+            },
+            {
+              "Text": "Leave the stones where they are.",
+              "To": "fight",
+              "When": "!seat-over"
+            },
+            {
+              "Text": "Then go on finding nothing.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "two",
+          "Says": "- He's looking at his hands, one after the other. A month, he says. -",
+          "Answers": [
+            {
+              "Text": "Sit down for a while.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "ambrosio",
+          "Who": "ambrosio",
+          "Says": "My goats graze down there, or they did, until it was full of holes. - He breaks his bread in two, and gives you half. - Sit down. No, not there. There. And now be quiet, and look at the scenery.",
+          "Instead": [
+            {
+              "When": "seat-over",
+              "Says": "- He's got the seat to himself. He's listening to his goats eating. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Thank you. Fine scenery.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "seat",
+          "Says": "You sit down on the worn stone. - Tonight, says somebody, right in your ear. Not a word to the others. It's under the third cart. - There's nobody there. Far down in the ring Casilda's standing beside a man, with her hand in front of her mouth.",
+          "Do": {
+            "Learn": "seat-heard"
+          }
+        },
+        {
+          "Id": "pit",
+          "Says": "A hole as deep as a man, and beside it eleven others. They've dug right under the lowest row. Up above, a piece of the wall is hanging over it, held by habit."
+        },
+        {
+          "Id": "told",
+          "Who": "casilda",
+          "Says": "You don't say it loudly. One needn't, here. - Under what? asks a voice at the other end of the ring. Mateo climbs out of his hole. He's got blisters up to the wrist. He goes to the third cart, lifts the straw, and stands there for a while.",
+          "Do": {
+            "Learn": "seat-told",
+            "Set": {
+              "seat": "told"
+            }
+          },
+          "Answers": [
+            {
+              "Text": "And now?",
+              "To": "casilda"
+            }
+          ]
+        },
+        {
+          "Id": "talk",
+          "Who": "casilda",
+          "Says": "- Twelve holes, you say, and one of them's under that wall. - She looks up. Then she looks at Mateo, who's leaning on his shovel, and isn't digging. - Give me that, she says. - She fills in the first one herself. It takes her until evening.",
+          "Do": {
+            "Learn": "seat-over",
+            "End": "filled"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "casilda",
+          "Says": "- She whispers something. It comes back from all sides: get them. -",
+          "Do": {
+            "Fight": "ring"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "ambrosio",
+          "Says": "- He comes down the steps, with his bread. - I heard all of it, he says. You breathe through your mouth. - Then he whistles, and the goats come in through the gate where the lions used to.",
+          "Do": {
+            "Learn": "seat-over",
+            "End": "goats"
+          }
+        }
+      ],
+      "Fights": {
+        "ring": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Casilda",
+              "Kin": "Thief",
+              "Model": 3201075,
+              "Place": "casilda"
+            },
+            {
+              "Name": "Her Confidant",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Mateo",
+              "Kin": "Thief",
+              "Model": 3205049,
+              "Place": "foe2",
+              "Level": -1,
+              "Unless": "seat-told"
+            },
+            {
+              "Name": "Digger",
+              "Kin": "Thief",
+              "Model": 3205050,
+              "Place": "foe3",
+              "Level": -1,
+              "Unless": "seat-told"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Digger",
+              "Kin": "Thief",
+              "Model": 3205065,
+              "Place": "foe4",
+              "Level": -1
+            },
+            {
+              "Name": "Digger with a Pick",
+              "Kin": "Thief",
+              "Model": 3205070,
+              "Place": "foe5",
+              "Level": -2
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "filled": {
+          "Pay": 100,
+          "Say": "What was under the cart was a stone head, without a nose. Mateo has set it on the lowest row. It's got the best view now, and pays nothing."
+        },
+        "goats": {
+          "Pay": 80,
+          "Say": "The goats graze between the seats. If one bleats at the bottom, Ambrosio says at the top: yes, yes."
+        }
+      }
+    },
+    {
+      "Key": "seville-nobody-runs",
+      "Name": "Nobody Runs",
+      "Kind": "fight",
+      "Map": 1991707,
+      "Landform": "pasture full of bulls by the river",
+      "Hearsay": "There are bulls lying on the pasture, and in between them are men standing about like posts. For an hour now.",
+      "Twist": "cattle thieves are caught standing between dozing bulls that go for whatever runs; standing still with the herdswoman's rule in mind sends half of them up a tree, or ends it without a fight",
+      "Piece": "OVR1701",
+      "Arrive": "The one with the white forehead is called Bishop. He's never done anything to anybody who was standing still. - He's leading the mule very slowly. - With the others there isn't anything one could ask any more.",
+      "People": [
+        {
+          "Id": "estrella",
+          "Name": "Estrella",
+          "Title": "Herdswoman, on the Fence",
+          "Model": 3201077,
+          "Page": "estrella"
+        },
+        {
+          "Id": "tomas",
+          "Name": "Tomás",
+          "Title": "Thief, among the Bulls",
+          "Model": 3205069,
+          "Page": "tomas",
+          "When": "fight=off"
+        },
+        {
+          "Id": "bishop",
+          "Name": "Bishop",
+          "Title": "Dozing",
+          "Model": 4998196,
+          "Page": "bishop"
+        },
+        {
+          "Id": "perched",
+          "Name": "Thief",
+          "Title": "Behind a Small Tree",
+          "Model": 3205065,
+          "Page": "perched",
+          "When": "bulls=up"
+        },
+        {
+          "Id": "perched2",
+          "Name": "Another Thief",
+          "Title": "Behind the Same Tree",
+          "Model": 3205049,
+          "Page": "perched",
+          "When": "bulls=up"
+        },
+        {
+          "Id": "b2",
+          "Name": "A Bull",
+          "Title": "Not to Be Named",
+          "Model": 4998196,
+          "Page": "other"
+        },
+        {
+          "Id": "b3",
+          "Name": "A Bull",
+          "Title": "Asleep, Perhaps",
+          "Model": 4998196,
+          "Page": "other"
+        }
+      ],
+      "Things": {
+        "fence": "fence"
+      },
+      "Talk": [
+        {
+          "Id": "estrella",
+          "Who": "estrella",
+          "Says": "Whoever runs belongs to the bull. Whoever stands is a tree. - She's sitting on the fence, and knitting. - They came in the dark, to take twelve of them. Then it got light, and they saw which ones. I'm in no hurry.",
+          "Do": {
+            "Learn": "bulls-rule"
+          },
+          "Instead": [
+            {
+              "When": "bulls-over",
+              "Says": "- She's counting stitches. The bulls count themselves, she says. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "I'll be a tree, then.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "tomas",
+          "Who": "tomas",
+          "Says": "- He's hardly moving his lips. - Go away. Slowly. If you startle him, we're all done for. - His knife's in his hand. He hasn't dared to put it away. - When that one's asleep, it's your turn.",
+          "Instead": [
+            {
+              "When": "bulls-over",
+              "Says": "- He's standing by the gate. Still quite still. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Stand still. Look at the grass.",
+              "To": "still",
+              "When": "bulls-rule&!bulls-up&!bulls-over"
+            },
+            {
+              "Text": "Leave the ropes here, and walk behind me.",
+              "To": "lead",
+              "When": "bulls-rule&!bulls-over",
+              "Check": {
+                "Skills": [
+                  "SKILL_HAND"
+                ],
+                "Help": [
+                  {
+                    "When": "bulls-up",
+                    "Add": 10,
+                    "Say": "There are fewer to lead."
+                  }
+                ]
+              },
+              "Else": "fight"
+            },
+            {
+              "Text": "Why should we wait?",
+              "To": "fight",
+              "When": "!bulls-over"
+            },
+            {
+              "Text": "Go backwards, on tiptoe.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "bishop",
+          "Says": "He's as big as a cart, and he's chewing. One ear is pointing at you, and the other at the thieves. A small bird's sitting between his horns. It isn't breathing, either.",
+          "Answers": [
+            {
+              "Text": "Breathe out, but only later.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "perched",
+          "Says": "- He's standing very straight, and trying to be bark. -",
+          "Answers": [
+            {
+              "Text": "Good. Just like that.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "other",
+          "Says": "It's looking through you, at something behind you. One hopes that it's grass.",
+          "Answers": [
+            {
+              "Text": "Very slowly on.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "fence",
+          "Says": "Ropes, twelve of them, are hanging over the rail, each with a good knot in it. Beside them lies a hat. It has been trodden on, by somebody heavy, and quite without malice."
+        },
+        {
+          "Id": "still",
+          "Says": "You stand. Bishop gets up, back end first, and comes to look at you. He breathes on your collar. It's warm, and smells of clover. Then he looks at the others. Two of them can't bear it, and run. The tree's thin, but they both get behind it.",
+          "Do": {
+            "Learn": "bulls-up",
+            "Set": {
+              "bulls": "up"
+            }
+          },
+          "Answers": [
+            {
+              "Text": "That leaves the rest of you.",
+              "To": "fight"
+            },
+            {
+              "Text": "Tomás? Are you still there?",
+              "To": "tomas"
+            }
+          ]
+        },
+        {
+          "Id": "lead",
+          "Who": "tomas",
+          "Says": "You go in front, one step at a time, with your hand flat behind you. He puts his into it. It's wet. So they all go across the pasture like children on the way to church. Bishop comes along, as far as the gate.",
+          "Do": {
+            "Learn": "bulls-over",
+            "End": "gate"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "tomas",
+          "Says": "- Then quietly, he whispers, and raises his knife. - Nobody's to run!",
+          "Do": {
+            "Fight": "pasture"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "estrella",
+          "Says": "- She bites off the thread. - That was quite orderly, she says. Nobody ran. - Bishop has lain down again. He's lying on one of the hats.",
+          "Do": {
+            "Learn": "bulls-over",
+            "End": "quiet"
+          }
+        }
+      ],
+      "Fights": {
+        "pasture": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Tomás",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "tomas"
+            },
+            {
+              "Name": "Rope Man",
+              "Kin": "Thief",
+              "Model": 3205050,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Nervous Thief",
+              "Kin": "Thief",
+              "Model": 3205065,
+              "Place": "foe2",
+              "Level": -1,
+              "Unless": "bulls-up"
+            },
+            {
+              "Name": "Very Nervous Thief",
+              "Kin": "Thief",
+              "Model": 3205049,
+              "Place": "foe3",
+              "Level": -1,
+              "Unless": "bulls-up"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Rope Man",
+              "Kin": "Thief",
+              "Model": 3205070,
+              "Place": "foe4",
+              "Level": -1
+            },
+            {
+              "Name": "Thief behind a Bull",
+              "Kin": "Thief",
+              "Model": 3205049,
+              "Place": "foe5",
+              "Level": -2
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "gate": {
+          "Pay": 100,
+          "Say": "At the gate Tomás asks whether there's any work. Estrella looks at his feet. He can stand, she says. That's more than the last one could."
+        },
+        "quiet": {
+          "Pay": 80,
+          "Say": "Bishop won't give the hat back. The twelve ropes are still hanging on the fence, and Estrella dries her onions on them."
+        }
+      }
+    },
+    {
+      "Key": "seville-silver-in-the-mud",
+      "Name": "Silver in the Mud",
+      "Kind": "fight",
+      "Map": 1991708,
+      "Landform": "muddy landing among the reeds",
+      "Hearsay": "There are men in the reeds, up to their knees in mud, and carrying something that's much too heavy for its size.",
+      "Piece": "OVR1706",
+      "Arrive": "When the fleet comes home, a fifth of the silver belongs to the king. So before Seville the ships become a little lighter. - He's whispering. - Fishermen, they say. But they haven't got any nets, and one of them's got a pistol.",
+      "People": [
+        {
+          "Id": "ursula",
+          "Name": "Úrsula",
+          "Title": "Rows for Them",
+          "Model": 3201026,
+          "Page": "ursula"
+        },
+        {
+          "Id": "medina",
+          "Name": "Medina",
+          "Title": "Fisherman, He Says",
+          "Model": 3205070,
+          "Page": "medina",
+          "When": "fight=off"
+        }
+      ],
+      "Things": {
+        "bars": "bars",
+        "boat": "boat"
+      },
+      "Talk": [
+        {
+          "Id": "medina",
+          "Who": "medina",
+          "Says": "We're fishing. - He's standing in the mud, and he's sinking. - It's a good place. They bite best when nobody asks. - Something behind him goes under, with a very deep sound.",
+          "Answers": [
+            {
+              "Text": "What do you use for bait? Silver?",
+              "To": "fight"
+            },
+            {
+              "Text": "Good luck with the eels.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "ursula",
+          "Who": "ursula",
+          "Says": "They hire me for the night, and say it's turnips. - She holds out her hands. They're raw. - I've been carrying turnips for thirty years. I know what a turnip weighs. My brother asked them once. Since then I've been rowing alone.",
+          "Instead": [
+            {
+              "When": "mud-over",
+              "Says": "- She's washing her hands in the river. She's taking her time over it. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Go and sit on the bank, Úrsula.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "bars",
+          "Says": "Grey bars, as long as a forearm, wrapped in sacking. On each there's a place where the stamp should be. There's nothing on it but a thumbprint in the clay. In Potosí men die under the mountain for this. It says nothing about that, either."
+        },
+        {
+          "Id": "boat",
+          "Says": "A flat boat with nothing in it. It's lying as low in the water as if it were full. It takes a while until one sees that the floor's too high."
+        },
+        {
+          "Id": "fight",
+          "Who": "medina",
+          "Says": "- He sighs, and tries to lift one foot. - Nobody ever simply buys an eel, he says.",
+          "Do": {
+            "Fight": "reeds"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "ursula",
+          "Says": "- The last bar goes down by itself, quite slowly. There's a bubble, and then there isn't. - The mud gives nothing back, says Úrsula. - She takes the oars, and looks at the boat. - But that's mine now, she says. That's thirty years of turnips.",
+          "Do": {
+            "Learn": "mud-over",
+            "End": "mud"
+          }
+        }
+      ],
+      "Fights": {
+        "reeds": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Medina",
+              "Kin": "Thief",
+              "Model": 3205070,
+              "Place": "medina"
+            },
+            {
+              "Name": "Turnip Carrier",
+              "Kin": "Thief",
+              "Model": 3205050,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Man with the Pistol",
+              "Kin": "Pirate Sharp Shooter",
+              "Model": 3205071,
+              "Place": "foe2",
+              "Level": -1,
+              "Shoots": true
+            }
+          ],
+          "More": [
+            {
+              "Name": "Turnip Carrier",
+              "Kin": "Thief",
+              "Model": 3205049,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Turnip Carrier",
+              "Kin": "Thief",
+              "Model": 3205065,
+              "Place": "foe4",
+              "Level": -2
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "mud": {
+          "Pay": 100,
+          "Say": "Úrsula carries passengers across the river now. She asks everybody what's in the bag. If it's turnips, they pay double."
+        }
+      }
+    },
+    {
+      "Key": "seville-fleet-has-sailed",
+      "Name": "The Fleet Has Sailed",
+      "Kind": "find",
+      "Map": 1991709,
+      "Landform": "empty landing stage on the river",
+      "Hearsay": "There's a chest standing on the old landing stage, and nobody goes near it. Everybody knows what's in it, they say.",
+      "Piece": "OVR1703",
+      "Arrive": "The fleet waits for nobody. If you're an hour late, you're a year late. - He looks down the river, where there's nothing to be seen. - The road to the landing stage is bad. There was always one who came running.",
+      "People": [],
+      "Things": {
+        "chest": "chest",
+        "letters": "letters",
+        "bootprints": "bootprints",
+        "slate": "slate"
+      },
+      "Talk": [
+        {
+          "Id": "chest",
+          "Says": "A small chest with a good lock, and the lock's open. For the Indies, it says on the lid, by the first ship. Under it somebody has written, in another ink: by the next.",
+          "Do": {
+            "Learn": "fleet-chest"
+          },
+          "Instead": [
+            {
+              "When": "fleet-over",
+              "Says": "The chest's empty. Somebody has put a stone in it, so that it doesn't blow away."
+            }
+          ]
+        },
+        {
+          "Id": "letters",
+          "Says": "About sixty. The top one isn't sealed. Dear husband, it says, the licence has come, and I've sold the bed. Write to me which ship. I can be ready in an hour. - It's the only one that's been folded open and shut so often that it's coming apart.",
+          "Instead": [
+            {
+              "When": "fleet-over",
+              "Says": "There's only a dry square on the boards, where they were lying."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Take them to Cádiz. There are ships there.",
+              "To": "cadiz",
+              "When": "!fleet-over"
+            },
+            {
+              "Text": "Look for the woman who sold her bed.",
+              "To": "bed",
+              "When": "fleet-slate&!fleet-over"
+            },
+            {
+              "Text": "Leave them dry, under the roof.",
+              "To": "roof",
+              "When": "!fleet-over"
+            },
+            {
+              "Text": "Put it back as it was.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "bootprints",
+          "Says": "Footprints in the dried mud, from the road to the edge. They're far apart: somebody was running. At the edge they stand side by side, quite deep. He stood there for a long time."
+        },
+        {
+          "Id": "slate",
+          "Says": "A slate beside the door: passengers waiting. All the names have been wiped off but one. Isabel, lodges with the rope maker, can be ready in an hour.",
+          "Do": {
+            "Learn": "fleet-slate"
+          }
+        },
+        {
+          "Id": "cadiz",
+          "Says": "Sixty letters weigh less than one would think. You tie them up in your blanket. In Cádiz a mate takes them, and asks who's paying. Then he reads the first one, and doesn't ask again.",
+          "Do": {
+            "Learn": "fleet-over",
+            "End": "cadiz",
+            "Set": {
+              "post": "gone"
+            }
+          }
+        },
+        {
+          "Id": "bed",
+          "Says": "The rope maker's house is the one with the light on. She opens the door with her coat on. When she sees her own writing she sits down on a bundle. It's packed. - Then he never knew, she says. - After a while she laughs. - And I've been so angry with him.",
+          "Do": {
+            "Learn": "fleet-over",
+            "End": "bed",
+            "Set": {
+              "post": "gone"
+            }
+          }
+        },
+        {
+          "Id": "roof",
+          "Says": "You put them up on the beam, where it's dry, and write on the slate where they are. It's not much. But somebody who comes running can see it from the road.",
+          "Do": {
+            "Learn": "fleet-over",
+            "End": "roof",
+            "Set": {
+              "post": "gone"
+            }
+          }
+        }
+      ],
+      "Ends": {
+        "cadiz": {
+          "Pay": 80,
+          "Say": "In autumn an answer comes, from Veracruz, to somebody who's long since moved. The whole street reads it. He's got a bed, it says. A wide one."
+        },
+        "bed": {
+          "Pay": 100,
+          "Say": "She took the letters with her, all sixty, as hand luggage. She was ready in an hour. It took another week to find her a ship."
+        },
+        "roof": {
+          "Pay": 60,
+          "Say": "By the next spring there are nine fewer. Somebody's written thank you on the slate, and somebody else has corrected the spelling."
+        }
+      }
+    },
+    {
+      "Key": "seville-house-of-biscuit",
+      "Name": "A House of Biscuit",
+      "Kind": "find",
+      "Map": 1991710,
+      "Landform": "ruined bakehouse in a field",
+      "Hearsay": "There's a house out there that the mice have moved out of. It's made of bread, they say, and it's stood for thirty years.",
+      "Unknown": true,
+      "Piece": "OVR1705",
+      "Arrive": "They baked for the fleets here. Twice in the oven, so that it keeps for a year at sea. - He knocks on the saddle. - A sailor's allowed two pounds a day. He isn't told how he's to get his teeth into it.",
+      "People": [],
+      "Things": {
+        "wall": "wall",
+        "oven": "oven",
+        "stamp": "stamp",
+        "table": "table"
+      },
+      "Talk": [
+        {
+          "Id": "wall",
+          "Says": "At the bottom it's stone. Then came a bad year, and it goes on with something else: round, brown, as thick as a thumb, and very neatly laid in clay. You knock on it. It's harder than the stone.",
+          "Instead": [
+            {
+              "When": "biscuit-over",
+              "Says": "There's a gap in the wall. It's holding all the same."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Knock one out, and soak it.",
+              "To": "soak",
+              "When": "!biscuit-over"
+            },
+            {
+              "Text": "Look behind the one that's upside down.",
+              "To": "behind",
+              "When": "biscuit-table&!biscuit-over"
+            },
+            {
+              "Text": "Close the hole in the corner with new clay.",
+              "To": "mend",
+              "When": "!biscuit-over"
+            },
+            {
+              "Text": "Leave the house standing.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "oven",
+          "Says": "An oven that one could drive a cart into. On the floor lies a mouse trap. It has been set with cheese, and in front of it, untouched, lies half a biscuit."
+        },
+        {
+          "Id": "stamp",
+          "Says": "Every one of them has a stamp in the middle, a crown, and straight across it a second one: refused. Four thousand of them. Somebody has scratched into the door frame: too hard, he says. Too hard!"
+        },
+        {
+          "Id": "table",
+          "Says": "A baker's table, with a hollow in it from kneading. In the wood is a row of small biscuits, drawn with a knife, all the same way up. One's been drawn upside down, and has a ring round it.",
+          "Do": {
+            "Learn": "biscuit-table"
+          }
+        },
+        {
+          "Id": "soak",
+          "Says": "It lies in the water for as long as it takes to say everything one knows about biscuits. Then it gives in, at one corner. It tastes of smoke and salt, and a very little of revenge.",
+          "Do": {
+            "Learn": "biscuit-over",
+            "End": "soak",
+            "Set": {
+              "bread": "gap"
+            },
+            "Feel": [
+              {
+                "Effect": "ROAD_FED",
+                "Why": "from a ship's biscuit that gave in at one corner"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "behind",
+          "Says": "Behind it there's a hollow, dry as a bone, with a sheet of paper in it. It's the recipe. At the bottom it says: for my daughter, if they ever want a harder one.",
+          "Do": {
+            "Learn": "biscuit-over",
+            "End": "behind"
+          }
+        },
+        {
+          "Id": "mend",
+          "Says": "You press in the clay with your thumbs. The rain won't get in there any more. Beside your thumbprints there are some others, thirty years old, and a little smaller.",
+          "Do": {
+            "Learn": "biscuit-over",
+            "End": "mend"
+          }
+        }
+      ],
+      "Ends": {
+        "soak": {
+          "Pay": 80,
+          "Say": "The house has stood through that, too. The mice have been back since, had a look at the gap, and left again."
+        },
+        "behind": {
+          "Pay": 100,
+          "Say": "You put the biscuit back, upside down. The inspector's name is on the paper as well. It says how long he's to be baked."
+        },
+        "mend": {
+          "Pay": 80,
+          "Say": "In winter two shepherds slept there, dry. In the morning they had a look at what they'd been leaning on. They've told nobody. Nobody would believe it."
+        }
+      }
+    },
+    {
+      "Key": "seville-two-irons-one-ox",
+      "Name": "Two Irons, One Ox",
+      "Kind": "riddle",
+      "Map": 1991711,
+      "Landform": "cattle pen beside a chapel",
+      "Hearsay": "Two men are tugging at an ox. It's got both their marks on it. The ox isn't tugging.",
+      "Piece": "OVR1702",
+      "Arrive": "An animal's marked once, as a calf, and that holds until the pot. - He looks at the mule's flank, which is bare. - That one's been marked twice. So one of the two men's a thief. Or neither. Or he's sold it very well.",
+      "People": [
+        {
+          "Id": "herrera",
+          "Name": "Herrera",
+          "Title": "Keeps Cattle on the River",
+          "Model": 3201017,
+          "Page": "herrera"
+        },
+        {
+          "Id": "quintana",
+          "Name": "Quintana",
+          "Title": "Bought an Ox in March",
+          "Model": 3201016,
+          "Page": "quintana"
+        },
+        {
+          "Id": "teresa",
+          "Name": "Teresa",
+          "Title": "Holds the Rope",
+          "Model": 3201040,
+          "Page": "teresa"
+        },
+        {
+          "Id": "ox",
+          "Name": "Moreno",
+          "Title": "Has Two Marks",
+          "Model": 4998195,
+          "Page": "ox"
+        }
+      ],
+      "Things": {
+        "ring": "ring",
+        "comb": "comb",
+        "irons": "irons"
+      },
+      "Talk": [
+        {
+          "Id": "herrera",
+          "Who": "herrera",
+          "Says": "That's Moreno. I pulled him into the world by the legs. The ring's mine, there on the shoulder. He was gone one morning, in winter, and so was the gate.",
+          "Instead": [
+            {
+              "When": "irons-over",
+              "Says": "- He's scratching the ox behind the ear, at the place where it always itched. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Go on holding him.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "quintana",
+          "Who": "quintana",
+          "Says": "I paid for him! Twenty-six ducats, to a man with a good hat and a paper. The comb was on the paper, and the comb's on the ox. He's had it from a calf, the man said.",
+          "Instead": [
+            {
+              "When": "irons-over",
+              "Says": "- He's describing the hat to everybody. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "A good hat, you say?",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "teresa",
+          "Who": "teresa",
+          "Says": "I'm to say whose he is. I was only going to Mass. - She's got the rope round her wrist. - There hang both irons. Look at them, look at him, and then tell me which one he's had since he was small. And what am I to say to the other?",
+          "Instead": [
+            {
+              "When": "irons-over",
+              "Says": "- She's let go of the rope. The ox has stayed. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "The comb's older. He's Quintana's.",
+              "To": "wrong",
+              "When": "!irons-over"
+            },
+            {
+              "Text": "Both are old. They both own half.",
+              "To": "wrong",
+              "When": "!irons-over"
+            },
+            {
+              "Text": "The ring's older. And Quintana's a thief.",
+              "To": "wrong",
+              "When": "!irons-over"
+            },
+            {
+              "Text": "The ring's older. And Quintana's been cheated.",
+              "To": "right",
+              "When": "!irons-over"
+            },
+            {
+              "Text": "I'll have another look.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "ox",
+          "Says": "He's looking from one to the other, and chewing. He'd know the answer.",
+          "Answers": [
+            {
+              "Text": "But you won't say.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "ring",
+          "Says": "A ring on the shoulder, as wide as two hands. The lines are pale, and broad, and a little crooked, like writing on a cloth that somebody has stretched. Hair's growing right up to the edge."
+        },
+        {
+          "Id": "comb",
+          "Says": "A comb with four teeth, on the flank. It's as big as a hand, with straight lines, and every corner's sharp. The skin round it is smooth and pink."
+        },
+        {
+          "Id": "irons",
+          "Says": "Two irons are hanging on a post. The one with the ring is as wide as one hand. The comb's as wide as one hand, too. On the wall Teresa has drawn both marks, as big as they are on the ox."
+        },
+        {
+          "Id": "right",
+          "Who": "teresa",
+          "Says": "- She holds the iron against the ring. It fits inside it twice. Then she holds the other one against the comb, and it fits exactly. - The one's grown with him, she says slowly. The other came when he'd finished growing. - Quintana's turned quite pale. - Then I've bought a stolen ox, he says. With a paper.",
+          "Do": {
+            "Learn": "irons-over",
+            "End": "grown"
+          }
+        },
+        {
+          "Id": "wrong",
+          "Who": "teresa",
+          "Says": "- She nods, because one has to do something. Then she holds the ring iron against the ox, and stops. - It's too small, she says. Twice too small. Does an iron shrink? - No, says Herrera, quite quietly. A calf grows.",
+          "Do": {
+            "Learn": "irons-over",
+            "End": "late"
+          }
+        }
+      ],
+      "Ends": {
+        "grown": {
+          "Pay": 100,
+          "Say": "Moreno's gone home. Quintana gets a calf from Herrera, and may choose the mark himself. He's chosen a hat. So that he doesn't forget the man."
+        },
+        "late": {
+          "Pay": 60,
+          "Say": "It's settled, in the end, by the ox. He goes home by himself in the evening, with the rope behind him, and Quintana on the end of it."
+        }
+      }
+    },
+    {
+      "Key": "seville-talks-to-them-all-night",
+      "Name": "He Talks to Them All Night",
+      "Kind": "rest",
+      "Map": 1991712,
+      "Landform": "herdsmen's fire on the marsh at night",
+      "Hearsay": "Out on the marsh there's a herdsman who talks to his cattle all night long. Tonight one can't hear him.",
+      "Piece": "OVR1701",
+      "Arrive": "At night they're afraid of everything: a hare, a star. As long as they hear a voice, they know that somebody's there. - He's walking more quietly. - He's been talking to them for nineteen years. He must be running out of things to say.",
+      "People": [
+        {
+          "Id": "fermin",
+          "Name": "Fermín",
+          "Title": "Has Lost His Voice",
+          "Model": 3201017,
+          "Page": "fermin"
+        },
+        {
+          "Id": "aldonza",
+          "Name": "Aldonza",
+          "Title": "His Daughter, Asleep Sitting Up",
+          "Model": 3201076,
+          "Page": "aldonza",
+          "Pose": "sit"
+        },
+        {
+          "Id": "b1",
+          "Name": "A Bull",
+          "Title": "Listening",
+          "Model": 4998196,
+          "Page": "herd"
+        },
+        {
+          "Id": "b2",
+          "Name": "A Bull",
+          "Title": "Listening",
+          "Model": 4998196,
+          "Page": "herd"
+        },
+        {
+          "Id": "b3",
+          "Name": "An Ox",
+          "Title": "Asleep, Nearly",
+          "Model": 4998195,
+          "Page": "herd"
+        }
+      ],
+      "Things": {
+        "pot": "pot",
+        "herd": "herd"
+      },
+      "Talk": [
+        {
+          "Id": "fermin",
+          "Who": "fermin",
+          "Says": "- He opens his mouth. What comes out is a creak, like a gate. He points at his throat, at the dark, and at you. Then he makes a beak with his hand, opening and shutting: talk. -",
+          "Instead": [
+            {
+              "When": "night-over",
+              "Says": "- He's lying on his back, listening. His lips are moving along with it. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Tell them about the sea.",
+              "To": "sea",
+              "When": "!night-over"
+            },
+            {
+              "Text": "Hum something, very low.",
+              "To": "hum",
+              "When": "!night-over"
+            },
+            {
+              "Text": "Make him something for his throat.",
+              "To": "throat",
+              "When": "night-pot&!night-over",
+              "Check": {
+                "Skills": [
+                  "SKILL_LEECHCRAFT"
+                ]
+              },
+              "Else": "hum"
+            },
+            {
+              "Text": "Nod to him, and go on quietly.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "aldonza",
+          "Who": "aldonza",
+          "Says": "I did last night. - She doesn't open her eyes. - The times tables, up to nineteen. Then I told them what I think of my cousin. They liked that. One of them came right up to the fire.",
+          "Instead": [
+            {
+              "When": "night-over",
+              "Says": "- She's asleep. This time she's lying down. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Sleep on.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "pot",
+          "Says": "A pot with honey in the bottom, a bunch of thyme, and half a lemon. Everything's there. It only wants somebody who's got both hands free.",
+          "Do": {
+            "Learn": "night-pot"
+          }
+        },
+        {
+          "Id": "herd",
+          "Says": "Many large dark shapes, lying down, and a few standing. A branch cracks somewhere. All the heads go up at the same moment. They look at the fire, and wait to hear what it was."
+        },
+        {
+          "Id": "sea",
+          "Who": "fermin",
+          "Says": "You begin with a storm, and notice that that won't do. So you tell them about a calm. Eleven days without wind, and nothing but water, as flat as a pasture. One after another they lie down. By the fifth day even the hare's asleep.",
+          "Do": {
+            "Learn": "night-over",
+            "End": "sea",
+            "Feel": [
+              {
+                "Effect": "ROAD_RESTED",
+                "Why": "from a story about eleven days without wind"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "hum",
+          "Who": "fermin",
+          "Says": "It isn't a tune. It's more what's left when one has forgotten the tune. Out in the dark somebody very large sighs. Fermín beats time with one finger, and is sometimes even right.",
+          "Do": {
+            "Learn": "night-over",
+            "End": "hum",
+            "Feel": [
+              {
+                "Effect": "ROAD_STEADY",
+                "Why": "from what is left of a tune when one has forgotten it"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "throat",
+          "Who": "fermin",
+          "Says": "Thyme, honey, lemon, and not too hot. He drinks it, and waits. Then he says, hoarsely, but in words: good evening. - Out there it goes quiet. And then the whole herd breathes out.",
+          "Do": {
+            "Learn": "night-over",
+            "End": "voice",
+            "Feel": [
+              {
+                "Effect": "ROAD_WARM",
+                "Why": "from a cup of thyme and honey that was left over"
+              }
+            ]
+          }
+        }
+      ],
+      "Ends": {
+        "sea": {
+          "Pay": 80,
+          "Say": "Since then the herd's been lying with its heads to the south, where the sea is. Fermín has to tell them every evening how it goes on."
+        },
+        "hum": {
+          "Pay": 80,
+          "Say": "In the morning three bulls are lying so close to the fire that one has to climb over them to get to the bread."
+        },
+        "voice": {
+          "Pay": 100,
+          "Say": "He talks until it gets light. It's about nothing in particular. The weather, the price of salt, and that somebody had been there."
+        }
+      }
+    },
+    {
+      "Key": "seville-herd-thief",
+      "Name": "The Herd Thief",
+      "Kind": "last",
+      "Map": 1991721,
+      "Landform": "hidden pen on an island in the marsh",
+      "Twist": "his drovers believe that the cattle are bought; who has learnt at the pen by the chapel that a brand grows with the animal can show them, and then half of them stand aside and he's alone with his herd",
+      "Piece": "OVR1702",
+      "Arrive": "The man with the good hat. - He's stopped the mules, and is speaking very quietly. - He's never stolen an animal, he says. He only corrects them. Eighty he's got in there, and not one's still called what it was called.",
+      "People": [
+        {
+          "Id": "baldomero",
+          "Name": "Baldomero",
+          "Title": "A Very Good Hat",
+          "Model": 3205180,
+          "Page": "baldomero",
+          "When": "fight=off"
+        },
+        {
+          "Id": "rufina",
+          "Name": "Rufina",
+          "Title": "Drover, Paid by the Week",
+          "Model": 3201077,
+          "Page": "rufina"
+        },
+        {
+          "Id": "drover",
+          "Name": "Drover",
+          "Title": "Has Put Down His Stick",
+          "Model": 3205050,
+          "Page": "aside",
+          "When": "thief=shown"
+        },
+        {
+          "Id": "ox",
+          "Name": "An Ox",
+          "Title": "Called Something Else Now",
+          "Model": 4998195,
+          "Page": "mark"
+        },
+        {
+          "Id": "ox2",
+          "Name": "An Ox",
+          "Title": "Waiting",
+          "Model": 4998195,
+          "Page": "mark"
+        }
+      ],
+      "Things": {
+        "fire": "fire",
+        "mark": "mark"
+      },
+      "Talk": [
+        {
+          "Id": "baldomero",
+          "Who": "baldomero",
+          "Says": "Bought and paid for. - He pats a paper in his coat. It crackles, like new. - Ask my people. Honest people. I'd never tell them anything that they'd have to worry about.",
+          "Answers": [
+            {
+              "Text": "Hold the iron against the mark. Both marks.",
+              "To": "show",
+              "When": "irons-over&!thief-shown"
+            },
+            {
+              "Text": "Open the gate.",
+              "To": "fight"
+            },
+            {
+              "Text": "It really is a good hat.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "rufina",
+          "Who": "rufina",
+          "Says": "We drive them, he does the writing. - She's leaning on her stick. - He says they're from Extremadura. They know every ford here. I did wonder about that.",
+          "Instead": [
+            {
+              "When": "thief-over",
+              "Says": "- She's calling out the marks, one by one, and somebody's writing down whose they are. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Stay near the fence, Rufina.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "aside",
+          "Says": "I was paid by the week, he says. - He's looking at his stick, in the grass. - I'd like to give the week back.",
+          "Answers": [
+            {
+              "Text": "Hold the gate for her.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "fire",
+          "Says": "Seven irons are lying in the fire: comb, key, bell, cup, and three more. The handles have been wrapped in good leather. He's somebody who looks after his tools."
+        },
+        {
+          "Id": "mark",
+          "Says": "An ox is looking over the rail. On his flank is a key, small and sharp. Under it one can see something large and pale. It's been there for longer than the key."
+        },
+        {
+          "Id": "show",
+          "Who": "rufina",
+          "Says": "She takes the key out of the fire, and holds it beside the ox, without touching him. Exactly as big. Then she lays both hands on the pale mark. - That's a cup, she says. My father's. It was that big. - She shows it, between finger and thumb. - Behind her, sticks are falling in the grass.",
+          "Do": {
+            "Learn": "thief-shown",
+            "Set": {
+              "thief": "shown"
+            }
+          },
+          "Answers": [
+            {
+              "Text": "Now open the gate.",
+              "To": "fight"
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Who": "baldomero",
+          "Says": "- He sets his hat straight. - One tries to keep it tidy, he says, and kicks the gate open. Behind it eighty head of cattle get to their feet.",
+          "Do": {
+            "Fight": "pen"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "rufina",
+          "Says": "- The dust's settling. The cattle are standing at the ford, and are waiting for somebody to say it. - Go home, says Rufina. - They go. They go in five directions, and not one of them has to think about it.",
+          "Do": {
+            "Learn": "thief-over",
+            "End": "treasure"
+          }
+        }
+      ],
+      "Fights": {
+        "pen": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "run1",
+              "run2",
+              "run3",
+              "run4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 24,
+            "Cry": "The cattle!",
+            "Says": "He whistles through his fingers. The ground's beginning to hum."
+          },
+          "Foes": [
+            {
+              "Name": "Baldomero",
+              "Kin": "Thief",
+              "Model": 3205180,
+              "Place": "baldomero",
+              "Boss": true
+            }
+          ],
+          "More": [
+            {
+              "Name": "Drover on His Side",
+              "Kin": "Thief",
+              "Model": 3205070,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Drover",
+              "Kin": "Thief",
+              "Model": 3205050,
+              "Place": "foe2",
+              "Level": -1,
+              "Unless": "thief-shown"
+            },
+            {
+              "Name": "Drover",
+              "Kin": "Thief",
+              "Model": 3205049,
+              "Place": "foe3",
+              "Level": -1,
+              "Unless": "thief-shown"
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "His cash box is lying under the trough. In it is the money for eighty animals, and a list of those who paid it. Rufina takes the list, and a week's wages. The rest, she says, is for whoever stopped the cattle. Nobody's touched the hat. The ox is wearing it."
+        }
+      }
+    },
+    {
+      "Key": "seville-boar-of-the-marsh",
+      "Name": "The Boar of the Marsh",
+      "Kind": "last",
+      "Map": 1991722,
+      "Landform": "royal hunting box between pines and reeds",
+      "Twist": "the boar listens and doesn't look; who stands in the shallow water with the frogs and stops when they stop can come up on him unheard, and he begins the fight half pushed into the mud",
+      "Piece": "OVR1706",
+      "Arrive": "The king's coming to hunt on Thursday. He's to have the big one. - He looks at the hunting box, or what's left of it. - The big one's come to have a look at it first. For the third time.",
+      "People": [
+        {
+          "Id": "nuflo",
+          "Name": "Nuflo",
+          "Title": "Keeper of the King's Boars",
+          "Model": 3201019,
+          "Page": "nuflo"
+        },
+        {
+          "Id": "elvira",
+          "Name": "Elvira",
+          "Title": "Carpenter, for the Third Time",
+          "Model": 3201075,
+          "Page": "elvira"
+        },
+        {
+          "Id": "boar",
+          "Name": "The Boar",
+          "Title": "Old, and at Home",
+          "Model": 3300027,
+          "Page": "boar",
+          "When": "fight=off"
+        }
+      ],
+      "Things": {
+        "tusk": "tusk",
+        "frogs": "frogs"
+      },
+      "Talk": [
+        {
+          "Id": "nuflo",
+          "Who": "nuflo",
+          "Says": "He's outlived two kings, and four keepers. In his back there's a lance with a coat of arms on it that nobody has any more. - He takes off his hat to him. - He mustn't meet His Majesty. Not in that mood. It'd be a matter of state.",
+          "Instead": [
+            {
+              "When": "boar-over",
+              "Says": "- He's put his hat back on. He looks a little lost. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "We'll speak to him.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "elvira",
+          "Who": "elvira",
+          "Says": "First he took the steps, and then the wall. The last time he took the king's chair, and only that. - She's got nails between her teeth. - He listens. If I stop hammering, he stops, too. He sees nothing at all, the old fellow. But he heard my stomach.",
+          "Do": {
+            "Learn": "boar-ears"
+          },
+          "Instead": [
+            {
+              "When": "boar-over",
+              "Says": "- She's hammering. She stops now and then, out of habit. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Hammer on, Elvira. Loudly.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "tusk",
+          "Says": "A pine trunk, rubbed smooth as high as your chest. There are two grooves in it, as deep as a finger. He's been sharpening them here since before you were born."
+        },
+        {
+          "Id": "frogs",
+          "Says": "The frogs are so loud that one doesn't hear one's own steps. Then all of them stop at once. Something in the reeds has stopped as well. When they begin again, so does it."
+        },
+        {
+          "Id": "boar",
+          "Who": "boar",
+          "Says": "There's a hill lying in the mud. It's breathing. Along its back there are bristles like a broken fence, and among them the stump of a lance. One ear turns towards you, and stays there.",
+          "Answers": [
+            {
+              "Text": "Go when the frogs are loud. Stop when they stop.",
+              "To": "creep",
+              "When": "boar-ears&!boar-near"
+            },
+            {
+              "Text": "Out of there, old man.",
+              "To": "fight"
+            },
+            {
+              "Text": "Take one step back. Then another.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "creep",
+          "Says": "Croak, step, croak, step. Quiet. You're standing on one leg, in water up to the knee, for longer than you'd have thought possible. Then they start again. When he hears you, you're already standing beside him, and he's still lying down.",
+          "Do": {
+            "Learn": "boar-near"
+          },
+          "Answers": [
+            {
+              "Text": "Good evening.",
+              "To": "fight"
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Who": "boar",
+          "Says": "- He gets up. It takes a while, because there's so much of it. The marsh runs down off him, and somewhere a chair leg falls out of his bristles. -",
+          "Do": {
+            "Fight": "marsh"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "nuflo",
+          "Says": "- It's quiet. Even the frogs are waiting. Nuflo goes through the mud, and draws the old lance out, with both hands. - I'd always meant to do that for him, he says.",
+          "Do": {
+            "Learn": "boar-over",
+            "End": "treasure"
+          }
+        }
+      ],
+      "Fights": {
+        "marsh": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "mud1",
+              "mud2",
+              "mud3",
+              "mud4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 24,
+            "Cry": "The reeds!",
+            "Says": "He's gone. Only the reeds are still moving, and in more places than one."
+          },
+          "Foes": [
+            {
+              "Name": "The Boar of the Marsh",
+              "Model": 3300027,
+              "Place": "boar",
+              "Boss": true,
+              "Unless": "boar-near"
+            },
+            {
+              "Name": "The Boar of the Marsh",
+              "Model": 3300027,
+              "Place": "boar",
+              "Boss": true,
+              "Hp": 88,
+              "Unless": "!boar-near"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Young Boar",
+              "Model": 3300027,
+              "Place": "foe1",
+              "Level": -2
+            },
+            {
+              "Name": "Young Boar",
+              "Model": 3300027,
+              "Place": "foe2",
+              "Level": -2
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "Where he used to lie there's a hollow, full of what he took: two royal cushions, silver buckles, and a whole table service. Nuflo keeps the lance. On Thursday the king shoots at a stump, and hits it. Everybody tells him that it was the big one."
+        }
+      }
+    }
+  ],
+  "Pieces": [
+    {
+      "Item": "OVR1701",
+      "Kind": "clothes",
+      "From": "the pasture by the river and the herdsmen's fire"
+    },
+    {
+      "Item": "OVR1702",
+      "Kind": "weapon",
+      "From": "the pen by the chapel and the island in the marsh"
+    },
+    {
+      "Item": "OVR1703",
+      "Kind": "hat",
+      "From": "the ship in the field, the ring of stones and the old landing stage"
+    },
+    {
+      "Item": "OVR1704",
+      "Kind": "recipe",
+      "From": "the convent lane and the bread road"
+    },
+    {
+      "Item": "OVR1705",
+      "Kind": "recipe",
+      "From": "the farmer's wall and the ruined bakehouse"
+    },
+    {
+      "Item": "OVR1706",
+      "Kind": "weapon",
+      "From": "the muddy landing and the king's hunting box"
+    }
+  ],
+  "Goods": [
+    {
+      "Item": "IDName00003418",
+      "Amount": 2
+    },
+    {
+      "Item": "IDName00003413",
+      "Amount": 2
+    },
+    {
+      "Item": "IDName00003440",
+      "Amount": 1
+    },
+    {
+      "Item": "IDName00003472",
+      "Amount": 1
+    },
+    {
+      "Item": "OVR1710",
+      "Amount": 2
+    }
+  ]
+}

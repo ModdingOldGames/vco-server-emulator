@@ -69,7 +69,7 @@ public sealed partial class ClientSession
         _rewardLater.Clear();
         _rewardPage = null;
         // tasks just handed in and rewards to choose come before his own page
-        if (!NextTalkPage(npc.Id) && !OpenStory(npc.Id)) FirstPage(npc);
+        if (!NextTalkPage(npc.Id) && !OpenStory(npc.Id) && !TalkOverland(npc)) FirstPage(npc);
     }
 
     /// <summary>The NPC's own page: his greeting and everything he can do.</summary>
@@ -102,6 +102,7 @@ public sealed partial class ClientSession
         if (NeedsQuestsOption(npc)) entries.Add((DialogueEntry.Option, QuestsOption, "Do you have work for me?"));
         if (OathKeeper(npc.Id) != null) entries.Add((DialogueEntry.Option, OathOption, "About my oath"));
         OfferOutfitExchange(npc, entries);
+        OfferOutfitShops(npc, entries);
         if (npc.Options.Count == 0) entries.Add((DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"));
         foreach (DialogueOption option in npc.Options)
         {
@@ -116,7 +117,7 @@ public sealed partial class ClientSession
 
     public void ChooseOption(int target, DialogueAction action)
     {
-        if (HandleTalkOption(target, (int)action) || HandleStoryOption(target, (int)action)) return;
+        if (HandleOverlandOption(target, (int)action) || HandleTalkOption(target, (int)action) || HandleStoryOption(target, (int)action)) return;
         if ((int)action == AuthenticateDiscoveriesOption)
         {
             if (Context.Data.Npcs.TryGetValue(target, out NpcDefinition? identifier) && IsIdentifier(identifier)) Authenticate(target);
@@ -131,10 +132,14 @@ public sealed partial class ClientSession
         if (HandleCompanyShipOption(target, (int)action)) return;
         if (HandleGuildOption(target, (int)action)) return;
         if (HandleNationality(target, (int)action)) return;
-        if (HandleOutfitExchange(target, (int)action)) return;
+        if (HandleOutfitExchange(target, (int)action) || HandleOutfitShops(target, (int)action)) return;
+        if (HandleWarehouseOption(target, (int)action)) return;
         Context.Data.Npcs.TryGetValue(target, out NpcDefinition? npc);
         switch (action)
         {
+            case DialogueAction.Stable:
+                SendStable();
+                break;
             case DialogueAction.Mail:
                 OpenParcelDesk();
                 break;
@@ -147,10 +152,6 @@ public sealed partial class ClientSession
             case DialogueAction.SharedStorage:
                 OpenWarehouse(target, shared: true);
                 break;
-            case DialogueAction.WarehouseExpand:
-                ExpandWarehouse();
-                OpenWarehouse(target);
-                break;
             case DialogueAction.Nobility:
                 ShowNobility(target);
                 break;
@@ -160,6 +161,7 @@ public sealed partial class ClientSession
                 break;
             case DialogueAction.Trade when npc?.Shop != null:
                 OpenShop(npc.Shop);
+                TellOutfitShelf(npc);
                 if (TalkPages) break; // the shop takes the window's place; its page would never be seen
                 Send(NpcMenuPacket(target,
                 [
@@ -180,8 +182,12 @@ public sealed partial class ClientSession
                 Withdraw(BankStep);
                 ShowBank(target);
                 break;
-            case DialogueAction.Sail when npc?.Scene == Scene && TalkingTo == target
+            // also without a talk first, from beside him: the autopilot only wants to sail, and a talk hands in the tasks that end with
+            // this person. Wreck, provisions, fight and stall are checked when the ship leaves (SailOff, ReadyToSail, SceneLocked).
+            case DialogueAction.Sail when npc?.Scene == Scene && (TalkingTo == target || Events.Visible(npc) && InTalkReach(npc.X, npc.Z))
                 && npc.Options.Any(option => option.Action == DialogueAction.Sail):
+                if (TalkingTo != target) CloseMenu();
+                TalkingTo = target;
                 ShowSailChoices(target);
                 break;
             case DialogueAction.SailHighSea:
@@ -276,8 +282,8 @@ public sealed partial class ClientSession
             // whole sentences, one text each: a sentence glued from pieces cannot be translated (word order differs per language)
             entries.Add((DialogueEntry.Text, 0, $"You are a {held} with {Character.Reputation} reputation and {NationAmity(court.Nation)} amity with {court.Nation}."));
             entries.Add((DialogueEntry.Text, 0, rules.RequireAmity
-                ? $"The title of {title} asks for {rules.Reputation(next)} reputation, {rules.Amity(next)} amity with {court.Nation} and a fee of {rules.Fee(next)} silver coins."
-                : $"The title of {title} asks for {rules.Reputation(next)} reputation and a fee of {rules.Fee(next)} silver coins."));
+                ? $"The title of {title} asks for {rules.Reputation(next)} reputation, {rules.Amity(next)} amity with {court.Nation} and a fee of {rules.Fee(next):N0} silver coins."
+                : $"The title of {title} asks for {rules.Reputation(next)} reputation and a fee of {rules.Fee(next):N0} silver coins."));
             entries.Add((DialogueEntry.Option, (int)DialogueAction.NobilityApply, $"Apply for the title of {title}"));
         }
         entries.Add((DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"));
@@ -321,7 +327,7 @@ public sealed partial class ClientSession
         if (Money < rules.Fee(next))
         {
             // NpcMenuStr NpcTxt00000139 (0.70)
-            SystemMessage($"This title has a fee, and your silver does not cover it ({rules.Fee(next)} silver coins).");
+            SystemMessage($"This title has a fee, and your silver does not cover it ({rules.Fee(next):N0} silver coins).");
             return;
         }
         string title = rules.Title(next, rules.Ladder(court.Nation));
@@ -341,7 +347,7 @@ public sealed partial class ClientSession
         amount = (int)Math.Min(amount, (long)Rule.Economy.SilverCap - Character.Bank);
         if (amount <= 0)
         {
-            SystemMessage($"The bank keeps at most {Rule.Economy.SilverCap} silver coins for you.");
+            SystemMessage($"The bank keeps at most {Rule.Economy.SilverCap:N0} silver coins for you.");
             return;
         }
         Character.Bank += amount;
@@ -355,7 +361,7 @@ public sealed partial class ClientSession
         amount = (int)Math.Min(amount, (long)Rule.Economy.SilverCap - Money);
         if (amount <= 0)
         {
-            SystemMessage($"You can hold at most {Rule.Economy.SilverCap} silver coins.");
+            SystemMessage($"You can hold at most {Rule.Economy.SilverCap:N0} silver coins.");
             return;
         }
         Character.Bank -= amount;

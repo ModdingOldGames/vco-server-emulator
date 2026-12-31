@@ -1,0 +1,91 @@
+# Sri Lanka 7: a village tank nearly dry, its bed cracked and pale, a small brown pool left, an earth dam, a ditch with a flat stone and wet cloths, a pot with lots
+use ../pieces.txt
+use pieces.txt
+trail 1994107 sri-lanka-fields
+title A Long Way to the Tree
+size 60 60 60 60
+seed 7707
+climate ceylon
+hour 12.8
+haze 0.3
+music 1035_1.ogg
+sound SE4058 0 10 60
+hills 0.1 14
+hump -8 20 11 -1.1
+hump 3 21 11 -1.2
+hump -4 27 13 -1.3
+hump 17.344 2 5.4 1.5
+hump 16.414 7 5.4 2.4
+hump 15.784 12 5.4 2.4
+hump 15.454 17 5.4 2.4
+hump 15.424 22 5.4 2.4
+hump 15.694 27 5.4 2.4
+hump 16.264 32 5.4 2.4
+hump 17.134 37 5.4 2.4
+hump 18.304 42 5.4 2.4
+hump -34 44 24 7
+hump 32 46 26 8
+far 12
+level 0 -1 6 soft=3
+layer dry SCENE/mahs027.bmp metres=6
+layer meadow SCENE/kxj021.bmp metres=6 patch=10,0.4
+layer straw SCENE/di01.bmp metres=6 patch=9,0.42
+layer mud SCENE/JQ005.bmp metres=5
+layer path SCENE/di01.bmp metres=4
+spot mud -3 22 14 share=1
+spot straw 0 2 7 share=0.8
+grass 4 1.4 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,mud,straw patch=7,0.7 tint=1.05,1.02,0.62
+path 3.2 : 4 -44 | 3 -28 | 1 -14 | 0 -4
+set pool 0 0 turn=0
+  box SCENE/water2.bmp -3 -1.62 23 30 0.05 24 metres=7 tint=0.76,0.6,0.46 block=no
+end
+set washstone -4.2 4.4 turn=28
+  box SCENE/JQ015.bmp 0 -0.2 0 1.5 0.52 0.85 rough=0.04 metres=2 tint=0.9,0.88,0.82
+  relief SCENE/assd004.bmp -0.32 .325 .32 0.68 .62 fine=2.4 thick=0.02 lean=-90 metres=1 tint=0.66,0.48,0.38 block=no : 0 .31 6 .01 .31 6 3.1 | -0.032 0.427 0.113 0.182 0.427 0.075 4.076 | -0.12 0.266 0.11 0.021 0.499 0.078 3.977 | 0.026 0.22 0.126 0.115 0.279 0.087 3.84 | 0.19 0.317 0.112 0.233 0.431 0.093 4.131 | -0.181 0.304 0.096 0.187 0.36 0.082 4.789 | -0.074 0.312 0.121 -0.246 0.545 0.082 5.16 | 0.165 0.141 0.088 0.089 0.275 0.091 4.282 | 0.082 0.234 0.099 0.234 0.292 0.11 5.032 | -0.03 0.266 0.106 0.019 0.393 0.096 4.63
+  relief SCENE/assd004.bmp 0.36 .325 .32 0.56 .62 fine=2.4 thick=0.02 lean=-90 metres=1 tint=0.56,0.6,0.62 block=no : 0 .31 6 .01 .31 6 3.1 | -0.204 0.436 0.12 -0.043 0.436 0.119 4.377 | -0.276 0.247 0.114 -0.027 0.3 0.094 4.198 | 0.099 0.074 0.103 0.11 0.159 0.1 4.912 | -0.212 0.206 0.117 0.056 0.308 0.111 5.116 | 0.058 0.093 0.098 -0.207 0.269 0.091 4.7 | 0.28 0.417 0.094 -0.128 0.462 0.081 5.049 | 0.108 0.364 0.114 0.111 0.562 0.118 4.427 | 0.236 0.213 0.104 0.077 0.239 0.082 4.498 | -0.222 0.095 0.087 -0.108 0.258 0.097 4.735
+  box SCENE/JQ004.bmp 0.1 0.1 -0.43 0.12 0.2 0.04 metres=1 tint=0.4,0.38,0.34 block=no
+  lathe SCENE/dlbl011.bmp 1.3 0 0.2 sides=14 metres=1 tint=0.68,0.5,0.42 block=no : 0.132 0 | 0.286 0.132 | 0.33 0.308 | 0.242 0.484 | 0.143 0.55 | 0.198 0.627 | 0 0.583
+end
+set line -7.4 5.4 turn=-14
+  lathe SCENE/br018.bmp -1.6 -0.3 0 sides=7 metres=1.2 tint=0.72,0.62,0.52  : 0.05 0 | 0.045 2 | 0 2
+  lathe SCENE/br018.bmp 1.6 -0.3 0 sides=7 metres=1.2 tint=0.72,0.62,0.52  : 0.05 0 | 0.045 2 | 0 2
+  box SCENE/ays031.bmp 0 1.6 0 3.2 0.03 0.03 metres=1 block=no
+  relief SCENE/assd004.bmp -1 0.68 0 0.8 .94 fine=2.6 thick=0.02 turn=180 metres=1.1 tint=0.7,0.42,0.32 block=no : 0 .47 7 .01 .47 7 3.1 | -0.368 1 0.036 -0.427 0.159 0.078 5.387 | -0.242 1 0.037 -0.186 0.139 0.081 5.354 | -0.112 1 0.043 -0.133 0.183 0.093 5.163 | -0.002 1 0.029 -0.005 0.079 0.062 5.712 | 0.102 1 0.033 0.134 0.191 0.072 4.407 | 0.221 1 0.037 0.169 0.112 0.079 5.212 | 0.361 1 0.041 0.321 -0.018 0.088 5.297
+  relief SCENE/assd004.bmp 0 0.72 0 0.9 .94 fine=2.6 thick=0.02 turn=180 metres=1.1 tint=0.74,0.68,0.56 block=no : 0 .47 7 .01 .47 7 3.1 | -0.397 1 0.042 -0.342 0.047 0.091 4.724 | -0.254 1 0.031 -0.198 0.101 0.068 5.187 | -0.139 1 0.037 -0.133 0.176 0.079 5.623 | 0.02 1 0.042 0.023 0.147 0.091 5.497 | 0.109 1 0.041 0.057 0.053 0.088 4.97 | 0.261 1 0.028 0.24 0.093 0.061 5.263 | 0.364 1 0.037 0.335 0.187 0.081 5.409
+  relief SCENE/assd004.bmp 0.95 0.68 0 0.7 .94 fine=2.6 thick=0.02 turn=180 metres=1.1 tint=0.42,0.48,0.52 block=no : 0 .47 7 .01 .47 7 3.1 | -0.286 1 0.039 -0.249 0.017 0.084 5.083 | -0.216 1 0.03 -0.251 0.173 0.066 4.949 | -0.094 1 0.034 -0.092 0.062 0.074 5.665 | 0.01 1 0.033 0.034 0.145 0.072 4.532 | 0.124 1 0.035 0.118 0.162 0.076 4.706 | 0.222 1 0.029 0.17 0.084 0.064 4.966 | 0.302 1 0.04 0.31 0.167 0.088 5.729
+end
+set lots 3 4 turn=0
+  box SCENE/assd006.bmp 0 0 0 1.5 0.03 1.3 metres=1 tint=0.6,0.55,0.45 block=no
+  lathe SCENE/dlbl011.bmp 0 0.03 0 sides=14 metres=1 tint=0.68,0.5,0.42 block=no : 0.156 0 | 0.338 0.156 | 0.39 0.364 | 0.286 0.572 | 0.169 0.65 | 0.234 0.741 | 0 0.689
+  box SCENE/br018.bmp -0.05 0.4 -0.05 0.022 0.42 0.022 lean=-8 metres=0.6 tint=0.95,0.82,0.62 block=no
+  box SCENE/br018.bmp 0 0.4 -0.05 0.022 0.46 0.022 lean=-4 metres=0.6 tint=0.95,0.82,0.62 block=no
+  box SCENE/br018.bmp 0.05 0.4 -0.05 0.022 0.42 0.022 lean=0 metres=0.6 tint=0.95,0.82,0.62 block=no
+  box SCENE/br018.bmp -0.05 0.4 0 0.022 0.46 0.022 lean=4 metres=0.6 tint=0.95,0.82,0.62 block=no
+  box SCENE/br018.bmp 0 0.4 0 0.022 0.42 0.022 lean=8 metres=0.6 tint=0.95,0.82,0.62 block=no
+  box SCENE/br018.bmp 0.05 0.4 0 0.022 0.46 0.022 lean=-8 metres=0.6 tint=0.95,0.82,0.62 block=no
+  box SCENE/br018.bmp -0.05 0.4 0.05 0.022 0.42 0.022 lean=-4 metres=0.6 tint=0.95,0.82,0.62 block=no
+  box SCENE/br018.bmp 0 0.4 0.05 0.022 0.46 0.022 lean=0 metres=0.6 tint=0.95,0.82,0.62 block=no
+  box SCENE/br018.bmp 0.05 0.4 0.05 0.022 0.42 0.022 lean=4 metres=0.6 tint=0.95,0.82,0.62 block=no
+end
+set sluice 10.6 9.4 turn=-82
+  box SCENE/JQ009.bmp 0 -0.3 0 1.9 1.1 0.5 metres=2 tint=0.8,0.76,0.68
+  box SCENE/JQ004.bmp 0 -0.1 -0.27 0.7 0.55 0.06 metres=1 tint=0.16,0.14,0.12 block=no
+end
+prop shade-tree -13 30 scale=0.5 turn=0
+prop mango -12 16 scale=0.44 turn=0
+prop toddy-palm 11.4 -4 scale=0.5 turn=0
+prop toddy-palm -11 1 scale=0.52 turn=0
+prop thicket-low -14 8 scale=0.5 turn=0
+prop palm 20 0 scale=0.5 turn=0
+scatter mango,mango-low,mango-pair 16 0 14 42 beyond=27 keep=4 apart=6 size=0.315,0.525
+scatter toddy-palm,palm 8 0 14 39 beyond=27 keep=4 apart=8 size=0.42,0.62
+scatter thorn,scrub 12 0 14 38 beyond=26 keep=3.4 apart=3 size=0.14,0.26 block=no
+scatter cycad,fan-palm 8 0 14 36 beyond=26 keep=3 apart=3 size=0.4,0.75
+scatter tuft 24 0 14 36 beyond=24 keep=2 apart=1.5 size=1.2,2 block=no
+place entrance 3 -19 -6
+place packmaster -2.4 -7.6 20
+place banda 1.6 3.6 200
+place muda 5.4 1 290
+place wom -3.6 2.8 330
+thing stone -5.2 3.2 1.1 kind=look
+thing sticks 3.2 2.6 .8 kind=look

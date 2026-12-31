@@ -1,0 +1,52 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1992211 amsterdam-weigh trail
+state lump copy none|there
+place entrance -2 -0.07 -19 5 0
+place packmaster -4.6 0 -8 40 0
+place floris 0 0 4.6 180 0
+place jaap -3.2 0 5 160 0
+place roel 3 0 5 200 0
+trigger slate use -5.2 0 5.2 1.2 - - keep - - look -
+trigger weights use 5.4 0 5.4 1.2 - - keep - - look -
+trigger floor use 1.7 0 6.4 1.2 - - keep - - look -
+block box -3.8 7.1 0.275 0.275 0 -0.8 4.3 -
+block box 3.8 7.1 0.275 0.275 0 -0.8 4.3 -
+block box -3.8 10.9 0.275 0.275 0 -0.8 4.3 -
+block box 3.8 10.9 0.275 0.275 0 -0.8 4.3 -
+block block -1.75 9 0.55 0.55 0 -0.5 1 -
+block block 1.75 9 0.55 0.55 0 -0.5 1 -
+block box -5.4 6.2 0.55 0.025 340 0.25 1.7 -
+block box 5.6 6.4 0.75 0.3 20 -0.5 0.45 -
+block block -8.067 2.82 1.26 1.68 12 -0.5 0.5 -
+block block -5.565 1.296 0.84 1.26 12 -0.5 0.5 -
+block block 8.215 2.023 1.26 1.47 350 -0.5 0.5 -
+block block 4 -2.4 0.55 1.1 40 -0.5 0.6 -
+block box -8.4 20 3.2 4 0 -1 5.4 -
+block box -1.4 21 3.4 4 0 -1 6.2 -
+block box 5.7 20.2 3 4 0 -1 5 -
+block box 12.4 21 3.3 4 0 -1 5.8 -
+block box -20.913 8.832 3.3 4 282 -1.02 4.98 -
+block box 21.939 7.695 3.3 4 80 -0.98 5.22 -
+block lathe -11 -8 0.501 0.501 0 -0.8 2.505 -
+block lathe -11 -8 0.501 0.501 30 -0.8 2.505 -
+block lathe -11 -8 0.501 0.501 60 -0.8 2.505 -
+block lathe 11 -9 0.501 0.501 70 -0.79 2.515 -
+block lathe 11 -9 0.501 0.501 100 -0.79 2.515 -
+block lathe 11 -9 0.501 0.501 130 -0.79 2.515 -
+block lathe -16 -11 0.501 0.501 140 -0.77 2.535 -
+block lathe -16 -11 0.501 0.501 170 -0.77 2.535 -
+block lathe -16 -11 0.501 0.501 200 -0.77 2.535 -
+block lathe 17 -6 0.501 0.501 210 -0.78 2.525 -
+block lathe 17 -6 0.501 0.501 240 -0.78 2.525 -
+block lathe 17 -6 0.501 0.501 270 -0.78 2.525 -
+block oak 18.255 -46.678 0.201 0.201 0 -0.273 3.227 -
+block oak 14.595 -71.81 0.248 0.248 0 0.141 3.641 -
+block oak -7.274 -77.779 0.267 0.267 0 0.525 4.025 -
+block leafy -25.25 -64.648 0.362 0.362 0 0.598 4.098 -
+block oak 23.916 -37.189 0.271 0.271 0 -0.457 3.043 -
+block oak -5.296 -59.688 0.237 0.237 0 0.165 3.665 -
+block oak 18.783 -25.627 0.26 0.26 0 -0.471 3.029 -
+block oak 11.049 -39.17 0.224 0.224 0 -0.512 2.988 -
+block oak -11.412 -38.922 0.261 0.261 0 -0.549 2.951 -
+block oak -25.476 -28.211 0.265 0.265 0 -0.477 3.023 -
+ground -24 -24 0.5 97 97 7VpLktw2DBWpTtm75AbOMbKKj2YfrXe+xhzBJ4hSIgngPZDq0YiKFymgpmfYEoUHgPiRmkdalvpTPoXyApQKwc2c66dNzPJHZwgHu2wYS5Ln6q92Z00r8H8IU+Bu88unXNdZBqD3+IGU1iTy5fzI9iSLI0/UCxWhil24tJsdwJKW9QgAptYrKGU1426TQ4DKNS1pXRXgkR+0SqALqAAIZRmaKUQ3R+kVAJsKHaUgtAu61DqTaLVFqACgIBmr8apcqi0SmoImogq2CPsSjKaQr5r7DqcaX106M9GyA9gNMQGpTi7cSaFmFJHbIuicRy8VmNaAZFRvEpj4roGin3oAmojh1S5UdcmVBwAJ3IhMrTlG7a5u2HiueqnclpgghwY/zYsBWKYxBK9CTskCQkSSp0y5dV+DKmh1IhEakyQgGIQZzlSz/GcLD5HGXprGAC6LoN9SdpJgYQD1TRCHfNMgKCJcekUNVgaAlEBD56S2IMIdlJcak0UDCYS9HjjmKAqlPwFA/qpDQciggXhVSddpqAAqgi4FAPlAg98oVzjW6RQA2qusQBqbSJLRiDlXdeXpFdBoS+RFYumyyp3QkPchrI8tVOQ376Nsp6vsUUZpo30l+1CfoQB7yIsKXnxkb9GDIQfiN/tChFaE1NJuVZwIOxxLMC7gXK2kRkycqquO9M0QvMHZWj585GkqwMzfciTEv4UtZFIoq4Liff4IgHufPmt76ajmvCJoWCDRk8tQxTy00SuAEiqdX6jAXUlGJU4itPnuESwM3eWT7MmLoLHiiAYZXjdKryAoMBEBVXQyfQhCQ8y+kBO7unFJE5AOEToFOOt9mL+mewKw1HCmaX3BXjUQkyUJXSgWlwFyr4GQgtQkMsU/Q0FE/lqxrgIUD1INSAVqAPdt8IQCkpg8gC1BE+ISAgCQjRzAVR91ANw8WQd7H4DkDqxEMxYygLqm5TdWu1kF1AO1Wtl2zwAmFDAnErZWfq3UzSjgAAxBN2W2SlcReAvgPv2MeRsRUK/jNQDdPowA5hSwREOdIdaCaQDxEhfHEAXLDQC5SxTa198D4JrZOzXQSNVtNgPMLoGucuXp+d8CUJj4ffpNYdYAeh7YUNwH0NnnPoB+O3k3AHZW1L3cEQdOA39/PlWo9Pk/AqC+s4ZcvtFGnZfuFdqWY7JidgVBtsXmUXM1v9pfAORIgQEmVdDe/AhgpnFEAMt1vAbTNvJHi7DDTzc1Rm57ZCcI+gpnWgWKY8oZWjUnOxdEyHJcY2lv1lN9sjO6S4WGMDxekWW+qgIeCErBgbCWDcP19isdWAgRhs78AQDL1IMu2ObcUBZwNDh8mm8vEMZ2mO7E4i4MPCiiDe3H+XXGABORQnp6e15MFu8VgCbzcwhuTjoyUbf/PAcwbhOFL1QCHxh1y/kegqQ0v2Hyj1FnMT6TfM0dHhoCLEd6Skj2kYINLr/TPAUAXEbRgoKbowAAekyVb9znHTaA48WF3XF3Wy/AC6Yh/2a0Ti/YyaiNXGPtA5uqH4iFIehMTzzduvGeAa+xElQv8CiL/4Bmtmb9lqHLF61Wtdd3jX1/MMF7P1C8PvYegB3MkQq9rdDvZAngLTqWpTx4Q9mfBnXCDwpNUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFDQr6PtBH2y6W8x/j+Nv+P1dJXPnzD+qzIt47+X5funOn77auPnl2V5rm288nj/5zsdNz7POnwC7tv26bONf/xu4+3Le+OfPP7qxn98Ho+7+c9t+6YC/dxUhuVtu2DD5fr4n6ZOGz+31Mbb9mOXsY23Xz4+k1v+BQ==

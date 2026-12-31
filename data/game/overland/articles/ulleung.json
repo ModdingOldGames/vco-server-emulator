@@ -1,0 +1,136 @@
+{
+  "Articles": {
+    "OVR13801": {
+      "Name": "The Winterer's Fleece",
+      "Like": "IDName00000739",
+      "Note": "For somebody who spends the winter where nobody lives. Goatskin outside, indigo inside, and mended in eleven places. The inspection has written it down as a goat.",
+      "Set": {
+        "NeedSkillLevel": 89,
+        "Binding": 1,
+        "AddDF": 202,
+        "AddDodgeRatio": 51,
+        "AddMaxHP": 470,
+        "AddAT": 11
+      }
+    },
+    "OVR13802": {
+      "Name": "The Cliff Axe",
+      "Like": "IDName00000471",
+      "Note": "A blade on the one side, and a hook on the other, and a ring at the end for the rope. The hook's for going down. The blade's for coming up faster.",
+      "Set": {
+        "NeedSkillLevel": 89,
+        "Binding": 1,
+        "AddAT": 239,
+        "AddCritical": 3,
+        "AddHitRatio": 45,
+        "AddMaxHP": 450
+      }
+    },
+    "OVR13803": {
+      "Name": "The Squid Dryer's Headcloth",
+      "Like": "OVR472",
+      "Note": "An ell of cloth, knotted behind, so that it holds in a storm. If one's lost at sea it's a sail. If one isn't, it smells of squid.",
+      "Set": {
+        "NeedSkillLevel": 89,
+        "Binding": 1,
+        "AddDF": 49,
+        "AddMaxHP": 500
+      }
+    },
+    "OVR13804": {
+      "Name": "Recipe: Pumpkin Sweet",
+      "Photo": 190130,
+      "Price": 2500,
+      "Note": "Stir until it threads. It says so eleven times. In between there's something about bark, and it's been crossed out.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13805": {
+      "Name": "Recipe: Seaweed Soup",
+      "Photo": 190130,
+      "Price": 2500,
+      "Note": "It's cooked for people who've had a hard day, and for everybody's birthday. The recipe doesn't say what one does if it's both.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13806": {
+      "Name": "The Sword out of the Wreck",
+      "Like": "IDName00000487",
+      "Note": "It lay on the bottom until something with claws carried it up. The sea's eaten the pattern, and left the edge. There's a little green in the pommel that can't be polished away.",
+      "Set": {
+        "NeedSkillLevel": 89,
+        "Binding": 1,
+        "AddAT": 183,
+        "AddDamagePercent": 3,
+        "AddHitRatio": 45,
+        "AddMaxHP": 450
+      }
+    },
+    "OVR13810": {
+      "Name": "Five Measures of Red Earth",
+      "Photo": 170201,
+      "Price": 115,
+      "Note": "With a certificate that somebody was up there. The certificate's from last time.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13811": {
+      "Name": "Piece of Cliff Juniper",
+      "Photo": 110318,
+      "Price": 240,
+      "Note": "Red inside, and as heavy as if it had been thinking. A chip the size of a fingernail scents a whole room.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13812": {
+      "Name": "Pumpkin Sweet",
+      "Photo": 170314,
+      "Price": 2670,
+      "Sp": 534,
+      "Note": "Golden, and patient. It keeps one's mouth shut for a quarter of an hour. Many people buy it as a present.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR13813": {
+      "Name": "Seaweed Soup",
+      "Photo": 170212,
+      "Price": 1780,
+      "Heal": 1780,
+      "Note": "Dark green, hot, and a little sand at the bottom. That belongs to it.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

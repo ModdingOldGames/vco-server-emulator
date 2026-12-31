@@ -1,0 +1,93 @@
+# h-one-umbrella
+use ../pieces.txt
+use pieces.txt
+trail 1996712 h-one-umbrella
+title A Road in the Rain
+size 64 64
+seed 8712
+climate korea
+hour 15.2
+haze 0.7
+music 1023_1.ogg
+state fight off|on|won
+state wet here|gone
+weather rain 0.55
+hills 0.25 12
+gorge 26 9 soft=20 : 0 -60 | 1 -20 | -1 10 | 3 60
+level 0 3 13 soft=5
+far 13
+layer turf SCENE/1037002002.bmp metres=5
+layer mud SCENE/dlbl011.bmp metres=4 patch=7,0.5
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=9 slope=0.7,1.15 side=yes
+path 3.6 : 3 -54 | 2 -30 | 0 -12 | 0 6 | 2 34
+set brella 0.42 5 turn=0 when=fight=off
+  lathe SCENE/n03S035.bmp 0 1.62 0 sides=18 block=no metres=0.9 tint=1.25,1,0.68 : 1.09 0 | 1.12 0.02 | 0.57 0.3 | 0.05 0.48 | 0.05 0.55 | 0 0.57
+  box SCENE/053/001/119001s.bmp 0 1.82 0.52 0.02 0.02 1.09 block=no metres=1.4 turn=0 lean=26 tint=0.8,0.65,0.45
+  box SCENE/053/001/119001s.bmp 0.33 1.82 0.4 0.02 0.02 1.09 block=no metres=1.4 turn=40 lean=26 tint=0.8,0.65,0.45
+  box SCENE/053/001/119001s.bmp 0.51 1.82 0.09 0.02 0.02 1.09 block=no metres=1.4 turn=80 lean=26 tint=0.8,0.65,0.45
+  box SCENE/053/001/119001s.bmp 0.45 1.82 -0.26 0.02 0.02 1.09 block=no metres=1.4 turn=120 lean=26 tint=0.8,0.65,0.45
+  box SCENE/053/001/119001s.bmp 0.18 1.82 -0.49 0.02 0.02 1.09 block=no metres=1.4 turn=160 lean=26 tint=0.8,0.65,0.45
+  box SCENE/053/001/119001s.bmp -0.18 1.82 -0.49 0.02 0.02 1.09 block=no metres=1.4 turn=200 lean=26 tint=0.8,0.65,0.45
+  box SCENE/053/001/119001s.bmp -0.45 1.82 -0.26 0.02 0.02 1.09 block=no metres=1.4 turn=240 lean=26 tint=0.8,0.65,0.45
+  box SCENE/053/001/119001s.bmp -0.51 1.82 0.09 0.02 0.02 1.09 block=no metres=1.4 turn=280 lean=26 tint=0.8,0.65,0.45
+  box SCENE/053/001/119001s.bmp -0.33 1.82 0.4 0.02 0.02 1.09 block=no metres=1.4 turn=320 lean=26 tint=0.8,0.65,0.45
+  box SCENE/053/001/119001s.bmp 0 0.57 0 0.04 1.45 0.04 block=no metres=1.4 tint=1.3,1.1,0.8
+end
+set down1 0.42 5 turn=30 when=fight=on
+  lathe SCENE/n03S035.bmp 0 0.02 0 sides=18 lean=0 block=no metres=0.9 tint=1.25,1,0.68 : 0.03 0 | 0.5 0.12 | 0.95 0.42 | 0.92 0.42 | 0.48 0.16 | 0 0.06
+  box SCENE/053/001/119001s.bmp 0 0.05 0 0.04 0.95 0.04 block=no metres=1.4 tint=1.3,1.1,0.8
+  lathe SCENE/water.bmp 0 0.2 0 sides=18 block=no metres=1 tint=0.9,1,1 : 0.6 0 | 0 0.01
+end
+set down2 0.42 5 turn=30 when=fight=won
+  lathe SCENE/n03S035.bmp 0 0.02 0 sides=18 lean=0 block=no metres=0.9 tint=1.25,1,0.68 : 0.03 0 | 0.5 0.12 | 0.95 0.42 | 0.92 0.42 | 0.48 0.16 | 0 0.06
+  box SCENE/053/001/119001s.bmp 0 0.05 0 0.04 0.95 0.04 block=no metres=1.4 tint=1.3,1.1,0.8
+  lathe SCENE/water.bmp 0 0.2 0 sides=18 block=no metres=1 tint=0.9,1,1 : 0.6 0 | 0 0.01
+end
+set dry 0 5 turn=0 when=fight=off
+  lathe SCENE/di01.bmp 0 -0.05 0 sides=17 rough=0.03 block=no metres=1 tint=1.35,1.25,1.05 : 0.62 0 | 0.5 0.07 | 0 0.08
+end
+set pud0 -4 1.6 turn=0
+  lathe SCENE/water.bmp 0 -0.03 0 sides=17 rough=0.13 block=no metres=2 tint=0.9,0.9,0.9 : 1.6 0 | 1.44 0.05 | 0 0.06
+end
+set pud1 3.6 -2 turn=40
+  lathe SCENE/water.bmp 0 -0.03 0 sides=17 rough=0.13 block=no metres=2 tint=0.9,0.9,0.9 : 1.9 0 | 1.71 0.05 | 0 0.06
+end
+set pud2 -2.2 -6 turn=80
+  lathe SCENE/water.bmp 0 -0.03 0 sides=17 rough=0.13 block=no metres=2 tint=0.9,0.9,0.9 : 1.4 0 | 1.26 0.05 | 0 0.06
+end
+set pud3 5.6 6.4 turn=120
+  lathe SCENE/water.bmp 0 -0.03 0 sides=17 rough=0.13 block=no metres=2 tint=0.9,0.9,0.9 : 1.7 0 | 1.53 0.05 | 0 0.06
+end
+set pud4 -5.4 8.4 turn=160
+  lathe SCENE/water.bmp 0 -0.03 0 sides=17 rough=0.13 block=no metres=2 tint=0.9,0.9,0.9 : 1.5 0 | 1.35 0.05 | 0 0.06
+end
+set pud5 1.8 10.6 turn=200
+  lathe SCENE/water.bmp 0 -0.03 0 sides=17 rough=0.13 block=no metres=2 tint=0.9,0.9,0.9 : 1.8 0 | 1.62 0.05 | 0 0.06
+end
+set pud6 2.4 1.2 turn=240
+  lathe SCENE/water.bmp 0 -0.03 0 sides=17 rough=0.13 block=no metres=2 tint=0.9,0.9,0.9 : 0.8 0 | 0.72 0.05 | 0 0.06
+end
+set sign -3.8 -9 turn=20
+  box SCENE/053/001/119001s.bmp 0 -0.3 0 0.16 2.1 0.16 block=no metres=1.4 tint=1.25,1.15,1
+  box SCENE/053/001/119001s.bmp 0 1.35 0.06 0.9 0.34 0.05 block=no metres=1.4 tint=1.25,1.15,1
+end
+prop pine-cloud -7.4 9.6 scale=0.75 turn=50 tint=1.25,1.3,1.1
+prop camphor 8.6 10.4 scale=0.95 turn=120
+scatter pine-cloud 16 0 0 46 beyond=16 keep=4 apart=7 size=0.45,0.75 tint=1.25,1.3,1.1
+scatter camphor 12 0 0 44 beyond=16 keep=4 apart=7 size=0.55,0.9
+scatter bush 18 0 0 40 beyond=15 keep=4 apart=4 size=0.16,0.32 tint=1.3,1.3,1
+grass 4 2 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=mud,path patch=6,0.66 tint=0.95,1,0.75
+grass 3 1.2 frames=0,1,8,10,11 bare=path patch=6,0.35 tint=1,1.05,0.8
+rocks SCENE/JQ008.bmp 24 0.3 1.1 0 0 32 beyond=12 keep=1 metres=1.6 tint=0.95,0.93,0.88
+place entrance 2.4 -28 -3
+place packmaster 4.2 -16 -15
+place under 0 5 185
+place half 1.35 5.5 190
+place out 2.6 4.9 205
+foe foe1 1.6 5.7 190
+foe foe2 2.8 4.6 205
+foe foe3 -5 6.4 150
+foe foe4 -3.6 8.4 165
+fight 0 2 10
+thing spot -1.4 4.3 0.9 kind=look

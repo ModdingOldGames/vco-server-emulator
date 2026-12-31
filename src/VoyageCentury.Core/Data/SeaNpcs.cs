@@ -272,7 +272,9 @@ public sealed class ShipRules
     public int SailSlowdownPercent { get; set; } = 66;
     /// <summary>Share of the crew limit (percent, plus one sailor) that sails the ship at full speed.</summary>
     public int FullSpeedCrewPercent { get; set; } = 42;
-    public int TurnRatePerPoint { get; set; } = 30;
+    /// <summary>Tenths of a degree a second per point of a ship's Turning (0.70 ship data): 10, as BBO's server sends for eight
+    /// ship types of 6 to 12 points (21,500 reports, docs/bbo-sea-1229.md); was 30 [estimate], three times too fast.</summary>
+    public int TurnRatePerPoint { get; set; } = 10;
 
     // ---- firing arcs and crew (docs/sea-combat.md "Crew, arcs and pacing")
 
@@ -361,6 +363,9 @@ public sealed class StormRules
     /// <summary>Voyage experience factor while sailing in a storm: "double EXP under storms; four times Voyage EXP" (mmorpg.com
     /// forum, May 2007, hearsay - research-070 forums-en/rules_found.csv row 34); the slower double is used.</summary>
     public int VoyageExperienceFactor { get; set; } = 2;
+    /// <summary>A storm the Sea Mermaid keeps off, at any time in it, pays nothing for its danger (owner 2026-12-29;
+    /// ClientSession.SeaMermaid).</summary>
+    public bool MermaidForfeitsReward { get; set; } = true;
     /// <summary>Seconds of the raised experience per captain in every ExperienceWindowSeconds, so that chasing storms trains no
     /// faster than the storms before (about 1.7 an hour of 2 minutes each) [server choice].</summary>
     public int ExperienceSeconds { get; set; } = 120;

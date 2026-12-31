@@ -10,7 +10,7 @@ namespace VoyageCentury.Core.Commands.Commands;
 /// </summary>
 public sealed class PvpCommands : ITextCommand
 {
-    public IEnumerable<string> Names => ["PKSwitch", ClientSession.DuelCommand, ClientSession.DuelAnswerCommand, "OfferReward", "PvpStatus", "Confess"];
+    public IEnumerable<string> Names => ["PKSwitch", ClientSession.DuelCommand, ClientSession.DuelAnswerCommand, "OfferReward", "PvpStatus", "Confess", ClientSession.PayAnswerCommand];
 
     public bool Execute(ClientSession session, string[] words)
     {
@@ -24,6 +24,9 @@ public sealed class PvpCommands : ITextCommand
                 return true;
             case ClientSession.DuelAnswerCommand when words.Length >= 2:
                 session.AnswerDuel(words[1] == "1");
+                return true;
+            case ClientSession.PayAnswerCommand when words.Length >= 3 && int.TryParse(words[2], out int number):
+                session.AnswerPayment(words[1] == "1", number);
                 return true;
             case "OfferReward" when words.Length >= 3 && int.TryParse(words[2], out int amount):
                 session.OfferBounty(words[1], amount);

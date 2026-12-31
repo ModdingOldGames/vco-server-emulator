@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text;
 
 namespace VoyageCentury.Core.Logging;
@@ -17,6 +18,26 @@ public static class Log
     private static volatile LogFile? _file;
 
     public static LogLevel ConsoleLevel { get; set; } = LogLevel.Info;
+
+    /// <summary>True on a thread that holds the world lock (the server sets it): lines written then are counted for the health
+    /// line (server speed, 2026-12-30: does the log file cost the world time?). Null: nothing is counted.</summary>
+    public static Func<bool>? UnderWorldLock { get; set; }
+
+    private static readonly object CountGate = new();
+    private static int _lockedLines;
+    private static double _lockedMost, _lockedFileMost, _lockedTotal;
+
+    /// <summary>Lines written under the world lock since the last call, the longest of them in ms (waiting for the log's own
+    /// gate, console and file together), the longest file write alone and the sum; the counts start again.</summary>
+    public static (int Lines, double Most, double FileMost, double Total) TakeLockedMinute()
+    {
+        lock (CountGate)
+        {
+            var minute = (_lockedLines, _lockedMost, _lockedFileMost, _lockedTotal);
+            (_lockedLines, _lockedMost, _lockedFileMost, _lockedTotal) = (0, 0, 0, 0);
+            return minute;
+        }
+    }
 
     public static bool PacketsToConsole { get; set; }
 
@@ -112,10 +133,26 @@ public static class Log
         bool toFile = file != null && (toFileOverride ?? level >= FileLevel);
         if (!toConsole && !toFile) return;
         string line = $"{DateTime.Now:HH:mm:ss.fff} {level.ToString().ToUpperInvariant(),-5} {tag} {message}";
+        bool counted = UnderWorldLock?.Invoke() == true;
+        long start = counted ? Stopwatch.GetTimestamp() : 0, fileStart = 0, fileEnd = 0;
         lock (Gate)
         {
             if (toConsole) WriteConsole(level, line);
-            if (toFile) file!.WriteLine(line);
+            if (toFile)
+            {
+                if (counted) fileStart = Stopwatch.GetTimestamp();
+                file!.WriteLine(line);
+                if (counted) fileEnd = Stopwatch.GetTimestamp();
+            }
+        }
+        if (!counted) return;
+        double all = Stopwatch.GetElapsedTime(start).TotalMilliseconds, alone = Stopwatch.GetElapsedTime(fileStart, fileEnd).TotalMilliseconds;
+        lock (CountGate)
+        {
+            _lockedLines++;
+            _lockedTotal += all;
+            _lockedMost = Math.Max(_lockedMost, all);
+            _lockedFileMost = Math.Max(_lockedFileMost, alone);
         }
     }
 

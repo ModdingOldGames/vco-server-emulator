@@ -255,6 +255,7 @@ public sealed partial class ClientSession
         }
         // a target picked by hand: the next click on an ally is told again
         if (!redirected) _seaAllyRedirected = 0;
+        BreakOffCraft("fight");
         SeaTarget = objectId;
         _seaAutoFire = objectId;
         _seaAutoFirePlayer = null;
@@ -606,6 +607,7 @@ public sealed partial class ClientSession
         SeaNpcDefinition definition = ship.Definition;
         watchers ??= Sea.Sailors(definition).ToList();
         // every attack on a nation's ship costs amity (and on a city fleet notoriety): ClientSession.SeaTraffic
+        if (InWorld && !finishing && (hull > 0 || sail > 0 || sailors > 0)) TellToBoard(definition);
         if (InWorld && SeaWorld.IsTraffic(definition) && (hull > 0 || sail > 0 || sailors > 0)) OnTrafficAttacked(ship);
         int counted = Math.Min(hull, Math.Max(0, ship.Hull)) + Math.Min(sail, Math.Max(0, ship.Sail));
         bool drifter = SeaWorld.IsDrifter(definition);
@@ -649,14 +651,19 @@ public sealed partial class ClientSession
         // a ship taken by boarding is taken, not sunk (a7c220 2026-12-27); a name with an owner ("Quint's Hired Ship") takes no "the"
         bool owned = definition.Name.Contains("'s ", StringComparison.Ordinal);
         if (finishing)
-            recipient.SystemMessage(owned ? $"You take {definition.Name} and salvage {definition.Gold} silver coins."
-                : $"You take the {definition.Name} and salvage {definition.Gold} silver coins.");
+            recipient.SystemMessage(owned ? $"You take {definition.Name} and salvage {definition.Gold:N0} silver coins."
+                : $"You take the {definition.Name} and salvage {definition.Gold:N0} silver coins.");
         else
-            recipient.SystemMessage(owned ? $"You sank {definition.Name} and salvaged {definition.Gold} silver coins."
-                : $"You sank the {definition.Name} and salvaged {definition.Gold} silver coins.");
+            recipient.SystemMessage(owned ? $"You sank {definition.Name} and salvaged {definition.Gold:N0} silver coins."
+                : $"You sank the {definition.Name} and salvaged {definition.Gold:N0} silver coins.");
         SeaEvent(definition.Id, "Sank", definition.Gold, definition.Rank, definition.Level);
         GainReputation(definition.Reputation > 0 ? definition.Reputation : Rule.Economy.PirateReputationPerLevel * definition.Level);
-        foreach (var mate in party) mate.OnSeaNpcSunk(definition.Name);
+        foreach (var mate in party)
+        {
+            mate.DeedSunk(definition);
+            mate.OnSeaNpcSunk(definition.Name);
+            if (!finishing) mate.TellBoardingLost(definition.Name);
+        }
         GrantSeaSpoils(ship, recipient, party);
         if (recipient != this) recipient.Save();
         if (SeaWorld.IsTraffic(definition)) OnTrafficSunk(ship);
@@ -673,6 +680,7 @@ public sealed partial class ClientSession
         if (SeaSunk) return;
         ShipRules rules = Sea.Data.Rules;
         SeaSunk = true;
+        Deed("wrecked");
         StopAtDefeat();
         RecallDiscoveryParty("Your sailors abandon the search and return.");
         _seaAutoFire = 0;

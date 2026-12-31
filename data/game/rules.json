@@ -41,6 +41,8 @@
     "LevelGapFree": 8,
     "LevelGapPercentPerLevel": 5,
     "LevelGapLeastPercent": 10,
+    "PairSecondExperiencePercent": 50,
+    "PairExperienceGap": 8,
     "WorkExperience": [
       792,
       1781,
@@ -159,25 +161,50 @@
     "LaunchStabDefencePercent": 20,
     "SwordDanceCanMiss": true,
     "FurySlashSpeedPercent": 15,
-    "OffHandSkillLevel": 40,
+    "OffHandSkillLevel": 10,
+    "OffHandBotSkillLevel": 40,
+    "PairDamagePercent": 91,
+    "PairDamagePlayerPercent": 100,
+    "PairStuntPercent": 90,
+    "PairStuntPlayerPercent": 70,
+    "PairArmourPercent": 85,
+    "HeavyWeaponPercent": 115,
+    "OffHandStancePercent": 50,
+    "OffHandBladeEvery": 3,
+    "OffHandBladeMilliseconds": 800,
+    "OffHandBladePercent": 75,
+    "OffHandBladePlayerPercent": 85,
     "OffHandReach": 6,
     "OffHandReloadSeconds": 14,
-    "OffHandAttackCapPercent": 100,
     "OffHandShotPercent": 150,
-    "OffHandShotPlayerPercent": 140,
-    "OffHandStuntPercent": 90,
-    "OffHandStuntPlayerPercent": 60,
-    "PairDamagePercent": 90,
-    "PairDamagePlayerPercent": 110,
-    "PairArmourPercent": 90,
+    "OffHandShotPlayerPercent": 180,
     "MonsterAttackMilliseconds": 2000,
     "MonsterAttackMillisecondsByName": {
       "Red Fox": 1000,
       "Bellwether": 1000,
       "Coyote": 1000
     },
+    "MonsterLivePace": true,
+    "MonsterBlowSlipMilliseconds": 500,
     "MonsterReach": 14,
     "AggroRadius": 10,
+    "Follow": {
+      "Scenes": [
+        1505005, 1505006, 1505007, 1508018, 1508008, 1503018, 1038020,
+        1048020, 1058020, 1058021, 1056020, 1032021, 1032022, 1602303,
+        1601020, 1601021, 1601022, 1601023, 1601024, 1601025, 1602101, 1602102, 1602103, 1602104
+      ],
+      "Stay": [
+        "Caveman Chieftain", "Phantom Lord", "Shogun", "Demon Samurai", "Mausoleum Guard Captain", "Golum Knight",
+        "Guardian Firewolf", "Guardian Elf Tiger", "Guardian Beast", "Giant Lizard",
+        "Small Wildman"
+      ],
+      "Seconds": 30,
+      "Near": 4,
+      "HomeSpeed": 1.8,
+      "CalmSeconds": 10,
+      "TurnSeconds": 5
+    },
     "FleeHpPercent": 25,
     "FleeDistance": 25,
     "FleeSpeed": 5,
@@ -563,7 +590,9 @@
     "WarehouseSlots": 18,
     "WarehouseLoad": 500,
     "WarehouseLoadPrice": 500,
-    "WarehouseLoadLot": 10,
+    "WarehouseLoadLots": [ 10, 100, 500 ],
+    "WarehouseRowSlots": 6,
+    "WarehouseRowPrices": [ 10000, 40000, 120000, 400000, 1500000, 5000000 ],
     "SharedStorageSlots": 120,
     "SharedStorageLoad": 50000,
     "TradeDiscountPercent": 10,
@@ -573,6 +602,7 @@
     "SellBackPercent": 50,
     "CommandDrawingSellBack": 975,
     "CraftSilverPerHour": { "1": 6200, "8": 8600, "20": 24800, "40": 82700, "60": 169400, "80": 322700, "100": 589000, "120": 1075000 },
+    "FineWork": { "Least": 1, "FullLead": 20, "RecipeLevelPercent": 50, "ChancePercent": 5, "LeadChancePercent": 90, "MaxChancePercent": 95, "MostPercent": 15, "MostAtLeast": 2 },
     "PirateReputationPerLevel": 10
   },
   "Guild": {
@@ -591,6 +621,18 @@
   "CityNames": {
     "1024001": "IDName00000306",
     "1024002": "IDName00000306"
+  },
+  "Achievements": {
+    "ExperiencePercent": 1,
+    "LowExperiencePercent": 0.5,
+    "LowLevel": 10,
+    "BigFactor": 2.5,
+    "MostPercentOfNextLevel": 10,
+    "OldDeedsPercentOfNextLevel": 50,
+    "Silver": {
+      "1": 200, "10": 800, "20": 3000, "30": 6000, "40": 12000, "50": 20000, "60": 28000,
+      "70": 40000, "80": 60000, "90": 90000, "100": 110000, "110": 120000, "120": 130000
+    }
   },
   "Vocation": {
     "MaxLevel": 120,
@@ -611,6 +653,15 @@
     "SkillSharePercent": 74,
     "KillPercent": 30,
     "FavouredSkillBonusPercent": 50,
+    "Dungeons": {
+      "Scenes": [
+        1508008, 1032021, 1032022, 1508018, 1505005, 1505006, 1505007,
+        1038020, 1503018, 1048020, 1058020, 1058021, 1056020
+      ],
+      "Percent": 150,
+      "StrongPercent": 200,
+      "StrongFrom": 4
+    },
     "FavouredSkills": {
       "1": ["SKILL_SEABATTLE", "SKILL_SWORD"],
       "2": ["SKILL_FALCHION", "SKILL_AXE", "SKILL_SWORD"],
@@ -627,10 +678,12 @@
     "Vocation.FavouredSkills": "FavouredSkillBonusPercent applies to the skill share and to kills with a favoured weapon; the BBO Pirate gun kills (Pirate is good at Falchion / Axe) were the base rate, the favoured rate is +50 % (BBO live, see Vocation.FavouredSkillBonusPercent). 0.70 ebooktask.ini EB040901-905 'is good at ... which will grant higher leveling speed' [client]",
     "Vocation.MaxLevel": "120 in 0.70 (instance and quest gates up to 120, ebooktask EB0407xx [client]); 150 only from the Chinese Atlantis update 2009-05-27 [research]",
     "Vocation.KillPercent": "[BBO live 2026-12-13: Pheasant 132/330, Hedgehog 77/196] BBO pays 40 % of a kill's KillExp as vocation EXP (132 and 78 rounded down; the Hedgehog's 77 is 1 lower, not explained); Reborn pays 30 % (Pheasant 99) so levels 1-20 take the kills they took on the old curve at 40 % (owner decision 2026-12-21, slow journey); measured with a gun on a Caribbean Pirate (not a 'good at' skill: the base rate); kill-derived skill EXP no longer counts again",
+    "Vocation.Dungeons": "ours (the owner, 2026-12-30): in the dungeons a kill pays 1.5 times the vocation experience, a strong one or a boss twice. BBO pays the vocation with every blow, so its captains get 1 to 2.6 times our kill share there (docs/bbo-ingest-1229.md); strong = at least StrongFrom times the kill experience of the place's ordinary monsters. Hurricane Island and Maya are not in the list",
     "Vocation.QuizExperience": "sailor bar quiz pays 'a certain Profession Exps' (numtostring.ini RiddleQuizHelp [client]); amount unknown, 200 [server estimate]",
     "Skills.VoyageByTier/AdventureVoyageByTier": "A tenth of the Voyage Century Wiki later IGG hull pages (per 10 s on high seas), slowed for the 2007 pace: at the wiki rates a new captain went from Voyage 1 to 5 on his first crossing [estimate]. Standard tiers 6-9 interpolated, Adventure tiers 5-9 estimated at 3x standard. Starter/offshore VoyageExperience 50 [estimate]. See docs/ship-experience.md.",
     "Skills.ManeuverExperience": "The starter ship's and offshore tick (5). Was 5 x ship tier on the high seas too (Sina 2005-01-14 /198344.shtml trading example); that made Maneuverability 31 a ~2,500-hour wall, so the high-seas tick is now a share of the Voyage tick (Skills.ManeuverSharePercent) [server choice, owner 2026-12-23].",
     "Skills.ManeuverSharePercent/AdventureManeuverSharePercent": "Maneuverability EXP per high-seas tick = 50 % of a battle or merchant ship's Voyage tick, 100 % of an adventure ship's adventure Voyage tick, only while under way (owner 2026-12-23: level it at about the pace of the other ship attributes; reward sailing and exploring, not idling). Sea discoveries add 5,000 x grade^2 (DiscoveryBook.DiscoveryManeuver), appraisal a quarter of that. Hours per gate: docs/design/quest-gaps.md [server choice].",
+    "Skills.Pair*": "OUR OWN ADDITION, not 0.70: with weapons of two schools the fighting experience is shared half and half, whichever hand struck; a skill more than 8 levels below the other earns at most what a monster of its own level would pay it. Owner's decision 2026-12-29. docs/design/dual-wielding.md.",
     "Skills.LevelGap*": "OUR OWN ADDITION, not 0.70: no source has such a rule. Owner's decision 2026-12-26: from weapon skill 30, full experience down to 8 levels below, then 5 points less a level, never under 10 %. Silver, spoils and quest kills stay whole; bounty targets and boarding decks are left out. docs/systems-070.md.",
     "Skills.MilitarySharePercent": "[BBO live, checkpoint 20261225T0655Z] Military Equipment gains 80 % of the Sea Battle EXP: 316 of 316 pairs. Was 100 % (our own rule, no source). Owner's decision 2026-12-25; levels and EXP already earned stay. docs/research/bbo-deep/sea.md section 9",
     "Skills.MilitaryLevelMendsShip": "[BBO live, checkpoint 20261225T0655Z] a new Military Equipment level mends hull and sails: 11 of 11 damaged hulls, 15 of 15 sails; Structure never (0 of 3), Maneuverability unclear (4 of 5 hulls, 5 of 6 sails) and left out. Not the ship's armour, not a wreck. Owner's decision 2026-12-25. docs/research/bbo-deep/sea.md section 9",
@@ -649,6 +702,9 @@
     "Nobility": "Rep 50R^4, Amity 4+8R, fee 200R^4, 12 ranks, titles per faction: research sec3_nobility_ranks (Sina 1406224144 + Tristan) [high]; Courts: the rulers who grant titles (0.70 npc_menu title option -45081 on ten rulers [client, high]; the other nations' rulers from Almanac 1.09 rulers.csv at their 0.70 map pins [medium]); NationLadders, RankZero (ebooktask.ini EB030501), StartingAmity (research sec7 Tristan + Sina 2005 [high]), GroupNations [server]; docs/titles-reputation.md; Japanese and Korean names as the 0.70 client spells them (namelist IDName00006768-6803, ebooktask.ini EB030501 rank table: Samurai .. Shogun, Tenno; the 1.21 client still had Zu Qing Tou .. Xiu Lao) [high]",
     "Pets": "moved to data/game/pets.json (Rules + RuleSources, docs/pets.md): IGG 2008 pet guide first, IGG 2007 where it is silent; the +50% land XP of 17173 (Chinese edition) is dropped, the IGG rules give the pet its own EXP",
     "Economy.WarehouseSlots/WarehouseLoad": "18 slots / 500 weight base, Sina 223460 + VKen85 [high]",
+    "Economy.FineWork": "ours (the owner, 2026-12-29): every made weapon, outfit and hat has at least +1; the chance of more and the most possible grow with the craft skill above the recipe. The Russian forum of June and July 2007 says only that a higher producer level brings higher bonuses, +20 attack seen [low-medium]. Until then an even roll from 0 to a third of the lead, at most 20",
+    "Economy.WarehouseRowSlots/WarehouseRowPrices": "ours (idea of the players, 2026-12-27): slots by the row are not in the original. 54 slots = the original's three warehouses of 18 (at most 2 additional ones for 'much silver', no figure known); investing in a warehouse raised its load only, not its slots (IGG guide 2008, data/game/research-070/v4/rules_found_v4.csv [high]). So a row brings no load. Prices: 0.9 hours of hunting at level 10 up to 11 hours at level 90 (CraftSilverPerHour); a money sink, bought once per character",
+    "Economy.WarehouseLoadLots": "ours: the lot of 10 as before, 100 and 500 added on 2026-12-27; the price of a load stays the period source's 500",
     "Economy.TradeDiscountPercent/TradeBonusPercent/TradeTaxPercent": "10% / 10% / 1% base port tax, VKen85 Feb 2007 [medium]",
     "Guild": "Any skill Lv 11 + 100,000 silver + 5-person party, Sina 215950 [high]",
     "Clock.HourSeconds": "1 game hour = 1 real minute, 1 game day = 24 real minutes, research sec7 [high]",

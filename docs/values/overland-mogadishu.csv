@@ -1,0 +1,47 @@
+area,location,key,value,client070,period,bbo,class,source,reason,decided
+overland,data/game/overland/articles/mogadishu.json,Articles.OVR12701.Set.NeedSkillLevel,56,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of Mogadishu asks for the level of the city",2026-12-28
+overland,data/game/overland/articles/mogadishu.json,Articles.OVR12702.Set.NeedSkillLevel,56,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of Mogadishu asks for the level of the city",2026-12-28
+overland,data/game/overland/articles/mogadishu.json,Articles.OVR12703.Set.NeedSkillLevel,56,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of Mogadishu asks for the level of the city",2026-12-28
+overland,data/game/overland/articles/mogadishu.json,Articles.OVR12704.Set.NeedSkillLevel,56,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of Mogadishu asks for the level of the city",2026-12-28
+overland,data/game/overland/articles/mogadishu.json,Articles.OVR12706.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"price of a recipe as in Athens",2026-12-28
+overland,data/game/overland/articles/mogadishu.json,Articles.OVR12707.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"price of a recipe as in Athens",2026-12-28
+overland,data/game/overland/articles/mogadishu.json,Articles.OVR12710.Price,55,-,-,-,reborn-addition,docs/design/expeditions.md,"a little more than the melon of Cape Town: it is picked up under a tree",2026-12-28
+overland,data/game/overland/articles/mogadishu.json,Articles.OVR12711.Price,60,-,-,-,reborn-addition,docs/design/expeditions.md,"a jar of butter that keeps, between the resin and the cloth",2026-12-28
+overland,data/game/overland/articles/mogadishu.json,Articles.OVR12712.Price,85,-,-,-,reborn-addition,docs/design/expeditions.md,"less than half of the cotton fabric of 0.70 (197): one strip of it",2026-12-28
+overland,data/game/overland/articles/mogadishu.json,Articles.OVR12714.Price,95,-,-,-,reborn-addition,docs/design/expeditions.md,"two portions (190) cost a little less than their ingredients (200) at full success: no money machine",2026-12-28
+overland,data/game/overland/articles/mogadishu.json,Articles.OVR12714.Heal,710,-,-,-,reborn-addition,docs/design/expeditions.md,"a little more than the dried meat of Cape Town (680), four levels above it",2026-12-28
+overland,data/game/overland/articles/mogadishu.json,Articles.OVR12715.Price,240,-,-,-,reborn-addition,docs/design/expeditions.md,"less than its ingredients (308): no money machine",2026-12-28
+overland,data/game/overland/recipes/mogadishu.json,{Name=OVR12714}.SkillLevel,52,-,-,-,reborn-addition,docs/design/expeditions.md,"four below the level of the city, as in the other cities",2026-12-28
+overland,data/game/overland/recipes/mogadishu.json,{Name=OVR12714}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as all recipes of the expeditions",2026-12-28
+overland,data/game/overland/recipes/mogadishu.json,{Name=OVR12714}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"two portions of the dish, one incense",2026-12-28
+overland,data/game/overland/recipes/mogadishu.json,{Name=OVR12714}.Ingredients{Name=IDName00003411}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"the ingredients cost at least as much as what comes out",2026-12-28
+overland,data/game/overland/recipes/mogadishu.json,{Name=OVR12714}.Ingredients{Name=OVR12711}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"the ingredients cost at least as much as what comes out",2026-12-28
+overland,data/game/overland/recipes/mogadishu.json,{Name=OVR12715}.SkillLevel,52,-,-,-,reborn-addition,docs/design/expeditions.md,"four below the level of the city, as in the other cities",2026-12-28
+overland,data/game/overland/recipes/mogadishu.json,{Name=OVR12715}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as all recipes of the expeditions",2026-12-28
+overland,data/game/overland/recipes/mogadishu.json,{Name=OVR12715}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"two portions of the dish, one incense",2026-12-28
+overland,data/game/overland/recipes/mogadishu.json,{Name=OVR12715}.Ingredients{Name=OVR12710}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"the ingredients cost at least as much as what comes out",2026-12-28
+overland,data/game/overland/recipes/mogadishu.json,{Name=OVR12715}.Ingredients{Name=IDName00003477}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"the ingredients cost at least as much as what comes out",2026-12-28
+overland,data/game/overland/mogadishu.json,Goods{Item=IDName00003427}.ChancePercent,25,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Cape Town, by price",2026-12-28
+overland,data/game/overland/mogadishu.json,Goods{Item=IDName00003427}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Cape Town, by price",2026-12-28
+overland,data/game/overland/mogadishu.json,Goods{Item=IDName00003427}.AmountMax,4,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Cape Town, by price",2026-12-28
+overland,data/game/overland/mogadishu.json,Goods{Item=IDName00003455}.ChancePercent,10,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Cape Town, by price",2026-12-28
+overland,data/game/overland/mogadishu.json,Goods{Item=IDName00003455}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Cape Town, by price",2026-12-28
+overland,data/game/overland/mogadishu.json,Goods{Item=IDName00003455}.AmountMax,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Cape Town, by price",2026-12-28
+overland,data/game/overland/mogadishu.json,Goods{Item=IDName00001041}.ChancePercent,15,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Cape Town, by price",2026-12-28
+overland,data/game/overland/mogadishu.json,Goods{Item=IDName00001041}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Cape Town, by price",2026-12-28
+overland,data/game/overland/mogadishu.json,Goods{Item=IDName00001041}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Cape Town, by price",2026-12-28
+overland,data/game/overland/mogadishu.json,Goods{Item=IDName00003411}.ChancePercent,15,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Cape Town, by price",2026-12-28
+overland,data/game/overland/mogadishu.json,Goods{Item=IDName00003411}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Cape Town, by price",2026-12-28
+overland,data/game/overland/mogadishu.json,Goods{Item=IDName00003411}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Cape Town, by price",2026-12-28
+overland,data/game/overland/mogadishu.json,Goods{Item=IDName00003477}.ChancePercent,10,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Cape Town, by price",2026-12-28
+overland,data/game/overland/mogadishu.json,Goods{Item=IDName00003477}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Cape Town, by price",2026-12-28
+overland,data/game/overland/mogadishu.json,Goods{Item=IDName00003477}.AmountMax,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Cape Town, by price",2026-12-28
+overland,data/game/overland/mogadishu.json,Goods{Item=OVR12710}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Cape Town, by price",2026-12-28
+overland,data/game/overland/mogadishu.json,Goods{Item=OVR12710}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Cape Town, by price",2026-12-28
+overland,data/game/overland/mogadishu.json,Goods{Item=OVR12710}.AmountMax,3,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Cape Town, by price",2026-12-28
+overland,data/game/overland/mogadishu.json,Goods{Item=OVR12711}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Cape Town, by price",2026-12-28
+overland,data/game/overland/mogadishu.json,Goods{Item=OVR12711}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Cape Town, by price",2026-12-28
+overland,data/game/overland/mogadishu.json,Goods{Item=OVR12711}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Cape Town, by price",2026-12-28
+overland,data/game/overland/mogadishu.json,Goods{Item=OVR12712}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Cape Town, by price",2026-12-28
+overland,data/game/overland/mogadishu.json,Goods{Item=OVR12712}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Cape Town, by price",2026-12-28
+overland,data/game/overland/mogadishu.json,Goods{Item=OVR12712}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Cape Town, by price",2026-12-28

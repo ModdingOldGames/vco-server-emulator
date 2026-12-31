@@ -16,6 +16,9 @@ public sealed partial class ClientSession
 
     public bool GuildFounding { get; internal set; }
 
+    /// <summary>The Guild Manager whose founding window is open.</summary>
+    internal int GuildFoundingNpc { get; set; }
+
     public bool GuildEntered { get; private set; }
 
     public Guild? Guild => GuildDirectory.Of(Context, Name);
@@ -78,6 +81,13 @@ public sealed partial class ClientSession
             (DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"),
         ]), "(guild dialogue)");
 
+    /// <summary>The Guild Manager's page still on the screen after a founding offers what a member can do; one closed in the meantime stays closed.</summary>
+    internal void ShowGuildAfterFounding()
+    {
+        if (GuildFoundingNpc != 0 && TalkingTo == GuildFoundingNpc) ShowGuildMenu(GuildFoundingNpc);
+        GuildFoundingNpc = 0;
+    }
+
     private void ShowGuildMenu(int target)
     {
         var entries = new List<(DialogueEntry, int, string)>();
@@ -97,12 +107,12 @@ public sealed partial class ClientSession
         else
         {
             Data.GuildRules rules = Rule.Guild;
-            entries.Add((DialogueEntry.Text, 0, $"Founding a guild needs a skill of Level {rules.FounderSkillLevel}, {rules.CreationFee} silver coins"
+            entries.Add((DialogueEntry.Text, 0, $"Founding a guild needs a skill of Level {rules.FounderSkillLevel}, {rules.CreationFee:N0} silver coins"
                 + (rules.RequireSupporters ? $" and a team of {rules.Supporters} supporters led by you" : "")
                 + ". You can also apply to an existing guild."));
             if (rules.RequireSupporters)
                 entries.Add((DialogueEntry.Text, 0, "A supporter belongs to no guild. A bot whose guild has only bots in it may sign as well. Bots without a guild join yours at once."));
-            entries.Add((DialogueEntry.Option, GuildCreateOption, $"Found a guild ({rules.CreationFee} silver)"));
+            entries.Add((DialogueEntry.Option, GuildCreateOption, $"Found a guild ({rules.CreationFee:N0} silver)"));
             entries.Add((DialogueEntry.Option, GuildJoinOption, "Join a guild"));
         }
         entries.Add((DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"));

@@ -73,6 +73,10 @@ namespace OpenVCO.Bots.Behaviours
         private int _berthsFull = -1;
         private PirateBehaviour? _sea;
         private string _seaWanted = "";
+        private const int MaxSeaFailures = 3;
+        private const double SeaRetrySeconds = 10;
+        private int _seaFailures;
+        private double _seaRetryAt;
         private double _leaveAsked;
         private double _hiredAt;
         private double _depositAt;
@@ -107,7 +111,8 @@ namespace OpenVCO.Bots.Behaviours
 
         public override void Start(BotContext c)
         {
-            if (_quest != null && _stage != Stage.Pick)
+            // a wreck ashore is mended before any plan goes on (Pick sees to it)
+            if (_quest != null && _stage != Stage.Pick && !(c.See.OnLand && c.See.ShipWrecked))
             {
                 // Resumed after another behaviour interrupted (Stop ended the errand): walk to the NPC again.
                 if (_stage is Stage.ToGiver or Stage.Choose or Stage.Confirm && Npc(c, _quest.Giver) is { } giver) { BeginErrand(giver); _stage = Stage.ToGiver; }
@@ -364,7 +369,7 @@ namespace OpenVCO.Bots.Behaviours
                 // a failure while under attack (the scene locked: doors and the open sea shut for 30 s) is the fight's, not the
                 // quest's: back to it soon
                 // (a wrecked ship likewise: the repair behaviour takes it to the yard)
-                bool passing = c.Time - c.See.LastAttackedAt < 30 || c.Nav.LastFailure == Navigator.WreckFailure;
+                bool passing = c.Time - c.See.LastAttackedAt < 30 || c.See.ShipWrecked && c.Nav.LastFailure == Navigator.WreckFailure;
                 _avoid[_quest.Id] = c.Time + (passing ? 60 : 900);
                 c.Log($"quest {_quest} given up: {why}");
             }
@@ -393,7 +398,7 @@ namespace OpenVCO.Bots.Behaviours
                 {
                     if (LeaveWaters(c)) return BehaviourResult.Running;
                     // a wrecked ship sails nowhere ("Your ship is a wreck"): the yard first, as a player would
-                    if (c.See.OnLand && c.See.ShipWrecked && Yard(c) is { } wreckYard)
+                    if (c.See.OnLand && c.See.ShipWrecked && ShipRepairer(c) is { } wreckYard)
                     {
                         c.Log("the ship is a wreck: to the shipyard first");
                         BeginErrand(wreckYard);
@@ -618,7 +623,7 @@ namespace OpenVCO.Bots.Behaviours
                 _stage = Stage.Pick;
                 return BehaviourResult.Running;
             }
-            BehaviourResult r = Errand(c, visit => visit.OptionContaining("Repair hull"));
+            BehaviourResult r = Errand(c, RepairOption);
             if (r == BehaviourResult.Failed)
             {
                 EndErrand();
@@ -806,7 +811,7 @@ namespace OpenVCO.Bots.Behaviours
             Entity? target = _target != 0 ? c.World.Find(_target) : null;
             if (target == null || !target.Visible || target.Int("Dead") != 0)
             {
-                target = c.See.Monsters.Where(m => TargetNames.SameCreature(prey, m.Name) && m.Visible).OrderBy(c.See.DistanceTo).FirstOrDefault();
+                target = c.See.Monsters.Where(m => TargetNames.SameCreature(prey, m.Name) && m.Visible && c.Hunts(m)).OrderBy(c.See.DistanceTo).FirstOrDefault();
                 _target = target?.Id ?? 0;
                 if (target != null) _huntTravelFailures = 0;
                 if (target == null)
@@ -857,15 +862,22 @@ namespace OpenVCO.Bots.Behaviours
             if (key != _seaWanted)
             {
                 _seaWanted = key;
+                _seaFailures = 0;
+                _seaRetryAt = 0;
                 _sea.Wanted = ship => wanted.Any(name => TargetNames.Matches(name, ship));
                 c.Log($"sea hunt: {string.Join(", ", wanted)}");
                 _sea.Start(c);
             }
+            if (c.Time < _seaRetryAt) return BehaviourResult.Running;
+            if (c.See.AtSea) _seaFailures = 0;
             BehaviourResult r = _sea.Tick(c);
-            // a repair errand ends Done: sail out again; a failed voyage is retried a little later
+            // a repair errand ends Done: sail out again; a failed voyage is retried a little later, a few times and no more
             if (r == BehaviourResult.Done) _sea.Start(c);
             else if (r == BehaviourResult.Failed)
             {
+                if (_sea.CannotHunt.Length > 0) return GiveUp(c, _sea.CannotHunt);
+                if (++_seaFailures >= MaxSeaFailures) return GiveUp(c, $"the ship could not get out to the pirates {_seaFailures} times: {c.Nav.LastFailure}");
+                _seaRetryAt = c.Time + SeaRetrySeconds;
                 if (c.Time - _stageAt > 120) return GiveUp(c, "cannot reach the pirates' waters");
                 _sea.Start(c);
             }

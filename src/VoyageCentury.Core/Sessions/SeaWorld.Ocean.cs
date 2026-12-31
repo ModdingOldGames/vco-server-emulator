@@ -66,6 +66,22 @@ public sealed partial class SeaWorld
         Log.Info("Sea", $"world map {scene}: {count} NPC ships (battlefields, lured bosses, world bosses)");
     }
 
+    /// <summary>The ships EnsureWorldSpawns puts on the world maps, also of a map nobody has sailed yet: one a place, where the data
+    /// says (for the Voyage Log's links; a patrol at its first port).</summary>
+    public IEnumerable<SeaNpcDefinition> WorldShips()
+    {
+        if (!_context.Settings.SeaCombat.Ai) yield break;
+        List<MarketPort> ports = GameplayData.For(_context.Settings).Ports;
+        foreach (WorldShipSpawn spawn in Combat.WorldSpawns)
+        {
+            if (ReplacedByBattlefield(spawn) || ReplacedByTraffic(spawn)) continue;
+            MarketPort? first = spawn.RoutePorts.Select(place => ports.FirstOrDefault(p => string.Equals(p.Place, place, StringComparison.OrdinalIgnoreCase))).FirstOrDefault(p => p != null);
+            List<float[]> places = first != null ? [[first.X, first.Z]] : spawn.Points;
+            for (int i = 0; i < places.Count; i++)
+                yield return WorldShip(spawn, 0, spawn.Scene != 0 ? spawn.Scene : MapOf(ports, places[0]), places[i][0], places[i][1], spawn.Ranks.Count == 0 ? 1 : spawn.Ranks[i % spawn.Ranks.Count], null);
+        }
+    }
+
     private readonly long _started = GameClock.TickCount64;
 
     /// <summary>One world-map ship of a spawn entry at (x, z).</summary>
@@ -159,6 +175,7 @@ public sealed partial class SeaWorld
         fighter.AggroUntil = Now + Data.Rules.AggroSeconds * 1000L;
         fighter.NextShotAt = Now + 2500;
         captain.SeaEvent(copy.Id, "Engaged", captain.Scene, place, definition.Level, definition.Name);
+        captain.TellToBoard(copy);
         captain.MarkAttacked();
         Log.Info("Sea", $"{captain.Name} engages world-map ship {definition.Name} ({definition.Id}); fought offshore in {captain.Scene} as {copy.Id}");
         return true;

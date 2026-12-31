@@ -1,0 +1,55 @@
+[
+  {
+    "Name": "OVR11812",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 191702,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 8,
+    "Ingredients": [
+      {
+        "Name": "OVR11810",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003413",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003437",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR11806",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): date bread of Tripoli"
+  },
+  {
+    "Name": "OVR11813",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 140201,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 8,
+    "Ingredients": [
+      {
+        "Name": "OVR11811",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003434",
+        "Amount": 2,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR11807",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): saffron water of Tripoli"
+  }
+]

@@ -136,7 +136,7 @@ public static class GuildDirectory
             && session.Character.LearnedSkills.Values.All(level => level < rules.FounderSkillLevel))
             return $"To found a guild one of your skills must reach Level {rules.FounderSkillLevel}.";
         if (session.Money < rules.CreationFee)
-            return $"Founding a guild costs {rules.CreationFee} silver coins. You carry only {session.Money}.";
+            return $"Founding a guild costs {rules.CreationFee:N0} silver coins. You carry only {session.Money:N0}.";
         if (!rules.RequireSupporters || rules.Supporters <= 0) return "";
         if (session.Team == null || session.Team.Leader != session)
             return $"Founding a guild needs {rules.Supporters} supporters. Bring them in your team as its leader.";
@@ -245,6 +245,7 @@ public static class GuildDirectory
             return;
         }
         session.GuildFounding = true;
+        session.GuildFoundingNpc = npc;
         session.Send(GuildPackets.ShowCreate(), "(guild creation window)");
     }
 
@@ -314,10 +315,11 @@ public static class GuildDirectory
         }
         SendAll(session, guild);
         PublishRelations(context, guild);
-        session.SystemMessage($"You founded the guild {guild.Name} for {CreationFee} silver coins.");
+        session.SystemMessage($"You founded the guild {guild.Name} for {CreationFee:N0} silver coins.");
         for (int i = 0; i < signers.Count; i++)
             TeamDirectory.Chat(signers[i], OpenVCO.Bots.Behaviours.GuildSupport.Line(joining.Contains(signers[i]), i));
         RefreshLater(session);
+        session.ShowGuildAfterFounding();
         Log.Info(session.Tag, $"{session.Name} founds the guild {guild.Name}");
     }
 
@@ -798,7 +800,7 @@ public static class GuildDirectory
         }
         if (guild.Fund < rules.WarDeclareFee)
         {
-            session.SystemMessage($"Declaring war costs {rules.WarDeclareFee} silver from the guild fund; the fund holds {guild.Fund}.");
+            session.SystemMessage($"Declaring war costs {rules.WarDeclareFee:N0} silver from the guild fund; the fund holds {guild.Fund:N0}.");
             return;
         }
         guild.Fund -= rules.WarDeclareFee;

@@ -1,0 +1,128 @@
+# always-upstream
+use ../pieces.txt
+use pieces.txt
+trail 1991404 venice-always-upstream
+title The Ditch
+size 52 56
+seed 8404
+climate mediterranean
+hour 8.5
+haze 0.2
+music 1006_1.ogg
+state water blue|clear
+sound SE4052 0 0 50
+hills 0.06 14
+far 7
+gorge 2.4 0.5 soft=1.4 : 0 -60 | 0 60
+level 5 20 4 soft=3
+layer turf SCENE/1037002002.bmp metres=5 tint=1,1,0.9
+layer mud SCENE/JQ005.bmp metres=3 patch=9,0.22 tint=0.75,0.66,0.52
+layer path SCENE/di01.bmp metres=4 tint=0.95,0.88,0.75
+spot mud 3 6 3
+path 3 : 5 -36 | 5 -26 | 4 -14 | 3.5 0 | 4 10 | 4.5 16
+path 2.6 : 3.5 -2 | 8 -1 | 10 1
+set ditch 0 0 turn=0 up=0.3
+  box SCENE/n02o021.bmp -1.05 -0.45 0 0.3 0.8 64 metres=1.8 tint=1.4,1.02,0.86
+  box SCENE/n02o021.bmp 1.05 -0.45 0 0.3 0.8 64 metres=1.8 tint=1.4,1.02,0.86
+  box SCENE/JQ009.bmp -1.05 0.34 0 0.4 0.08 64 metres=1.6 tint=1.15,1.12,1.05 block=no
+  box SCENE/JQ009.bmp 1.05 0.34 0 0.4 0.08 64 metres=1.6 tint=1.15,1.12,1.05 block=no
+end
+set blue 0 0 turn=0 up=0.3 when=water=blue
+  box SCENE/water.bmp 0 -0.15 0 1.8 0.3 64 metres=4 tint=0.4,0.5,0.85 glow=0.06 block=no
+  box SCENE/n03S036.bmp -0.76 -0.15 0 0.3 0.306 64 metres=3 tint=0.2,0.26,0.45 block=no
+  box SCENE/n03S036.bmp 0.76 -0.15 0 0.3 0.306 64 metres=3 tint=0.2,0.26,0.45 block=no
+end
+set clear 0 0 turn=0 up=0.3 when=water=clear
+  box SCENE/water.bmp 0 -0.15 0 1.8 0.3 64 metres=1.6 tint=0.85,1.05,0.95 glow=0.1 block=no
+end
+set bridge 0 -11 turn=0 up=0.3
+  box SCENE/wood_c0.bmp 0 0.42 0 3.2 0.1 1.4 metres=1.2 tint=0.9,0.8,0.65
+end
+set garden 4.5 20.5 turn=180
+  box SCENE/n02o021.bmp -3.2 -0.4 0 4 2.9 0.45 metres=2 tint=1.45,1.02,0.86
+  box SCENE/n02o021.bmp 3 -0.4 0 3.6 2.9 0.45 metres=2 tint=1.45,1.02,0.86
+  box SCENE/JQ009.bmp -1.15 -0.3 0 0.4 3.2 0.6 tint=1.2,1.15,1.05
+  box SCENE/JQ009.bmp 1.15 -0.3 0 0.4 3.2 0.6 tint=1.2,1.15,1.05
+  box SCENE/JQ009.bmp 0 2.9 0 3 0.35 0.6 tint=1.2,1.15,1.05 block=no
+  box SCENE/n03S035.bmp 0 0 0 1.95 2.5 0.1 metres=2.4 tint=0.3,0.55,1.3 glow=0.15
+  box SCENE/n03S035.bmp 0 3.3 0.1 1.7 0.6 0.08 tint=0.55,0.8,1.7 block=no
+end
+set pots 1.7 17.4 turn=0 when=water=clear
+  lathe SCENE/wood_c0.bmp -0.1 -0.02 0 sides=9 metres=0.6 tint=0.45,0.7,1.8 block=no : 0.13 0 | 0.16 0.3 | 0.14 0.3
+  lathe SCENE/wood_c0.bmp 0.35 -0.02 0.3 sides=9 metres=0.6 tint=0.45,0.7,1.8 block=no : 0.13 0 | 0.16 0.3 | 0.14 0.3
+  lathe SCENE/wood_c0.bmp 0.2 -0.02 -0.4 sides=9 metres=0.6 tint=0.45,0.7,1.8 block=no : 0.13 0 | 0.16 0.3 | 0.14 0.3
+end
+wall SCENE/n02o021.bmp 0.45 2.4 tint=1.45,1.02,0.86 : 9.2 20.4 | 15 20 | 22 19
+set beds 5 24.5 turn=0
+  box SCENE/n03S041.bmp -3 -0.1 0 0.8 0.35 4 metres=0.8 tint=1.6,2.2,0.9 block=no
+  box SCENE/n03S041.bmp -1.5 -0.1 0 0.8 0.35 4 metres=0.8 tint=1.6,2.2,0.9 block=no
+  box SCENE/n03S041.bmp 0 -0.1 0 0.8 0.35 4 metres=0.8 tint=1.6,2.2,0.9 block=no
+  box SCENE/n03S041.bmp 1.5 -0.1 0 0.8 0.35 4 metres=0.8 tint=1.6,2.2,0.9 block=no
+  box SCENE/n03S041.bmp 3 -0.1 0 0.8 0.35 4 metres=0.8 tint=1.6,2.2,0.9 block=no
+end
+set sheetsp 9.6 -3.6 turn=80
+  box SCENE/wood_c0.bmp -4 -0.4 0 0.14 3 0.14
+  box SCENE/wood_c0.bmp 4 -0.4 0 0.14 3 0.14
+  box SCENE/wood_c0.bmp 0 2.35 0 8 0.03 0.03 tint=1.3,1.1,0.8 block=no
+end
+set hung 9.6 -3.6 turn=80
+  box SCENE/n03S035.bmp -2.6 0.75 0 2.1 1.6 0.04 metres=2 tint=0.85,1.1,1.75 block=no
+  box SCENE/n03S035.bmp 0 0.75 0 2.1 1.6 0.04 metres=2 tint=0.85,1.1,1.75 block=no
+  box SCENE/n03S035.bmp 2.6 0.75 0 2.1 1.6 0.04 metres=2 tint=0.85,1.1,1.75 block=no
+end
+set tub 8.2 -0.4 turn=0
+  lathe SCENE/wood_c0.bmp 0 -0.05 0 sides=14 metres=1 : 0.6 0 | 0.7 0.6 | 0.62 0.6 | 0.58 0.45 | 0 0.45
+end
+set dyer 12.5 9.5 turn=250
+  box SCENE/n03S035.bmp 0 -0.5 0 6 3.5 4.6 metres=2.6 tint=1.5,1.2,0.75
+  box SCENE/n02o021.bmp 0 -0.4 0 6.1 0.8 4.7 metres=2 tint=1.4,0.95,0.8 block=no
+  box SCENE/008.bmp 0 2.71 2.8 7 3.23 0.14 lean=-60 metres=1.6 block=no
+  box SCENE/008.bmp 0 2.71 -2.8 7 3.23 0.14 lean=60 metres=1.6 block=no
+  box SCENE/n03S035.bmp 0 3 0 5.96 0.12 4.12 metres=2.4 block=no tint=1.5,1.2,0.75
+  box SCENE/n03S035.bmp 0 3.11 0 5.96 0.12 3.74 metres=2.4 block=no tint=1.5,1.2,0.75
+  box SCENE/n03S035.bmp 0 3.22 0 5.96 0.12 3.36 metres=2.4 block=no tint=1.5,1.2,0.75
+  box SCENE/n03S035.bmp 0 3.33 0 5.96 0.12 2.97 metres=2.4 block=no tint=1.5,1.2,0.75
+  box SCENE/n03S035.bmp 0 3.44 0 5.96 0.12 2.59 metres=2.4 block=no tint=1.5,1.2,0.75
+  box SCENE/n03S035.bmp 0 3.55 0 5.96 0.12 2.21 metres=2.4 block=no tint=1.5,1.2,0.75
+  box SCENE/n03S035.bmp 0 3.66 0 5.96 0.12 1.82 metres=2.4 block=no tint=1.5,1.2,0.75
+  box SCENE/n03S035.bmp 0 3.77 0 5.96 0.12 1.44 metres=2.4 block=no tint=1.5,1.2,0.75
+  box SCENE/n03S035.bmp 0 3.88 0 5.96 0.12 1.06 metres=2.4 block=no tint=1.5,1.2,0.75
+  box SCENE/n03S035.bmp 0 3.99 0 5.96 0.12 0.67 metres=2.4 block=no tint=1.5,1.2,0.75
+  box SCENE/n03S035.bmp 0 4.1 0 5.96 0.12 0.29 metres=2.4 block=no tint=1.5,1.2,0.75
+  box SCENE/n03S035.bmp 0 4.21 0 5.96 0.12 0.05 metres=2.4 block=no tint=1.5,1.2,0.75
+  arch SCENE/JQ009.bmp SCENE/n03d041.bmp -1.08 -0.05 2.32 1.1 2 0.12 stones=0.18
+  arch SCENE/JQ009.bmp SCENE/night.bmp 1.44 1 2.32 0.7 1.1 0.08 stones=0.12
+  box SCENE/wood_c0.bmp 0 0 0 0.01 0.01 0.01 block=no
+end
+prop 4002054 7.6 9.2
+prop 4002054 7.9 10.4
+prop 4002054 8.6 11.3
+set yarn 9.6 5.6 turn=60
+  box SCENE/wood_c0.bmp -1.6 -0.3 0 0.12 2.4 0.12
+  box SCENE/wood_c0.bmp 1.6 -0.3 0 0.12 2.4 0.12
+  box SCENE/wood_c0.bmp 0 2 0 3.4 0.1 0.1 block=no
+  box SCENE/ays031.bmp -1.2 1.05 0 0.3 0.95 0.12 metres=0.8 tint=2,1.6,0.4 block=no
+  box SCENE/ays031.bmp -0.7 1.05 0 0.3 0.95 0.12 metres=0.8 tint=2,1.6,0.4 block=no
+  box SCENE/ays031.bmp -0.2 1.05 0 0.3 0.95 0.12 metres=0.8 tint=2,1.6,0.4 block=no
+  box SCENE/ays031.bmp 0.3 1.05 0 0.3 0.95 0.12 metres=0.8 tint=2,1.6,0.4 block=no
+  box SCENE/ays031.bmp 0.8 1.05 0 0.3 0.95 0.12 metres=0.8 tint=2,1.6,0.4 block=no
+  box SCENE/ays031.bmp 1.2 1.05 0 0.3 0.95 0.12 metres=0.8 tint=2,1.6,0.4 block=no
+end
+prop 4002243 2.5 -13.4
+prop 4002243 3.2 -14.2
+set cartb 6.2 -15.5 turn=30
+  prop 4002036 0 0
+end
+scatter elm 10 -14 0 22 beyond=8 keep=3 apart=5 size=0.6,1 tint=0.7,0.62,0.54
+scatter elm 12 0 0 42 beyond=26 keep=3 apart=5 size=0.8,1.15 tint=0.7,0.62,0.54
+scatter shrub,broom 16 -12 0 24 beyond=6 keep=2.6 apart=2 size=0.4,0.8
+scatter 4000553,4000552 40 -7 0 24 size=1.6,2.6 keep=1.2 apart=0.5 block=no tint=1,0.95,0.68 beyond=6
+grass 4 2 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=mud,path patch=6,0.66
+grass 3 1.4 frames=0,1,8,10,11 bare=path patch=6,0.35 tint=1.1,1.05,0.7
+place entrance 5 -24 -8
+place packmaster 7.6 -18.6 -40
+place nane 2.8 -10.6 130
+place catina 7.2 -1.8 235
+place piero 6.4 7.4 215
+thing water 1.9 3 1.4 kind=look
+thing gate 3.6 18.6 1.6 kind=look

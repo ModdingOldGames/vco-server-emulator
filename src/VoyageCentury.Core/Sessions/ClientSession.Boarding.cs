@@ -25,7 +25,7 @@ public sealed partial class ClientSession
     internal void DeckKillExperience(MonsterDefinition monster)
     {
         if (monster.KillExp <= 0) return;
-        GainFightExperience(monster.KillExp);
+        GainFightExperience(monster.KillExp, monster.KillExp);
         GainKillVocation(monster);
     }
 

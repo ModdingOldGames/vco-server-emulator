@@ -18,15 +18,22 @@ public sealed class ExchangeCommand : ITextCommand
     }
 }
 
-public sealed class SwitchExchangeCommand : ITextCommand
+/// <summary>"Switch Exchange" / "Switch Team" / "Switch Retort": the switches of 0.70's Control Panel (UILogic_Main dlgSystem [RE]); each turns its
+/// self property over (EnableExchange, EnableTeam, EnableRetort).</summary>
+public sealed class SwitchCommand : ITextCommand
 {
     public IEnumerable<string> Names => ["Switch"];
 
     public bool Execute(ClientSession session, string[] words)
     {
-        if (words.Length != 2 || words[1] != "Exchange") return false;
-        session.SwitchExchange();
-        return true;
+        if (words.Length != 2) return false;
+        switch (words[1])
+        {
+            case "Exchange": session.SwitchExchange(); return true;
+            case "Team": session.SwitchTeam(); return true;
+            case "Retort": session.SwitchRetort(); return true;
+            default: return false;
+        }
     }
 }
 

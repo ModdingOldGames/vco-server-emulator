@@ -1,0 +1,50 @@
+area,location,key,value,client070,period,bbo,class,source,reason,decided
+overland,data/game/overland/articles/mozambique.json,Articles.OVR12901.Set.NeedSkillLevel,70,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of Mozambique asks for the level of the city",2026-12-28
+overland,data/game/overland/articles/mozambique.json,Articles.OVR12902.Set.NeedSkillLevel,70,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of Mozambique asks for the level of the city",2026-12-28
+overland,data/game/overland/articles/mozambique.json,Articles.OVR12903.Set.NeedSkillLevel,70,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of Mozambique asks for the level of the city",2026-12-28
+overland,data/game/overland/articles/mozambique.json,Articles.OVR12904.Set.NeedSkillLevel,70,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of Mozambique asks for the level of the city",2026-12-28
+overland,data/game/overland/articles/mozambique.json,Articles.OVR12906.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"price of a recipe as in Athens",2026-12-28
+overland,data/game/overland/articles/mozambique.json,Articles.OVR12907.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"price of a recipe as in Athens",2026-12-28
+overland,data/game/overland/articles/mozambique.json,Articles.OVR12910.Price,55,-,-,-,reborn-addition,docs/design/expeditions.md,"a handful, about the price of the cheap finds of Luanda",2026-12-28
+overland,data/game/overland/articles/mozambique.json,Articles.OVR12911.Price,45,-,-,-,reborn-addition,docs/design/expeditions.md,"cheap, because several go into one coil of rope",2026-12-28
+overland,data/game/overland/articles/mozambique.json,Articles.OVR12912.Price,120,-,-,-,reborn-addition,docs/design/expeditions.md,"a crumb only: amber is dear, so this is the dearest find of the city",2026-12-28
+overland,data/game/overland/articles/mozambique.json,Articles.OVR12913.Price,95,-,-,-,reborn-addition,docs/design/expeditions.md,"a pinch only: less than the amber",2026-12-28
+overland,data/game/overland/articles/mozambique.json,Articles.OVR12914.Price,105,-,-,-,reborn-addition,docs/design/expeditions.md,"two portions (210) cost a little less than their ingredients (218) at full success: no money machine",2026-12-28
+overland,data/game/overland/articles/mozambique.json,Articles.OVR12914.Heal,790,-,-,-,reborn-addition,docs/design/expeditions.md,"a little more than the fish of Luanda (750), four levels above it",2026-12-28
+overland,data/game/overland/articles/mozambique.json,Articles.OVR12915.Price,250,-,-,-,reborn-addition,docs/design/expeditions.md,"less than its ingredients (270): no money machine",2026-12-28
+overland,data/game/overland/recipes/mozambique.json,{Name=OVR12914}.SkillLevel,66,-,-,-,reborn-addition,docs/design/expeditions.md,"four below the level of the city, as in the other cities",2026-12-28
+overland,data/game/overland/recipes/mozambique.json,{Name=OVR12914}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as all recipes of the expeditions",2026-12-28
+overland,data/game/overland/recipes/mozambique.json,{Name=OVR12914}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"two portions of the fish, one coil of rope",2026-12-28
+overland,data/game/overland/recipes/mozambique.json,{Name=OVR12914}.Ingredients{Name=IDName00003422}.Amount,4,-,-,-,reborn-addition,docs/design/expeditions.md,"the ingredients cost at least as much as what comes out",2026-12-28
+overland,data/game/overland/recipes/mozambique.json,{Name=OVR12914}.Ingredients{Name=OVR12910}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"the ingredients cost at least as much as what comes out",2026-12-28
+overland,data/game/overland/recipes/mozambique.json,{Name=OVR12915}.SkillLevel,66,-,-,-,reborn-addition,docs/design/expeditions.md,"four below the level of the city, as in the other cities",2026-12-28
+overland,data/game/overland/recipes/mozambique.json,{Name=OVR12915}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as all recipes of the expeditions",2026-12-28
+overland,data/game/overland/recipes/mozambique.json,{Name=OVR12915}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"two portions of the fish, one coil of rope",2026-12-28
+overland,data/game/overland/recipes/mozambique.json,{Name=OVR12915}.Ingredients{Name=OVR12911}.Amount,6,-,-,-,reborn-addition,docs/design/expeditions.md,"the ingredients cost at least as much as what comes out",2026-12-28
+overland,data/game/overland/mozambique.json,Goods{Item=IDName00003422}.ChancePercent,25,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Luanda, by price",2026-12-28
+overland,data/game/overland/mozambique.json,Goods{Item=IDName00003422}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Luanda, by price",2026-12-28
+overland,data/game/overland/mozambique.json,Goods{Item=IDName00003422}.AmountMax,4,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Luanda, by price",2026-12-28
+overland,data/game/overland/mozambique.json,Goods{Item=IDName00003411}.ChancePercent,15,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Luanda, by price",2026-12-28
+overland,data/game/overland/mozambique.json,Goods{Item=IDName00003411}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Luanda, by price",2026-12-28
+overland,data/game/overland/mozambique.json,Goods{Item=IDName00003411}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Luanda, by price",2026-12-28
+overland,data/game/overland/mozambique.json,Goods{Item=IDName00003440}.ChancePercent,15,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Luanda, by price",2026-12-28
+overland,data/game/overland/mozambique.json,Goods{Item=IDName00003440}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Luanda, by price",2026-12-28
+overland,data/game/overland/mozambique.json,Goods{Item=IDName00003440}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Luanda, by price",2026-12-28
+overland,data/game/overland/mozambique.json,Goods{Item=IDName00003482}.ChancePercent,6,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Luanda, by price",2026-12-28
+overland,data/game/overland/mozambique.json,Goods{Item=IDName00003482}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Luanda, by price",2026-12-28
+overland,data/game/overland/mozambique.json,Goods{Item=IDName00003482}.AmountMax,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Luanda, by price",2026-12-28
+overland,data/game/overland/mozambique.json,Goods{Item=IDName00003477}.ChancePercent,8,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Luanda, by price",2026-12-28
+overland,data/game/overland/mozambique.json,Goods{Item=IDName00003477}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Luanda, by price",2026-12-28
+overland,data/game/overland/mozambique.json,Goods{Item=IDName00003477}.AmountMax,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Luanda, by price",2026-12-28
+overland,data/game/overland/mozambique.json,Goods{Item=OVR12910}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Luanda, by price",2026-12-28
+overland,data/game/overland/mozambique.json,Goods{Item=OVR12910}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Luanda, by price",2026-12-28
+overland,data/game/overland/mozambique.json,Goods{Item=OVR12910}.AmountMax,3,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Luanda, by price",2026-12-28
+overland,data/game/overland/mozambique.json,Goods{Item=OVR12911}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Luanda, by price",2026-12-28
+overland,data/game/overland/mozambique.json,Goods{Item=OVR12911}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Luanda, by price",2026-12-28
+overland,data/game/overland/mozambique.json,Goods{Item=OVR12911}.AmountMax,3,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Luanda, by price",2026-12-28
+overland,data/game/overland/mozambique.json,Goods{Item=OVR12912}.ChancePercent,15,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Luanda, by price",2026-12-28
+overland,data/game/overland/mozambique.json,Goods{Item=OVR12912}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Luanda, by price",2026-12-28
+overland,data/game/overland/mozambique.json,Goods{Item=OVR12912}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Luanda, by price",2026-12-28
+overland,data/game/overland/mozambique.json,Goods{Item=OVR12913}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Luanda, by price",2026-12-28
+overland,data/game/overland/mozambique.json,Goods{Item=OVR12913}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Luanda, by price",2026-12-28
+overland,data/game/overland/mozambique.json,Goods{Item=OVR12913}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Luanda, by price",2026-12-28

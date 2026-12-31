@@ -76,6 +76,8 @@ public sealed class PopulationBot
     public long NextIdle { get; set; }
     /// <summary>No errand check (lessons, gear, ships: scans of shops and auction lots) before this.</summary>
     [JsonIgnore] public long NextErrandCheck { get; set; }
+    /// <summary>When its achievements are looked at again (ActivitySimulator.Achieve).</summary>
+    [JsonIgnore] public long NextAchievements { get; set; }
     /// <summary>HP as a share of the maximum (the abstract body; full bots read it from the session).</summary>
     public double Hp { get; set; } = 1;
     public PopulationActivity? Activity { get; set; }
@@ -88,9 +90,12 @@ public sealed class PopulationBot
     /// its seed and the profession of its persona.</summary>
     public string Weapon { get; set; } = "";
     public int Profession { get; set; }
-    /// <summary>It means to hold a pistol beside its sword or falchion (<see cref="BotProfession.PairPercent"/>).</summary>
+    /// <summary>It means to hold a second weapon beside its sword or falchion (<see cref="BotProfession.PairPercent"/>).</summary>
     public bool Pair { get; set; }
-    /// <summary>It carries a gun until its next errand, to train Shooting for that.</summary>
+    /// <summary>The skill of what it means to hold in the off hand: Shooting for a pistol, Swordsmanship or Falchion for an off-hand
+    /// blade; empty until it is settled (<see cref="BotProfession.SecondWeapon"/>).</summary>
+    public string Second { get; set; } = "";
+    /// <summary>It carries a weapon of its second skill until its next errand, to train that.</summary>
     public bool Training { get; set; }
     /// <summary>Drawn with the plans of 2026-12-26 (<see cref="BotProfession.Draw"/>): its deviations are its own from birth. An
     /// older bot changes over at its next lesson, purchase and rebuild.</summary>
@@ -134,6 +139,11 @@ public sealed class PopulationBot
     [JsonIgnore] public bool Ephemeral { get; set; }
     /// <summary>Ephemeral bots: the real player it was made for.</summary>
     [JsonIgnore] public string CrowdFor { get; set; } = "";
+    /// <summary>Ephemeral bots: the total level its head start aimed at (the target it was grown for), 0 if none.</summary>
+    [JsonIgnore] public int CrowdAim { get; set; }
+    /// <summary>Ephemeral bots: its whole head start ran out below <see cref="CrowdAim"/>; it counts for a crowd of that aim
+    /// (BotPopulation.CountsForBand), its level honestly earned.</summary>
+    [JsonIgnore] public bool CrowdSpent { get; set; }
 
     [JsonIgnore] public BotTier Tier { get; set; }
     [JsonIgnore] public long TierSince { get; set; }

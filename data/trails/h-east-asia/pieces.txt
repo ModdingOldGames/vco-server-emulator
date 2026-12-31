@@ -1,0 +1,21 @@
+# Things cut out of 0.70 scenes for region h, East Asia, by a name of ours (form as in ../pieces.txt).
+# a tall dark pine with clouds of needles; a crooked old pine; a spruce; a small dense fir; a broad dark tree of the south
+piece pine-cloud  scene/053/002/tree.gm 21.49 11.99 -18.37     17.34 20.45 14.13  folders=SCENE/053/001;SCENE trunk=0.6 sink=0.3
+piece pine-old    scene/060/999/tree.gm -13.37 26.43 153.28    15.04 12.64 15.78  folders=SCENE/060/999;SCENE/060/001;SCENE trunk=0.7 sink=0.2
+piece pine-bent   scene/060/999/tree.gm -199.79 17.58 -12.84   16.82 15.48 17.39  folders=SCENE/060/999;SCENE/060/001;SCENE trunk=0.6 sink=0.2
+piece spruce      scene/060/999/tree.gm -32.6 30.88 -128.1     12.34 19.95 12.22  folders=SCENE/060/999;SCENE/060/001;SCENE trunk=0.5 sink=0.2
+piece fir-low     scene/056/002/tree.gm -78.1 8.66 141.09      9.9 9.65 11.14     folders=SCENE/055/001;SCENE/056/004;SCENE trunk=0.4 sink=0.2
+piece broadleaf   scene/059/999/tree.gm 1.08 17.81 591.16      16.51 24.56 17.57  folders=SCENE/059/999;SCENE/059/001;SCENE trunk=0.6 sink=0.3
+# a round light tree (camphor, fig, maple by its tint), bamboo, a willow, a banana plant, low bushes, a fan plant
+piece camphor     scene/056/002/tree.gm 15.39 8.39 140.63      12.7 9.8 10.98     folders=SCENE/055/001;SCENE/056/004;SCENE trunk=0.4 sink=0.2
+piece bamboo      scene/056/002/tree.gm -1.98 6.19 108.42      4.71 5.83 5.72     folders=SCENE/055/001;SCENE/056/004;SCENE trunk=0.5 sink=0.1
+piece willow      scene/057/002/tree.gm 17.47 6.72 61.27       9.42 10.12 9.42    folders=SCENE/057/001;SCENE trunk=0.4 sink=0.2
+piece banana      scene/055/002/tree.gm -2.38 5.58 -7.58       2.07 2.15 2        folders=SCENE/055/001;SCENE sink=0.05
+piece bush        scene/053/002/tree.gm -24.55 5.86 -19.75     11.17 7.48 11.93   folders=SCENE/053/001;SCENE sink=0.3
+piece fan-plant   scene/060/999/tree.gm -43.46 19.69 -148.13   1.81 0.85 1.81     folders=SCENE/060/999;SCENE/060/001;SCENE sink=0.05
+# a sun sail on four poles, a thatched shelter with rails, a stone lamp, sealed jars
+piece sail        scene/057/002/tree.gm -62.09 3.39 173.78     4.63 5.11 4.63     folders=SCENE/057/001;SCENE trunk=0.01 sink=0.2
+piece shelter     scene/057/002/tree.gm 22.62 4.23 47.58       4.5 4.77 5.01      folders=SCENE/057/001;SCENE trunk=0.01 sink=0.1
+piece stone-lamp  scene/057/002/tree.gm -49.3 3.06 203.23      0.55 1.95 0.55     folders=SCENE/057/001;SCENE trunk=0.3 sink=0.02
+piece jars        scene/057/002/tree.gm -2.21 2.58 105.57      1.83 1.03 2.05     folders=SCENE/057/001;SCENE trunk=0.8 sink=0.02
+piece jar         scene/057/002/tree.gm -2.66 2.58 104.03      1.02 1.03 0.9      folders=SCENE/057/001;SCENE trunk=0.4 sink=0.02

@@ -1,0 +1,92 @@
+# Suez 8: a valley with old acacias; a round mound of earth with a thread of smoke, and twenty black sacks beside it
+use ../pieces.txt
+use pieces.txt
+trail 1993008 suez-charcoal
+title The Burner under the Acacias
+size 56 56
+seed 8356
+climate north-africa
+hour 17.2
+haze 0.16
+shadow 0.85
+tint tint=1.05,0.88,0.72
+music 1006_1.ogg
+sound SE4055 0 0 40
+state fight off|on|won
+hills 0.28 14
+far 22
+level 0 5 12 soft=6
+layer sand SCENE/assd004.bmp metres=6
+layer gravel SCENE/di01.bmp metres=4 patch=10,0.4
+layer path SCENE/assd004.bmp metres=3
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.75,1.15 side=yes
+path 3.4 : -3 -44 | -2 -24 | -1 -12 | 0 -2
+set pile -4.6 9.6 turn=0
+  lathe SCENE/JQ005.bmp 0 -0.2 0 sides=14 rough=0.06 metres=1.2 tint=0.55,0.46,0.4 : 2.5 0 | 2.3 0.8 | 1.5 1.8 | 0.6 2.35 | 0.25 2.35 | 0.2 2.2 | 0 2.2
+  box SCENE/JQ005.bmp 2.3 0.12 0 0.26 0.2 0.26 turn=0 tint=0.08,0.07,0.07 block=no
+  box SCENE/JQ005.bmp 1.447 0.12 1.787 0.26 0.2 0.26 turn=51 tint=0.08,0.07,0.07 block=no
+  box SCENE/JQ005.bmp -0.478 0.12 2.25 0.26 0.2 0.26 turn=102 tint=0.08,0.07,0.07 block=no
+  box SCENE/JQ005.bmp -2.049 0.12 1.044 0.26 0.2 0.26 turn=153 tint=0.08,0.07,0.07 block=no
+  box SCENE/JQ005.bmp -2.101 0.12 -0.935 0.26 0.2 0.26 turn=204 tint=0.08,0.07,0.07 block=no
+  box SCENE/JQ005.bmp -0.595 0.12 -2.222 0.26 0.2 0.26 turn=255 tint=0.08,0.07,0.07 block=no
+  box SCENE/JQ005.bmp 1.352 0.12 -1.861 0.26 0.2 0.26 turn=306 tint=0.08,0.07,0.07 block=no
+  lamp smoke 0 2.4 0 3 0.8
+  lamp fire 0 2.5 0 6 0.5
+end
+set ground -4.6 9.6 turn=0
+  disc SCENE/JQ005.bmp 0 0.02 0 4.2 metres=1.6 tint=0.4,0.35,0.32
+end
+set sacks 4.6 9.4 turn=-14
+  lathe SCENE/assd004.bmp -1.886 0 -0.8 sides=9 metres=0.8 tint=0.3,0.27,0.25 block=no : 0.32 0 | 0.42 0.28 | 0.36 0.6 | 0.13 0.82 | 0.18 0.92 | 0 0.9
+  lathe SCENE/assd004.bmp -0.896 0 -0.8 sides=9 metres=0.8 tint=0.24,0.22,0.2 block=no : 0.32 0 | 0.42 0.28 | 0.36 0.6 | 0.13 0.82 | 0.18 0.92 | 0 0.9
+  lathe SCENE/assd004.bmp 0.079 0 -0.8 sides=9 metres=0.8 tint=0.36,0.32,0.29 block=no : 0.32 0 | 0.42 0.28 | 0.36 0.6 | 0.13 0.82 | 0.18 0.92 | 0 0.9
+  lathe SCENE/assd004.bmp 1.012 0 -0.8 sides=9 metres=0.8 tint=0.3,0.27,0.25 block=no : 0.32 0 | 0.42 0.28 | 0.36 0.6 | 0.13 0.82 | 0.18 0.92 | 0 0.9
+  lathe SCENE/assd004.bmp 1.95 0 -0.8 sides=9 metres=0.8 tint=0.24,0.22,0.2 block=no : 0.32 0 | 0.42 0.28 | 0.36 0.6 | 0.13 0.82 | 0.18 0.92 | 0 0.9
+  lathe SCENE/assd004.bmp -1.899 0 0.15 sides=9 metres=0.8 tint=0.36,0.32,0.29 block=no : 0.32 0 | 0.42 0.28 | 0.36 0.6 | 0.13 0.82 | 0.18 0.92 | 0 0.9
+  lathe SCENE/assd004.bmp -0.949 0 0.15 sides=9 metres=0.8 tint=0.3,0.27,0.25 block=no : 0.32 0 | 0.42 0.28 | 0.36 0.6 | 0.13 0.82 | 0.18 0.92 | 0 0.9
+  lathe SCENE/assd004.bmp 0.034 0 0.15 sides=9 metres=0.8 tint=0.24,0.22,0.2 block=no : 0.32 0 | 0.42 0.28 | 0.36 0.6 | 0.13 0.82 | 0.18 0.92 | 0 0.9
+  lathe SCENE/assd004.bmp 0.952 0 0.15 sides=9 metres=0.8 tint=0.36,0.32,0.29 block=no : 0.32 0 | 0.42 0.28 | 0.36 0.6 | 0.13 0.82 | 0.18 0.92 | 0 0.9
+  lathe SCENE/assd004.bmp 1.962 0 0.15 sides=9 metres=0.8 tint=0.3,0.27,0.25 block=no : 0.32 0 | 0.42 0.28 | 0.36 0.6 | 0.13 0.82 | 0.18 0.92 | 0 0.9
+  lathe SCENE/assd004.bmp -1.867 0 1.1 sides=9 metres=0.8 tint=0.24,0.22,0.2 block=no : 0.32 0 | 0.42 0.28 | 0.36 0.6 | 0.13 0.82 | 0.18 0.92 | 0 0.9
+  lathe SCENE/assd004.bmp -0.869 0 1.1 sides=9 metres=0.8 tint=0.36,0.32,0.29 block=no : 0.32 0 | 0.42 0.28 | 0.36 0.6 | 0.13 0.82 | 0.18 0.92 | 0 0.9
+  lathe SCENE/assd004.bmp 0.099 0 1.1 sides=9 metres=0.8 tint=0.3,0.27,0.25 block=no : 0.32 0 | 0.42 0.28 | 0.36 0.6 | 0.13 0.82 | 0.18 0.92 | 0 0.9
+  lathe SCENE/assd004.bmp 1.027 0 1.1 sides=9 metres=0.8 tint=0.24,0.22,0.2 block=no : 0.32 0 | 0.42 0.28 | 0.36 0.6 | 0.13 0.82 | 0.18 0.92 | 0 0.9
+  lathe SCENE/assd004.bmp 1.964 0 1.1 sides=9 metres=0.8 tint=0.36,0.32,0.29 block=no : 0.32 0 | 0.42 0.28 | 0.36 0.6 | 0.13 0.82 | 0.18 0.92 | 0 0.9
+  lathe SCENE/assd004.bmp -1.878 0 2.05 sides=9 metres=0.8 tint=0.3,0.27,0.25 block=no : 0.32 0 | 0.42 0.28 | 0.36 0.6 | 0.13 0.82 | 0.18 0.92 | 0 0.9
+  lathe SCENE/assd004.bmp -0.936 0 2.05 sides=9 metres=0.8 tint=0.24,0.22,0.2 block=no : 0.32 0 | 0.42 0.28 | 0.36 0.6 | 0.13 0.82 | 0.18 0.92 | 0 0.9
+  lathe SCENE/assd004.bmp 0.052 0 2.05 sides=9 metres=0.8 tint=0.36,0.32,0.29 block=no : 0.32 0 | 0.42 0.28 | 0.36 0.6 | 0.13 0.82 | 0.18 0.92 | 0 0.9
+  lathe SCENE/assd004.bmp 1.025 0 2.05 sides=9 metres=0.8 tint=0.3,0.27,0.25 block=no : 0.32 0 | 0.42 0.28 | 0.36 0.6 | 0.13 0.82 | 0.18 0.92 | 0 0.9
+  lathe SCENE/assd004.bmp 1.991 0 2.05 sides=9 metres=0.8 tint=0.24,0.22,0.2 block=no : 0.32 0 | 0.42 0.28 | 0.36 0.6 | 0.13 0.82 | 0.18 0.92 | 0 0.9
+end
+set wood -9.4 5.6 turn=30
+  lathe SCENE/ays030.bmp -1.4 0.14 0 sides=7 lie=yes metres=1 tint=1.1,0.9,0.68 block=no : 0.14 0 | 0.12 2.6 | 0 2.6
+  lathe SCENE/ays030.bmp -1.4 0.14 0.3 sides=7 lie=yes metres=1 tint=1.1,0.9,0.68 block=no : 0.14 0 | 0.12 2.6 | 0 2.6
+  lathe SCENE/ays030.bmp -1.4 0.14 0.6 sides=7 lie=yes metres=1 tint=1.1,0.9,0.68 block=no : 0.14 0 | 0.12 2.6 | 0 2.6
+  lathe SCENE/ays030.bmp -1.4 0.14 0.9 sides=7 lie=yes metres=1 tint=1.1,0.9,0.68 block=no : 0.14 0 | 0.12 2.6 | 0 2.6
+  lathe SCENE/ays030.bmp -1.4 0.4 0.14 sides=7 lie=yes metres=1 tint=1.1,0.9,0.68 block=no : 0.14 0 | 0.12 2.6 | 0 2.6
+  lathe SCENE/ays030.bmp -1.4 0.4 0.44 sides=7 lie=yes metres=1 tint=1.1,0.9,0.68 block=no : 0.14 0 | 0.12 2.6 | 0 2.6
+  lathe SCENE/ays030.bmp -1.4 0.4 0.74 sides=7 lie=yes metres=1 tint=1.1,0.9,0.68 block=no : 0.14 0 | 0.12 2.6 | 0 2.6
+  lathe SCENE/ays030.bmp -1.4 0.4 1.04 sides=7 lie=yes metres=1 tint=1.1,0.9,0.68 block=no : 0.14 0 | 0.12 2.6 | 0 2.6
+  lathe SCENE/ays030.bmp -1.4 0.66 0.28 sides=7 lie=yes metres=1 tint=1.1,0.9,0.68 block=no : 0.14 0 | 0.12 2.6 | 0 2.6
+end
+set trough 8.6 4.4 turn=20
+  box SCENE/ays030.bmp 0 0 0 0.8 0.5 2.2 metres=1 tint=1.1,0.9,0.68
+  box SCENE/water.bmp 0 0.44 0 0.6 0.08 2 metres=2 tint=0.7,0.85,0.85 block=no
+end
+prop acacia -11.6 14.4 scale=0.36
+prop acacia 11.4 13.4 scale=0.32
+rocks SCENE/JQ008.bmp 40 0.2 1.1 0 0 30 keep=1.2 metres=1.6 tint=1.0,0.8,0.62
+scatter broom,4000553 18 0 0 32 beyond=12 keep=2.5 apart=2.2 size=0.4,0.8 tint=0.95,0.95,0.75
+scatter acacia 9 0 0 44 beyond=16 keep=5 apart=9 size=0.22,0.34
+place entrance -2 -22 5
+place packmaster -4.6 -10.5 35
+place saqr -3.2 4.6 170
+place groom 1.8 4.8 190
+foe groom 1.8 4.8 190
+foe foe2 4.4 5.8 215
+foe foe3 -.8 5.6 170
+foe foe4 6 3 235
+foe foe5 -5.8 4 130
+thing sacks 4 6.8 1.2 kind=look
+thing pile -4.4 6.2 1 kind=look
+fight 0 0 8.5

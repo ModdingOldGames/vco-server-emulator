@@ -130,8 +130,8 @@ namespace OpenVCO.Bots
             lock (_bots) _bots.Remove(bot);
         }
 
-        /// <summary>Runs <paramref name="count"/> bots until cancelled; returns when all bot loops ended.</summary>
-        public async Task RunAsync(int count, CancellationToken cancellationToken)
+        /// <summary>Runs <paramref name="count"/> bots until cancelled; returns when all bot loops ended. <paramref name="ready"/> as in StartBot.</summary>
+        public async Task RunAsync(int count, CancellationToken cancellationToken, Action<BotContext>? ready = null)
         {
             var loops = new List<Task>();
             for (int i = 0; i < count; i++)
@@ -149,7 +149,7 @@ namespace OpenVCO.Bots
                 var bot = new BotHandle(account, client, _brainFactory(i));
                 lock (_bots) _bots.Add(bot);
                 int seed = _options.Seed.HasValue ? _options.Seed.Value + i : Environment.TickCount ^ (i * 7919);
-                loops.Add(RunBotAsync(bot, new Random(seed), TimeSpan.FromTicks(_options.StaggerDelay.Ticks * i), cancellationToken));
+                loops.Add(RunBotAsync(bot, new Random(seed), TimeSpan.FromTicks(_options.StaggerDelay.Ticks * i), cancellationToken, ready));
             }
             await Task.WhenAll(loops).ConfigureAwait(false);
         }
@@ -167,6 +167,7 @@ namespace OpenVCO.Bots
                 await client.PumpUntilAsync(() => client.World.View(OpenVCO.Protocol.ViewId.BagItems) != null && client.World.Table("Skill") != null,
                     TimeSpan.FromSeconds(3), cancellationToken).ConfigureAwait(false);
                 var context = new BotContext(bot.Name, client, random, message => Log?.Invoke(message), _options.Atlas, _options.ClientPath);
+                context.LineLength = BotContext.WholeLineLength;
                 context.Spawn = (client.World.Self.X, client.World.Self.Z);
                 botName = context.See.Name;
                 Behaviours.GreetingEtiquette.RegisterBot(botName);

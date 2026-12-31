@@ -1,0 +1,50 @@
+[
+  {
+    "Name": "OVR11011",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 191702,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 14,
+    "Ingredients": [
+      {
+        "Name": "OVR11010",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003413",
+        "Amount": 2,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR11005",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): molasses cake of Madeira"
+  },
+  {
+    "Name": "OVR11012",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 191238,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 14,
+    "Ingredients": [
+      {
+        "Name": "OVR11010",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003416",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR11006",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): fennel syrup of Madeira"
+  }
+]

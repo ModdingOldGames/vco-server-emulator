@@ -37,9 +37,9 @@ FAMILIES = {
     '西洋剑': (4000208, 210028, 'high', '0.70 ini label [高级西洋剑] (unique); icon 210028 (thin swept-hilt rapier) draws it'),
     '长剑': (4000044, 210006, 'medium', 'icon 210006 (BBO shop x2) draws 4000044 (D-ring hand guard)'),
     '佩剑': (4000040, 210002, 'medium', 'icon 210002 (BBO shop x1) draws 4000040 (swept-hilt rapier, green grip)'),
-    '斩铁剑': (4000041, 210009, 'medium', 'icon 210009 (IGG wiki, BBO shop x2) draws 4000041 (long red grip, long cross guard with knobbed ends, broad blade under the guard; its ini repeats the copied label [短剑]); hilt-crop renders: 4000041 ranks first against 210009, the curve of its blade lies outside the icon frame'),
+    '斩铁剑': (4000047, 210009, 'high', 'the BBO server sends Model 4000047 with icon 210009 for the Espandon Sword and its High-Level kind (kind 5, sword); before 2026-12-27 a hilt-crop render had chosen 4000041'),
     '软灵剑': (4000042, 210004, 'medium', 'icon 210004 (BBO shop x2) draws 4000042 (plain cross-guard sword)'),
-    '巨剑': (4001430, 210018, 'low', 'the one wide two-hand sword mesh left (4001430) after the other nine sword families; icon 210018 per BBO shop x2'),
+    '巨剑': (4000819, 210018, 'low', 'inferred: the BBO server gives 4001430 to the Bayonet, so the one blade mesh left is 4000819 (long broad blade, 1.39 m); icon 210018 per BBO shop x2'),
     '蛇型剑': (4000046, 210008, 'medium', '"snake-shaped sword" = the wavy kris blade 4000046; icon 210008 (BBO shop x3) draws its curled cross guard'),
     '圣骑士剑': (4000049, 210011, 'medium', 'icon 210011 (BBO shop x1) draws 4000049 (ornate swept cross guard)'),
     # falchions (SKILL_FALCHION)
@@ -47,10 +47,10 @@ FAMILIES = {
     '反曲刀': (4001320, 210012, 'high', '0.70 ini label [反曲刀] (unique); icon 210012 draws its gold grip'),
     '水手弯刀': (4000045, 210007, 'high', '0.70 ini label [水手弯刀] (unique); icon 210007 (BBO shop x2) draws it'),
     '军刀': (4000209, 210029, 'high', '0.70 ini label [军刀] (unique); icon 210029 (BBO shop x1) draws 4000209 (long thin curved sabre, red grip, knuckle bow)'),
-    '刺刀': (4000819, 210013, 'low', 'the one long thrusting blade mesh left (4000819) after the other nine falchion families; icon 210013 is what BBO shows for Bayonet (hover screenshot)'),
+    '刺刀': (4001430, 210013, 'high', 'the BBO server sends Model 4001430 with icon 210013 for the Bayonet (kind 6, falchion)'),
     '砍刀': (4001580, 210003, 'medium', 'icon 210003 (BBO shop x1) draws 4001580 (broad chopping dao, black grip with gold rings)'),
     '武士刀': (4001400, 210014, 'high', 'icon 210014 (BBO shop x2) draws 4001400 (katana)'),
-    '大马士革刀': (4000047, 210015, 'high', 'icon 210015 (BBO shop x2) draws 4000047 (short red grip, short straight cross guard, slim straight blade); hilt-crop renders of all 0.70 blade meshes: 4000047 first (0.65), 4000209 next (0.54, its knuckle bow is not in the icon); the broad curved 4000041 is not what the icon shows'),
+    '大马士革刀': (4000041, 210015, 'low', 'inferred: the BBO server gives 4000047 to the Espandon Sword, so the curved scimitar mesh 4000041 is left for the Damascus Scimitar; icon 210015 (BBO shop x2) stays, though its hilt also fits 4000047'),
     '龙牙刀': (4001321, 210016, 'high', 'icon 210016 (BBO shop x2) draws 4001321 (jagged white curve)'),
     '隐月弯刀': (4001322, 210017, 'high', 'icon 210017 (BBO shop x2) draws 4001322 (crescent blade, gold grip)'),
     # axes: 10 shop families <-> 4001220..4001310 (unchanged models), icons 210150..210159 (BBO shop for each family)
@@ -75,6 +75,23 @@ FAMILIES = {
     '火石枪': (4001370, 210108, 'medium', 'the one gun family without a picture of its own and the one gun icon (210108) and pistol mesh (4001370) left; they draw each other'),
     '转轮火枪': (4001380, 210109, 'high', 'icon 210109 (BBO shop x2) draws the white-grip revolver 4001380'),
     '雷管火枪': (4001390, 210110, 'high', 'icon 210110 (BBO shop x1) draws the black-grip pepperbox 4001390'),
+}
+
+# ---------------------------------------------------------------- named weapons decided one by one (coordinator, 2026-12-27)
+# item key -> (icon, model, confidence, evidence). They win over the icon series: the series says which model an icon draws,
+# not which weapon owns it, and it had put a gun and a sword into falchion hands. The BBO server sends the bone set with a
+# kind: 191461/4002538 falchion, 191462/4002539 sword, 191463/4002540 gun, 191464/4002541 axe. To change a row, change it
+# here, in item_model_audit_070.csv and (icon) in data/game/item-pictures.json "Articles". docs/research/item-model-audit.md.
+NAMED = {
+    'IDName00000435': (191405, 4002409, 'low', 'Dragon Edge, by its Chinese name a sabre with a ring pommel; the falchion 191405 has the ring'),
+    'IDName00000430': (191461, 4002538, 'low', 'Mutiple-tempered Falchion: the bone falchion instead of the bone sword; Muramasa wears it too'),
+    'IDName00000373': (191408, 4002412, 'low', 'Sword of Damocles: a sword instead of the falchion 191405'),
+    'IDName00000388': (191462, 4002539, 'low', 'Gigantic Sword: the 2.06 m bone sword, a sword on the BBO server'),
+    'IDName00000467': (191409, 4002413, 'low', "Pharaoh's Mace: the one blunt head among the named axes; the Hammer of Thunder wears it too"),
+    'IDName_XZB000011': (191406, 4002410, 'low', 'Flame Dragon Sacred Sword: the red named sword; it wore the Bayonet'),
+    'IDName_XZB000012': (191408, 4002412, 'low', 'Green Dragon Sacred Sword: the green named sword; it wore the Katana'),
+    'IDName_XZB000013': (191407, 4002411, 'low', "Golden Dragon Sacred Sword: the named sword with the golden glow; it wore the Damascus Scimitar's icon"),
+    'IDName_XZB000015': (210011, 4000049, 'low', 'Black Dragon Sacred Sword: the Paladin Sword; it wore the Sabre'),
 }
 
 # ---------------------------------------------------------------- guns: how the server holds them
@@ -437,6 +454,7 @@ def main():
             # command and dragon weapons wear a shop icon: the model the icon draws
             for fm, fi, conf, ev in FAMILIES.values():
                 if fi == r['photo']:
+                    if fi == 210018 and str(p.get('Kind')) == '6': fm = 4001430   # a falchion with the Giant Sword's icon keeps the Bayonet's mesh (kind 6 on the BBO server)
                     r.update(model_m=fm, model_f=fm, color=0, rule='icon-family', confidence='low' if conf == 'low' else 'medium',
                              evidence=f'no picture of its own; it wears shop icon {fi}, so it wears the model that icon draws ({fm})')
                     break
@@ -452,6 +470,9 @@ def main():
                          evidence=(r['evidence'] + '; ' if r['evidence'] else '') + ev)
                 if e and (e['slot'] == wp or (e['slot'] == 'hand' and wp in ('RightHand', 'LeftHand'))):
                     r.update(model_m=e['m'], model_f=e['f'], color=e['c'], evidence=r['evidence'] + "; icon " + str(ic) + ": " + e['ev'])
+        if k in NAMED:
+            ic, md, conf, ev = NAMED[k]
+            r.update(photo=ic, model_m=md, model_f=md, color=0, rule='named-weapon', confidence=conf, evidence=ev)
         rows.append(r)
     apparel(rows, hover, table)
     verify_previews(rows)

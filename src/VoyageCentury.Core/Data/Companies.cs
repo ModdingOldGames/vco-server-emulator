@@ -24,6 +24,14 @@ public sealed class CompanyLine
     public string When { get; set; } = "";
 }
 
+/// <summary>A line of somebody who belongs to no company (CompanyBook.Greetings).</summary>
+public sealed class CompanyRemark
+{
+    public int Npc { get; set; }
+    public string When { get; set; } = "";
+    public string Text { get; set; } = "";
+}
+
 public sealed class CompanyPerson
 {
     public int Id { get; set; }
@@ -40,9 +48,14 @@ public sealed class CompanyPerson
     public float Y { get; set; }
     public float Z { get; set; }
     public int Facing { get; set; }
+    /// <summary>He sits on the seat of data/game/seats.json that stands on his spot, and nobody else does.</summary>
+    public bool Sits { get; set; }
     /// <summary>He is there only while one of these holds (ClientSession.RememberedAny); empty = always.</summary>
     public List<string> When { get; set; } = [];
     public List<CompanyLine> Lines { get; set; } = [];
+    /// <summary>A conversation of his own, open to everybody at any time, with no task behind it (pages as in QuestDefinition.OfferTalk);
+    /// empty = he only says his lines.</summary>
+    public List<TalkNode> Talk { get; set; } = [];
 }
 
 public sealed class CompanyDefinition
@@ -74,6 +87,9 @@ public sealed class CompanyBook
     private static readonly Dictionary<string, CompanyBook> Loaded = [];
 
     public List<CompanyDefinition> Companies { get; set; } = [];
+
+    /// <summary>What people outside the companies say to a captain because of them; the last line that fits counts.</summary>
+    public List<CompanyRemark> Greetings { get; set; } = [];
 
     /// <summary>The rank that comes with an oath to serve no other company (0: none).</summary>
     public int OathRank { get; set; }
@@ -114,7 +130,7 @@ public sealed class CompanyBook
                     if (!npcs.TryAdd(person.Id, new NpcDefinition
                     {
                         Id = person.Id, Scene = person.Scene, Model = person.Model, Name = person.Name, PersonalName = person.Name, Title = person.Title,
-                        Greeting = person.Lines.FirstOrDefault()?.Text ?? "Good day.", X = person.X, Y = person.Y, Z = person.Z, Facing = person.Facing, Story = person.When,
+                        Greeting = person.Lines.FirstOrDefault()?.Text ?? "Good day.", X = person.X, Y = person.Y, Z = person.Z, Facing = person.Facing, Sits = person.Sits, Story = person.When,
                     })) Log.Warn("Companies", $"{person.Name}: number {person.Id} is taken");
                     continue;
                 }

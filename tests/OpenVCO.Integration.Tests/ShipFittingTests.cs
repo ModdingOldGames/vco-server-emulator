@@ -256,7 +256,7 @@ public sealed class ShipFittingTests
             Assert.Null(s.MineRefusal(SeaWeapons.Mine("IDName00004807")!));
             Assert.Contains("merchant ship", s.MineRefusal(SeaWeapons.Mine("IDName00004808")!));
             // the plain Telescope: ship level 2 and Maneuverability 11
-            Assert.NotNull(s.TelescopeRefusal(ClientSession.PlainTelescope));
+            Assert.NotNull(s.TelescopeRefusal("IDName00004798"));
             // tracer and hook effects
             Assert.Equal(0, s.TracerHitBonus);
             Assert.Equal(1f, s.HookedSpeedFactor);

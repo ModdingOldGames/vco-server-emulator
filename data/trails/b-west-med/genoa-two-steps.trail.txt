@@ -1,0 +1,85 @@
+# genoa-two-steps
+use ../pieces.txt
+use pieces.txt
+trail 1991505 genoa-two-steps
+title The Emperor's Stone
+size 64 64
+seed 8605
+climate mediterranean
+hour 11.8
+haze 0.12
+music 1006_1.ogg
+state rocco there|gone
+state fight off|on|won
+hills 0.6 14
+slope 0 6
+rim 3 18
+far 30
+level 0 5 10 soft=6
+layer turf SCENE/1037002002.bmp metres=5 tint=1,1,0.9
+layer mud SCENE/JQ005.bmp metres=3 patch=8,0.12 tint=0.75,0.66,0.52
+layer path SCENE/di01.bmp metres=4 tint=0.95,0.88,0.75
+layer cliff SCENE/JQ008.bmp metres=11 slope=0.95,1.9 side=yes tint=0.82,0.82,0.7
+path 3 : 3 -46 | 2 -28 | -1 -12 | 0 2 | 1 14 | 5 46
+set stone 1.2 2.8 turn=180
+  box SCENE/JQ009.bmp 0 -0.3 0 0.55 1.15 0.35 metres=1 tint=1.35,1.3,1.2 rough=0.02
+  box SCENE/JQ009.bmp 0 0.82 0 0.4 0.12 0.3 metres=1 tint=1.35,1.3,1.2 block=no
+  box SCENE/n03S036.bmp 0 0.3 0.18 0.08 0.4 0.02 tint=0.5,0.25,0.2 block=no
+  box SCENE/n03S036.bmp 0 0.45 0.18 0.28 0.08 0.02 tint=0.5,0.25,0.2 block=no
+  lathe SCENE/wood_c0.bmp 0 0.95 0 sides=12 metres=0.4 tint=1.3,1.1,0.8 block=no : 0.1 0 | 0.16 0.09 | 0.13 0.09 | 0.07 0.03 | 0 0.03
+  box SCENE/wood_c0.bmp 0.12 1.03 0 0.26 0.02 0.03 turn=20 block=no
+end
+set mark0 -24 2.8 turn=0
+  box SCENE/JQ009.bmp 0 -0.3 0 0.4 1 0.3 metres=1 tint=1.3,1.25,1.15
+end
+set mark1 -16 3.8 turn=0
+  box SCENE/JQ009.bmp 0 -0.3 0 0.4 1 0.3 metres=1 tint=1.3,1.25,1.15
+end
+set mark2 16 2.8 turn=0
+  box SCENE/JQ009.bmp 0 -0.3 0 0.4 1 0.3 metres=1 tint=1.3,1.25,1.15
+end
+set mark3 24 3.8 turn=0
+  box SCENE/JQ009.bmp 0 -0.3 0 0.4 1 0.3 metres=1 tint=1.3,1.25,1.15
+end
+scatter 4000552 14 -5 9 4 size=0.7,1.1 keep=1.2 apart=0.5 block=no tint=0.7,0.85,0.5
+scatter 4000552 14 6 10 4 size=0.7,1.1 keep=1.2 apart=0.5 block=no tint=0.7,0.85,0.5
+set sack 1.9 6.1 turn=0 when=rocco=there
+  prop 4001130 0 0 scale=0.9
+end
+prop 4000276 -5.4 0
+set mill -20 -17 turn=60
+  box SCENE/n03S035.bmp 0 -0.5 0 6 3.5 4.5 metres=2.6 tint=1.45,1.3,1.05
+  box SCENE/JQ009.bmp 0 -0.4 0 6.1 0.8 4.6 metres=2 block=no tint=1.1,1.05,1
+  box SCENE/br020.bmp 0 2.71 2.75 7 3.18 0.14 lean=-60 metres=2 block=no tint=0.9,1,1.15
+  box SCENE/br020.bmp 0 2.71 -2.75 7 3.18 0.14 lean=60 metres=2 block=no tint=0.9,1,1.15
+  box SCENE/n03S035.bmp 0 3 0 5.96 0.12 3.57 metres=2.4 block=no tint=1.45,1.3,1.05
+  box SCENE/n03S035.bmp 0 3.11 0 5.96 0.12 3.24 metres=2.4 block=no tint=1.45,1.3,1.05
+  box SCENE/n03S035.bmp 0 3.21 0 5.96 0.12 2.91 metres=2.4 block=no tint=1.45,1.3,1.05
+  box SCENE/n03S035.bmp 0 3.32 0 5.96 0.12 2.58 metres=2.4 block=no tint=1.45,1.3,1.05
+  box SCENE/n03S035.bmp 0 3.43 0 5.96 0.12 2.25 metres=2.4 block=no tint=1.45,1.3,1.05
+  box SCENE/n03S035.bmp 0 3.53 0 5.96 0.12 1.91 metres=2.4 block=no tint=1.45,1.3,1.05
+  box SCENE/n03S035.bmp 0 3.64 0 5.96 0.12 1.58 metres=2.4 block=no tint=1.45,1.3,1.05
+  box SCENE/n03S035.bmp 0 3.75 0 5.96 0.12 1.25 metres=2.4 block=no tint=1.45,1.3,1.05
+  box SCENE/n03S035.bmp 0 3.85 0 5.96 0.12 0.92 metres=2.4 block=no tint=1.45,1.3,1.05
+  box SCENE/n03S035.bmp 0 3.96 0 5.96 0.12 0.58 metres=2.4 block=no tint=1.45,1.3,1.05
+  box SCENE/n03S035.bmp 0 4.07 0 5.96 0.12 0.25 metres=2.4 block=no tint=1.45,1.3,1.05
+  box SCENE/n03S035.bmp 0 4.17 0 5.96 0.12 0.05 metres=2.4 block=no tint=1.45,1.3,1.05
+  arch SCENE/JQ009.bmp SCENE/n03d041.bmp -1.08 -0.05 2.27 1.1 2 0.12 stones=0.16
+  arch SCENE/JQ009.bmp SCENE/night.bmp 1.44 1 2.27 0.7 1.1 0.12 stones=0.12
+end
+rocks SCENE/JQ008.bmp 20 0.3 1 0 0 30 beyond=12 keep=1 metres=1.6 tint=1.05,1.05,1.05
+scatter elm 18 0 0 40 beyond=16 keep=3 apart=5 size=0.7,1.15 tint=0.7,0.62,0.54
+scatter leafy 5 0 0 38 beyond=16 keep=4 apart=7 size=0.35,0.55 tint=0.9,0.92,0.75
+scatter shrub,broom 18 0 0 30 beyond=11 keep=2.6 apart=1.8 size=0.4,0.9
+grass 4 2 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=mud,path patch=6,0.66
+grass 3 1.4 frames=0,1,8,10,11 bare=path patch=6,0.35 tint=1.1,1.05,0.7
+fight 0 6 6
+place entrance 2 -26 -5
+place packmaster 1.4 -13 -20
+place orazio -1.6 0.6 20
+place rocco 0.4 6.1 185 when=rocco=there
+foe foe1 -4 7.6 150
+foe foe2 4.4 8.2 210
+foe foe3 -2.4 10.4 170
+foe foe4 2.8 11 190
+thing stone 1.6 1.2 1.2 kind=look

@@ -11,6 +11,9 @@ public sealed class BountyAttackRow
     public int Level { get; set; }
     /// <summary>Easy, medium, hard.</summary>
     public int[] Percent { get; set; } = [100, 100, 100];
+    /// <summary>Hit points, percent of the median monster of the target's level, easy, medium, hard; a row without them takes
+    /// <see cref="BountyRules.LandHpPercent"/>.</summary>
+    public int[]? HpPercent { get; set; }
 }
 
 public sealed class BountyRules
@@ -23,6 +26,17 @@ public sealed class BountyRules
     /// between the rows): a character's hit points outgrow the wild, so a harder target must hit ever harder
     /// (fitted with BossFightSim, BountyBalanceTests).</summary>
     public List<BountyAttackRow> LandAttackPercent { get; set; } = [new() { Level = 1, Percent = [100, 125, 145] }];
+
+    /// <summary>Land target hit points by the character's strength, straight lines between the rows as <see cref="LandAttack"/>.</summary>
+    public int LandHp(double level, int difficulty)
+    {
+        int Of(BountyAttackRow r) => r.HpPercent is { Length: 3 } p ? p[difficulty] : LandHpPercent[difficulty];
+        int next = LandAttackPercent.FindIndex(r => r.Level > level);
+        if (next == 0) return Of(LandAttackPercent[0]);
+        if (next < 0) return Of(LandAttackPercent[^1]);
+        BountyAttackRow a = LandAttackPercent[next - 1], b = LandAttackPercent[next];
+        return (int)Math.Round(Of(a) + (Of(b) - Of(a)) * (level - a.Level) / (b.Level - a.Level));
+    }
 
     public int LandAttack(double level, int difficulty)
     {

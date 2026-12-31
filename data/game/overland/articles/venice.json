@@ -1,0 +1,120 @@
+{
+  "Articles": {
+    "OVR1401": {
+      "Name": "The Gatherer's Blade",
+      "Like": "ZZB005101",
+      "Note": "Forged from a glassblower's iron, so the back of it is still round. The drop of green glass in the pommel was somebody's first attempt at clear.",
+      "Set": {
+        "NeedSkillLevel": 22,
+        "Binding": 1,
+        "AddAT": 23,
+        "AddHitRatio": 18,
+        "AddCritical": 6
+      }
+    },
+    "OVR1402": {
+      "Name": "Reed Cutter",
+      "Like": "ZZB005017",
+      "Note": "A broad marsh knife, for reeds, ropes and eels. It has never been quite dry, and says so when it is drawn.",
+      "Set": {
+        "NeedSkillLevel": 22,
+        "Binding": 1,
+        "AddAT": 28,
+        "AddDodgeRatio": 3
+      }
+    },
+    "OVR1403": {
+      "Name": "Doublet of the Fifth Act",
+      "Like": "IDName00000677",
+      "Note": "Red and yellow, with a hole over the heart and a pocket sewn behind it. Whoever wore it was run through every evening, and home by ten.",
+      "Set": {
+        "NeedSkillLevel": 22,
+        "Binding": 1,
+        "AddDF": 30,
+        "AddMaxHP": 105,
+        "AddAT": 11,
+        "AddDodgeRatio": 16
+      }
+    },
+    "OVR1404": {
+      "Name": "Raftsman's Hat",
+      "Like": "OVR472",
+      "Note": "Wide felt, stiff with resin and river. It has come down the Piave more often than it has gone up.",
+      "Set": {
+        "NeedSkillLevel": 22,
+        "AddDF": 18,
+        "Binding": 1,
+        "AddMaxHP": 160
+      }
+    },
+    "OVR1405": {
+      "Name": "Recipe: Clear Glass",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "White pebbles, wood ash, and a pinch of black powder. Whoever wrote it down had trouble with the pinch.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1406": {
+      "Name": "Recipe: Sardines in Vinegar",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Fried sardines, onions, vinegar, two days' patience. The paper smells as if somebody had managed one.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1410": {
+      "Name": "White Pebbles",
+      "Photo": 192080,
+      "Price": 80,
+      "Note": "From the bed of the Ticino. Glassmakers turn each one over before they pay.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1411": {
+      "Name": "Flask of Clear Water",
+      "Photo": 140201,
+      "Price": 320,
+      "Sp": 80,
+      "Note": "Water one can see through, in glass one can see through. In Venice that is two rare things at once.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR1412": {
+      "Name": "Sardines in Vinegar",
+      "Photo": 110505,
+      "Price": 240,
+      "Heal": 240,
+      "Note": "They keep for weeks at sea. They have never had to.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

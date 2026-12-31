@@ -1,3 +1,6 @@
+using OpenVCO.Bots;
+using OpenVCO.Bots.Knowledge;
+using OpenVCO.Bots.Personas;
 using OpenVCO.Client;
 using OpenVCO.Client.World;
 using OpenVCO.Protocol;
@@ -26,6 +29,8 @@ public sealed partial class PartySummonTests
         try { _output.WriteLine(line); } catch (InvalidOperationException) { }
     }
 
+    private static Action<EmulatorSettings>? _adjust;
+
     private static async Task<(EmbeddedServer Server, string Work)> StartAsync(Action<PopulationSettings> configure)
     {
         string work = TestFolders.New("summon");
@@ -48,6 +53,7 @@ public sealed partial class PartySummonTests
         settings.Population.Seed = 5151;
         settings.Population.Guilds = false;
         configure(settings.Population);
+        _adjust?.Invoke(settings);
         EmbeddedServer server = await EmbeddedServer.StartAsync(settings, default, new EmbeddedServerOptions { ConfigureLogging = false });
         return (server, work);
     }
@@ -150,7 +156,8 @@ public sealed partial class PartySummonTests
         Say($"summoned: {Apart(server, bot.Name, "Summoner"):F1} m from the leader; said {string.Join(" / ", team.Where(t => t.At >= asked).Select(t => t.Text))}");
         Assert.Equal(1, population.Host!.Handle(bot.Name)?.Stats?.Summoned);
 
-        // asked again when close: an answer, no teleport
+        // asked again when close: an answer, no teleport. The team channel takes one line a second from a player (ClientSession.ChatAllowed).
+        await WaitAsync(() => false, TimeSpan.FromSeconds(1.2), player);
         asked = GameClock.UtcNow;
         player.SayOn(ChatChannel.Team, bot.Name + " summon");
         Assert.True(await WaitAsync(() => { lock (team) return team.Any(t => t.At >= asked); }, TimeSpan.FromSeconds(5), player), "no answer when close");
@@ -199,6 +206,91 @@ public sealed partial class PartySummonTests
         Assert.True(await WaitAsync(() => Apart(server, bot.Name, "Summoner") <= 5, TimeSpan.FromSeconds(PartyReflexLimit + 15), player), "the bot never came after its fight");
         lock (team) Say("after the fight: " + string.Join(" / ", team.Where(t => t.At >= asked).Select(t => t.Text)));
         player.Disconnect();
+    }
+
+    /// <summary>
+    /// Marco and Helena answered "Coming to you." and never came (Codex, 2026-12-30): the server's fixed playerbots had no summon. One of them joins
+    /// from another scene and is summoned, comes along when the captain changes the map, stays out of a dungeon it is too low for, goes back to its
+    /// place and its own work when the party is over, and also when the server stops. No population here: they don't need it.
+    /// </summary>
+    [ClientInstallFact]
+    public async Task A_fixed_playerbot_is_summoned_fetched_and_goes_back_to_its_place()
+    {
+        const int own = 1024001, open = 1503001, hurricane = 1601020;
+        (EmbeddedServer server, _) = await StartAsync(p => { p.Enabled = false; p.FollowSummonSeconds = 4; });
+        await using EmbeddedServer owner = server;
+        string account = BotRunner.AccountName(server.Context.Settings.Bots.AccountPrefix, 1);
+        Persona persona = PersonaCatalog.ForIndex(0, ["socialite"]);
+        foreach (string key in persona.Weights.Keys.ToList()) persona.Weights[key] = key is "Defend" or "Rest" ? persona.Weights[key] : 0;
+        string marco = persona.CharacterName;
+        server.Context.Settings.Bots.CharacterNames[account] = marco;
+        var atlas = WorldAtlas.Load(server.Context.Settings.Resolve(Path.Combine("data", "game")), Path.GetFileName(VoyageCentury.Core.Data.GeneratedContent.Folder(server.Context.Settings)));
+        var runner = new BotRunner(new BotRunnerOptions { ListPort = server.ListPort, GamePort = server.GamePort, ClientPath = TestEnvironment.ClientPath, Atlas = atlas, Seed = 5 }, _ => PersonaBrain.Create(persona));
+        var parties = new PlayerBotParties(server.Context);
+        using var stop = new CancellationTokenSource();
+        Task bots = runner.RunAsync(1, stop.Token, parties.Attach);
+        Task ticks = Task.Run(async () => { while (!stop.IsCancellationRequested) { parties.Tick(); await Task.Delay(500); } });
+        ClientSession? Bot() => server.Context.World.FindPlayer(marco);
+        try
+        {
+            Assert.True(await WaitAsync(() => runner.Bots.Count > 0 && runner.Bots[0].Status == BotStatus.Running && Locked(server, () => Bot()?.InWorld == true), TimeSpan.FromSeconds(60)), "the bot did not come into the world");
+            var city = server.Context.Data.Npcs.Values.First(n => n.Scene == own);
+            Locked(server, () => { ClientSession s = Bot()!; Assert.True(s.IsBot); s.Travel(own); s.TeleportTo(city.X + 2, city.Z + 2); return 0; });
+            await WaitAsync(() => false, TimeSpan.FromSeconds(4));
+            Assert.Equal(own, Locked(server, () => Bot()!.Scene));
+            using GameClient player = await JoinAsync(server, "fixedcaptain", "Fixedcaptain");
+            Assert.NotEqual(own, player.World.SceneId);
+
+            async Task JoinPartyAsync()
+            {
+                player.Command("TeamInvite " + marco);
+                Assert.True(await WaitAsync(() => Locked(server, () => Bot()?.Team?.Members.Any(m => m.Name == "Fixedcaptain") == true), TimeSpan.FromSeconds(45), player), "it did not join the party");
+                await WaitAsync(() => false, TimeSpan.FromSeconds(1.5), player);
+                player.SayOn(ChatChannel.Team, "all summon");
+                Assert.True(await WaitAsync(() => Apart(server, marco, "Fixedcaptain") <= 5, TimeSpan.FromSeconds(20), player), $"not summoned (apart {Apart(server, marco, "Fixedcaptain"):F1})");
+            }
+
+            await JoinPartyAsync();
+            // it comes along without being called
+            player.Say("/go " + open);
+            Assert.True(await WaitAsync(() => player.World.SceneId == open, TimeSpan.FromSeconds(15), player));
+            Assert.True(await WaitAsync(() => Locked(server, () => Bot()!.Scene) == open, TimeSpan.FromSeconds(30), player), $"it stayed in {Locked(server, () => Bot()!.Scene)}");
+            // the same limits as for every other bot: Hurricane Island asks for bare hands 91, which only the captain has
+            Locked(server, () =>
+            {
+                ClientSession captain = server.Context.World.FindPlayer("Fixedcaptain")!;
+                captain.GrantSkill("SKILL_HAND", 91);
+                Assert.True(captain.GiveItem("Prop00017", 1));
+                Assert.True(InstanceDirectory.Of(server.Context).Admit(captain, hurricane));
+                captain.Travel(hurricane);
+                Assert.Equal(hurricane, captain.Scene);
+                Assert.Equal("cannot enter", PartyFetch.Now(server.Context.World, marco));
+                Assert.Equal(open, Bot()!.Scene);
+                captain.Travel(open);
+                Assert.Equal(open, captain.Scene);
+                return 0;
+            });
+            // out of the party: back at its place, and its own master again
+            player.Command("FallOut");
+            Assert.True(await WaitAsync(() => Locked(server, () => Bot()?.Team == null), TimeSpan.FromSeconds(10), player), "still in the party");
+            Assert.True(await WaitAsync(() => Locked(server, () => Bot()!.Scene) == own, TimeSpan.FromSeconds(70), player), "it did not go back");
+            (float x, float z) = Locked(server, () => Bot()!.Mover!.Now());
+            Assert.True(Dist((x, z), (city.X + 2, city.Z + 2)) < 30, $"back at {x:F0} {z:F0}, not at {city.X + 2:F0} {city.Z + 2:F0}");
+            Assert.True(await WaitAsync(() => runner.Bots[0].Context!.Orders.PartyLeader == null && runner.Bots[0].Stats!.Behaviour != "Party", TimeSpan.FromSeconds(15), player), "it still thinks itself in the party");
+            // the server stops while it is away with him
+            player.Say("/go " + open);
+            Assert.True(await WaitAsync(() => player.World.SceneId == open, TimeSpan.FromSeconds(15), player));
+            await JoinPartyAsync();
+            Assert.Equal(open, Locked(server, () => Bot()!.Scene));
+            parties.BringBack();
+            Assert.Equal(own, Locked(server, () => Bot()!.Scene));
+            player.Disconnect();
+        }
+        finally
+        {
+            stop.Cancel();
+            try { await Task.WhenAll(bots, ticks); } catch (OperationCanceledException) { }
+        }
     }
 
     private const double PartyReflexLimit = OpenVCO.Bots.Behaviours.PartyReflex.SummonFightLimitSeconds;

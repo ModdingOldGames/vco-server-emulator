@@ -61,6 +61,10 @@ public sealed class RamGrappleMotionTests
     private static float Distance((float X, float Z) a, (float X, float Z) b) => MathF.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Z - b.Z) * (a.Z - b.Z));
 
     /// <summary>Positions of two ships sampled on the server about every 40 ms while the client is pumped.</summary>
+    /// <summary>A charge at a ship close abeam or astern: she must first come round at her own rate, 5 degrees a second for the
+    /// smallest (BBO's rams took 5 to 48 s).</summary>
+    private static readonly TimeSpan RamWait = TimeSpan.FromSeconds(62);
+
     private sealed class Track
     {
         public readonly List<(double T, (float X, float Z) A, (float X, float Z) B)> Samples = new();
@@ -123,7 +127,7 @@ public sealed class RamGrappleMotionTests
             SeaNpcState ship = SeaWorld.Of(context).Find(pirate.Id, pirate.Scene)!;
             (float x, float z) = ship.Position;
             // hove to: no patrol leg while the test runs (the AI does not steer a held ship)
-            ship.HeldUntil = GameClock.TickCount64 + 60_000;
+            ship.HeldUntil = GameClock.TickCount64 + 180_000;
             ship.Chords.Clear();
             ship.Mover.MoveTo(x, z);
             return (x, z);
@@ -188,7 +192,7 @@ public sealed class RamGrappleMotionTests
                 water = Water(session, State(pirate));
             }
             return Heard(captain, "You ram the");
-        }, TimeSpan.FromSeconds(8));
+        }, RamWait);
         // and the rebound after the blow
         await captain.PumpUntilAsync(() => { track.Sample(() => Positions(session, pirate)); return false; }, TimeSpan.FromSeconds(2));
         lock (_messages[captain]) _output.WriteLine("captain: " + string.Join(" | ", _messages[captain].TakeLast(6)));
@@ -253,7 +257,7 @@ public sealed class RamGrappleMotionTests
         {
             track.Sample(() => Positions(session, pirate));
             return Heard(captain, "You ram the") || Heard(captain, "misses");
-        }, TimeSpan.FromSeconds(9));
+        }, RamWait);
         (float speed, float step) = track.Worst(b: false);
         lock (_messages[captain]) _output.WriteLine("captain: " + string.Join(" | ", _messages[captain].TakeLast(4)));
         _output.WriteLine($"gap at the order {startGap:F1}; gaps " + string.Join(" ", track.Samples.Where((_, i) => i % 8 == 0).Select(s => Distance(s.A, s.B).ToString("F1"))) + $"; worst {speed:F1}/s step {step:F2}");
@@ -310,7 +314,7 @@ public sealed class RamGrappleMotionTests
         captain.MoveTo(x + 40f, z + 40f);
         await Pump(captain, 200);
         Assert.True(OnServer(_ => session.HelmHeld), "the order took the helm from the charge");
-        Assert.True(await captain.PumpUntilAsync(() => Heard(captain, "You ram the") || Heard(captain, "misses"), TimeSpan.FromSeconds(8)), "the charge did not end");
+        Assert.True(await captain.PumpUntilAsync(() => Heard(captain, "You ram the") || Heard(captain, "misses"), RamWait), "the charge did not end");
         Assert.True(await captain.PumpUntilAsync(() => OnServer(_ => !session.HelmHeld), TimeSpan.FromSeconds(4)), "the helm stays held");
         await Pump(captain, 300);
         (float ex, float ez) = OnServer(_ => session.RouteEnd);

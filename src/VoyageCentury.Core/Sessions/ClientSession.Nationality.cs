@@ -94,7 +94,7 @@ public sealed partial class ClientSession
         var entries = new List<(DialogueEntry, int, string)>
         {
             (DialogueEntry.Text, 0, speech),
-            (DialogueEntry.Text, 0, $"You lose your noble rank ({held}), noble titles: {lost.Count}, amity with {old}: {Math.Max(0, amity)}. The fee is {rules.CitizenFee} silver coins."),
+            (DialogueEntry.Text, 0, $"You lose your noble rank ({held}), noble titles: {lost.Count}, amity with {old}: {Math.Max(0, amity)}. The fee is {rules.CitizenFee:N0} silver coins."),
             (DialogueEntry.Text, 0, warning),
         };
         if (worn.Length > 0) entries.Add((DialogueEntry.Text, 0, $"You wear the {worn}, which asks for a noble title. Take it off first."));

@@ -191,6 +191,9 @@ check tool are described in the client repo, docs/item-models.md. For the server
   `ItemModelFallbacks.ModelOf` / `WeaponColour` convert; the table and the client look up the plain id.
 - **Carried things** (parasols, 4995001-4995999): `RightHand` of an NPC, `ActionSet` 0, colours 1 and 2 as 4996001 and 4997001
   (`ItemModelFallbacks.CarriedColour`). 0.70 has nothing like them, so other clients are sent 0, an empty hand.
+- **Pack animals** (4998001-4998999) belong to the client alone: the server sends the animal and its packs by key, never a model.
+  Packs are 4998FPG (F 1 donkey and mule, 2 horse; P place 1-3; G grade 1-4), coats 4998191 donkey, 4998192 mule and
+  4998193 pack horse.
 - **Which article wears which model** is data/game/item-looks.json: article key -> `Model` (`ModelF` for a female cut),
   `Color`. It is read last, over the generated data and the audit table, and changes nothing but the look
   (`ItemLooks`, `OwnModelLookTests`). The 21 weapons, the 20 hats (a man's cut, a woman's: id + 500)

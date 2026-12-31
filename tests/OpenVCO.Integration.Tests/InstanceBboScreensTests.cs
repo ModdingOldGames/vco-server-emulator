@@ -43,8 +43,8 @@ public sealed class InstanceBboScreensTests
         // (3, Hurricane 5) are not enforced
         foreach ((string key, int min, int max, string skill, int daily) in new[]
         {
-            ("mallorca", 1, 81, "", 0), ("crete", 1, 81, "", 0), ("madagascar", 50, 111, "", 0), ("tajmahal", 50, 111, "", 0),
-            ("mausoleum", 80, 120, "", 0), ("hurricane", 91, 0, "SKILL_HAND", 0), ("maya", 120, 0, "", 0),
+            ("mallorca", 1, 0, "", 0), ("crete", 1, 0, "", 0), ("madagascar", 50, 0, "", 0), ("tajmahal", 50, 0, "", 0), // no upper level: owner 2026-12-29
+            ("mausoleum", 80, 0, "", 0), ("hurricane", 91, 0, "SKILL_HAND", 0), ("maya", 120, 0, "", 0),
         })
         {
             InstanceDefinition instance = data.Find(key)!;
@@ -103,7 +103,7 @@ public sealed class InstanceBboScreensTests
     }
 
     [Client070InstallFact]
-    public async Task Old_copy_floor_bosses_drop_rare_gold_only_in_a_team_copy()
+    public async Task Old_copy_floor_bosses_drop_rare_gold_to_a_team_in_its_copy()
     {
         using GameClient a = await JoinAsync("itcopylootera");
         using GameClient b = await JoinAsync("itcopylooterb");
@@ -116,6 +116,9 @@ public sealed class InstanceBboScreensTests
         Assert.InRange(rare.ChancePercent, 1, 30);
         foreach (InstanceDefinition old in instances.Data.Instances.Where(i => i.SharedFloors))
             Assert.Contains(old.FloorBossLoot, d => d.Item == RareGold);
+        PropertyInfo copyProperty = typeof(ClientSession).GetProperty(nameof(ClientSession.Copy))!;
+        PropertyInfo sceneProperty = typeof(ClientSession).GetProperty(nameof(ClientSession.Scene))!;
+        int home = 0, homeCopy = 0;
         ClientSession leader, mate, outsider;
         lock (Context.World.Sync)
         {
@@ -140,6 +143,11 @@ public sealed class InstanceBboScreensTests
                     && m.Name != boss.Name && GameplayData.For(Context.Settings).LootFor(m).All(d => d.Item != RareGold));
                 Assert.DoesNotContain(GameplayData.For(Context.Settings).LootFor(boss), d => d.Item == RareGold);
                 int Rolls(ClientSession who, MonsterDefinition m) => Enumerable.Range(0, 400).Count(_ => who.RollLoot(m).Any(d => d.Item == RareGold));
+                // the mate shares the floor of the copy (InstanceDirectory.Companions)
+                (home, homeCopy) = (mate.Scene, mate.Copy);
+                copyProperty.SetValue(mate, leader.Copy);
+                sceneProperty.SetValue(mate, leader.Scene);
+                instances.Copy(leader.Copy)!.Present[leader.Name] = instances.Copy(leader.Copy)!.Present[mate.Name] = 600;
                 int bossGold = Rolls(leader, boss);
                 // 20 % a kill: 400 kills give about 80
                 Assert.InRange(bossGold, 30, 160);
@@ -153,6 +161,11 @@ public sealed class InstanceBboScreensTests
         {
             lock (Context.World.Sync)
             {
+                if (home != 0)
+                {
+                    copyProperty.SetValue(mate, homeCopy);
+                    sceneProperty.SetValue(mate, home);
+                }
                 leader.Travel(crete.Entry);
                 teamProperty.SetValue(leader, null);
                 teamProperty.SetValue(mate, null);

@@ -302,6 +302,7 @@ public sealed partial class ArenaDirectory
             }
             System.Numerics.Vector3 ground = fighter.OnOpenGround(scene, new System.Numerics.Vector3(spawn.X + side * 6f, spawn.Y, spawn.Z + row));
             fighter.TeleportTo(ground.X, ground.Z);
+            fighter.DrawWeapons();
             fighter.SystemMessage(StartText(title, match.Team), SystemMessageKind.System);
         }
         Log.Info("Arena", $"{title} ({definition.Name}, copy {copy.Id})");
@@ -414,7 +415,7 @@ public sealed partial class ArenaDirectory
                 if (won) fighter.SetMoney(fighter.Money + WinSilver);
             }
             if (!fighter.InWorld) continue;
-            fighter.SystemMessage(text + (winner == null ? "" : won ? $" You win {(match.Team ? TeamWinPoints : WinPoints)} arena points and {WinSilver} silver coins." : LosePoints > 0 ? $" You gain {LosePoints} arena point{(LosePoints == 1 ? "" : "s")}." : ""), SystemMessageKind.System);
+            fighter.SystemMessage(text + (winner == null ? "" : won ? $" You win {(match.Team ? TeamWinPoints : WinPoints)} arena points and {WinSilver:N0} silver coins." : LosePoints > 0 ? $" You gain {LosePoints} arena point{(LosePoints == 1 ? "" : "s")}." : ""), SystemMessageKind.System);
             if (match.Out.Contains(fighter)) { fighter.Save(); continue; }
             fighter.RestoreAfterArena();
             if (fighter.Copy == match.Copy.Id)

@@ -1,0 +1,111 @@
+# Suez 21: the bottom of a deep cutting in the dry canal, between very high banks of sand and mud; spades stick out of the foot of one, and a row of people stands with baskets
+use ../pieces.txt
+use pieces.txt
+trail 1993021 suez-digger
+title The Cutting
+size 62 62
+seed 8447
+climate north-africa
+hour 15
+haze 0.16
+shadow 0.85
+tint tint=1.0,0.86,0.72
+music 1006_1.ogg
+sound SE4055 0 0 40
+state fight off|on|won
+hills 0.28 14
+gorge 26 11 soft=5 : -3 -52 | 0 -24 | 0 0 | 0 16 | -2 34 | -2 54
+hump -5 28 12 12
+hump 6 28 12 13
+far 12
+level 0 3 10 soft=6
+layer sand SCENE/assd004.bmp metres=6
+layer gravel SCENE/di01.bmp metres=4 patch=10,0.4
+layer path SCENE/assd004.bmp metres=3
+layer cliff SCENE/JQ005.bmp metres=6 slope=0.75,1.15 side=yes
+path 5 : -3 -44 | 0 -24 | 0 -10 | 0 6 | 0 20
+set spades 7.2 12.6 turn=0
+  lathe SCENE/assd004.bmp 0 -0.1 0.6 sides=10 rough=0.08 metres=2 tint=0.98,0.85,0.7 : 2.8 0 | 1.8 1.1 | 0.6 2.2 | 0 2.4
+  box SCENE/ays030.bmp -1 0.915 -1.15 0.07 0.07 1.53 turn=150.255 lean=-58.194 metres=1 tint=1.1,0.9,0.68 block=no
+  box SCENE/ays030.bmp -0.25 0.915 -1.55 0.07 0.07 1.507 turn=-156.801 lean=-59.637 metres=1 tint=1.1,0.9,0.68 block=no
+  box SCENE/ays030.bmp 1.2 0.915 -1.25 0.07 0.07 1.49 turn=164.055 lean=-60.751 metres=1 tint=1.1,0.9,0.68 block=no
+end
+set row -7.6 3.4 turn=60
+  lathe SCENE/026/001/y002.bmp 0 0 0 sides=9 metres=1 tint=0.6,0.5,0.4 block=no : 0.243 0 | 0.202 0.708 | 0.233 1.265 | 0.1 1.437 | 0 1.467
+  lathe SCENE/assd004.bmp 0 1.437 0 sides=8 metres=0.5 tint=0.66,0.45,0.32 block=no : 0.05 0 | 0.105 0.1 | 0.1 0.2 | 0 0.28
+  lathe SCENE/026/001/y002.bmp 0 1.599 0 sides=9 metres=0.5 tint=0.9,0.82,0.68 block=no : 0.13 0 | 0.17 0.05 | 0.14 0.14 | 0 0.17
+  lathe SCENE/br016.bmp 0 1.518 0.28 sides=10 metres=0.4 tint=1.2,0.95,0.65 block=no : 0.18 0 | 0.3 0.24 | 0.26 0.24 | 0 0.2
+  lathe SCENE/026/001/y002.bmp 1.1 0 0.15 sides=9 metres=1 tint=0.75,0.62,0.48 block=no : 0.229 0 | 0.191 0.667 | 0.219 1.191 | 0.1 1.353 | 0 1.382
+  lathe SCENE/assd004.bmp 1.1 1.353 0.15 sides=8 metres=0.5 tint=0.66,0.45,0.32 block=no : 0.05 0 | 0.105 0.1 | 0.1 0.2 | 0 0.28
+  lathe SCENE/026/001/y002.bmp 1.1 1.506 0.15 sides=9 metres=0.5 tint=0.9,0.82,0.68 block=no : 0.13 0 | 0.17 0.05 | 0.14 0.14 | 0 0.17
+  lathe SCENE/br016.bmp 1.1 1.429 0.43 sides=10 metres=0.4 tint=1.2,0.95,0.65 block=no : 0.18 0 | 0.3 0.24 | 0.26 0.24 | 0 0.2
+  lathe SCENE/026/001/y002.bmp 2.2 0 -0.1 sides=9 metres=1 tint=0.5,0.45,0.42 block=no : 0.248 0 | 0.207 0.725 | 0.238 1.294 | 0.1 1.47 | 0 1.501
+  lathe SCENE/assd004.bmp 2.2 1.47 -0.1 sides=8 metres=0.5 tint=0.66,0.45,0.32 block=no : 0.05 0 | 0.105 0.1 | 0.1 0.2 | 0 0.28
+  lathe SCENE/026/001/y002.bmp 2.2 1.636 -0.1 sides=9 metres=0.5 tint=0.9,0.82,0.68 block=no : 0.13 0 | 0.17 0.05 | 0.14 0.14 | 0 0.17
+  lathe SCENE/br016.bmp 2.2 1.553 0.18 sides=10 metres=0.4 tint=1.2,0.95,0.65 block=no : 0.18 0 | 0.3 0.24 | 0.26 0.24 | 0 0.2
+  lathe SCENE/026/001/y002.bmp 3.3 0 0.1 sides=9 metres=1 tint=0.7,0.55,0.42 block=no : 0.234 0 | 0.195 0.684 | 0.225 1.221 | 0.1 1.387 | 0 1.416
+  lathe SCENE/assd004.bmp 3.3 1.387 0.1 sides=8 metres=0.5 tint=0.66,0.45,0.32 block=no : 0.05 0 | 0.105 0.1 | 0.1 0.2 | 0 0.28
+  lathe SCENE/026/001/y002.bmp 3.3 1.543 0.1 sides=9 metres=0.5 tint=0.9,0.82,0.68 block=no : 0.13 0 | 0.17 0.05 | 0.14 0.14 | 0 0.17
+  lathe SCENE/br016.bmp 3.3 1.465 0.38 sides=10 metres=0.4 tint=1.2,0.95,0.65 block=no : 0.18 0 | 0.3 0.24 | 0.26 0.24 | 0 0.2
+  lathe SCENE/026/001/y002.bmp 4.4 0 0 sides=9 metres=1 tint=0.62,0.56,0.46 block=no : 0.24 0 | 0.2 0.7 | 0.23 1.25 | 0.1 1.42 | 0 1.45
+  lathe SCENE/assd004.bmp 4.4 1.42 0 sides=8 metres=0.5 tint=0.66,0.45,0.32 block=no : 0.05 0 | 0.105 0.1 | 0.1 0.2 | 0 0.28
+  lathe SCENE/026/001/y002.bmp 4.4 1.58 0 sides=9 metres=0.5 tint=0.9,0.82,0.68 block=no : 0.13 0 | 0.17 0.05 | 0.14 0.14 | 0 0.17
+  lathe SCENE/br016.bmp 4.4 1.5 0.28 sides=10 metres=0.4 tint=1.2,0.95,0.65 block=no : 0.18 0 | 0.3 0.24 | 0.26 0.24 | 0 0.2
+end
+set plan 4.4 8.4 turn=205
+  box SCENE/ays030.bmp -0.7 -0.1 0 0.08 1.5 0.08 block=no
+  box SCENE/ays030.bmp 0.7 -0.1 0 0.08 1.5 0.08 block=no
+  box SCENE/ays030.bmp 0 0.8 -0.05 2 0.8 0.06 metres=1 tint=1.3,1.08,0.82 block=no
+  box SCENE/JQ005.bmp 0 1.2 -0.09 1.8 0.03 0.02 tint=0.15,0.12,0.1 block=no
+  box SCENE/JQ005.bmp -0.84 1.12 -0.09 0.012 0.18 0.02 tint=0.35,0.12,0.08 block=no
+  box SCENE/JQ005.bmp -0.795 1.12 -0.09 0.012 0.18 0.02 tint=0.35,0.12,0.08 block=no
+  box SCENE/JQ005.bmp -0.75 1.12 -0.09 0.012 0.18 0.02 tint=0.35,0.12,0.08 block=no
+  box SCENE/JQ005.bmp -0.705 1.12 -0.09 0.012 0.18 0.02 tint=0.35,0.12,0.08 block=no
+  box SCENE/JQ005.bmp -0.66 1.12 -0.09 0.012 0.18 0.02 tint=0.35,0.12,0.08 block=no
+  box SCENE/JQ005.bmp -0.615 1.12 -0.09 0.012 0.18 0.02 tint=0.35,0.12,0.08 block=no
+  box SCENE/JQ005.bmp -0.57 1.12 -0.09 0.012 0.18 0.02 tint=0.35,0.12,0.08 block=no
+  box SCENE/JQ005.bmp -0.525 1.12 -0.09 0.012 0.18 0.02 tint=0.35,0.12,0.08 block=no
+  box SCENE/JQ005.bmp -0.48 1.12 -0.09 0.012 0.18 0.02 tint=0.35,0.12,0.08 block=no
+  box SCENE/JQ005.bmp -0.435 1.12 -0.09 0.012 0.18 0.02 tint=0.35,0.12,0.08 block=no
+  box SCENE/JQ005.bmp -0.39 1.12 -0.09 0.012 0.18 0.02 tint=0.35,0.12,0.08 block=no
+  box SCENE/JQ005.bmp -0.345 1.12 -0.09 0.012 0.18 0.02 tint=0.35,0.12,0.08 block=no
+  box SCENE/JQ005.bmp -0.3 1.12 -0.09 0.012 0.18 0.02 tint=0.35,0.12,0.08 block=no
+  box SCENE/JQ005.bmp -0.255 1.12 -0.09 0.012 0.18 0.02 tint=0.35,0.12,0.08 block=no
+  box SCENE/JQ005.bmp -0.21 1.12 -0.09 0.012 0.18 0.02 tint=0.35,0.12,0.08 block=no
+  box SCENE/JQ005.bmp -0.165 1.12 -0.09 0.012 0.18 0.02 tint=0.35,0.12,0.08 block=no
+  box SCENE/JQ005.bmp -0.12 1.12 -0.09 0.012 0.18 0.02 tint=0.35,0.12,0.08 block=no
+  box SCENE/JQ005.bmp -0.075 1.12 -0.09 0.012 0.18 0.02 tint=0.35,0.12,0.08 block=no
+  box SCENE/JQ005.bmp -0.03 1.12 -0.09 0.012 0.18 0.02 tint=0.35,0.12,0.08 block=no
+  box SCENE/JQ005.bmp 0.015 1.12 -0.09 0.012 0.18 0.02 tint=0.35,0.12,0.08 block=no
+  box SCENE/JQ005.bmp 0.06 1.12 -0.09 0.012 0.18 0.02 tint=0.35,0.12,0.08 block=no
+  box SCENE/JQ005.bmp 0.105 1.12 -0.09 0.012 0.18 0.02 tint=0.35,0.12,0.08 block=no
+  box SCENE/JQ005.bmp 0.15 1.12 -0.09 0.012 0.18 0.02 tint=0.35,0.12,0.08 block=no
+  box SCENE/JQ005.bmp 0.195 1.12 -0.09 0.012 0.18 0.02 tint=0.35,0.12,0.08 block=no
+  box SCENE/JQ005.bmp 0.24 1.12 -0.09 0.012 0.18 0.02 tint=0.35,0.12,0.08 block=no
+  box SCENE/JQ005.bmp 0.285 1.12 -0.09 0.012 0.18 0.02 tint=0.35,0.12,0.08 block=no
+end
+set tools -3.2 9.6 turn=0
+  box SCENE/ays030.bmp 0.059 0.77 0.191 0.06 0.06 1.844 turn=17.189 lean=-77.471 metres=1 tint=1.1,0.9,0.68 block=no
+  box SCENE/JQ009.bmp 0 -0.05 0 0.4 0.5 0.06 turn=17 metres=0.4 tint=0.55,0.52,0.5 block=no
+  box SCENE/ays030.bmp 0.522 0.77 0.484 0.06 0.06 1.844 turn=-22.918 lean=-77.471 metres=1 tint=1.1,0.9,0.68 block=no
+  box SCENE/JQ009.bmp 0.6 -0.05 0.3 0.4 0.5 0.06 turn=-23 metres=0.4 tint=0.55,0.52,0.5 block=no
+  lathe SCENE/br016.bmp 1.5 0 0 sides=10 metres=0.4 tint=1.2,0.95,0.65 block=no : 0.25 0 | 0.4 0.32 | 0.36 0.32 | 0 0.1
+  lathe SCENE/br016.bmp 1.6 0 0.9 sides=10 metres=0.4 tint=1.1,0.9,0.62 block=no : 0.25 0 | 0.4 0.32 | 0.36 0.32 | 0 0.28
+end
+rocks SCENE/JQ005.bmp 12 0.2 1.1 0 0 30 keep=1.2 metres=1.6 tint=1.0,0.8,0.62
+scatter broom,4000553 4 0 0 32 beyond=12 keep=2.5 apart=2.2 size=0.4,0.8 tint=0.95,0.95,0.75
+scatter acacia 0 0 0 44 beyond=21 keep=5 apart=9 size=0.22,0.34
+place entrance 0 -23 0
+place packmaster -3 -12 35
+place digger 0 7 180
+place dawud -5.4 .6 120
+foe digger 0 7 180
+foe foe1 4.6 5 210
+foe foe2 -4.4 6 150
+thing bank 6.4 9.2 1.1 kind=look
+thing plan 3.8 6.6 1 kind=look
+fight 0 1 9
+danger bank1 -5 2.4 2.6 sand
+danger bank2 5 2.2 2.6 sand
+danger bank3 2.6 -3.4 2.6 sand
+danger bank4 -2.6 -3.6 2.6 sand

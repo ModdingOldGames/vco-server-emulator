@@ -21,7 +21,7 @@ public static class CodexText
     private static readonly Regex Hole = new(@"\{(\d+)\}", RegexOptions.CultureInvariant);
 
     /// <summary>Beginnings of a line whose rest is a name or a list: "Defeat {0}" is one entry of the tables.</summary>
-    private static readonly Regex Opening = new("^(Defeat|Bring me|Bring|About the|Talk to|Travel to|Learn|Reach|Dig up|Discover and authenticate|Board and take|finish one of|finish|Before:|Next:|title:|one of:|recipe:|Recipe:|Food:|Whistle:|Manual:|Go to the pet merchant in|Go to) (.+)$",
+    private static readonly Regex Opening = new("^(Defeat|Bring me|Bring|About the|Talk to|Travel to|Learn|Reach|Dig up|Discover and authenticate|Board and take|finish one of|finish|Before:|Next:|title:|one of:|recipe:|Recipe:|Food:|Whistle:|Manual:|Go to the pet merchant in|Go to|Hear|Go on the expedition|Sign on with a company:) (.+)$",
         RegexOptions.CultureInvariant);
 
     private static readonly Regex Counted = new(@"^(\d[\d,.]*(?: x)? |x)(.+)$", RegexOptions.CultureInvariant);

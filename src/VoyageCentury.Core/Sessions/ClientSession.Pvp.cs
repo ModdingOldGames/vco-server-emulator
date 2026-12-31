@@ -78,7 +78,7 @@ public sealed partial class ClientSession
         {
             PkEnabled ? "Your PK switch is on." : "Your PK switch is off.",
             PkOpenHere ? "PK is allowed here." : "PK is forbidden here.",
-            $"Notoriety {Notoriety}, player kills {Character.PlayerKills}, deaths {Character.PlayerDeaths}, reward on your head {Character.Bounty}.",
+            $"Notoriety {Notoriety}, player kills {Character.PlayerKills}, deaths {Character.PlayerDeaths}, reward on your head {Character.Bounty:N0}.",
         };
         if (IsPirate) lines.Add("You are wanted as a pirate.");
         if (Imprisoned) lines.Add($"You are in prison, minutes left online: {(PrisonSecondsLeft + 59) / 60}.");
@@ -96,7 +96,7 @@ public sealed partial class ClientSession
         }
         if (amount < Pvp.MinimumBounty)
         {
-            SystemMessage($"A reward must be at least {Pvp.MinimumBounty} silver coins.");
+            SystemMessage($"A reward must be at least {Pvp.MinimumBounty:N0} silver coins.");
             return;
         }
         if (amount > Money)
@@ -108,14 +108,18 @@ public sealed partial class ClientSession
         target.Character.Bounty = (int)Math.Min(int.MaxValue, (long)target.Character.Bounty + amount);
         Save();
         target.Save();
-        SystemMessage($"You offered {amount} silver coins for {target.Name}. The reward stands until {target.Name} dies.");
-        target.SystemMessage($"{Name} offered {amount} silver coins for your head. Total reward: {target.Character.Bounty}.", SystemMessageKind.System);
+        SystemMessage($"You offered {amount:N0} silver coins for {target.Name}. The reward stands until {target.Name} dies.");
+        target.SystemMessage($"{Name} offered {amount:N0} silver coins for your head. Total reward: {target.Character.Bounty:N0}.", SystemMessageKind.System);
         Log.Info(Tag, $"{Name} offers a reward of {amount} for {target.Name}");
     }
 
     /// <summary>GM/test helper: puts an article into the bag.</summary>
     public bool GiveItem(string name, int amount)
         => HasRoomFor(name, Math.Clamp(amount, 1, 999)) && ReceiveIntoBag(name, Context.Data.PhotoOf(name), Math.Clamp(amount, 1, 999), "(given)");
+
+    /// <summary>The same for a copy with points of its own; false when the bag is full.</summary>
+    public bool GiveCopy(ItemStack copy)
+        => HasRoomFor(copy.Name, copy.Amount, copy) && ReceiveIntoBag(copy.Name, Context.Data.PhotoOf(copy.Name), copy.Amount, "(given)", copy);
 
     // ---------------------------------------------------------------- may I attack?
 
@@ -234,7 +238,7 @@ public sealed partial class ClientSession
         }
         if (Money < Pvp.ConfessionFee)
         {
-            SystemMessage($"The church asks a donation of {Pvp.ConfessionFee} silver coins.");
+            SystemMessage($"The church asks a donation of {Pvp.ConfessionFee:N0} silver coins.");
             return;
         }
         SetMoney(Money - Pvp.ConfessionFee);
@@ -256,7 +260,7 @@ public sealed partial class ClientSession
         (float x, float z) = Mover.Now();
         (float tx, float tz) = target.Mover.Now();
         float distance = MathF.Sqrt((tx - x) * (tx - x) + (tz - z) * (tz - z));
-        if (TryOffHandShot(target, distance)) return;
+        if (TryOffHandShot(target, distance) || TryOffHandCut(target, distance)) return;
         string fight = FightingSkill();
         float reach = fight == "SKILL_SHOT" ? Pvp.ShootingReach + GunReachBonus : Pvp.MeleeReach;
         if (distance > reach)
@@ -267,6 +271,7 @@ public sealed partial class ClientSession
         }
         CombatRuleSet rules = Rule.Combat;
         _nextAttackAt = now + StanceDelay(rules.AttackMilliseconds.GetValueOrDefault(fight, 700));
+        CountMainBlow();
         PlayAction(Context.Data.Actions.Attack, "(attack swing)", attack: true);
         if (!CombatRules.Hits(rules, Properties.Int("HitRatio"), target.Properties.Int("DodgeRatio")))
         {
@@ -277,7 +282,7 @@ public sealed partial class ClientSession
         UseItemSkills(struck: false);
         WearWeapon();
         int dealt = BlowDamage(target.Properties.Int("DF"), player: true);
-        if (BuffEffect("DamagePercent") != 0) dealt = Math.Max(1, dealt * (100 + BuffEffect("DamagePercent")) / 100);
+        dealt = WithDamageBonus(dealt);
         if (RollCritical(target.BuffEffect("CritResistPercent"))) dealt = Math.Max(1, dealt * rules.CriticalDamagePercent / 100);
         dealt += ProcsOnPlayer(target, dealt);
         LandPlayerBlow(target, dealt);
@@ -289,7 +294,9 @@ public sealed partial class ClientSession
         // the defender's Block or parry halves a landed blow as against a monster's (DefendBlow)
         dealt = target.DefendBlow(dealt, out bool parried);
         dealt = target.ReduceTaken(dealt);
-        GainFightExperience((long)Math.Min(dealt, target.Hp) * Math.Max(1, target.TotalSkillLevel / 10) * Rule.Skills.CombatExperiencePerDamage);
+        // a monster pays its blows and as much again for the kill, a captain his blows only: his whole health counts as both
+        long perHp = (long)Math.Max(1, target.TotalSkillLevel / 10) * Rule.Skills.CombatExperiencePerDamage;
+        GainFightExperience(Math.Min(dealt, target.Hp) * perHp, target.MaxHp * perHp / 2.0);
         if (dealt <= 0) return;
         MarkInCombat();
         target.TakePlayerHit(this, dealt, parried);
@@ -309,7 +316,6 @@ public sealed partial class ClientSession
         ToOthersHit(ChatPackets.FloatingText(ObjectId, $"-{dealt}", 0xff0000, hit, x, GroundAt(x, z, Height), z), ChatPackets.Effect(ObjectId, hit, x, GroundAt(x, z, Height), z), attacker, "(pvp damage)");
         if (PvpNoticeDue(attacker))
             SystemMessage(DuelPartner == attacker ? $"{attacker.Name} strikes at you in the duel." : $"{attacker.Name} attacks you!", SystemMessageKind.System);
-        if (dealt > 0) WorkGoesOn();
         if (Hp - dealt > 0)
         {
             SetHp(Hp - dealt);
@@ -382,7 +388,7 @@ public sealed partial class ClientSession
                 int prize = victim.Character.Bounty;
                 victim.Character.Bounty = 0;
                 SetMoney(Money + prize);
-                SystemMessage($"You collect the reward of {prize} silver coins on {victim.Name}.");
+                SystemMessage($"You collect the reward of {prize:N0} silver coins on {victim.Name}.");
             }
             Character.PlayerKills++;
             SystemMessage($"You defeated {victim.Name} of the enemy guild {GuildDirectory.Of(Context, victim.Name)?.Name}.", SystemMessageKind.System);
@@ -396,7 +402,7 @@ public sealed partial class ClientSession
             int reward = victim.Character.Bounty;
             victim.Character.Bounty = 0;
             SetMoney(Money + reward);
-            SystemMessage($"You collect the reward of {reward} silver coins on {victim.Name}.");
+            SystemMessage($"You collect the reward of {reward:N0} silver coins on {victim.Name}.");
         }
         // Reputation [17173 zt2-1, high]: 3 % of the victim's reputation is destroyed, then 5 % of the rest goes to the killer.
         long victimRep = victim.Character.Reputation;
@@ -756,6 +762,8 @@ public sealed partial class ClientSession
         // an off-hand pistol starts loaded for both
         LoadOffHand();
         challenger.LoadOffHand();
+        DrawWeapons();
+        challenger.DrawWeapons();
         string text = $"The duel between {challenger.Name} and {Name} begins! ({Pvp.DuelSeconds} seconds)";
         SystemMessage(text, SystemMessageKind.System);
         challenger.SystemMessage(text, SystemMessageKind.System);

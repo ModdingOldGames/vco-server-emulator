@@ -1,0 +1,137 @@
+{
+  "Note": "Articles of the country behind Amsterdam, all our own (reborn additions, docs/design/expeditions.md 6). Like: the 0.70 article whose values it takes; Set lays ours over them.",
+  "Articles": {
+    "OVR11201": {
+      "Name": "The Dyke Spade",
+      "Like": "IDName00000455",
+      "Note": "A peat spade with an ash handle. The iron edge has been drawn out long and sharp on one side. Two brass tacks show how deep one may cut.",
+      "Set": {
+        "NeedSkillLevel": 40,
+        "Binding": 1,
+        "AddAT": 52,
+        "AddHitRatio": 20,
+        "AddMaxHP": 200,
+        "AddReduction": 3
+      }
+    },
+    "OVR11202": {
+      "Name": "Towline Sword",
+      "Like": "IDName00000361",
+      "Note": "When two barges meet, one of them lets its line drop and the other glides over it. This is for skippers who meet the other kind.",
+      "Set": {
+        "NeedSkillLevel": 40,
+        "Binding": 1,
+        "AddAT": 41,
+        "AddDodgeRatio": 3,
+        "AddHitRatio": 20,
+        "AddMaxHP": 200
+      }
+    },
+    "OVR11203": {
+      "Name": "Dyke Watch Coat",
+      "Like": "IDName00000693",
+      "Note": "Oiled wool, grey as February. It has been out in every storm for years, and is still waiting for a word of thanks.",
+      "Set": {
+        "NeedSkillLevel": 40,
+        "Binding": 1,
+        "AddDF": 65,
+        "AddMaxHP": 210,
+        "AddAT": 11,
+        "AddDodgeRatio": 26
+      }
+    },
+    "OVR11204": {
+      "Name": "The Decoyman's Hat",
+      "Like": "OVR475",
+      "Note": "Green felt, gone soft. It has never been thrown into the air. The feather in it was found, not taken.",
+      "Set": {
+        "NeedSkillLevel": 40,
+        "Binding": 1,
+        "AddDF": 25,
+        "AddMaxHP": 210
+      }
+    },
+    "OVR11205": {
+      "Name": "Recipe: Eel in Peat Smoke",
+      "Photo": 190130,
+      "Price": 1300,
+      "Note": "Two eels, pepper, and a slow fire. At the bottom it says: do not leave the kitchen. Somebody has added: they do.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11206": {
+      "Name": "Recipe: Ice Stall Beer",
+      "Photo": 190130,
+      "Price": 1300,
+      "Note": "Hot beer with cinnamon, sold on frozen lakes. How strong it's to be depends, it says, on how thick the ice is.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11210": {
+      "Name": "Spoon from the Lake Floor",
+      "Photo": 192326,
+      "Price": 110,
+      "Note": "Silver, with a small fish on the handle. It was laid out for a dinner that was put off for want of a lake.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11211": {
+      "Name": "A Tulip, on Paper",
+      "Photo": 190130,
+      "Price": 90,
+      "Note": "One Admiral, to be dug up in June. Sold five times, each time for more. The last buyer has signed very small.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11212": {
+      "Name": "Eel in Peat Smoke",
+      "Photo": 110509,
+      "Price": 800,
+      "Heal": 800,
+      "Note": "Golden brown, and at last it keeps still.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR11213": {
+      "Name": "Ice Stall Beer",
+      "Photo": 170213,
+      "Price": 1200,
+      "Sp": 240,
+      "Note": "To be drunk standing on the ice. If one no longer stands, it was enough.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

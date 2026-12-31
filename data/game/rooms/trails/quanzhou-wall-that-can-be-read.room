@@ -1,0 +1,31 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1994509 quanzhou-wall-that-can-be-read trail
+state moss copy there|gone
+place entrance -3 -0.06 -22 -3 0
+place packmaster -1.2 -0.14 -11 -15 0
+trigger clean use 1.75 -0.14 7.3 1.2 - - keep - - look -
+trigger second use -2.6 -0.14 7.2 1.2 - - keep - - look -
+trigger bucket use 4.7 -0.14 6.4 1.1 - - keep - - look -
+block box -22 10 5.525 1.3 180 -1.08 5.02 -
+block box -11 10 5.525 1.3 180 -1.24 4.86 -
+block box 0 10 5.525 1.3 180 -1.24 4.86 -
+block box 11 10 5.525 1.3 180 -1.24 4.86 -
+block box 22 10 5.525 1.3 180 -1.01 5.09 -
+block camphor -11.6 3.6 0.38 0.38 0 -0.64 2.86 -
+block camphor 13 2 0.32 0.32 0 -0.64 2.86 -
+block camphor 4.28 -31.004 0.365 0.365 0 -0.533 2.967 -
+block camphor 16.906 -12.814 0.357 0.357 0 -0.492 3.008 -
+block camphor 8.162 -44.59 0.355 0.355 0 -0.259 3.241 -
+block camphor 15.117 -37.045 0.358 0.358 0 -0.429 3.071 -
+block camphor -14.939 -10.022 0.375 0.375 0 -0.54 2.96 -
+block camphor 22.725 6.028 0.258 0.258 0 -0.429 3.071 -
+block bamboo -7.986 3.668 0.594 0.594 0 -0.64 2.86 -
+block bamboo -17.679 -23.471 0.457 0.457 0 -0.499 3.001 -
+block bamboo 7.74 -1.022 0.454 0.454 0 -0.64 2.86 -
+block bamboo 1.375 -33.964 0.642 0.642 0 -0.535 2.965 -
+block bamboo 19.725 -30.794 0.484 0.484 0 -0.487 3.013 -
+block bamboo 28.239 -31.329 0.676 0.676 0 -0.51 2.99 -
+block bamboo 26.358 0.513 0.509 0.509 0 -0.424 3.076 -
+block bamboo -19.706 -34.033 0.677 0.677 0 -0.473 3.027 -
+block closed 0 18 24.25 6.25 0 -1.17 0.72 -
+ground -26 -26 0.5 105 105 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

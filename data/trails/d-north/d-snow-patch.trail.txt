@@ -1,0 +1,98 @@
+# Region D, shared find: a strip of old grey snow under a dark north wall of rock on an upland, melting into a stream, flat stones with a hat, half a ski and a spoon laid out on them, a small stone apart
+use ../pieces.txt
+use pieces.txt
+trail 1996313 d-snow-patch
+title The Old Snow
+size 50 50
+seed 9719
+climate scandinavia
+hour 9.4
+haze 0.3
+music 1001_1.ogg
+state horse in|out|gone
+state leg there|gone
+sound SE4066 2 8 20
+sound SE4052 0 0 60
+hills 0.6 12
+quarry 13.5 8 3 open=180 wide=230 ledge=2.4 fall=0.12
+hump -27 12 21 9
+hump 27 13 21 10
+hump 0 40 40 9
+hump -20 32 22 5
+level 0 0 9 soft=4
+far 6
+layer meadow SCENE/green_wns.bmp metres=6
+layer turf SCENE/mahs027.bmp metres=5 patch=9,0.22
+layer path SCENE/di01.bmp metres=4
+layer oldsnow SCENE/602/201/hanghai2ayssnow006.bmp metres=5
+layer rock SCENE/JQ008.bmp metres=4 slope=0.75,1.2
+path 2.8 : 3 -36 | 2 -20 | 1 -10 | 0 -1
+spot oldsnow -3 8 4 share=0.75
+spot oldsnow 2 8.6 4.4 share=0.75
+set snow 0 8.2 turn=0
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp -7.525 -0.1 0.381 sides=9 metres=3 rough=0.316 tint=0.6,0.62,0.65 block=no : 1.581 0 | 1.423 0.09 | 0.87 0.247 | 0 0.317
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp -6.103 -0.1 1.572 sides=9 metres=3 rough=0.38 tint=0.6,0.62,0.65 block=no : 1.901 0 | 1.711 0.09 | 1.045 0.236 | 0 0.306
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp -5.443 -0.1 1.153 sides=9 metres=3 rough=0.395 tint=0.6,0.62,0.65 block=no : 1.974 0 | 1.777 0.09 | 1.086 0.275 | 0 0.345
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp -3.909 -0.1 0.129 sides=9 metres=3 rough=0.41 tint=0.6,0.62,0.65 block=no : 2.051 0 | 1.846 0.09 | 1.128 0.33 | 0 0.4
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp -3.66 -0.1 -0.444 sides=9 metres=3 rough=0.394 tint=0.6,0.62,0.65 block=no : 1.972 0 | 1.775 0.09 | 1.085 0.231 | 0 0.301
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp -2.363 -0.1 0.526 sides=9 metres=3 rough=0.316 tint=0.6,0.62,0.65 block=no : 1.582 0 | 1.424 0.09 | 0.87 0.394 | 0 0.464
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp -1.64 -0.1 1.185 sides=9 metres=3 rough=0.33 tint=0.6,0.62,0.65 block=no : 1.652 0 | 1.487 0.09 | 0.909 0.401 | 0 0.471
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp -0.485 -0.1 0.833 sides=9 metres=3 rough=0.26 tint=0.6,0.62,0.65 block=no : 1.302 0 | 1.171 0.09 | 0.716 0.386 | 0 0.456
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp 0.654 -0.1 0.239 sides=9 metres=3 rough=0.225 tint=0.6,0.62,0.65 block=no : 1.124 0 | 1.012 0.09 | 0.618 0.442 | 0 0.512
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp 1.335 -0.1 0.07 sides=9 metres=3 rough=0.378 tint=0.6,0.62,0.65 block=no : 1.89 0 | 1.701 0.09 | 1.04 0.343 | 0 0.413
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp 2.332 -0.1 0.961 sides=9 metres=3 rough=0.162 tint=0.6,0.62,0.65 block=no : 0.81 0 | 0.729 0.09 | 0.446 0.338 | 0 0.408
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp 3.507 -0.1 1.018 sides=9 metres=3 rough=0.256 tint=0.6,0.62,0.65 block=no : 1.28 0 | 1.152 0.09 | 0.704 0.447 | 0 0.517
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp 4.602 -0.1 0.895 sides=9 metres=3 rough=0.367 tint=0.6,0.62,0.65 block=no : 1.836 0 | 1.652 0.09 | 1.01 0.35 | 0 0.42
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp 5.049 -0.1 0.253 sides=9 metres=3 rough=0.281 tint=0.6,0.62,0.65 block=no : 1.407 0 | 1.266 0.09 | 0.774 0.469 | 0 0.539
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp 6.381 -0.1 -0.231 sides=9 metres=3 rough=0.255 tint=0.6,0.62,0.65 block=no : 1.275 0 | 1.148 0.09 | 0.702 0.197 | 0 0.267
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp 6.952 -0.1 0.547 sides=9 metres=3 rough=0.236 tint=0.6,0.62,0.65 block=no : 1.181 0 | 1.063 0.09 | 0.65 0.393 | 0 0.463
+end
+set melt 2.4 6 turn=30.765617522767563
+  lathe SCENE/water2.bmp -0.772 -0.02 -0.088 sides=13 metres=7 rough=0.065 tint=0.66,0.72,0.74 block=no : 0.599 0 | 0.575 0.034 | 0 0.034
+  lathe SCENE/water2.bmp -0.257 -0.021 0.431 sides=13 metres=7 rough=0.065 tint=0.66,0.72,0.74 block=no : 0.772 0 | 0.742 0.036 | 0 0.036
+  lathe SCENE/water2.bmp 0.257 -0.022 -0.119 sides=13 metres=7 rough=0.065 tint=0.66,0.72,0.74 block=no : 0.71 0 | 0.682 0.038 | 0 0.038
+  lathe SCENE/water2.bmp 0.772 -0.023 0.342 sides=13 metres=7 rough=0.065 tint=0.66,0.72,0.74 block=no : 0.8 0 | 0.768 0.04 | 0 0.04
+end
+set melt2 4.2 3.2 turn=138.00548030901956
+  lathe SCENE/water2.bmp -0.475 -0.02 -0.162 sides=13 metres=7 rough=0.04 tint=0.66,0.72,0.74 block=no : 0.355 0 | 0.341 0.034 | 0 0.034
+  lathe SCENE/water2.bmp -0.158 -0.021 0.107 sides=13 metres=7 rough=0.04 tint=0.66,0.72,0.74 block=no : 0.486 0 | 0.467 0.036 | 0 0.036
+  lathe SCENE/water2.bmp 0.158 -0.022 -0.2 sides=13 metres=7 rough=0.04 tint=0.66,0.72,0.74 block=no : 0.564 0 | 0.542 0.038 | 0 0.038
+  lathe SCENE/water2.bmp 0.475 -0.023 0.109 sides=13 metres=7 rough=0.04 tint=0.66,0.72,0.74 block=no : 0.434 0 | 0.417 0.04 | 0 0.04
+end
+set ears -2.2 6.9 turn=0 when=horse=in
+  box SCENE/JQ004.bmp -0.035 0.1 0 0.03 0.09 0.02 lean=-20 metres=0.5 tint=0.75,0.2,0.14 block=no
+  box SCENE/JQ004.bmp 0.035 0.1 0 0.03 0.09 0.02 lean=-20 metres=0.5 tint=0.75,0.2,0.14 block=no
+end
+set stones -4.6 1.6 turn=30
+  box SCENE/JQ008.bmp 0 -0.1 0 1.2 0.34 0.84 turn=0 rough=0.05 metres=2 tint=0.72,0.72,0.7 block=no
+  box SCENE/JQ008.bmp 1.3 -0.1 0.3 1 0.34 0.7 turn=31 rough=0.05 metres=2 tint=0.72,0.72,0.7 block=no
+  box SCENE/JQ008.bmp -1.3 -0.1 0.2 1 0.34 0.7 turn=-31 rough=0.05 metres=2 tint=0.72,0.72,0.7 block=no
+  box SCENE/JQ008.bmp 0.4 -0.1 -1 0.9 0.34 0.63 turn=28 rough=0.05 metres=2 tint=0.72,0.72,0.7 block=no
+  lathe SCENE/JQ004.bmp 0 0.24 0 sides=12 metres=0.6 tint=0.36,0.3,0.26 block=no : 0.26 0 | 0.27 0.02 | 0.14 0.04 | 0.13 0.16 | 0.05 0.2 | 0 0.19
+  box SCENE/br018.bmp 1.3 0.24 0.2 0.12 0.03 1.1 turn=24 metres=1 tint=0.6,0.5,0.4 block=no
+  box SCENE/JQ004.bmp -1.3 0.24 0.2 0.04 0.02 0.26 tint=0.7,0.7,0.72 block=no
+  box SCENE/assd004.bmp 0.4 0.24 -1 0.16 0.05 0.24 turn=30 rough=0.02 tint=0.6,0.3,0.26 block=no
+end
+set alone -1.4 -0.8 turn=10
+  box SCENE/JQ008.bmp 0 -0.05 0 0.34 0.2 0.26 turn=20 rough=0.13 metres=2.6 tint=0.66,0.66,0.64 block=no
+end
+set leg -1.4 -0.8 turn=10 when=leg=there
+  box SCENE/br018.bmp 0.2 0.02 -0.06 0.03 0.03 0.1 metres=0.4 tint=0.8,0.78,0.74 block=no
+end
+set horse -4.6 1.6 turn=30 when=horse=out
+  box SCENE/JQ004.bmp 0.05 0.42 -0.55 0.07 0.1 0.24 metres=0.5 rough=0.006 tint=0.8,0.2,0.14 block=no
+  box SCENE/JQ004.bmp 0.05 0.5 -0.41 0.05 0.16 0.07 lean=20 metres=0.5 tint=0.8,0.2,0.14 block=no
+  box SCENE/JQ004.bmp 0.05 0.61 -0.35 0.045 0.06 0.12 metres=0.5 tint=0.8,0.2,0.14 block=no
+  box SCENE/JQ004.bmp 0.03 0.24 -0.65 0.02 0.2 0.025 tint=0.7,0.2,0.14 block=no
+  box SCENE/JQ004.bmp 0.07 0.24 -0.65 0.02 0.2 0.025 tint=0.7,0.2,0.14 block=no
+  box SCENE/JQ004.bmp 0.03 0.24 -0.46 0.02 0.2 0.025 tint=0.7,0.2,0.14 block=no
+  box SCENE/JQ004.bmp 0.07 0.24 -0.46 0.02 0.2 0.025 tint=0.7,0.2,0.14 block=no
+end
+scatter 4000553,4000549 40 0 -4 24 keep=2.2 apart=1.5 size=0.3,0.6 block=no
+scatter 4000758,4000759,4000553 24 0 0 24 keep=1.8 apart=1 size=0.4,0.75 block=no
+grass 4 2 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path patch=7,0.7 tint=0.85,0.95,0.7
+place entrance 2 -20 -6
+place packmaster -3.4 -9.4 30
+thing stones -3.8 .2 1.2 kind=look
+thing leg -1.4 -1.6 .9 kind=look
+thing snow -2 5 1.2 kind=look

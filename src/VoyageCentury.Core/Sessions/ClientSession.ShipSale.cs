@@ -8,9 +8,9 @@ namespace VoyageCentury.Core.Sessions;
 
 /// <summary>
 /// The captain's fleet as one list, and the sale of a docked ship at the Shipyard Boss. Neither is in 0.70: ours (owner's
-/// decision 2026-12-26). The crew, the hold with its cargo, the figurehead and the armour belong to the captain and sail with the
-/// flagship; the only thing a docked ship keeps aboard are her cannons, and those go onto the flagship's Equip page before the
-/// yard takes her. The list goes out as the script
+/// decision 2026-12-26). The crew and the hold with its cargo belong to the captain and sail with the flagship; a docked ship
+/// keeps her cannons and the rest of her equipment (ClientSession.ShipGear), which go onto the flagship's Equip page or into the
+/// warehouse before the yard takes her. The list goes out as the script
 /// "scFleetList serial,mode,most,port \b row \b row ...", a row being
 /// "index,model,photo,tier,active,here,hull,hull max,sail,sail max,load,load max,cannons,Maneuverability,Military Equipment,
 /// Structure,sale price,refusal,port,type key,colour,sail cloth,name" (the name last: it may hold anything). The index is the ship's place in
@@ -39,6 +39,7 @@ public sealed partial class ClientSession
         EnsureFleet();
         EnsureShipState();
         List<int> order = FleetOrder();
+        (_listRows, _listMode) = (order, mode);
         var parts = new List<string> { $"{++_fleetSerial},{mode},{Yard.Rules.FleetMax},{PortShown(HerePort)}" };
         List<string> fitted = [];
         List<int> companies = [];
@@ -47,10 +48,10 @@ public sealed partial class ClientSession
             OwnedShip owned = Character.Fleet![order[i]];
             ShipDefinition type = ShipTypeOf(owned);
             bool active = order[i] == Character.ActiveShip;
-            // what she would have as the flagship: the figurehead goes with the captain
-            int hullMax = type.Hull + Yard.Rules.WeaponHull * (owned.LevelFight - 1) + Yard.Rules.StructureHull * (owned.LevelLoad - 1) + (FittedFigurehead?.Hull ?? 0);
-            int sailMax = ShipParts.SailMax(Yard.Rules, owned, type.Sail + Yard.Rules.ManeuverSail * (owned.LevelMove - 1) + Yard.Rules.WeaponSail * (owned.LevelFight - 1) + (FittedFigurehead?.Sail ?? 0));
-            int loadMax = type.Load + Yard.Rules.StructureLoad * (owned.LevelLoad - 1) + (FittedFigurehead?.Load ?? 0);
+            FigureheadRow? figure = FigureheadOf(owned);
+            int hullMax = type.Hull + Yard.Rules.WeaponHull * (owned.LevelFight - 1) + Yard.Rules.StructureHull * (owned.LevelLoad - 1) + (figure?.Hull ?? 0);
+            int sailMax = ShipParts.SailMax(Yard.Rules, owned, type.Sail + Yard.Rules.ManeuverSail * (owned.LevelMove - 1) + Yard.Rules.WeaponSail * (owned.LevelFight - 1) + (figure?.Sail ?? 0));
+            int loadMax = type.Load + Yard.Rules.StructureLoad * (owned.LevelLoad - 1) + (figure?.Load ?? 0);
             object[] cells =
             [
                 i + 1, type.Model, type.Photo, type.Tier, active ? 1 : 0, active || DockedHere(owned) ? 1 : 0,
@@ -70,6 +71,7 @@ public sealed partial class ClientSession
         // ship by ship at the end of the head line: the masts and helms, then whose ships they are (S/Company)
         parts[0] += $",{string.Join(';', fitted)},{string.Join(';', companies)}";
         if (mode == FleetListSell) _saleRows = order;
+        SendFleetGear(order);
         Send(ChatPackets.Script(0, "scFleetList " + string.Join('\b', parts)), "(fleet list)");
     }
 
@@ -95,11 +97,14 @@ public sealed partial class ClientSession
         if (AtSea || Gameplay.ShipyardOf(Scene) == null) return ("yard", "Ships are sold at a shipyard, in port.");
         if (Character.Fleet.Count <= 1) return ("last", "You can't sell your last ship.");
         if (place == Character.ActiveShip) return ("active", "You can't sell your flagship. Take another ship out of the dock first.");
+        if (UnderWay(owned)) return ("way", UnderWayWords(owned));
         if (!DockedHere(owned)) return ("port", $"{OwnedName(owned)} is located at {PortShown(DockOf(owned))}. She can only be sold there.");
         foreach ((string gun, int count) in GunsAboard(owned))
             if (CannonStowRefusal(gun, count) is { } full) return ("guns", $"Her cannons have to come off first. {full}");
+        if (owned.Gear != null && !GearFits(owned))
+            return ("gear", $"There is no room for the equipment of the {OwnedName(owned)}: make room on your ship's Equip page or in your warehouse first.");
         if ((long)Money + ShipSale.Price(Yard, owned, ShipTypeOf(owned).Tier) > Rule.Economy.SilverCap)
-            return ("purse", $"You can hold at most {Rule.Economy.SilverCap} silver coins.");
+            return ("purse", $"You can hold at most {Rule.Economy.SilverCap:N0} silver coins.");
         return ("", "");
     }
 
@@ -146,10 +151,11 @@ public sealed partial class ClientSession
             string where = StowCannons(gun, count, "(cannons of a sold ship)") ?? StoreCannonsInWarehouse(gun, count);
             SystemMessage($"{count} x {Context.Data.NameOf(gun)} from the {name} are now in {where}.");
         }
+        StowGear(owned, name);
         Character.Fleet.RemoveAt(place);
         if (Character.ActiveShip > place) Character.ActiveShip--;
         SetMoney((long)Money + price);
-        SystemMessage(price > 0 ? $"The {name} was sold for {price} silver coins." : $"The yard took the {name}. She had no value.");
+        SystemMessage(price > 0 ? $"The {name} was sold for {price:N0} silver coins." : $"The yard took the {name}. She had no value.");
         Save();
         Log.Info(Tag, $"{Name} sells the {type.Label} {name} ({type.Model}, level {type.Tier}, attributes {owned.LevelMove}/{owned.LevelFight}/{owned.LevelLoad}) for {price}");
         if (_dockOpen) OpenDock();

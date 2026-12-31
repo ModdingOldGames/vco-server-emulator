@@ -1,0 +1,137 @@
+{
+  "Note": "Articles of the country behind Hamburg, all our own (reborn additions, docs/design/expeditions.md 6). Like: the 0.70 article whose values it takes; Set lays ours over them.",
+  "Articles": {
+    "OVR11401": {
+      "Name": "Night Watch Hanger",
+      "Like": "IDName00000361",
+      "Note": "A short, broad blade for people who walk up and down by night. The scabbard has a dent in it, from the drum.",
+      "Set": {
+        "NeedSkillLevel": 50,
+        "Binding": 1,
+        "AddAT": 61,
+        "AddParry": 8,
+        "AddHitRatio": 25,
+        "AddMaxHP": 250
+      }
+    },
+    "OVR11402": {
+      "Name": "Peat Cutter's Axe",
+      "Like": "IDName00000455",
+      "Note": "A long ash handle with twenty-one notches in it. One of them has been cut twice.",
+      "Set": {
+        "NeedSkillLevel": 50,
+        "Binding": 1,
+        "AddAT": 82,
+        "AddHitRatio": 25,
+        "AddDamagePercent": 3,
+        "AddMaxHP": 250
+      }
+    },
+    "OVR11403": {
+      "Name": "Commander's Fur Jacket",
+      "Like": "IDName00000695",
+      "Note": "Sealskin, worn for twenty summers in the ice. In all those years it never saw a June.",
+      "Set": {
+        "NeedSkillLevel": 50,
+        "Binding": 1,
+        "AddDF": 85,
+        "AddMaxHP": 265,
+        "AddAT": 11,
+        "AddDodgeRatio": 31
+      }
+    },
+    "OVR11404": {
+      "Name": "The Tide Walker's Hat",
+      "Like": "OVR475",
+      "Note": "Straw and pitch, with a cord for under the chin. He always had one hand free, for other people's shoes.",
+      "Set": {
+        "NeedSkillLevel": 50,
+        "Binding": 1,
+        "AddDF": 30,
+        "AddMaxHP": 265
+      }
+    },
+    "OVR11405": {
+      "Name": "Recipe: Shipwreck Pancake",
+      "Photo": 190130,
+      "Price": 1550,
+      "Note": "Flour, eggs, raisins, and sugar on top. To be baked when the road's under water and nobody can leave.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11406": {
+      "Name": "Recipe: Tea for a Flood",
+      "Photo": 190130,
+      "Price": 1550,
+      "Note": "Very strong, and with so much sugar that the spoon thinks it over. The spoon stays in the cup until the water turns.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11410": {
+      "Name": "A Fly in Amber",
+      "Photo": 191296,
+      "Price": 120,
+      "Note": "No. 40. Very annoyed. She's to stand on a shelf, and not to be worn.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11411": {
+      "Name": "A Birch Branch",
+      "Photo": 190419,
+      "Price": 60,
+      "Note": "It has stood in the flats, and marked the way there. Also the way back.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11412": {
+      "Name": "Shipwreck Pancake",
+      "Photo": 170211,
+      "Price": 1000,
+      "Heal": 1000,
+      "Note": "It's large enough for everybody. That's how it's meant.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR11413": {
+      "Name": "Tea for a Flood",
+      "Photo": 170213,
+      "Price": 1500,
+      "Sp": 300,
+      "Note": "To be drunk upstairs.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,121 @@
+use ../pieces.txt
+use pieces.txt
+trail 1993805 luanda-plan
+title The Ford
+size 64 64
+seed 8105
+climate senegal
+hour 15.2
+haze 0.24
+music 1013_1.ogg
+sound SE4055 0 4 70
+state fight off|on|won
+state chain there|gone
+state tree up|down
+# afternoon under trees: a forest path goes down to a brown river and up again on the other side; a little upstream a dead tree leans out over the water with its roots in the air
+hills 0.3 12
+far 9
+level 0 -1 10 soft=6
+gorge 7 0.9 soft=4 : -44 9.5 | -16 9 | 0 9.4 | 16 10.4 | 44 9
+layer dry SCENE/sea/sqz013.bmp metres=9
+layer leaf SCENE/003/001/ssaqqq112.bmp metres=8 patch=10,0.4
+layer earth SCENE/dlbl011.bmp metres=6 patch=9,0.2
+layer wet SCENE/dlbl011.bmp metres=4
+layer path SCENE/di01.bmp metres=4
+spot earth 0 1 8 share=1
+path 4 : -5 -44 | -4 -26 | -1 -12 | 0 -2 | 1 6
+path 2.6 : 1 13 | 2 20 | 1 30 | 4 44
+bounds : -28 -30 | 28 -30 | 28 6 | -28 6
+set water 0 9.4 turn=0
+  box SCENE/water.bmp 0 0.18 0 100 0.02 8.6 metres=8 tint=1.35,1.0,0.7 block=no
+end
+rock SCENE/JQ015.bmp -1.4 7 0.5 flat=0.7 turn=0 tint=0.85,0.85,0.85 block=no
+rock SCENE/JQ015.bmp 0.2 8.4 0.65 flat=0.7 turn=47 tint=0.85,0.85,0.85 block=no
+rock SCENE/JQ015.bmp 0.9 10 0.8 flat=0.7 turn=94 tint=0.85,0.85,0.85 block=no
+rock SCENE/JQ015.bmp 1.4 11.6 0.5 flat=0.7 turn=141 tint=0.85,0.85,0.85 block=no
+rock SCENE/JQ015.bmp -3 9.6 0.65 flat=0.7 turn=188 tint=0.85,0.85,0.85 block=no
+rock SCENE/JQ015.bmp 3.4 8.6 0.8 flat=0.7 turn=235 tint=0.85,0.85,0.85 block=no
+rock SCENE/JQ015.bmp -6 8 0.5 flat=0.7 turn=282 tint=0.85,0.85,0.85 block=no
+rock SCENE/JQ015.bmp 6.6 10.4 0.65 flat=0.7 turn=329 tint=0.85,0.85,0.85 block=no
+set deadup -8.2 4.4 turn=0
+  lathe SCENE/treepi.bmp 0 0 0 sides=11 turn=25 lean=38 metres=2.4 tint=1.35,1.25,1.2 when=tree=up : 0.62 -0.3 | 0.46 0.6 | 0.36 4 | 0.22 8 | 0.08 10.5
+    lathe SCENE/treepi.bmp 0.83 2.52 1.79 sides=7 metres=1.6 turn=70 lean=52 tint=1.35,1.25,1.2 when=tree=up block=no : 0.14 0 | 0.09 1.3 | 0.04 2.6
+    lathe SCENE/treepi.bmp 1.2 3.62 2.57 sides=7 metres=1.6 turn=-60 lean=60 tint=1.35,1.25,1.2 when=tree=up block=no : 0.14 0 | 0.09 1.15 | 0.04 2.3
+    lathe SCENE/treepi.bmp 1.56 4.73 3.35 sides=7 metres=1.6 turn=40 lean=20 tint=1.35,1.25,1.2 when=tree=up block=no : 0.14 0 | 0.09 1 | 0.04 2
+    lathe SCENE/treepi.bmp 1.82 5.52 3.91 sides=7 metres=1.6 turn=120 lean=60 tint=1.35,1.25,1.2 when=tree=up block=no : 0.14 0 | 0.09 0.85 | 0.04 1.7
+    lathe SCENE/treepi.bmp -0.2 0.25 -0.3 sides=7 metres=1.6 turn=170 lean=60 tint=1.35,1.25,1.2 when=tree=up block=no : 0.13 0 | 0.08 0.75 | 0.03 1.5
+    lathe SCENE/treepi.bmp -0.1 0.25 -0.3 sides=7 metres=1.6 turn=198 lean=85 tint=1.35,1.25,1.2 when=tree=up block=no : 0.13 0 | 0.08 0.95 | 0.03 1.9
+    lathe SCENE/treepi.bmp 0 0.25 -0.3 sides=7 metres=1.6 turn=226 lean=60 tint=1.35,1.25,1.2 when=tree=up block=no : 0.13 0 | 0.08 1.15 | 0.03 2.3
+    lathe SCENE/treepi.bmp 0.1 0.25 -0.3 sides=7 metres=1.6 turn=254 lean=85 tint=1.35,1.25,1.2 when=tree=up block=no : 0.13 0 | 0.08 0.75 | 0.03 1.5
+    lathe SCENE/treepi.bmp 0.2 0.25 -0.3 sides=7 metres=1.6 turn=282 lean=60 tint=1.35,1.25,1.2 when=tree=up block=no : 0.13 0 | 0.08 0.95 | 0.03 1.9
+  rock SCENE/dlbl011.bmp -0.3 -0.4 0.9 flat=0.6 tint=0.8,0.6,0.5
+  lathe SCENE/treepi.bmp 0.6 0.1 1.2 sides=11 turn=25 lean=88 metres=2.4 tint=1.35,1.25,1.2 when=tree=down block=no : 0.62 -0.3 | 0.46 0.6 | 0.36 4 | 0.22 8 | 0.08 10.5
+    lathe SCENE/treepi.bmp 1.95 0.21 4.1 sides=7 metres=1.6 turn=70 lean=60 tint=1.35,1.25,1.2 when=tree=down block=no : 0.14 0 | 0.09 1.3 | 0.04 2.6
+    lathe SCENE/treepi.bmp 2.71 0.27 5.73 sides=7 metres=1.6 turn=-50 lean=58 tint=1.35,1.25,1.2 when=tree=down block=no : 0.14 0 | 0.09 1.15 | 0.04 2.3
+    lathe SCENE/treepi.bmp 3.56 0.34 7.54 sides=7 metres=1.6 turn=80 lean=40 tint=1.35,1.25,1.2 when=tree=down block=no : 0.14 0 | 0.09 1 | 0.04 2
+    lathe SCENE/treepi.bmp -0.1 0.3 0.6 sides=7 metres=1.6 turn=150 lean=40 tint=1.35,1.25,1.2 when=tree=down block=no : 0.13 0 | 0.08 0.8 | 0.03 1.6
+    lathe SCENE/treepi.bmp 0 0.3 0.6 sides=7 metres=1.6 turn=178 lean=70 tint=1.35,1.25,1.2 when=tree=down block=no : 0.13 0 | 0.08 1 | 0.03 2
+    lathe SCENE/treepi.bmp 0.1 0.3 0.6 sides=7 metres=1.6 turn=206 lean=40 tint=1.35,1.25,1.2 when=tree=down block=no : 0.13 0 | 0.08 1.2 | 0.03 2.4
+    lathe SCENE/treepi.bmp 0.2 0.3 0.6 sides=7 metres=1.6 turn=234 lean=70 tint=1.35,1.25,1.2 when=tree=down block=no : 0.13 0 | 0.08 0.8 | 0.03 1.6
+    lathe SCENE/treepi.bmp 0.3 0.3 0.6 sides=7 metres=1.6 turn=262 lean=40 tint=1.35,1.25,1.2 when=tree=down block=no : 0.13 0 | 0.08 1 | 0.03 2
+end
+set box 3.4 3.4 turn=-15
+  box SCENE/br018.bmp 0 0 0 0.62 0.36 0.4 metres=0.8 tint=1.0,0.72,0.5
+  box SCENE/di03.bmp 0 0.12 0 0.64 0.05 0.42 tint=0.6,0.6,0.62 block=no
+  box SCENE/di03.bmp 0 0.17 -0.21 0.1 0.12 0.03 tint=1.2,1.1,0.8 block=no
+end
+prop jungle -15 -3 scale=0.5 turn=20 tint=0.72,0.84,0.66
+prop jungle -13 -12 scale=0.46 turn=80 tint=0.72,0.84,0.66
+prop jungle 13 -9 scale=0.5 turn=130 tint=0.72,0.84,0.66
+prop jungle 15 1 scale=0.52 turn=190 tint=0.72,0.84,0.66
+prop jungle-low -18 19 scale=0.55 turn=0 tint=0.7,0.82,0.62 block=no
+prop jungle -10 17 scale=0.5 turn=53 tint=0.7,0.82,0.62 block=no
+prop jungle -4.6 21 scale=0.52 turn=106 tint=0.7,0.82,0.62 block=no
+prop jungle-low 8 18.6 scale=0.5 turn=159 tint=0.7,0.82,0.62 block=no
+prop jungle 14 20 scale=0.56 turn=212 tint=0.7,0.82,0.62 block=no
+prop jungle 20 17 scale=0.5 turn=265 tint=0.7,0.82,0.62 block=no
+prop jungle-low -26 18 scale=0.5 turn=318 tint=0.7,0.82,0.62 block=no
+prop jungle 27 20 scale=0.52 turn=371 tint=0.7,0.82,0.62 block=no
+prop jungle 3 33 scale=0.55 turn=424 tint=0.7,0.82,0.62 block=no
+prop jungle-low -12 29 scale=0.55 turn=477 tint=0.7,0.82,0.62 block=no
+prop jungle 14 31 scale=0.55 turn=530 tint=0.7,0.82,0.62 block=no
+prop fan-palm -25 15.6 scale=1 turn=0 tint=0.85,0.95,0.7 block=no
+prop thicket-low -22.6 16.4 scale=0.72 turn=61 tint=0.85,0.95,0.7 block=no
+prop fan-palm -20.2 17.2 scale=1.4 turn=122 tint=0.85,0.95,0.7 block=no
+prop thicket-low -19 18 scale=0.6 turn=183 tint=0.85,0.95,0.7 block=no
+prop fan-palm -16.6 15.6 scale=1.2 turn=244 tint=0.85,0.95,0.7 block=no
+prop thicket-low -14.2 16.4 scale=0.84 turn=305 tint=0.85,0.95,0.7 block=no
+prop fan-palm -13 17.2 scale=1 turn=366 tint=0.85,0.95,0.7 block=no
+prop thicket-low -10.6 18 scale=0.72 turn=427 tint=0.85,0.95,0.7 block=no
+prop fan-palm -8.2 15.6 scale=1.4 turn=488 tint=0.85,0.95,0.7 block=no
+prop thicket-low -7 16.4 scale=0.6 turn=549 tint=0.85,0.95,0.7 block=no
+prop fan-palm -4.6 17.2 scale=1.2 turn=610 tint=0.85,0.95,0.7 block=no
+prop thicket-low -2.2 18 scale=0.84 turn=671 tint=0.85,0.95,0.7 block=no
+prop thicket-low 5 18 scale=0.6 turn=915 tint=0.85,0.95,0.7 block=no
+prop fan-palm 7.4 15.6 scale=1.2 turn=976 tint=0.85,0.95,0.7 block=no
+prop thicket-low 9.8 16.4 scale=0.84 turn=1037 tint=0.85,0.95,0.7 block=no
+prop fan-palm 11 17.2 scale=1 turn=1098 tint=0.85,0.95,0.7 block=no
+prop thicket-low 13.4 18 scale=0.72 turn=1159 tint=0.85,0.95,0.7 block=no
+prop fan-palm 15.8 15.6 scale=1.4 turn=1220 tint=0.85,0.95,0.7 block=no
+prop thicket-low 17 16.4 scale=0.6 turn=1281 tint=0.85,0.95,0.7 block=no
+prop fan-palm 19.4 17.2 scale=1.2 turn=1342 tint=0.85,0.95,0.7 block=no
+prop thicket-low 21.8 18 scale=0.84 turn=1403 tint=0.85,0.95,0.7 block=no
+prop fan-palm 23 15.6 scale=1 turn=1464 tint=0.85,0.95,0.7 block=no
+prop thicket-low 25.4 16.4 scale=0.72 turn=1525 tint=0.85,0.95,0.7 block=no
+scatter jungle,jungle-low 14 0 -16 32 beyond=16 keep=5 apart=7 size=0.36,0.52 tint=0.75,0.85,0.7
+scatter thicket-low 18 0 -14 22 beyond=12 keep=2.8 apart=2.6 size=0.45,0.9
+scatter fan-palm 14 0 -10 20 beyond=11 keep=2.4 apart=2 size=0.7,1.2
+scatter tuft 40 0 -8 18 beyond=9 keep=2 apart=1.2 size=1.2,2 tint=1,1,0.8 block=no
+place entrance -4 -25 5
+place packmaster -6 -14 30
+place kambo -0.9 4.2 200
+place ngoma -2.3 3.8 170
+place muhongo -3.6 3 150
+place nsaku -4.6 1.8 130
+place driver 2 1.2 230
+place gunman 4.6 2.2 250
+foe foe1 -3.4 -2 40
+foe foe2 5 -2.4 300
+thing ford 1 5.4 1 kind=look
+thing tree -6.9 3.4 1.1 kind=look
+fight 0 -2 9

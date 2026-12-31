@@ -1,0 +1,2504 @@
+{
+  "Key": "madeira",
+  "Name": "The Terraces of Madeira",
+  "Region": "b",
+  "Level": 34,
+  "Waymaster": {
+    "Name": "Filipa",
+    "Model": 3201040,
+    "Scene": 1036001,
+    "X": -24,
+    "Y": 6.42,
+    "Z": -55,
+    "Facing": 700,
+    "Greeting": "There isn't one flat step on this island. We've made the ones there are ourselves, and carried up the earth for them in baskets. So wipe your boots before you go up, please, and not after.",
+    "Rules": [
+      "Duarte goes with the mules. After every stop he'll ask whether you're going on or turning back. What you've got by then is yours, whichever you say.",
+      "At a fork he tells you what he's heard about both ways. He always hears something. He once told me it was a dragon, and it was my aunt.",
+      "The number beside an answer is your chance. Nine out of ten has got people wet through before now. Look at it all the same.",
+      "When none of you can stand any more, the road is over, and Duarte carries you down, the way we carry the wine. It isn't dignified. It's never been spilled yet, he says.",
+      "A stop that you've settled teaches you only a quarter the next time, until you've been to the end of a road. After that everything counts afresh. The walls will be higher by then, too."
+    ]
+  },
+  "Packmaster": {
+    "Name": "Duarte",
+    "Model": 3201014,
+    "Greeting": "The bread's in front, the water's at the back, and the brown one bites. Up there it'll rain, and down there it won't, and in between we'll have both. Are we ready?"
+  },
+  "Stops": [
+    {
+      "Key": "madeira-most-expensive-field",
+      "Name": "The Most Expensive Field on the Island",
+      "Kind": "people",
+      "Map": 1992001,
+      "Landform": "terraces above the sea",
+      "Hearsay": "Somebody is building a wall over there. Above it there is a wall. Above that there is a man with a stone.",
+      "OnlyHere": "The contract of colonia: the land was the lord's, but walls, vines and sheds, the benfeitorias, belonged to the tenant who had made them, and he had to be paid for them. No other city of the plan divides a field in this way.",
+      "Piece": "OVR11006",
+      "Arrive": "The ground belongs to one of them, and everything that stands on it belongs to the other: walls, vines, the shed. - He counts them. - If the owner wants the tenant out he has to pay him for all of it. So the tenant builds.",
+      "People": [
+        {
+          "Id": "zeferino",
+          "Name": "Zeferino",
+          "Title": "Owns the Walls",
+          "Model": 3201016,
+          "Page": "zeferino"
+        },
+        {
+          "Id": "lopo",
+          "Name": "Dom Lopo",
+          "Title": "Owns the Ground",
+          "Model": 3201063,
+          "Page": "lopo"
+        }
+      ],
+      "Things": {
+        "top": "top",
+        "field": "field"
+      },
+      "Talk": [
+        {
+          "Id": "zeferino",
+          "Who": "zeferino",
+          "Says": "It's a wall. - He sets the stone, turns it, and takes a different one. - My father had four. I've got six. Dom Lopo comes twice a year with a purse and counts, and then he goes home again and saves.",
+          "Instead": [
+            {
+              "When": "field-over",
+              "Says": "- He is sitting on his wall, with nothing in his hands. He doesn't seem to know yet what one does then. -"
+            },
+            {
+              "When": "field-more",
+              "Says": "Seven! he says. You said so yourself."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "There's nothing behind the top one.",
+              "To": "earth",
+              "When": "field-empty&!field-over&!field-more"
+            },
+            {
+              "Text": "What a fine wall.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "lopo",
+          "Who": "lopo",
+          "Says": "In spring I had enough. - He is holding the purse as one holds a bird. - He'd built two more. My sister's son wants to farm. He's thirty, and he's living in my library. And that down there is my field! I can see it from my bed.",
+          "Instead": [
+            {
+              "When": "field-over",
+              "Says": "- He is looking at the field, and then at the purse. He weighs both. -"
+            },
+            {
+              "When": "field-more",
+              "Says": "- He is sitting on the seventh wall, very pale. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "We'll value the walls. Fairly.",
+              "To": "value",
+              "When": "!field-over&!field-more",
+              "Check": {
+                "Skills": [
+                  "SKILL_MINING"
+                ],
+                "Help": [
+                  {
+                    "When": "field-empty",
+                    "Add": 10,
+                    "Say": "you know which wall holds nothing"
+                  }
+                ]
+              },
+              "Else": "much"
+            },
+            {
+              "Text": "Half the wine is yours in any case. Who'd make it?",
+              "To": "half",
+              "When": "!field-over&!field-more"
+            },
+            {
+              "Text": "One can see it from here, too.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "top",
+          "Says": "The topmost wall is the best of them, straight as a table. There's nothing behind it. Not one basket of earth. Only the hill, going on up, and a thistle.",
+          "Do": {
+            "Learn": "field-empty"
+          }
+        },
+        {
+          "Id": "field",
+          "Says": "The field itself, between two walls, is as long as a rowing boat, and not much wider. It has nineteen vines on it. Every one has been tied up with a strip of the same blue shirt."
+        },
+        {
+          "Id": "value",
+          "Who": "lopo",
+          "Says": "You go from wall to wall, and knock. Then you say a figure. Both of them are offended to exactly the same degree. - And the ground alone? asks Zeferino then. - You tell him. He laughs until he has to hold on to a vine.",
+          "Do": {
+            "Learn": "field-over",
+            "End": "bought"
+          }
+        },
+        {
+          "Id": "much",
+          "Who": "lopo",
+          "Says": "You go up one side and down the other, and count. It comes to seven. - Seven? says Dom Lopo, and sits down on it. - One you've counted from both sides. Zeferino has noticed, and is looking at the sea.",
+          "Do": {
+            "Learn": "field-more",
+            "End": "seven"
+          }
+        },
+        {
+          "Id": "half",
+          "Who": "lopo",
+          "Says": "- He opens his mouth. One can see him going through his family. - Not my sister's son, he says at last. - He puts the purse away. Zeferino wipes his hand on his trousers, and shakes his.",
+          "Do": {
+            "Learn": "field-over",
+            "End": "stays"
+          }
+        },
+        {
+          "Id": "earth",
+          "Who": "zeferino",
+          "Says": "Not yet, he says. - He shows you the baskets. The earth lies down by the stream, and it's four hundred steps. - I began at the wrong end. I'm fifty-eight. - Dom Lopo has come closer. He takes off his good coat, and looks for somewhere to hang it.",
+          "Do": {
+            "Learn": "field-over",
+            "End": "earth",
+            "Feel": [
+              {
+                "Effect": "ROAD_STEADY",
+                "Why": "from forty baskets of earth on a wall in Madeira"
+              }
+            ]
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "bought": {
+          "Pay": 100,
+          "Say": "The ground costs less than half a wall. Zeferino pays it in three autumns. On the first evening, the Packmaster hears, he took one stone off the top, and sat down in the gap."
+        },
+        "stays": {
+          "Pay": 80,
+          "Say": "In spring Dom Lopo comes without the purse. He brings the nephew, for a fortnight. After a week the nephew asks for the library back."
+        },
+        "earth": {
+          "Pay": 100,
+          "Say": "By evening the field is two rows longer. Half of those are Dom Lopo's as well, and he has the blisters to prove it."
+        },
+        "seven": {
+          "Pay": 60,
+          "Say": "Dom Lopo goes home and saves. Zeferino now has to build a seventh wall quickly, since it's been counted already."
+        }
+      }
+    },
+    {
+      "Key": "madeira-sixth-cross",
+      "Name": "The Sixth Cross",
+      "Kind": "people",
+      "Map": 1992002,
+      "Landform": "chapel by a bay",
+      "Hearsay": "There is a cross with almost nothing left of it. And somebody is bringing a new one, and is muttering.",
+      "Piece": "OVR11004",
+      "Arrive": "Two lovers lie here, they say, from a wrecked ship, before there was anybody on the island. - He shrugs. - Sailors take a splinter of the cross with them. For luck at sea. All sailors.",
+      "People": [
+        {
+          "Id": "belchior",
+          "Name": "Belchior",
+          "Title": "Carpenter",
+          "Model": 3201017,
+          "Page": "belchior"
+        },
+        {
+          "Id": "joost",
+          "Name": "Joost",
+          "Title": "Ordinary Seaman",
+          "Model": 3201054,
+          "Page": "joost"
+        }
+      ],
+      "Things": {
+        "cross": "cross",
+        "stack": "stack"
+      },
+      "Talk": [
+        {
+          "Id": "belchior",
+          "Who": "belchior",
+          "Says": "That's the sixth. My grandfather made the first. After ten years each of them is a toothpick. - There's a captain in Bristol who has been saved three times by my old barn door.",
+          "Instead": [
+            {
+              "When": "cross-over",
+              "Says": "- He gives the new cross a push. It stands. -"
+            },
+            {
+              "When": "cross-low",
+              "Says": "- He is breathing through his mouth. -"
+            },
+            {
+              "When": "cross-back",
+              "Says": "- He gives the new cross a push. It stands. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Leave your shavings beside it. It's the same wood.",
+              "To": "basket",
+              "When": "!cross-over&!cross-low&!cross-back"
+            },
+            {
+              "Text": "Make it of a wood that nobody wants in his pocket.",
+              "To": "til",
+              "When": "!cross-over&!cross-low&!cross-back",
+              "Check": {
+                "Skills": [
+                  "SKILL_LUMBER"
+                ]
+              },
+              "Else": "stink"
+            },
+            {
+              "Text": "They could take the chapel.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "joost",
+          "Who": "joost",
+          "Says": "I haven't cut anything! - He's keeping one fist shut. - I'm only looking.",
+          "Instead": [
+            {
+              "When": "cross-back",
+              "Says": "- He doesn't know where to put his empty hands. -"
+            },
+            {
+              "When": "cross-over",
+              "Says": "I'm only looking."
+            },
+            {
+              "When": "cross-low",
+              "Says": "I'm only looking."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "What have you got in your hand?",
+              "To": "fist",
+              "When": "!cross-over&!cross-low&!cross-back"
+            },
+            {
+              "Text": "Of course.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "cross",
+          "Says": "Of the fifth cross there's a stick left, as thick as two fingers. One sees the cuts, small ones and greedy ones. Somebody has tied a hair ribbon to it.",
+          "Instead": [
+            {
+              "When": "cross-over",
+              "Says": "The sixth cross stands, straight and dark, and there isn't a notch in it."
+            },
+            {
+              "When": "cross-low",
+              "Says": "The sixth cross stands, straight and dark, and there isn't a notch in it."
+            },
+            {
+              "When": "cross-back",
+              "Says": "The sixth cross stands, straight and dark, and there isn't a notch in it."
+            }
+          ]
+        },
+        {
+          "Id": "stack",
+          "Says": "Behind the chapel stands what is left of the others, side by side. It begins with a stump, and ends with a pencil. Nobody has thrown away one of them."
+        },
+        {
+          "Id": "fist",
+          "Who": "joost",
+          "Says": "- He opens it. A splinter is lying there, grey, and polished with handling. - It was my father's. He had it with him for thirty years, and he died in his bed. - He looks at the cross. - I thought he won't be needing it now. But it doesn't go back on.",
+          "Do": {
+            "Learn": "cross-splinter"
+          },
+          "Answers": [
+            {
+              "Text": "Give it to the carpenter.",
+              "To": "inlay",
+              "When": "!cross-over&!cross-low&!cross-back"
+            },
+            {
+              "Text": "Keep it a little longer.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "inlay",
+          "Who": "belchior",
+          "Says": "- He looks at it for a long time. - That's the first one, he says. My grandfather's pear tree. - He cuts a small bed for it into the new beam, and it fits as if it had only been out for a walk.",
+          "Do": {
+            "Learn": "cross-back",
+            "End": "back",
+            "Set": {
+              "cross": "new"
+            }
+          }
+        },
+        {
+          "Id": "basket",
+          "Who": "belchior",
+          "Says": "That's kindling, he says. - Then he sets down the basket in front of the cross, and turns it, so that it looks better. Joost takes his time choosing.",
+          "Do": {
+            "Learn": "cross-over",
+            "End": "basket",
+            "Set": {
+              "cross": "new"
+            }
+          }
+        },
+        {
+          "Id": "til",
+          "Who": "belchior",
+          "Says": "There's a laurel up there that they call til. A fine dark timber. But whoever cuts into it had better live alone. - Belchior begins to smile. - I've got one lying there, he says. My wife made me put it behind the pigs.",
+          "Do": {
+            "Learn": "cross-over",
+            "End": "til",
+            "Set": {
+              "cross": "new"
+            }
+          }
+        },
+        {
+          "Id": "stink",
+          "Who": "belchior",
+          "Says": "It's the right wood. You've only sawn it on the wrong side of the wind. Somebody shuts the chapel window. - It'll pass, says Belchior. - In a month, he says then.",
+          "Do": {
+            "Learn": "cross-low",
+            "End": "stink",
+            "Hurt": 4,
+            "Set": {
+              "cross": "new"
+            }
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "back": {
+          "Pay": 100,
+          "Say": "Joost goes aboard in the evening with nothing in his pocket. He keeps feeling for it. The Packmaster gives him a button."
+        },
+        "basket": {
+          "Pay": 80,
+          "Say": "The cross is still whole in the spring. Belchior has begun to plane things that don't need planing."
+        },
+        "til": {
+          "Pay": 100,
+          "Say": "Only one man has tried it since. He was allowed to sleep on deck, the Packmaster hears, all the way to Hamburg."
+        },
+        "stink": {
+          "Pay": 60,
+          "Say": "The cross will stand for a hundred years. For the first of them one would do well to come with the wind behind one."
+        }
+      }
+    },
+    {
+      "Key": "madeira-waters-hour",
+      "Name": "The Water's Hour",
+      "Kind": "people",
+      "Map": 1992003,
+      "Landform": "water channel on a slope",
+      "Hearsay": "Water, in a groove along the hill. And two people arguing about how fast a third one walks.",
+      "Piece": "OVR11003",
+      "Arrive": "Everybody here has the water for one hour. Then the warden walks to the next sluice and opens that. While he's walking it still runs for the one before. - He looks up the channel. - So it matters how he walks.",
+      "People": [
+        {
+          "Id": "inacio",
+          "Name": "Inacio",
+          "Title": "Water Warden",
+          "Model": 3201015,
+          "Page": "inacio"
+        },
+        {
+          "Id": "martinho",
+          "Name": "Martinho",
+          "Title": "His Hour Comes Next",
+          "Model": 3201018,
+          "Page": "martinho"
+        },
+        {
+          "Id": "luzia",
+          "Name": "Luzia",
+          "Title": "Her Hour Is Over",
+          "Model": 3201076,
+          "Page": "luzia"
+        }
+      ],
+      "Things": {
+        "sluice": "sluice",
+        "moss": "moss"
+      },
+      "Talk": [
+        {
+          "Id": "martinho",
+          "Who": "martinho",
+          "Says": "On other days he needs an Our Father from her sluice to mine. On Thursdays he needs a whole rosary! - He points at the widow's beans. They're very green. - I've got seven children and half a pond.",
+          "Instead": [
+            {
+              "When": "hour-over",
+              "Says": "- He is watching the water come. It comes. -"
+            },
+            {
+              "When": "hour-low",
+              "Says": "It's further than one thinks, he says. - He has the warden's hook over his shoulder. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Look at the moss below your wall.",
+              "To": "crack",
+              "When": "hour-moss&!hour-over&!hour-low"
+            },
+            {
+              "Text": "Then walk it yourself, next Thursday.",
+              "To": "walk",
+              "When": "!hour-over&!hour-low"
+            },
+            {
+              "Text": "They are very green.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "inacio",
+          "Who": "inacio",
+          "Says": "I've got a knee. - He's sitting on the edge of the channel, and is looking at the water, not at you. - It comes on Thursdays.",
+          "Instead": [
+            {
+              "When": "hour-over",
+              "Says": "- He walks a few steps, quite fast. Then he remembers it. -"
+            },
+            {
+              "When": "hour-low",
+              "Says": "- His leg is lying on a sack. He's giving directions. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Let me see the knee.",
+              "To": "knee",
+              "When": "!hour-over&!hour-low",
+              "Check": {
+                "Skills": [
+                  "SKILL_LEECHCRAFT"
+                ]
+              },
+              "Else": "worse"
+            },
+            {
+              "Text": "How do you shut a sluice when the water's pushing?",
+              "To": "wedge"
+            },
+            {
+              "Text": "Knees do that.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "luzia",
+          "Who": "luzia",
+          "Says": "I've never asked him for it. - She is tying up a bean that's tied up already. - My husband was warden here before him. He once carried Inacio down the hill. On a Thursday.",
+          "Instead": [
+            {
+              "When": "hour-over",
+              "Says": "- She has put out a jug, and two cups. -"
+            },
+            {
+              "When": "hour-low",
+              "Says": "- She's bringing vinegar, and pretends to be in a hurry. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Good beans.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "wedge",
+          "Who": "inacio",
+          "Says": "Nobody's stronger than water. - He shows you a wedge of heath wood. - From the side, at a slant. Then it shuts the gate itself, the stupid thing, and the harder it pushes the tighter it gets.",
+          "Do": {
+            "Learn": "gate-wedge"
+          }
+        },
+        {
+          "Id": "sluice",
+          "Says": "A board in a groove, no bigger than a slate. Beside it stands a sandglass. The sand has run through long ago. Nobody has turned it."
+        },
+        {
+          "Id": "moss",
+          "Says": "Below Martinho's wall the stones are green, and so is the path, and further down there's a fern as tall as a child. You put your ear to the wall. It's gurgling.",
+          "Do": {
+            "Learn": "hour-moss"
+          }
+        },
+        {
+          "Id": "crack",
+          "Who": "martinho",
+          "Says": "- He kneels down, and pushes his hand in up to the wrist. - Since when? he says. - Since the fern, says Luzia. - They stop it with clay, moss, and one of Martinho's seven shirts. Inacio stands beside them, and hands them things, on both legs.",
+          "Do": {
+            "Learn": "hour-over",
+            "End": "tight"
+          }
+        },
+        {
+          "Id": "walk",
+          "Who": "martinho",
+          "Says": "On Thursday he walks. Halfway there Luzia asks whether his smallest still has that cough. It's a long story, and there's an aunt in it. When he gets to his own sluice the sand ran out some time ago.",
+          "Do": {
+            "Learn": "hour-over",
+            "End": "walked"
+          }
+        },
+        {
+          "Id": "knee",
+          "Who": "inacio",
+          "Says": "It's as thick as a melon, and hot. - Oh, he says, and looks at it, truly astonished. For two years he's been saying so, and he never had a look. - You bind it, high and tight. Martinho goes and cuts him a stick.",
+          "Do": {
+            "Learn": "hour-over",
+            "End": "knee"
+          }
+        },
+        {
+          "Id": "worse",
+          "Who": "inacio",
+          "Says": "You press a little too well. One hears it in the next valley. - Now it's got one, says Inacio, with his teeth together.",
+          "Do": {
+            "Learn": "hour-low",
+            "End": "worse"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "tight": {
+          "Pay": 100,
+          "Say": "Martinho gets his whole hour now. He says that he's sorry about the knee. Inacio says the knee doesn't bear a grudge."
+        },
+        "walked": {
+          "Pay": 80,
+          "Say": "\"One can't just walk past,\" says Martinho the week after. The beans stay green."
+        },
+        "knee": {
+          "Pay": 100,
+          "Say": "With the stick he's quicker than before. On Thursdays he leaves it at home."
+        },
+        "worse": {
+          "Pay": 60,
+          "Say": "For three weeks Martinho has to do the round. After the first he asks Luzia for a cup of water, and sits down."
+        }
+      }
+    },
+    {
+      "Key": "madeira-priest-looks-at-the-sea",
+      "Name": "The Priest Is Looking at the Sea",
+      "Kind": "people",
+      "Map": 1992004,
+      "Landform": "cliff above the sea at night",
+      "Hearsay": "Somebody is digging, up on the cliff, at this hour. A priest is standing there. He has his back to them.",
+      "Piece": "none",
+      "Arrive": "A man has died who prayed in another way. Such people may not be buried here. The law says they go over the cliff. - He takes off his hat. - Those are his friends.",
+      "People": [
+        {
+          "Id": "anselmo",
+          "Name": "Father Anselmo",
+          "Title": "Is Looking at the Sea",
+          "Model": 3201048,
+          "Page": "anselmo"
+        },
+        {
+          "Id": "nathaniel",
+          "Name": "Nathaniel",
+          "Title": "From His Ship",
+          "Model": 3201055,
+          "Page": "nathaniel"
+        },
+        {
+          "Id": "bento",
+          "Name": "Bento",
+          "Title": "Constable",
+          "Model": 3201019,
+          "Page": "bento"
+        }
+      ],
+      "Things": {
+        "bier": "bier",
+        "fennel": "fennel"
+      },
+      "Talk": [
+        {
+          "Id": "anselmo",
+          "Who": "anselmo",
+          "Says": "The sea is large, says the priest, without turning round. - One can't take it all in at once. I think I'll need until the moon stands over the point. - Behind his back he's holding out a lantern to those who are digging. It isn't lit.",
+          "Instead": [
+            {
+              "When": "cliff-over",
+              "Says": "- He is saying something, very quietly. It isn't long, and it would do for anybody. -"
+            },
+            {
+              "When": "cliff-wall",
+              "Says": "- He has earth on his sleeves, up to the elbow. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Stand beside him, and look at the sea.",
+              "To": "stand",
+              "When": "!cliff-over&!cliff-wall"
+            },
+            {
+              "Text": "Good night, Father.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "nathaniel",
+          "Who": "nathaniel",
+          "Says": "Nineteen years at sea, and he couldn't swim. - He goes on digging. - He said: Anywhere, only not in there. He never asked me for anything else. - The spade strikes. It's rock, a hand's breadth down. It's rock everywhere.",
+          "Instead": [
+            {
+              "When": "cliff-over",
+              "Says": "It's dry here, he says. He'd like that."
+            },
+            {
+              "When": "cliff-wall",
+              "Says": "It's dry here, he says. He'd like that."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Look for a place where the earth is deep.",
+              "To": "dig",
+              "When": "!cliff-over&!cliff-wall",
+              "Check": {
+                "Skills": [
+                  "SKILL_PLANTING"
+                ],
+                "Help": [
+                  {
+                    "When": "cliff-fennel",
+                    "Add": 10,
+                    "Say": "you have seen what grows here"
+                  }
+                ]
+              },
+              "Else": "wall"
+            },
+            {
+              "Text": "What was he called?",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "bento",
+          "Who": "bento",
+          "Says": "I have to see him go over. - He's turning his cap in his hands. - They'll ask me. He once mended my boat.",
+          "Instead": [
+            {
+              "When": "cliff-over",
+              "Says": "I heard it, he says. Clearly."
+            },
+            {
+              "When": "cliff-wall",
+              "Says": "I heard it, he says. Clearly."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "What will they ask you, exactly?",
+              "To": "ask",
+              "When": "!cliff-over&!cliff-wall"
+            },
+            {
+              "Text": "Then wait a little.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "bier",
+          "Says": "A man lies on a door, sewn into sailcloth. The stitches are small and even. On the cloth lies his cap, and on the cap a stone, because of the wind.",
+          "Instead": [
+            {
+              "When": "cliff-over",
+              "Says": "The door is leaning against a rock."
+            },
+            {
+              "When": "cliff-wall",
+              "Says": "The door is leaning against a rock."
+            }
+          ]
+        },
+        {
+          "Id": "fennel",
+          "Says": "Nothing grows on the bare rock but thorns. Only behind one boulder the wild fennel stands as high as your chest. Fennel has a long root.",
+          "Do": {
+            "Learn": "cliff-fennel"
+          }
+        },
+        {
+          "Id": "stand",
+          "Who": "anselmo",
+          "Says": "The sea is black, and there's a great deal of it. Behind you a spade goes on, stops, and goes on. - Were you ever afraid of it? he asks. - It takes them till the moon's over the point. They've found a place, between two stones.",
+          "Do": {
+            "Learn": "cliff-over",
+            "End": "moon",
+            "Set": {
+              "grave": "shut"
+            }
+          }
+        },
+        {
+          "Id": "dig",
+          "Who": "nathaniel",
+          "Says": "The fennel comes out with a root as long as an arm, and under it the earth is black and soft. You take turns. At the end they put the fennel back, and the priest treads it down, carefully, with his good shoes.",
+          "Do": {
+            "Learn": "cliff-over",
+            "End": "fennel",
+            "Set": {
+              "grave": "shut"
+            }
+          }
+        },
+        {
+          "Id": "wall",
+          "Who": "nathaniel",
+          "Says": "Rock, and rock. Then the spade breaks. - The priest turns round. - Behind the chapel, in the corner, he says, lie the children who died before I could baptise them. Nobody has ever asked me about that earth.",
+          "Do": {
+            "Learn": "cliff-wall",
+            "End": "children",
+            "Set": {
+              "grave": "shut"
+            }
+          }
+        },
+        {
+          "Id": "ask",
+          "Who": "bento",
+          "Says": "Whether I heard him go into the water. - Heard, he says then. - A little later you carry a stone to the edge, as big as a man, and with great respect. Bento bows his head. Then he holds the lantern for those who are digging.",
+          "Do": {
+            "Learn": "cliff-over",
+            "End": "heard",
+            "Set": {
+              "grave": "shut"
+            }
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "moon": {
+          "Pay": 80,
+          "Say": "In the morning Father Anselmo has a cold. He tells his housekeeper that it's from looking."
+        },
+        "fennel": {
+          "Pay": 100,
+          "Say": "One sees nothing there but fennel. Ships' crews ask for it now and then, says the Packmaster, and somebody always happens to be going that way."
+        },
+        "children": {
+          "Pay": 80,
+          "Say": "They laid him at the end of the row. Nathaniel tied his neckerchief to the cross that belongs to all of them."
+        },
+        "heard": {
+          "Pay": 100,
+          "Say": "Bento writes: Into the sea, at the third hour of the night. Then he sands it, and it's dry, and it's the law."
+        }
+      }
+    },
+    {
+      "Key": "madeira-black-pigs",
+      "Name": "The Black Pigs",
+      "Kind": "fight",
+      "Map": 1992005,
+      "Landform": "yam terraces by a stream",
+      "Hearsay": "Something is grunting in the forest up there. It is not one. And it is not afraid of my mule.",
+      "Piece": "OVR11003",
+      "Arrive": "Pigs aren't allowed in the hills. It's forbidden. So nobody has got any up there. - He points at a field that looks as though it had been ploughed by a madman. - Those over there are the ones that nobody's got.",
+      "People": [
+        {
+          "Id": "genoveva",
+          "Name": "Genoveva",
+          "Title": "Yam Grower",
+          "Model": 3201075,
+          "Page": "genoveva"
+        }
+      ],
+      "Things": {
+        "bed": "bed",
+        "track": "track"
+      },
+      "Talk": [
+        {
+          "Id": "genoveva",
+          "Who": "genoveva",
+          "Says": "Four hundred yams! They like the big ones. They bite into the small ones too, but only once each. - She has a pot in one hand and a lid in the other. - I've been to every house in the valley. Black pigs? they say. Us? - They're coming back. One hears it.",
+          "Instead": [
+            {
+              "When": "pigs-over",
+              "Says": "- She has written down six names, and is asking everybody how one spells them. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Stay behind us. And make a noise with that.",
+              "To": "go",
+              "When": "!pigs-over"
+            },
+            {
+              "Text": "Not yet.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "bed",
+          "Says": "A bed of yams under running water, as they grow them here. It was a bed. Now it's a pool, with leaves floating on it as big as saddles. In the mud lies half a yam with a very clean bite in it."
+        },
+        {
+          "Id": "track",
+          "Says": "They've trodden a road through the ferns, as wide as a cart. At one tree the bark has been rubbed off as high as your belt, and long black bristles are sticking in it. It must be a big one that scratches itself up there."
+        },
+        {
+          "Id": "go",
+          "Who": "genoveva",
+          "Says": "- She strikes the pot. The ferns stop moving. Then they begin to move again, in five places at once, and in one direction. The one in front is as black as a stove, and there's a yam leaf lying on his head.",
+          "Do": {
+            "Fight": "pigs"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "genoveva",
+          "Says": "- It's quiet. Then there's a cough, up by the wall. A man comes out from among the trees, and then a woman, and then four more. - That one there, says the first of them, looks a little like mine. - Like yours! says Genoveva. - She puts down the pot, and licks the point of a pencil. - Name?",
+          "Do": {
+            "Learn": "pigs-over",
+            "End": "names",
+            "Feel": [
+              {
+                "Effect": "ROAD_FED",
+                "Why": "from a pig in Madeira that belonged to six people"
+              }
+            ]
+          }
+        }
+      ],
+      "Fights": {
+        "pigs": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "The One Nobody Owns",
+              "Model": 3300027,
+              "Place": "foe1"
+            },
+            {
+              "Name": "Black Pig",
+              "Model": 3300027,
+              "Place": "foe2",
+              "Level": -1
+            },
+            {
+              "Name": "Young Black Pig",
+              "Model": 3300027,
+              "Place": "foe3",
+              "Level": -2
+            }
+          ],
+          "More": [
+            {
+              "Name": "Black Pig",
+              "Model": 3300027,
+              "Place": "foe4",
+              "Level": -1
+            },
+            {
+              "Name": "Young Black Pig",
+              "Model": 3300027,
+              "Place": "foe5",
+              "Level": -2
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "names": {
+          "Pay": 100,
+          "Say": "In the evening the whole valley eats pork, and the next morning the whole valley is planting yams. Genoveva walks along behind with the list. \"Deeper,\" she says."
+        }
+      }
+    },
+    {
+      "Key": "madeira-light-on-their-feet",
+      "Name": "Too Light on Their Feet",
+      "Kind": "fight",
+      "Map": 1992006,
+      "Landform": "mountain path",
+      "Hearsay": "There is a line of men coming along with wine on their backs. They are singing. Some of them are singing too well.",
+      "Twist": "three men in a line of wine carriers have only air in their skins and are waiting for a narrow place; footprints and the song give them away, and the song can also make them drop it all without a fight",
+      "Piece": "OVR11002",
+      "Arrive": "Wine carriers. Each has a whole goatskin of it round his neck, as heavy as a man. The one in front sings, and the others answer, so that they don't notice their backs. - He makes room. - One doesn't stop them. They'd never get going again.",
+      "People": [
+        {
+          "Id": "calisto",
+          "Name": "Calisto",
+          "Title": "Sings in Front",
+          "Model": 3201014,
+          "Page": "calisto"
+        },
+        {
+          "Id": "amaro",
+          "Name": "Amaro",
+          "Title": "Walks at the Back",
+          "Model": 3201013,
+          "Page": "amaro"
+        },
+        {
+          "Id": "vasco",
+          "Name": "Vasco",
+          "Title": "Third from the End",
+          "Model": 3205066,
+          "Page": "vasco",
+          "When": "fight=off",
+          "Place": "vasco"
+        }
+      ],
+      "Things": {
+        "prints": "prints",
+        "lodge": "lodge"
+      },
+      "Talk": [
+        {
+          "Id": "calisto",
+          "Who": "calisto",
+          "Says": "Can't stop! - They've stopped, all the same, and are standing there bent over, with their hands on their knees. - The wine's going to the harbour, and coming back is the pay for the whole village. I've got it on me already. From the last time. Shh.",
+          "Instead": [
+            {
+              "When": "light-over",
+              "Says": "- He is trying out a new verse. It has three men in it, and nothing rhymes with goatskin. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Sing the one where each hands his skin to the man in front.",
+              "To": "song",
+              "When": "light-prints&!light-over"
+            },
+            {
+              "Text": "We'll let you past.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "amaro",
+          "Who": "amaro",
+          "Says": "I walk at the back. Whoever can't go on gives me his strap for a while. - He has two skins on him already. - Everybody has given me one by now. Only those three haven't. They're young. They joined us in the fog, up at the pass. Not a drop of sweat on them.",
+          "Instead": [
+            {
+              "When": "light-over",
+              "Says": "Now everybody has given me one, he says."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Look after your back.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "vasco",
+          "Who": "vasco",
+          "Says": "Heavy! says the young man. - He groans, a little after the others.",
+          "Answers": [
+            {
+              "Text": "Walk past him, and loosen his cord a little.",
+              "To": "cord",
+              "When": "!light-burst&!light-over",
+              "Check": {
+                "Skills": [
+                  "SKILL_HAND"
+                ]
+              },
+              "Else": "caught"
+            },
+            {
+              "Text": "Shall I hold it for you?",
+              "To": "fight",
+              "When": "!light-over"
+            },
+            {
+              "Text": "One can see that.",
+              "To": "leave"
+            }
+          ],
+          "Instead": [
+            {
+              "When": "light-over",
+              "Says": "Heavy, he says. - This time one believes him."
+            }
+          ]
+        },
+        {
+          "Id": "prints",
+          "Says": "The path is soft here. The bare feet of the carriers have gone in as deep as a thumb, heel first. Among them run three tracks that have hardly left a mark. One of them seems to have been skipping.",
+          "Do": {
+            "Learn": "light-prints"
+          }
+        },
+        {
+          "Id": "lodge",
+          "Says": "Fifty paces ahead the rock comes so close to the path that only one man can pass at a time. Somebody has cut away the bushes there, and piled up stones."
+        },
+        {
+          "Id": "song",
+          "Who": "calisto",
+          "Says": "- He looks at you, then along the line, and takes a breath. At the third verse every man lifts his skin over his head, and throws it to the one in front, and catches the next. Six land with a groan. Three fly on for quite a while.",
+          "Do": {
+            "Learn": "light-over",
+            "End": "sung",
+            "Feel": [
+              {
+                "Effect": "ROAD_LIGHT",
+                "Why": "from the third verse of the wine carriers"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "cord",
+          "Who": "vasco",
+          "Says": "One pull, in passing. It begins very softly. Then it gets louder. The whole line listens as a goatskin sighs itself empty, for as long as it takes to say a Hail Mary. - That's the heat, says Vasco. - The one in front of him has begun to run.",
+          "Do": {
+            "Learn": "light-burst"
+          },
+          "Answers": [
+            {
+              "Text": "What's in yours, then?",
+              "To": "fight"
+            }
+          ]
+        },
+        {
+          "Id": "caught",
+          "Who": "vasco",
+          "Says": "- He takes hold of your wrist. He has very dry hands, for somebody who's been carrying all morning. - Not here, he says to the others. - Oh well. Here.",
+          "Do": {
+            "Fight": "line"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "vasco",
+          "Says": "He lets the skin slip off his shoulders. It doesn't fall. It rolls away a little, and stays leaning against a fern. Under it he has been carrying a knife as long as his forearm.",
+          "Do": {
+            "Fight": "line"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "calisto",
+          "Says": "- Nobody in the line has put down his load. They've stood there the whole time, and watched, bent over, with their hands on their knees. - Is it done? asks Calisto, into the ground. - Then: one, two. - And off they go.",
+          "Do": {
+            "Learn": "light-over",
+            "End": "fought"
+          }
+        }
+      ],
+      "Fights": {
+        "line": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Vasco",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "vasco"
+            },
+            {
+              "Name": "Carrier with an Empty Skin",
+              "Kin": "Thief",
+              "Model": 3205050,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Carrier Who Never Sweats",
+              "Kin": "Thief",
+              "Model": 3205065,
+              "Place": "foe2",
+              "Level": -1,
+              "Unless": "light-burst"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Man behind the Stones",
+              "Kin": "Thief",
+              "Model": 3205049,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Man behind the Stones",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe4",
+              "Level": -2
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "sung": {
+          "Pay": 100,
+          "Say": "The three were allowed to carry real ones, down to the harbour. All of them wanted to give Amaro their straps. He was sorry, he said. He had two already."
+        },
+        "fought": {
+          "Pay": 100,
+          "Say": "The three empty skins travel along on the Packmaster's mule. They're good for the river, he says. For whoever can't swim."
+        }
+      }
+    },
+    {
+      "Key": "madeira-nobody-stops-treading",
+      "Name": "Nobody Stops Treading",
+      "Kind": "fight",
+      "Map": 1992007,
+      "Landform": "winepress in the vineyards",
+      "Hearsay": "There is stamping over there, in a shed, all night long now. And there are men in front of it who are not dancing.",
+      "Twist": "a debt falls due when the treading is done, so nobody stops treading; one can tread along until the buyer comes, or get the collector into the press himself, and in the fight the treaders go on",
+      "Piece": "OVR11001",
+      "Arrive": "They're treading grapes. Six of them, arm in arm. - He listens. - They ought to have finished the day before yesterday. And those in front of the door are from the merchant in town. The widow owes him money.",
+      "People": [
+        {
+          "Id": "albina",
+          "Name": "Albina",
+          "Title": "Whose Wine It Is",
+          "Model": 3201026,
+          "Page": "albina"
+        },
+        {
+          "Id": "leitao",
+          "Name": "Leitao",
+          "Title": "Collects",
+          "Model": 3205069,
+          "Page": "leitao",
+          "When": "fight=off",
+          "Place": "leitao"
+        },
+        {
+          "Id": "chico",
+          "Name": "Chico",
+          "Title": "Has Been Treading since Monday",
+          "Model": 3201020,
+          "Page": "chico"
+        }
+      ],
+      "Things": {
+        "paper": "paper",
+        "press": "press"
+      },
+      "Talk": [
+        {
+          "Id": "albina",
+          "Who": "albina",
+          "Says": "We'll be finished soon. - She has been saying it for two days, and is smiling at the wrong place. - The Dutchman's coming in the morning. He pays at once, and in silver. Till then we're still treading. One can't break off in the middle. Everybody knows that. It spoils.",
+          "Instead": [
+            {
+              "When": "tread-over",
+              "Says": "- She has fallen asleep standing up. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Everybody knows that.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "leitao",
+          "Who": "leitao",
+          "Says": "I advanced her forty in spring. I mean my master did, and if I come back without it he'll take it out of my wages. - He hasn't sat down since yesterday. - When the last grape is trodden, it says. I can wait. But I've got two men here who can't.",
+          "Answers": [
+            {
+              "Text": "Then take off your boots, and help.",
+              "To": "in",
+              "When": "!tread-over",
+              "Check": {
+                "Skills": [
+                  "SKILL_SPEECHCRAFT"
+                ],
+                "Help": [
+                  {
+                    "When": "tread-paper",
+                    "Add": 10,
+                    "Say": "you know what the paper says"
+                  }
+                ]
+              },
+              "Else": "angry"
+            },
+            {
+              "Text": "She'll pay in the morning. Go and wait at the inn.",
+              "To": "angry",
+              "When": "!tread-over"
+            },
+            {
+              "Text": "They do seem to be taking trouble over it.",
+              "To": "leave"
+            }
+          ],
+          "Instead": [
+            {
+              "When": "tread-over",
+              "Says": "- He is counting his forty. He's doing it barefoot. -"
+            }
+          ]
+        },
+        {
+          "Id": "chico",
+          "Who": "chico",
+          "Says": "- He is in the press up to his calves, between two cousins. All three have their eyes shut. - There hasn't been a grape in here since yesterday, he whispers. We're treading water. And Uncle Rui's asleep. Don't let go of him.",
+          "Instead": [
+            {
+              "When": "tread-over",
+              "Says": "- He is lying in the grass. His feet are blue up to the knee, and they're still moving. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Move up a little.",
+              "To": "tread",
+              "When": "!tread-over"
+            },
+            {
+              "Text": "Left, right.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "paper",
+          "Says": "The paper has been nailed to the door, so that everybody can see it. Forty in silver, it says, due on the day on which the last grape has been trodden. Under that is a cross, and beside the cross somebody has drawn a very small foot.",
+          "Do": {
+            "Learn": "tread-paper"
+          }
+        },
+        {
+          "Id": "press",
+          "Says": "A trough of planks, as big as a bed for eight. What's splashing about in it is thin, and pink, and quite clean by now. On the edge stand twelve shoes."
+        },
+        {
+          "Id": "tread",
+          "Who": "chico",
+          "Says": "You take Uncle Rui's place. The planks are slippery, and the arms on your shoulders are heavy. Towards two o'clock nobody's singing any more. Towards four somebody begins again. It's getting light when one hears a horse.",
+          "Do": {
+            "Learn": "tread-over",
+            "End": "morning",
+            "Feel": [
+              {
+                "Effect": "ROAD_FOOTSORE",
+                "Why": "from a night in a winepress without grapes"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "in",
+          "Who": "leitao",
+          "Says": "- He looks down at his boots. He looks at the press. - My father trod, he says. - In the end he's standing there with his trousers rolled up, between two cousins, and says that they're doing it quite wrong. His two men have found the sausage.",
+          "Do": {
+            "Learn": "tread-over",
+            "End": "collector",
+            "Feel": [
+              {
+                "Effect": "ROAD_STEADY",
+                "Why": "from a night arm in arm with a debt collector"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "angry",
+          "Who": "leitao",
+          "Says": "- He wipes his face. - I've been listening to that for two nights, he says. Left, right. I hear it when I shut my eyes. - Then he nods to the two others. - Take them out. One at a time.",
+          "Do": {
+            "Fight": "press"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "albina",
+          "Says": "- One heard it the whole time, all through the fight. Left, right. - It has only now got quiet. Six faces are looking over the edge. - Can we stop? asks Chico. - No! says Albina.",
+          "Do": {
+            "Learn": "tread-over",
+            "End": "fought"
+          }
+        }
+      ],
+      "Fights": {
+        "press": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Leitao",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "leitao"
+            },
+            {
+              "Name": "His First Man",
+              "Kin": "Thief",
+              "Model": 3205070,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "His Second Man",
+              "Kin": "Thief",
+              "Model": 3205049,
+              "Place": "foe2",
+              "Level": -2
+            }
+          ],
+          "More": [
+            {
+              "Name": "Man from the Cart",
+              "Kin": "Thief",
+              "Model": 3205050,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "The Driver",
+              "Kin": "Thief",
+              "Model": 3205065,
+              "Place": "foe4",
+              "Level": -2
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "morning": {
+          "Pay": 80,
+          "Say": "The Dutchman tastes it, thinks, and pays. Albina counts forty into Leitao's hand. \"Now,\" she calls into the shed, \"the last grape!\" And something falls over."
+        },
+        "collector": {
+          "Pay": 100,
+          "Say": "Leitao gets his forty in the morning, and a pair of blue feet. He writes in his book: trodden to the end. I have seen it myself."
+        },
+        "fought": {
+          "Pay": 100,
+          "Say": "The merchant gets his money by messenger. He sends back a receipt, and asks whether Leitao left his boots there."
+        }
+      }
+    },
+    {
+      "Key": "madeira-cove-of-the-seals",
+      "Name": "The Cove of the Seals",
+      "Kind": "fight",
+      "Map": 1992008,
+      "Landform": "beach with a sea cave",
+      "Hearsay": "There are fat grey things lying on the beach. They look like sacks. They look as if somebody had sent them out.",
+      "Piece": "OVR11004",
+      "Arrive": "Seals. That cave is theirs, and has been since before there were people. - He sniffs. - But they're lying outside, in the wind, and the cave smells of tobacco. Seals don't smoke.",
+      "People": [
+        {
+          "Id": "tomasia",
+          "Name": "Tomasia",
+          "Title": "Mends Nets",
+          "Model": 3201040,
+          "Page": "tomasia"
+        }
+      ],
+      "Things": {
+        "seals": "seals",
+        "bale": "bale"
+      },
+      "Talk": [
+        {
+          "Id": "tomasia",
+          "Who": "tomasia",
+          "Says": "They're sulking. - She's sitting on an upturned boat with a net on her lap, and there's more hole in it than net. - As long as they had their cave they fished further out. Now they do it here, out of my net. I'd go in and say something. But one of those in there has got a musket.",
+          "Instead": [
+            {
+              "When": "seal-over",
+              "Says": "- She's mending. Now and then she looks over at the cave, and nods, as one nods to neighbours. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "We'll go in and say something.",
+              "To": "go",
+              "When": "!seal-over"
+            },
+            {
+              "Text": "In a moment.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "seals",
+          "Says": "Seven of them, large and small, close beside one another, with their backs to the cave. The biggest one opens an eye. It's as big as a plum, wet, and full of reproach. She shuts it again.",
+          "Instead": [
+            {
+              "When": "seal-over",
+              "Says": "The beach is empty. There are only seven hollows in the sand, large and small."
+            }
+          ]
+        },
+        {
+          "Id": "bale",
+          "Says": "By the rocks lies a bale, sewn into wax cloth. The king's customs would have put a seal on it. There's none there. Somebody has wiped his boots on it instead."
+        },
+        {
+          "Id": "go",
+          "Who": "tomasia",
+          "Says": "- From inside one hears dripping, and somebody laughing. Then nobody's laughing. - Shut the door! calls a voice. It's a cave. A man with a musket comes out of the dark, and screws up his eyes, because he's been sitting in there for three days.",
+          "Do": {
+            "Fight": "cove"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "tomasia",
+          "Says": "- She has come along with the oar. She stands in the entrance, and holds her nose. - Out with that stuff, she says. All of it. They've got delicate chests. - You carry bales until the tide's in. Behind you there's a slapping sound, wet, and very dignified.",
+          "Do": {
+            "Learn": "seal-over",
+            "End": "home",
+            "Set": {
+              "seals": "home"
+            }
+          }
+        }
+      ],
+      "Fights": {
+        "cove": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "The One Who Laughed",
+              "Kin": "Thief",
+              "Model": 3205070,
+              "Place": "foe1"
+            },
+            {
+              "Name": "Smuggler with a Musket",
+              "Kin": "Tomb Raider Musketeer",
+              "Model": 3205067,
+              "Place": "foe2",
+              "Level": -1,
+              "Shoots": true
+            },
+            {
+              "Name": "Smuggler",
+              "Kin": "Thief",
+              "Model": 3205049,
+              "Place": "foe3",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Smuggler from the Boat",
+              "Kin": "Thief",
+              "Model": 3205065,
+              "Place": "foe4",
+              "Level": -1
+            },
+            {
+              "Name": "Smuggler with a Pipe",
+              "Kin": "Thief",
+              "Model": 3205050,
+              "Place": "foe5",
+              "Level": -2
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "home": {
+          "Pay": 100,
+          "Say": "They go back in one behind the other, the biggest last. In the entrance she stops, sniffs, and sneezes. Then she looks round at you once more. It was, says the Packmaster, the least that one could do."
+        }
+      }
+    },
+    {
+      "Key": "madeira-cardinal-in-the-mill",
+      "Name": "The Cardinal in the Mill",
+      "Kind": "find",
+      "Map": 1992009,
+      "Landform": "ruined sugar mill",
+      "Hearsay": "There is an old mill, with a roof only over one corner. In that corner somebody is lying on his back, and is wearing a hat.",
+      "Unknown": true,
+      "Piece": "OVR11005",
+      "Arrive": "There was sugar here once, before Brazil had it. So much that the lord of the island sent the Pope all his cardinals, made of sugar, as large as life. - He holds up his hand. - That's true! And they arrived in one piece. In that heat.",
+      "People": [],
+      "Things": {
+        "mould": "mould",
+        "hooks": "hooks",
+        "kettle": "kettle"
+      },
+      "Talk": [
+        {
+          "Id": "mould",
+          "Says": "It's the hollow half of a head, cut out of pear wood: cheeks, chin, half a hat. When one bends over it somebody looks at one from the inside, rather sternly. On the back somebody has scratched: Nose again.",
+          "Instead": [
+            {
+              "When": "mould-over",
+              "Says": "The wooden face is lying in its corner. It looks as though it had been asked for its opinion at last."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Boil up what's left in the kettle, and pour it in.",
+              "To": "cast",
+              "When": "mould-kettle&!mould-over",
+              "Check": {
+                "Skills": [
+                  "SKILL_ALCHEMY"
+                ],
+                "Help": [
+                  {
+                    "When": "mould-nose",
+                    "Add": 10,
+                    "Say": "you know what went wrong last time"
+                  }
+                ]
+              },
+              "Else": "nose"
+            },
+            {
+              "Text": "Set it upright, in the window.",
+              "To": "window",
+              "When": "!mould-over"
+            },
+            {
+              "Text": "Leave him lying there.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "hooks",
+          "Says": "On the wall there are hooks, in long rows, and all of them are empty. Under each there's a name in red chalk. Under the last one it only says: still too friendly. In the plaster below, at the height of a sitting man, somebody has drawn noses. The later ones are oiled.",
+          "Do": {
+            "Learn": "mould-nose"
+          }
+        },
+        {
+          "Id": "kettle",
+          "Says": "A copper pan, as wide as a cartwheel, hung in an iron frame. An iron peg holds it upright. If one pulled it out the whole pan would tip over forwards, at once, and with everything that's in it. On the bottom sits a crust, black, and as hard as glass. It's sweet.",
+          "Do": {
+            "Learn": "mould-kettle"
+          }
+        },
+        {
+          "Id": "cast",
+          "Says": "You oil the wood, the nose twice, and pour slowly. It takes an hour. Then you knock, and out comes a cardinal, brown and shining, with half a hat, and looks past you all towards Rome. The nose is magnificent.",
+          "Do": {
+            "Learn": "mould-over",
+            "End": "cast",
+            "Feel": [
+              {
+                "Effect": "ROAD_CLEAR",
+                "Why": "from a cardinal made of sugar, ears first"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "nose",
+          "Says": "It comes out beautifully: the brow, the cheeks, the hat. The nose stays in the mould. You turn the wood over, and take the nail that's hanging there on a string, and add a stroke. It's the ninth.",
+          "Do": {
+            "Learn": "mould-over",
+            "End": "nose"
+          }
+        },
+        {
+          "Id": "window",
+          "Says": "You wedge him into the empty window with a stone. From outside there's nothing to be seen but wood. From inside he looks at the kettle, the hooks, and the hole in the roof, and one has the feeling that somebody's in charge here again.",
+          "Do": {
+            "Learn": "mould-over",
+            "End": "window",
+            "Set": {
+              "mould": "window"
+            }
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "cast": {
+          "Pay": 100,
+          "Say": "For a long time nobody wants to be the first. Then the Packmaster takes an ear. \"He won't hear about it,\" he says."
+        },
+        "nose": {
+          "Pay": 60,
+          "Say": "It tastes good all the same. The mules get the hat."
+        },
+        "window": {
+          "Pay": 80,
+          "Say": "A herdsman has begun to greet the mill, the Packmaster hears. He says that something in there looks as if it expected it."
+        }
+      }
+    },
+    {
+      "Key": "madeira-two-halves-of-a-tunnel",
+      "Name": "Two Halves of a Tunnel",
+      "Kind": "find",
+      "Map": 1992010,
+      "Landform": "two tunnel mouths in a cliff",
+      "Hearsay": "There are two holes in the mountain. They belong together. Water was meant to run through. It never did.",
+      "Piece": "none",
+      "Arrive": "This was going to be a tunnel for the water. They dug from both sides. Men who'd been bought, and men who'd been sentenced. - He doesn't go any closer. - They missed each other. Nobody wrote down how many they were.",
+      "People": [],
+      "Things": {
+        "west": "west",
+        "east": "east",
+        "end": "end"
+      },
+      "Talk": [
+        {
+          "Id": "west",
+          "Says": "The tunnel has been cut with hand chisels. One sees every blow. On the left, at the height of a face, there are names, scratched in with a chisel: Antao. Bastiao. One who could only draw a fish. A long way in, the last one: We can hear them.",
+          "Do": {
+            "Learn": "gap-west"
+          },
+          "Instead": [
+            {
+              "When": "gap-open",
+              "Says": "The names on the wall. There's a draught now, and it smells of the sea."
+            }
+          ]
+        },
+        {
+          "Id": "east",
+          "Says": "In this one the names are on the right. Jorge. Fernao. A hand, pressed into wet clay, a small one. Some have been crossed out, carefully, with a cross. Behind the last it says: They are knocking.",
+          "Do": {
+            "Learn": "gap-east"
+          },
+          "Instead": [
+            {
+              "When": "gap-open",
+              "Says": "The names on the wall. If one speaks quietly here one can be understood on the other side."
+            }
+          ]
+        },
+        {
+          "Id": "end",
+          "Says": "The end of the tunnel is a wall of rock. You strike it with your fist. It sounds like a door. An arm's length, not more, and a little to the left. They had dug past each other by the width of one man, and then somebody gave the order to stop.",
+          "Instead": [
+            {
+              "When": "gap-open",
+              "Says": "Through the hole one sees the other tunnel, and at its end a small, bright piece of sea."
+            },
+            {
+              "When": "gap-over",
+              "Says": "The wall of rock. It's quiet on both sides now."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Dig through the last arm's length.",
+              "To": "dig",
+              "When": "!gap-over&!gap-open",
+              "Check": {
+                "Skills": [
+                  "SKILL_MINING"
+                ],
+                "Help": [
+                  {
+                    "When": "gap-west",
+                    "Add": 10,
+                    "Say": "you know from which side they heard it"
+                  }
+                ]
+              },
+              "Else": "fist"
+            },
+            {
+              "Text": "Write down the names, all of them, on both sides.",
+              "To": "write",
+              "When": "gap-west&gap-east&!gap-over&!gap-open"
+            },
+            {
+              "Text": "Knock. Three times.",
+              "To": "knock",
+              "When": "!gap-over&!gap-open"
+            },
+            {
+              "Text": "Go out again.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "dig",
+          "Says": "It takes until the afternoon. Then the iron goes through, and doesn't meet anything any more. There's a breath of air, cold, right through the mountain, the first in all that time. It puts out the lamp. There's light coming from the other side.",
+          "Do": {
+            "Learn": "gap-open",
+            "End": "through",
+            "Set": {
+              "rock": "open"
+            }
+          }
+        },
+        {
+          "Id": "fist",
+          "Says": "The rock is harder than they were given time for. By evening there's a hole, as big as a fist. The Packmaster goes round the outside, and in on the other side, and pushes his arm through, up to the shoulder. You take hold of his hand. Neither of you says anything.",
+          "Do": {
+            "Learn": "gap-open",
+            "End": "hand",
+            "Set": {
+              "rock": "open"
+            }
+          }
+        },
+        {
+          "Id": "write",
+          "Says": "You take one tunnel, and the Packmaster takes the other. One hears him, through the rock, spelling. It comes to thirty-one names, and nine signs, for those who couldn't write. You draw the fish as well as you can.",
+          "Do": {
+            "Learn": "gap-over",
+            "End": "names"
+          }
+        },
+        {
+          "Id": "knock",
+          "Says": "You knock, three times, and put your ear to the wall. The mountain is quite silent. Then something knocks back: three times. - It's only me, says the Packmaster, on the other side. His voice isn't steady. - I thought somebody ought to.",
+          "Do": {
+            "Learn": "gap-over",
+            "End": "knock"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "through": {
+          "Pay": 100,
+          "Say": "No water will ever run here. The channel goes round the outside now. But herdsmen take the way through, when it rains, and they walk along with one hand on the wall."
+        },
+        "hand": {
+          "Pay": 80,
+          "Say": "\"An arm's length,\" says the Packmaster, a long time afterwards. He's measuring it, on his own sleeve."
+        },
+        "names": {
+          "Pay": 100,
+          "Say": "On Sunday the priest in the next village reads them out, all forty. For the signs he stops, each time, for as long as a name takes. He stops for the fish as well."
+        },
+        "knock": {
+          "Pay": 80,
+          "Say": "For the rest of the day the Packmaster walks in front. In the evening he says that he'd counted the names in there. He doesn't say how many it was."
+        }
+      }
+    },
+    {
+      "Key": "madeira-water-knows-the-way",
+      "Name": "Water Knows the Way",
+      "Kind": "riddle",
+      "Map": 1992011,
+      "Landform": "fork in the fog forest",
+      "Hearsay": "There is a crossroads in the fog. And a goose. I can hear the goose.",
+      "Piece": "OVR11006",
+      "Arrive": "Up here the fog comes at noon and stays for supper. There are four ways, and one of them goes down to the sea. - He turns round once, and then he doesn't know any more where he came from. - Ask somebody who was here before the fog.",
+      "People": [
+        {
+          "Id": "brites",
+          "Name": "Brites",
+          "Title": "Has Got a Goose",
+          "Model": 3201008,
+          "Page": "brites"
+        }
+      ],
+      "Things": {
+        "channel": "channel",
+        "trees": "trees",
+        "post": "post"
+      },
+      "Talk": [
+        {
+          "Id": "brites",
+          "Who": "brites",
+          "Says": "I've taken each of them once. - She has a basket on her arm, and out of it a neck is sticking. - They all go downhill first. That's the mean thing about them. My sister's getting married down on the beach, and that's the dinner. It's already bitten me twice. Which one?",
+          "Instead": [
+            {
+              "When": "fog-over",
+              "Says": "- One can hear her going down, for a long time. The goose is telling the whole mountain about it. -"
+            },
+            {
+              "When": "fog-wrong",
+              "Says": "- She's sitting on her basket. It's cackling. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Left. Where the water comes from.",
+              "To": "wrong",
+              "When": "!fog-over&!fog-wrong"
+            },
+            {
+              "Text": "Ahead, on the left.",
+              "To": "wrong",
+              "When": "!fog-over&!fog-wrong"
+            },
+            {
+              "Text": "Ahead, on the right.",
+              "To": "right",
+              "When": "!fog-over&!fog-wrong"
+            },
+            {
+              "Text": "Right, past the big stone.",
+              "To": "wrong",
+              "When": "!fog-over&!fog-wrong"
+            },
+            {
+              "Text": "We'll have a look round.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "channel",
+          "Says": "Beside the crossroads runs a channel, no wider than a hand is long. A leaf comes swimming out of the fog on the left, goes past you, and disappears into the fog on the right. Nobody has ever dug a channel that didn't end up at the fields, and the fields are above the beach."
+        },
+        {
+          "Id": "trees",
+          "Says": "Along the edge stand heath trees, as old as churches. They're all bent the same way, over your heads, back to where you came from, like people running from something. Here the wind has only ever come from one side. It comes in from the sea."
+        },
+        {
+          "Id": "post",
+          "Says": "A signpost, with four nails, and no arms. They're lying in the grass, all four: SEA, SEA, SEA, and GOAT. Somebody has gone to a great deal of trouble."
+        },
+        {
+          "Id": "right",
+          "Who": "brites",
+          "Says": "- She holds a wet finger up in the air. Then she looks after the leaf. - Against the wind, and along with the water, she says. That's only one. - She is a little annoyed. - One could have thought of that. - The goose has thought of it. It's already leaning in that direction.",
+          "Do": {
+            "Learn": "fog-over",
+            "End": "sea"
+          }
+        },
+        {
+          "Id": "wrong",
+          "Who": "brites",
+          "Says": "- She goes off. The fog closes behind her. After a while one hears the goose again. It's coming from the other side. - That was the one with the goat, says Brites. It's still there. It sends its regards.",
+          "Do": {
+            "Learn": "fog-wrong",
+            "End": "goat"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "sea": {
+          "Pay": 100,
+          "Say": "Under the fog lies the sea, quite bright, and somebody down there is playing already. The goose wasn't eaten in the end. It bit the bridegroom, and the bride said that it could stay."
+        },
+        "goat": {
+          "Pay": 60,
+          "Say": "By evening the fog lifts, and then every child can see it. At the wedding they're just having cheese. Brites is telling them about the goat."
+        }
+      }
+    },
+    {
+      "Key": "madeira-room-in-a-tree",
+      "Name": "A Room in a Tree",
+      "Kind": "rest",
+      "Map": 1992012,
+      "Landform": "old laurel forest in the rain",
+      "Hearsay": "It is raining. There is a tree with light in it. No, not under it.",
+      "Piece": "OVR11005",
+      "Arrive": "These laurels stood here before there were people on the island. Some of them are hollow, and then there's room in them for four. - He shakes the water from his hat. - Five, if the cow agrees.",
+      "People": [
+        {
+          "Id": "zacarias",
+          "Name": "Zacarias",
+          "Title": "Herdsman",
+          "Model": 3201009,
+          "Page": "zacarias"
+        }
+      ],
+      "Things": {
+        "fire": "fire",
+        "inside": "inside"
+      },
+      "Talk": [
+        {
+          "Id": "zacarias",
+          "Who": "zacarias",
+          "Says": "Come in, come in. Not there! That's her place. - He has a blanket round him and is sitting on the very edge, half in the rain. - She was here first. She's going to calve tonight, and she can't bear it if one looks at her. I'm talking about something else all the time.",
+          "Instead": [
+            {
+              "When": "calf-over",
+              "Says": "- He is asleep, sitting up, with his mouth open. Something very wobbly is chewing his blanket. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "I know a little about that. Let me look.",
+              "To": "help",
+              "When": "!calf-over",
+              "Check": {
+                "Skills": [
+                  "SKILL_LEECHCRAFT"
+                ]
+              },
+              "Else": "kick"
+            },
+            {
+              "Text": "Then let's talk about something else.",
+              "To": "talk",
+              "When": "!calf-over"
+            },
+            {
+              "Text": "Sit down with your back against her. For the warmth.",
+              "To": "lean",
+              "When": "!calf-over"
+            },
+            {
+              "Text": "What a lot of weather.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "fire",
+          "Says": "The fire is burning outside, under a slab of bark, and the smoke goes past the opening. A pan hangs over it with chestnuts in it. Somebody has put one aside on a leaf, peeled already. It isn't for him, and it isn't for you."
+        },
+        {
+          "Id": "inside",
+          "Says": "Inside it's dark, and smells of wood, wet hide, and hay. The walls are smooth from all the backs. Quite at the rear something very large is breathing, slowly. It stops for a moment. It has noticed you."
+        },
+        {
+          "Id": "help",
+          "Who": "zacarias",
+          "Says": "You warm your hands first, over the fire. She notices that. After that it goes quickly: a pull, a slap, and something long and wet slides into the hay, and sneezes. Zacarias has been looking at the ceiling the whole time, and describing his sister's house.",
+          "Do": {
+            "Learn": "calf-over",
+            "End": "calf",
+            "Heal": 70,
+            "Feel": [
+              {
+                "Effect": "ROAD_WARM",
+                "Why": "from a night beside a cow and her calf in a hollow tree"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "kick",
+          "Who": "zacarias",
+          "Says": "You approach her from the side on which one doesn't approach her. It's more of a push than a kick. You land outside, on something soft. - She likes you, says Zacarias. - Otherwise she uses the other foot.",
+          "Do": {
+            "Learn": "calf-over",
+            "End": "push",
+            "Heal": 60
+          }
+        },
+        {
+          "Id": "talk",
+          "Who": "zacarias",
+          "Says": "You talk about the price of wool, the bishop's roof, and whether fish sleep. It rains and rains. Some time after midnight there are suddenly five of you, and one is very small, and nobody has seen how it happened. - Fish do sleep, says Zacarias, very quietly.",
+          "Do": {
+            "Learn": "calf-over",
+            "End": "fish",
+            "Heal": 70
+          }
+        },
+        {
+          "Id": "lean",
+          "Who": "zacarias",
+          "Says": "She thinks it over. Then she lets herself sink back a little, and it's as if one were leaning against an oven that has made up its mind. You wake up because something is licking your ear. It's got the size wrong for a cow.",
+          "Do": {
+            "Learn": "calf-over",
+            "End": "oven",
+            "Heal": 70
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "calf": {
+          "Pay": 100,
+          "Say": "In the morning Zacarias asks what your mother is called. For the calf, he says. It's a bull, says the Packmaster. That doesn't matter, says Zacarias."
+        },
+        "push": {
+          "Pay": 60,
+          "Say": "Towards morning she manages it alone. She lets everybody have a look. You're allowed to look from a little further off."
+        },
+        "fish": {
+          "Pay": 80,
+          "Say": "The rain stops when it gets light. For a while the forest goes on dripping. Zacarias calls the calf Sardine."
+        },
+        "oven": {
+          "Pay": 80,
+          "Say": "\"In all these years,\" says Zacarias in the morning, \"she's never let me do that.\" He tries it, too. She stands up."
+        }
+      }
+    },
+    {
+      "Key": "madeira-sugar-master",
+      "Name": "The Sugar Master",
+      "Kind": "last",
+      "Map": 1992021,
+      "Landform": "working sugar mill",
+      "Hearsay": "",
+      "Twist": "the pans are tipped by pegs on cords; who has seen the frame in the old mill can drive the pegs in before it begins, and then half of his trick is gone; and the people in chains free themselves",
+      "Piece": "OVR11001",
+      "Arrive": "Sugar stopped paying on this island long ago. It only pays for a man who doesn't pay his people. - He has stopped, and is speaking quietly. - He doesn't let them go, either. Look at their feet.",
+      "People": [
+        {
+          "Id": "master",
+          "Name": "The Sugar Master",
+          "Title": "Tasting",
+          "Model": 3300045,
+          "Page": "master",
+          "When": "fight=off",
+          "Place": "master"
+        },
+        {
+          "Id": "beaten",
+          "Name": "The Sugar Master",
+          "Title": "On the Ground",
+          "Model": 3300045,
+          "Page": "beaten",
+          "When": "fight=won",
+          "Place": "master",
+          "Pose": "sit"
+        },
+        {
+          "Id": "catarina",
+          "Name": "Catarina",
+          "Title": "Was Set Free Long Ago",
+          "Model": 3201075,
+          "Page": "catarina"
+        }
+      ],
+      "Things": {
+        "book": "book",
+        "pans": "pans"
+      },
+      "Talk": [
+        {
+          "Id": "master",
+          "Who": "master",
+          "Says": "- He is letting syrup run from a ladle, and looking at the thread. - They eat every day, he says. It's all in the book. Who else would feed them? You? - He nods at the pans above you. - Stay where you are. It's hot under there.",
+          "Answers": [
+            {
+              "Text": "Drive the pegs deep into their frames.",
+              "To": "pegs",
+              "When": "mould-kettle&!sugar-pegs"
+            },
+            {
+              "Text": "Take the chains off them.",
+              "To": "fight"
+            },
+            {
+              "Text": "Step back out of the steam.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "catarina",
+          "Who": "catarina",
+          "Says": "My old mistress set me free in her will. He read it out to me. Then he put it in the fire, under the second pan. - She goes on stirring while she speaks. - Four hundred and six days. I've counted them, so that somebody has.",
+          "Instead": [
+            {
+              "When": "sugar-over",
+              "Says": "- She is standing in the doorway, in the sun, and is looking at the road. She isn't in a hurry. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Today it stops.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "book",
+          "Says": "The book lies open. On the left are nine names. On the right it says what each has eaten, to the spoonful, and under that what they therefore owe him. With every day that they work it's a little more."
+        },
+        {
+          "Id": "pans",
+          "Says": "Four copper pans hang in iron frames above the floor, and in each of them it's boiling. A peg holds them, and on every peg there's a cord. All the cords run to one place, beside his hand."
+        },
+        {
+          "Id": "pegs",
+          "Says": "You know such a frame. While he looks at his ladle you go along the wall, once, as if you were warming yourself. A stone does for a hammer. Two of the pegs will never come out again. Catarina has begun to stir very loudly.",
+          "Do": {
+            "Learn": "sugar-pegs"
+          },
+          "Answers": [
+            {
+              "Text": "Now the chains.",
+              "To": "fight"
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Who": "master",
+          "Says": "- He puts down the ladle, and wipes his fingers, one after another. - They're mine, he says. - Then he reaches for the cords.",
+          "Do": {
+            "Fight": "mill"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "catarina",
+          "Says": "- She doesn't wait for anybody to give her the key. She takes it from his belt. She opens the others first, one after another, and says each one's name while she's doing it. Then she puts her own foot up on the edge of the hearth. It's the second pan.",
+          "Do": {
+            "Learn": "sugar-over",
+            "End": "treasure"
+          }
+        },
+        {
+          "Id": "beaten",
+          "Who": "beaten",
+          "Says": "Who's going to feed them now? he says. - Nobody answers him. Nobody's there any more to do it."
+        }
+      ],
+      "Fights": {
+        "mill": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "pan1",
+              "pan2",
+              "pan3",
+              "pan4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 24,
+            "Cry": "The pan!",
+            "Says": "He pulls a cord. Above you a peg jumps out of its frame."
+          },
+          "Foes": [
+            {
+              "Name": "The Sugar Master",
+              "Kin": "Thief",
+              "Model": 3300045,
+              "Place": "master",
+              "Boss": true,
+              "Unless": "sugar-pegs"
+            },
+            {
+              "Name": "The Sugar Master",
+              "Kin": "Thief",
+              "Model": 3300045,
+              "Place": "master",
+              "Boss": true,
+              "Hp": 88,
+              "Unless": "!sugar-pegs"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Overseer",
+              "Kin": "Thief",
+              "Model": 3205050,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Overseer",
+              "Kin": "Thief",
+              "Model": 3205049,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "In his chest lie nine papers, and the wages for them. They take both. Under those lies what he had taken from travellers. \"That isn't ours,\" says Catarina, and pushes it over to you. She lets the fire go out before she leaves."
+        }
+      }
+    },
+    {
+      "Key": "madeira-channel-breaker",
+      "Name": "The Channel Breaker",
+      "Kind": "last",
+      "Map": 1992022,
+      "Landform": "gate of a water channel",
+      "Hearsay": "",
+      "Piece": "OVR11002",
+      "Arrive": "There's a village down there that had water. Since the spring it's been buying it, by the jug. - He looks up at the dam, and steps to one side. - He's sitting up there, beside the gate. He sells them their own stream.",
+      "People": [
+        {
+          "Id": "breaker",
+          "Name": "The Channel Breaker",
+          "Title": "Open for Business",
+          "Model": 3205180,
+          "Page": "breaker",
+          "When": "fight=off",
+          "Place": "breaker"
+        },
+        {
+          "Id": "beaten",
+          "Name": "The Channel Breaker",
+          "Title": "Wet",
+          "Model": 3205180,
+          "Page": "beaten",
+          "When": "fight=won",
+          "Place": "breaker",
+          "Pose": "sit"
+        },
+        {
+          "Id": "ilda",
+          "Name": "Ilda",
+          "Title": "Third Jug Today",
+          "Model": 3201026,
+          "Page": "ilda"
+        }
+      ],
+      "Things": {
+        "gate": "gate",
+        "board": "board"
+      },
+      "Talk": [
+        {
+          "Id": "breaker",
+          "Who": "breaker",
+          "Says": "The water costs nothing, he says. It's God's. - He is sitting on the wall, with one foot on the gate. - What costs something is that I let it through. And if I open it altogether, it costs nothing again. But then you'd have to be standing somewhere else.",
+          "Answers": [
+            {
+              "Text": "Put a wedge in the gate. From the side, at a slant.",
+              "To": "wedge",
+              "When": "gate-wedge&!gate-stuck"
+            },
+            {
+              "Text": "Get down from the gate.",
+              "To": "fight"
+            },
+            {
+              "Text": "Move out of the bed of the stream.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "ilda",
+          "Who": "ilda",
+          "Says": "One for the goat, one for us, and one for the beans. For the third I've given him my earrings. - She has her jug on her head, and doesn't move when she speaks. - My grandfather dug that channel. He'd have thrown him in.",
+          "Instead": [
+            {
+              "When": "gate-over",
+              "Says": "- She has put down the jug in the middle of the channel, and is watching it fill up and swim away. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Hold on to the jug.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "gate",
+          "Says": "Behind a gate of planks stands everything that has come down from the mountain since the spring. It's pressing water through the joints, in thin fans. Below it the bed of the stream has been swept clean: no fern, no moss, not one loose stone."
+        },
+        {
+          "Id": "board",
+          "Says": "On a board is written what it costs. JUG. GOAT. FIELD, SMALL. Under that, in fresh chalk: CHRISTENING, and a figure that has been crossed out and made higher. Beside the board stands a bowl. There are earrings in it, a spoon, and a child's shoe."
+        },
+        {
+          "Id": "wedge",
+          "Says": "A bit of heath wood, between the gate and the groove, on the side where he hasn't got his foot. You only need to push it in with your thumb. The water does the rest. The planks give a short creak, like somebody who's made up his mind.",
+          "Do": {
+            "Learn": "gate-stuck"
+          },
+          "Answers": [
+            {
+              "Text": "And now get down from there.",
+              "To": "fight"
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Who": "breaker",
+          "Says": "- He gets up, and sets both hands to the lever. - It comes out at the bottom, he says. Whatever's in between comes out as well.",
+          "Do": {
+            "Fight": "gate"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "ilda",
+          "Says": "- She climbs up past him, and takes out her earrings from the bowl, and puts them in, one after the other, without hurrying. Then she lifts the gate, by a hand's breadth. Below, in the village, a dog begins to bark, and then people do.",
+          "Do": {
+            "Learn": "gate-over",
+            "End": "treasure"
+          }
+        },
+        {
+          "Id": "beaten",
+          "Who": "beaten",
+          "Says": "He's sitting in the channel, up to his belt in it, and shivering. - It's cold, he says, as if somebody might have told him that."
+        }
+      ],
+      "Fights": {
+        "gate": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "rush1",
+              "rush2",
+              "rush3",
+              "rush4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 24,
+            "Cry": "The gate!",
+            "Says": "He throws his weight on the lever. Up at the gate something begins to roar."
+          },
+          "Foes": [
+            {
+              "Name": "The Channel Breaker",
+              "Kin": "Thief",
+              "Model": 3205180,
+              "Place": "breaker",
+              "Boss": true,
+              "Unless": "gate-stuck"
+            },
+            {
+              "Name": "The Channel Breaker",
+              "Kin": "Thief",
+              "Model": 3205180,
+              "Place": "breaker",
+              "Boss": true,
+              "Hp": 88,
+              "Unless": "!gate-stuck"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Jug Counter",
+              "Kin": "Thief",
+              "Model": 3205065,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Man at the Lever",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "The chest was in the gatehouse, under the empty jugs. What belongs to the village the Packmaster carries down in his hat. By evening one hears it running through every garden, and nobody can sleep, and nobody shuts the window."
+        }
+      }
+    }
+  ],
+  "Pieces": [
+    {
+      "Item": "OVR11001",
+      "Kind": "weapon",
+      "From": "the winepress in the vineyards and the Sugar Master's mill"
+    },
+    {
+      "Item": "OVR11002",
+      "Kind": "weapon",
+      "From": "the wine carriers' path and the gate of the channel"
+    },
+    {
+      "Item": "OVR11003",
+      "Kind": "clothes",
+      "From": "the water channel on the slope and the yam terraces"
+    },
+    {
+      "Item": "OVR11004",
+      "Kind": "hat",
+      "From": "the chapel by the bay and the cove of the seals"
+    },
+    {
+      "Item": "OVR11005",
+      "Kind": "recipe",
+      "From": "the ruined sugar mill and the hollow laurel"
+    },
+    {
+      "Item": "OVR11006",
+      "Kind": "recipe",
+      "From": "the terraces above the sea and the fork in the fog"
+    }
+  ],
+  "Goods": [
+    {
+      "Item": "IDName00003434",
+      "Amount": 2
+    },
+    {
+      "Item": "IDName00003426",
+      "Amount": 2
+    },
+    {
+      "Item": "IDName00003440",
+      "Amount": 1
+    },
+    {
+      "Item": "IDName00003472",
+      "Amount": 2
+    },
+    {
+      "Item": "OVR11010",
+      "Amount": 2
+    }
+  ]
+}

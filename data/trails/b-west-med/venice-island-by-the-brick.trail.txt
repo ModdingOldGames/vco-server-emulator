@@ -1,0 +1,85 @@
+# island-by-the-brick
+use ../pieces.txt
+use pieces.txt
+trail 1991410 venice-island-by-the-brick
+title The Island That Went to Town
+size 56 56
+seed 9010
+climate mediterranean
+hour 18.6
+haze 0.3
+music 1006_1.ogg
+sound SE4052 0 24 60
+hills 0.25 11
+rim -3 8
+hump 28 28 20 -4
+hump 28 -28 20 -4
+hump -28 28 20 -4
+hump -28 -28 20 -4
+far 3
+level 0 8 9 soft=3
+layer turf SCENE/ylsd011.bmp metres=5 tint=1.02,0.98,0.75
+layer mud SCENE/JQ005.bmp metres=3 patch=7,0.42 tint=0.72,0.64,0.55
+layer path SCENE/di01.bmp metres=4 tint=0.95,0.88,0.75
+layer tilesf SCENE/n02o021.bmp metres=1.8 tint=1.1,0.8,0.65
+spot tilesf 1 9 7 share=0.7
+spot tilesf -5 3 4 share=0.5
+path 2.8 : 3 -36 | 3 -26 | 1 -16 | -1 -8 | 0 0 | 1 5
+set water 0 0 turn=0
+  box SCENE/water.bmp 0 -2.1 0 320 1.2 320 metres=9 tint=0.75,0.78,0.72 block=no
+end
+set door -3.4 1.4 turn=170
+  box SCENE/JQ009.bmp -0.95 -0.4 0 0.42 2.9 0.4 metres=1.6 tint=1.35,1.28,1.12
+  box SCENE/JQ009.bmp -0.95 2.5 0 0.6 0.22 0.55 metres=1.6 tint=1.4,1.33,1.18 block=no
+  box SCENE/JQ009.bmp 0 -0.3 0 2.6 0.36 0.7 metres=1.6 tint=1.3,1.22,1.05 block=no
+  box SCENE/JQ009.bmp 0.95 0 0 0.34 0.12 0.34 tint=0.9,0.85,0.75 block=no
+  box SCENE/JQ009.bmp 1.9 0 0.4 0.4 0.35 0.9 turn=30 lean=10 tint=1.2,1.15,1 block=no
+end
+set grave 2.8 4.2 turn=180
+  relief SCENE/JQ009.bmp 0 0.12 1.05 0.95 2.1 thick=0.2 lean=-88 metres=1.6 tint=1.35,1.3,1.18 : 0 1.62 0.13 0 1.72 0.12 8 | 0 1.4 0.2 0 0.35 0.27 6 | -0.2 1.25 0.05 0.12 0.95 0.05 9 | 0.2 1.25 0.05 -0.12 0.95 0.05 9
+  box SCENE/JQ009.bmp 0 0 0 1.25 0.08 2.4 metres=1.6 tint=0.9,0.85,0.75 block=no
+end
+set stair 0.6 11.4 turn=180
+  box SCENE/JQ009.bmp 0 -0.3 1.4 2.3 0.51 0.38 metres=1.8 tint=1.65,1.6,1.5
+  box SCENE/JQ009.bmp 0 -0.3 1.04 2.3 0.72 0.38 metres=1.8 tint=1.65,1.6,1.5
+  box SCENE/JQ009.bmp 0 -0.3 0.68 2.3 0.93 0.38 metres=1.8 tint=1.65,1.6,1.5
+  box SCENE/JQ009.bmp 0 -0.3 0.32 2.3 1.14 0.38 metres=1.8 tint=1.65,1.6,1.5
+  box SCENE/JQ009.bmp 0 -0.3 -0.04 2.3 1.35 0.38 metres=1.8 tint=1.65,1.6,1.5
+  box SCENE/JQ009.bmp 0 -0.3 -0.4 2.3 1.56 0.38 metres=1.8 tint=1.65,1.6,1.5
+  box SCENE/JQ009.bmp 0 -0.3 -0.76 2.3 1.77 0.38 metres=1.8 tint=1.65,1.6,1.5
+  box SCENE/JQ009.bmp 0 -0.3 -1.12 2.3 1.98 0.38 metres=1.8 tint=1.65,1.6,1.5
+  box SCENE/JQ009.bmp 0 -0.3 -1.48 2.3 2.19 0.38 metres=1.8 tint=1.65,1.6,1.5
+  box SCENE/JQ009.bmp 0 1.5 -1.95 2.4 0.2 0.7 metres=1.8 tint=1.6,1.55,1.45
+end
+set wall -0.6 14.9 turn=180
+  box SCENE/n02o021.bmp -3.6 -0.4 0 2.6 6.6 0.6 metres=2 lean=3 tint=1.35,0.98,0.84
+  box SCENE/n02o021.bmp -1.3 -0.4 0 2.2 3 0.6 metres=2 lean=3 tint=1.35,0.98,0.84
+  box SCENE/n02o021.bmp 1.3 -0.4 0 3.1 7.2 0.6 metres=2 lean=3 tint=1.35,0.98,0.84
+  box SCENE/n02o021.bmp 3.8 -0.4 0 2 4.6 0.6 metres=2 lean=3 rough=0.15 tint=1.3,0.95,0.8
+  box SCENE/n02o021.bmp -1.3 4.9 0.27 2.3 1.6 0.6 metres=2 lean=3 tint=1.35,0.98,0.84 block=no
+  box SCENE/JQ009.bmp -1.3 2.55 0.14 2.4 0.16 0.75 lean=3 tint=1.4,1.32,1.15 block=no
+  relief SCENE/night.bmp 0.45 2.2 0.36 0.09 0.75 thick=0.05 lean=3 tint=0.12,0.1,0.1 block=no : 0 0 0.01 0 0.1 0.01 0
+  relief SCENE/night.bmp 0.66 1.5 0.36 0.09 0.75 thick=0.05 lean=3 tint=0.12,0.1,0.1 block=no : 0 0 0.01 0 0.1 0.01 0
+  relief SCENE/night.bmp 0.5 0.8 0.36 0.09 0.75 thick=0.05 lean=3 tint=0.12,0.1,0.1 block=no : 0 0 0.01 0 0.1 0.01 0
+  relief SCENE/night.bmp 0.7 0.1 0.36 0.09 0.75 thick=0.05 lean=3 tint=0.12,0.1,0.1 block=no : 0 0 0.01 0 0.1 0.01 0
+end
+wall SCENE/n02o021.bmp 0.6 0.8 tint=1.3,0.95,0.8 : -8 13 | -8.4 8 | -7.6 3
+wall SCENE/n02o021.bmp 0.6 0.55 tint=1.3,0.95,0.8 : 8.4 14 | 8.8 9 | 8.2 5
+rocks SCENE/n02o021.bmp 22 0.2 0.5 0 8 13 keep=1.2 metres=1 tint=1.3,0.95,0.8
+prop 4000255 14 -20 turn=70
+set stack 6.4 1.2 turn=20
+  box SCENE/n02o021.bmp 0 0 0 1.3 0.25 0.9 metres=1 tint=1.45,1.02,0.86
+  box SCENE/n02o021.bmp 0.1 0.25 0 1.3 0.25 0.9 metres=1 tint=1.45,1.02,0.86
+  box SCENE/n02o021.bmp 0 0.5 0 1.3 0.25 0.9 metres=1 tint=1.45,1.02,0.86
+  box SCENE/n02o021.bmp 0.1 0.75 0 1.3 0.25 0.9 metres=1 tint=1.45,1.02,0.86
+end
+scatter 4000553,4000552 70 0 0 32 size=1.6,2.6 keep=1.2 apart=0.5 block=no tint=1,0.95,0.68 beyond=20
+scatter 4000548,4000549 26 -1 6 13 size=0.8,1.3 keep=0.9 apart=0.9 block=no tint=0.95,0.75,1.25
+grass 4 2 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=mud,path patch=6,0.66
+grass 2 1.2 bare=path patch=5,0.35 tint=0.85,0.7,1.2
+place entrance 3 -24 -6
+place packmaster 4.6 -13 -20
+thing door -2.8 -0.4 1.4 kind=look
+thing grave 1.6 3.2 1.4 kind=look
+thing stair 0.8 8.6 1.5 kind=look
+thing wall -3.8 12.6 1.6 kind=look

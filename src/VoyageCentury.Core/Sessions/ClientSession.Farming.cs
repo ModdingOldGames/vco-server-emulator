@@ -137,6 +137,7 @@ public sealed partial class ClientSession
             SystemMessage("This place is planted.", SystemMessageKind.Prompt);
             return true;
         }
+        BreakOffCraft();
         _nextGatherAt = now + rules.Interval(PlantingSkill);
         StopAutoGather();
         SetSp(Sp - SowSpCost);
@@ -192,7 +193,7 @@ public sealed partial class ClientSession
             int minutes = Math.Max(1, (left + 59) / 60);
             return $"This {name} belongs to {crop.Owner}. Anyone may harvest it in about {minutes} minute{(minutes == 1 ? "" : "s")}.";
         }
-        if (IsBot && !HasRoomFor(crop.Kind.Crop)) return "Your bag is full.";
+        if (IsBot && !HasRoomForFind(crop.Kind.Crop)) return "Your bag is full.";
         return null;
     }
 
@@ -208,6 +209,7 @@ public sealed partial class ClientSession
             SystemMessage(why, SystemMessageKind.Prompt);
             return true;
         }
+        BreakOffCraft();
         _autoGather = new GatherSpot(crop.Id, crop.Field, crop.Kind.Model, PickUpSelectState, crop.X, crop.Y, crop.Z);
         _approachX = _approachZ = float.NaN;
         _nextAutoGatherAt = 0;
@@ -236,6 +238,7 @@ public sealed partial class ClientSession
         if (seeds > 0) harvest.Add((crop.Kind.Seed, seeds));
         if (IsBot) foreach ((string item, int amount) in harvest) { if (ReceiveFound(item, amount, "(harvested)")) AnnounceGain(item, amount); }
         else OfferSpoils(harvest, "(harvest)");
+        if (crop.Owner.Equals(Name, StringComparison.OrdinalIgnoreCase)) Deed("crop");
         OnEventGathered();
         RefreshLoad();
         Save();

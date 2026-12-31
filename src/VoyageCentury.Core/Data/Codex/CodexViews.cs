@@ -99,7 +99,7 @@ public sealed partial class CodexBook
         {
             5 => 4,
             6 => 2,
-            7 => 1,
+            7 => ClientSession.OneHanded(key) ? ClientSession.HandAxeStance : 1,
             8 => ClientSession.LongGun(key) ? 6 : 5,
             _ => 0,
         };

@@ -1,3 +1,5 @@
+using VoyageCentury.Core.Sessions;
+
 namespace VoyageCentury.Core.Data;
 
 /// <summary>What a sunk NPC ship can give besides its named loot table: one place for the sinking itself
@@ -17,4 +19,26 @@ public static class SeaSpoils
             .Where(name => ItemCatalog.Number(name, "ItemType") == Protocol.Packets.SeaPackets.ItemTypeGoods && ItemCatalog.Number(name, "Level", 1) == LevelOf(rank))
             .OrderBy(name => name, StringComparer.Ordinal).ToList();
     public const int GoodsMax = 3;
+
+    private static string Key(int number) => "IDName" + number.ToString("00000000");
+
+    /// <summary>The finds of an ordinary pirate of a rank: each row one roll that gives one of its articles.</summary>
+    public static IEnumerable<SeaSpoil> FindsOf(SeaCombatData combat, int rank)
+    {
+        if (rank <= 0 || combat.Finds.Count == 0) yield break;
+        SeaFinds finds = combat.Finds.FirstOrDefault(f => f.Rank == rank) ?? combat.Finds.MaxBy(f => f.Rank)!;
+        // the article's grade: ten of each family, two numbers apart (the drawing of the next stands between)
+        int grade = LevelOf(rank) - 1;
+        // the dear pieces first: a bag with one free place takes the gun, not the shot
+        if (finds.Guns.Count > 0 && finds.GunPercent > 0) yield return new SeaSpoil(finds.Guns, 1, 1, finds.GunPercent, "gun");
+        if (finds.FigureheadPercent > 0) yield return new SeaSpoil([Key(3992 + 2 * grade), Key(4012 + 2 * grade), Key(4032 + 2 * grade)], 1, 1, finds.FigureheadPercent, "figurehead");
+        if (finds.ArmourPercent > 0) yield return new SeaSpoil([Key(4052 + 2 * grade), Key(4072 + 2 * grade), Key(4112 + 2 * grade)], 1, 1, finds.ArmourPercent, "ship armour");
+        if (finds.FittingPercent > 0) yield return new SeaSpoil([Key(3594 + grade), Key(3604 + grade), Key(3614 + grade), Key(3624 + grade)], 1, 1, finds.FittingPercent, "hook or thrower");
+        if (finds.KitPercent > 0) yield return new SeaSpoil(["IDName00004697"], 1, 2, finds.KitPercent, "kit");
+        if (finds.ShotMax <= 0) yield break;
+        yield return new SeaSpoil(["IDName00000333"], finds.ShotMin, finds.ShotMax, 100, "shot");
+        yield return new SeaSpoil(["IDName00000334"], finds.ShotMin, finds.ShotMax, combat.PiercingPercent, "shot");
+        yield return new SeaSpoil(["IDName00000335", "IDName00000336"], finds.ShotMin, finds.ShotMax, combat.CanisterPercent, "shot");
+        yield return new SeaSpoil(["IDName00000337", "IDName00000338", "IDName00000339"], finds.ShotMin, finds.ShotMax, combat.QualityShotPercent, "shot");
+    }
 }

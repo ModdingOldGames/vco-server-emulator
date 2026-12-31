@@ -1,0 +1,164 @@
+{
+  "Articles": {
+    "OVR14201": {
+      "Name": "The Wall Gun",
+      "Like": "IDName00003568",
+      "Note": "Made for resting on a wall. It's rather long without one. Somebody's cut twelve notches into the stock, one for every month without pay, and then he began again at the front.",
+      "Set": {
+        "NeedSkillLevel": 98,
+        "Binding": 1,
+        "LongGun": 1,
+        "AddAT": 342,
+        "AddHitRatio": 66,
+        "AddMaxHP": 520,
+        "AddCritical": 3,
+        "AddParry": 3
+      }
+    },
+    "OVR14202": {
+      "Name": "The Ice Road Axe",
+      "Like": "IDName00000471",
+      "Note": "For runners that have frozen fast. The edge is for the ice, and the back's for the wedges. There's a red thread round the handle: third rope, on the left.",
+      "Set": {
+        "NeedSkillLevel": 98,
+        "Binding": 1,
+        "AddAT": 310,
+        "AddDamagePercent": 3,
+        "AddHitRatio": 57,
+        "AddMaxHP": 515,
+        "AddReduction": 1
+      }
+    },
+    "OVR14203": {
+      "Name": "The Cloud Brocade Coat",
+      "Like": "IDName00000739",
+      "Note": "Clouds, woven in five colours, and no two of them alike. On the chest there's a square that's darker than the rest. There was a bird there once. It's moved on.",
+      "Set": {
+        "NeedSkillLevel": 98,
+        "Binding": 1,
+        "AddDF": 238,
+        "AddMaxHP": 2600,
+        "AddDodgeRatio": 80,
+        "AddAT": 11
+      }
+    },
+    "OVR14204": {
+      "Name": "The Clerk's Hat",
+      "Like": "OVR472",
+      "Note": "Black gauze. The two wings that keep a clerk from whispering to his neighbour at an audience have been taken off for the road, and lie folded inside. One of them's bent. Somebody tried it.",
+      "Set": {
+        "NeedSkillLevel": 98,
+        "Binding": 1,
+        "AddDF": 63,
+        "AddMaxHP": 1160,
+        "AddDodgeRatio": 7
+      }
+    },
+    "OVR14206": {
+      "Name": "Recipe: Pigeon Whistle",
+      "Photo": 190130,
+      "Price": 2600,
+      "Note": "Half a gourd, a tongue of bamboo, and lacquer. It mustn't weigh more than one can forget. The pigeon has to forget it, not you.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14207": {
+      "Name": "Recipe: Pilgrims' Porridge",
+      "Photo": 190130,
+      "Price": 2600,
+      "Note": "Millet, water and red dates. Stir it till somebody comes by. If nobody comes, go on stirring.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14210": {
+      "Name": "Bottle Gourd",
+      "Photo": 192329,
+      "Price": 60,
+      "Note": "Dried till it rattles. The big ones are for wine, and the small ones are for pigeons. This one hasn't made up its mind.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14211": {
+      "Name": "Bag of Millet",
+      "Photo": 191668,
+      "Price": 70,
+      "Note": "Small, yellow and patient. A whole village can live on it, or one cricket.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14212": {
+      "Name": "Split Bamboo",
+      "Photo": 192327,
+      "Price": 110,
+      "Note": "As thin as a fingernail. If one blows across it, it answers.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14213": {
+      "Name": "Red Dates",
+      "Photo": 191661,
+      "Price": 130,
+      "Note": "Dried on a roof. Old Wei counts them into the pot. Then he looks across the path, and puts in two more.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14214": {
+      "Name": "Pigeon Whistle",
+      "Photo": 190841,
+      "Price": 430,
+      "Note": "One hears it best when it's a long way off. In the hand it doesn't look like anything special, and it says so, if one blows.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14215": {
+      "Name": "Pilgrims' Porridge",
+      "Photo": 190940,
+      "Price": 235,
+      "Heal": 1960,
+      "Note": "It costs nothing on the mountain. Down here it's got a price, and it doesn't taste quite so good.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

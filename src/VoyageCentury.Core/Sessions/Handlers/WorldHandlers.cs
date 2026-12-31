@@ -18,6 +18,7 @@ public sealed class MoveHandler : IMessageHandler
         float z = reader.ReadSingle();
         if (float.IsFinite(x) && float.IsFinite(z))
         {
+            if (!session.AtSea) session.BreakOffCraft();
             session.StopAutoAttack();
             session.StopAutoGather();
             session.StopLootWalk();
@@ -201,6 +202,7 @@ public sealed class TextCommandHandler : IMessageHandler
             List<(float X, float Z)> points = path?.Where(p => float.IsFinite(p.X) && float.IsFinite(p.Z)).ToList() ?? [];
             Log.Debug(session.Tag, $"{session.Name} sent a native path of {points.Count} point(s)");
             if (points.Count == 0 || session.StallOpen) return;
+            if (!session.AtSea) session.BreakOffCraft();
             session.StopAutoAttack();
             session.StopAutoGather();
             session.StopLootWalk();

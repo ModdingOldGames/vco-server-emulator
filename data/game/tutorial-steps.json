@@ -1,0 +1,701 @@
+[
+ {
+  "Id": 9640001,
+  "Category": "Story",
+  "Name": "The Honey Road",
+  "Kind": "Expedition",
+  "Giver": 28047,
+  "Target": 28047,
+  "TargetName": "The Honey Road",
+  "Expedition": "athens-honey-road",
+  "After": 749,
+  "OrLevel": 13,
+  "Next": 750,
+  "Count": 1,
+  "Gold": 2000,
+  "Experience": 7000,
+  "Skill": "PROFESSION",
+  "OfferTalk": [
+   {
+    "Id": "start",
+    "Says": "You beat the poet. He'll be writing about it by now, so I'd leave town for a day. How do you feel about a walk?",
+    "Instead": [
+     {
+      "When": "!q749",
+      "Says": "You look as if you've been at sea too long, and I say that to everybody. How do you feel about a walk?"
+     }
+    ],
+    "Answers": [
+     {
+      "Text": "What sort of walk?",
+      "To": "sort"
+     },
+     {
+      "Text": "I've only just sat down.",
+      "To": "leave"
+     }
+    ]
+   },
+   {
+    "Id": "sort",
+    "Says": "Up Hymettus, to the beekeepers. Kyriakos sends people up there, he's just over by the Skill Tutor. You're back before supper, unless you like it.",
+    "Answers": [
+     {
+      "Text": "And if it goes wrong?",
+      "To": "home"
+     },
+     {
+      "Text": "I'll go.",
+      "To": "accept"
+     },
+     {
+      "Text": "Another time.",
+      "To": "leave"
+     }
+    ]
+   },
+   {
+    "Id": "home",
+    "Says": "Then you turn round. Half a sack is a good day. I once went on for the other half, and that's how I got this knee. Go as far as you like, I pay the same.",
+    "Answers": [
+     {
+      "Text": "I'll go.",
+      "To": "accept"
+     },
+     {
+      "Text": "Another time.",
+      "To": "leave"
+     }
+    ]
+   }
+  ],
+  "Waiting": "Not gone yet? Kyriakos is over there, the one who looks as if he's leaving. Take a few potions.",
+  "Journal": "Verne thinks I should leave Athens for a day. Kyriakos, near the Skill Tutor, sends people up Hymettus to the beekeepers. It is a small expedition of five stops. Verne pays the same however far I get, and he told me about his knee.",
+  "DoneTalk": [
+   {
+    "Id": "start",
+    "Says": "All the way to the end, and on your own feet. Is that honey on your sleeve? Don't wipe it off, that's a waste. What was the worst of it?",
+    "Instead": [
+     {
+      "When": "exp-first-early",
+      "Says": "Back already, and nothing missing. What made you turn round?"
+     },
+     {
+      "When": "exp-first-beaten",
+      "Says": "Sit down. No, properly, with your back to something. What was it?"
+     }
+    ],
+    "Answers": [
+     {
+      "When": "exp-first-treasure",
+      "Text": "The last fight.",
+      "To": "fight"
+     },
+     {
+      "When": "exp-first-treasure",
+      "Text": "Deciding to go on.",
+      "To": "on"
+     },
+     {
+      "When": "exp-first-early",
+      "Text": "I was out of potions.",
+      "To": "potions"
+     },
+     {
+      "When": "exp-first-early",
+      "Text": "I had a bad feeling.",
+      "To": "feeling"
+     },
+     {
+      "When": "exp-first-beaten",
+      "Text": "It hit harder than I thought.",
+      "To": "harder"
+     },
+     {
+      "When": "exp-first-beaten",
+      "Text": "I should have gone home.",
+      "To": "sooner"
+     }
+    ]
+   },
+   {
+    "Id": "fight",
+    "Says": "It would be. They keep the big one at the back, I've never understood why.",
+    "Answers": [
+     {
+      "Text": "And now?",
+      "To": "end"
+     }
+    ]
+   },
+   {
+    "Id": "on",
+    "Says": "Yes. The fights get easier. That doesn't.",
+    "Answers": [
+     {
+      "Text": "And now?",
+      "To": "end"
+     }
+    ]
+   },
+   {
+    "Id": "potions",
+    "Says": "So you counted them. I've known captains with six ships who don't.",
+    "Answers": [
+     {
+      "Text": "And now?",
+      "To": "end"
+     }
+    ]
+   },
+   {
+    "Id": "feeling",
+    "Says": "Good. Have those. I didn't, and now I can tell you when it's going to rain.",
+    "Answers": [
+     {
+      "Text": "And now?",
+      "To": "end"
+     }
+    ]
+   },
+   {
+    "Id": "harder",
+    "Says": "They do, the first time. Keep one potion for the end, and don't start the end without it.",
+    "Answers": [
+     {
+      "Text": "And now?",
+      "To": "end"
+     }
+    ]
+   },
+   {
+    "Id": "sooner",
+    "Says": "One stop sooner than you want to. That's the whole trick, and nobody believes it until they've sat where you're sitting.",
+    "Answers": [
+     {
+      "Text": "And now?",
+      "To": "end"
+     }
+    ]
+   },
+   {
+    "Id": "end",
+    "Says": "Well, that's an expedition. There are longer ones, with worse forks. This is for today. The beekeepers would have you again, Kyriakos keeps the list.",
+    "Answers": [
+     {
+      "Text": "Thank you, Verne.",
+      "To": "done"
+     }
+    ]
+   }
+  ],
+  "Done": "Two thousand, as promised. Mind the knee.",
+  "Source": "reborn addition [docs/design/tutorial-companies.md, A; the owner's order of 2026-12-27]; pay between its neighbours 749 and 750"
+ },
+ {
+  "Id": 9640002,
+  "Category": "Story",
+  "Name": "Three at the Market",
+  "Kind": "Hear",
+  "Giver": 28047,
+  "Target": 28047,
+  "TalkAt": 28047,
+  "After": 760,
+  "OrLevel": 18,
+  "Next": 761,
+  "Hear": [
+   {
+    "Npc": 898023,
+    "Word": "heard-eic"
+   },
+   {
+    "Npc": 898114,
+    "Word": "heard-astrolabe"
+   },
+   {
+    "Npc": 898214,
+    "Word": "heard-blackpennant"
+   }
+  ],
+  "Count": 3,
+  "Gold": 20000,
+  "Experience": 30000,
+  "Skill": "PROFESSION",
+  "OfferTalk": [
+   {
+    "Id": "start",
+    "Says": "Two pirate captains, and you came home in the same ship you left in. People talk about that. Three of them have asked me for your name.",
+    "Instead": [
+     {
+      "When": "member",
+      "Says": "Three people have asked me for your name, and now one of them tells me it's in a book already. The other two took it well. Here, this is yours all the same."
+     },
+     {
+      "When": "!q760",
+      "Says": "People talk about you, Captain. I only listen. Three of them have asked me for your name."
+     }
+    ],
+    "Answers": [
+     {
+      "When": "!member",
+      "Text": "Who?",
+      "To": "who"
+     },
+     {
+      "When": "!member",
+      "Text": "I'd rather not be talked about.",
+      "To": "modest"
+     },
+     {
+      "When": "member",
+      "Text": "Thank you, Verne.",
+      "To": "done"
+     }
+    ]
+   },
+   {
+    "Id": "modest",
+    "Says": "Too late, I'm afraid. But they only want to ask you something, and you're allowed to say no.",
+    "Answers": [
+     {
+      "Text": "Who are they?",
+      "To": "who"
+     },
+     {
+      "Text": "Then it's no. I'm my own captain.",
+      "To": "own"
+     }
+    ]
+   },
+   {
+    "Id": "who",
+    "Says": "Three companies. London trades, Lisbon looks for things, Genoa fights for pay. Each has somebody here in Athens. They have lunch together, but don't tell their offices.",
+    "Instead": [
+     {
+      "When": "turn1",
+      "Says": "Three companies. Lisbon looks for things, Genoa fights for pay, London trades. Each has somebody here in Athens. They have lunch together, but don't tell their offices."
+     },
+     {
+      "When": "turn2",
+      "Says": "Three companies. Genoa fights for pay, London trades, Lisbon looks for things. Each has somebody here in Athens. They have lunch together, but don't tell their offices."
+     }
+    ],
+    "Answers": [
+     {
+      "Text": "What do they want with me?",
+      "To": "want"
+     }
+    ]
+   },
+   {
+    "Id": "want",
+    "Says": "Somebody who comes back. Go and hear them, they're all in the city. Then tell me what you think. You can sign with one, or with none. I've known happy captains of both kinds.",
+    "Answers": [
+     {
+      "Text": "If I sign, is that for good?",
+      "To": "good"
+     },
+     {
+      "Text": "I'll hear them.",
+      "To": "accept"
+     },
+     {
+      "Text": "No need. I'm my own captain.",
+      "To": "own"
+     },
+     {
+      "Text": "Another time.",
+      "To": "leave"
+     }
+    ]
+   },
+   {
+    "Id": "good",
+    "Says": "No. It's a name in a book, and a coat. You can be in all three books at once, and work for all three. At the seventh rank each of them asks for an oath, and only then do you have to choose one. That's a long way off, and they ask you first.",
+    "Answers": [
+     {
+      "Text": "I'll hear them.",
+      "To": "accept"
+     },
+     {
+      "Text": "No need. I'm my own captain.",
+      "To": "own"
+     },
+     {
+      "Text": "Another time.",
+      "To": "leave"
+     }
+    ]
+   },
+   {
+    "Id": "own",
+    "Says": "All right. I'll tell them. They'll be sorry for about a minute each, and then it's lunch. Here, this is yours either way, it was never for signing. And if you feel like it one day, the doors are in London, Lisbon and Genoa. Nobody will ask what kept you. Those three stay in town, by the way. They're good company, even for a no.",
+    "Answers": [
+     {
+      "Text": "Thank you, Verne.",
+      "To": "done",
+      "Remember": "company-refused"
+     }
+    ]
+   }
+  ],
+  "Journal": "Three companies would like my name in their books: the East India Company, the Astrolabe Society and the Black Pennant. Each has somebody in Athens. I am to hear them and tell Verne what I think. I may say no to all of them, and signing is not for good.",
+  "DoneTalk": [
+   {
+    "Id": "start",
+    "Says": "Well? They've all been past to ask how it went. I said I didn't know, and it was true.",
+    "Instead": [
+     {
+      "When": "!heard-eic&!heard-astrolabe&!heard-blackpennant",
+      "Says": "You haven't talked to any of them yet. The writer is by the bank, the one from Lisbon is on the square, and the one from Genoa is wherever the food is."
+     }
+    ],
+    "Turning": 3,
+    "Answers": [
+     {
+      "When": "heard-eic",
+      "Text": "London, the East India Company.",
+      "To": "london"
+     },
+     {
+      "When": "heard-astrolabe",
+      "Text": "Lisbon, the Astrolabe Society.",
+      "To": "lisbon"
+     },
+     {
+      "When": "heard-blackpennant",
+      "Text": "Genoa, the Black Pennant.",
+      "To": "genoa"
+     },
+     {
+      "Text": "None of them. I'm my own captain.",
+      "To": "none"
+     },
+     {
+      "Text": "If I sign, is that for good?",
+      "To": "again"
+     }
+    ]
+   },
+   {
+    "Id": "again",
+    "Says": "No. You can be in all three books and work for all three. Only the oath at the seventh rank asks you to choose one, and they ask you first.",
+    "Turning": 3,
+    "Answers": [
+     {
+      "When": "heard-eic",
+      "Text": "London, the East India Company.",
+      "To": "london"
+     },
+     {
+      "When": "heard-astrolabe",
+      "Text": "Lisbon, the Astrolabe Society.",
+      "To": "lisbon"
+     },
+     {
+      "When": "heard-blackpennant",
+      "Text": "Genoa, the Black Pennant.",
+      "To": "genoa"
+     },
+     {
+      "Text": "None of them. I'm my own captain.",
+      "To": "none"
+     },
+     {
+      "Text": "I'm still thinking.",
+      "To": "leave"
+     }
+    ]
+   },
+   {
+    "Id": "london",
+    "Says": "Then go to Istanbul. Yes, I know. Amira Haddad has a camp outside the city, and she'll give you something to carry to the hall in London. Fill the hold with provisions, it's a long way round. And you're not married to them. The other two would still have you, right up to the oath.",
+    "Instead": [
+     {
+      "When": "short-eic",
+      "Says": "Then go to Istanbul. Yes, I know. Amira Haddad has a camp outside the city, and she'll give you something to carry to the hall in London. Fill the hold with provisions, it's a long way round. She asks for Eloquence 10, and yours is {0}. That comes by itself, with every good sale. And you're not married to them. The other two would still have you, right up to the oath."
+     }
+    ],
+    "Answers": [
+     {
+      "Text": "Thank you, Verne.",
+      "To": "done",
+      "Remember": "company-eic"
+     }
+    ]
+   },
+   {
+    "Id": "lisbon",
+    "Says": "Beatriz Arroyo, in the Society's house in Lisbon. Take provisions, it's the far side of Gibraltar. She'll send you somewhere damp first, she does that with everybody. And you're not married to them. The other two would still have you, right up to the oath.",
+    "Instead": [
+     {
+      "When": "short-astrolabe",
+      "Says": "Beatriz Arroyo, in the Society's house in Lisbon. Take provisions, it's the far side of Gibraltar. She'll send you somewhere damp first, she does that with everybody. She asks for Voyage 10, and yours is {0}. That comes by itself, with the miles. And you're not married to them. The other two would still have you, right up to the oath."
+     }
+    ],
+    "Answers": [
+     {
+      "Text": "Thank you, Verne.",
+      "To": "done",
+      "Remember": "company-astrolabe"
+     }
+    ]
+   },
+   {
+    "Id": "genoa",
+    "Says": "Ottavio Morosco, in the house of the Black Pennant in Genoa. Don't tell him how brave you were. Everybody tells him that. And you're not married to them. The other two would still have you, right up to the oath.",
+    "Instead": [
+     {
+      "When": "short-blackpennant",
+      "Says": "Ottavio Morosco, in the house of the Black Pennant in Genoa. Don't tell him how brave you were. Everybody tells him that. He asks for Sea Battle 10, and yours is {0}. That comes by itself, with every fight at sea. And you're not married to them. The other two would still have you, right up to the oath."
+     }
+    ],
+    "Answers": [
+     {
+      "Text": "Thank you, Verne.",
+      "To": "done",
+      "Remember": "company-blackpennant"
+     }
+    ]
+   },
+   {
+    "Id": "none",
+    "Says": "Good. I'll tell them. They'll be sorry for about a minute each, and then it's lunch. Here, this is for listening, and you did listen. The doors stay where they are, in London, Lisbon and Genoa. If you walk through one in ten years, nobody will ask what kept you.",
+    "Instead": [
+     {
+      "When": "!heard-eic&!heard-astrolabe&!heard-blackpennant",
+      "Says": "All right. I'll tell them. They'll be sorry for about a minute each, and then it's lunch. Here, this is yours either way, it was never for signing. The doors stay where they are, in London, Lisbon and Genoa. If you walk through one in ten years, nobody will ask what kept you."
+     }
+    ],
+    "Answers": [
+     {
+      "Text": "Thank you, Verne.",
+      "To": "done",
+      "Remember": "company-refused"
+     }
+    ]
+   }
+  ],
+  "Done": "There. I counted it twice.",
+  "Source": "reborn addition [docs/design/tutorial-companies.md, B; the owner's order of 2026-12-27]; pay between its neighbours 760 and 761"
+ },
+ {
+  "Id": 9640003,
+  "Category": "Story",
+  "Name": "A Name in a Book",
+  "Kind": "Join",
+  "Giver": 28047,
+  "Target": 898011,
+  "TalkAt": 28047,
+  "Follows": 9640002,
+  "When": "company-eic&!member",
+  "Journal": "I told Verne London. Amira Haddad of the East India Company has a camp outside Istanbul and gives new people their first errand. They ask for Eloquence 10. There is no hurry, and it is not for good before the oath at rank 7.",
+  "OfferTalk": [
+   {
+    "Id": "start",
+    "Says": "Your note about London was on my table again this morning. Do you want it back? The house is still there, and so is the book.",
+    "Answers": [
+     {
+      "Text": "Yes, please.",
+      "To": "accept"
+     },
+     {
+      "Text": "No. I'll stay my own captain.",
+      "To": "away"
+     },
+     {
+      "Text": "Another time.",
+      "To": "leave"
+     }
+    ]
+   },
+   {
+    "Id": "away",
+    "Says": "Then I'll light the lamp with it. If you think about it once more, the door is where it was.",
+    "Answers": [
+     {
+      "Text": "Thank you, Verne.",
+      "To": "done",
+      "Remember": "company-refused"
+     }
+    ]
+   }
+  ],
+  "Waiting": "No hurry. The book has been lying there for years, it can lie a bit longer.",
+  "DoneTalk": [
+   {
+    "Id": "start",
+    "Says": "No hurry. The book has been lying there for years, it can lie a bit longer.",
+    "Answers": [
+     {
+      "Text": "I've thought about it. I'll stay my own captain.",
+      "To": "stay"
+     },
+     {
+      "Text": "I'm on my way.",
+      "To": "leave"
+     }
+    ]
+   },
+   {
+    "Id": "stay",
+    "Says": "Then stay it. You've been paid, and I don't take things back. If you think about it once more, the door is where it was.",
+    "Answers": [
+     {
+      "Text": "Thank you, Verne.",
+      "To": "done",
+      "Remember": "company-refused"
+     }
+    ]
+   }
+  ],
+  "Done": "Your name is in the book. Verne in Athens would like to see the coat.",
+  "Source": "reborn addition [docs/design/tutorial-companies.md, B; the owner's order of 2026-12-27]; pays nothing"
+ },
+ {
+  "Id": 9640004,
+  "Category": "Story",
+  "Name": "A Name in a Book",
+  "Kind": "Join",
+  "Giver": 28047,
+  "Target": 898101,
+  "TalkAt": 28047,
+  "Follows": 9640002,
+  "When": "company-astrolabe&!member",
+  "Journal": "I told Verne Lisbon. Beatriz Arroyo takes people on in the Astrolabe Society's house, by the tower on the square. They ask for Voyage 10. There is no hurry, and it is not for good before the oath at rank 7.",
+  "OfferTalk": [
+   {
+    "Id": "start",
+    "Says": "Your note about Lisbon was on my table again this morning. Do you want it back? The house is still there, and so is the book.",
+    "Answers": [
+     {
+      "Text": "Yes, please.",
+      "To": "accept"
+     },
+     {
+      "Text": "No. I'll stay my own captain.",
+      "To": "away"
+     },
+     {
+      "Text": "Another time.",
+      "To": "leave"
+     }
+    ]
+   },
+   {
+    "Id": "away",
+    "Says": "Then I'll light the lamp with it. If you think about it once more, the door is where it was.",
+    "Answers": [
+     {
+      "Text": "Thank you, Verne.",
+      "To": "done",
+      "Remember": "company-refused"
+     }
+    ]
+   }
+  ],
+  "Waiting": "No hurry. The book has been lying there for years, it can lie a bit longer.",
+  "DoneTalk": [
+   {
+    "Id": "start",
+    "Says": "No hurry. The book has been lying there for years, it can lie a bit longer.",
+    "Answers": [
+     {
+      "Text": "I've thought about it. I'll stay my own captain.",
+      "To": "stay"
+     },
+     {
+      "Text": "I'm on my way.",
+      "To": "leave"
+     }
+    ]
+   },
+   {
+    "Id": "stay",
+    "Says": "Then stay it. You've been paid, and I don't take things back. If you think about it once more, the door is where it was.",
+    "Answers": [
+     {
+      "Text": "Thank you, Verne.",
+      "To": "done",
+      "Remember": "company-refused"
+     }
+    ]
+   }
+  ],
+  "Done": "Your name is in the book. Verne in Athens would like to see the coat.",
+  "Source": "reborn addition [docs/design/tutorial-companies.md, B; the owner's order of 2026-12-27]; pays nothing"
+ },
+ {
+  "Id": 9640005,
+  "Category": "Story",
+  "Name": "A Name in a Book",
+  "Kind": "Join",
+  "Giver": 28047,
+  "Target": 898201,
+  "TalkAt": 28047,
+  "Follows": 9640002,
+  "When": "company-blackpennant&!member",
+  "Journal": "I told Verne Genoa. Ottavio Morosco signs people on in the house of the Black Pennant. They ask for Sea Battle 10. There is no hurry, and it is not for good before the oath at rank 7.",
+  "OfferTalk": [
+   {
+    "Id": "start",
+    "Says": "Your note about Genoa was on my table again this morning. Do you want it back? The house is still there, and so is the book.",
+    "Answers": [
+     {
+      "Text": "Yes, please.",
+      "To": "accept"
+     },
+     {
+      "Text": "No. I'll stay my own captain.",
+      "To": "away"
+     },
+     {
+      "Text": "Another time.",
+      "To": "leave"
+     }
+    ]
+   },
+   {
+    "Id": "away",
+    "Says": "Then I'll light the lamp with it. If you think about it once more, the door is where it was.",
+    "Answers": [
+     {
+      "Text": "Thank you, Verne.",
+      "To": "done",
+      "Remember": "company-refused"
+     }
+    ]
+   }
+  ],
+  "Waiting": "No hurry. The book has been lying there for years, it can lie a bit longer.",
+  "DoneTalk": [
+   {
+    "Id": "start",
+    "Says": "No hurry. The book has been lying there for years, it can lie a bit longer.",
+    "Answers": [
+     {
+      "Text": "I've thought about it. I'll stay my own captain.",
+      "To": "stay"
+     },
+     {
+      "Text": "I'm on my way.",
+      "To": "leave"
+     }
+    ]
+   },
+   {
+    "Id": "stay",
+    "Says": "Then stay it. You've been paid, and I don't take things back. If you think about it once more, the door is where it was.",
+    "Answers": [
+     {
+      "Text": "Thank you, Verne.",
+      "To": "done",
+      "Remember": "company-refused"
+     }
+    ]
+   }
+  ],
+  "Done": "Your name is in the book. Verne in Athens would like to see the coat.",
+  "Source": "reborn addition [docs/design/tutorial-companies.md, B; the owner's order of 2026-12-27]; pays nothing"
+ }
+]

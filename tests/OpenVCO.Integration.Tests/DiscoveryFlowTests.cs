@@ -377,9 +377,12 @@ public sealed class DiscoveryFlowTests
         Assert.Equal(1, OnServer(_ => session.DiscoveryGrade));
 
         int telescopeSlot = OnServer(_ => session.Character.Bags![ViewId.BagEquip].Single(slot => slot.Value.Name == telescope).Key);
+        // the starter ship is too small for it: refused, it stays in the bag
+        string refusal = OnServer(_ => session.TelescopeRefusal(telescope))!;
         player.UseItem(ViewId.BagEquip, telescopeSlot);
-        Assert.True(await player.PumpUntilAsync(() => OnServer(_ => session.Character.Bags![ViewId.Equipped].Values.Any(item => item.Name == telescope)), Wait));
-        Assert.Equal(1, OnServer(_ => session.DiscoveryGrade)); // still the starter ship
+        Assert.True(await player.PumpUntilAsync(() => Heard(player, refusal), Wait), "the telescope was not refused on the starter ship");
+        Assert.DoesNotContain(OnServer(_ => session.Character.Bags![ViewId.Equipped].Values.Select(item => item.Name).ToList()), name => name == telescope);
+        Assert.Equal(1, OnServer(_ => session.DiscoveryGrade));
         var (x, z) = OnServer(context =>
         {
             session.ActiveShip.Model = 2011034; // level 2 (Armed Patrol Ship)
@@ -387,6 +390,8 @@ public sealed class DiscoveryFlowTests
             var grid = SceneNavigation.ForMovement(context.Settings.ResourcePath, whale.Scene, atSea: true)!;
             return ClientSession.Afloat(grid, whale.X, whale.Z)!.Value;
         });
+        player.UseItem(ViewId.BagEquip, telescopeSlot);
+        Assert.True(await player.PumpUntilAsync(() => OnServer(_ => session.Character.Bags![ViewId.Equipped].Values.Any(item => item.Name == telescope)), Wait), "not worn on a ship that is good enough");
         Assert.Equal(2, OnServer(_ => session.DiscoveryGrade));
         await GoAsync(player, whale.Scene, ship: true);
         await TeleportAsync(player, x, z);

@@ -46,6 +46,8 @@ namespace OpenVCO.Bots.Navigation
         private int _retries;
         private double _issuedAt;
         private int _reissues;
+        // the whole way was handed over at once: the ship is under way to its last point
+        private bool _wholeWay;
         // the point last ordered: the waypoint, or a point beside a storm that lies in between
         private float _aimX, _aimZ;
         private double _stormLookAt;
@@ -62,6 +64,7 @@ namespace OpenVCO.Bots.Navigation
         private int _travelSceneAtPlan;
         private AtlasLink? _link;
         private double _linkStartedAt;
+        private LegClock? _coastClock;
         private int _linkStage;
         private int _sailNpc;
 
@@ -81,6 +84,10 @@ namespace OpenVCO.Bots.Navigation
         public int GridPaths { get; private set; }
         public int LinksTaken { get; private set; }
         public int SailOffs { get; private set; }
+
+        /// <summary>Journeys that ended ashore because the ship could not put to sea (a wreck, a refusal, no Docker), all told. The brain
+        /// and the player's trade route compare it with an earlier reading, so that nobody asks the Docker for ever.</summary>
+        public int SailRefusals { get; private set; }
         public int Landings { get; private set; }
 
         /// <summary>The goal of the current in-scene move, if any.</summary>
@@ -302,8 +309,22 @@ namespace OpenVCO.Bots.Navigation
         private void Issue()
         {
             if (_waypoint >= _path.Count) return;
-            (_aimX, _aimZ) = AimRoundStorms();
-            _client.MoveTo(_aimX, _aimZ);
+            _wholeWay = false;
+            int left = _path.Count - _waypoint;
+            if (left > 1 && left <= 31 && _see.AtSea && !PortDirectory.IsHighSeas(_see.SceneId))
+            {
+                // off a coast the whole way at once: sent from corner to corner she came to rest at each, and brought her bow round
+                // for the next at a crawl; off Genoa, where eight corners lie close together, that took her more than four minutes
+                _client.FollowPath(_path.GetRange(_waypoint, left));
+                _waypoint = _path.Count - 1;
+                (_aimX, _aimZ) = _path[_waypoint];
+                _wholeWay = true;
+            }
+            else
+            {
+                (_aimX, _aimZ) = AimRoundStorms();
+                _client.MoveTo(_aimX, _aimZ);
+            }
             _issuedAt = _see.Now;
             _reissues = 0;
             MovesIssued++;
@@ -362,12 +383,14 @@ namespace OpenVCO.Bots.Navigation
                     Status = NavStatus.Arrived;
                     return Status;
                 }
-                if (dropped && now - _issuedAt > 1.0 + _reissues && _reissues < 2)
+                if (dropped && !_wholeWay && now - _issuedAt > 1.0 + _reissues && _reissues < 2)
                 {
                     int again = _reissues + 1;
                     Issue();
                     _reissues = again;
                 }
+                // on the whole way the last point may lie farther off for a while (round a cape): under way is progress
+                if (_wholeWay && _see.IsMoving) _lastProgressAt = now;
                 if (left < _lastDistance - 0.2f)
                 {
                     _lastDistance = left;
@@ -383,7 +406,8 @@ namespace OpenVCO.Bots.Navigation
                         LastFailure = $"stuck at ({x:F1}, {z:F1}) going to ({_goalX:F1}, {_goalZ:F1})";
                         return Status;
                     }
-                    Plan(useGrid: _retries % 2 == 0);
+                    // broken off on the whole way (stopped, or steered elsewhere by hand): round the land again from here first
+                    Plan(useGrid: _retries % 2 == 0 || _wholeWay && _retries == 1);
                 }
             }
             return Status;
@@ -411,22 +435,53 @@ namespace OpenVCO.Bots.Navigation
         /// <summary>
         /// A travel goal inside a walk-in exit of its own scene is moved just outside it: the server takes every exit a ship
         /// stops in, so a goal there bounced the bot back through the link it came by (soak: the trader went "Birthplace
-        /// sea" / "Back: Birthplace sea" every 2 s for 15 minutes).
+        /// sea" / "Back: Birthplace sea" every 2 s for 15 minutes). A ship needs way to stop, a walker does not: on land only
+        /// a goal within the exit itself is moved. The wide berth of the sea took people, crosses and boards beside a gate out
+        /// of reach (the First Plate in the Genoa cave: the walk ended 6 m from a cross that is dug from 3 m).
         /// </summary>
-        private (float X, float Z) OutsideExits(int scene, float x, float z)
+        public static (float X, float Z) OutsideExits(WorldAtlas atlas, int scene, float x, float z)
         {
-            foreach (AtlasLink link in _see.Atlas.LinksFrom(scene))
+            bool sea = WorldAtlas.IsSeaKind(atlas.KindOf(scene));
+            foreach (AtlasLink link in atlas.LinksFrom(scene))
             {
                 if (link.Sail || link.Radius <= 0f) continue;
                 float dx = x - link.X, dz = z - link.Z;
                 float distance = (float)Math.Sqrt(dx * dx + dz * dz);
-                float clear = link.Radius * 1.5f + 6f;
+                float clear = sea ? link.Radius * 1.5f + 6f : link.Radius + 0.3f;
                 if (distance >= clear) continue;
                 if (distance < 0.05f) { dx = 1f; dz = 0f; distance = 1f; }
                 x = link.X + dx / distance * clear;
                 z = link.Z + dz / distance * clear;
             }
             return (x, z);
+        }
+
+        /// <summary>
+        /// Where to stand for somebody no way leads to: the nearest spot within <paramref name="most"/> of him that the walker
+        /// reaches. A tavern keeper stands in a pocket of open floor behind the bar, closed on every side; one talks to him
+        /// across it. The goal itself when a way leads there or nothing better is found.
+        /// </summary>
+        public static (float X, float Z) Beside(NavGrid grid, float fromX, float fromZ, float x, float z, float most = 5f)
+        {
+            if (grid.FindPath(fromX, fromZ, x, z) != null) return (x, z);
+            int tries = 0;
+            for (float r = 0.8f; r <= most; r += 0.4f)
+                for (int k = 0; k < 16; k++)
+                {
+                    double angle = k * Math.PI / 8;
+                    float px = x + (float)Math.Cos(angle) * r, pz = z + (float)Math.Sin(angle) * r;
+                    // a spot in the same closed pocket is no better, and quickly told
+                    if (!grid.IsWalkable(px, pz) || grid.FindPath(x, z, px, pz, 2000) != null) continue;
+                    if (grid.FindPath(fromX, fromZ, px, pz) != null) return (px, pz);
+                    if (++tries >= 8) return (x, z);
+                }
+            return (x, z);
+        }
+
+        private void FailSailing(string why)
+        {
+            SailRefusals++;
+            FailTravel(why);
         }
 
         private void FailTravel(string why)
@@ -463,7 +518,8 @@ namespace OpenVCO.Bots.Navigation
                 {
                     _link = null;
                     _finalLeg = true;
-                    (float goalX, float goalZ) = OutsideExits(scene, _travelX.Value, _travelZ.Value);
+                    (float goalX, float goalZ) = OutsideExits(_see.Atlas, scene, _travelX.Value, _travelZ.Value);
+                    if (_see.OnLand && Grid is { } ground) (goalX, goalZ) = Beside(ground, _see.Position.X, _see.Position.Z, goalX, goalZ);
                     _travelX = goalX;
                     _travelZ = goalZ;
                     GoTo(goalX, goalZ, 2f);
@@ -503,6 +559,7 @@ namespace OpenVCO.Bots.Navigation
                 _link = route[0].Link;
                 _linkStage = 0;
                 _linkStartedAt = now;
+                _coastClock = null;
                 _sailNpc = 0;
                 _sailRefusals = 0;
                 _doorTries = 0;
@@ -512,6 +569,13 @@ namespace OpenVCO.Bots.Navigation
             // A high-seas leg can take many minutes. Only count the time since it last made way.
             bool sailingToMark = _link!.Id > 0 && _see.AtSea && scene / 1000 == 1000;
             if (sailingToMark && _linkStage != 0 && _see.IsMoving) _linkStartedAt = now;
+            // off a coast she may be slow (torn sails, few hands): time runs anew as long as she comes nearer
+            if (!sailingToMark && _link.Id > 0 && _linkStage == 2 && _see.AtSea)
+            {
+                float distance = _see.DistanceTo(_link.X, _link.Z);
+                _coastClock ??= new LegClock(now, distance);
+                if (!_coastClock.Over(now, distance)) _linkStartedAt = Math.Max(_linkStartedAt, now - 200);
+            }
             if (now - _linkStartedAt > 240)
             {
                 FailTravel($"gave up on {_link} after 240 s");
@@ -519,7 +583,7 @@ namespace OpenVCO.Bots.Navigation
             }
             AtlasLink link = _link!;
             if (link.Id < 0) ComeAshore(link, now);
-            else if (link.Sail && !_see.AtSea && _see.ShipWrecked) FailTravel(WreckFailure);
+            else if (link.Sail && !_see.AtSea && _see.ShipWrecked) FailSailing(WreckFailure);
             else if (link.Sail && !_see.AtSea) SailOff(link, now);
             else if (sailingToMark) SailToMark(link, now);
             else WalkInto(link, now);
@@ -529,6 +593,12 @@ namespace OpenVCO.Bots.Navigation
         {
             float radius = Math.Max(link.Radius, 0.5f);
             float inside = _see.DistanceTo(link.X, link.Z);
+            // The door has its price: the player answers himself, no route pays for him.
+            if (_linkStage >= 2 && _see.PriceAsked is { } price && price.Time >= _doorAskedAt)
+            {
+                FailTravel($"{link.Name}: {price.Text}");
+                return;
+            }
             switch (_linkStage)
             {
                 case 0:
@@ -665,8 +735,10 @@ namespace OpenVCO.Bots.Navigation
         public static bool IsDoorRefusal(string text)
             => text.IndexOf("is closed", StringComparison.OrdinalIgnoreCase) >= 0
                || text.IndexOf("way is closed", StringComparison.OrdinalIgnoreCase) >= 0
-               || text.StartsWith("You need the ", StringComparison.Ordinal)
+               // "You need the Grave Key." is "You need Grave Key." once it was German, Spanish or Turkish
+               || text.StartsWith("You need ", StringComparison.Ordinal)
                || text.StartsWith("Passing costs ", StringComparison.Ordinal)
+               || text.StartsWith("The guard asks ", StringComparison.Ordinal)
                || text.StartsWith("Colonies are reached", StringComparison.Ordinal);
         // The 30-second lock after an attack is not a refusal: it is waited out at the door (FightLockSeconds, stage 5).
         // Walking out and back into the door every few seconds had stopped the player's auto-attack each time while the
@@ -683,7 +755,7 @@ namespace OpenVCO.Bots.Navigation
                     {
                         // Walk to the link spot and look again (the docker stands next to the berth).
                         if (Status != NavStatus.Moving) GoTo(link.X, link.Z, 3f);
-                        if (Status == NavStatus.Arrived) FailTravel("no docker to sail off with in " + _see.SceneId);
+                        if (Status == NavStatus.Arrived) FailSailing("no docker to sail off with in " + _see.SceneId);
                         return;
                     }
                     _sailNpc = docker.Id;
@@ -701,30 +773,19 @@ namespace OpenVCO.Bots.Navigation
                         _client.Stop();
                         _hasGoal = false;
                         _dialogueBefore = _see.LastDialogueAt;
-                        _client.Interact(docker);
-                        _issuedAt = now;
-                        _linkStage = 2;
-                    }
-                    else if (Status == NavStatus.Failed) _linkStage = 0;
-                    break;
-                }
-                case 2:
-                {
-                    if (_see.LastDialogueAt > _dialogueBefore && _see.World.Dialogue != null && _see.World.Dialogue.ObjectId == _sailNpc)
-                    {
-                        int option = SailOption(_see.World.Dialogue);
-                        if (option == 0)
-                        {
-                            FailTravel("the docker offers no way to sail");
-                            return;
-                        }
-                        _dialogueBefore = _see.LastDialogueAt;
-                        _client.ChooseOption(_sailNpc, option);
+                        // No talk: it would hand in the tasks that end with him, and his menu may stand behind other pages. The shipyard's
+                        // "Sail off" is the same departure, so one number does for everyone the atlas lists with "Sail".
+                        _client.ChooseOption(_sailNpc, (int)DialogueAction.Sail);
                         SailOffs++;
+                        if (_sailRefusals == 0)
+                        {
+                            _sailAskedAt = now;
+                            _sailAnswered = false;
+                        }
                         _issuedAt = now;
                         _linkStage = 3;
                     }
-                    else if (now - _issuedAt > 4) _linkStage = 1;
+                    else if (Status == NavStatus.Failed) _linkStage = 0;
                     break;
                 }
                 case 3:
@@ -736,13 +797,14 @@ namespace OpenVCO.Bots.Navigation
                             ? (int)DialogueAction.SailHighSea : (int)DialogueAction.SailOffshore;
                         if (choices.Entries.Any(line => line.Type == DialogueEntry.Option && line.Number == destination))
                         {
+                            _sailAnswered = true;
                             _client.ChooseOption(_sailNpc, destination);
                             _issuedAt = now;
                         }
                     }
                     if (_see.ShipWrecked)
                     {
-                        FailTravel(WreckFailure);
+                        FailSailing(WreckFailure);
                         return;
                     }
                     if (now - _issuedAt > 6)
@@ -752,8 +814,13 @@ namespace OpenVCO.Bots.Navigation
                         if (++_sailRefusals >= 3)
                         {
                             _sailRefusals = 0;
+                            if (!_sailAnswered && _see.LastSystemTextAt < _sailAskedAt)
+                            {
+                                FailSailing(NoAnswer); // a server that wants a talk first, or a person out of reach
+                                return;
+                            }
                             string last = _see.RecentSystemText.Count > 0 ? _see.RecentSystemText[_see.RecentSystemText.Count - 1] : "";
-                            FailTravel("could not sail off: " + last);
+                            FailSailing("could not sail off: " + last);
                             return;
                         }
                         _linkStage = 0;
@@ -765,22 +832,14 @@ namespace OpenVCO.Bots.Navigation
         /// <summary>LastFailure when the server refused to sail because the ship is a wreck.</summary>
         public const string WreckFailure = "the ship is a wreck";
 
+        /// <summary>LastFailure when nobody answered the wish to sail, three times.</summary>
+        public const string NoAnswer = "the Docker does not answer";
+
         private int _sailRefusals;
+        private double _sailAskedAt;
+        private bool _sailAnswered;
         private double _dialogueBefore;
         private bool _finalLeg;
-
-        private static int SailOption(NpcDialogueMessage dialogue)
-        {
-            foreach (DialogueLine line in dialogue.Entries)
-                if (line.Type == DialogueEntry.Option && line.Number == (int)DialogueAction.Sail) return line.Number;
-            foreach (DialogueLine line in dialogue.Entries)
-            {
-                if (line.Type != DialogueEntry.Option) continue;
-                string text = line.Text.ToLowerInvariant();
-                if (text.StartsWith("sail off") || text.StartsWith("set sail") || text == "sail") return line.Number;
-            }
-            return 0;
-        }
 
         private void ComeAshore(AtlasLink link, double now)
         {

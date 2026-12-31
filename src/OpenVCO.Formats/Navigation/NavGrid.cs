@@ -71,7 +71,7 @@ namespace OpenVCO.Formats.Navigation
         {
             const float cell = 0.5f;
             float minX = float.MaxValue, minZ = float.MaxValue, maxX = float.MinValue, maxZ = float.MinValue, minY = float.MaxValue, maxY = float.MinValue;
-            foreach ((Vector3 a, Vector3 b, Vector3 c) in room.Walk)
+            foreach ((Vector3 a, Vector3 b, Vector3 c) in room.Floor)
                 foreach (Vector3 p in new[] { a, b, c })
                 {
                     minX = Math.Min(minX, p.X); maxX = Math.Max(maxX, p.X); minZ = Math.Min(minZ, p.Z); maxZ = Math.Max(maxZ, p.Z);
@@ -702,7 +702,7 @@ namespace OpenVCO.Formats.Navigation
         /// rocks, piers; helper, camera-patch and water models skipped), world frame. At sea this is the land.</summary>
         public static List<(Vector3 A, Vector3 B, Vector3 C)> LandTriangles(ResourceLocator locator, int sceneId)
         {
-            if (Scenes.Rooms.Get(sceneId) is Scenes.RoomFile room) return new List<(Vector3 A, Vector3 B, Vector3 C)>(room.Walk);
+            if (Scenes.Rooms.Get(sceneId) is Scenes.RoomFile room) return new List<(Vector3 A, Vector3 B, Vector3 C)>(room.Floor);
             var result = new List<(Vector3, Vector3, Vector3)>();
             string? sceneFile = locator.FindScene(sceneId);
             if (sceneFile == null) return result;

@@ -220,6 +220,20 @@ public sealed class MoveBagItemCommand : ITextCommand
     }
 }
 
+/// <summary>FitShipCell &lt;view&gt; &lt;index&gt; &lt;cell&gt; &lt;article&gt;: an article dropped on a cell of the ship window (view 10), from a bag or
+/// ship page or from another of its cells (ClientSession.AuxiliaryCells).</summary>
+public sealed class FitShipCellCommand : ITextCommand
+{
+    public IEnumerable<string> Names => ["FitShipCell"];
+
+    public bool Execute(ClientSession session, string[] words)
+    {
+        if (words.Length != 5 || !Arguments.Numbers(words[..4], 3, out int[] values)) return false;
+        session.FitShipCell(values[0], values[1], values[2], words[4]);
+        return true;
+    }
+}
+
 /// <summary>Cursor commands: HandTo a (wear the held article; i/A/I are not supported) and Chuck (drop the held article back).</summary>
 public sealed class HandToCommand : ITextCommand
 {

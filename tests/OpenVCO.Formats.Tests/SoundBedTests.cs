@@ -111,6 +111,7 @@ public class SoundBedTests
         Assert.False(SoundBed.Wanted("SE4012", true));
         Assert.True(SoundBed.Wanted("SE4007", true));
         Assert.True(SoundBed.Wanted("SE4011", false));
+        Assert.True(SoundBed.Wanted("SE5255", false));
         Assert.False(SoundBed.Wanted("SE4013", false));
         Assert.True(SoundBed.Crowd("SE4011"));
     }

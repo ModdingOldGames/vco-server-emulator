@@ -1,0 +1,123 @@
+{
+  "Articles": {
+    "OVR1601": {
+      "Name": "Cork-Cutter's Falchion",
+      "Like": "IDName00000400",
+      "Note": "A broad blade that goes through bark and stops before the wood. That's a question of the wrist. The falchion only helps.",
+      "Set": {
+        "NeedSkillLevel": 26,
+        "Binding": 1,
+        "AddAT": 29,
+        "AddHitRatio": 18,
+        "AddMaxHP": 150,
+        "AddCritical": 5
+      }
+    },
+    "OVR1602": {
+      "Name": "Paymaster's Sword",
+      "Like": "IDName00000354",
+      "Note": "Issued to the third company, to be handed back at the end of the war. Which war, it doesn't say.",
+      "Set": {
+        "NeedSkillLevel": 26,
+        "Binding": 1,
+        "AddAT": 23,
+        "AddParry": 10,
+        "AddHitRatio": 15,
+        "AddMaxHP": 150
+      }
+    },
+    "OVR1603": {
+      "Name": "Drove Road Coat",
+      "Like": "IDName00000677",
+      "Note": "Brown wool, very thick, with a pocket on the inside that's just big enough for a lamb. It smells of the last one.",
+      "Set": {
+        "NeedSkillLevel": 26,
+        "Binding": 1,
+        "AddDF": 44,
+        "AddMaxHP": 160,
+        "AddAT": 11,
+        "AddDodgeRatio": 21
+      }
+    },
+    "OVR1604": {
+      "Name": "Cork-Cutter's Cap",
+      "Like": "OVR472",
+      "Note": "Red wool with a crown of cork under it. Branches fall in the wood. So do men with axes, sometimes, out of trees.",
+      "Set": {
+        "NeedSkillLevel": 26,
+        "AddDF": 18,
+        "Binding": 1,
+        "AddMaxHP": 160
+      }
+    },
+    "OVR1605": {
+      "Name": "Recipe: Cork Soles",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "The outline of a foot, and an arrow: this way the cork grows. Under it is written: ask first which foot.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1606": {
+      "Name": "Recipe: Almond Nougat",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Honey, almonds and a strong arm. Stir until it's done, it says. When it's done, it says further down, you'll no longer be able to stir.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1610": {
+      "Name": "Cork Bark",
+      "Photo": 190183,
+      "Price": 60,
+      "Note": "A curved piece, as light as a promise. The tree is growing another one already.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1611": {
+      "Name": "Pair of Cork Soles",
+      "Photo": 110203,
+      "Price": 320,
+      "Sp": 85,
+      "Note": "For one pair of boots, and one long road. After ten steps they know you. After a thousand you've forgotten them, and that's the idea.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR1612": {
+      "Name": "Almond Nougat",
+      "Photo": 191702,
+      "Price": 240,
+      "Heal": 250,
+      "Note": "Hard, white and sweet. In the mountains it's broken with the hammer that also does the horseshoes.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

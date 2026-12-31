@@ -1,0 +1,177 @@
+# Tourane 4: a stony mountain pass in drifting fog, a flat stone with incense, carrying baskets full of white salt in a row, one overturned, pale patches on the wet ground
+use ../pieces.txt
+use pieces.txt
+trail 1994404 tourane-salt
+title Above the Clouds
+size 60 60 60 60
+seed 9907
+climate annam
+hour 9
+haze 0.8
+music 1006_1.ogg
+state fight off|on|won
+state gang there|gone
+weather mist 0.45
+sound SE4055 0 0 60
+hills 0.4 10
+hump -20 6 17 9
+hump 20 8 17 10
+hump -26 -20 18 7
+hump 26 -18 18 7
+hump -22 34 20 10
+hump 24 36 20 9
+far 3
+level 0 0 7.5 soft=4
+hump 0 46 24 -6
+layer meadow SCENE/kxj021.bmp metres=6
+layer lush SCENE/ays001.bmp metres=7 patch=10,0.25
+layer turf SCENE/mahs027.bmp metres=6 patch=9,0.18
+layer earth SCENE/dlbl011.bmp metres=6 patch=8,0.3
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ015.bmp metres=6 slope=0.75,1.15 side=yes
+tint 0.86,0.9,0.94
+spot earth 0 1 7 share=0.7
+grass 4 1.8 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,earth,cliff patch=7,0.7 tint=0.8,0.94,0.68
+path 3.2 : 3 -44 | 3 -28 | 1 -14 | 0 -4 | 0 6 | -2 18 | -1 34
+set stone 2.4 4.4 turn=-14
+  box SCENE/JQ015.bmp 0 -0.2 0 2.4 0.62 1.3 rough=0.06 metres=2.6 tint=0.8,0.8,0.76
+  box SCENE/JQ015.bmp 0.2 -0.1 0.9 1.2 1.1 0.5 rough=0.08 lean=6 metres=2.6 tint=0.74,0.74,0.7 block=no
+  lathe SCENE/dlbl011.bmp -0.7 0.42 -0.2 sides=10 metres=0.5 tint=0.8,0.6,0.46 block=no : 0.05 0 | 0.075 0.03 | 0.07 0.1 | 0.05 0.1 | 0 0.08
+  box SCENE/JQ004.bmp -0.725 0.5 -0.2 0.008 0.26 0.008 lean=-5 metres=0.3 tint=0.66,0.36,0.26 block=no
+  box SCENE/JQ004.bmp -0.7 0.5 -0.2 0.008 0.26 0.008 lean=0 metres=0.3 tint=0.66,0.36,0.26 block=no
+  box SCENE/JQ004.bmp -0.675 0.5 -0.2 0.008 0.26 0.008 lean=5 metres=0.3 tint=0.66,0.36,0.26 block=no
+  lamp smoke -0.7 0.82 -0.2 0.4 0.4
+end
+set ga-36_-26 -3.6 -2.6 turn=80
+  lathe SCENE/assd006.bmp -0.85 0 0 sides=14 metres=0.6 tint=0.86,0.72,0.5 block=no : 0.22 0 | 0.34 0.16 | 0.36 0.32 | 0.33 0.32 | 0.3 0.2 | 0 0.2
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp -0.85 0.2 0 sides=12 metres=0.6 rough=0.02 tint=0.86,0.85,0.82 block=no : 0.3 0 | 0.22 0.12 | 0.08 0.22 | 0 0.24
+  box SCENE/ays031.bmp -1 0.3 0 0.012 0.55 0.012 metres=1 block=no
+  box SCENE/ays031.bmp -0.7 0.3 0 0.012 0.55 0.012 metres=1 block=no
+  lathe SCENE/assd006.bmp 0.85 0 0 sides=14 metres=0.6 tint=0.86,0.72,0.5 block=no : 0.22 0 | 0.34 0.16 | 0.36 0.32 | 0.33 0.32 | 0.3 0.2 | 0 0.2
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp 0.85 0.2 0 sides=12 metres=0.6 rough=0.02 tint=0.86,0.85,0.82 block=no : 0.3 0 | 0.22 0.12 | 0.08 0.22 | 0 0.24
+  box SCENE/ays031.bmp 0.7 0.3 0 0.012 0.55 0.012 metres=1 block=no
+  box SCENE/ays031.bmp 1 0.3 0 0.012 0.55 0.012 metres=1 block=no
+  box SCENE/di03.bmp 0 0.03 0.55 2.1 0.03 0.07 metres=0.8 tint=1,0.9,0.5 block=no
+end
+set ga-44_2 -4.4 0.2 turn=86
+  lathe SCENE/assd006.bmp -0.85 0 0 sides=14 metres=0.6 tint=0.86,0.72,0.5 block=no : 0.22 0 | 0.34 0.16 | 0.36 0.32 | 0.33 0.32 | 0.3 0.2 | 0 0.2
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp -0.85 0.2 0 sides=12 metres=0.6 rough=0.02 tint=0.86,0.85,0.82 block=no : 0.3 0 | 0.22 0.12 | 0.08 0.22 | 0 0.24
+  box SCENE/ays031.bmp -1 0.3 0 0.012 0.55 0.012 metres=1 block=no
+  box SCENE/ays031.bmp -0.7 0.3 0 0.012 0.55 0.012 metres=1 block=no
+  lathe SCENE/assd006.bmp 0.85 0 0 sides=14 metres=0.6 tint=0.86,0.72,0.5 block=no : 0.22 0 | 0.34 0.16 | 0.36 0.32 | 0.33 0.32 | 0.3 0.2 | 0 0.2
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp 0.85 0.2 0 sides=12 metres=0.6 rough=0.02 tint=0.86,0.85,0.82 block=no : 0.3 0 | 0.22 0.12 | 0.08 0.22 | 0 0.24
+  box SCENE/ays031.bmp 0.7 0.3 0 0.012 0.55 0.012 metres=1 block=no
+  box SCENE/ays031.bmp 1 0.3 0 0.012 0.55 0.012 metres=1 block=no
+  box SCENE/di03.bmp 0 0.03 0.55 2.1 0.03 0.07 metres=0.8 tint=1,0.9,0.5 block=no
+end
+set ga-42_30 -4.2 3 turn=76
+  lathe SCENE/assd006.bmp -0.85 0 0 sides=14 metres=0.6 tint=0.86,0.72,0.5 block=no : 0.22 0 | 0.34 0.16 | 0.36 0.32 | 0.33 0.32 | 0.3 0.2 | 0 0.2
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp -0.85 0.2 0 sides=12 metres=0.6 rough=0.02 tint=0.86,0.85,0.82 block=no : 0.3 0 | 0.22 0.12 | 0.08 0.22 | 0 0.24
+  box SCENE/ays031.bmp -1 0.3 0 0.012 0.55 0.012 metres=1 block=no
+  box SCENE/ays031.bmp -0.7 0.3 0 0.012 0.55 0.012 metres=1 block=no
+  lathe SCENE/assd006.bmp 0.85 0 0 sides=14 metres=0.6 tint=0.86,0.72,0.5 block=no : 0.22 0 | 0.34 0.16 | 0.36 0.32 | 0.33 0.32 | 0.3 0.2 | 0 0.2
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp 0.85 0.2 0 sides=12 metres=0.6 rough=0.02 tint=0.86,0.85,0.82 block=no : 0.3 0 | 0.22 0.12 | 0.08 0.22 | 0 0.24
+  box SCENE/ays031.bmp 0.7 0.3 0 0.012 0.55 0.012 metres=1 block=no
+  box SCENE/ays031.bmp 1 0.3 0 0.012 0.55 0.012 metres=1 block=no
+  box SCENE/di03.bmp 0 0.03 0.55 2.1 0.03 0.07 metres=0.8 tint=1,0.9,0.5 block=no
+end
+set ga-32_56 -3.2 5.6 turn=64
+  lathe SCENE/assd006.bmp -0.85 0 0 sides=14 metres=0.6 tint=0.86,0.72,0.5 block=no : 0.22 0 | 0.34 0.16 | 0.36 0.32 | 0.33 0.32 | 0.3 0.2 | 0 0.2
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp -0.85 0.2 0 sides=12 metres=0.6 rough=0.02 tint=0.86,0.85,0.82 block=no : 0.3 0 | 0.22 0.12 | 0.08 0.22 | 0 0.24
+  box SCENE/ays031.bmp -1 0.3 0 0.012 0.55 0.012 metres=1 block=no
+  box SCENE/ays031.bmp -0.7 0.3 0 0.012 0.55 0.012 metres=1 block=no
+  lathe SCENE/assd006.bmp 0.85 0 0 sides=14 metres=0.6 tint=0.86,0.72,0.5 block=no : 0.22 0 | 0.34 0.16 | 0.36 0.32 | 0.33 0.32 | 0.3 0.2 | 0 0.2
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp 0.85 0.2 0 sides=12 metres=0.6 rough=0.02 tint=0.86,0.85,0.82 block=no : 0.3 0 | 0.22 0.12 | 0.08 0.22 | 0 0.24
+  box SCENE/ays031.bmp 0.7 0.3 0 0.012 0.55 0.012 metres=1 block=no
+  box SCENE/ays031.bmp 1 0.3 0 0.012 0.55 0.012 metres=1 block=no
+  box SCENE/di03.bmp 0 0.03 0.55 2.1 0.03 0.07 metres=0.8 tint=1,0.9,0.5 block=no
+end
+set tipped -1.4 1.6 turn=30
+  lathe SCENE/assd006.bmp 0 0.02 0 sides=14 lie=yes turn=200 metres=0.6 tint=0.86,0.72,0.5 block=no : 0.22 0 | 0.34 0.16 | 0.36 0.32 | 0.33 0.32 | 0.3 0.2 | 0 0.2
+end
+set h1 -1.3 1 turn=0
+  box SCENE/602/201/hanghai2ayssnow006.bmp -0.239 0.014 0.34 0.21 0.006 0.072 metres=1 tint=0.8,0.8,0.78  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp -0.281 0.014 0.27 0.378 0.006 0.072 metres=1 tint=0.8,0.8,0.78  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp -0.155 0.014 0.2 0.546 0.006 0.072 metres=1 tint=0.8,0.8,0.78  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp -0.071 0.014 0.13 0.462 0.006 0.072 metres=1 tint=0.8,0.8,0.78  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp 0.37 0.014 0.13 0.084 0.006 0.072 metres=1 tint=0.8,0.8,0.78  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp -0.092 0.014 0.06 0.588 0.006 0.072 metres=1 tint=0.8,0.8,0.78  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp 0.391 0.014 0.06 0.21 0.006 0.072 metres=1 tint=0.8,0.8,0.78  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp -0.134 0.014 -0.01 0.588 0.006 0.072 metres=1 tint=0.8,0.8,0.78  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp 0.391 0.014 -0.01 0.21 0.006 0.072 metres=1 tint=0.8,0.8,0.78  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp -0.176 0.014 -0.08 0.588 0.006 0.072 metres=1 tint=0.8,0.8,0.78  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp 0.37 0.014 -0.08 0.084 0.006 0.072 metres=1 tint=0.8,0.8,0.78  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp -0.134 0.014 -0.15 0.504 0.006 0.072 metres=1 tint=0.8,0.8,0.78  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp 0.286 0.014 -0.15 0.168 0.006 0.072 metres=1 tint=0.8,0.8,0.78  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp -0.155 0.014 -0.22 0.378 0.006 0.072 metres=1 tint=0.8,0.8,0.78  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp 0.328 0.014 -0.22 0.168 0.006 0.072 metres=1 tint=0.8,0.8,0.78  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp -0.092 0.014 -0.29 0.084 0.006 0.072 metres=1 tint=0.8,0.8,0.78  block=no
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp 0 -0.02 0 sides=12 metres=0.7 rough=0.03 tint=0.84,0.83,0.8 block=no : 0.26 0 | 0.161 0.09 | 0.062 0.16 | 0 0.17
+end
+set h2 3 -2.6 turn=0
+  box SCENE/602/201/hanghai2ayssnow006.bmp 0.169 0.014 0.22 0.042 0.006 0.072 metres=1 tint=0.62,0.62,0.6  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp -0.125 0.014 0.15 0.294 0.006 0.072 metres=1 tint=0.62,0.62,0.6  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp 0.19 0.014 0.15 0.252 0.006 0.072 metres=1 tint=0.62,0.62,0.6  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp 0.001 0.014 0.08 0.546 0.006 0.072 metres=1 tint=0.62,0.62,0.6  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp 0.064 0.014 0.01 0.504 0.006 0.072 metres=1 tint=0.62,0.62,0.6  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp 0.127 0.014 -0.06 0.462 0.006 0.072 metres=1 tint=0.62,0.62,0.6  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp 0.106 0.014 -0.13 0.336 0.006 0.072 metres=1 tint=0.62,0.62,0.6  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp 0.064 0.014 -0.2 0.168 0.006 0.072 metres=1 tint=0.62,0.62,0.6  block=no
+end
+set h3 1.6 7 turn=0
+  box SCENE/602/201/hanghai2ayssnow006.bmp 0.028 0.014 0.35 0.252 0.006 0.072 metres=1 tint=0.56,0.56,0.53  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp -0.077 0.014 0.28 0.378 0.006 0.072 metres=1 tint=0.56,0.56,0.53  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp -0.035 0.014 0.21 0.462 0.006 0.072 metres=1 tint=0.56,0.56,0.53  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp 0.028 0.014 0.14 0.672 0.006 0.072 metres=1 tint=0.56,0.56,0.53  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp 0.007 0.014 0.07 0.798 0.006 0.072 metres=1 tint=0.56,0.56,0.53  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp 0.028 0.014 0 0.756 0.006 0.072 metres=1 tint=0.56,0.56,0.53  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp -0.245 0.014 -0.07 0.21 0.006 0.072 metres=1 tint=0.56,0.56,0.53  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp 0.049 0.014 -0.07 0.21 0.006 0.072 metres=1 tint=0.56,0.56,0.53  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp 0.28 0.014 -0.07 0.168 0.006 0.072 metres=1 tint=0.56,0.56,0.53  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp -0.245 0.014 -0.14 0.21 0.006 0.072 metres=1 tint=0.56,0.56,0.53  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp 0.028 0.014 -0.14 0.168 0.006 0.072 metres=1 tint=0.56,0.56,0.53  block=no
+  box SCENE/602/201/hanghai2ayssnow006.bmp -0.266 0.014 -0.21 0.252 0.006 0.072 metres=1 tint=0.56,0.56,0.53  block=no
+end
+set ro0 6.4 2 turn=0
+  box SCENE/JQ005.bmp -0.576 -0.616 -0.07 0.544 1.277 1.129 turn=-15.438 lean=39.517 rough=0.144 metres=2.2 tint=0.72,0.72,0.68
+  box SCENE/JQ005.bmp -0.109 -0.616 0.209 0.446 1.613 1.072 turn=1.868 lean=32.768 rough=0.144 metres=2.2 tint=0.72,0.72,0.68 block=no
+  box SCENE/JQ005.bmp 0.198 -0.616 0.235 0.348 1.411 0.762 turn=-2.162 lean=27.416 rough=0.144 metres=2.2 tint=0.72,0.72,0.68 block=no
+  box SCENE/JQ005.bmp 0.645 -0.616 0.055 0.25 1.075 0.686 turn=-18.815 lean=23.391 rough=0.144 metres=2.2 tint=0.72,0.72,0.68 block=no
+end
+set ro1 -7.4 8 turn=50
+  box SCENE/JQ005.bmp -0.648 -0.693 0.048 0.612 1.436 1.726 turn=16.444 lean=40.771 rough=0.162 metres=2.2 tint=0.72,0.72,0.68
+  box SCENE/JQ005.bmp -0.161 -0.693 0.127 0.502 1.814 1.446 turn=-16.21 lean=30.343 rough=0.162 metres=2.2 tint=0.72,0.72,0.68 block=no
+  box SCENE/JQ005.bmp 0.274 -0.693 0.173 0.392 1.588 0.901 turn=-18.653 lean=25.411 rough=0.162 metres=2.2 tint=0.72,0.72,0.68 block=no
+  box SCENE/JQ005.bmp 0.718 -0.693 -0.257 0.282 1.21 0.804 turn=1.908 lean=26.39 rough=0.162 metres=2.2 tint=0.72,0.72,0.68 block=no
+end
+set ro2 7.4 8.4 turn=100
+  box SCENE/JQ005.bmp -0.72 -0.77 0.196 0.68 1.596 1.825 turn=8.326 lean=42.026 rough=0.18 metres=2.2 tint=0.72,0.72,0.68
+  box SCENE/JQ005.bmp -0.213 -0.77 0.021 0.558 2.016 1.381 turn=5.711 lean=27.918 rough=0.18 metres=2.2 tint=0.72,0.72,0.68 block=no
+  box SCENE/JQ005.bmp 0.25 -0.77 0.09 0.435 1.764 1.05 turn=4.856 lean=23.405 rough=0.18 metres=2.2 tint=0.72,0.72,0.68 block=no
+  box SCENE/JQ005.bmp 0.79 -0.77 -0.04 0.313 1.344 0.653 turn=-17.369 lean=29.389 rough=0.18 metres=2.2 tint=0.72,0.72,0.68 block=no
+end
+set ro3 -7.6 -6 turn=150
+  box SCENE/JQ005.bmp -0.54 -0.577 -0.197 0.51 1.197 1.299 turn=0.208 lean=43.281 rough=0.135 metres=2.2 tint=0.72,0.72,0.68
+  box SCENE/JQ005.bmp -0.081 -0.577 -0.074 0.418 1.512 0.866 turn=-12.367 lean=25.493 rough=0.135 metres=2.2 tint=0.72,0.72,0.68 block=no
+  box SCENE/JQ005.bmp 0.242 -0.577 -0.009 0.326 1.323 0.824 turn=-11.635 lean=43.4 rough=0.135 metres=2.2 tint=0.72,0.72,0.68 block=no
+  box SCENE/JQ005.bmp 0.611 -0.577 0.154 0.235 1.008 0.517 turn=3.353 lean=32.388 rough=0.135 metres=2.2 tint=0.72,0.72,0.68 block=no
+end
+set ro4 6.6 -7 turn=200
+  box SCENE/JQ005.bmp -0.504 -0.539 -0.085 0.476 1.117 1.148 turn=-7.91 lean=22.536 rough=0.126 metres=2.2 tint=0.72,0.72,0.68
+  box SCENE/JQ005.bmp -0.097 -0.539 -0.153 0.39 1.411 0.994 turn=9.554 lean=23.068 rough=0.126 metres=2.2 tint=0.72,0.72,0.68 block=no
+  box SCENE/JQ005.bmp 0.182 -0.539 -0.08 0.305 1.235 0.803 turn=11.875 lean=41.395 rough=0.126 metres=2.2 tint=0.72,0.72,0.68 block=no
+  box SCENE/JQ005.bmp 0.575 -0.539 -0.104 0.219 0.941 0.508 turn=-15.924 lean=35.387 rough=0.126 metres=2.2 tint=0.72,0.72,0.68 block=no
+end
+scatter mango-low,jungle-low 16 0 4 40 beyond=13 keep=5 apart=5 size=0.24,0.36
+scatter tuft,fan-palm,scrub 34 0 0 34 beyond=9 keep=3 apart=2 size=0.4,0.9 block=no
+place entrance 3 -20 -6
+place packmaster -1.8 -9 20
+place carrier -2.6 -.8 140
+place young -2.2 2.8 150
+place leader 1.6 2.6 195
+place foe1 -.4 5.4 180
+place foe2 4.6 1 220
+place foe3 3.6 6.4 200
+thing salt -.6 -.4 .9 kind=look
+thing stone 4.2 3.2 .9 kind=look
+fight 0 -3 8

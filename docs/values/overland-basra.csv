@@ -1,0 +1,22 @@
+area,location,key,value,client070,period,bbo,class,source,reason,decided
+overland,data/game/overland/articles/basra.json,Articles.OVR12301.Set.NeedSkillLevel,68,-,-,-,reborn-addition,docs/design/expeditions.md,"reed-cutter's sword: the level of the country; else the values of IDName00000361",2026-12-28
+overland,data/game/overland/articles/basra.json,Articles.OVR12302.Set.NeedSkillLevel,68,-,-,-,reborn-addition,docs/design/expeditions.md,"palm climber's falchion: the level of the country; else the values of IDName00000403",2026-12-28
+overland,data/game/overland/articles/basra.json,Articles.OVR12304.Set.NeedSkillLevel,68,-,-,-,reborn-addition,docs/design/expeditions.md,"buffalo herdsman's cloak: the level of the country; else the values of the suit IDName00000695",2026-12-28
+overland,data/game/overland/articles/basra.json,Articles.OVR12305.Set.NeedSkillLevel,68,-,-,-,reborn-addition,docs/design/expeditions.md,"reed weaver's cap: the level of the country; else the values of OVR475",2026-12-28
+overland,data/game/overland/articles/basra.json,Articles.OVR12306.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"recipe, found on the road only; as in Athens",2026-12-28
+overland,data/game/overland/articles/basra.json,Articles.OVR12307.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"recipe, found on the road only; as in Athens",2026-12-28
+overland,data/game/overland/articles/basra.json,Articles.OVR12310.Price,120,-,-,-,reborn-addition,docs/design/expeditions.md,"silver fish: as the Seed Pot of Archedemos in Athens",2026-12-28
+overland,data/game/overland/articles/basra.json,Articles.OVR12311.Price,60,-,-,-,reborn-addition,docs/design/expeditions.md,"reed mat: a find worth a few minutes; as the Sack of Lime",2026-12-28
+overland,data/game/overland/articles/basra.json,Articles.OVR12313.Price,200,-,-,-,reborn-addition,docs/design/expeditions.md,"fish and rice: as the honey cake of Athens",2026-12-28
+overland,data/game/overland/articles/basra.json,Articles.OVR12313.Heal,200,-,-,-,reborn-addition,docs/design/expeditions.md,"hit points of a cake; the low healing potion gives 150",2026-12-28
+overland,data/game/overland/articles/basra.json,Articles.OVR12312.Price,300,-,-,-,reborn-addition,docs/design/expeditions.md,"cream with date syrup: as the olive soap of Athens",2026-12-28
+overland,data/game/overland/articles/basra.json,Articles.OVR12312.Sp,60,-,-,-,reborn-addition,docs/design/expeditions.md,"stamina of a sweet; the low recovery potion gives 100",2026-12-28
+overland,data/game/overland/articles/basra.json,Articles.OVR12314.Price,120,-,-,-,reborn-addition,docs/design/expeditions.md,"the King's third cushion: as the Seed Pot of Archedemos in Athens",2026-12-28
+overland,data/game/overland/articles/basra.json,Articles.OVR12315.Price,120,-,-,-,reborn-addition,docs/design/expeditions.md,"the dog copied out: as the Seed Pot of Archedemos in Athens",2026-12-28
+overland,data/game/overland/articles/basra.json,Articles.OVR12316.Price,120,-,-,-,reborn-addition,docs/design/expeditions.md,"brick with a king's name: as the Seed Pot of Archedemos in Athens",2026-12-28
+overland,data/game/overland/recipes/basra.json,{Name=OVR12312}.SkillLevel,8,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/basra.json,{Name=OVR12312}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/basra.json,{Name=OVR12312}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/basra.json,{Name=OVR12313}.SkillLevel,8,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/basra.json,{Name=OVR12313}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/basra.json,{Name=OVR12313}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-28

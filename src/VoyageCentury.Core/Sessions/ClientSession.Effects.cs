@@ -71,11 +71,11 @@ public sealed partial class ClientSession
     /// <summary>A passive stunt's trigger chance with the passive-chance bonuses ("Passive Skill Hap") of buffs.</summary>
     public int PassiveChance(int percent) => percent <= 0 ? 0 : percent * (100 + Math.Max(-100, BuffEffect("PassivePercent"))) / 100;
 
-    /// <summary>Critical strike: buffs' and route passives' critical chance (x CriticalDamagePercent) [server: the sheet's Shocking Strike row].</summary>
+    /// <summary>Critical strike: the critical chance of buffs, route passives and worn gear (x CriticalDamagePercent) [server: the sheet's Shocking Strike row].</summary>
     private bool RollCritical(int targetResist = 0)
-        => CombatRules.Chance(Math.Clamp(BuffEffect("CritPercent") - targetResist, 0, 100));
+        => CombatRules.Chance(Math.Clamp(BuffEffect("CritPercent") + GearEffect(GearEffects.Critical) - targetResist, 0, 100));
 
-    /// <summary>Damage this player takes after "damage taken" buffs, the axe passive's reduction and shields.</summary>
+    /// <summary>Damage this player takes after "damage taken" buffs, the axe passive's reduction, worn gear and shields.</summary>
     public int ReduceTaken(int taken)
     {
         // a guarding item skill is used when the blow comes and HP is already low (ClientSession.ItemSkills.cs)
@@ -83,7 +83,7 @@ public sealed partial class ClientSession
         int percent = BuffEffect("DamageTakenPercent") - BuffEffect("DamageReducePercent");
         // Enhanced Soul of Saber: N % less damage while Soul of Saber is up.
         if (StateActive("IsUSFalchion4")) percent -= (int)RouteValue("WORK_USKILL_DHZJ");
-        taken = CombatRules.Taken(taken, percent);
+        taken = CombatRules.Taken(taken, percent, GearEffect(GearEffects.Reduction));
         foreach (ActiveBuff buff in _buffs.Values.Where(b => b.Definition.Effect("Shield") > 0).ToList())
         {
             int shield = buff.Definition.Effect("Shield") * buff.ShieldPercent / 100;

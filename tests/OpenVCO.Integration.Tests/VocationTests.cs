@@ -131,6 +131,37 @@ public sealed class VocationTests
         Assert.Equal(132, favoured.KillShare(330, "SKILL_SHOT", 3));
     }
 
+    /// <summary>Owner decision 2026-12-30: in the dungeons the ordinary ones pay 1.5 times, the strong ones and bosses twice.</summary>
+    [Client070InstallFact]
+    public void A_dungeon_monster_pays_more_vocation_and_a_strong_one_twice()
+    {
+        MonsterTable all = Context.Data.Monsters;
+        // a story's own people (StoryMonsters) and the tame animals of the pet catchers are no residents: they pay the usual share
+        static bool Resident(MonsterDefinition m) => m.Bounty == null && m.KillExp > 0 && m.SummonedBy.Length == 0 && m.Id < StoryMonsters.First && !m.Name.StartsWith("Tamable ", StringComparison.Ordinal);
+        MonsterDefinition[] In(int scene) => all.InScene(scene).Where(Resident).ToArray();
+        foreach (int scene in Rules.Dungeons.Scenes)
+        {
+            Assert.NotEmpty(In(scene));
+            Assert.All(In(scene), m => Assert.Contains(m.VocationPercent, new[] { 150, 200 }));
+            _output.WriteLine($"{scene}: " + string.Join(", ", In(scene).Select(m => $"{m.Name} {m.VocationPercent}").Distinct()));
+        }
+        void Pays(int scene, int percent, params string[] names) => Assert.All(names, name => Assert.All(In(scene).Where(m => m.Name == name).DefaultIfEmpty(), m => Assert.Equal(percent, m?.VocationPercent)));
+        Pays(1508008, 200, "Gobbling Frog", "Mutant Frog");
+        Pays(1508018, 150, "Lizard", "Black Bat");
+        Pays(1508018, 200, "Vampire Bat", "Giant Lizard", "Dragon Lizard");
+        Pays(1505005, 150, "Dry Skeleton");
+        Pays(1505005, 200, "Skeleton Swordsman");
+        Pays(1505007, 200, "Skeletal Knight", "Minotaur");
+        Pays(1503018, 200, "Caveman Sorcerer", "Caveman Chieftain");
+        Pays(1058021, 150, "Guardian Elf Tiger", "Swordsman Golum");
+        // neither the open country, nor the islands played as one clear, nor whoever comes for a treasure
+        Assert.All(all.Values.Where(m => !Rules.Dungeons.Scenes.Contains(m.Scene) || !Resident(m)), m => Assert.Equal(100, m.VocationPercent));
+        Assert.DoesNotContain(Rules.Dungeons.Scenes, s => s / 100 is 16010 or 16021);
+        MonsterDefinition dry = In(1505005).First(m => m.Name == "Dry Skeleton"), sword = In(1505005).First(m => m.Name == "Skeleton Swordsman");
+        Assert.Equal(dry.KillExp * 45L / 100 * 3 / 2, Rules.KillShare(dry, "SKILL_SHOT", 5), 1.0);
+        Assert.Equal(sword.KillExp * 30L / 100 * 2, Rules.KillShare(sword, "SKILL_SWORD", 5), 1.0);
+    }
+
     /// <summary>
     /// Owner decision 2026-12-21 (slow journey): the BBO curve (round(L³ x 389/13)) is cheaper than the old 50·(L-1)³, so kills
     /// pay 30 % (old 40 %) and skill / gathering EXP counts 74 % (old 100 %): the kill EXP and the skill EXP a captain needs for

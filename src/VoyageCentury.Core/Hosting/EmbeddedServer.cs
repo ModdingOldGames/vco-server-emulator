@@ -127,6 +127,8 @@ public sealed class EmbeddedServer : IAsyncDisposable
     {
         options ??= new EmbeddedServerOptions();
         cancellationToken.ThrowIfCancellationRequested();
+        // numbers in sentences read 100,000 on every machine, as the client writes them: not 100.000 or 100 000 after the Windows region
+        System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
         if (options.ConfigureLogging)
         {
             Log.ConsoleLevel = settings.Logging.ConsoleLevel;
@@ -162,12 +164,22 @@ public sealed class EmbeddedServer : IAsyncDisposable
         var accounts = new AccountRepository(new JsonAccountBackend(
             settings.Resolve(settings.AccountsFile),
             settings.Resolve(settings.LegacyCharactersFile)));
+        accounts.ImproveMadePieces(settings.IsBotAccount, RecipeBook.For(settings), data.Rules.Economy.FineWork.Least);
         accounts.MarkOwnedFullPrice(settings.IsBotAccount);
         accounts.SettleDrawings(settings.IsBotAccount, data.Rules.Economy.SilverCap,
             (character, craft) => data.Creation.Skills.IndexOf(craft) is >= 0 and var id ? character.Skills.FirstOrDefault(skill => skill.Id == id)?.Level ?? 0 : character.LearnedSkills.GetValueOrDefault(craft),
             RecipeBook.For(settings));
         var context = new ServerContext(settings, data, accounts);
-        accounts.Synchronize = write => { lock (context.World.Sync) write(); };
+        // counts the log lines written under the world lock for the health line (the last server started counts)
+        Log.UnderWorldLock = () => Monitor.IsEntered(context.World.Sync);
+        accounts.Synchronize = write =>
+        {
+            lock (context.World.Sync)
+            {
+                using Sessions.WorldHealth.Hold hold = context.World.Health.Enter("account save");
+                write();
+            }
+        };
         // Its own steps for old lots (OwnedFullPrice, DrawingRefund), before anybody can log in; under the lock the saves wait for,
         // so that no other thread writes halfway through them.
         lock (context.World.Sync) Systems070Directory.Of(context);
@@ -228,9 +240,11 @@ public sealed class EmbeddedServer : IAsyncDisposable
             lock (Context.World.Sync)
             {
                 FarmDirectory.Of(Context).Touch();
-                Context.Accounts.FlushLast();
+                // the ground and the market are written with the characters: due first, then the last write
                 GroundDirectory.Of(Context).Flush();
-                Economy.MarketLedger.Of(Context).SaveIfDirty();
+                Economy.MarketLedger.Of(Context).TouchIfDirty();
+                if (!Context.Accounts.FlushLast())
+                    Log.Error(Tag, "The last save before the stop failed: what changed since the last good save is not on the disk (the reason is above).");
             }
             if (!AtomicFile.Settle(TimeSpan.FromSeconds(2)))
                 Log.Warn(Tag, "A save file is held by another program. Its new version lies beside it and is read at the next start.");

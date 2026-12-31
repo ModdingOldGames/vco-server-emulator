@@ -335,6 +335,8 @@ public sealed partial class SeaWorld
         session.Character.SeaBattleReturn = null;
         _stormCalmUntil[session.Name] = Now + StormRules.CalmSeconds * 1000L;
         _leaveButton.Remove(session);
+        // behind the Sea Mermaid nobody has come through a storm
+        if (session.EndStorm()) session.Deed("storm");
         session.Send(UiPackets.CanLeaveGroup(LeaveGroupState.Hidden), "(leave button hidden)");
         Log.Info("Sea", $"{session.Name} leaves the storm (copy {storm.Copy.Id})");
         if (float.IsNaN(x)) session.Travel(map);

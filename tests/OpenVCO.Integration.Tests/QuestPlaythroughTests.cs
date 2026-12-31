@@ -78,6 +78,7 @@ public sealed class QuestPlaythroughTests
     {
         if (quest.MoveRequired > 0) return "skip: alliance escort";
         if (quest.Company.Length > 0) return "skip: played by CompanyStoryTests";
+        if (quest.Kind is QuestKind.Hear or QuestKind.Join or QuestKind.Expedition) return "skip: played by TutorialStepsTests";
         if (quest.Kind == QuestKind.Discovery) return "skip: discovery";
         if (quest.Event.Length > 0 && !s.EventActive(quest.Event) && context.Data.Events.Find(quest.Event) == null) return "skip: event window closed";
         CharacterRecord c = s.Character;
@@ -183,7 +184,7 @@ public sealed class QuestPlaythroughTests
                 break;
         }
         long before = s.Money;
-        s.OnNpcTalked(quest.ReturnTo);
+        s.HandInAndPay(quest);
         foreach ((string item, int amount) in given) if (s.Owned(item) > 0) s.TakeOwned(item, s.Owned(item), "(playthrough)");
         if (!s.QuestCompleted(quest.Id)) return $"fail: not handed in at NPC {quest.ReturnTo}";
         if (quest.Gold > 0 && s.Money < before + quest.Gold - Math.Max(quest.Fee, 0)) return $"fail: paid {s.Money - before} of {quest.Gold} silver";
@@ -215,7 +216,7 @@ public sealed class QuestPlaythroughTests
                 }
             }
             if (taken == 0 && owed.Values.Any(left => left > 0)) return $"fail: nothing more fits aboard after {trips - 1} trips";
-            s.OnNpcTalked(quest.ReturnTo);
+            s.HandInAndPay(quest);
         }
         if (!s.QuestCompleted(quest.Id)) return $"fail: not handed in at NPC {quest.ReturnTo} after {trips - 1} trips";
         if (slotBound && trips < 2) return "fail: an oversize quest was handed in at once";

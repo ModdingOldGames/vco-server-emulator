@@ -26,7 +26,8 @@ public sealed partial class ClientSession
     private sealed record WorkshopList(WorkshopRow[] Recipes, WorkshopHigher[] Higher);
     private sealed record WorkshopMaterial(string K, int N, int P, int Store, string Skill, int Level, List<WorkshopSource> From);
     private sealed record WorkshopRecipe(string K, string S, int L, int P, int Have, int Chance, long Exp, long FailExp, int Ms, int Sp, int Loss, bool Known,
-        string Drawing, List<WorkshopSource> From, string Tool, string ToolName, string Refusal, bool Busy, bool Soon, WorkshopMaterial[] Materials);
+        string Drawing, List<WorkshopSource> From, string Tool, string ToolName, string Refusal, bool Busy, bool Soon, WorkshopMaterial[] Materials,
+        int Fine, int FineMost); // weapons, outfits and hats: chance in percent of more than +1, and the most possible (0 = the article has no such points)
 
     public void ShowWorkshop()
     {
@@ -60,9 +61,11 @@ public sealed partial class ClientSession
             return new WorkshopMaterial(i.Name, i.Amount, Context.Data.PhotoOf(i.Name) is not 0 and int photo ? photo : own?.Photo ?? 0,
                 StoredCount(i.Name), own?.Category ?? "", own?.SkillLevel ?? 0, From(i.Name));
         }).ToArray();
+        int have = SkillLevel(recipe.Category), fineMost = Economy.ItemQuality.MostCraftBonus(Rule.Economy.FineWork, recipe.Name, have, recipe.SkillLevel);
         SendWorkshop("Recipe", new WorkshopRecipe(recipe.Name, recipe.Category, recipe.SkillLevel, CraftProduct(recipe).Photo, SkillLevel(recipe.Category), CraftChance(recipe),
             CraftExperience(recipe, true), CraftExperience(recipe, false), CraftTime(recipe), Recipes.Rules.SpCost, CraftLoss(recipe), known,
-            known ? "" : recipe.Drawing, known ? [] : From(recipe.Drawing), tool, toolName, CraftRefusal(recipe, false).Code, _craftJob != null, book == null, materials));
+            known ? "" : recipe.Drawing, known ? [] : From(recipe.Drawing), tool, toolName, CraftRefusal(recipe, false).Code, _craftJob != null, book == null, materials,
+            fineMost > 0 ? Rule.Economy.FineWork.Chance(have, recipe.SkillLevel) : 0, fineMost));
     }
 
     /// <summary>What lies in the warehouse and the shared storage: shown, but a craft takes only from the bag.</summary>
@@ -96,6 +99,7 @@ public sealed partial class ClientSession
             "Ship Armor" => "Ship armour",
             "Ship Chest" => "Ship chests",
             "Ship Part" => "Masts and helms",
+            "Pack" => "Packs for animals", // saddle, side packs and top roll of a pack animal (docs/design/packanimal.md)
             "Material" => recipe.Category == "SKILL_FOUNDRY" ? "Anchors" : "Cloth, sails and hawsers",
             _ => "Other",
         },
@@ -111,13 +115,6 @@ public sealed partial class ClientSession
     private int CraftLoss(RecipeDefinition recipe) => Recipes.FailureLossPercent(recipe);
 
     private int CraftTime(RecipeDefinition recipe) => Recipes.Rules.CraftMilliseconds(recipe, SkillLevel(recipe.Category));
-
-    /// <summary>Hit while something is being made: that stops nothing (0.70 has no such rule); the window, if shut, says so once a
-    /// series.</summary>
-    private void WorkGoesOn()
-    {
-        if (_craftJob != null) TellWorkshop("scCraftAttack");
-    }
 
     private void TellWorkshop(string words)
     {

@@ -425,7 +425,7 @@ public sealed partial class BountyDirectory
         string name = NameFrom(culture.Named(nature.Names), nature.Epithets, board, random);
         string story = StoryFrom(nature.Reasons, name, StoryPlace(scene), board, random);
         WildStats wild = WildAt(level);
-        int hp = Rules.LandHpPercent[difficulty], attack = Rules.LandAttack(level - Rules.LandLevelOffset[difficulty], difficulty), defence = Rules.LandDefencePercent[difficulty], dodge = 100;
+        int hp = Rules.LandHp(level - Rules.LandLevelOffset[difficulty], difficulty), attack = Rules.LandAttack(level - Rules.LandLevelOffset[difficulty], difficulty), defence = Rules.LandDefencePercent[difficulty], dodge = 100;
         string trait = "";
         switch (speciality)
         {

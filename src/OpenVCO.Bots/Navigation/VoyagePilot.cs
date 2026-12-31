@@ -488,7 +488,7 @@ namespace OpenVCO.Bots.Navigation
 
         private void OnSystem(SystemTextMessage message)
         {
-            string text = message.Text ?? "";
+            string text = _client.Notice(message.Text);
             if (State == VoyageState.Stopped && StopKind == VoyageStop.Encounter && _see.Now - StoppedAt < 3
                 && EncounterLines.Any(line => text.IndexOf(line, StringComparison.Ordinal) >= 0) && Reason.StartsWith("Pirates sighted", StringComparison.Ordinal))
             {

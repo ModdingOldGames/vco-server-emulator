@@ -91,7 +91,7 @@ public sealed class Audit070FixesTests
     public async Task The_celebrity_window_opens_before_its_rows_arrive()
     {
         using GameClient client = await JoinAsync("fixrich");
-        OnServer(client, s => { s.SetMoney(9_000_000); s.Save(); return 0; });
+        OnServer(client, s => { s.SetMoney(2_000_000_000 /* ahead of every captain other tests made rich */); s.Save(); return 0; });
         // The lists are a daily snapshot (research-070 secF #6): start a new day so the rich newcomer is ranked.
         ClientSession.ResetCelebritySnapshots(Context);
         Forget(client);

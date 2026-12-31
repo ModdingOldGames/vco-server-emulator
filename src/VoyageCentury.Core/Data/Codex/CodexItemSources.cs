@@ -105,7 +105,9 @@ public sealed partial class CodexBook
         foreach (string piece in rules.PieceItems)
         {
             if (rules.LandPieceDropPercent > 0)
-                Source(piece, ByTreasure, rules.LandPieceMinLevel > 0 ? $"On land creatures from level {rules.LandPieceMinLevel}: {Percent(rules.LandPieceDropPercent / kinds)} each" : $"On any land creature: {Percent(rules.LandPieceDropPercent / kinds)} each");
+                Source(piece, ByTreasure, $"On land creatures below level {rules.LandPieceHighLevel}: {Percent(rules.LandPieceDropPercent / kinds)}, on stronger ones {Percent(rules.LandPieceHighPercent / kinds)}; {rules.LandPieceAmount} at a time");
+            foreach (TreasurePieceKinds own in rules.LandPieceKinds)
+                Source(piece, ByTreasure, $"On {string.Join(", ", own.Names.Select(Name))}: {Percent(own.Percent / kinds)}; {rules.LandPieceAmount} at a time");
             if (rules.SeaPieceDropPercent > 0) Source(piece, ByTreasure, $"On any pirate or merchant ship you sink: {Percent(rules.SeaPieceDropPercent / kinds)} each");
             foreach (TreasureDrifter drifter in rules.Drifters)
                 Source(piece, ByTreasure, $"Salvaged from {Name(drifter.Name)} at sea: {Percent(drifter.PieceChancePercent / kinds)}, {Amount(Math.Max(1, drifter.PiecesMin), Math.Max(drifter.PiecesMin, drifter.PiecesMax))} at a time");
@@ -147,7 +149,7 @@ public sealed partial class CodexBook
     {
         foreach ((InstanceDefinition instance, MonsterDefinition boss) in FloorBosses())
             foreach (LootDrop drop in instance.FloorBossLoot)
-                Source(drop.Item, ByInstance, $"On {LinkTo("monster", _monsterGroupOf.GetValueOrDefault(boss.Id, ""), Name(boss.Name))} in a team copy of the {Name(instance.Name)}: {drop.ChancePercent}%");
+                Source(drop.Item, ByInstance, $"On {LinkTo("monster", _monsterGroupOf.GetValueOrDefault(boss.Id, ""), Name(boss.Name))} in your own copy of the {Name(instance.Name)}: {drop.ChancePercent}% (alone: only the first boss you defeat)");
         void Chest(string table, int scene)
         {
             foreach (LootDrop drop in _gameplay.LootTables.GetValueOrDefault(table) ?? [])

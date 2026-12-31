@@ -34,6 +34,8 @@ public sealed class QuestProgress
     /// <summary>When a step that has to wait (QuestDefinition.WaitDays) can be handed in, in Unix seconds. 0 = at once: steps
     /// without a wait, and those taken before there were waits (2026-12-25).</summary>
     public long ReadyAt { get; set; }
+    /// <summary>Treasures a map has already been led to for this task (ClientSession.QuestFinds): once each. Null in older saves.</summary>
+    public List<string>? Mapped { get; set; }
 }
 
 /// <summary>

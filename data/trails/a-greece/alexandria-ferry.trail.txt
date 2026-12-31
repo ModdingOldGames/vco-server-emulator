@@ -1,0 +1,109 @@
+# Alexandria 7, The Price in the Middle of the River: the deck of a broad ferry in the middle of the Nile, mast, gun, powder horn on a plank, both banks far away
+use ../pieces.txt
+use pieces.txt
+trail 1991307 alexandria-ferry
+title In the Middle of the Nile
+size 48 48
+seed 7507
+climate north-africa
+hour 15.4
+haze 0.18
+music 1006_1.ogg
+sound SE4052 0 0 60
+state horn dry|wet
+state fight off|on|won
+far 9
+level 0 -15 6.6 soft=0.8 up=1.4
+level 0 -12.5 6.6 soft=0.8
+level 0 -10 6.6 soft=0.8
+level 0 -7.5 6.6 soft=0.8
+level 0 -5 6.6 soft=0.8
+level 0 -2.5 6.6 soft=0.8
+level 0 0 6.6 soft=0.8
+level 0 2.5 6.6 soft=0.8
+level 0 5 6.6 soft=0.8
+level 0 7.5 6.6 soft=0.8
+level 0 10 6.6 soft=0.8
+layer turf SCENE/ylsd011.bmp metres=5
+layer deck SCENE/ays030.bmp metres=2
+spot deck 0 -15 14 share=1
+spot deck 0 -12.5 14 share=1
+spot deck 0 -10 14 share=1
+spot deck 0 -7.5 14 share=1
+spot deck 0 -5 14 share=1
+spot deck 0 -2.5 14 share=1
+spot deck 0 0 14 share=1
+spot deck 0 2.5 14 share=1
+spot deck 0 5 14 share=1
+spot deck 0 7.5 14 share=1
+spot deck 0 10 14 share=1
+path 3 layer=deck : 0 -15 | 0 0 | 0 8
+bounds : -6.1 -15.6 | 6.1 -15.6 | 6.1 9.6 | -6.1 9.6
+set nile 0 0 turn=0
+  box SCENE/water.bmp 0 -0.9 0 230 0.3 230 metres=9 tint=1.35,0.95,0.66 block=no
+end
+set deck 0 0 turn=0
+  box SCENE/ays030.bmp -6.5 -0.02 -3 0.49 0.06 26.4 metres=2.4 tint=1.15,1.0,0.85 block=no
+  box SCENE/ays030.bmp -5.98 -0.02 -3 0.49 0.06 26.4 metres=2.4 tint=1.0,0.88,0.75 block=no
+  box SCENE/ays030.bmp -5.46 -0.02 -3 0.49 0.06 26.4 metres=2.4 tint=1.25,1.1,0.92 block=no
+  box SCENE/ays030.bmp -4.94 -0.02 -3 0.49 0.06 26.4 metres=2.4 tint=1.15,1.0,0.85 block=no
+  box SCENE/ays030.bmp -4.42 -0.02 -3 0.49 0.06 26.4 metres=2.4 tint=1.0,0.88,0.75 block=no
+  box SCENE/ays030.bmp -3.9 -0.02 -3 0.49 0.06 26.4 metres=2.4 tint=1.25,1.1,0.92 block=no
+  box SCENE/ays030.bmp -3.38 -0.02 -3 0.49 0.06 26.4 metres=2.4 tint=1.15,1.0,0.85 block=no
+  box SCENE/ays030.bmp -2.86 -0.02 -3 0.49 0.06 26.4 metres=2.4 tint=1.0,0.88,0.75 block=no
+  box SCENE/ays030.bmp -2.34 -0.02 -3 0.49 0.06 26.4 metres=2.4 tint=1.25,1.1,0.92 block=no
+  box SCENE/ays030.bmp -1.82 -0.02 -3 0.49 0.06 26.4 metres=2.4 tint=1.15,1.0,0.85 block=no
+  box SCENE/ays030.bmp -1.3 -0.02 -3 0.49 0.06 26.4 metres=2.4 tint=1.0,0.88,0.75 block=no
+  box SCENE/ays030.bmp -0.78 -0.02 -3 0.49 0.06 26.4 metres=2.4 tint=1.25,1.1,0.92 block=no
+  box SCENE/ays030.bmp -0.26 -0.02 -3 0.49 0.06 26.4 metres=2.4 tint=1.15,1.0,0.85 block=no
+  box SCENE/ays030.bmp 0.26 -0.02 -3 0.49 0.06 26.4 metres=2.4 tint=1.0,0.88,0.75 block=no
+  box SCENE/ays030.bmp 0.78 -0.02 -3 0.49 0.06 26.4 metres=2.4 tint=1.25,1.1,0.92 block=no
+  box SCENE/ays030.bmp 1.3 -0.02 -3 0.49 0.06 26.4 metres=2.4 tint=1.15,1.0,0.85 block=no
+  box SCENE/ays030.bmp 1.82 -0.02 -3 0.49 0.06 26.4 metres=2.4 tint=1.0,0.88,0.75 block=no
+  box SCENE/ays030.bmp 2.34 -0.02 -3 0.49 0.06 26.4 metres=2.4 tint=1.25,1.1,0.92 block=no
+  box SCENE/ays030.bmp 2.86 -0.02 -3 0.49 0.06 26.4 metres=2.4 tint=1.15,1.0,0.85 block=no
+  box SCENE/ays030.bmp 3.38 -0.02 -3 0.49 0.06 26.4 metres=2.4 tint=1.0,0.88,0.75 block=no
+  box SCENE/ays030.bmp 3.9 -0.02 -3 0.49 0.06 26.4 metres=2.4 tint=1.25,1.1,0.92 block=no
+  box SCENE/ays030.bmp 4.42 -0.02 -3 0.49 0.06 26.4 metres=2.4 tint=1.15,1.0,0.85 block=no
+  box SCENE/ays030.bmp 4.94 -0.02 -3 0.49 0.06 26.4 metres=2.4 tint=1.0,0.88,0.75 block=no
+  box SCENE/ays030.bmp 5.46 -0.02 -3 0.49 0.06 26.4 metres=2.4 tint=1.25,1.1,0.92 block=no
+  box SCENE/ays030.bmp 5.98 -0.02 -3 0.49 0.06 26.4 metres=2.4 tint=1.15,1.0,0.85 block=no
+  box SCENE/ays030.bmp 6.5 -0.02 -3 0.49 0.06 26.4 metres=2.4 tint=1.0,0.88,0.75 block=no
+  box SCENE/ays030.bmp -6.75 -1.6 -3 0.3 2.35 27 metres=2 tint=1.0,0.9,0.8
+  box SCENE/wood_c0.bmp -6.75 0.7 -3 0.42 0.1 27 tint=0.6,0.76,0.82 block=no
+  box SCENE/ays030.bmp 6.75 -1.6 -3 0.3 2.35 27 metres=2 tint=1.0,0.9,0.8
+  box SCENE/wood_c0.bmp 6.75 0.7 -3 0.42 0.1 27 tint=0.6,0.76,0.82 block=no
+  box SCENE/ays030.bmp 0 -1.6 -16.4 13.8 2.35 0.3 metres=2
+  box SCENE/ays030.bmp 0 -1.6 10.4 13.8 2.35 0.3 metres=2
+  box SCENE/wood_c0.bmp 0 -0.1 6.4 0.3 10.5 0.3 tint=0.6,0.76,0.82
+  box SCENE/wood_c0.bmp 0 8.6 6.2 0.18 0.18 9 tint=0.6,0.76,0.82 turn=70 block=no
+  lathe SCENE/026/001/y002.bmp 0.35 7.9 6.15 sides=10 lie=yes turn=70 rough=0.05 metres=1.6 tint=1.7,1.6,1.4 block=no : 0.05 -4 | 0.3 -3.2 | 0.42 -1.5 | 0.36 0 | 0.44 1.4 | 0.3 3.2 | 0.05 4
+  box SCENE/wood_c0.bmp 0.24 1 6.16 0.09 1.7 0.09 tint=0.9,0.7,0.5 block=no
+  box SCENE/JQ004.bmp 0.24 2.4 6.1 0.05 1 0.05 metres=0.3 tint=0.6,0.6,0.65 block=no
+  box SCENE/JQ009.bmp 0.24 1.7 6.12 0.11 0.06 0.11 tint=1.7,1.4,0.5 block=no
+  box SCENE/water.bmp 1.3 0.05 6.2 1.5 0.03 1.3 metres=1 tint=0.8,0.85,0.7 block=no
+  box SCENE/wood_c0.bmp 1.3 0.1 6.2 0.3 0.06 1.1 tint=0.6,0.76,0.82 block=no when=horn=dry
+  lathe SCENE/ays030.bmp 1.3 0.16 6 sides=8 metres=0.4 tint=1.3,1.1,0.8 block=no when=horn=dry : 0.03 0 | 0.09 0.1 | 0.12 0.3 | 0.1 0.36
+  lathe SCENE/ays030.bmp 1.4 0.07 6 sides=8 lie=yes turn=60 metres=0.4 tint=1.0,0.8,0.6 block=no when=horn=wet : 0.03 0 | 0.09 0.1 | 0.12 0.3 | 0.1 0.36
+  box SCENE/wood_c0.bmp -3.9 0.35 -1 0.11 0.11 10 tint=0.6,0.76,0.82 block=no
+  box SCENE/wood_c0.bmp -3.9 -0.05 -5 0.3 0.4 0.2 tint=0.6,0.76,0.82 block=no
+  box SCENE/wood_c0.bmp -3.9 -0.05 3 0.3 0.4 0.2 tint=0.6,0.76,0.82 block=no
+  lathe SCENE/assd004.bmp 3.4 0 1.6 sides=9 metres=0.7 tint=0.75,0.6,0.42 rough=0.03 : 0.385 0 | 0.55 0.275 | 0.44 0.66 | 0.138 0.825 | 0.193 0.935
+  lathe SCENE/assd004.bmp 4 0 2.6 sides=9 metres=0.7 tint=0.75,0.6,0.42 rough=0.03 : 0.35 0 | 0.5 0.25 | 0.4 0.6 | 0.125 0.75 | 0.175 0.85
+  lathe SCENE/assd004.bmp 3.2 0 2.7 sides=9 metres=0.7 tint=0.75,0.6,0.42 rough=0.03 : 0.315 0 | 0.45 0.225 | 0.36 0.54 | 0.113 0.675 | 0.158 0.765
+  lathe SCENE/assd004.bmp 2.5 0 1.5 sides=10 metres=0.4 block=no : 0.18 0 | 0.24 0.12 | 0.2 0.32 | 0.14 0.3 | 0 0.2
+  lamp flames 2.5 0.25 1.5 0.2 0.5
+end
+scatter palm 40 0 0 95 beyond=48 keep=4 apart=6 size=0.4,0.65
+place entrance 0 -13.4 2
+place packmaster -2.6 -6.4 30
+place zuhdi 0.2 3.4 180
+foe zuhdi 0.2 3.4 180
+foe foe2 -3.0 2.4 150
+foe foe3 3.0 -1.0 215
+foe foe4 -2.6 -2.6 120
+foe foe5 2.6 -4.2 240
+place saadia 2.2 0.4 215
+thing gun 1.0 5.0 0.9 kind=look
+thing pole -3.0 0 1.0 kind=look
+fight 0 -2 6.2

@@ -171,8 +171,9 @@ Quality Armor Piercing / Canister / Chain Canister Ball: BBO tooltip hull / sail
 - Nets (itemprops.json): Inferior / Fishing Net / High-level: prices 600 / 17,000 / 70,000 = 17173 tool tiers = BBO
   (confirmed). Weight 1 -> **5**, durability 200 / 500 / 1,000 [no source] -> **250 / 350 / 500** [bbo-live]. BBO levels 1 / 4 / 7
   and "Fishing 1": our GatherLevelMax 3 / 7 / 0 already gates them; Level fields left at 1.
-- Telescope (IDName00004798): BBO blacksmiths: 300 silver, durability 30, ship level 2, Maneuverability 11, ship auxiliary
-  slot. Price 1,000 [estimate] -> **300**, durability **30**, NeedShipLevel **2** [bbo-live]. The other eight telescopes
+- Telescope (IDName00004798): BBO blacksmiths: 300 silver, durability 30, ship level 2, Maneuverability 11, "Gear
+  Position: Assistance" (the captain's own auxiliary cell, as for vessels and sewing kits; this note said the ship's until
+  2026-12-27, wrongly). Price 1,000 [estimate] -> **300**, durability **30**, NeedShipLevel **2** [bbo-live]. The other eight telescopes
   had 4,000..81,000 (1,000 x n^2) [estimate]; 0.70 has no price for them, so they take the BBO blacksmith prices
   (shop_survey.csv, 33 smiths each): Pilot **1,000**, Guerrilla **2,900**, Look Over **6,900**, Nightingale **21,800**,
   Dawn **34,500**, Dark Pupil **51,400**, Starry Night **73,100** [bbo-live]; High Wind (level 5)
@@ -199,7 +200,8 @@ article in our data.
 - Mines are merchant-ship equipment ("Level N Merchant ship", WikiHouse); attach / trigger distance per level (Mechanical
   10..19, Sticky 20..40). We use a Sea Battle level and twice the radius [server].
 - Tier-12 ships: the two secondary attributes at 61 (fitting requirement), not only the main attribute 100.
-- Telescope: ship requirement Maneuverability 11 (NeedShipLevel 2 is set).
+- Telescopes: done 2026-12-27, ship level and Maneuverability of all nine (itemprops.json NeedShipLevel / NeedShipMove).
+  High Wind 6 / 51 was read 10 times itself, it is not derived from the row.
 
 ## 4. Files
 

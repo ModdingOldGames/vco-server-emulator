@@ -119,7 +119,7 @@ public sealed partial class ClientSession
         GainReputation(fame);
         SendDiscoveries();
         SendQuestState();
-        SystemMessage($"{count} discovery record(s) authenticated: {silver} silver coins and {fame} reputation.");
+        SystemMessage($"{count} discovery record(s) authenticated: {silver:N0} silver coins and {fame} reputation.");
         Save();
     }
 }

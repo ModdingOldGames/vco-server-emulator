@@ -1,0 +1,50 @@
+[
+  {
+    "Name": "OVR13812",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 170314,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 35,
+    "Ingredients": [
+      {
+        "Name": "IDName00003440",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003411",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR13804",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): pumpkin sweet of Ulleung"
+  },
+  {
+    "Name": "OVR13813",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 170212,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 35,
+    "Ingredients": [
+      {
+        "Name": "IDName00003536",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003422",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR13805",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): seaweed soup of Ulleung"
+  }
+]

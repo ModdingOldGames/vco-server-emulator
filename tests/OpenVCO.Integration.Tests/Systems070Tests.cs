@@ -185,7 +185,7 @@ public sealed class Systems070Tests
         using GameClient a = await JoinAsync("sysfleeta");
         using GameClient b = await JoinAsync("sysfleetb");
         OnServer(a, s => Research070Helpers.FoundGuild(Context, s, "WolfGuild").Name);
-        a.Command("AskFleetOpen Seawolves");
+        await a.PayAsync(() => a.Command("AskFleetOpen Seawolves"));
         Assert.True(await HearAsync(a, "open the fleet Seawolves"), "fleet not opened");
         b.Command("JoinFleet Seawolves");
         Assert.True(await HearAsync(a, "asks to join"), "captain not told");
@@ -223,7 +223,7 @@ public sealed class Systems070Tests
         Assert.True(await HearAsync(buyer, "You buy 1"), "not bought");
         Assert.Equal(40_000, OnServer(buyer, s => s.Money));
         Assert.Equal(bank + 9_500, OnServer(seller, s => s.Character.Bank));
-        Assert.True(await HearAsync(seller, "sold for 10000"));
+        Assert.True(await HearAsync(seller, "sold for 10,000"));
     }
 
     [ClientInstallFact]

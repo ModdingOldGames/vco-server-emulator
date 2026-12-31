@@ -8,6 +8,7 @@ namespace VoyageCentury.Core.Sessions;
 
 public sealed partial class ClientSession
 {
+    /// <summary>Looks at a traveller who stands still before an arrival is given up.</summary>
     private const int MaxArrivalChecks = 40;
     private const float ArrivalSlack = 1.5f;
 
@@ -146,7 +147,8 @@ public sealed partial class ClientSession
         return true;
     }
 
-    private void UseLink(SceneLink link)
+    /// <param name="agreed">The silver he has said yes to (PayAtDoor).</param>
+    private void UseLink(SceneLink link, int agreed = 0)
     {
         _linkSerial++;
         // A stall keeps its owner in place: no door or exit while it is open (a click or an arrival watched before it opened).
@@ -181,16 +183,22 @@ public sealed partial class ClientSession
             RefuseAt(link, "Colonies are reached through a Colonial Minister (\"Go to our colony\").");
             return;
         }
-        if (!InstanceDirectory.Of(Context).Admit(this, link.TargetScene, link.Instance)) return;
-        if (link.Fee > 0)
+        int fee = FeeOf(link);
+        if (fee > agreed && Money >= fee)
         {
-            if (Money < link.Fee)
+            AskAtDoor(link, fee);
+            return;
+        }
+        if (!InstanceDirectory.Of(Context).Admit(this, link.TargetScene, link.Instance)) return;
+        if (fee > 0)
+        {
+            if (Money < fee)
             {
-                RefuseAt(link, link.Message.Length > 0 ? link.Message : $"Passing costs {link.Fee} silver coins.");
+                RefuseAt(link, link.Message.Length > 0 ? link.Message : $"Passing costs {fee:N0} silver coins.");
                 return;
             }
-            SetMoney(Money - link.Fee);
-            SystemMessage($"You pay {link.Fee} silver coins to pass.");
+            SetMoney(Money - fee);
+            SystemMessage($"You pay {fee:N0} silver coins to pass.");
         }
         Log.Info(Tag, $"{Name} takes '{link.Name}' from scene {Scene} to scene {link.TargetScene}");
         if (SeaWorld.IsOceanScene(link.TargetScene) && !SeaWorld.IsOceanScene(link.Scene)
@@ -201,6 +209,31 @@ public sealed partial class ClientSession
             return;
         }
         GoTo(link.TargetScene, link.TargetX, link.TargetY, link.TargetZ);
+    }
+
+    /// <summary>What the door costs him now: nothing while a task that leads through it is open.</summary>
+    public int FeeOf(SceneLink link) => link.FreeFor.Any(QuestActive) ? 0 : link.Fee;
+
+    /// <summary>Asks before the silver is taken, as seldom as a refusal is repeated; a click after his no asks at once.</summary>
+    private void AskAtDoor(SceneLink link, int fee)
+    {
+        string text = (link.Message.Length > 0 ? link.Message : $"Passing costs {fee:N0} silver coins.") + " Do you pay?";
+        bool clicked = _askedAt == link && _payment == null;
+        if (ToldAlready(link, text) && !clicked) return;
+        _refusedAt = (link, text, GameClock.TickCount64);
+        AskToPay(text, () => PayAtDoor(link, fee));
+    }
+
+    private void PayAtDoor(SceneLink link, int fee)
+    {
+        if (Mover == null || Hp <= 0 || Scene != link.Scene) return;
+        (float x, float z) = Mover.Now();
+        if (link.DistanceTo(x, z) > LinkReach(link, Links.UseRange))
+        {
+            SystemMessage("You have left the door: go back to it to pay.");
+            return;
+        }
+        UseLink(link, fee);
     }
 
     private (SceneLink Link, string Text, long At)? _refusedAt;
@@ -224,12 +257,16 @@ public sealed partial class ClientSession
     /// </summary>
     private void RefuseAt(SceneLink link, string text, SystemMessageKind kind = SystemMessageKind.Prompt)
     {
-        long now = GameClock.TickCount64;
+        if (ToldAlready(link, text)) return;
+        _refusedAt = (link, text, GameClock.TickCount64);
+        SystemMessage(text, kind);
+    }
+
+    private bool ToldAlready(SceneLink link, string text)
+    {
         long again = _askedAt == link ? RefusalClickAgain : RefusalAgain;
         _askedAt = null;
-        if (_refusedAt is { } last && last.Link == link && last.Text == text && now - last.At < again) return;
-        _refusedAt = (link, text, now);
-        SystemMessage(text, kind);
+        return _refusedAt is { } last && last.Link == link && last.Text == text && GameClock.TickCount64 - last.At < again;
     }
 
     private void GoTo(int scene, float x, float y, float z)
@@ -243,6 +280,10 @@ public sealed partial class ClientSession
         EnterScene(scene, new Vector3(x, y, z));
     }
 
+    /// <summary>Takes the link once the traveller has reached it. Only looks at someone who stands still are counted: a ship
+    /// turning in a manoeuvre is looked at once a chord (0.4 s), and a slowly turning one sailed more than 40 chords to a gate,
+    /// so the count ran out on the way and she lay at the gate for ever. A route has an end, and a new order ends the
+    /// watch.</summary>
     private void WatchArrival(SceneLink link)
     {
         int serial = ++_linkSerial;
@@ -250,7 +291,8 @@ public sealed partial class ClientSession
         TimeSpan delay = TimeToDestination();
         _ = Task.Run(async () =>
         {
-            for (int check = 0; check < MaxArrivalChecks; check++)
+            int still = 0;
+            while (still < MaxArrivalChecks)
             {
                 await GameClock.Delay(delay);
                 lock (Context.World.Sync)
@@ -268,6 +310,7 @@ public sealed partial class ClientSession
                         }
                         (float endX, float endZ) = RouteEnd;
                         if (link.DistanceTo(endX, endZ) > reach) return;
+                        if (RouteLegsLeft == 0 && Mover.SecondsLeft <= 0f) still++;
                         delay = TimeToDestination();
                     }
                     catch (Exception exception)

@@ -1,0 +1,928 @@
+# Amsterdam 10: a wet meadow by moonlight under a dyke, dark lines through the dew that all run to one place
+use ../pieces.txt
+use pieces.txt
+trail 1992210 amsterdam-eels
+title The Eel Meadow
+size 48 48
+seed 7271
+climate north-sea
+hour 19.9
+haze 0.5
+music 1008_1.ogg
+sound SE4052 0 26 60
+sound SE4058 -6 0 40
+state hole open|shut
+hills 0.08 15
+hump -28 -6.6 1.9 -0.682
+hump -26.9 -6.6 1.9 -0.682
+hump -25.8 -6.6 1.9 -0.682
+hump -24.7 -6.6 1.9 -0.682
+hump -23.6 -6.6 1.9 -0.682
+hump -22.5 -6.6 1.9 -0.682
+hump -21.4 -6.6 1.9 -0.682
+hump -20.3 -6.6 1.9 -0.682
+hump -19.2 -6.6 1.9 -0.682
+hump -18.1 -6.6 1.9 -0.682
+hump -17 -6.6 1.9 -0.682
+hump -15.9 -6.6 1.9 -0.682
+hump -14.8 -6.6 1.9 -0.682
+hump -13.7 -6.6 1.9 -0.682
+hump -12.6 -6.6 1.9 -0.682
+hump -11.5 -6.6 1.9 -0.682
+hump -10.4 -6.6 1.9 -0.682
+hump -9.3 -6.6 1.9 -0.682
+hump -8.2 -6.6 1.9 -0.682
+hump -7.1 -6.6 1.9 -0.682
+hump -6 -6.6 1.9 -0.682
+hump -4.9 -6.6 1.9 -0.682
+hump -3.8 -6.6 1.9 -0.682
+hump -2.7 -6.6 1.9 -0.682
+hump -1.6 -6.6 1.9 -0.682
+hump -0.5 -6.6 1.9 -0.682
+hump 6.1 -6.6 1.9 -0.682
+hump 7.2 -6.6 1.9 -0.682
+hump 8.3 -6.6 1.9 -0.682
+hump 9.4 -6.6 1.9 -0.682
+hump 10.5 -6.6 1.9 -0.682
+hump 11.6 -6.6 1.9 -0.682
+hump 12.7 -6.6 1.9 -0.682
+hump 13.8 -6.6 1.9 -0.682
+hump 14.9 -6.6 1.9 -0.682
+hump 16 -6.6 1.9 -0.682
+hump 17.1 -6.6 1.9 -0.682
+hump 18.2 -6.6 1.9 -0.682
+hump 19.3 -6.6 1.9 -0.682
+hump 20.4 -6.6 1.9 -0.682
+hump 21.5 -6.6 1.9 -0.682
+hump 22.6 -6.6 1.9 -0.682
+hump 23.7 -6.6 1.9 -0.682
+hump 24.8 -6.6 1.9 -0.682
+hump 25.9 -6.6 1.9 -0.682
+hump 27 -6.6 1.9 -0.682
+hump -64 15 9 1.25
+hump -60 15 9 1.25
+hump -56 15 9 1.25
+hump -52 15 9 1.25
+hump -48 15 9 1.25
+hump -44 15 9 1.25
+hump -40 15 9 1.25
+hump -36 15 9 1.25
+hump -32 15 9 1.25
+hump -28 15 9 1.25
+hump -24 15 9 1.25
+hump -20 15 9 1.25
+hump -16 15 9 1.25
+hump -12 15 9 1.25
+hump -8 15 9 1.25
+hump -4 15 9 1.25
+hump 0 15 9 1.25
+hump 4 15 9 1.25
+hump 8 15 9 1.25
+hump 12 15 9 1.25
+hump 16 15 9 1.25
+hump 20 15 9 1.25
+hump 24 15 9 1.25
+hump 28 15 9 1.25
+hump 32 15 9 1.25
+hump 36 15 9 1.25
+hump 40 15 9 1.25
+hump 44 15 9 1.25
+hump 48 15 9 1.25
+hump 52 15 9 1.25
+hump 56 15 9 1.25
+hump 60 15 9 1.25
+hump 64 15 9 1.25
+hump 0 74 52 -9
+far 2
+layer meadow SCENE/green_wns.bmp metres=6
+layer turf SCENE/mahs027.bmp metres=5 patch=9,0.22
+layer path SCENE/di01.bmp metres=4
+layer wet SCENE/kxj08.bmp metres=5
+spot wet 0 8.4 1.6
+path 2.6 : 5 -36 | 4 -19 | 3 -10 | 3 -4 | 5.4 2 | 6 8
+bounds : -22 -23 | 22 -23 | 22 10.6 | -22 10.6
+set d 0 -6.6 turn=90
+  box SCENE/water2.bmp 0 0.62 -13.5 3 0.05 29 metres=7 tint=0.62,0.7,0.62 block=no
+  block 0 -13.5 2.04 29 1.2
+  box SCENE/water2.bmp 0 0.62 16.5 3 0.05 23 metres=7 tint=0.62,0.7,0.62 block=no
+  block 0 16.5 2.04 23 1.2
+end
+set sea 0 2 turn=0
+  box SCENE/water2.bmp 0 0.6 78 260 0.05 110 metres=11 tint=0.4,0.48,0.56 block=no
+end
+set trails 0 0 turn=0
+  box SCENE/green_wns.bmp -11.948 0.004 -3.751 0.05 0.016 0.402 turn=40.802 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -11.692 0.004 -3.469 0.066 0.016 0.419 turn=43.604 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -11.412 0.004 -3.188 0.069 0.016 0.435 turn=45.954 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -11.112 0.004 -2.906 0.059 0.016 0.448 turn=47.633 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -10.799 0.004 -2.624 0.041 0.016 0.455 turn=48.537 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -10.479 0.004 -2.343 0.03 0.016 0.456 turn=48.644 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -10.163 0.004 -2.061 0.035 0.016 0.451 turn=47.988 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -9.857 0.004 -1.78 0.05 0.016 0.44 turn=46.661 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -9.568 0.004 -1.498 0.066 0.016 0.427 turn=44.823 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -9.298 0.004 -1.216 0.069 0.016 0.413 turn=42.718 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -9.047 0.004 -0.935 0.058 0.016 0.401 turn=40.664 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -8.812 0.004 -0.653 0.041 0.016 0.392 turn=38.992 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -8.588 0.004 -0.371 0.03 0.016 0.387 turn=37.959 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -8.37 0.004 -0.09 0.035 0.016 0.386 turn=37.666 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -8.151 0.004 0.192 0.051 0.016 0.388 turn=38.029 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -7.928 0.004 0.473 0.066 0.016 0.391 turn=38.82 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -7.697 0.004 0.755 0.069 0.016 0.396 turn=39.75 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -7.46 0.004 1.037 0.058 0.016 0.401 turn=40.551 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -7.217 0.004 1.318 0.041 0.016 0.403 turn=41.028 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -6.971 0.004 1.6 0.03 0.016 0.404 turn=41.083 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -6.727 0.004 1.882 0.035 0.016 0.402 turn=40.716 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -6.488 0.004 2.163 0.051 0.016 0.398 turn=40.02 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -6.255 0.004 2.445 0.066 0.016 0.393 turn=39.172 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -6.029 0.004 2.727 0.069 0.016 0.389 turn=38.408 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -5.807 0.004 3.008 0.058 0.016 0.387 turn=37.973 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -5.587 0.004 3.29 0.04 0.016 0.388 turn=38.062 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -5.364 0.004 3.571 0.03 0.016 0.391 turn=38.754 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -5.132 0.004 3.853 0.035 0.016 0.398 turn=39.991 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -4.889 0.004 4.135 0.051 0.016 0.407 turn=41.593 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -4.631 0.004 4.416 0.066 0.016 0.417 turn=43.32 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -4.358 0.004 4.698 0.069 0.016 0.428 turn=44.939 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -4.07 0.004 4.98 0.057 0.016 0.437 turn=46.267 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -3.771 0.004 5.261 0.04 0.016 0.444 turn=47.194 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -3.465 0.004 5.543 0.03 0.016 0.448 turn=47.679 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -3.155 0.004 5.824 0.035 0.016 0.449 turn=47.74 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -2.847 0.004 6.106 0.052 0.016 0.446 turn=47.444 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -2.543 0.004 6.388 0.067 0.016 0.442 turn=46.899 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -2.245 0.004 6.669 0.069 0.016 0.437 turn=46.24 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.954 0.004 6.951 0.057 0.016 0.433 turn=45.603 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.669 0.004 7.233 0.04 0.016 0.429 turn=45.103 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.388 0.004 7.514 0.03 0.016 0.427 turn=44.801 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.109 0.004 7.796 0.036 0.016 0.426 turn=44.684 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -0.831 0.004 8.078 0.052 0.016 0.426 turn=44.643 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -0.556 0.004 8.359 0.067 0.016 0.421 turn=43.956 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -9.029 0.004 -3.409 0.067 0.016 0.439 turn=48.023 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -8.725 0.004 -3.135 0.069 0.016 0.44 turn=48.072 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -8.429 0.004 -2.861 0.057 0.016 0.426 turn=46.302 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -8.159 0.004 -2.588 0.039 0.016 0.403 turn=42.835 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -7.925 0.004 -2.314 0.03 0.016 0.378 turn=38.025 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -7.73 0.004 -2.04 0.036 0.016 0.355 turn=32.671 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -7.57 0.004 -1.766 0.052 0.016 0.34 turn=27.961 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -7.433 0.004 -1.493 0.067 0.016 0.332 turn=24.996 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -7.308 0.004 -1.219 0.069 0.016 0.33 turn=24.214 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -7.182 0.004 -0.945 0.056 0.016 0.333 turn=25.23 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -7.047 0.004 -0.671 0.039 0.016 0.338 turn=27.134 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -6.901 0.004 -0.397 0.03 0.016 0.343 turn=28.963 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -6.746 0.004 -0.124 0.036 0.016 0.346 turn=30.05 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -6.587 0.004 0.15 0.053 0.016 0.347 turn=30.153 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -6.431 0.004 0.424 0.067 0.016 0.344 turn=29.448 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -6.279 0.004 0.698 0.069 0.016 0.341 turn=28.458 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -6.132 0.004 0.971 0.056 0.016 0.34 turn=27.923 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -5.985 0.004 1.245 0.039 0.016 0.342 turn=28.535 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -5.83 0.004 1.519 0.03 0.016 0.348 turn=30.615 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -5.657 0.004 1.793 0.036 0.016 0.36 turn=33.925 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -5.459 0.004 2.066 0.053 0.016 0.376 turn=37.772 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -5.232 0.004 2.34 0.067 0.016 0.395 turn=41.347 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -4.979 0.004 2.614 0.069 0.016 0.411 turn=44.036 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -4.708 0.004 2.888 0.056 0.016 0.421 turn=45.515 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -4.428 0.004 3.162 0.039 0.016 0.422 turn=45.683 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -4.153 0.004 3.435 0.03 0.016 0.414 turn=44.586 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -3.893 0.004 3.709 0.037 0.016 0.401 turn=42.408 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -3.655 0.004 3.983 0.053 0.016 0.385 turn=39.509 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -3.441 0.004 4.257 0.068 0.016 0.37 turn=36.453 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -3.248 0.004 4.53 0.068 0.016 0.36 turn=33.896 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -3.069 0.004 4.804 0.055 0.016 0.354 turn=32.361 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -2.897 0.004 5.078 0.038 0.016 0.353 turn=32.011 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -2.724 0.004 5.352 0.03 0.016 0.355 turn=32.616 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -2.545 0.004 5.625 0.037 0.016 0.359 turn=33.708 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -2.359 0.004 5.899 0.054 0.016 0.363 turn=34.812 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -2.165 0.004 6.173 0.068 0.016 0.367 turn=35.612 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.968 0.004 6.447 0.068 0.016 0.368 turn=36.017 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.768 0.004 6.721 0.055 0.016 0.369 turn=36.144 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.568 0.004 6.994 0.038 0.016 0.369 turn=36.245 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.366 0.004 7.268 0.03 0.016 0.371 turn=36.6 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.16 0.004 7.542 0.037 0.016 0.375 turn=37.395 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -0.946 0.004 7.816 0.054 0.016 0.38 turn=38.632 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -0.721 0.004 8.089 0.068 0.016 0.388 turn=40.175 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -0.478 0.004 8.363 0.068 0.016 0.404 turn=42.974 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/JQ004.bmp -3.036 0.012 4.856 0.043 0.05 0.158 turn=32.164 metres=2 tint=0.62,0.62,0.48 block=no
+  box SCENE/JQ004.bmp -2.968 0.012 4.964 0.053 0.05 0.158 turn=31.98 metres=2 tint=0.62,0.62,0.48 block=no
+  box SCENE/JQ004.bmp -2.901 0.012 5.072 0.059 0.05 0.158 turn=31.973 metres=2 tint=0.62,0.62,0.48 block=no
+  box SCENE/JQ004.bmp -2.833 0.012 5.181 0.059 0.05 0.158 turn=32.12 metres=2 tint=0.62,0.62,0.48 block=no
+  box SCENE/JQ004.bmp -2.764 0.012 5.289 0.053 0.05 0.158 turn=32.395 metres=2 tint=0.62,0.62,0.48 block=no
+  box SCENE/JQ004.bmp -2.695 0.012 5.398 0.043 0.05 0.159 turn=32.764 metres=2 tint=0.62,0.62,0.48 block=no
+  box SCENE/green_wns.bmp -7.033 0.004 -3.779 0.068 0.016 0.324 turn=15.967 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -6.955 0.004 -3.497 0.055 0.016 0.322 turn=14.924 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -6.885 0.004 -3.215 0.038 0.016 0.32 turn=13.138 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -6.822 0.004 -2.932 0.03 0.016 0.318 turn=11.825 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -6.762 0.004 -2.65 0.037 0.016 0.319 turn=12.259 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -6.693 0.004 -2.368 0.054 0.016 0.323 turn=15.246 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -6.601 0.004 -2.085 0.068 0.016 0.332 turn=20.687 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -6.474 0.004 -1.803 0.068 0.016 0.348 turn=27.495 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -6.305 0.004 -1.521 0.054 0.016 0.371 turn=34.116 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -6.094 0.004 -1.239 0.037 0.016 0.395 turn=39.343 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -5.848 0.004 -0.956 0.03 0.016 0.414 turn=42.645 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -5.582 0.004 -0.674 0.038 0.016 0.422 turn=43.963 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -5.313 0.004 -0.392 0.055 0.016 0.419 turn=43.44 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -5.055 0.004 -0.11 0.068 0.016 0.406 turn=41.329 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -4.82 0.004 0.173 0.068 0.016 0.388 turn=38.054 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -4.613 0.004 0.455 0.054 0.016 0.372 turn=34.292 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -4.433 0.004 0.737 0.037 0.016 0.359 turn=30.895 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -4.271 0.004 1.02 0.03 0.016 0.351 turn=28.58 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -4.121 0.004 1.302 0.038 0.016 0.348 turn=27.575 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -3.973 0.004 1.584 0.055 0.016 0.348 turn=27.543 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -3.825 0.004 1.866 0.068 0.016 0.349 turn=27.789 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -3.677 0.004 2.149 0.068 0.016 0.349 turn=27.594 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -3.533 0.004 2.431 0.054 0.016 0.345 turn=26.461 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -3.399 0.004 2.713 0.037 0.016 0.34 turn=24.251 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -3.281 0.004 2.996 0.03 0.016 0.333 turn=21.243 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -3.18 0.004 3.278 0.038 0.016 0.327 turn=18.134 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -3.094 0.004 3.56 0.055 0.016 0.323 turn=15.865 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -3.015 0.004 3.842 0.068 0.016 0.323 turn=15.277 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -2.934 0.004 4.125 0.068 0.016 0.325 turn=16.755 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -2.84 0.004 4.407 0.053 0.016 0.331 turn=20.057 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -2.724 0.004 4.689 0.037 0.016 0.34 turn=24.395 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -2.583 0.004 4.972 0.03 0.016 0.352 turn=28.773 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -2.416 0.004 5.254 0.038 0.016 0.364 turn=32.385 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -2.228 0.004 5.536 0.056 0.016 0.374 turn=34.812 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -2.027 0.004 5.818 0.069 0.016 0.379 turn=35.99 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.822 0.004 6.101 0.067 0.016 0.379 turn=36.096 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.619 0.004 6.383 0.053 0.016 0.377 turn=35.461 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.421 0.004 6.665 0.036 0.016 0.372 turn=34.491 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.231 0.004 6.947 0.03 0.016 0.369 turn=33.562 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.046 0.004 7.23 0.039 0.016 0.366 turn=32.897 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -0.864 0.004 7.512 0.056 0.016 0.365 turn=32.48 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -0.686 0.004 7.794 0.069 0.016 0.363 turn=32.054 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -0.513 0.004 8.077 0.067 0.016 0.36 turn=31.148 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -0.354 0.004 8.359 0.053 0.016 0.348 turn=27.546 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -5.636 0.004 -3.708 0.053 0.016 0.346 turn=27.229 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -5.509 0.004 -3.428 0.036 0.016 0.331 turn=21.308 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -5.41 0.004 -3.147 0.03 0.016 0.324 turn=17.446 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -5.325 0.004 -2.866 0.039 0.016 0.322 turn=16.266 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -5.241 0.004 -2.586 0.056 0.016 0.324 turn=17.266 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -5.148 0.004 -2.305 0.069 0.016 0.327 turn=19.2 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -5.046 0.004 -2.024 0.067 0.016 0.33 turn=20.679 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -4.94 0.004 -1.744 0.052 0.016 0.33 turn=20.677 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -4.84 0.004 -1.463 0.036 0.016 0.326 turn=18.743 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -4.754 0.004 -1.182 0.03 0.016 0.321 turn=15.075 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -4.69 0.004 -0.902 0.039 0.016 0.315 turn=10.561 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -4.648 0.004 -0.621 0.057 0.016 0.313 turn=6.621 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -4.62 0.004 -0.34 0.069 0.016 0.312 turn=4.702 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -4.595 0.004 -0.06 0.067 0.016 0.312 turn=5.699 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -4.557 0.004 0.221 0.052 0.016 0.315 turn=9.64 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -4.494 0.004 0.501 0.036 0.016 0.321 turn=15.62 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -4.397 0.004 0.782 0.03 0.016 0.333 turn=22.103 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -4.267 0.004 1.063 0.04 0.016 0.347 turn=27.629 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -4.108 0.004 1.343 0.057 0.016 0.359 turn=31.383 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -3.93 0.004 1.624 0.069 0.016 0.365 turn=33.206 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -3.746 0.004 1.905 0.067 0.016 0.366 turn=33.367 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -3.565 0.004 2.185 0.052 0.016 0.362 turn=32.41 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -3.391 0.004 2.466 0.036 0.016 0.358 turn=31.068 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -3.225 0.004 2.747 0.03 0.016 0.354 turn=30.123 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -3.062 0.004 3.027 0.04 0.016 0.354 turn=30.131 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -2.896 0.004 3.308 0.057 0.016 0.358 turn=31.187 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -2.72 0.004 3.589 0.069 0.016 0.364 turn=32.9 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -2.533 0.004 3.869 0.067 0.016 0.371 turn=34.605 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -2.335 0.004 4.15 0.051 0.016 0.375 turn=35.659 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -2.134 0.004 4.431 0.035 0.016 0.375 turn=35.619 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.938 0.004 4.711 0.03 0.016 0.37 turn=34.293 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.755 0.004 4.992 0.04 0.016 0.36 turn=31.762 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.592 0.004 5.273 0.057 0.016 0.349 turn=28.402 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.451 0.004 5.553 0.069 0.016 0.339 turn=24.876 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.33 0.004 5.834 0.066 0.016 0.333 turn=21.964 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.221 0.004 6.114 0.051 0.016 0.329 turn=20.264 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.119 0.004 6.395 0.035 0.016 0.329 turn=19.942 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.015 0.004 6.676 0.03 0.016 0.33 turn=20.705 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -0.905 0.004 6.956 0.04 0.016 0.333 turn=21.985 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -0.788 0.004 7.237 0.058 0.016 0.335 turn=23.215 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -0.665 0.004 7.518 0.069 0.016 0.337 turn=24.044 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -0.539 0.004 7.798 0.066 0.016 0.338 turn=24.449 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -0.41 0.004 8.079 0.051 0.016 0.339 turn=24.743 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -0.278 0.004 8.36 0.035 0.016 0.342 turn=25.807 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -3.059 0.004 -3.863 0.035 0.016 0.336 turn=21.774 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -2.965 0.004 -3.579 0.03 0.016 0.324 turn=14.478 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -2.906 0.004 -3.294 0.041 0.016 0.318 turn=8.871 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -2.867 0.004 -3.01 0.058 0.016 0.316 turn=6.968 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -2.827 0.004 -2.726 0.069 0.016 0.318 turn=8.982 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -2.771 0.004 -2.442 0.066 0.016 0.322 turn=13.372 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -2.692 0.004 -2.158 0.05 0.016 0.328 turn=17.703 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -2.595 0.004 -1.873 0.035 0.016 0.332 turn=19.866 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -2.495 0.004 -1.589 0.03 0.016 0.33 turn=18.776 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -2.41 0.004 -1.305 0.041 0.016 0.323 turn=14.417 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -2.354 0.004 -1.021 0.058 0.016 0.317 turn=7.934 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -2.33 0.004 -0.737 0.069 0.016 0.314 turn=1.564 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -2.332 0.004 -0.452 0.066 0.016 0.314 turn=-2.34 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -2.344 0.004 -0.168 0.05 0.016 0.314 turn=-2.503 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -2.348 0.004 0.116 0.034 0.016 0.314 turn=0.898 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -2.33 0.004 0.4 0.03 0.016 0.316 turn=6.382 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -2.285 0.004 0.684 0.041 0.016 0.32 turn=11.727 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -2.217 0.004 0.969 0.059 0.016 0.324 turn=15.045 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -2.139 0.004 1.253 0.07 0.016 0.325 turn=15.503 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -2.066 0.004 1.537 0.066 0.016 0.322 turn=13.364 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -2.008 0.004 1.821 0.05 0.016 0.318 turn=9.815 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.967 0.004 2.105 0.034 0.016 0.316 turn=6.649 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.936 0.004 2.39 0.031 0.016 0.316 turn=5.54 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.905 0.004 2.674 0.042 0.016 0.317 turn=7.266 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.858 0.004 2.958 0.059 0.016 0.32 turn=11.382 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.787 0.004 3.242 0.07 0.016 0.326 turn=16.434 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.692 0.004 3.526 0.065 0.016 0.334 turn=20.717 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.577 0.004 3.811 0.049 0.016 0.339 turn=23.072 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.456 0.004 4.095 0.034 0.016 0.339 turn=23.156 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.34 0.004 4.379 0.031 0.016 0.335 turn=21.332 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.237 0.004 4.663 0.042 0.016 0.33 turn=18.533 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.148 0.004 4.947 0.059 0.016 0.326 turn=16.017 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.07 0.004 5.232 0.07 0.016 0.324 turn=14.859 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -0.993 0.004 5.516 0.065 0.016 0.325 turn=15.433 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -0.909 0.004 5.8 0.049 0.016 0.328 turn=17.263 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -0.815 0.004 6.084 0.034 0.016 0.331 turn=19.333 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -0.712 0.004 6.368 0.031 0.016 0.334 turn=20.619 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -0.606 0.004 6.653 0.042 0.016 0.333 turn=20.509 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -0.504 0.004 6.937 0.06 0.016 0.33 turn=18.953 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -0.413 0.004 7.221 0.07 0.016 0.326 turn=16.441 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -0.336 0.004 7.505 0.065 0.016 0.323 turn=13.817 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -0.271 0.004 7.789 0.049 0.016 0.32 turn=11.902 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -0.213 0.004 8.074 0.034 0.016 0.32 turn=10.996 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -0.163 0.004 8.358 0.031 0.016 0.318 turn=9.168 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/JQ004.bmp -1.839 0.012 3.056 0.043 0.05 0.146 turn=13.091 metres=2 tint=0.62,0.62,0.48 block=no
+  box SCENE/JQ004.bmp -1.811 0.012 3.169 0.053 0.05 0.147 turn=15.141 metres=2 tint=0.62,0.62,0.48 block=no
+  box SCENE/JQ004.bmp -1.778 0.012 3.281 0.059 0.05 0.148 turn=17.129 metres=2 tint=0.62,0.62,0.48 block=no
+  box SCENE/JQ004.bmp -1.742 0.012 3.394 0.059 0.05 0.149 turn=18.953 metres=2 tint=0.62,0.62,0.48 block=no
+  box SCENE/JQ004.bmp -1.701 0.012 3.506 0.053 0.05 0.15 turn=20.531 metres=2 tint=0.62,0.62,0.48 block=no
+  box SCENE/JQ004.bmp -1.658 0.012 3.619 0.043 0.05 0.151 turn=21.801 metres=2 tint=0.62,0.62,0.48 block=no
+  box SCENE/green_wns.bmp -1.691 0.004 -2.502 0.031 0.016 0.283 turn=-1.491 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.7 0.004 -2.249 0.043 0.016 0.283 turn=-2.29 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.705 0.004 -1.996 0.06 0.016 0.283 turn=-0.051 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.697 0.004 -1.743 0.07 0.016 0.283 turn=3.532 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.675 0.004 -1.49 0.065 0.016 0.285 turn=6.463 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.645 0.004 -1.237 0.048 0.016 0.285 turn=7.188 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.618 0.004 -0.985 0.033 0.016 0.284 turn=5.055 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.605 0.004 -0.732 0.031 0.016 0.283 turn=0.462 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.616 0.004 -0.479 0.043 0.016 0.284 turn=-5.184 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.65 0.004 -0.226 0.06 0.016 0.287 turn=-9.947 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.699 0.004 0.027 0.07 0.016 0.289 turn=-12.189 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.751 0.004 0.28 0.064 0.016 0.288 turn=-11.047 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.79 0.004 0.533 0.048 0.016 0.285 turn=-6.482 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.803 0.004 0.786 0.033 0.016 0.283 turn=0.613 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.783 0.004 1.039 0.031 0.016 0.286 turn=8.416 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.731 0.004 1.292 0.043 0.016 0.292 turn=14.919 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.654 0.004 1.545 0.06 0.016 0.297 turn=18.889 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.564 0.004 1.798 0.07 0.016 0.299 turn=20.097 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.474 0.004 2.05 0.064 0.016 0.298 turn=19.032 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.393 0.004 2.303 0.048 0.016 0.294 turn=16.688 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.322 0.004 2.556 0.033 0.016 0.291 turn=14.371 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.26 0.004 2.809 0.031 0.016 0.29 turn=13.31 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.198 0.004 3.062 0.043 0.016 0.291 turn=14.156 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -1.128 0.004 3.315 0.061 0.016 0.294 turn=16.712 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -1.044 0.004 3.568 0.07 0.016 0.299 turn=20.052 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -0.945 0.004 3.821 0.064 0.016 0.305 turn=22.972 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -0.833 0.004 4.074 0.047 0.016 0.308 turn=24.478 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -0.719 0.004 4.327 0.033 0.016 0.307 turn=24.021 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -0.613 0.004 4.58 0.031 0.016 0.302 turn=21.513 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -0.524 0.004 4.833 0.044 0.016 0.295 turn=17.343 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -0.457 0.004 5.086 0.061 0.016 0.289 turn=12.398 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -0.411 0.004 5.338 0.07 0.016 0.285 turn=7.871 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -0.383 0.004 5.591 0.064 0.016 0.284 turn=4.788 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -0.365 0.004 5.844 0.047 0.016 0.283 turn=3.592 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -0.348 0.004 6.097 0.033 0.016 0.284 turn=4.045 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -0.327 0.004 6.35 0.031 0.016 0.284 turn=5.421 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -0.3 0.004 6.603 0.044 0.016 0.285 turn=6.827 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -0.268 0.004 6.856 0.061 0.016 0.285 turn=7.559 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -0.235 0.004 7.109 0.07 0.016 0.285 turn=7.348 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -0.204 0.004 7.362 0.063 0.016 0.285 turn=6.416 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -0.178 0.004 7.615 0.047 0.016 0.284 turn=5.384 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -0.155 0.004 7.868 0.033 0.016 0.284 turn=5.04 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -0.13 0.004 8.121 0.031 0.016 0.284 turn=6.118 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -0.093 0.004 8.374 0.044 0.016 0.287 turn=10.464 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.487 0.004 -3.745 0.044 0.016 0.325 turn=17.439 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.564 0.004 -3.463 0.062 0.016 0.319 turn=13.116 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.613 0.004 -3.182 0.07 0.016 0.313 turn=6.558 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.628 0.004 -2.9 0.063 0.016 0.311 turn=-0.531 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.611 0.004 -2.619 0.047 0.016 0.313 turn=-6.255 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.573 0.004 -2.337 0.032 0.016 0.315 turn=-9.396 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.525 0.004 -2.056 0.032 0.016 0.316 turn=-9.714 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.482 0.004 -1.774 0.045 0.016 0.314 turn=-7.788 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.451 0.004 -1.493 0.062 0.016 0.312 turn=-4.792 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.434 0.004 -1.211 0.07 0.016 0.312 turn=-2.172 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.425 0.004 -0.93 0.063 0.016 0.312 turn=-1.158 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.417 0.004 -0.648 0.046 0.016 0.312 turn=-2.325 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.398 0.004 -0.367 0.032 0.016 0.313 turn=-5.422 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.361 0.004 -0.085 0.032 0.016 0.315 turn=-9.452 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.305 0.004 0.196 0.045 0.016 0.319 turn=-13.048 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.235 0.004 0.478 0.062 0.016 0.321 turn=-14.999 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.16 0.004 0.759 0.07 0.016 0.321 turn=-14.592 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.095 0.004 1.041 0.063 0.016 0.317 turn=-11.686 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.049 0.004 1.322 0.046 0.016 0.313 turn=-6.761 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.03 0.004 1.604 0.032 0.016 0.312 turn=-0.933 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.038 0.004 1.885 0.032 0.016 0.312 turn=4.338 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.068 0.004 2.167 0.045 0.016 0.314 turn=7.834 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.11 0.004 2.448 0.062 0.016 0.315 turn=8.989 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.152 0.004 2.73 0.07 0.016 0.314 turn=7.913 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.184 0.004 3.011 0.062 0.016 0.313 turn=5.267 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.202 0.004 3.292 0.046 0.016 0.312 turn=2.073 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.206 0.004 3.574 0.032 0.016 0.312 turn=-0.598 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.199 0.004 3.855 0.032 0.016 0.312 turn=-1.992 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.19 0.004 4.137 0.046 0.016 0.312 turn=-1.904 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.184 0.004 4.418 0.063 0.016 0.312 turn=-0.677 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.184 0.004 4.7 0.07 0.016 0.312 turn=0.951 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.192 0.004 4.981 0.062 0.016 0.312 turn=2.129 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.202 0.004 5.263 0.045 0.016 0.312 turn=2.2 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.21 0.004 5.544 0.032 0.016 0.312 turn=0.919 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.209 0.004 5.826 0.032 0.016 0.312 turn=-1.475 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.194 0.004 6.107 0.046 0.016 0.312 turn=-4.339 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.167 0.004 6.389 0.063 0.016 0.314 turn=-6.857 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.129 0.004 6.67 0.07 0.016 0.314 turn=-8.342 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.088 0.004 6.952 0.062 0.016 0.315 turn=-8.444 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.049 0.004 7.233 0.045 0.016 0.314 turn=-7.225 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.019 0.004 7.515 0.032 0.016 0.313 turn=-5.107 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -0.001 0.004 7.796 0.032 0.016 0.312 turn=-2.72 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp -0.009 0.004 8.078 0.046 0.016 0.312 turn=-0.624 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp -0.005 0.004 8.359 0.063 0.016 0.312 turn=2.12 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 2.261 0.004 -2.64 0.063 0.016 0.302 turn=-19.903 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 2.155 0.004 -2.384 0.07 0.016 0.312 turn=-24.849 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 2.029 0.004 -2.127 0.062 0.016 0.319 turn=-27.739 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.896 0.004 -1.871 0.045 0.016 0.318 turn=-27.167 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.777 0.004 -1.615 0.032 0.016 0.307 turn=-22.638 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.69 0.004 -1.359 0.032 0.016 0.295 turn=-14.641 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.645 0.004 -1.103 0.047 0.016 0.287 turn=-5.257 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.638 0.004 -0.847 0.063 0.016 0.286 turn=2.314 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.656 0.004 -0.591 0.07 0.016 0.287 turn=5.748 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.679 0.004 -0.335 0.061 0.016 0.287 turn=4.647 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.69 0.004 -0.079 0.044 0.016 0.286 turn=0.243 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.679 0.004 0.177 0.031 0.016 0.287 turn=-5.079 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.648 0.004 0.433 0.033 0.016 0.289 turn=-8.754 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.608 0.004 0.689 0.047 0.016 0.289 turn=-9.193 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.573 0.004 0.946 0.064 0.016 0.288 turn=-6.222 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.557 0.004 1.202 0.07 0.016 0.286 turn=-1.05 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.564 0.004 1.458 0.061 0.016 0.287 turn=4.071 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.588 0.004 1.714 0.044 0.016 0.288 turn=6.851 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.617 0.004 1.97 0.031 0.016 0.287 turn=5.967 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.634 0.004 2.226 0.033 0.016 0.286 turn=1.409 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.624 0.004 2.482 0.047 0.016 0.287 turn=-5.472 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.584 0.004 2.738 0.064 0.016 0.292 turn=-12.368 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.516 0.004 2.994 0.07 0.016 0.298 turn=-17.203 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.432 0.004 3.25 0.061 0.016 0.301 turn=-19.06 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.346 0.004 3.506 0.044 0.016 0.299 turn=-18.144 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.269 0.004 3.762 0.031 0.016 0.296 turn=-15.494 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.204 0.004 4.019 0.033 0.016 0.293 turn=-12.713 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.15 0.004 4.275 0.048 0.016 0.291 turn=-11.406 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.096 0.004 4.531 0.064 0.016 0.292 turn=-12.421 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.032 0.004 4.787 0.07 0.016 0.296 turn=-15.453 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.952 0.004 5.043 0.061 0.016 0.301 turn=-19.248 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.855 0.004 5.299 0.043 0.016 0.307 turn=-22.311 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.746 0.004 5.555 0.031 0.016 0.309 turn=-23.584 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.637 0.004 5.811 0.033 0.016 0.308 turn=-22.696 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.537 0.004 6.067 0.048 0.016 0.302 turn=-19.936 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.453 0.004 6.323 0.064 0.016 0.297 turn=-16.179 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.387 0.004 6.579 0.07 0.016 0.292 turn=-12.648 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.335 0.004 6.835 0.06 0.016 0.29 turn=-10.385 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.29 0.004 7.092 0.043 0.016 0.29 turn=-9.739 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.245 0.004 7.348 0.031 0.016 0.29 turn=-10.243 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.197 0.004 7.604 0.033 0.016 0.291 turn=-10.932 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.148 0.004 7.86 0.048 0.016 0.291 turn=-10.815 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.102 0.004 8.116 0.065 0.016 0.289 turn=-9.172 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.076 0.004 8.372 0.07 0.016 0.286 turn=-2.626 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/JQ004.bmp 1.68 0.012 0.202 0.043 0.05 0.132 turn=-5.606 metres=2 tint=0.62,0.62,0.48 block=no
+  box SCENE/JQ004.bmp 1.668 0.012 0.303 0.053 0.05 0.132 turn=-7.318 metres=2 tint=0.62,0.62,0.48 block=no
+  box SCENE/JQ004.bmp 1.654 0.012 0.405 0.059 0.05 0.133 turn=-8.6 metres=2 tint=0.62,0.62,0.48 block=no
+  box SCENE/JQ004.bmp 1.638 0.012 0.506 0.059 0.05 0.133 turn=-9.368 metres=2 tint=0.62,0.62,0.48 block=no
+  box SCENE/JQ004.bmp 1.621 0.012 0.608 0.053 0.05 0.133 turn=-9.573 metres=2 tint=0.62,0.62,0.48 block=no
+  box SCENE/JQ004.bmp 1.604 0.012 0.709 0.043 0.05 0.133 turn=-9.203 metres=2 tint=0.62,0.62,0.48 block=no
+  box SCENE/green_wns.bmp 4.983 0.004 -3.323 0.07 0.016 0.324 turn=-22.33 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 4.872 0.004 -3.052 0.06 0.016 0.323 turn=-21.941 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 4.757 0.004 -2.78 0.043 0.016 0.328 turn=-24.118 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 4.624 0.004 -2.508 0.031 0.016 0.337 turn=-27.731 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 4.471 0.004 -2.236 0.034 0.016 0.347 turn=-31.085 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 4.302 0.004 -1.964 0.049 0.016 0.353 turn=-32.766 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 4.129 0.004 -1.693 0.065 0.016 0.35 turn=-31.955 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 3.971 0.004 -1.421 0.07 0.016 0.339 turn=-28.338 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 3.843 0.004 -1.149 0.06 0.016 0.324 turn=-22.194 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 3.751 0.004 -0.877 0.042 0.016 0.311 turn=-14.752 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 3.696 0.004 -0.605 0.031 0.016 0.305 turn=-8.153 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 3.666 0.004 -0.334 0.034 0.016 0.303 turn=-4.433 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 3.645 0.004 -0.062 0.049 0.016 0.303 turn=-4.471 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 3.616 0.004 0.21 0.065 0.016 0.304 turn=-7.776 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 3.566 0.004 0.482 0.07 0.016 0.309 turn=-12.8 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 3.492 0.004 0.754 0.059 0.016 0.315 turn=-17.615 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 3.398 0.004 1.025 0.042 0.016 0.321 turn=-20.77 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 3.292 0.004 1.297 0.031 0.016 0.323 turn=-21.705 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 3.187 0.004 1.569 0.034 0.016 0.321 turn=-20.671 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 3.09 0.004 1.841 0.049 0.016 0.317 turn=-18.564 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 3.003 0.004 2.113 0.065 0.016 0.314 turn=-16.707 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 2.923 0.004 2.384 0.07 0.016 0.313 turn=-16.384 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 2.838 0.004 2.656 0.059 0.016 0.316 turn=-18.249 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 2.738 0.004 2.928 0.042 0.016 0.323 turn=-21.982 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 2.616 0.004 3.2 0.031 0.016 0.334 turn=-26.461 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 2.468 0.004 3.472 0.034 0.016 0.345 turn=-30.37 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 2.301 0.004 3.743 0.05 0.016 0.353 turn=-32.777 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 2.124 0.004 4.015 0.065 0.016 0.355 turn=-33.286 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.951 0.004 4.287 0.07 0.016 0.35 turn=-31.94 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.79 0.004 4.559 0.059 0.016 0.341 turn=-29.159 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.649 0.004 4.831 0.041 0.016 0.332 turn=-25.732 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.526 0.004 5.102 0.031 0.016 0.325 turn=-22.678 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.418 0.004 5.374 0.034 0.016 0.321 turn=-20.857 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.315 0.004 5.646 0.05 0.016 0.32 turn=-20.566 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.211 0.004 5.918 0.066 0.016 0.322 turn=-21.44 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.1 0.004 6.19 0.069 0.016 0.325 turn=-22.709 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.984 0.004 6.461 0.059 0.016 0.327 turn=-23.601 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.865 0.004 6.733 0.041 0.016 0.327 turn=-23.658 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.748 0.004 7.005 0.03 0.016 0.325 turn=-22.859 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.637 0.004 7.277 0.035 0.016 0.322 turn=-21.611 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.532 0.004 7.549 0.05 0.016 0.32 turn=-20.598 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.43 0.004 7.82 0.066 0.016 0.32 turn=-20.525 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.325 0.004 8.092 0.069 0.016 0.323 turn=-21.844 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.205 0.004 8.364 0.058 0.016 0.332 turn=-25.669 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 6.104 0.004 -4.034 0.058 0.016 0.376 turn=-33.572 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 5.928 0.004 -3.746 0.041 0.016 0.36 turn=-29.126 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 5.79 0.004 -3.458 0.03 0.016 0.341 turn=-21.968 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 5.698 0.004 -3.17 0.035 0.016 0.326 turn=-13.336 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 5.649 0.004 -2.882 0.051 0.016 0.32 turn=-5.675 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 5.632 0.004 -2.594 0.066 0.016 0.318 turn=-1.384 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 5.624 0.004 -2.305 0.069 0.016 0.318 turn=-1.533 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 5.606 0.004 -2.017 0.058 0.016 0.32 turn=-5.691 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 5.561 0.004 -1.729 0.041 0.016 0.325 turn=-12.18 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 5.481 0.004 -1.441 0.03 0.016 0.334 turn=-18.721 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 5.369 0.004 -1.153 0.035 0.016 0.344 turn=-23.537 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 5.236 0.004 -0.865 0.051 0.016 0.35 turn=-25.961 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 5.095 0.004 -0.577 0.066 0.016 0.351 turn=-26.26 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 4.956 0.004 -0.288 0.069 0.016 0.349 turn=-25.324 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 4.822 0.004 0 0.058 0.016 0.346 turn=-24.423 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 4.69 0.004 0.288 0.04 0.016 0.347 turn=-24.795 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 4.55 0.004 0.576 0.03 0.016 0.354 turn=-27.057 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 4.39 0.004 0.864 0.035 0.016 0.366 turn=-30.845 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 4.203 0.004 1.152 0.051 0.016 0.382 turn=-35.05 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 3.988 0.004 1.44 0.066 0.016 0.398 turn=-38.481 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 3.751 0.004 1.729 0.069 0.016 0.408 turn=-40.353 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 3.506 0.004 2.017 0.057 0.016 0.408 turn=-40.329 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 3.269 0.004 2.305 0.04 0.016 0.398 turn=-38.39 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 3.055 0.004 2.593 0.03 0.016 0.381 turn=-34.828 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 2.871 0.004 2.881 0.035 0.016 0.364 turn=-30.352 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 2.716 0.004 3.169 0.052 0.016 0.351 turn=-26.074 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 2.584 0.004 3.457 0.067 0.016 0.343 turn=-23.116 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 2.464 0.004 3.746 0.069 0.016 0.341 turn=-22.014 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 2.346 0.004 4.034 0.057 0.016 0.342 turn=-22.478 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 2.223 0.004 4.322 0.04 0.016 0.345 turn=-23.641 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 2.094 0.004 4.61 0.03 0.016 0.347 turn=-24.546 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.963 0.004 4.898 0.036 0.016 0.347 turn=-24.56 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.834 0.004 5.186 0.052 0.016 0.344 turn=-23.542 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.714 0.004 5.474 0.067 0.016 0.34 turn=-21.856 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.603 0.004 5.763 0.069 0.016 0.337 turn=-20.248 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.498 0.004 6.051 0.057 0.016 0.336 turn=-19.56 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.394 0.004 6.339 0.039 0.016 0.337 turn=-20.333 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.281 0.004 6.627 0.03 0.016 0.342 turn=-22.53 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.152 0.004 6.915 0.036 0.016 0.349 turn=-25.551 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.005 0.004 7.203 0.052 0.016 0.358 turn=-28.545 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.841 0.004 7.491 0.067 0.016 0.365 turn=-30.802 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.665 0.004 7.78 0.069 0.016 0.37 turn=-31.971 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.484 0.004 8.068 0.056 0.016 0.37 turn=-32.113 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.302 0.004 8.356 0.039 0.016 0.372 turn=-32.553 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 8.685 0.004 -1.751 0.039 0.016 0.279 turn=-18.974 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 8.606 0.004 -1.515 0.03 0.016 0.278 turn=-17.813 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 8.522 0.004 -1.279 0.036 0.016 0.284 turn=-21.69 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 8.411 0.004 -1.044 0.053 0.016 0.298 turn=-28.569 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 8.263 0.004 -0.808 0.067 0.016 0.319 turn=-35.367 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 8.08 0.004 -0.572 0.069 0.016 0.338 turn=-39.994 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 7.876 0.004 -0.337 0.056 0.016 0.346 turn=-41.829 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 7.668 0.004 -0.101 0.039 0.016 0.343 turn=-41.094 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 7.471 0.004 0.134 0.03 0.016 0.331 turn=-38.525 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 7.293 0.004 0.37 0.036 0.016 0.319 turn=-35.483 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 7.131 0.004 0.606 0.053 0.016 0.314 turn=-33.791 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 6.97 0.004 0.841 0.067 0.016 0.317 turn=-34.781 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 6.795 0.004 1.077 0.069 0.016 0.33 turn=-38.276 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 6.593 0.004 1.313 0.056 0.016 0.351 turn=-42.755 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 6.36 0.004 1.548 0.039 0.016 0.373 turn=-46.552 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 6.101 0.004 1.784 0.03 0.016 0.387 turn=-48.693 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 5.832 0.004 2.02 0.037 0.016 0.388 turn=-48.864 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 5.571 0.004 2.255 0.053 0.016 0.376 turn=-47.127 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 5.33 0.004 2.491 0.068 0.016 0.357 turn=-43.887 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 5.118 0.004 2.727 0.068 0.016 0.338 turn=-40.066 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 4.93 0.004 2.962 0.055 0.016 0.325 turn=-37.055 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 4.755 0.004 3.198 0.038 0.016 0.321 turn=-36.039 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 4.58 0.004 3.434 0.03 0.016 0.326 turn=-37.152 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 4.394 0.004 3.669 0.037 0.016 0.335 turn=-39.42 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 4.193 0.004 3.905 0.054 0.016 0.345 turn=-41.515 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 3.981 0.004 4.141 0.068 0.016 0.349 turn=-42.459 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 3.768 0.004 4.376 0.068 0.016 0.346 turn=-41.833 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 3.564 0.004 4.612 0.055 0.016 0.336 turn=-39.725 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 3.378 0.004 4.847 0.038 0.016 0.324 turn=-36.743 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 3.211 0.004 5.083 0.03 0.016 0.314 turn=-33.993 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 3.056 0.004 5.319 0.037 0.016 0.31 turn=-32.692 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 2.902 0.004 5.554 0.054 0.016 0.312 turn=-33.463 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 2.739 0.004 5.79 0.068 0.016 0.321 turn=-35.922 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 2.558 0.004 6.026 0.068 0.016 0.333 turn=-38.994 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 2.358 0.004 6.261 0.055 0.016 0.345 turn=-41.611 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 2.143 0.004 6.497 0.038 0.016 0.353 turn=-43.166 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.921 0.004 6.733 0.03 0.016 0.355 turn=-43.551 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.699 0.004 6.968 0.037 0.016 0.352 turn=-43.047 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.482 0.004 7.204 0.054 0.016 0.348 turn=-42.195 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.27 0.004 7.44 0.068 0.016 0.345 turn=-41.621 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.06 0.004 7.675 0.068 0.016 0.346 turn=-41.74 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.847 0.004 7.911 0.054 0.016 0.35 turn=-42.531 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.627 0.004 8.147 0.037 0.016 0.355 turn=-43.584 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.397 0.004 8.382 0.03 0.016 0.363 turn=-44.89 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/JQ004.bmp 4.166 0.012 3.937 0.043 0.05 0.155 turn=-41.769 metres=2 tint=0.62,0.62,0.48 block=no
+  box SCENE/JQ004.bmp 4.082 0.012 4.03 0.053 0.05 0.156 turn=-42.251 metres=2 tint=0.62,0.62,0.48 block=no
+  box SCENE/JQ004.bmp 3.997 0.012 4.123 0.059 0.05 0.157 turn=-42.498 metres=2 tint=0.62,0.62,0.48 block=no
+  box SCENE/JQ004.bmp 3.911 0.012 4.217 0.059 0.05 0.157 turn=-42.492 metres=2 tint=0.62,0.62,0.48 block=no
+  box SCENE/JQ004.bmp 3.826 0.012 4.31 0.053 0.05 0.156 turn=-42.227 metres=2 tint=0.62,0.62,0.48 block=no
+  box SCENE/JQ004.bmp 3.742 0.012 4.403 0.043 0.05 0.155 turn=-41.708 metres=2 tint=0.62,0.62,0.48 block=no
+  box SCENE/green_wns.bmp 10.663 0.004 -2.682 0.03 0.016 0.407 turn=-46.991 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 10.399 0.004 -2.425 0.038 0.016 0.391 turn=-44.561 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 10.163 0.004 -2.168 0.055 0.016 0.367 turn=-40.29 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 9.965 0.004 -1.911 0.068 0.016 0.343 turn=-34.858 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 9.802 0.004 -1.654 0.068 0.016 0.326 turn=-29.773 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 9.663 0.004 -1.397 0.054 0.016 0.318 turn=-26.895 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 9.531 0.004 -1.14 0.037 0.016 0.319 turn=-27.293 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 9.389 0.004 -0.883 0.03 0.016 0.328 turn=-30.522 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 9.223 0.004 -0.626 0.038 0.016 0.344 turn=-35.001 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 9.029 0.004 -0.368 0.055 0.016 0.361 turn=-39.052 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 8.811 0.004 -0.111 0.068 0.016 0.374 turn=-41.66 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 8.578 0.004 0.146 0.068 0.016 0.379 turn=-42.526 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 8.345 0.004 0.403 0.054 0.016 0.375 turn=-41.837 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 8.122 0.004 0.66 0.037 0.016 0.366 turn=-40.167 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 7.911 0.004 0.917 0.03 0.016 0.358 turn=-38.453 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 7.71 0.004 1.174 0.038 0.016 0.355 turn=-37.775 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 7.507 0.004 1.431 0.055 0.016 0.36 turn=-38.831 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 7.289 0.004 1.688 0.068 0.016 0.373 turn=-41.491 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 7.048 0.004 1.945 0.068 0.016 0.393 turn=-44.894 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 6.777 0.004 2.202 0.053 0.016 0.414 turn=-48.031 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 6.48 0.004 2.459 0.037 0.016 0.432 turn=-50.21 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 6.166 0.004 2.716 0.03 0.016 0.44 turn=-51.141 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 5.848 0.004 2.973 0.038 0.016 0.437 turn=-50.819 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 5.541 0.004 3.23 0.056 0.016 0.425 turn=-49.447 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 5.25 0.004 3.487 0.069 0.016 0.41 turn=-47.442 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 4.98 0.004 3.744 0.067 0.016 0.396 turn=-45.432 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 4.725 0.004 4.001 0.053 0.016 0.388 turn=-44.085 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 4.477 0.004 4.259 0.036 0.016 0.386 turn=-43.792 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 4.228 0.004 4.516 0.03 0.016 0.39 turn=-44.438 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 3.971 0.004 4.773 0.039 0.016 0.397 turn=-45.507 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 3.705 0.004 5.03 0.056 0.016 0.403 turn=-46.385 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 3.435 0.004 5.287 0.069 0.016 0.404 turn=-46.616 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 3.165 0.004 5.544 0.067 0.016 0.4 turn=-46.006 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 2.905 0.004 5.801 0.053 0.016 0.391 turn=-44.63 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 2.659 0.004 6.058 0.036 0.016 0.381 turn=-42.833 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 2.428 0.004 6.315 0.03 0.016 0.371 turn=-41.169 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 2.207 0.004 6.572 0.039 0.016 0.367 turn=-40.224 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.989 0.004 6.829 0.056 0.016 0.367 turn=-40.328 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.767 0.004 7.086 0.069 0.016 0.373 turn=-41.383 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.534 0.004 7.343 0.067 0.016 0.381 turn=-42.943 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.288 0.004 7.6 0.052 0.016 0.39 turn=-44.483 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.03 0.004 7.857 0.036 0.016 0.398 turn=-45.643 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.764 0.004 8.114 0.03 0.016 0.402 turn=-46.348 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.49 0.004 8.371 0.039 0.016 0.41 turn=-47.369 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 12.566 0.004 -2.024 0.039 0.016 0.433 turn=-53.121 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 12.238 0.004 -1.782 0.057 0.016 0.442 turn=-54.07 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 11.906 0.004 -1.54 0.069 0.016 0.44 turn=-53.824 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 11.585 0.004 -1.298 0.067 0.016 0.424 turn=-52.119 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 11.291 0.004 -1.056 0.052 0.016 0.398 turn=-48.898 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 11.034 0.004 -0.814 0.036 0.016 0.369 turn=-44.458 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 10.814 0.004 -0.572 0.03 0.016 0.344 turn=-39.708 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 10.626 0.004 -0.33 0.04 0.016 0.329 turn=-36.114 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 10.453 0.004 -0.088 0.057 0.016 0.325 turn=-34.957 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 10.279 0.004 0.154 0.069 0.016 0.331 turn=-36.436 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 10.09 0.004 0.396 0.067 0.016 0.344 turn=-39.568 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 9.877 0.004 0.638 0.052 0.016 0.36 turn=-42.936 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 9.642 0.004 0.88 0.036 0.016 0.375 turn=-45.471 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 9.39 0.004 1.121 0.03 0.016 0.383 turn=-46.698 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 9.134 0.004 1.363 0.04 0.016 0.382 turn=-46.606 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 8.883 0.004 1.605 0.057 0.016 0.375 turn=-45.53 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 8.642 0.004 1.847 0.069 0.016 0.367 turn=-44.123 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 8.411 0.004 2.089 0.067 0.016 0.362 turn=-43.252 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 8.182 0.004 2.331 0.051 0.016 0.364 turn=-43.67 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 7.943 0.004 2.573 0.035 0.016 0.376 turn=-45.564 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 7.683 0.004 2.815 0.03 0.016 0.395 turn=-48.437 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 7.395 0.004 3.057 0.04 0.016 0.418 turn=-51.459 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 7.077 0.004 3.299 0.057 0.016 0.441 turn=-53.933 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 6.735 0.004 3.541 0.069 0.016 0.457 turn=-55.492 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 6.38 0.004 3.783 0.066 0.016 0.463 turn=-56.044 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 6.023 0.004 4.024 0.051 0.016 0.459 turn=-55.682 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 5.675 0.004 4.266 0.035 0.016 0.448 turn=-54.642 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 5.342 0.004 4.508 0.03 0.016 0.435 turn=-53.299 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 5.025 0.004 4.75 0.04 0.016 0.424 turn=-52.115 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 4.717 0.004 4.992 0.058 0.016 0.418 turn=-51.485 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 4.413 0.004 5.234 0.069 0.016 0.419 turn=-51.541 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 4.105 0.004 5.476 0.066 0.016 0.424 turn=-52.09 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 3.791 0.004 5.718 0.051 0.016 0.43 turn=-52.742 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 3.471 0.004 5.96 0.035 0.016 0.433 turn=-53.113 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 3.149 0.004 6.202 0.03 0.016 0.432 turn=-52.951 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 2.833 0.004 6.444 0.041 0.016 0.425 turn=-52.187 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 2.528 0.004 6.686 0.058 0.016 0.414 turn=-50.943 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 2.238 0.004 6.928 0.069 0.016 0.403 turn=-49.524 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.96 0.004 7.169 0.066 0.016 0.394 turn=-48.352 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.69 0.004 7.411 0.05 0.016 0.39 turn=-47.807 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 1.422 0.004 7.653 0.035 0.016 0.392 turn=-48.041 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 1.149 0.004 7.895 0.03 0.016 0.398 turn=-48.9 metres=2 tint=0.5,0.6,0.42 block=no
+  box SCENE/green_wns.bmp 0.866 0.004 8.137 0.041 0.016 0.407 turn=-50.048 metres=2 tint=0.56,0.66,0.46 block=no
+  box SCENE/green_wns.bmp 0.571 0.004 8.379 0.058 0.016 0.417 turn=-51.277 metres=2 tint=0.5,0.6,0.42 block=no
+end
+set hole 0 8.9 turn=180 when=hole=open
+  box SCENE/JQ004.bmp 0 0.1 -0.28 0.36 0.34 0.5 metres=1 tint=0.05,0.06,0.07 block=no
+  box SCENE/water2.bmp 0 0.03 0.7 0.34 0.03 1.9 metres=3 tint=0.5,0.6,0.7 block=no
+end
+set shut 0 8.9 turn=180 when=hole=shut
+  lathe SCENE/JQ005.bmp 0 -0.1 0 sides=12 metres=2 tint=0.55,0.5,0.46 block=no : 0.9 0 | 0.6 0.35 | 0.2 0.5 | 0 0.52
+  lathe SCENE/ays031.bmp 0.4 -0.05 0.3 sides=9 metres=2 tint=0.9,0.85,0.7 block=no : 0.5 0 | 0.3 0.18 | 0 0.24
+  box SCENE/wood3.bmp -0.5 -0.05 0.35 0.9 1 0.08 lean=-50 metres=2 tint=0.5,0.6,0.5 block=no
+end
+set bellpost 7 8.6 turn=200
+  box SCENE/br018.bmp 0 -0.4 0 0.18 3 0.18 tint=1.015,0.995,0.945
+  box SCENE/br018.bmp 0 2.5 0 1 0.1 0.1 tint=1.015,0.995,0.945 block=no
+  box SCENE/ays031.bmp 0 2.75 0.24 1.3 0.07 0.6 lean=35 metres=2 block=no tint=1.326,1.274,1.118
+  box SCENE/ays031.bmp 0 2.75 -0.24 1.3 0.07 0.6 lean=-35 metres=2 block=no tint=1.326,1.274,1.118
+  lathe SCENE/di03.bmp 0.32 2.1 0 sides=12 metres=1 tint=0.6,0.52,0.3 block=no : 0.2 0 | 0.16 0.08 | 0.11 0.26 | 0 0.34
+  box SCENE/assd004.bmp 0.32 1 0 0.03 1.15 0.03 metres=3 tint=1.2,1.1,0.9 block=no
+  box SCENE/br018.bmp -0.1 1.4 0.12 0.7 0.35 0.05 block=no tint=1.53,1.5,1.425
+end
+set lampp 5 -10.4 turn=180
+  box SCENE/br018.bmp 0 -0.3 0 0.12 2.2 0.12 tint=1.015,0.995,0.945
+  box SCENE/br018.bmp 0.2 1.85 0 0.5 0.06 0.06 tint=1.015,0.995,0.945 block=no
+  lathe SCENE/di03.bmp 0.4 1.5 0 sides=8 metres=1 tint=1,0.8,0.45 glow=1.4 block=no : 0 0 | 0.08 0.02 | 0.08 0.2 | 0 0.22
+  lathe SCENE/JQ004.bmp 0.4 1.7 0 sides=8 metres=1 tint=0.4,0.38,0.35 block=no : 0.12 0 | 0.03 0.1 | 0 0.1
+  lamp fire 0.4 1.8 0 12 1.5
+end
+set lampb 4.9 7.4 turn=20
+  box SCENE/br018.bmp 0 -0.3 0 0.12 2.3 0.12 tint=1.015,0.995,0.945
+  box SCENE/br018.bmp 0.2 1.95 0 0.5 0.06 0.06 tint=1.015,0.995,0.945 block=no
+  lathe SCENE/di03.bmp 0.4 1.6 0 sides=8 metres=1 tint=1,0.8,0.45 glow=1.4 block=no : 0 0 | 0.08 0.02 | 0.08 0.2 | 0 0.22
+  lathe SCENE/JQ004.bmp 0.4 1.8 0 sides=8 metres=1 tint=0.4,0.38,0.35 block=no : 0.12 0 | 0.03 0.1 | 0 0.1
+  lamp fire 0.4 1.9 0 12 1.3
+end
+set lamph -1.9 7 turn=60
+  box SCENE/br018.bmp 0 -0.3 0 0.12 1.4 0.12 tint=1.015,0.995,0.945
+  box SCENE/br018.bmp 0.2 1.05 0 0.5 0.06 0.06 tint=1.015,0.995,0.945 block=no
+  lathe SCENE/di03.bmp 0.4 0.7 0 sides=8 metres=1 tint=1,0.8,0.45 glow=1.4 block=no : 0 0 | 0.08 0.02 | 0.08 0.2 | 0 0.22
+  lathe SCENE/JQ004.bmp 0.4 0.9 0 sides=8 metres=1 tint=0.4,0.38,0.35 block=no : 0.12 0 | 0.03 0.1 | 0 0.1
+  lamp fire 0.4 1 0 8 1.1
+end
+set basket 2.2 7.6 turn=0
+  lathe SCENE/ays031.bmp 0 -0.02 0 sides=12 metres=0.8 tint=1.195,1.149,1.008 block=no : 0.24 0 | 0.32 0.3 | 0.33 0.42 | 0.29 0.42 | 0.26 0.1 | 0 0.08
+  box SCENE/br018.bmp 0 0.4 0 0.04 0.32 0.04 tint=1.015,0.995,0.945 block=no
+  box SCENE/br018.bmp 0 0.7 0 0.5 0.04 0.04 tint=1.015,0.995,0.945 block=no
+end
+set f1 -19 -16 turn=60
+  box SCENE/018/004/bricks_m01tex2.bmp 0 -0.5 0 7 2.9 5 metres=2.4
+  box SCENE/018/004/bricks_m01tex2.bmp 0 2.4 0 6.96 0.345 4.688 metres=2.4  block=no
+  box SCENE/018/004/bricks_m01tex2.bmp 0 2.725 0 6.96 0.345 4.063 metres=2.4  block=no
+  box SCENE/018/004/bricks_m01tex2.bmp 0 3.05 0 6.96 0.345 3.438 metres=2.4  block=no
+  box SCENE/018/004/bricks_m01tex2.bmp 0 3.375 0 6.96 0.345 2.813 metres=2.4  block=no
+  box SCENE/018/004/bricks_m01tex2.bmp 0 3.7 0 6.96 0.345 2.188 metres=2.4  block=no
+  box SCENE/018/004/bricks_m01tex2.bmp 0 4.025 0 6.96 0.345 1.563 metres=2.4  block=no
+  box SCENE/018/004/bricks_m01tex2.bmp 0 4.35 0 6.96 0.345 0.938 metres=2.4  block=no
+  box SCENE/018/004/bricks_m01tex2.bmp 0 4.675 0 6.96 0.345 0.313 metres=2.4  block=no
+  box SCENE/ays031.bmp 0 3.72 1.37 7.6 0.14 4.057 lean=46.123 metres=2 block=no tint=0.994,0.956,0.839
+  box SCENE/ays031.bmp 0 3.72 -1.37 7.6 0.14 4.057 lean=-46.123 metres=2 block=no tint=0.994,0.956,0.839
+  box SCENE/wood3.bmp -1 -0.05 2.52 0.95 1.9 0.08 metres=2 block=no tint=0.45,0.6,0.5
+  box SCENE/br018.bmp -1 1.85 2.53 1.2 0.14 0.12 tint=1.015,0.995,0.945 block=no
+  box SCENE/night.bmp 1.7 1 2.52 0.75 0.8 0.06 block=no glow=0.9 metres=0.8
+  box SCENE/br018.bmp 1.7 0.92 2.54 0.95 0.08 0.14 block=no tint=1.53,1.5,1.425
+  box SCENE/br018.bmp 1.7 1.8 2.54 0.95 0.07 0.12 block=no tint=1.53,1.5,1.425
+  box SCENE/wood3.bmp 1.15 1 2.55 0.3 0.8 0.05 block=no metres=2 tint=0.4,0.62,0.45
+  box SCENE/wood3.bmp 2.25 1 2.55 0.3 0.8 0.05 block=no metres=2 tint=0.4,0.62,0.45
+  box SCENE/br018.bmp 1.7 1 2.56 0.05 0.8 0.03 block=no tint=1.53,1.5,1.425
+  box SCENE/night.bmp -3 1 2.52 0.75 0.8 0.06 block=no glow=0.9 metres=0.8
+  box SCENE/br018.bmp -3 0.92 2.54 0.95 0.08 0.14 block=no tint=1.53,1.5,1.425
+  box SCENE/br018.bmp -3 1.8 2.54 0.95 0.07 0.12 block=no tint=1.53,1.5,1.425
+  box SCENE/wood3.bmp -3.55 1 2.55 0.3 0.8 0.05 block=no metres=2 tint=0.4,0.62,0.45
+  box SCENE/wood3.bmp -2.45 1 2.55 0.3 0.8 0.05 block=no metres=2 tint=0.4,0.62,0.45
+  box SCENE/br018.bmp -3 1 2.56 0.05 0.8 0.03 block=no tint=1.53,1.5,1.425
+  box SCENE/018/004/bricks_m01tex2.bmp 2 3.83 0 0.7 2.07 0.7 metres=2 block=no
+end
+set f2 24 -14 turn=-70
+  box SCENE/018/004/bricks_m01tex2.bmp 0 -0.5 0 7 2.9 5 metres=2.4
+  box SCENE/018/004/bricks_m01tex2.bmp 0 2.4 0 6.96 0.345 4.688 metres=2.4  block=no
+  box SCENE/018/004/bricks_m01tex2.bmp 0 2.725 0 6.96 0.345 4.063 metres=2.4  block=no
+  box SCENE/018/004/bricks_m01tex2.bmp 0 3.05 0 6.96 0.345 3.438 metres=2.4  block=no
+  box SCENE/018/004/bricks_m01tex2.bmp 0 3.375 0 6.96 0.345 2.813 metres=2.4  block=no
+  box SCENE/018/004/bricks_m01tex2.bmp 0 3.7 0 6.96 0.345 2.188 metres=2.4  block=no
+  box SCENE/018/004/bricks_m01tex2.bmp 0 4.025 0 6.96 0.345 1.563 metres=2.4  block=no
+  box SCENE/018/004/bricks_m01tex2.bmp 0 4.35 0 6.96 0.345 0.938 metres=2.4  block=no
+  box SCENE/018/004/bricks_m01tex2.bmp 0 4.675 0 6.96 0.345 0.313 metres=2.4  block=no
+  box SCENE/ays031.bmp 0 3.72 1.37 7.6 0.14 4.057 lean=46.123 metres=2 block=no tint=0.994,0.956,0.839
+  box SCENE/ays031.bmp 0 3.72 -1.37 7.6 0.14 4.057 lean=-46.123 metres=2 block=no tint=0.994,0.956,0.839
+  box SCENE/wood3.bmp -1.4 -0.05 2.52 0.95 1.9 0.08 metres=2 block=no tint=0.45,0.6,0.5
+  box SCENE/br018.bmp -1.4 1.85 2.53 1.2 0.14 0.12 tint=1.015,0.995,0.945 block=no
+  box SCENE/night.bmp 1.7 1 2.52 0.75 0.8 0.06 block=no glow=0.9 metres=0.8
+  box SCENE/br018.bmp 1.7 0.92 2.54 0.95 0.08 0.14 block=no tint=1.53,1.5,1.425
+  box SCENE/br018.bmp 1.7 1.8 2.54 0.95 0.07 0.12 block=no tint=1.53,1.5,1.425
+  box SCENE/wood3.bmp 1.15 1 2.55 0.3 0.8 0.05 block=no metres=2 tint=0.4,0.62,0.45
+  box SCENE/wood3.bmp 2.25 1 2.55 0.3 0.8 0.05 block=no metres=2 tint=0.4,0.62,0.45
+  box SCENE/br018.bmp 1.7 1 2.56 0.05 0.8 0.03 block=no tint=1.53,1.5,1.425
+  box SCENE/018/004/bricks_m01tex2.bmp -2 3.83 0 0.7 2.07 0.7 metres=2 block=no
+end
+set f3 -30 2 turn=95
+  box SCENE/018/004/bricks_m01tex2.bmp 0 -0.5 0 7 2.9 5 metres=2.4
+  box SCENE/018/004/bricks_m01tex2.bmp 0 2.4 0 6.96 0.345 4.688 metres=2.4  block=no
+  box SCENE/018/004/bricks_m01tex2.bmp 0 2.725 0 6.96 0.345 4.063 metres=2.4  block=no
+  box SCENE/018/004/bricks_m01tex2.bmp 0 3.05 0 6.96 0.345 3.438 metres=2.4  block=no
+  box SCENE/018/004/bricks_m01tex2.bmp 0 3.375 0 6.96 0.345 2.813 metres=2.4  block=no
+  box SCENE/018/004/bricks_m01tex2.bmp 0 3.7 0 6.96 0.345 2.188 metres=2.4  block=no
+  box SCENE/018/004/bricks_m01tex2.bmp 0 4.025 0 6.96 0.345 1.563 metres=2.4  block=no
+  box SCENE/018/004/bricks_m01tex2.bmp 0 4.35 0 6.96 0.345 0.938 metres=2.4  block=no
+  box SCENE/018/004/bricks_m01tex2.bmp 0 4.675 0 6.96 0.345 0.313 metres=2.4  block=no
+  box SCENE/ays031.bmp 0 3.72 1.37 7.6 0.14 4.057 lean=46.123 metres=2 block=no tint=0.994,0.956,0.839
+  box SCENE/ays031.bmp 0 3.72 -1.37 7.6 0.14 4.057 lean=-46.123 metres=2 block=no tint=0.994,0.956,0.839
+  box SCENE/wood3.bmp -1 -0.05 2.52 0.95 1.9 0.08 metres=2 block=no tint=0.45,0.6,0.5
+  box SCENE/br018.bmp -1 1.85 2.53 1.2 0.14 0.12 tint=1.015,0.995,0.945 block=no
+  box SCENE/night.bmp 1.7 1 2.52 0.75 0.8 0.06 block=no glow=0.9 metres=0.8
+  box SCENE/br018.bmp 1.7 0.92 2.54 0.95 0.08 0.14 block=no tint=1.53,1.5,1.425
+  box SCENE/br018.bmp 1.7 1.8 2.54 0.95 0.07 0.12 block=no tint=1.53,1.5,1.425
+  box SCENE/wood3.bmp 1.15 1 2.55 0.3 0.8 0.05 block=no metres=2 tint=0.4,0.62,0.45
+  box SCENE/wood3.bmp 2.25 1 2.55 0.3 0.8 0.05 block=no metres=2 tint=0.4,0.62,0.45
+  box SCENE/br018.bmp 1.7 1 2.56 0.05 0.8 0.03 block=no tint=1.53,1.5,1.425
+  box SCENE/night.bmp -3 1 2.52 0.75 0.8 0.06 block=no glow=0.9 metres=0.8
+  box SCENE/br018.bmp -3 0.92 2.54 0.95 0.08 0.14 block=no tint=1.53,1.5,1.425
+  box SCENE/br018.bmp -3 1.8 2.54 0.95 0.07 0.12 block=no tint=1.53,1.5,1.425
+  box SCENE/wood3.bmp -3.55 1 2.55 0.3 0.8 0.05 block=no metres=2 tint=0.4,0.62,0.45
+  box SCENE/wood3.bmp -2.45 1 2.55 0.3 0.8 0.05 block=no metres=2 tint=0.4,0.62,0.45
+  box SCENE/br018.bmp -3 1 2.56 0.05 0.8 0.03 block=no tint=1.53,1.5,1.425
+  box SCENE/018/004/bricks_m01tex2.bmp 2 3.83 0 0.7 2.07 0.7 metres=2 block=no
+end
+set w0 -10 -9.4 turn=0
+  lathe SCENE/br018.bmp 0 -0.3 0 sides=9 metres=1.4 tint=0.914,0.896,0.851 : 0.462 0 | 0.33 0.77 | 0.363 1.87 | 0.572 2.255 | 0.462 2.695 | 0 2.805
+  box SCENE/br018.bmp 0.008 2.2 0.22 0.05 1.376 0.05 turn=1.977 lean=37.965 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.119 2.2 0.185 0.05 1.222 0.05 turn=32.895 lean=36.915 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.172 2.2 0.138 0.05 1.451 0.05 turn=51.316 lean=23.533 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.217 2.2 0.036 0.05 1.577 0.05 turn=80.543 lean=37.551 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.213 2.2 -0.055 0.05 1.715 0.05 turn=104.576 lean=15.763 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.173 2.2 -0.136 0.05 1.539 0.05 turn=128.331 lean=14.711 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.131 2.2 -0.177 0.05 1.22 0.05 turn=143.538 lean=28.004 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.036 2.2 -0.217 0.05 1.31 0.05 turn=170.609 lean=21.242 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.059 2.2 -0.212 0.05 1.424 0.05 turn=195.606 lean=25.958 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.099 2.2 -0.196 0.05 1.806 0.05 turn=206.762 lean=23.644 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.182 2.2 -0.124 0.05 1.32 0.05 turn=235.657 lean=19.36 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.216 2.2 -0.042 0.05 1.557 0.05 turn=258.984 lean=21.571 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.219 2.2 0.018 0.05 1.642 0.05 turn=274.819 lean=19.078 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.17 2.2 0.14 0.05 1.114 0.05 turn=309.433 lean=34.003 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.133 2.2 0.175 0.05 1.265 0.05 turn=322.714 lean=33.831 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.011 2.2 0.22 0.05 1.668 0.05 turn=357.007 lean=34.052 block=no tint=0.823,0.807,0.767
+  prop shrub 0 0 up=1.74 scale=0.594 block=no
+  prop shrub 0.3 0.2 up=1.96 scale=0.475 turn=80 block=no
+  prop shrub -0.3 -0.1 up=1.85 scale=0.515 turn=200 block=no
+end
+set w1 -4 -9.6 turn=70
+  lathe SCENE/br018.bmp 0 -0.3 0 sides=9 metres=1.4 tint=0.914,0.896,0.851 : 0.462 0 | 0.33 0.77 | 0.363 1.87 | 0.572 2.255 | 0.462 2.695 | 0 2.805
+  box SCENE/br018.bmp 0.012 2.2 0.22 0.05 1.105 0.05 turn=3.217 lean=27.844 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.123 2.2 0.183 0.05 1.21 0.05 turn=33.903 lean=35.173 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.195 2.2 0.102 0.05 1.397 0.05 turn=62.242 lean=33.284 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.215 2.2 0.049 0.05 1.54 0.05 turn=77.204 lean=16.782 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.22 2.2 -0.011 0.05 1.543 0.05 turn=92.867 lean=25.918 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.186 2.2 -0.117 0.05 1.41 0.05 turn=122.248 lean=13.645 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.114 2.2 -0.188 0.05 1.469 0.05 turn=148.909 lean=30.005 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.069 2.2 -0.209 0.05 1.392 0.05 turn=161.671 lean=24.787 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.044 2.2 -0.216 0.05 1.231 0.05 turn=191.518 lean=33.517 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.124 2.2 -0.181 0.05 1.266 0.05 turn=214.448 lean=16.037 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.174 2.2 -0.135 0.05 1.201 0.05 turn=232.27 lean=29.587 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.214 2.2 -0.052 0.05 1.582 0.05 turn=256.414 lean=29.603 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.22 2.2 0.008 0.05 1.653 0.05 turn=272.115 lean=19.78 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.164 2.2 0.147 0.05 1.346 0.05 turn=311.772 lean=28.843 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.148 2.2 0.163 0.05 1.13 0.05 turn=317.668 lean=16.347 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.042 2.2 0.216 0.05 1.603 0.05 turn=348.997 lean=33.933 block=no tint=0.823,0.807,0.767
+  prop shrub 0 0 up=1.74 scale=0.594 block=no
+  prop shrub 0.3 0.2 up=1.96 scale=0.475 turn=80 block=no
+  prop shrub -0.3 -0.1 up=1.85 scale=0.515 turn=200 block=no
+end
+set w2 10 -9.4 turn=140
+  lathe SCENE/br018.bmp 0 -0.3 0 sides=9 metres=1.4 tint=0.914,0.896,0.851 : 0.462 0 | 0.33 0.77 | 0.363 1.87 | 0.572 2.255 | 0.462 2.695 | 0 2.805
+  box SCENE/br018.bmp 0.017 2.2 0.219 0.05 1.604 0.05 turn=4.456 lean=17.724 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.126 2.2 0.18 0.05 1.197 0.05 turn=34.91 lean=33.432 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.176 2.2 0.132 0.05 1.343 0.05 turn=53.168 lean=15.034 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.211 2.2 0.061 0.05 1.504 0.05 turn=73.865 lean=24.013 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.216 2.2 -0.043 0.05 1.371 0.05 turn=101.159 lean=36.074 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.197 2.2 -0.097 0.05 1.28 0.05 turn=116.164 lean=12.58 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.095 2.2 -0.198 0.05 1.718 0.05 turn=154.28 lean=32.005 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.028 2.2 -0.218 0.05 1.474 0.05 turn=172.734 lean=28.332 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.028 2.2 -0.218 0.05 1.808 0.05 turn=187.43 lean=13.076 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.148 2.2 -0.163 0.05 1.496 0.05 turn=222.133 lean=36.43 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.166 2.2 -0.145 0.05 1.083 0.05 turn=228.883 lean=39.814 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.211 2.2 -0.061 0.05 1.607 0.05 turn=253.843 lean=37.634 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.207 2.2 0.073 0.05 1.664 0.05 turn=289.412 lean=20.482 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.201 2.2 0.09 0.05 1.577 0.05 turn=294.111 lean=23.683 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.101 2.2 0.195 0.05 1.765 0.05 turn=332.622 lean=26.864 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.072 2.2 0.208 0.05 1.538 0.05 turn=340.987 lean=33.814 block=no tint=0.823,0.807,0.767
+  prop shrub 0 0 up=1.74 scale=0.594 block=no
+  prop shrub 0.3 0.2 up=1.96 scale=0.475 turn=80 block=no
+  prop shrub -0.3 -0.1 up=1.85 scale=0.515 turn=200 block=no
+end
+set w3 15 -9.6 turn=210
+  lathe SCENE/br018.bmp 0 -0.3 0 sides=9 metres=1.4 tint=0.914,0.896,0.851 : 0.462 0 | 0.33 0.77 | 0.363 1.87 | 0.572 2.255 | 0.462 2.695 | 0 2.805
+  box SCENE/br018.bmp 0.022 2.2 0.219 0.05 1.332 0.05 turn=5.696 lean=35.603 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.129 2.2 0.178 0.05 1.185 0.05 turn=35.918 lean=31.69 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.198 2.2 0.096 0.05 1.289 0.05 turn=64.095 lean=24.785 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.207 2.2 0.073 0.05 1.468 0.05 turn=70.526 lean=31.244 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.207 2.2 -0.073 0.05 1.199 0.05 turn=109.45 lean=18.229 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.168 2.2 -0.142 0.05 1.151 0.05 turn=130.081 lean=39.514 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.142 2.2 -0.168 0.05 1.197 0.05 turn=139.651 lean=34.005 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp 0.061 2.2 -0.211 0.05 1.555 0.05 turn=163.796 lean=31.877 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.013 2.2 -0.22 0.05 1.614 0.05 turn=183.342 lean=20.635 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.109 2.2 -0.191 0.05 1.726 0.05 turn=209.818 lean=28.823 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.157 2.2 -0.154 0.05 1.735 0.05 turn=225.496 lean=22.041 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.208 2.2 -0.071 0.05 1.632 0.05 turn=251.273 lean=17.666 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.211 2.2 0.063 0.05 1.675 0.05 turn=286.708 lean=21.183 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.197 2.2 0.098 0.05 1.809 0.05 turn=296.449 lean=18.523 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.118 2.2 0.186 0.05 1.63 0.05 turn=327.577 lean=37.381 block=no tint=0.823,0.807,0.767
+  box SCENE/br018.bmp -0.027 2.2 0.218 0.05 1.473 0.05 turn=352.977 lean=33.695 block=no tint=0.823,0.807,0.767
+  prop shrub 0 0 up=1.74 scale=0.594 block=no
+  prop shrub 0.3 0.2 up=1.96 scale=0.475 turn=80 block=no
+  prop shrub -0.3 -0.1 up=1.85 scale=0.515 turn=200 block=no
+end
+scatter broom 36 0 -6.6 24 beyond=6 keep=2 apart=1 size=0.4,0.7 tint=1.1,1.05,0.7
+scatter oak,leafy 12 0 -46 44 beyond=8 keep=5 apart=8 steep=0.9 size=0.45,0.75
+grass 4 1.6 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,wet patch=6,0.5 tint=0.85,1,0.85 keep=1
+place entrance 4 -19 -4
+place packmaster 5.8 -9 -40
+thing lines -3 1.4 1.8 kind=look
+thing hole 0 7.8 1.4 kind=look
+thing post 7 7.6 1.3 kind=look

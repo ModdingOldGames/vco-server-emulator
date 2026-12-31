@@ -153,13 +153,13 @@ public sealed class PvpRules
     public float DuelLeash { get; set; } = 60f;
 
     /// <summary>Sea: ram and grapple reach (units) and boarding rounds [server rules; the wiki: ram damage grows with speed].</summary>
-    public float RamReach { get; set; } = 18f;
+    public float RamReach { get; set; } = 500f;
     public float GrappleReach { get; set; } = 25f;
     public int BoardingRounds { get; set; } = 5;
 
     /// <summary>Durability a ram loses per successful ram, as a percent of the hull damage it dealt (0.70: "durability drops after
-    /// each successful ram", 52pk; amount [estimate]: a level-1 ram of 650 lasts about 8 rams, a Neptune Ram over 100).</summary>
-    public int RamWearPercentOfDamage { get; set; } = 100;
+    /// each successful ram", 52pk; amount [estimate]: a level-1 ram of 650 on a level-1 ship lasts about 15 rams. 100 before the damage went up to BBO's, whose rams showed no wear at all over 18 charges).</summary>
+    public int RamWearPercentOfDamage { get; set; } = 20;
 
     /// <summary>Durability a grappling hook loses per boarding [estimate: a level-1 hook of 650 lasts 10 boardings].</summary>
     public int HookWearPerBoarding { get; set; } = 65;
@@ -170,12 +170,13 @@ public sealed class PvpRules
     /// target not reached within RamChargeSeconds slips away. After the blow she rebounds RamRecoilDistance over
     /// RamRecoilSeconds and loses way. 0.70 sets the rammer's Bumping state (zhuangji effect model) and plays SpecialEffect
     /// "bump" (sound 275) [client]; the charge itself and these numbers are [estimate]: "damage depends on the speed of your
-    /// ship" (2007 guide) means the ship has to sail into the enemy.</summary>
-    public int RamChargeSpeedPercent { get; set; } = 160;
-    public int RamTurnPercent { get; set; } = 200;
+    /// ship" (2007 guide) means the ship has to sail into the enemy. Since 2026-12-29 as measured on BBO (103 hits of 128 tries,
+    /// docs/bbo-sea-1229.md): no sprint (was 160 %) and no faster bow (was 200 %), charges from 109 to 595 units off (was 18),
+    /// 5 to 48 seconds long (was 10 at most).</summary>
+    public int RamChargeSpeedPercent { get; set; } = 100;
     public float RamAccelerationSeconds { get; set; } = 0.8f;
     public float RamContactDistance { get; set; } = 7f;
-    public float RamChargeSeconds { get; set; } = 10f;
+    public float RamChargeSeconds { get; set; } = 60f;
     public float RamRecoilDistance { get; set; } = 3f;
     public float RamRecoilSeconds { get; set; } = 1.5f;
 

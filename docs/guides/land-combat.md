@@ -21,6 +21,7 @@ hold and how you have trained it is all there is.
 - Melee weapons stop close to the target; a gun stops at the edge of its range and shoots from there.
 - The first player to hit a monster **claims** it: its name turns yellow for everyone else. Only the claim holder (and
   his team) earns EXP and spoils from it. The claim lapses 20 s after the holder's last hit.
+- **Automatic counter-attack** in the Control Panel (Ctrl+Q), off at first, makes you strike back when a monster attacks you while you stand idle. It never interrupts a walk, gathering, crafting, a trade or a talk, and it leaves the city guards alone.
 
 ## Weapons
 
@@ -42,19 +43,47 @@ follow the BBO live game (Bounty Bay Online, 2026 log; bare hands as the light b
 
 ## Two weapons
 
-With [[skill:SKILL_SHOT|Shooting]] 40 and Sword-playing or Falchion-playing 40 you can hold a pistol in the off hand
-beside a one-handed sword or falchion. Put on the blade first, then the pistol. This style is Reborn's own; the
-original game had none.
+You can hold a one-handed weapon in each hand, in any combination: sword, falchion, pistol or one-handed axe, also two
+of a kind. The skill of each weapon must be at 10. This style is Reborn's own; the original game had none.
 
-- **The pistol fires by itself** once you are within 6 m of your target, in place of one swing, and is loaded again
-  after 14 s. The shot can miss.
-- **The special skills of both weapons work.** Those of Shooting reach 6 m from the off hand, do less than with a gun
-  alone, least of all against players, and start the reload afresh.
-- **The price:** the blade does 90 % of its damage to monsters (against players: 110 % with ordinary blows, 90 % with
-  special skills), your armour counts 90 %, and a falchion loses its extra armour. The pistol gives no HP, hit rating
-  or other bonus, and its attack counts at most as much as the blade's.
-- Axes, long guns, giant swords and long blades need both hands: put one on and the pistol goes back to your bag.
-- Each blow trains the skill of the weapon that dealt it.
+Right-click a weapon in your bag and it fills the empty hand; with both hands full it takes the place of the one in the
+main hand. Drag it onto a hand's cell in the Character window to choose the hand yourself. The small button on the
+off-hand cell swaps both hands, and so does dragging one weapon onto the other.
+
+- **Both weapons give their stats.** HP, dodge, defence and the skills on them count from both. The attack and hit of a
+  weapon count for its own blows.
+- **The main hand sets your stance, reach and speed.** A sword, falchion or axe in the off hand strikes after every
+  third blow of the main hand, once the enemy is close enough.
+- **A pistol in the off hand fires by itself** once you are within 6 m of your target, in place of one swing, and is
+  loaded again after 14 s. The shot can miss.
+- **Two pistols** are a long-range style: the second one reaches as far as the first. It is a fragile one. You take far
+  more damage than with a blade in the main hand, so keep your distance.
+- **The special skills of both weapons work.** Each uses the weapon of its own kind; with two of a kind, the one in the
+  main hand. Those of Shooting reach 6 m from the off hand and start the reload afresh. Block needs the axe in the main
+  hand.
+- **The price** is the same for every pair: blows of the main hand do 91 % of their damage to monsters, special skills
+  90 % (against players 70 %), and your armour counts 85 %.
+- Long guns, giant swords, long blades and most axes need both hands: put one on and the second weapon goes back to your
+  bag. If the bag is full, everything stays as it was.
+- Giant swords, long blades and all axes are heavy: their own blows and special skills deal 15 % more damage.
+- **Training:** two weapons of different kinds share the experience of every blow and kill half and half, whichever hand
+  struck. A skill more than 8 levels below the other gets at most what a monster of its own level would give it; the
+  rest is lost. Two of a kind train their one skill in full.
+
+There are six short blades too, light one-handed swords and falchions that go well with a second weapon:
+
+- Blacksmiths sell the two simplest short blades, all six can be made with Foundry, and a few strong pirates drop one
+  now and then.
+
+What each is good for in the off hand:
+
+- **Sword:** good for heavy blows: with Critical Stab some of them strike twice as hard. Beside a falchion it brings
+  Sword Dance.
+- **Falchion:** good for speed: with Lightning Slash some blows cut twice. Beside a sword it brings Fury Slash, which
+  quickens both hands.
+- **Axe:** good for hard blows: Thunder Hack, Defensive Stance and Rage of God work from either hand.
+- **Pistol:** good for the opening: a heavy shot from up to 6 m before the blades cross, and Wounding Shot holds whoever
+  runs.
 
 ## Your attack, defence, hit and dodge
 
@@ -157,6 +186,19 @@ SP costs are *(0.70)*; cooldowns are server values *(est.)*. A few notes the tab
 - **Kiss of Holy Gun** makes every shot land for 30 s but turns off Rapid Fire unless enhanced.
 - **Rage of God** strikes for triple damage and ignores defence.
 
+## Skills in your gear
+
+Some weapons, clothes and hats have a **skill of their own**. It does nothing until you press it. Put the piece on, and its
+skill lies on your shortcut bar (F1-F12). If the bar is full, drag it there from the skills window.
+
+- **Skills for the blow** (more attack or hit rating): press them when a hard fight begins.
+- **Skills for your protection** (more defence and HP, less damage taken): press them when you are hurt.
+- Each works for 30 s and costs SP. It can be used again after 60 s, the strong protective ones after 120 s. Changing the
+  piece does not shorten the wait.
+- Different skills add up. Of two ranks of the same skill only the higher one counts. A broken piece gives none.
+
+From about level 60 to 95 these skills can decide a hard fight, so look at the tooltip of every new piece.
+
 ## Debuffs monsters put on you
 
 Some monsters leave something behind when their blow lands:
@@ -181,9 +223,10 @@ items remove them. Bosses of instances have stronger tricks of their own - see [
 | Rule | Value |
 |---|---|
 | An aggressive monster attacks you within | 10 m |
-| It gives up on you beyond | 14 m |
+| Outside the dungeons it gives up on you beyond | 14 m |
+| In a dungeon it follows you until it has not caught up with you for | 30 s |
 | Chase speed | 3.5 m/s |
-| A monster strikes every | 2.0 s |
+| A monster strikes every | 2.5 s |
 | A timid monster runs away below | 25% HP, 25 m away |
 | Out of a fight it recovers | 10% of its HP every 6 s |
 | Idle monsters wander up to | 7 m from their spot |
@@ -196,6 +239,10 @@ items remove them. Bosses of instances have stronger tricks of their own - see [
 - **Aggressive** monsters attack anyone who comes near; the rest wait until you hit them. Several monsters prefer the
   closest player; a few switch to whoever has the least HP left.
 - **Timid** monsters run away when badly hurt and come back once they have healed. Finish them fast or let them go.
+- **In dungeons** a monster that has noticed you follows you round every corner, and more join in as you run past
+  them. So you can gather a crowd and strike them all with one area skill - or be overrun by it. Whoever walks slowly
+  and fights on the way meets only a few at a time. They give up when they have not caught up with you for a while, or
+  when you leave the floor.
 - Monsters respawn on their own timers, sooner when many players hunt in the same area. Most instance monsters do
   not respawn while your party's copy is open.
 
@@ -228,9 +275,12 @@ The first monsters you will meet live on the docks and in the suburbs of Athens:
 - The monster's silver goes straight into the purse of whoever gets its spoils.
 
 When a monster dies its corpse stays for about 20 s, and the **spoils** window (up to 18 slots) opens as soon as you
-stand within a few metres of it; after a kill from afar the game walks you over (click the corpse to walk there again).
-Only the credited player (or the teammate the team's loot rule names) gets the spoils. Anything left vanishes with the
-corpse or when you leave the area.
+stand within a few metres of it; after a kill from afar the game walks you over (steer away and the window opens at
+once). Only the credited player (or the teammate the team's loot rule names) gets the spoils. Anything left vanishes
+with the corpse or when you leave the area. If the corpse goes while you are still on your way to it, its spoils stay in
+the window until you take them or leave the area. What your bag has no room for waits there too: make room and the
+window comes back; with all slots taken, the oldest gives way to new spoils. Treasure map pieces that would go to a bot
+go to the team's captain instead, whatever the loot rule, as long as he is in the same area.
 
 ![Silver, loot and Vocation EXP after a kill](shot:land-combat-spoils.png)
 
@@ -260,5 +310,9 @@ are at war with. The term counts only time you are online. See [[guide:pvp|PvP]]
 
 - Train against monsters whose dodge you can beat; against a far stronger one only one blow in twenty lands.
 - Fight with a weapon, but keep an eye on Bare-handed Fighting: it is your HP.
+- With a gun, get into the habit of stepping back after nearly every shot. The enemy has to come after you and strikes less
+  often. If you stand still, every blow meets a third of your armour.
+- Some enemies carry a gun and shoot after you when you step back. A shot costs less than a blow, but drink in time or bring a
+  companion.
 - Repair before a long hunt; broken gear counts for nothing.
 - Carry a cure for poison when you hunt snakes, spiders or scorpions.

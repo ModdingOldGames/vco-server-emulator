@@ -90,6 +90,29 @@ public sealed class HotbarLandSeaTests
         Assert.Equal(ClientSession.HotbarCells, Bar(client).Count);
     }
 
+    /// <summary>Player report 2026-12-28: a potion used up showed a strange token on the bar. The table tells its picture, also when none is in the bag.</summary>
+    [ClientInstallFact]
+    public async Task A_used_up_potion_keeps_its_picture_on_the_bar()
+    {
+        using GameClient client = await JoinAsync("hbpicture");
+        const string Potion = "IDName00003637"; // Low-level Healing Potion
+        OnServer("hbpicture", s =>
+        {
+            s.Character.Shortcuts.Clear();
+            s.Character.Shortcuts[0] = new ShortcutEntry { Kind = ViewId.BagItems, Name = Potion };
+            s.Character.Shortcuts[1] = new ShortcutEntry { Kind = Command, Name = "IDName00006520" };
+            s.SendShortcuts();
+            return 0;
+        });
+        Assert.True(await client.PumpUntilAsync(() => Bar(client).Count == 2, Wait), Show(client));
+        ClientTable table = client.World.Table("Shortcut")!;
+        int name = table.ColumnIndex("Name"), photo = table.ColumnIndex("Photo");
+        Assert.True(photo >= 0);
+        Assert.Equal(ClientSession.PictureOf(_fixture.Server!.Context.Data, Potion), Convert.ToInt32(table.Rows.Single(row => Equals(row[name], Potion))[photo]));
+        Assert.NotEqual(0, ClientSession.PictureOf(_fixture.Server!.Context.Data, Potion));
+        Assert.Equal(0, Convert.ToInt32(table.Rows.Single(row => !Equals(row[name], Potion))[photo]));
+    }
+
     /// <summary>The client's Shortcut table as cell -> name.</summary>
     private static Dictionary<int, string> Bar(GameClient client)
     {

@@ -1,0 +1,137 @@
+{
+  "Note": "Articles of the country behind London, all our own (reborn additions, docs/design/expeditions.md 6). Like: the 0.70 article whose values it takes; Set lays ours over them.",
+  "Articles": {
+    "OVR11301": {
+      "Name": "The Heath Pistol",
+      "Like": "OVR802",
+      "Note": "Walnut and brass, and very well kept. A pencil is held by a loop beside the lock. He always wrote the receipt first.",
+      "Set": {
+        "NeedSkillLevel": 46,
+        "Binding": 1,
+        "AddAT": 107,
+        "AddHitRatio": 30,
+        "AddMaxHP": 250,
+        "AddCritical": 3
+      }
+    },
+    "OVR11302": {
+      "Name": "The Deer Keeper's Bill",
+      "Like": "IDName00000455",
+      "Note": "A hedging blade on an ash pole. It's meant for brambles and nets. It has cut a good many deer loose, and never one of them open.",
+      "Set": {
+        "NeedSkillLevel": 46,
+        "Binding": 1,
+        "AddAT": 81,
+        "AddParry": 6,
+        "AddHitRatio": 30,
+        "AddMaxHP": 250
+      }
+    },
+    "OVR11303": {
+      "Name": "Goose Drover's Coat",
+      "Like": "IDName00000693",
+      "Note": "Tarred up to the knee, and sanded. It has walked to London and back thirty times, at a mile an hour.",
+      "Set": {
+        "NeedSkillLevel": 46,
+        "Binding": 1,
+        "AddDF": 85,
+        "AddMaxHP": 265,
+        "AddAT": 11,
+        "AddDodgeRatio": 31
+      }
+    },
+    "OVR11304": {
+      "Name": "Hop Picker's Hat",
+      "Like": "OVR475",
+      "Note": "Straw, with a wide brim. It smells of hops, and those who wear it are said to sleep very well. Not while picking.",
+      "Set": {
+        "NeedSkillLevel": 46,
+        "Binding": 1,
+        "AddDF": 28,
+        "AddMaxHP": 265
+      }
+    },
+    "OVR11305": {
+      "Name": "Recipe: Tuesday Porridge",
+      "Photo": 190130,
+      "Price": 1450,
+      "Note": "Wheat, and brandy, and whatever plums there are. At the top it says: on no account to be cooked for any particular reason.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11306": {
+      "Name": "Recipe: Small Beer",
+      "Photo": 190130,
+      "Price": 1450,
+      "Note": "The same grain, brewed a second time. Weak enough for children, carters and the morning.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11310": {
+      "Name": "The Last Words of Ned Marlow",
+      "Photo": 190130,
+      "Price": 110,
+      "Note": "Two pages, with a black border, in verse. On the back he has made a cross. He's very well, thank you.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11311": {
+      "Name": "A Receipt for Four Shillings",
+      "Photo": 190130,
+      "Price": 90,
+      "Note": "Received with thanks, to be repaid. The signature is beautiful. Underneath, in pencil and much smaller: repaid.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11312": {
+      "Name": "Tuesday Porridge",
+      "Photo": 170211,
+      "Price": 920,
+      "Heal": 920,
+      "Note": "To be eaten out of a hat, if somebody comes.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR11313": {
+      "Name": "Small Beer",
+      "Photo": 170213,
+      "Price": 1380,
+      "Sp": 276,
+      "Note": "One can drink it all day long and still find the way home. That's what it's for.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

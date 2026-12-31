@@ -37,9 +37,29 @@ public sealed partial class ActivitySimulator
         return best == null ? null : new GearOffer(best.Item, best.Price, best.Defence, null);
     }
 
-    /// <summary>What a playing bot would buy now: clothes first, then a hat.</summary>
-    public (string Item, int Price)? OutfitWanted(PopulationBot bot, CharacterRecord record)
-        => (NextOutfit(bot, record, 2) ?? NextOutfit(bot, record, 3)) is { } offer ? (offer.Item, (int)offer.Price) : null;
+    /// <summary>The smiths' additional weapons a captain would pay for: only the captains who pay for outfits too, with the same share of
+    /// the purse, and only a weapon worth more than <paramref name="worth"/>, the best it has or can get from a shop.</summary>
+    private IEnumerable<GearOffer> DearWeapons(PopulationBot bot, CharacterRecord record, string skill, double worth)
+    {
+        if (_world.DearWeapons.Count == 0 || OutfitShare(bot) is not (> 0 and var share)) return [];
+        long budget = (long)(Purse(bot, record) * share);
+        return _world.DearWeapons.Where(w => w.Skill == skill && w.Price <= budget && GearWorth(record, w.Item, null, 1) > worth && MayWear(record, w.Item) && HandsFit(bot, record, w.Item))
+            .Select(w => new GearOffer(w.Item, w.Price, GearWorth(record, w.Item, null, 1), null));
+    }
+
+    /// <summary>What a playing bot would buy now, the most wanted first: clothes, a hat, a weapon.</summary>
+    public IEnumerable<(string Item, int Price)> OutfitsWanted(PopulationBot bot, CharacterRecord record)
+    {
+        foreach (int gearClass in new[] { 2, 3 })
+            if (NextOutfit(bot, record, gearClass) is { } piece) yield return (piece.Item, (int)piece.Price);
+        if (_world.DearWeapons.Count == 0) yield break;
+        string skill = HeldWeaponSkill(bot, record);
+        int level = _progress.SkillLevel(record, skill);
+        long budget = (long)(Purse(bot, record) * 0.4);
+        double worth = _world.Weapons.Where(w => w.Skill == skill && w.Level <= level && w.Price <= budget && HandsFit(bot, record, w.Item))
+            .Select(w => GearWorth(record, w.Item, null, 1)).Append(AttackToBeat(bot, record, skill)).Max();
+        if (DearWeapons(bot, record, skill, worth).MaxBy(o => o.Stat) is { } weapon) yield return (weapon.Item, (int)weapon.Price);
+    }
 
     /// <summary>A bot in the outfit of another profession changes: into its own profession's piece of that level, else into the best clothes or hat
     /// from the shops that it may wear. Costs nothing. True when it changed.</summary>

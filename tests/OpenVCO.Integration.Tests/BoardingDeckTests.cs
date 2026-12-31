@@ -17,7 +17,7 @@ namespace OpenVCO.Integration.Tests;
 /// nothing and a miss is its own outcome.
 /// </summary>
 [Collection("server")]
-public sealed class BoardingDeckTests
+public sealed partial class BoardingDeckTests
 {
     private static readonly TimeSpan Wait = TimeSpan.FromSeconds(10);
     private const string Hook = "IDName00003584";
@@ -208,7 +208,7 @@ public sealed class BoardingDeckTests
                     session.Character.Quests.Add(new QuestProgress { Id = board.Id });
                 });
             int parent = OnServer(_ => session.Copy);
-            long money = OnServer(_ => session.Money);
+            long money = OnServer(context => { session.Character.HasEveryAchievement(context); return session.Money; });
             int sunk = OnServer(_ => session.Character.ShipsSunk);
             int sp = OnServer(_ => session.Sp);
 
@@ -310,7 +310,7 @@ public sealed class BoardingDeckTests
             using GameClient _ = client;
             OnServer(_ => session.Character.Quests.Add(new QuestProgress { Id = 760 }));
             SeaNpcState pirate = await PirateAsync(client, session, rank: 1, id: 987_102);
-            long money = OnServer(_ => session.Money);
+            long money = OnServer(context => { session.Character.HasEveryAchievement(context); return session.Money; });
             DeckEncounter encounter = await BoardAsync(client, session);
             DeckSide mine = Mine(encounter, session), theirs = Theirs(encounter, session);
             // BBO: the steering wheel's points are the ship's hull (deck-169 snapshots: 2,088/2,090 and 400/400), not her sails
@@ -367,7 +367,7 @@ public sealed class BoardingDeckTests
             (GameClient client, ClientSession session) = await CaptainAsync("itdeckhooks", openSea: true);
             using GameClient _ = client;
             SeaNpcState pirate = await PirateAsync(client, session, rank: 2, id: 987_103);
-            long money = OnServer(_ => session.Money);
+            long money = OnServer(context => { session.Character.HasEveryAchievement(context); return session.Money; });
             DeckEncounter encounter = await BoardAsync(client, session);
             DeckSide mine = Mine(encounter, session), theirs = Theirs(encounter, session);
             Assert.Equal("Crete Iron Hand Ship Captain", theirs.Captain!.Name);

@@ -1,0 +1,378 @@
+# Istanbul 21, The Ice Thief: a pit cut into a cold hillside before noon, roofed at the back with timber and thatch, ice stacked to the beams
+use ../pieces.txt
+use pieces.txt
+trail 1991121 istanbul-ice-thief
+title The Pit That Keeps the Winter
+size 76 76
+seed 8317
+climate mediterranean
+hour 11.2
+haze 0.24
+music 1006_1.ogg
+sound SE4055 0 10 50
+state fight off|on|won
+hills 0.4 11
+quarry 19 8 1 open=180 wide=70 ledge=2 fall=0.02
+far 22
+level 0 6 13 soft=5
+layer turf SCENE/ylsd011.bmp metres=5 tint=0.9,1.02,0.82
+layer earth SCENE/JQ005.bmp metres=2.6 patch=8,0.4
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/026/999/aw023.bmp metres=5 slope=0.75,1.15 side=yes
+spot earth 0 6 13 share=0.9
+path 3.6 : -5 -44 | -4 -32 | -1 -20 | 0 -10 | 0 0
+set stack1 -9.6 14.4 turn=-20
+  box SCENE/JQ009.bmp -1.68 0.00 -1.02 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 0.00 0.00 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 0.00 1.02 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 0.00 -1.02 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 0.00 0.00 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 0.00 1.02 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 0.00 -1.02 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 0.00 0.00 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 0.00 1.02 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 0.00 -1.02 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 0.00 0.00 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 0.00 1.02 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 0.82 -1.02 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 0.82 0.00 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 0.82 1.02 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 0.82 -1.02 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 0.82 0.00 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 0.82 1.02 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 0.82 -1.02 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 0.82 0.00 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 0.82 1.02 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 0.82 -1.02 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 0.82 0.00 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 0.82 1.02 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 1.64 -1.02 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 1.64 0.00 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 1.64 1.02 1.06 0.74 0.96 turn=-1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 1.64 -1.02 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 1.64 0.00 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 1.64 1.02 1.06 0.74 0.96 turn=-1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 1.64 -1.02 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 1.64 0.00 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 1.64 1.02 1.06 0.74 0.96 turn=-1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 1.64 -1.02 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 1.64 0.00 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 1.64 1.02 1.06 0.74 0.96 turn=-1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 2.46 -1.02 1.06 0.74 0.96 turn=-1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 2.46 0.00 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 2.46 1.02 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 2.46 -1.02 1.06 0.74 0.96 turn=-1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 2.46 0.00 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 2.46 1.02 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 2.46 -1.02 1.06 0.74 0.96 turn=-1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 2.46 0.00 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 2.46 1.02 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 2.46 -1.02 1.06 0.74 0.96 turn=-1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 2.46 0.00 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 2.46 1.02 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 3.28 -1.02 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 3.28 0.00 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 3.28 1.02 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 3.28 -1.02 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 3.28 0.00 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 3.28 1.02 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 3.28 -1.02 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 3.28 0.00 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 3.28 1.02 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 3.28 -1.02 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 3.28 0.00 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 3.28 1.02 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 4.10 -1.02 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 4.10 1.02 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 4.10 0.00 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 4.10 1.02 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 4.10 -1.02 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 4.10 0.00 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 4.10 -1.02 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 4.10 1.02 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/di01.bmp 0 0.74 0 4.58 0.08 3.16 metres=1 tint=1.5,1.2,0.6 block=no
+  box SCENE/di01.bmp 0 1.56 0 4.58 0.08 3.16 metres=1 tint=1.5,1.2,0.6 block=no
+  box SCENE/di01.bmp 0 2.38 0 4.58 0.08 3.16 metres=1 tint=1.5,1.2,0.6 block=no
+  box SCENE/di01.bmp 0 3.20 0 4.58 0.08 3.16 metres=1 tint=1.5,1.2,0.6 block=no
+  box SCENE/di01.bmp 0 4.02 0 4.58 0.08 3.16 metres=1 tint=1.5,1.2,0.6 block=no
+  block 0 0 4.48 3.06 4.92
+end
+set stack2 -2.4 17.8 turn=-4
+  box SCENE/JQ009.bmp -1.68 0.00 -0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 0.00 0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 0.00 -0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 0.00 0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 0.00 -0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 0.00 0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 0.00 -0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 0.00 0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 0.82 -0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 0.82 0.51 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 0.82 -0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 0.82 0.51 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 0.82 -0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 0.82 0.51 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 0.82 -0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 0.82 0.51 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 1.64 -0.51 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 1.64 0.51 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 1.64 -0.51 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 1.64 0.51 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 1.64 -0.51 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 1.64 0.51 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 1.64 -0.51 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 1.64 0.51 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 2.46 -0.51 1.06 0.74 0.96 turn=-1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 2.46 0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 2.46 -0.51 1.06 0.74 0.96 turn=-1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 2.46 0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 2.46 -0.51 1.06 0.74 0.96 turn=-1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 2.46 0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 2.46 -0.51 1.06 0.74 0.96 turn=-1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 2.46 0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 3.28 -0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 3.28 0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 3.28 -0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 3.28 0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 3.28 -0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 3.28 0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 3.28 -0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 3.28 0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 4.10 -0.51 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 4.10 0.51 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 4.10 -0.51 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 4.10 0.51 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 4.10 -0.51 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 4.10 0.51 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 4.10 -0.51 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 4.10 0.51 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 4.92 -0.51 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 4.92 0.51 1.06 0.74 0.96 turn=-1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 4.92 -0.51 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 4.92 0.51 1.06 0.74 0.96 turn=-1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 4.92 -0.51 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/di01.bmp 0 0.74 0 4.58 0.08 2.14 metres=1 tint=1.5,1.2,0.6 block=no
+  box SCENE/di01.bmp 0 1.56 0 4.58 0.08 2.14 metres=1 tint=1.5,1.2,0.6 block=no
+  box SCENE/di01.bmp 0 2.38 0 4.58 0.08 2.14 metres=1 tint=1.5,1.2,0.6 block=no
+  box SCENE/di01.bmp 0 3.20 0 4.58 0.08 2.14 metres=1 tint=1.5,1.2,0.6 block=no
+  box SCENE/di01.bmp 0 4.02 0 4.58 0.08 2.14 metres=1 tint=1.5,1.2,0.6 block=no
+  box SCENE/di01.bmp 0 4.84 0 4.58 0.08 2.14 metres=1 tint=1.5,1.2,0.6 block=no
+  block 0 0 4.48 2.04 5.74
+end
+set stack3 5 17.4 turn=8
+  box SCENE/JQ009.bmp -1.68 0.00 -0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 0.00 0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 0.00 -0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 0.00 0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 0.00 -0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 0.00 0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 0.00 -0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 0.00 0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 0.82 -0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 0.82 0.51 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 0.82 -0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 0.82 0.51 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 0.82 -0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 0.82 0.51 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 0.82 -0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 0.82 0.51 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 1.64 -0.51 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 1.64 0.51 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 1.64 -0.51 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 1.64 0.51 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 1.64 -0.51 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 1.64 0.51 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 1.64 -0.51 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 1.64 0.51 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 2.46 -0.51 1.06 0.74 0.96 turn=-1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 2.46 0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 2.46 -0.51 1.06 0.74 0.96 turn=-1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 2.46 0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 2.46 -0.51 1.06 0.74 0.96 turn=-1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 2.46 0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 2.46 -0.51 1.06 0.74 0.96 turn=-1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 2.46 0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 3.28 -0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 3.28 0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 3.28 -0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 3.28 0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 3.28 -0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 3.28 0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 3.28 -0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 3.28 0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 4.10 -0.51 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 4.10 0.51 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 4.10 -0.51 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 4.10 0.51 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 4.10 -0.51 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 4.10 0.51 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 4.10 -0.51 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 4.10 0.51 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 4.92 -0.51 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 4.92 0.51 1.06 0.74 0.96 turn=-1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 4.92 -0.51 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 4.92 0.51 1.06 0.74 0.96 turn=-1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 4.92 -0.51 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/di01.bmp 0 0.74 0 4.58 0.08 2.14 metres=1 tint=1.5,1.2,0.6 block=no
+  box SCENE/di01.bmp 0 1.56 0 4.58 0.08 2.14 metres=1 tint=1.5,1.2,0.6 block=no
+  box SCENE/di01.bmp 0 2.38 0 4.58 0.08 2.14 metres=1 tint=1.5,1.2,0.6 block=no
+  box SCENE/di01.bmp 0 3.20 0 4.58 0.08 2.14 metres=1 tint=1.5,1.2,0.6 block=no
+  box SCENE/di01.bmp 0 4.02 0 4.58 0.08 2.14 metres=1 tint=1.5,1.2,0.6 block=no
+  box SCENE/di01.bmp 0 4.84 0 4.58 0.08 2.14 metres=1 tint=1.5,1.2,0.6 block=no
+  block 0 0 4.48 2.04 5.74
+end
+set stack4 11.4 12.8 turn=60
+  box SCENE/JQ009.bmp -1.68 0.00 -0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 0.00 0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 0.00 -0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 0.00 0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 0.00 -0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 0.00 0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 0.00 -0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 0.00 0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 0.82 -0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 0.82 0.51 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 0.82 -0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 0.82 0.51 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 0.82 -0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 0.82 0.51 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 0.82 -0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 0.82 0.51 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 1.64 -0.51 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 1.64 0.51 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 1.64 -0.51 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 1.64 0.51 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 1.64 -0.51 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 1.64 0.51 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 1.64 -0.51 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 1.64 0.51 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 2.46 -0.51 1.06 0.74 0.96 turn=-1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 2.46 0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 2.46 -0.51 1.06 0.74 0.96 turn=-1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 2.46 0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 2.46 -0.51 1.06 0.74 0.96 turn=-1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 2.46 0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 2.46 -0.51 1.06 0.74 0.96 turn=-1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 2.46 0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 3.28 -0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 3.28 0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 3.28 -0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 3.28 0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 3.28 -0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/di01.bmp 0 0.74 0 4.58 0.08 2.14 metres=1 tint=1.5,1.2,0.6 block=no
+  box SCENE/di01.bmp 0 1.56 0 4.58 0.08 2.14 metres=1 tint=1.5,1.2,0.6 block=no
+  box SCENE/di01.bmp 0 2.38 0 4.58 0.08 2.14 metres=1 tint=1.5,1.2,0.6 block=no
+  box SCENE/di01.bmp 0 3.20 0 4.58 0.08 2.14 metres=1 tint=1.5,1.2,0.6 block=no
+  block 0 0 4.48 2.04 4.10
+end
+set stack5 -13 7.6 turn=75
+  box SCENE/JQ009.bmp -1.68 0.00 -0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 0.00 0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 0.00 -0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 0.00 0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 0.00 -0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 0.00 0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 0.00 -0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 0.00 0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 0.82 -0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 0.82 0.51 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 0.82 -0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 0.82 0.51 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 0.82 -0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 0.82 0.51 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 0.82 -0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 0.82 0.51 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 1.64 -0.51 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 1.64 0.51 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 1.64 -0.51 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 1.64 0.51 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 1.64 -0.51 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 1.64 0.51 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 1.64 -0.51 1.06 0.74 0.96 turn=3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 1.64 0.51 1.06 0.74 0.96 turn=1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.68 2.46 -0.51 1.06 0.74 0.96 turn=-1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp -0.56 2.46 0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 2.46 -0.51 1.06 0.74 0.96 turn=-1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.56 2.46 0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.68 2.46 -0.51 1.06 0.74 0.96 turn=-1 rough=0.03 metres=1.9 tint=0.95,1.2,1.35 glow=0.12 block=no
+  box SCENE/di01.bmp 0 0.74 0 4.58 0.08 2.14 metres=1 tint=1.5,1.2,0.6 block=no
+  box SCENE/di01.bmp 0 1.56 0 4.58 0.08 2.14 metres=1 tint=1.5,1.2,0.6 block=no
+  box SCENE/di01.bmp 0 2.38 0 4.58 0.08 2.14 metres=1 tint=1.5,1.2,0.6 block=no
+  block 0 0 4.48 2.04 3.28
+end
+set stack6 13.2 5.4 turn=95
+  box SCENE/JQ009.bmp -1.12 0.00 -0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.12 0.00 0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.00 0.00 -0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.00 0.00 0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.12 0.00 -0.51 1.06 0.74 0.96 turn=-3 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.12 0.00 0.51 1.06 0.74 0.96 turn=2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp -1.12 0.82 -0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 0.00 0.82 0.51 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.12 0.82 -0.51 1.06 0.74 0.96 turn=0 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/JQ009.bmp 1.12 0.82 0.51 1.06 0.74 0.96 turn=-2 rough=0.03 metres=1.9 tint=0.62,1.0,1.4 glow=0.12 block=no
+  box SCENE/di01.bmp 0 0.74 0 3.46 0.08 2.14 metres=1 tint=1.5,1.2,0.6 block=no
+  block 0 0 3.36 2.04 1.64
+end
+set roof 0 14.6
+  box SCENE/wood_c0.bmp -13 6.9 0.4 0.34 0.34 13 metres=2 tint=0.6,0.76,0.82 block=no
+  box SCENE/wood_c0.bmp -6.5 6.9 0.4 0.34 0.34 13 metres=2 tint=0.6,0.76,0.82 block=no
+  box SCENE/wood_c0.bmp 0 6.9 0.4 0.34 0.34 13 metres=2 tint=0.6,0.76,0.82 block=no
+  box SCENE/wood_c0.bmp 6.5 6.9 0.4 0.34 0.34 13 metres=2 tint=0.6,0.76,0.82 block=no
+  box SCENE/wood_c0.bmp 13 6.9 0.4 0.34 0.34 13 metres=2 tint=0.6,0.76,0.82 block=no
+  box SCENE/wood_c0.bmp -13 -0.5 -4.6 0.36 7.6 0.36 metres=2 tint=0.6,0.76,0.82
+  box SCENE/wood_c0.bmp -6 -0.5 -1.4 0.36 7.6 0.36 metres=2 tint=0.6,0.76,0.82
+  box SCENE/wood_c0.bmp 6 -0.5 -1.4 0.36 7.6 0.36 metres=2 tint=0.6,0.76,0.82
+  box SCENE/wood_c0.bmp 13 -0.5 -4.6 0.36 7.6 0.36 metres=2 tint=0.6,0.76,0.82
+  box SCENE/di01.bmp 0 7.4 1.4 29 0.35 11.5 lean=-6 rough=0.05 metres=2 tint=1.35,1.1,0.65 block=no
+end
+set peg 3.4 12.6
+  box SCENE/wood_c0.bmp 0 -0.2 0 0.18 1.5 0.18 tint=0.6,0.76,0.82 block=no
+  box SCENE/br016.bmp -2.80 1.2 1.70 0.05 0.05 6.55 turn=-59 tint=1.4,1.15,0.8 block=no
+  box SCENE/br016.bmp -1.30 1.2 2.10 0.05 0.05 4.94 turn=-32 tint=1.4,1.15,0.8 block=no
+  box SCENE/br016.bmp 0.50 1.2 2.10 0.05 0.05 4.32 turn=13 tint=1.4,1.15,0.8 block=no
+end
+set scales -6.4 8.2 turn=150
+  box SCENE/wood_c0.bmp 0 -0.1 0 0.16 2.3 0.16 tint=0.6,0.76,0.82
+  box SCENE/wood_c0.bmp 0 2.0 0 2.4 0.12 0.12 tint=0.6,0.76,0.82 block=no
+  box SCENE/br016.bmp -1.1 0.85 0 0.04 1.2 0.04 tint=1.2,1,0.7 block=no
+  lathe SCENE/JQ004.bmp -1.1 0.7 0 sides=14 metres=0.9 tint=1.1,0.85,0.5 block=no : 0.1 0 | 0.45 0.12 | 0.42 0.14 | 0 0.06
+  box SCENE/br016.bmp 1.1 0.85 0 0.04 1.2 0.04 tint=1.2,1,0.7 block=no
+  lathe SCENE/JQ004.bmp 1.1 0.7 0 sides=14 metres=0.9 tint=1.1,0.85,0.5 block=no : 0.1 0 | 0.45 0.12 | 0.42 0.14 | 0 0.06
+  lathe SCENE/night.bmp 0.3 0 0.6 sides=10 metres=0.5 tint=1.4,1.4,1.5 block=no : 0.16 0 | 0.16 0.28 | 0.04 0.32
+  lathe SCENE/night.bmp 0.65 0 0.6 sides=10 metres=0.5 tint=1.4,1.4,1.5 block=no : 0.13 0 | 0.13 0.23000000000000004 | 0.04 0.27
+  lathe SCENE/night.bmp 0.95 0 0.6 sides=10 metres=0.5 tint=1.4,1.4,1.5 block=no : 0.1 0 | 0.1 0.18000000000000002 | 0.04 0.22
+end
+set gate 0 -9.4
+  box SCENE/JQ004.bmp -3.2 -0.6 0 1.4 3.6 1.4 rough=0.05 metres=2
+  box SCENE/JQ004.bmp 3.2 -0.6 0 1.4 3.6 1.4 rough=0.05 metres=2
+  box SCENE/wood_c0.bmp 0 3.0 0 8.4 0.4 0.5 tint=0.6,0.76,0.82 block=no
+end
+set wet 0 7
+  disc SCENE/water.bmp -3 0.04 2.4 1.3 tint=0.6,0.7,0.8
+  disc SCENE/water.bmp 4 0.035 3 1.0 tint=0.6,0.7,0.8
+end
+prop 4000572 -4.6 11.4 turn=40 scale=1.8 block=no
+prop 4000572 8 9.6 turn=100 scale=1.8 block=no
+prop 4000572 9.8 1.4 turn=10 scale=1.6 block=no
+prop 4002036 -10.6 0.4 turn=60
+prop 4000617 10.8 -0.6 turn=30
+rocks SCENE/JQ008.bmp 46 0.3 1.5 0 0 36 keep=1 metres=1.6
+rocks SCENE/026/999/aw023.bmp 12 1.6 3.2 0 0 42 beyond=22 keep=3 metres=2.5
+scatter 4000553,4000548,4000549 80 0 0 38 keep=2 apart=1 size=0.45,0.85 block=no beyond=16
+scatter broom,shrub 24 0 0 42 beyond=19 keep=3 apart=2.5 size=0.5,1
+scatter pine,pine-tall,chestnut,pine-broad 37 0 0 66 beyond=24 keep=4 apart=5 steep=0.8 size=0.7,1.2
+grass 4 1.6 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,earth,cliff patch=6,0.6 tint=0.95,1.08,0.85
+place entrance -4 -31 8
+place packmaster -4.2 -14.6 40
+place rasih 1.6 9.4 180
+foe rasih 1.6 9.4 180
+foe foe1 5.4 10 200
+foe foe2 -3 10.4 170
+thing stacks 3.2 11.4 1.4 kind=look
+thing scales -5.8 7 1.2 kind=look
+fight 0 3 9
+danger block1 -4.4 6 2.6 ice
+danger block2 0.4 5.6 2.6 ice
+danger block3 5.2 5.4 2.6 ice
+danger block4 1.6 0.4 2.6 ice

@@ -71,9 +71,12 @@ public static class UiPackets
     public static byte[] LogoutCancel() => Custom("LogoutCancel");
 
     public static byte[] UpdatePlayerInfo(string name, int photo, string rank, string totalSkillLevel, string nationality,
-        string profession = "", int workLevel = 0)
+        string profession = "", int workLevel = 0, int achievements = 0)
         // Keep the original five fields in order for older clients.
-        => Custom($"UpdatePlayerInfo {Token(name)} {photo} {Token(rank)} {Token(totalSkillLevel)} {Token(nationality)} {Token(profession)} {workLevel}");
+        => Custom($"UpdatePlayerInfo {Token(name)} {photo} {Token(rank)} {Token(totalSkillLevel)} {Token(nationality)} {Token(profession)} {workLevel} {achievements}");
+
+    /// <summary>To a bot only: somebody near it, or itself, reached a big achievement.</summary>
+    public static byte[] BigDeed(string who, string achievement) => Custom($"BigDeed {Token(who)} {Token(achievement)}");
 
     public static byte[] ChannelChat(ChatChannel channel, string sender, string title, string text)
         => Custom($"c {(int)channel} {Token(sender)} {Token(title)} {Line(text)}");

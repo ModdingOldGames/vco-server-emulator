@@ -279,7 +279,7 @@ public sealed partial class ClientSession
 
     /// <summary>
     /// True, with the reason said, when the piece a new one pushes off the ship has no place: the Equip page, the bag, or the
-    /// slot the new one leaves. Asked before anything moves: with all of them full the old piece was lost.
+    /// slot the new one leaves. Asked before anything moves: with all of them full the old piece was lost (until 2026-12-27).
     /// </summary>
     private bool NoRoomForTaken(string previous, int view = 0, ItemStack? item = null)
     {

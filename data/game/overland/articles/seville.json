@@ -1,0 +1,123 @@
+{
+  "Articles": {
+    "OVR1701": {
+      "Name": "Coat of the Marsh Herdsmen",
+      "Like": "IDName00000677",
+      "Note": "Pale deerskin and white linen, with a striped blanket over the shoulder. The thorns have tried it all over, and given up all over.",
+      "Set": {
+        "NeedSkillLevel": 28,
+        "Binding": 1,
+        "AddDF": 45,
+        "AddMaxHP": 160,
+        "AddAT": 11,
+        "AddDodgeRatio": 21
+      }
+    },
+    "OVR1702": {
+      "Name": "Herdsman's Long Sword",
+      "Like": "IDName00000355",
+      "Note": "Forged from the point of a herdsman's lance. It's still used to being long enough that one needn't go any nearer.",
+      "Set": {
+        "NeedSkillLevel": 28,
+        "Binding": 1,
+        "AddAT": 24,
+        "AddMaxHP": 150,
+        "AddHitRatio": 15,
+        "AddReduction": 5
+      }
+    },
+    "OVR1703": {
+      "Name": "Bosun's Hat of the Barley",
+      "Like": "OVR472",
+      "Note": "Tarred on the inside, against the spray. On the outside it's bleached, with one ear of barley in the band. Nobody remembers putting it there.",
+      "Set": {
+        "NeedSkillLevel": 28,
+        "Binding": 1,
+        "AddDF": 19,
+        "AddMaxHP": 160
+      }
+    },
+    "OVR1704": {
+      "Name": "Recipe: Orange Blossom Loaf",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Take the water from the blossom, and the flour from Alcalá. Don't ask whose tree it was.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1705": {
+      "Name": "Recipe: Almond Cakes",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Enough for a wedding, it says. If it's a small wedding, make just as many.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1706": {
+      "Name": "Pine Forester's Axe",
+      "Like": "IDName00000449",
+      "Note": "The handle has been gnawed by something with very large teeth. It let go in the end. The forester did, too.",
+      "Set": {
+        "NeedSkillLevel": 28,
+        "Binding": 1,
+        "AddAT": 35,
+        "AddMaxHP": 150,
+        "AddHitRatio": 15,
+        "AddCritical": 5
+      }
+    },
+    "OVR1710": {
+      "Name": "Orange Blossom Water",
+      "Photo": 140201,
+      "Price": 95,
+      "Note": "A small flask. It takes a whole tree, and one week in April. Two drops are enough. Three are somebody's aunt.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1711": {
+      "Name": "Orange Blossom Loaf",
+      "Photo": 170102,
+      "Price": 310,
+      "Sp": 85,
+      "Note": "A white loaf that smells of a lane in April. One eats it more slowly than bread.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR1712": {
+      "Name": "Almond Cakes",
+      "Photo": 170401,
+      "Price": 420,
+      "Heal": 255,
+      "Note": "Forty from one tray, by a recipe that waited in a wall. They're best on the second day. Nobody has ever proved it.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

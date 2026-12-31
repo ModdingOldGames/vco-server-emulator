@@ -1,0 +1,45 @@
+[
+  {
+    "Name": "OVR12914",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 191623,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 66,
+    "Ingredients": [
+      {
+        "Name": "IDName00003422",
+        "Amount": 4,
+        "Level": 1
+      },
+      {
+        "Name": "OVR12910",
+        "Amount": 2,
+        "Level": 5
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR12906",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): sour fish of Mozambique"
+  },
+  {
+    "Name": "OVR12915",
+    "Category": "SKILL_SEWING",
+    "Photo": 190166,
+    "Amount": 1,
+    "Seconds": 3,
+    "SkillLevel": 66,
+    "Ingredients": [
+      {
+        "Name": "OVR12911",
+        "Amount": 6,
+        "Level": 5
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR12907",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): dhow rope of Mozambique"
+  }
+]

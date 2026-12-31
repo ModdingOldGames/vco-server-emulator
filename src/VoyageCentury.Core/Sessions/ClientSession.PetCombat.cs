@@ -111,10 +111,14 @@ public sealed partial class ClientSession
     /// <summary>m/s a pet runs at (its walk is half of it).</summary>
     private const float PetRunSpeed = 6f;
 
+    /// <summary>Metres to the right of its owner's way a pet runs while a pack animal walks on the left [ours].</summary>
+    private const float PetBesidePack = 1.2f;
+
     private void FollowOwner(PetRecord pet, float ox, float oz)
     {
         // follow: run beyond 5 m, walk within, stop at 1-2 m behind the owner [IGG 2008]. The pet moves once a second, so it goes
         // for where its owner will be by the next one: aimed at where he is now, it stayed a whole second behind him
+        float headX = 0f, headZ = 0f;
         if (!AtSea && Mover is { SecondsLeft: > 0f } mover)
         {
             float wayX = mover.DestinationX - ox, wayZ = mover.DestinationZ - oz, way = MathF.Sqrt(wayX * wayX + wayZ * wayZ);
@@ -122,6 +126,7 @@ public sealed partial class ClientSession
             {
                 float ahead = MathF.Min(1f, mover.Speed / way);
                 (ox, oz) = (ox + wayX * ahead, oz + wayZ * ahead);
+                (headX, headZ) = (wayX / way, wayZ / way);
             }
         }
         float dx = ox - _petX, dz = oz - _petZ;
@@ -134,6 +139,16 @@ public sealed partial class ClientSession
             _petZ = oz + 1.5f;
             BroadcastPetMove(_petX, _petZ, _petX, _petZ, 0);
             return;
+        }
+        // a pack animal walks behind on the left: the pet keeps to the right of the way, where there is room
+        if (PackWalks && (headX != 0f || headZ != 0f))
+        {
+            float sideX = ox - headX * 1.5f + headZ * PetBesidePack, sideZ = oz - headZ * 1.5f - headX * PetBesidePack;
+            if (MovementGrid is not { } room || room.IsWalkable(sideX, sideZ))
+            {
+                StepPetTowards(pet, sideX, sideZ, 0.2f, MathF.Max(PetRunSpeed, LandRunSpeed * 1.15f));
+                return;
+            }
         }
         float keep = (AtSea ? 6f : 1.5f) / distance;
         // no slower than an owner who runs faster than usual, and a little more to catch up; a sick pet still falls behind
@@ -235,7 +250,7 @@ public sealed partial class ClientSession
     /// turns on the pet when nobody holds it; battle EXP (monster EXP + 1000) / 250 - level, 0-5 [IGG 2008].</summary>
     private void PetStrikeMonster(PetRecord pet, MonsterDefinition monster, MonsterState state, long now)
     {
-        _petNextStrikeAt = now + PetRule.AttackSeconds * 1000L;
+        _petNextStrikeAt = CombatRules.NextBlowAt(_petNextStrikeAt, now, CombatRules.MonsterBlowPace(Rule.Combat, PetRule.AttackSeconds * 1000));
         _petFoughtAt = now;
         PetStatLine stats = PetStats(pet);
         byte[] swing = ScenePackets.PlayAction(PetObjectId, Context.Data.Actions.Attack, attack: true);
@@ -259,7 +274,7 @@ public sealed partial class ClientSession
 
     private void PetStrikePlayer(PetRecord pet, ClientSession victim, long now)
     {
-        _petNextStrikeAt = now + PetRule.AttackSeconds * 1000L;
+        _petNextStrikeAt = CombatRules.NextBlowAt(_petNextStrikeAt, now, CombatRules.MonsterBlowPace(Rule.Combat, PetRule.AttackSeconds * 1000));
         _petFoughtAt = now;
         PetStatLine stats = PetStats(pet);
         byte[] swing = ScenePackets.PlayAction(PetObjectId, Context.Data.Actions.Attack, attack: true);

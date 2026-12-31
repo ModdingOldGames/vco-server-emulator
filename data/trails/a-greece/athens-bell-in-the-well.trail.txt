@@ -1,0 +1,79 @@
+# Athens 6, The Bell in the Well: a village square in the evening, the well, the plank between two posts
+use ../pieces.txt
+trail 1991006 athens-bell-in-the-well
+title The Village Well
+size 48 48
+seed 6043
+climate mediterranean
+hour 18.2
+haze 0.2
+music 1006_1.ogg
+sound SE4058 0 8 40
+hills 0.3 10
+hump -4 24 20 5
+far 20
+level 0 4 10 soft=4
+layer turf SCENE/mahs027.bmp metres=5
+layer earth SCENE/JQ005.bmp metres=2.6 patch=8,0.5
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.75,1.15 side=yes
+spot path 0 4 7
+path 3.2 : -6 -28 | -5 -19 | -2 -10 | 0 -3 | 0 3
+path 2.6 : 0 3 | 9 2 | 17 4 | 28 2
+set well 0 6 turn=0
+  lathe SCENE/JQ004.bmp 0 -0.3 0 sides=16 metres=1.6 : 1.25 0 | 1.2 1.05 | 0.85 1.05 | 0.82 0.75
+  disc SCENE/night.bmp 0 0.55 0 0.84
+  box SCENE/wood_c0.bmp -1.25 -0.2 0 0.16 2.5 0.16 tint=0.6,0.76,0.82
+  box SCENE/wood_c0.bmp 1.25 -0.2 0 0.16 2.5 0.16 tint=0.6,0.76,0.82
+  box SCENE/wood_c0.bmp 0 2.2 0 2.8 0.16 0.16 tint=0.6,0.76,0.82 block=no
+  lathe SCENE/wood_c0.bmp 0.9 1.05 0.7 sides=10 metres=0.4 tint=0.6,0.76,0.82 block=no : 0.11 0 | 0.15 0.28 | 0.13 0.28 | 0.11 0.05
+end
+set plank -5.6 8.6 turn=150
+  box SCENE/wood_c0.bmp -1.3 -0.3 0 0.18 2.8 0.18 tint=0.6,0.76,0.82
+  box SCENE/wood_c0.bmp 1.3 -0.3 0 0.18 2.8 0.18 tint=0.6,0.76,0.82
+  box SCENE/wood_c0.bmp 0 2.4 0 3.0 0.16 0.18 tint=0.6,0.76,0.82 block=no
+  box SCENE/ays030.bmp 0 1.5 0 2.0 0.24 0.07 block=no
+  box SCENE/br016.bmp -0.8 1.72 0 0.03 0.7 0.03 tint=1.2,1,0.7 block=no
+  box SCENE/br016.bmp 0.8 1.72 0 0.03 0.7 0.03 tint=1.2,1,0.7 block=no
+end
+set housea -10.4 3 turn=95
+  box SCENE/n02o021.bmp 0 -0.4 0 5.4 3.3 4.4 metres=3.4 tint=1.35,1.3,1.18
+  box SCENE/br023.bmp 0 2.9 0 5.800000000000001 0.18 4.800000000000001 metres=2 tint=0.9,0.75,0.6 block=no
+  box SCENE/JQ004.bmp 0 3.08 0 5.5 0.22 4.5 rough=0.04 metres=2 block=no
+  arch SCENE/JQ004.bmp SCENE/ays030.bmp -0.97 -0.05 2.22 1.05 1.9 0.12 stones=0.22
+  arch SCENE/JQ004.bmp SCENE/night.bmp 1.46 1.1 2.22 0.55 0.75 0.08 stones=0.14
+end
+set houseb 7.8 10.6 turn=205
+  box SCENE/n02o021.bmp 0 -0.4 0 5 3.1 4.2 metres=3.4 tint=1.25,1.2,1.08
+  box SCENE/br023.bmp 0 2.7 0 5.4 0.18 4.6000000000000005 metres=2 tint=0.9,0.75,0.6 block=no
+  box SCENE/JQ004.bmp 0 2.8800000000000003 0 5.1 0.22 4.3 rough=0.04 metres=2 block=no
+  arch SCENE/JQ004.bmp SCENE/ays030.bmp -0.90 -0.05 2.12 1.05 1.9 0.12 stones=0.22
+  arch SCENE/JQ004.bmp SCENE/night.bmp 1.35 1.1 2.12 0.55 0.75 0.08 stones=0.14
+end
+set housec -3.6 14.4 turn=175
+  box SCENE/n02o021.bmp 0 -0.4 0 5.6 3.5 4.2 metres=3.4 tint=1.35,1.3,1.18
+  box SCENE/br023.bmp 0 3.1 0 6 0.18 4.6000000000000005 metres=2 tint=0.9,0.75,0.6 block=no
+  box SCENE/JQ004.bmp 0 3.2800000000000002 0 5.699999999999999 0.22 4.3 rough=0.04 metres=2 block=no
+  arch SCENE/JQ004.bmp SCENE/ays030.bmp -1.01 -0.05 2.12 1.05 1.9 0.12 stones=0.22
+  arch SCENE/JQ004.bmp SCENE/night.bmp 1.51 1.1 2.12 0.55 0.75 0.08 stones=0.14
+end
+set bench 4.6 6.4 turn=250
+  box SCENE/JQ004.bmp 0 0.34 0 1.8 0.14 0.5 rough=0.03 metres=2
+  box SCENE/JQ004.bmp 0 -0.1 0 1.4 0.46 0.38 rough=0.03 metres=2 block=no
+end
+prop leafy 3.6 -3.6 scale=0.42
+prop 4000796 -7.8 6.4
+prop 4000617 5.2 9.0 turn=40
+wall SCENE/024/001/kxj030.bmp 0.55 0.8 tint=1.4,1.35,1.2 : 2 -7.4 | 8 -5 | 14 -2.4
+rocks SCENE/JQ008.bmp 20 0.3 1.3 0 0 25 keep=1 metres=1.6
+scatter leafy 20 0 0 32 beyond=15 keep=3.5 apart=4.5 size=0.24,0.38 tint=1.0,1.0,0.82
+scatter pine,pine-tall,pine-broad 26 0 0 60 beyond=25 keep=4 apart=5 steep=0.8 size=0.6,1.05
+scatter 4000553,4000548,4000549 36 0 0 24 keep=2 apart=1 size=0.45,0.85 block=no
+grass 4 1.6 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,earth,cliff patch=6,0.6 tint=1.1,1.03,0.8
+place entrance -5 -19 14
+place packmaster -5.4 -9 60
+place thanasis -1.8 3.6 200
+place sophia 3.4 5.6 230
+place lefteris 2 7.4 230
+thing well 0 4.4 1.3 kind=look
+thing plank -5.2 7.6 1.5 kind=look

@@ -67,7 +67,7 @@ public static class DrawingRefund
         }
         store.DrawingRefundVersion = Current;
         if (!paid) return true;
-        long writes = accounts.Writes;
+        long writes = accounts.Captures;
         accounts.Flush();
         return accounts.Writes > writes; // the silver first
     }

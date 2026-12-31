@@ -6,7 +6,6 @@ using OpenVCO.Bots.Knowledge;
 using OpenVCO.Formats.I18n;
 using VoyageCentury.Core.Configuration;
 using VoyageCentury.Core.Data;
-using VoyageCentury.Core.Logging;
 using VoyageCentury.Core.Persistence;
 using VoyageCentury.Core.Protocol.Packets;
 using VoyageCentury.Core.Sessions;
@@ -139,6 +138,7 @@ public sealed class MarketLedger
     private readonly ServerContext _context;
     private readonly string _path;
     private readonly MarketStore _store = new();
+    private readonly Persistence.AccountRepository.Companion _file;
     private bool _dirty;
     private long _lastSave;
     private long _lastTick;
@@ -149,6 +149,8 @@ public sealed class MarketLedger
         string guilds = context.Settings.Resolve(context.Settings.GuildsFile);
         _path = Path.Combine(Path.GetDirectoryName(guilds) ?? ".", "market.json");
         _store = Persistence.SaveFiles.Load<MarketStore>(_path, EmulatorSettings.Json, "Market") ?? new MarketStore();
+        // written with the characters: the text is made under the world lock, the disk outside it, never an older text over a newer
+        _file = context.Accounts.Join(_path, () => JsonSerializer.Serialize(_store, EmulatorSettings.Json));
         if (!Equals(_store.Items.Comparer, StringComparer.Ordinal)) _store.Items = new(_store.Items, StringComparer.Ordinal);
         // trade goods have no player market (older ledgers recorded port trades of them)
         foreach (string goods in _store.Items.Keys.Where(TradeGood).ToList()) _store.Items.Remove(goods);
@@ -589,7 +591,7 @@ public sealed class MarketLedger
             string read = shown?.Invoke(key) ?? name;
             if (!SearchText.Contains(name, read, text)) continue;
             string type = ItemCatalog.Text(key, "GoodsType");
-            if (type is "Logbook" or "Task" || TradeGood(key)) continue;
+            if (type is "Logbook" or "Task" || TradeGood(key) || Data.OffTheShelves.Contains(key) && !offered.Contains(key)) continue;
             if (!seen.Add(name)) continue;
             int rank = (name.StartsWith(text, StringComparison.OrdinalIgnoreCase) || read.StartsWith(text, StringComparison.OrdinalIgnoreCase) ? 0 : 4) + (offered.Contains(key) || _store.Items.ContainsKey(key) ? 0 : 2);
             found.Add((key, name, rank));
@@ -599,21 +601,23 @@ public sealed class MarketLedger
 
     // ---------------------------------------------------------------- persistence
 
-    /// <summary>Writes market.json (Systems070Directory.Save / Flush call it: "with the systems save").</summary>
+    /// <summary>market.json goes with the next write of the characters (Systems070Directory.Save / Flush call it: "with the
+    /// systems save"); the account store tries a failed write again by itself.</summary>
     public void Save(bool force = true)
     {
         if (!_dirty && !force) return;
         _dirty = false;
         _lastSave = Clock();
-        try
-        {
-            Persistence.AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(_store, EmulatorSettings.Json));
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            _dirty = true; // the next systems save tries again
-            Log.Error("Market", $"Save failed: {exception.Message}");
-        }
+        _file.Save();
+    }
+
+    /// <summary>The server stops: market.json goes with the last write of the characters when something changed since its
+    /// last save. An unchanged ledger leaves the file as it was, as before the disk went outside the lock.</summary>
+    public void TouchIfDirty()
+    {
+        if (!_dirty) return;
+        _dirty = false;
+        _file.Touch();
     }
 
     /// <summary>Saves when something changed (systems saves call this; cheap when nothing did).</summary>

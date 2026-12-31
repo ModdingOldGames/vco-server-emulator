@@ -103,6 +103,19 @@ public sealed class SkillRules
     /// <summary>What is always left.</summary>
     public int LevelGapLeastPercent { get; set; } = 10;
 
+    // Two weapons of different schools share the fighting experience: Reborn's own rule (owner 2026-12-29, docs/design/dual-wielding.md).
+    /// <summary>The off hand's weapon skill gets this share, the main hand's the rest, whichever hand struck.</summary>
+    public int PairSecondExperiencePercent { get; set; } = 50;
+    /// <summary>A weapon skill more than this many levels below the other one's earns at most what an enemy of its own level would pay it.</summary>
+    public int PairExperienceGap { get; set; } = 8;
+
+    /// <summary>One skill's part of the experience beside a second weapon, held to an enemy of its own level when it is far below the
+    /// other. What is cut off goes to nobody.</summary>
+    /// <param name="ownWorth">What an ordinary monster of the skill's own level pays for its kill.</param>
+    /// <param name="worth">What this enemy pays for its kill.</param>
+    public long PairPart(long part, int level, int otherLevel, double ownWorth, double worth)
+        => otherLevel - level > PairExperienceGap && worth > ownWorth ? (long)(part * Math.Max(0, ownWorth) / worth) : part;
+
     /// <summary>The share of a monster's experience a captain gets whose weapon skill stands at <paramref name="skillLevel"/>.</summary>
     public int LevelGapPercent(int skillLevel, int monsterLevel)
     {
@@ -279,6 +292,26 @@ public sealed class CombatRuleSet
     /// percent, as the sheet's critical rate is [estimate], at most ParryCapPercent [estimate].</summary>
     public int ParryDamagePercent { get; set; } = 50;
     public int ParryCapPercent { get; set; } = 50;
+    /// <summary>Ceilings of the six percent effects over all worn gear (Data/GearEffects.cs) [ours, 2026-12-28].</summary>
+    public int GearCriticalCap { get; set; } = 10;
+    public int GearDamageCap { get; set; } = 10;
+    public int GearReductionCap { get; set; } = 10;
+    public int GearParryCap { get; set; } = 15;
+    public int GearHpRecoveryCap { get; set; } = 50;
+    public int GearSpRecoveryCap { get; set; } = 50;
+
+    /// <summary>What counts of the worn points of one of the six effects.</summary>
+    public int GearEffect(string effect, int worn) => Math.Clamp(worn, 0, Math.Max(0, effect switch
+    {
+        GearEffects.Critical => GearCriticalCap,
+        GearEffects.Damage => GearDamageCap,
+        GearEffects.Reduction => GearReductionCap,
+        GearEffects.Parry => GearParryCap,
+        GearEffects.HpRecovery => GearHpRecoveryCap,
+        GearEffects.SpRecovery => GearSpRecoveryCap,
+        _ => 0,
+    }));
+
     public int CounterDamagePercent { get; set; } = 50;
     public int RageOfGodPercent { get; set; } = 300;
     public int SnipingBonusPercentPerLevel { get; set; } = 10;
@@ -309,6 +342,19 @@ public sealed class CombatRuleSet
     /// <summary>Monsters that strike faster than MonsterAttackMilliseconds, by name (BBO live: Red Fox, Bellwether and
     /// Coyote every 1.03 s, every other land monster every 2.06 s; docs/research/bbo-deep/land.md).</summary>
     public Dictionary<string, int> MonsterAttackMillisecondsByName { get; set; } = [];
+    /// <summary>
+    /// The pace monsters (and pets) really strike at (CombatRules.MonsterBlowPace). The world moves them on a one-second timer that comes a
+    /// little late, never early (GameTimeProvider); until 28 December 2026 every blow was set due at its own tick plus the interval, so a set
+    /// time that was not a whole second was rounded up to the next one, and a whole second slipped one more second about half the time, more
+    /// on a busy computer (measured on the running server 27/28 December 2026, FightMeasureTests.Rhythm_of_blows_on_the_running_server:
+    /// 2000 ms gave 2522 ms on a quiet computer, 2667 ms on a busy one). Now the due time is carried on (CombatRules.NextBlowAt), so the
+    /// pace holds on every computer, and the intervals are set to what players had on a quiet computer, so the game is not harder than it
+    /// was [ours, coordinator's decision 2026-12-28]: true = that pace (whole seconds up, a whole second plus MonsterBlowSlipMilliseconds);
+    /// false = the set intervals above as they are (BBO's own pace, 2.06 s: harder by about a quarter).
+    /// </summary>
+    public bool MonsterLivePace { get; set; } = true;
+    /// <summary>What a whole-second interval lost on a quiet computer before the repair (half the one-second ticks) [measured, ours].</summary>
+    public int MonsterBlowSlipMilliseconds { get; set; } = 500;
     /// <summary>How close the player must be to swing a melee weapon (units, centre to centre).</summary>
     public float MeleeReach { get; set; } = 2.5f;
     /// <summary>Reach per fighting skill when it differs from <see cref="MeleeReach"/> (guns).</summary>
@@ -316,32 +362,52 @@ public sealed class CombatRuleSet
     {
         ["SKILL_SHOT"] = 12f,
     };
-    /// <summary>Two weapons (docs/design/dual-wielding.md; 0.70 has none, all of it is ours): the level both weapon skills need.</summary>
-    public int OffHandSkillLevel { get; set; } = 40;
-    /// <summary>How far the off-hand pistol fires, by itself and with Shooting's special skills (a gun alone reaches 12 m).</summary>
+    /// <summary>Two weapons (docs/design/dual-wielding.md; 0.70 has none, all of it is ours): any one-handed weapon in either hand. The level
+    /// both weapon skills need (one skill, when both weapons use the same).</summary>
+    public int OffHandSkillLevel { get; set; } = 10;
+    /// <summary>The level simulated captains wait for before they take a second weapon; never below the players' rule.</summary>
+    public int OffHandBotSkillLevel { get; set; } = 40;
+    /// <summary>One price for every pair, whatever the hands hold: what the main hand's ordinary blows deal, on monsters and on players.
+    /// Critical blows do not work between players, so the pair would lose more there.</summary>
+    public int PairDamagePercent { get; set; } = 91;
+    public int PairDamagePlayerPercent { get; set; } = 100;
+    /// <summary>What a special skill deals from either hand, on monsters and on players.</summary>
+    public int PairStuntPercent { get; set; } = 90;
+    public int PairStuntPlayerPercent { get; set; } = 70;
+    /// <summary>Damage of a heavy weapon's own blows and skills, on monsters and players (owner 2026-12-29): great swords, long blades and
+    /// every axe, one-handed ones in either hand too (ClientSession.Heavy).</summary>
+    public int HeavyWeaponPercent { get; set; } = 115;
+    /// <summary>What the worn armour is worth beside a second weapon, on the mean of what both weapons' stances make of it.</summary>
+    public int PairArmourPercent { get; set; } = 85;
+    /// <summary>The share of the gain a stance of the off hand's skill gives (Launch Stab's attack, Fury Slash's speed and hit): it works on
+    /// the main hand's blows too.</summary>
+    public int OffHandStancePercent { get; set; } = 50;
+    /// <summary>A blade in the off hand strikes after this many ordinary blows of the main hand.</summary>
+    public int OffHandBladeEvery { get; set; } = 3;
+    /// <summary>The time its blow takes before the main hand strikes again (our left-arm cut keeps the right arm at rest for 24 of 30 frames).</summary>
+    public int OffHandBladeMilliseconds { get; set; } = 800;
+    /// <summary>Its share of an ordinary blow with its own skill and attack, on monsters and on players.</summary>
+    public int OffHandBladePercent { get; set; } = 75;
+    public int OffHandBladePlayerPercent { get; set; } = 85;
+    /// <summary>How far a pistol in the off hand fires beside a blade, by itself and with Shooting's special skills (a pistol in the main hand
+    /// reaches 12 m, and the second one then as far).</summary>
     public float OffHandReach { get; set; } = 6f;
     public int OffHandReloadSeconds { get; set; } = 14;
-    /// <summary>The pistol's attack counts at most this share of the blade's beside it (0: no limit). Pistols of one level carry 1.2 to 1.7
-    /// times a sword's attack, which made the pair weak at one level and too strong at the next (simulated 2026-12-26).</summary>
-    public int OffHandAttackCapPercent { get; set; } = 100;
     /// <summary>The automatic shot's share of an ordinary pistol blow, on monsters and on players. Owner's limit between equals: one shot
     /// at most a quarter of the health, with one special skill (Sword Dance is the strongest) at most 40 %.</summary>
     public int OffHandShotPercent { get; set; } = 150;
-    public int OffHandShotPlayerPercent { get; set; } = 140;
-    /// <summary>The share a blow of Shooting's special skills deals from the off hand, on monsters and on players.</summary>
-    public int OffHandStuntPercent { get; set; } = 90;
-    public int OffHandStuntPlayerPercent { get; set; } = 60;
-    /// <summary>What the main hand's blows and the worn armour are worth beside an off-hand weapon. Its ordinary blows on players have a
-    /// share of their own: critical blows do not work there, so the pair would lose more than on monsters.</summary>
-    public int PairDamagePercent { get; set; } = 90;
-    public int PairDamagePlayerPercent { get; set; } = 110;
-    public int PairArmourPercent { get; set; } = 90;
+    public int OffHandShotPlayerPercent { get; set; } = 180;
     /// <summary>Auto-attack gives up on a target farther away than this.</summary>
     public float ChaseLimit { get; set; } = 60f;
     /// <summary>Maximum distance to retain a target. Normal attacks use MeleeReach.</summary>
     public float MonsterReach { get; set; } = 14f;
-    /// <summary>Metres per second during a land pursuit [estimate].</summary>
+    /// <summary>The dungeons, whose monsters follow by time instead (World.Follow.cs).</summary>
+    public FollowRules Follow { get; set; } = new();
+    /// <summary>Metres per second during a land pursuit [BBO 4.3 at a player's 5.0, the same share of our 4.0].</summary>
     public float MonsterChaseSpeed { get; set; } = 3.5f;
+    /// <summary>A monster that fights nearer to a standing player than this (they walked into one another) takes one step back
+    /// (World.MakeRoom); 0 = never [reborn-addition].</summary>
+    public float MonsterTooNear { get; set; } = 0.8f;
     public float AggroRadius { get; set; } = 10f;
     /// <summary>Idle wandering (World.Wander, WORLD-03): a monster nobody fights walks a leg to a spot within this many metres
     /// of its spawn now and then; 0 = monsters hold their spot [estimate].</summary>
@@ -514,13 +580,72 @@ public sealed class NobleCourt
     public int NpcId => Npc > 0 ? Npc : Id;
 }
 
+/// <summary>
+/// [OpenVCO] Fine work: the points a crafter adds to the attack of a weapon or the defence of an outfit or hat (rules.json
+/// Economy.FineWork; the owner's rule of 2026-12-29). The Russian forum of June and July 2007 says only that a higher producer
+/// level brings higher bonuses, with +20 attack seen; every number here is ours. The lead is the craft skill above the recipe's level.
+/// </summary>
+public sealed class FineWorkRules
+{
+    /// <summary>What every made piece has at least.</summary>
+    public int Least { get; set; } = 1;
+    /// <summary>The lead that brings the best chance and the most points: this much, and RecipeLevelPercent of the recipe's level more,
+    /// so that the same lead counts for less on a high recipe.</summary>
+    public int FullLead { get; set; } = 20;
+    public int RecipeLevelPercent { get; set; } = 50;
+    /// <summary>Chance of more than the least: at the recipe's own level, what a full lead adds, and the limit.</summary>
+    public int ChancePercent { get; set; } = 5;
+    public int LeadChancePercent { get; set; } = 90;
+    public int MaxChancePercent { get; set; } = 95;
+    /// <summary>The most points a full lead can bring, as a share of the piece's own attack or defence, and the most that is possible at any lead.</summary>
+    public int MostPercent { get; set; } = 15;
+    public int MostAtLeast { get; set; } = 2;
+
+    /// <summary>The share of the full lead reached, 0 to 1.</summary>
+    private double Lead(int skillLevel, int recipeLevel)
+        => Math.Clamp((skillLevel - recipeLevel) / Math.Max(1, FullLead + Math.Max(0, recipeLevel) * RecipeLevelPercent / 100.0), 0, 1);
+
+    /// <summary>Chance in percent that a piece gets more than the least.</summary>
+    public int Chance(int skillLevel, int recipeLevel)
+        => Math.Clamp((int)Math.Round(ChancePercent + LeadChancePercent * Lead(skillLevel, recipeLevel)), 0, MaxChancePercent);
+
+    /// <summary>The most points possible on a piece whose own attack or defence is <paramref name="value"/>.</summary>
+    public int Most(int value, int skillLevel, int recipeLevel)
+    {
+        int full = Math.Max(MostAtLeast, (int)Math.Round(value * MostPercent / 100.0, MidpointRounding.AwayFromZero));
+        return Math.Max(MostAtLeast, 1 + (int)Math.Floor((full - 1) * Lead(skillLevel, recipeLevel) + 1e-9));
+    }
+
+    /// <summary>The points of one made piece: the least, or by the chance 2 to the most; the higher, the rarer (weights falling evenly to 1).</summary>
+    public int Roll(int value, int skillLevel, int recipeLevel, Random random)
+    {
+        if (random.Next(100) >= Chance(skillLevel, recipeLevel)) return Least;
+        int most = Most(value, skillLevel, recipeLevel), low = Least + 1, kinds = most - low + 1;
+        if (kinds <= 1) return most;
+        int draw = random.Next(kinds * (kinds + 1) / 2);
+        for (int points = low, weight = kinds; ; points++, weight--)
+        {
+            if (draw < weight) return points;
+            draw -= weight;
+        }
+    }
+}
+
 public sealed class EconomyRules
 {
     public int SilverCap { get; set; } = 2100000000;
     public int WarehouseSlots { get; set; } = 18; // Sina 223460 + VKen85 [high] (rules.json Sources)
     public int WarehouseLoad { get; set; } = 500; // Sina 223460 + VKen85 [high] (rules.json Sources)
     public int WarehouseLoadPrice { get; set; } = 500; // 17173 newbie guide hhsj.17173.com/guide/14.htm [medium] (rules.json Sources, research v3)
-    public int WarehouseLoadLot { get; set; } = 10;
+    /// <summary>Loads the Warehouse Manager sells at once, each at <see cref="WarehouseLoadPrice"/> [our value: 10 since the start,
+    /// 100 and 500 because load is what a big warehouse runs out of].</summary>
+    public int[] WarehouseLoadLots { get; set; } = [10, 100, 500];
+    /// <summary>Slots of a row the captain adds to his warehouse (WarehouseSpace) [our value: a row of the window].</summary>
+    public int WarehouseRowSlots { get; set; } = 6;
+    /// <summary>Silver for the first added row, the second, and so on; as many rows as prices [our values: about one hour of hunting
+    /// at level 10 for the first, eleven at level 90 for the last]. 54 slots in all are the original's three warehouses of 18
+    /// (research v4); there investing raised the load only. No load comes with a row.</summary>
+    public int[] WarehouseRowPrices { get; set; } = [10_000, 40_000, 120_000, 400_000, 1_500_000, 5_000_000];
     /// <summary>Slots of the account's shared storage (every character of the account, at a banker): the bank coffer of IGG's
     /// Newbie Guide (vc.igg.com/getting aid=112, 2008), 120 slots within 50,000 loads [high] (research v4 rules #10). Stacks a character already keeps above the
     /// slot count or the load stay and can be taken out; only new stacks need a free slot and room.</summary>
@@ -542,6 +667,8 @@ public sealed class EconomyRules
     /// <summary>[OpenVCO] Silver an hour a crafter earns at most by making clothes and arms of shop goods and selling them to a
     /// merchant, by the level of the recipe: what hunting pays at that level (ShopMadePrices). Empty = no limit.</summary>
     public Dictionary<int, int> CraftSilverPerHour { get; set; } = [];
+    /// <summary>[OpenVCO] How much better than the shop's a made weapon, outfit or hat comes out.</summary>
+    public FineWorkRules FineWork { get; set; } = new();
     public int PirateReputationPerLevel { get; set; } = 10;
     /// <summary>
     /// [OpenVCO] Carrying quests: a Bring quest for trade goods (cargo) may be handed in over several trips. Each talk to
@@ -592,6 +719,8 @@ public sealed class GameRules
     public SiegeRules Siege { get; set; } = new();
     /// <summary>The vocation (profession) level and its experience (docs/systems-070.md "Vocation level").</summary>
     public VocationRules Vocation { get; set; } = new();
+    /// <summary>What achievements pay (docs/design/achievements.md section 4).</summary>
+    public AchievementRules Achievements { get; set; } = new();
     /// <summary>The boarding deck fight (docs/research/boarding.md).</summary>
     public BoardingRules Boarding { get; set; } = new();
     public Dictionary<int, string> CityNames { get; set; } = [];

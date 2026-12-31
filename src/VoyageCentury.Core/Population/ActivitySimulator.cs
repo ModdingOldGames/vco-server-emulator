@@ -154,7 +154,8 @@ public sealed partial class ActivitySimulator
     {
         if (bot.Clock == 0) bot.Clock = now;
         long t = bot.Clock;
-        for (int guard = 0; guard < 400 && t < now; guard++)
+        int guard = 0;
+        for (; guard < 400 && t < now; guard++)
         {
             if (!pinned) UnloadBeforeLogoff(bot, record, t, random);
             UpdatePresence(bot, t, random, pinned);
@@ -165,7 +166,7 @@ public sealed partial class ActivitySimulator
                     bot.Activity = Place(Offline, Location(bot, record, t), t, t + 3600);
                     bot.Note("logs off", t);
                 }
-                Regenerate(bot, now - t);
+                Regenerate(bot, record, now - t);
                 t = Math.Min(now, Math.Max(t + 1, bot.NextPresenceCheck));
                 bot.Activity.End = t;
                 continue;
@@ -180,11 +181,17 @@ public sealed partial class ActivitySimulator
             {
                 PopulationActivity? next = Finish(bot, record, activity, t, random);
                 bot.Activity = next;
+                Achieve(bot, record, t, now);
             }
         }
         KeepPets(bot, record, bot.Clock, now, random);
+        KeepPackAnimal(bot, record, bot.Clock, now, random);
         bot.Clock = now;
+        LastSteps = guard;
     }
+
+    /// <summary>Steps the last <see cref="Run"/> took (400: it gave up before catching up; the health line counts them).</summary>
+    public int LastSteps { get; private set; }
 
     private static PopulationActivity Place(string kind, (int Scene, float X, float Y, float Z) at, long start, long end)
         => new() { Kind = kind, Scene = at.Scene, X = at.X, Y = at.Y, Z = at.Z, ToX = at.X, ToZ = at.Z, Start = start, End = end };
@@ -209,11 +216,11 @@ public sealed partial class ActivitySimulator
         return activity;
     }
 
-    private void Regenerate(PopulationBot bot, long seconds)
+    private void Regenerate(PopulationBot bot, CharacterRecord record, long seconds)
     {
         if (seconds <= 0) return;
         CharacterRules rules = Data.Rules.Character;
-        double perSecond = rules.HpRegenerationPermille / 1000.0 / Math.Max(1, rules.RegenerationSeconds);
+        double perSecond = rules.HpRegenerationPermille / 1000.0 / Math.Max(1, rules.RegenerationSeconds) * RecoveryFactor(record, GearEffects.HpRecovery);
         bot.Hp = Math.Min(1, bot.Hp + perSecond * seconds);
     }
 
@@ -254,7 +261,7 @@ public sealed partial class ActivitySimulator
             return Place(Errand, CityOf(here.Scene, random), now, now + random.Next(120, 300));
         }
         // past the run load a player unloads (sells, stores, throws away) before walking on, whenever his last unload was
-        if (now >= bot.NextUnload && (Heavy(record) || Crowded(record)) || Overloaded(record) && now >= bot.OverloadedUntil)
+        if (now >= bot.NextUnload && StillFull(record, now) || Overloaded(record) && now >= bot.OverloadedUntil)
             return Place(Unload, CityOf(here.Scene, random), now, now + random.Next(120, 300));
         var options = new List<(string Kind, double Weight)>();
         int maxLevel = MaxMonsterLevel(record);
@@ -365,11 +372,11 @@ public sealed partial class ActivitySimulator
         double hit = MainHit(skill, monster);
         double perHit = MainBlow(record, skill, monster);
         double swing = combat.AttackMilliseconds.GetValueOrDefault(skill, 1000) / 1000.0;
-        // both weapons of a bot that holds a pistol beside its blade
-        double perSecond = PairDamage(record, monster, perHit, swing).PerSecond;
+        // both weapons of a bot that holds two
+        double perSecond = PairDamage(record, monster, perHit, swing);
         bool pair = OffHandStat(record) > 0;
         // The weapon's stunts take a little off each fight (StuntDamagePerKill).
-        double stunts = StuntDamagePerKill(record, skill, perHit / Math.Max(0.01, hit) * (pair ? combat.PairDamagePercent / 100.0 : 1), monster.Hp / perSecond, monster.Hp);
+        double stunts = StuntDamagePerKill(record, skill, perHit / Math.Max(0.01, hit) * (pair ? combat.PairStuntPercent / 100.0 : 1), monster.Hp / perSecond, monster.Hp);
         // + finding and walking up to the next one, looting, the odd pause: what separates a player's kill rate from DPS.
         double killSeconds = (monster.Hp - stunts) / perSecond + KillOverheadSeconds;
         // ClientSession.ComputeStats: DF = the worn armour's AddDF in the weapon's stance (rules.json Combat.DefencePercent: gun
@@ -378,7 +385,7 @@ public sealed partial class ActivitySimulator
         int stance = combat.DefencePercent.GetValueOrDefault(skill);
         double defence = _progress.WornDefence(record) * (pair ? combat.PairArmourPercent * (100 + Math.Min(0, stance)) / 100.0 : Math.Max(0, 100 + stance)) / 100.0
                          + (skill == "SKILL_HAND" ? hand / 2 : 0);
-        double taken = Math.Max(1, CombatRules.Raw(combat, monster.Attack, (int)defence)) * combat.MonsterHitBase / 100.0;
+        double taken = Math.Max(1, CombatRules.Raw(combat, monster.Attack, (int)defence)) * combat.MonsterHitBase / 100.0 * TakenFactor(record);
         double damage = taken * (killSeconds - KillOverheadSeconds) / Math.Max(0.5, combat.MonsterAttackMilliseconds / 1000.0);
         return (killSeconds, damage);
     }
@@ -393,7 +400,8 @@ public sealed partial class ActivitySimulator
     {
         CombatRuleSet combat = Data.Rules.Combat;
         double attack = combat.BaseAttack + combat.SkillAttack(Math.Max(1, _progress.SkillLevel(record, skill))) + _progress.WeaponAttack(record);
-        return Math.Max(1, CombatRules.Raw(combat, (int)attack, monster.Defence)) * MainHit(skill, monster);
+        int weight = _progress.WornWeapon(record) is { } worn && ClientSession.Heavy(worn) ? combat.HeavyWeaponPercent : 100;
+        return Math.Max(1, CombatRules.Raw(combat, (int)attack, monster.Defence)) * MainHit(skill, monster) * weight / 100;
     }
 
     /// <summary>
@@ -413,7 +421,7 @@ public sealed partial class ActivitySimulator
         CharacterRules body = Data.Rules.Character;
         int maxSp = body.BaseSp + body.SpPerMedicineLevel * _progress.SkillLevel(record, "SKILL_LEECHCRAFT");
         double cycle = fightSeconds + KillOverheadSeconds;
-        double sp = maxSp * body.SpRegenerationPermille / 1000.0 / Math.Max(1, body.RegenerationSeconds) * cycle;
+        double sp = maxSp * body.SpRegenerationPermille / 1000.0 / Math.Max(1, body.RegenerationSeconds) * cycle * RecoveryFactor(record, GearEffects.SpRecovery);
         double damage = sniping > 0
             ? Math.Min(sp / 30, cycle / 6) * blow * (100 + Data.Rules.Combat.SnipingBonusPercentPerLevel * sniping) / 100.0
             : sp / 100 * blow;
@@ -449,7 +457,7 @@ public sealed partial class ActivitySimulator
         // rate), not merely the highest level in reach; one that takes over 60 % of the HP a kill is left alone, a ground away
         // from home pays for the walk (x0.85), a little noise keeps the bots apart
         CharacterRules body = Data.Rules.Character;
-        double regen = body.HpRegenerationPermille / 1000.0 / Math.Max(1, body.RegenerationSeconds);
+        double regen = body.HpRegenerationPermille / 1000.0 / Math.Max(1, body.RegenerationSeconds) * RecoveryFactor(record, GearEffects.HpRecovery);
         double maxHp = Math.Max(1, MaxHp(record));
         (HuntingGround Ground, MonsterDefinition Prey)? best = null;
         double bestRate = 0;
@@ -483,14 +491,14 @@ public sealed partial class ActivitySimulator
             a.Carry -= 1;
             if (!KillOne(bot, record, prey, hpShare, skill, at, random)) return;
             a.Amount++;
-            if (Heavy(record) && (at >= bot.NextUnload || Overloaded(record))) { a.End = at; return; }
+            if (Heavy(record) && StillFull(record, at) && (at >= bot.NextUnload || Overloaded(record))) { a.End = at; return; }
             if (bot.Hp < 0.35)
             {
                 a.End = at; // rest before the next fight
                 return;
             }
         }
-        Regenerate(bot, seconds / 3);
+        Regenerate(bot, record, seconds / 3);
     }
 
     /// <summary>
@@ -508,14 +516,14 @@ public sealed partial class ActivitySimulator
         }
         bot.Hp -= taken;
         bot.Kills++;
+        DeedKill(record, prey);
         int gap = LevelGapPercent(record, prey);
         long experience = KillExperience(prey, Skills) * gap / 100;
         // kills pay vocation EXP directly (VocationRules.KillShare), their skill EXP does not count again (as for a player)
-        long shots = skill == _progress.FightSkill(record) ? (long)(experience * OffHandShare(record, prey)) : 0;
-        _progress.GainExperience(record, skill, experience - shots, vocationShare: false);
-        if (shots > 0) _progress.GainExperience(record, Shooting, shots, vocationShare: false);
+        if (skill == _progress.FightSkill(record) && OffHandSkill(record) is { Length: > 0 } second && second != skill) PairExperience(record, skill, second, prey);
+        else _progress.GainExperience(record, skill, experience, vocationShare: false);
         if (skill != "SKILL_HAND") _progress.GainExperience(record, "SKILL_HAND", experience * Skills.BareHandedSharePercent / 100, vocationShare: false);
-        _progress.GainVocation(record, Data.Rules.Vocation.KillShare(prey.KillExp, record.PaidWeapon(skill), record.PaidRoute) * gap / 100);
+        _progress.GainVocation(record, Data.Rules.Vocation.KillShare(prey, record.PaidWeapon(skill), record.PaidRoute) * gap / 100);
         int gold = prey.GoldMax > prey.Gold ? random.Next(prey.Gold, prey.GoldMax + 1) : prey.Gold;
         _progress.AddMoney(record, gold);
         bot.SilverEarned += gold;
@@ -523,6 +531,7 @@ public sealed partial class ActivitySimulator
             if (drop.Item.Length > 0 && random.Next(100) < drop.ChancePercent) _progress.AddItem(record, drop.Item, Math.Max(1, drop.Amount), FoundGoods.Is(drop.Item));
         if (_world.Gameplay.OutfitsOf(prey) is { } outfits && random.Next(100) < outfits.ChancePercent
             && outfits.For(CharacterSex.IsFemale(record), record.WorkRoute) is { Count: > 0 } pieces && pieces[random.Next(pieces.Count)] is { } outfit) _progress.AddItem(record, outfit, 1, FoundGoods.Is(outfit));
+        if (PackBook.DropOf(prey) is { Items.Count: > 0 } packs && random.Next(100) < packs.ChancePercent) _progress.AddItem(record, packs.Items[random.Next(packs.Items.Count)], 1);
         OnLandKill(bot, record, prey, at, random);
         return true;
     }
@@ -543,7 +552,7 @@ public sealed partial class ActivitySimulator
     private bool Eligible(CharacterRecord record, QuestDefinition quest, long now)
     {
         // the companies' stories are told in conversations: for players
-        if (quest.Company.Length > 0 || QuestBook.For(_context.Settings).IsHidden(quest.Id)) return false;
+        if (quest.Company.Length > 0 || quest.OfferTalk.Count > 0 || QuestBook.For(_context.Settings).IsHidden(quest.Id)) return false;
         if (quest.MoveRequired > 0 && (Flagship(record).LevelMove < quest.MoveRequired
             || (quest.AllianceGroup.Length > 0 && record.CompletedQuests.Any(p =>
                 QuestBook.For(_context.Settings).Find(p.Id)?.AllianceGroup == quest.AllianceGroup)))) return false;
@@ -769,13 +778,14 @@ public sealed partial class ActivitySimulator
             }
             if (!_progress.AddItem(record, yield.Item, 1)) { a.End = at; return; }
             bot.Gathered++;
+            if (node.Skill switch { "SKILL_LUMBER" => "wood", "SKILL_MINING" => "ore", "SKILL_HALIEUTICS" => "fish", _ => null } is { } deed) AchievementMeasures.Count(record, deed);
             a.Amount++;
             _progress.GainExperience(record, node.Skill, Skills.WorkExperienceAt(yield.Level));
             // a player stops before the harvest makes them walk, and goes to store or sell it (Unload); with nowhere to put
             // it (warehouse full, no buyer: NextUnload later) he goes on gathering up to the run load, not past it (a bag
             // that worn gear, tools and a working supply keep over the heavy line stopped every stroke at once, and the
             // bot never gathered again)
-            if (Overloaded(record) || at >= bot.NextUnload && Heavy(record)) { a.End = at; return; }
+            if (Heavy(record) && StillFull(record, at) && (Overloaded(record) || at >= bot.NextUnload)) { a.End = at; return; }
         }
     }
 
@@ -965,22 +975,26 @@ public sealed partial class ActivitySimulator
             int experience = Skills.WorkExperienceAt(Math.Max(1, recipe.SkillLevel));
             if (!success)
             {
+                AchievementMeasures.Count(record, "fumble");
                 _progress.GainExperience(record, recipe.Category, experience / 4);
                 continue;
             }
             _progress.GainExperience(record, recipe.Category, experience);
             // crafted gear rolls the players' "Fine work" bonus (ItemQuality.RollCraftBonus) and keeps it, one copy per slot
             if (ItemQuality.BonusStat(recipe.Name).Length > 0
-                && ItemQuality.RollCraftBonus(book.Rules, recipe.Name, level, recipe.SkillLevel, random) is { } bonus)
+                && ItemQuality.RollCraftBonus(Data.Rules.Economy.FineWork, recipe.Name, level, recipe.SkillLevel, random) is { } bonus)
             {
                 bool stored = true;
                 for (int piece = 0; piece < Math.Max(1, recipe.Amount) && stored; piece++)
                     stored = _progress.AddCopy(record, new ItemStack { Name = recipe.Name, Amount = 1, Bonus = new(bonus) });
                 if (!stored) break;
+                if (bonus.Values.Any(points => points > Data.Rules.Economy.FineWork.Least)) AchievementMeasures.Count(record, "fine");
             }
             else if (!_progress.AddItem(record, recipe.Name, Math.Max(1, recipe.Amount))) break;
             bot.Crafted++;
-            if (at >= bot.NextUnload && Heavy(record)) break;
+            AchievementMeasures.Count(record, "craft");
+            AchievementMeasures.Sewn(record, PackBook, recipe.Name);
+            if (at >= bot.NextUnload && Heavy(record) && StillFull(record, at)) break;
         }
         bot.Note($"crafted {Data.NameOf(a.Target)}", at);
         WearBestCarried(bot, record, at);
@@ -1194,6 +1208,7 @@ public sealed partial class ActivitySimulator
             if (random.NextDouble() < 0.03 / Math.Sqrt(sea))
             {
                 bot.Sinkings++;
+                AchievementMeasures.Count(record, "wrecked");
                 bot.Note("sunk at sea", at);
                 _progress.AddMoney(record, -Math.Min(record.Money, 200L * sea));
                 a.End = at;
@@ -1236,6 +1251,13 @@ public sealed partial class ActivitySimulator
         _context.World.Market.Add(to.Market.Place, a.Target, a.Amount, _world.Gameplay.Market);
         if (profit > 0) _progress.GainExperience(record, "SKILL_SPEECHCRAFT", profit * Skills.EloquenceExperiencePerProfit);
         bot.TradeProfit += profit;
+        AchievementMeasures.Count(record, "profit", profit);
+        if (profit > 0)
+        {
+            AchievementMeasures.Meet(record, "goods", a.Target);
+            AchievementMeasures.Meet(record, "markets", to.Market.Place);
+        }
+        else if (profit < 0) AchievementMeasures.Count(record, "loss");
         bot.SilverEarned += Math.Max(0, profit);
         // a sale earns amity with the port's nation [server, as before but per nation]
         Nations.EnsureStart(record, Data.Rules.Nobility);
@@ -1283,7 +1305,7 @@ public sealed partial class ActivitySimulator
                 break;
             case Gather:
                 AccrueGather(bot, record, a, seconds, to, random);
-                Regenerate(bot, seconds);
+                Regenerate(bot, record, seconds);
                 break;
             case Voyage:
             case SeaHunt:
@@ -1291,7 +1313,7 @@ public sealed partial class ActivitySimulator
                 AccrueSea(bot, record, a, seconds, to, random);
                 break;
             default:
-                Regenerate(bot, seconds);
+                Regenerate(bot, record, seconds);
                 break;
         }
         if (!a.AtSea)
@@ -1305,6 +1327,7 @@ public sealed partial class ActivitySimulator
     private PopulationActivity? Finish(PopulationBot bot, CharacterRecord record, PopulationActivity a, long at, Random random)
     {
         bot.Count(a.Kind);
+        if (!a.AtSea) DeedPlace(record, a.Scene);
         switch (a.Kind)
         {
             case Grind:
@@ -1326,6 +1349,8 @@ public sealed partial class ActivitySimulator
             {
                 TradePort? to = _world.Ports.FirstOrDefault(p => p.Scene == a.ToScene);
                 if (to == null) return null;
+                if (record.LastPort != to.Scene) AchievementMeasures.Count(record, "voyage");
+                DeedPlace(record, to.Scene);
                 if (a.Amount > 0 && a.Target != RebuildTrip) MeetPirates(bot, record, a, to, at, random);
                 if (a.Target == RebuildTrip)
                 {
@@ -1418,6 +1443,13 @@ public sealed partial class ActivitySimulator
     /// bag is down to <see cref="UnloadTo"/> of the load. Tools and provisions stay.
     /// </summary>
     private void UnloadBag(PopulationBot bot, CharacterRecord record, long at, Random random)
+    {
+        UnloadBagOnce(bot, record, at, random);
+        // what the pack animal carried goes the same way, a bagful at a time
+        for (int round = 0; round < 4 && TakeOffAnimal(record); round++) UnloadBagOnce(bot, record, at, random);
+    }
+
+    private void UnloadBagOnce(PopulationBot bot, CharacterRecord record, long at, Random random)
     {
         if (record.Items == null) return;
         float before = _progress.Load(record), max = _progress.LoadMax(record);
@@ -1576,7 +1608,7 @@ public sealed partial class ActivitySimulator
     // ------------------------------------------------------------------ errands: learning, shopping, ships, nobility, guild, mail
 
     private IEnumerable<string> SkillPlan(PopulationBot bot)
-        => Plans ? TradePlan(bot).Append(PlannedWeapon(bot)).Concat(BotPlan.Lessons(Profession(bot), bot.Skill)).Concat(Pairs(bot) ? [Shooting] : []) : TradePlan(bot);
+        => Plans ? TradePlan(bot).Append(PlannedWeapon(bot)).Concat(BotPlan.Lessons(Profession(bot), bot.Skill)).Concat(Pairs(bot) ? [bot.Second.Length > 0 ? bot.Second : Shooting] : []) : TradePlan(bot);
 
     /// <summary>What the persona's own work needs, and the weapon.</summary>
     private IEnumerable<string> TradePlan(PopulationBot bot)
@@ -1668,7 +1700,7 @@ public sealed partial class ActivitySimulator
     }
 
     /// <summary>A piece of gear on offer: a shop article (Lot null) or another seller's auction lot.</summary>
-    private sealed record GearOffer(string Item, long Price, int Stat, AuctionLot? Lot);
+    private sealed record GearOffer(string Item, long Price, double Stat, AuctionLot? Lot);
 
     /// <summary>Auction lots of wearables other characters put up (crafters sell what they make), cheapest first.</summary>
     private IEnumerable<AuctionLot> GearLots(CharacterRecord record)
@@ -1702,14 +1734,15 @@ public sealed partial class ActivitySimulator
     {
         // articles of one profession, as ClientSession.MeetsProfession
         if (ItemCatalog.Number(item, "NeedWork") is not 0 and var work && record.WorkRoute != work || _progress.VocationLevel(record) < ItemCatalog.Number(item, "NeedWorkLevel")) return false;
-        string skill = ItemCatalog.Text(item, "NeedSkill");
-        return skill.Length == 0 || _progress.SkillLevel(record, skill) >= Math.Max(1, ItemCatalog.Number(item, "NeedSkillLevel"));
+        // one of several skills, as ClientSession.MeetsRequirements
+        if (ItemCatalog.Text(item, "NeedAnySkill") is { } any && any.Contains(',') && !any.Split(',').Any(key => _progress.SkillLevel(record, key) >= Math.Max(1, ItemCatalog.Number(item, "NeedAnySkillLevel")))) return false;
+        return ItemCatalog.RequiredSkills(item).TrueForAll(need => _progress.SkillLevel(record, need.Skill) >= need.Level);
     }
 
     private static GearOffer? Pick(List<GearOffer> offers, Random? random)
     {
         if (offers.Count == 0) return null;
-        int best = offers.Max(o => o.Stat);
+        double best = offers.Max(o => o.Stat);
         var top = offers.Where(o => o.Stat == best).ToList();
         return top[(random ?? Random.Shared).Next(top.Count)];
     }
@@ -1719,13 +1752,14 @@ public sealed partial class ActivitySimulator
     {
         string skill = HeldWeaponSkill(bot, record);
         int level = _progress.SkillLevel(record, skill);
-        int current = AttackToBeat(bot, record, skill);
+        double current = AttackToBeat(bot, record, skill);
         long budget = (long)(Purse(bot, record) * 0.4);
-        var offers = _world.Weapons.Where(w => w.Skill == skill && w.Level <= level && w.Attack > current && w.Price <= budget && HandsFit(bot, record, w.Item))
-            .Select(w => new GearOffer(w.Item, w.Price, w.Attack, null)).ToList();
+        var offers = _world.Weapons.Where(w => w.Skill == skill && w.Level <= level && w.Price <= budget && GearWorth(record, w.Item, null, 1) > current && HandsFit(bot, record, w.Item))
+            .Select(w => new GearOffer(w.Item, w.Price, GearWorth(record, w.Item, null, 1), null)).ToList();
+        offers.AddRange(DearWeapons(bot, record, skill, Math.Max(current, offers.Select(o => o.Stat).DefaultIfEmpty().Max())));
         offers.AddRange(GearLots(record).Where(lot => RecordProgress.GearClass(lot.Item) == 1 && ItemCatalog.Text(lot.Item, "NeedSkill") == skill
-                                                     && MayWear(record, lot.Item) && LotStat(lot, "AddAT") > current && lot.Price <= budget && HandsFit(bot, record, lot.Item))
-            .Select(lot => new GearOffer(lot.Item, lot.Price, LotStat(lot, "AddAT"), lot)));
+                                                     && MayWear(record, lot.Item) && GearWorth(record, lot.Item, lot.Bonus, 1) > current && lot.Price <= budget && HandsFit(bot, record, lot.Item))
+            .Select(lot => new GearOffer(lot.Item, lot.Price, GearWorth(record, lot.Item, lot.Bonus, 1), lot)));
         return Pick(offers, random);
     }
 
@@ -1736,16 +1770,16 @@ public sealed partial class ActivitySimulator
     /// </summary>
     private GearOffer? NextArmour(PopulationBot bot, CharacterRecord record, int gearClass, Random? random = null)
     {
-        int current = _progress.WornDefence(record, gearClass);
+        double current = WornWorth(record, gearClass);
         bool female = CharacterSex.IsFemale(record);
         long budget = (long)(Purse(bot, record) * 0.25);
-        var offers = _world.Armours.Where(a => a.GearClass == gearClass && a.Defence > current && a.Price <= budget && ForSex(a.Item, female)
+        var offers = _world.Armours.Where(a => a.GearClass == gearClass && a.Price <= budget && GearWorth(record, a.Item, null, gearClass) > current && ForSex(a.Item, female)
                                                && (a.Skill.Length == 0 || _progress.SkillLevel(record, a.Skill) >= a.Level)
                                                && ProfessionOutfits.Fits(a.Item, record.WorkRoute))
-            .Select(a => new GearOffer(a.Item, a.Price, a.Defence, null)).ToList();
+            .Select(a => new GearOffer(a.Item, a.Price, GearWorth(record, a.Item, null, gearClass), null)).ToList();
         offers.AddRange(GearLots(record).Where(lot => RecordProgress.GearClass(lot.Item) == gearClass && ForSex(lot.Item, female) && MayWear(record, lot.Item)
-                                                     && LotStat(lot, "AddDF") > current && lot.Price <= budget)
-            .Select(lot => new GearOffer(lot.Item, lot.Price, LotStat(lot, "AddDF"), lot)));
+                                                     && GearWorth(record, lot.Item, lot.Bonus, gearClass) > current && lot.Price <= budget)
+            .Select(lot => new GearOffer(lot.Item, lot.Price, GearWorth(record, lot.Item, lot.Bonus, gearClass), lot)));
         offers.RemoveAll(offer => KeepsOutfit(record, offer.Item));
         return Pick(offers, random);
     }
@@ -1759,13 +1793,12 @@ public sealed partial class ActivitySimulator
         string main = HeldWeaponSkill(bot, record);
         foreach (int gearClass in new[] { 1, 2, 3 })
         {
-            int current = gearClass == 1 ? AttackToBeat(bot, record, main) : _progress.WornDefence(record, gearClass);
-            string stat = gearClass == 1 ? "AddAT" : "AddDF";
+            double current = gearClass == 1 ? AttackToBeat(bot, record, main) : WornWorth(record, gearClass);
             var best = record.Items.Where(pair => pair.Value.Amount > 0 && RecordProgress.GearClass(pair.Value.Name) == gearClass && MayWear(record, pair.Value.Name)
                                                   && (gearClass != 1 || ItemCatalog.Text(pair.Value.Name, "NeedSkill") == main && HandsFit(bot, record, pair.Value.Name))
                                                   && (gearClass == 1 || ForSex(pair.Value.Name, female) && !KeepsOutfit(record, pair.Value.Name))
-                                                  && Worn(pair.Value, stat) > current)
-                .OrderByDescending(pair => Worn(pair.Value, stat)).FirstOrDefault();
+                                                  && GearWorth(record, pair.Value, gearClass) > current)
+                .OrderByDescending(pair => GearWorth(record, pair.Value, gearClass)).FirstOrDefault();
             if (best.Value == null) continue;
             if (ItemQuality.Distinct(best.Value)) RemoveStack(record, best.Value);
             else _progress.RemoveItem(record, best.Value.Name, 1);
@@ -2124,6 +2157,7 @@ public sealed partial class ActivitySimulator
         record.ShipHull = -1;
         record.ShipSail = -1;
         bot.ShipsRebuilt++;
+        AchievementMeasures.Count(record, "rebuild");
         bot.Note($"rebuilt the {was} into a {target.Label} (level {target.Tier}) in {place} for {step.Silver} silver", at);
         return null;
     }
@@ -2290,7 +2324,7 @@ public sealed partial class ActivitySimulator
             record.WorkRoute = Profession(bot);
             bot.Note($"follows the {ClientSession.WorkRoutes[record.WorkRoute]} route", at);
         }
-        if (Plans && BotPlan.Spend(record, Data.Research070.Profession(record.WorkRoute), _progress.VocationLevel(record), MainWeaponSkill(bot, record), key => _progress.SkillLevel(record, key), PairReady(bot, record)) is { Count: > 0 } raised)
+        if (Plans && BotPlan.Spend(record, Data.Research070.Profession(record.WorkRoute), _progress.VocationLevel(record), MainWeaponSkill(bot, record), key => _progress.SkillLevel(record, key), PairReady(bot, record) && bot.Second == Shooting) is { Count: > 0 } raised)
             bot.Note($"spent profession points on {string.Join(", ", raised)}", at);
         if (_settings.Guilds && !Quiet) GuildErrand(bot, record, at, random);
         if (_settings.AnswerMail && !Quiet) AnswerLetters(bot, record, at);
@@ -2312,7 +2346,13 @@ public sealed partial class ActivitySimulator
             string weapon = fight["SKILL_".Length..];
             RaiseStunts(record, fight, [$"US_{weapon}1", $"US_{weapon}3", $"US_{weapon}4", $"US_{weapon}2"]);
             // Shooting's work with the off-hand pistol; the termination asks to stand still and is left out
-            if (OffHandStat(record) > 0) RaiseStunts(record, Shooting, ["US_SHOT3", "US_SHOT1", "US_SHOT2"]);
+            string second = OffHandStat(record) > 0 ? OffHandSkill(record) : "";
+            if (second == Shooting) RaiseStunts(record, Shooting, ["US_SHOT3", "US_SHOT1", "US_SHOT2"]);
+            else if (second.Length > 0 && second != fight)
+            {
+                string blade = second["SKILL_".Length..];
+                RaiseStunts(record, second, [$"US_{blade}1", $"US_{blade}4", $"US_{blade}2"]);
+            }
         }
         RaiseStunts(record, "SKILL_HAND", ["US_HAND2", "US_HAND3"]);
         RaiseStunts(record, "SKILL_SEABATTLE", ["US_CANNON", "US_BUMP", "US_HOOK"]);

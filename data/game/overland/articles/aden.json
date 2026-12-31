@@ -1,0 +1,163 @@
+{
+  "Note": "Articles of the expeditions from Aden, all our own (reborn additions, docs/design/expeditions.md 6). The form is that of data/game/overland-articles.json.",
+  "Articles": {
+    "OVR12101": {
+      "Name": "Falchion of the Coffee Road",
+      "Like": "IDName00000403",
+      "Note": "Broad, and bent like the road. The sheath's bent a little further, for the look of it. One gets used to drawing round a corner.",
+      "Set": {
+        "NeedSkillLevel": 60,
+        "Binding": 1,
+        "AddAT": 101,
+        "AddCritical": 3,
+        "AddHitRatio": 30,
+        "AddMaxHP": 300
+      }
+    },
+    "OVR12102": {
+      "Name": "Terrace Builder's Axe",
+      "Like": "IDName00000455",
+      "Note": "One side for wood, the other for stone. It's kept a mountain in its place for three generations.",
+      "Set": {
+        "NeedSkillLevel": 60,
+        "Binding": 1,
+        "AddAT": 112,
+        "AddHitRatio": 30,
+        "AddParry": 4,
+        "AddMaxHP": 300
+      }
+    },
+    "OVR12104": {
+      "Name": "Road Clothes of Mocha",
+      "Like": "IDName00000695",
+      "Note": "Dark blue cotton, beaten until it shines like copper at the folds. For the first few weeks it comes off on everything. After that it's part of the family.",
+      "Set": {
+        "NeedSkillLevel": 60,
+        "Binding": 1,
+        "AddDF": 115,
+        "AddDodgeRatio": 36,
+        "AddMaxHP": 301,
+        "AddAT": 11
+      }
+    },
+    "OVR12105": {
+      "Name": "Millet Watcher's Straw Hat",
+      "Like": "OVR475",
+      "Note": "Tall, and with a narrow brim. Put it on a stick, and it can keep watch for hours without you.",
+      "Set": {
+        "Binding": 1,
+        "NeedSkillLevel": 60,
+        "AddDF": 34,
+        "AddMaxHP": 315
+      }
+    },
+    "OVR12106": {
+      "Name": "Recipe: Ginger and Coffee Husks",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "At the bottom it says: Don't show this to any merchant. Below that, in another hand: Too late.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR12107": {
+      "Name": "Recipe: Millet Porridge with Butter",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Stir until your arm hurts. Then change arms. The recipe doesn't say what comes after the second arm.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR12110": {
+      "Name": "Bag of Coffee Husks",
+      "Photo": 170205,
+      "Price": 60,
+      "Note": "What's left when the coffee has gone to sea. It rustles, and smells of dried fruit.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR12111": {
+      "Name": "Bag of Millet",
+      "Photo": 170205,
+      "Price": 60,
+      "Note": "Small, round and yellow. Everybody wants some, and some of them have wings.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR12112": {
+      "Name": "Ginger and Coffee Husks",
+      "Photo": 191702,
+      "Price": 300,
+      "Sp": 60,
+      "Note": "Hot, sharp and a little sweet. It's coffee, only without the coffee, and without the lying awake.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR12113": {
+      "Name": "Millet Porridge with Butter",
+      "Photo": 191702,
+      "Price": 200,
+      "Heal": 200,
+      "Note": "With a hollow in the middle for the butter. One eats from the edge, and pretends one hasn't seen the hollow.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR12114": {
+      "Name": "The Tower Lord's Scales",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "They're quite accurate. That was never the trouble.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR12115": {
+      "Name": "Six Boiled Beans",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "There were seven. They cost more than a ship. They won't ever grow, but one can plant them.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "Articles": {
+    "OVR14301": {
+      "Name": "The Boucan Knife",
+      "Like": "IDName00000430",
+      "Note": "Black from the smoke, and bright only along the edge. There's a row of notches in the handle. Each of them stands for somebody who was allowed to carve.",
+      "Set": {
+        "NeedSkillLevel": 100,
+        "Binding": 1,
+        "AddAT": 290,
+        "AddHitRatio": 61,
+        "AddMaxHP": 577,
+        "AddCritical": 2,
+        "AddDodgeRatio": 1
+      }
+    },
+    "OVR14302": {
+      "Name": "The Wreck-Wood Axe",
+      "Like": "IDName00000498",
+      "Note": "The handle was once a ship's rail. One hand has worn it smooth on the left, and another one on the right.",
+      "Set": {
+        "NeedSkillLevel": 100,
+        "Binding": 1,
+        "AddAT": 311,
+        "AddDamagePercent": 3,
+        "AddHitRatio": 61,
+        "AddMaxHP": 520,
+        "AddParry": 3
+      }
+    },
+    "OVR14303": {
+      "Name": "The Light Fisher's Jacket",
+      "Like": "IDName00000756",
+      "Note": "Sailcloth, dipped in tar, with small burns on both sleeves. Every one of them was a fish.",
+      "Set": {
+        "NeedSkillLevel": 100,
+        "Binding": 1,
+        "AddDF": 242,
+        "AddMaxHP": 1970,
+        "AddDodgeRatio": 94,
+        "AddAT": 11
+      }
+    },
+    "OVR14304": {
+      "Name": "Hat without a Brim behind",
+      "Like": "OVR475",
+      "Note": "Cut short at the back and at the sides, so that nothing in the thicket can take hold of it. In front there's enough left to be polite with.",
+      "Set": {
+        "NeedSkillLevel": 100,
+        "Binding": 1,
+        "AddDF": 63,
+        "AddMaxHP": 2150,
+        "AddDodgeRatio": 7
+      }
+    },
+    "OVR14305": {
+      "Name": "Recipe: Boucan Pork",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Strips as long as an arm, salt, and a very small fire. Throw the skin and the bones on the embers. And don't tell anybody where.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14306": {
+      "Name": "Recipe: Crab with Lemon",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Boil, open, lemon, pepper. Below that, underlined: Not more than two! Whoever eats a third one sees everything twice, and then he believes that he's got four.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14310": {
+      "Name": "Splinters of Candlewood",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "They burn with a small clear flame, and smell of lemons. Fish come to look at them. So do ships, but they turn round.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14311": {
+      "Name": "Rib from Big Louis's Fire",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "There's hardly anything on it now. One keeps it for the smell.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14312": {
+      "Name": "Boucan Pork",
+      "Photo": 191702,
+      "Price": 200,
+      "Heal": 200,
+      "Note": "It keeps for a whole voyage. It just doesn't last that long.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR14313": {
+      "Name": "Crab with Lemon",
+      "Photo": 191702,
+      "Price": 300,
+      "Sp": 60,
+      "Note": "It was on its way to the sea, in a straight line. It should have gone round.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR14314": {
+      "Name": "Pigeon Feather",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "Grey, with a green gleam on it. It tastes of nothing. Somebody's tried.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14315": {
+      "Name": "The Smoke Captain's List",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "Week by week, all the smokes in the valley. At the end there are only little clouds. He draws them rather well.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14316": {
+      "Name": "Piece of a Slate",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "It says 160 on it, and below that, in another hand: 9. That's the hand of somebody who learned to write in order to put that down.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    }
+  }
+}

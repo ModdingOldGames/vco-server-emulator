@@ -1,0 +1,161 @@
+{
+  "Articles": {
+    "OVR12401": {
+      "Name": "The Ladder Axe",
+      "Like": "ZZB005271",
+      "Note": "Somebody cut a ladder with it that was too long for any honest purpose. The axe can't help that. It is a good axe.",
+      "Set": {
+        "Level": 5,
+        "NeedSkillLevel": 44,
+        "Binding": 1,
+        "AddAT": 81,
+        "AddDamagePercent": 3,
+        "AddHitRatio": 29
+      }
+    },
+    "OVR12402": {
+      "Name": "The Salt Cutter",
+      "Like": "ZZB005061",
+      "Note": "A broad blade for cutting salt out of the pan. Salt eats iron. It has been trying with this one for years.",
+      "Set": {
+        "Level": 5,
+        "NeedSkillLevel": 44,
+        "Binding": 1,
+        "AddAT": 76,
+        "AddMaxHP": 340
+      }
+    },
+    "OVR12403": {
+      "Name": "The Story Singer's Robe",
+      "Like": "OVR414",
+      "Note": "Wide sleeves, for the great deeds. A deep pocket, for the price of them.",
+      "Set": {
+        "Level": 5,
+        "NeedSkillLevel": 44,
+        "Binding": 1,
+        "AddDF": 67,
+        "AddDodgeRatio": 26,
+        "AddMaxHP": 210,
+        "AddAT": 11
+      }
+    },
+    "OVR12404": {
+      "Name": "The Noon Hat",
+      "Like": "OVR474",
+      "Note": "Plaited by a mat seller from what was left over. It gives one man shade, all day, and he needn't share it.",
+      "Set": {
+        "Level": 5,
+        "NeedSkillLevel": 44,
+        "Binding": 1,
+        "AddDF": 28,
+        "AddMaxHP": 265
+      }
+    },
+    "OVR12406": {
+      "Name": "Recipe: Indigo Cloth",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Dip, wring, hang up, and do it again tomorrow. How often? Until the neighbours' hands are blue as well.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12407": {
+      "Name": "Recipe: Millet with Dried Fish",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "One pot, one fish, and whoever happens to be passing. The amounts are given for somebody passing.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12410": {
+      "Name": "Strip of Cloth Money",
+      "Photo": 190163,
+      "Price": 60,
+      "Note": "White cotton, a hand wide, with a blue edge. Eight of them sewn together make a cloth, and then one can no longer pay with it.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12411": {
+      "Name": "Cake of Indigo",
+      "Photo": 170301,
+      "Price": 90,
+      "Note": "Leaves, pounded and pressed and dried in the sun. It looks like mud and is worth more than most mud.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12412": {
+      "Name": "Dried Sardines",
+      "Photo": 110505,
+      "Price": 60,
+      "Note": "First they lay in the sand, and then in the sun. They will outlast the voyage.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12413": {
+      "Name": "Sack of Millet",
+      "Photo": 192326,
+      "Price": 50,
+      "Note": "Threshed, and nearly free of sand.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 2,
+        "Level": 5
+      }
+    },
+    "OVR12414": {
+      "Name": "Indigo Cloth",
+      "Photo": 190166,
+      "Price": 520,
+      "Note": "So dark that it shines. It comes off a little on everybody who admires it.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12415": {
+      "Name": "Millet with Dried Fish",
+      "Photo": 191623,
+      "Price": 110,
+      "Heal": 600,
+      "Note": "A bowl of it holds a man upright until evening. Two bowls, and he sits.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 5,
+        "UseCount": 1
+      }
+    }
+  }
+}

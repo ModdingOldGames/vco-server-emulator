@@ -11,6 +11,9 @@ public sealed class ItemLook
     /// <summary>The female cut, when it has one of its own.</summary>
     public int ModelF { get; set; }
     public int Color { get; set; }
+    /// <summary>The number kept for a model that is not made yet; the article keeps its other look until it becomes Model.</summary>
+    public int Planned { get; set; }
+    public int PlannedF { get; set; }
 }
 
 /// <summary>data/game/item-looks.json: the articles that wear a model of our own (docs/models.md section 10).</summary>
@@ -36,6 +39,7 @@ public static class ItemLooks
     {
         foreach ((string key, ItemLook look) in Load(settings))
         {
+            if (look.Model == 0 && look.Planned > 0) continue;
             if (look.Model == 0 || !items.TryGetValue(key, out Dictionary<string, object>? item))
             {
                 Log.Warn("Content", $"{File}: no article {key}");

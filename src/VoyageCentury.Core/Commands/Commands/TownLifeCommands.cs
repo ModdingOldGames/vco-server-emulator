@@ -14,6 +14,7 @@ namespace VoyageCentury.Core.Commands.Commands;
 /// before it comes "TownWatch &lt;scene&gt; &lt;model&gt;": the look of the night watch, the soldier of this city (0 = the client's own choice);
 /// "TownLife Seats" answers "TownSeats &lt;scene&gt; &lt;count&gt; (&lt;x&gt; &lt;y&gt; &lt;z&gt; &lt;heading&gt; &lt;kind&gt; &lt;standX&gt; &lt;standZ&gt; &lt;held 0|1&gt;)..."
 /// (<see cref="SeatBoard"/>); "TownLife Sit &lt;index&gt;" sits the player on that seat (a system message says why not);
+/// "TownLife Outdoor" answers "TownOutdoor &lt;scene&gt; &lt;count&gt; (&lt;index&gt;)...": which of those are seats out of doors a loitering bot may use;
 /// "TownLife Props" answers "TownProps &lt;scene&gt; &lt;count&gt; (&lt;prop&gt; &lt;x&gt; &lt;y&gt; &lt;z&gt; &lt;heading&gt;)...": the benches, stools, stumps and crates
 /// put down in a town (SeatProps), which only our own client asks for and draws;
 /// "TownLife Zones" answers "TownZones &lt;scene&gt; &lt;count&gt; (&lt;x&gt; &lt;z&gt; &lt;radius&gt;)...": the monster zones of the scene
@@ -54,6 +55,12 @@ public sealed class TownLifeCommands : ITextCommand
                     reply.Append(' ').Append(F(s.X)).Append(' ').Append(F(s.Y)).Append(' ').Append(F(s.Z)).Append(' ').Append(s.Heading.ToString(CultureInfo.InvariantCulture))
                         .Append(' ').Append(s.Kind).Append(' ').Append(F(s.StandX)).Append(' ').Append(F(s.StandZ)).Append(held.Contains(s.Index) ? " 1" : " 0");
                 session.Send(ChatPackets.Script(0, reply.ToString()), "(seats)");
+                return true;
+            }
+            case "Outdoor":
+            {
+                IReadOnlyList<int> outdoor = SeatBoard.Of(session.Context).Outdoor(session.Scene);
+                session.Send(ChatPackets.Script(0, FormattableString.Invariant($"TownOutdoor {session.Scene} {outdoor.Count}") + string.Concat(outdoor.Select(i => FormattableString.Invariant($" {i}")))), "(seats out of doors)");
                 return true;
             }
             case "Props":

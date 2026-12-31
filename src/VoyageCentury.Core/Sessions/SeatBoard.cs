@@ -1,5 +1,6 @@
 using System.Text.Json;
 using OpenVCO.Formats.Navigation;
+using VoyageCentury.Core.Data;
 
 namespace VoyageCentury.Core.Sessions;
 
@@ -37,6 +38,9 @@ public sealed class SeatBoard
         public List<PlacedSeat> Props { get; set; } = [];
         /// <summary>Places on the town's own quays, piers, terraces and low walls (TownLedgePlacementTests).</summary>
         public List<PlacedLedge> Ledges { get; set; } = [];
+        /// <summary>[x, z] of found seats out of doors that are real ones (looked at one by one): the finder also takes tree tops,
+        /// carts, goods and railings for seats there, so bots use only these, the added and the placed ones.</summary>
+        public List<float[]> Real { get; set; } = [];
     }
 
     private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<ServerContext, SeatBoard> Boards = new();
@@ -45,6 +49,7 @@ public sealed class SeatBoard
 
     private readonly ServerContext _context;
     private readonly Dictionary<int, IReadOnlyList<SeatPlace>> _seats = [];
+    private readonly Dictionary<int, List<int>> _outdoor = [];
     private readonly Dictionary<(int Scene, int Index), string> _taken = [];
     private Dictionary<string, AuthoredScene>? _authored;
 
@@ -68,8 +73,20 @@ public sealed class SeatBoard
                     list.Add(new SeatPlace { X = a.X, Y = a.Y, Z = a.Z, Heading = a.Heading, Kind = a.Kind, StandX = a.StandX, StandZ = a.StandZ, AtTable = true });
             if (own != null) foreach (PlacedSeat p in own.Props) list.AddRange(SeatProps.Places(p));
             if (own != null) list.AddRange(own.Ledges.Select(PlacedLedge.Place));
+            int found = list.Count - (own == null ? 0 : own.Add.Count + own.Props.Sum(p => SeatProps.Of(p.Prop)?.Places.Length ?? 0) + own.Ledges.Count);
             for (int i = 0; i < list.Count; i++) list[i].Index = i;
+            _outdoor[scene] = own == null ? [] : [.. list.Where(s => s.Index >= found || own.Real.Any(r => r.Length >= 2 && MathF.Abs(r[0] - s.X) + MathF.Abs(r[1] - s.Z) < 0.1f)).Select(s => s.Index)];
             return _seats[scene] = list;
+        }
+    }
+
+    /// <summary>Indexes of the seats bots may use when they loiter ("TownLife Outdoor"): those of seats.json, none elsewhere.</summary>
+    public IReadOnlyList<int> Outdoor(int scene)
+    {
+        lock (_seats)
+        {
+            Seats(scene);
+            return _outdoor[scene];
         }
     }
 
@@ -102,12 +119,31 @@ public sealed class SeatBoard
     /// <summary>Who sits on the seat (a name), or null.</summary>
     public string? Holder(int scene, int index)
     {
+        if (Resident(scene, index) is { } resident) return resident;
         lock (_taken)
         {
             if (!_taken.TryGetValue((scene, index), out string? name)) return null;
             if (StillSeated(scene, index, name)) return name;
             _taken.Remove((scene, index));
             return null;
+        }
+    }
+
+    /// <summary>The NPC whose own seat this is (NpcDefinition.Sits), by name.</summary>
+    private string? Resident(int scene, int index) => Residents(scene).GetValueOrDefault(index);
+
+    private readonly Dictionary<int, Dictionary<int, string>> _residents = [];
+
+    private Dictionary<int, string> Residents(int scene)
+    {
+        IReadOnlyList<SeatPlace> seats = Seats(scene);
+        lock (_residents)
+        {
+            if (_residents.TryGetValue(scene, out Dictionary<int, string>? known)) return known;
+            var here = new Dictionary<int, string>();
+            foreach (NpcDefinition npc in _context.Data.Npcs.Values.Where(npc => npc.Sits && npc.Scene == scene))
+                if (seats.FirstOrDefault(seat => (npc.X - seat.X) * (npc.X - seat.X) + (npc.Z - seat.Z) * (npc.Z - seat.Z) < 0.04f) is { } own) here[own.Index] = npc.Name;
+            return _residents[scene] = here;
         }
     }
 
@@ -138,6 +174,7 @@ public sealed class SeatBoard
     /// <summary>Indexes of the scene's held seats.</summary>
     public List<int> Held(int scene)
     {
-        lock (_taken) return _taken.Keys.Where(k => k.Scene == scene).Select(k => k.Index).Where(i => Holder(scene, i) != null).ToList();
+        Dictionary<int, string> own = Residents(scene);
+        lock (_taken) return [.. own.Keys, .. _taken.Keys.Where(k => k.Scene == scene).Select(k => k.Index).Where(i => !own.ContainsKey(i) && Holder(scene, i) != null)];
     }
 }

@@ -1,0 +1,2522 @@
+{
+  "Key": "seward",
+  "Name": "Seward",
+  "Region": "i",
+  "Level": 118,
+  "Waymaster": {
+    "Name": "Dunya",
+    "Model": 3201003,
+    "Scene": 1603001,
+    "X": -9.23,
+    "Y": 1.82,
+    "Z": -28.45,
+    "Facing": 1575,
+    "Greeting": "I mend boots. - There's a shelf behind her, with a good many single ones on it. - People go up on the ice with two, and come back with one. The other one comes later, as a rule. Osip will go with you. He lost his mitten up there.",
+    "Rules": [
+      "Osip goes with you, on foot, since he's got no sledge any more. When a stop's settled he asks: on, or back? What you've earned by then stays yours, whatever you say.",
+      "Where the path divides he tells you what he's heard about either side. If it says \"unknown\", somebody's been there, and couldn't explain it.",
+      "The people of Big Beach have been here longer than any of us. Most of them don't tell strangers their names straight away. They'll tell you what they do. If you listen, that's quite a lot.",
+      "The number beside an answer is your chance out of a hundred. Look round first, and it often gets better. Here especially. The ice doesn't say everything twice.",
+      "If all of you are lying on the ground, the road's over, and Osip brings you home. And the same stop teaches you only a quarter the next time, till you've been to the end of a road. Then it counts in full again."
+    ]
+  },
+  "Packmaster": {
+    "Name": "Osip",
+    "Model": 3205024,
+    "Greeting": "I used to make sledges. - He's wearing one mitten, a blue-striped one, on his right hand. - The best one I ever made went down into the ice, and the left mitten with it. I look in every time I'm passing. Shall we go?"
+  },
+  "Stops": [
+    {
+      "Key": "seward-ladder",
+      "Name": "The Ladder over the Blue",
+      "Kind": "fight",
+      "Map": 1995901,
+      "Landform": "glacier with a wide crevasse and one ladder across it",
+      "Hearsay": "There's only one ladder on the glacier. The men who own it are very friendly, up to the middle.",
+      "Piece": "OVR14901",
+      "Arrive": "There's one ladder on this whole glacier, and that's it. - Osip lies down on his stomach, and looks over the edge. - Blue, all the way down. My sledge is in there. Nine years now. And my left mitten.",
+      "People": [
+        {
+          "Id": "kosta",
+          "Name": "Kosta",
+          "Title": "Owns the Ladder",
+          "Model": 3205053,
+          "Page": "kosta",
+          "When": "fight=off"
+        },
+        {
+          "Id": "gleb",
+          "Name": "Gleb",
+          "Title": "Got as Far as the Middle",
+          "Model": 3201082,
+          "Page": "gleb"
+        }
+      ],
+      "Things": {
+        "ladder": "ladder",
+        "blue": "blue"
+      },
+      "Talk": [
+        {
+          "Id": "kosta",
+          "Who": "kosta",
+          "Says": "It's a ladder. It goes across. It doesn't cost anything. - He smiles at your belt. - Go on. We'll hold it for you.",
+          "Answers": [
+            {
+              "Text": "I'd like to see your hands first.",
+              "To": "fight",
+              "When": "!ladder-over"
+            },
+            {
+              "Text": "Good. I'll go first, and my purse comes after me.",
+              "To": "throw",
+              "When": "!ladder-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "gleb",
+          "Who": "gleb",
+          "Says": "I'd got as far as the middle. I said what a good ladder it was, and that I'd gladly give them something for it, and I took out my purse. - He turns out his pocket. - Then it began to move, backwards. One shouldn't say thank you on a ladder.",
+          "Instead": [
+            {
+              "When": "ladder-over",
+              "Says": "It really is a good ladder. I'll say so when I'm on the other side."
+            }
+          ]
+        },
+        {
+          "Id": "ladder",
+          "Says": "Two spars from a ship, and rungs of driftwood. On this side it's only lying on the ice, in a groove that's been worn quite smooth. There's a rope on the last rung. It goes back behind a block of ice, and it's got four handles.",
+          "Do": {
+            "Learn": "ladder-rope"
+          },
+          "Answers": [
+            {
+              "Text": "Tie the rope to a peg in the ice.",
+              "To": "tie",
+              "When": "!ladder-over",
+              "Else": "loose",
+              "Check": {
+                "Skills": [
+                  "SKILL_HAND"
+                ]
+              }
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "blue",
+          "Says": "First it's white, then it's blue, and then it's a blue that there isn't any word for. Something's running down there, a long way below. A very long way below there's a runner of a sledge."
+        },
+        {
+          "Id": "loose",
+          "Who": "kosta",
+          "Says": "- The peg comes out again, with a little squeak. - You've dropped something, says Kosta. He gives it back to you. He's really very friendly."
+        },
+        {
+          "Id": "tie",
+          "Who": "kosta",
+          "Says": "- When you're in the middle, they pull. They pull with all their might. The ladder stays where it is. The four of them don't. They come sliding up on their heels, right to the edge, and there they stop, and look down. - It's blue, says one of them. - They help each other back, very slowly, by the sleeves.",
+          "Do": {
+            "Learn": "ladder-over",
+            "Remember": "seward-ladder",
+            "Set": {
+              "ladder": "tied"
+            },
+            "End": "tie"
+          }
+        },
+        {
+          "Id": "throw",
+          "Who": "gleb",
+          "Says": "- You go across with empty hands, and in the middle you turn out your pockets, so that everybody can see them. The four of them wait politely. When you're on the other side, Osip throws. The purse goes past above them, quite slowly, and four heads turn with it. - That's not how it's done, says Kosta.",
+          "Do": {
+            "Learn": "ladder-over",
+            "Remember": "seward-ladder",
+            "End": "throw"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "kosta",
+          "Says": "- Everybody wants to see our hands, says Kosta. Nobody ever looks at the rope. - He puts his foot on the last rung.",
+          "Do": {
+            "Fight": "ice"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "gleb",
+          "Says": "- They run away across the ladder, all four of them, one behind the other. Gleb looks after them. Then he bends down, takes hold of the rope, and pulls. It's got very comfortable handles.",
+          "Do": {
+            "Learn": "ladder-over",
+            "Remember": "seward-ladder",
+            "Set": {
+              "ladder": "in"
+            },
+            "End": "fight"
+          }
+        }
+      ],
+      "Fights": {
+        "ice": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Kosta",
+              "Kin": "Thief",
+              "Model": 3205053,
+              "Place": "kosta"
+            },
+            {
+              "Name": "Man at the Rope",
+              "Kin": "Thief",
+              "Model": 3205049,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Man at the Rope",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Man at the Rope",
+              "Kin": "Thief",
+              "Model": 3205049,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Man at the Rope",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe4",
+              "Level": -2
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "fight": {
+          "Pay": 100,
+          "Say": "Gleb pushed the ladder back across to them after an hour. Until then he asked them, every few minutes, whether anybody over there had got a purse."
+        },
+        "tie": {
+          "Pay": 100,
+          "Say": "The ladder's tied down at both ends now. Kosta's still sitting beside it. Some people give him something, because he's so pale."
+        },
+        "throw": {
+          "Pay": 80,
+          "Say": "There's a notice on the ladder now: Purses are to be carried by hand. It's a long sentence for such a short ladder."
+        }
+      }
+    },
+    {
+      "Key": "seward-heads",
+      "Name": "Only the Heads",
+      "Kind": "fight",
+      "Map": 1995902,
+      "Landform": "bank of a salmon river, with fish laid out on the grass",
+      "Hearsay": "Fish are lying along the river, dozens of them, side by side. There's something missing.",
+      "Piece": "OVR14907",
+      "Arrive": "Mind where you put your feet. There. And there. - Fish are lying all along the bank, silver, quite fresh, and not one of them's got a head. - Osip counts for a while, and then he stops. - Who does a thing like that, and leaves the best part?",
+      "People": [
+        {
+          "Id": "nestor",
+          "Name": "Nestor",
+          "Title": "Salts Fish",
+          "Model": 3201005,
+          "Page": "nestor"
+        }
+      ],
+      "Things": {
+        "fish": "fish",
+        "pool": "pool"
+      },
+      "Talk": [
+        {
+          "Id": "nestor",
+          "Who": "nestor",
+          "Says": "Thirty barrels I've got to fill, and somebody's been here before me! And he's only taken the heads! What sort of person eats the eyes, and leaves the ham? - He's picked up his net. - I'm going up to the deep pool now. That's where they all are. It's so nice and quiet there.",
+          "Instead": [
+            {
+              "When": "heads-over",
+              "Says": "Mind the barrel, please. That's full."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "We'll go up to the pool with you.",
+              "To": "fight",
+              "When": "!heads-over"
+            },
+            {
+              "Text": "Leave the pool to whoever was here first.",
+              "To": "pass",
+              "When": "!heads-over"
+            },
+            {
+              "Text": "Take these here. Nobody wants them any more.",
+              "To": "share",
+              "When": "heads-fish&!heads-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "fish",
+          "Says": "Each one's been lifted out of the water, laid down on the grass, and bitten off just behind the gills, very cleanly. Nobody's touched the rest. In the mud beside them there are paw marks, as broad as a hand. They come from the pool, and they go back to it.",
+          "Do": {
+            "Learn": "heads-fish"
+          }
+        },
+        {
+          "Id": "pool",
+          "Says": "The deep pool, under the alders. The fish are standing in it side by side, all facing the same way. On the other bank, in the shade, some others are standing side by side too. They aren't looking at the fish. They're looking at you."
+        },
+        {
+          "Id": "share",
+          "Who": "nestor",
+          "Says": "- Nestor picks one up, and looks at it from in front, where there isn't anything any more. - I'll tell you something, he says. The heads are the worst part of the work. They always look at one so. - By evening he's filled nine barrels. Up at the pool there's a splash, and a wet one lands on the grass. Nestor says thank you before he's noticed what he's doing.",
+          "Do": {
+            "Learn": "heads-over",
+            "Remember": "seward-heads",
+            "Feel": [
+              {
+                "Effect": "ROAD_FED",
+                "Why": "from a salmon that was already half prepared"
+              }
+            ],
+            "End": "share"
+          }
+        },
+        {
+          "Id": "pass",
+          "Who": "nestor",
+          "Says": "- You go round through the alders, all three of you, and you talk rather loudly. Nobody comes after you. When you turn round once more, there's a white wolf standing on the path, with a fish across its mouth. It's waiting until you've gone. Then it can get on with its work.",
+          "Do": {
+            "Learn": "heads-over",
+            "Remember": "seward-heads",
+            "End": "pass"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "nestor",
+          "Says": "- At the edge of the pool Nestor puts his barrel down. On the other side they all get up at once. There aren't many of them. But they've been coming here for longer.",
+          "Do": {
+            "Fight": "pool"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "nestor",
+          "Says": "- They go off among the alders, one after the other, and not one of them runs. Nestor looks into the pool. The fish have gone as well. - Now there's nobody here at all, he says.",
+          "Do": {
+            "Learn": "heads-over",
+            "Remember": "seward-heads",
+            "End": "fight"
+          }
+        }
+      ],
+      "Fights": {
+        "pool": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "The White One",
+              "Model": 3300033,
+              "Place": "foe1"
+            },
+            {
+              "Name": "Wolf of the Salmon River",
+              "Model": 3300028,
+              "Place": "foe2",
+              "Level": -1
+            },
+            {
+              "Name": "Wolf of the Salmon River",
+              "Model": 3300028,
+              "Place": "foe3",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Wolf of the Salmon River",
+              "Model": 3300028,
+              "Place": "foe4",
+              "Level": -1
+            },
+            {
+              "Name": "Wolf of the Salmon River",
+              "Model": 3300034,
+              "Place": "foe5",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "fight": {
+          "Pay": 100,
+          "Say": "The fish came back after some days, and Nestor filled his barrels. He had to cut off all the heads himself. In the evenings he looks across at the alders, and nobody looks back."
+        },
+        "share": {
+          "Pay": 100,
+          "Say": "They've got an arrangement now. Nestor comes in the morning, and the others come at night. Up to now nobody's been late."
+        },
+        "pass": {
+          "Pay": 80,
+          "Say": "The next day there wasn't a single fish left on the bank. Ravens, says Osip, foxes, two bears, and the trees get the rest. It had never been left over. It had only looked like that to us."
+        }
+      }
+    },
+    {
+      "Key": "seward-buttons",
+      "Name": "Paid in Buttons",
+      "Kind": "fight",
+      "Map": 1995903,
+      "Landform": "landing place with drying frames, a boat and a flat stone",
+      "Hearsay": "Somebody down at the landing place is buying otter skins. He pays at once. He's got a musket with him.",
+      "Piece": "OVR14902",
+      "Arrive": "That's a musket. And that's a handful of buttons. - Osip pulls his cap down over his ears. - I've seen a good many bad bargains. But as a rule the musket stays outside the shop.",
+      "People": [
+        {
+          "Id": "hunter",
+          "Name": "The Otter Hunter",
+          "Title": "Has Got Thirty Buttons",
+          "Model": 3202023,
+          "Page": "hunter"
+        },
+        {
+          "Id": "zakhar",
+          "Name": "Zakhar",
+          "Title": "Has Never Stolen Anything Since",
+          "Model": 3205054,
+          "Page": "zakhar",
+          "When": "fight=off"
+        }
+      ],
+      "Things": {
+        "buttons": "buttons",
+        "boat": "boat"
+      },
+      "Talk": [
+        {
+          "Id": "zakhar",
+          "Who": "zakhar",
+          "Says": "I promised my mother that I'd never steal again. With my hand on her Bible. - He lays a button on the stone, and takes a skin off the frame. The man beside him's aiming at the hunter. - So I pay. For everything. One skin, one button. Nobody can say that I don't.",
+          "Answers": [
+            {
+              "Text": "Then tell your friend to put the musket down.",
+              "To": "fight",
+              "When": "!buttons-over"
+            },
+            {
+              "Text": "Then he's buying them back. One button, one skin.",
+              "To": "back",
+              "When": "!buttons-over",
+              "Else": "shop",
+              "Check": {
+                "Skills": [
+                  "SKILL_SPEECHCRAFT"
+                ],
+                "Help": [
+                  {
+                    "When": "buttons-coat",
+                    "Add": 10,
+                    "Say": "You've seen what's holding his coat shut"
+                  }
+                ]
+              }
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "hunter",
+          "Who": "hunter",
+          "Says": "Two winters, for those. - He isn't looking at the musket. He's looking at Zakhar, the whole time. - Now I've got buttons, he says, and so it's trade. I told him that I don't need any. My parka goes on over the head.",
+          "Instead": [
+            {
+              "When": "buttons-over",
+              "Says": "- He's hanging the skins up again, one after the other. He does it exactly as they were hanging before."
+            }
+          ]
+        },
+        {
+          "Id": "buttons",
+          "Says": "Thirty buttons in three rows. Brass, horn, two of bone, and hardly any of them match. Most of them have still got a bit of thread in them. They've been cut off in a hurry. When one looks up, one sees that Zakhar's coat's tied up with string.",
+          "Do": {
+            "Learn": "buttons-coat"
+          }
+        },
+        {
+          "Id": "boat",
+          "Says": "In the boat the skins are lying in two heaps. If one puts a finger into the fur, one doesn't get down to the skin. A paddle's lying across them. It doesn't belong to the boat. It belongs to him."
+        },
+        {
+          "Id": "shop",
+          "Who": "zakhar",
+          "Says": "- Zakhar thinks it over. He does it honestly, till there's sweat on his forehead. - No, he says at last. We're not buying today. - The musket moves a little, towards you."
+        },
+        {
+          "Id": "back",
+          "Who": "hunter",
+          "Says": "- The hunter's understood before you've finished speaking. He puts a button down in front of Zakhar, and takes a skin out of the boat. Then the next one. Zakhar opens his mouth. For a moment he looks up, to where his mother is. - That's the price, he says hoarsely. I fixed it myself. - The man with the musket asks whether he's still to aim. - The hunter lifts the last skin out of the boat. - It was stealing, he says to Zakhar. With buttons too.",
+          "Do": {
+            "Learn": "buttons-over",
+            "Remember": "seward-buttons",
+            "End": "back"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "zakhar",
+          "Says": "- Zakhar shuts his eyes. - This isn't stealing, he says. This is something else.",
+          "Do": {
+            "Fight": "landing"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "hunter",
+          "Says": "- The hunter picks up the musket. He takes out the flint, and throws it into the water, quite a long way. The rest of it he holds out to you: he's got no use for that. Then he fetches his skins from the boat, and his paddle. The buttons he puts into Zakhar's cap, all thirty of them. - I don't need them, he says. He's said that before.",
+          "Do": {
+            "Learn": "buttons-over",
+            "Remember": "seward-buttons",
+            "End": "fight"
+          }
+        }
+      ],
+      "Fights": {
+        "landing": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Zakhar",
+              "Kin": "Thief",
+              "Model": 3205054,
+              "Place": "zakhar"
+            },
+            {
+              "Name": "The Friend with the Musket",
+              "Kin": "Tomb Raider Musketeer",
+              "Model": 3205070,
+              "Place": "foe1",
+              "Level": -1,
+              "Shoots": true
+            },
+            {
+              "Name": "Buyer of Skins",
+              "Kin": "Thief",
+              "Model": 3205050,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Buyer of Skins",
+              "Kin": "Thief",
+              "Model": 3205050,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Buyer of Skins",
+              "Kin": "Thief",
+              "Model": 3205048,
+              "Place": "foe4",
+              "Level": -2
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "fight": {
+          "Pay": 100,
+          "Say": "Zakhar spent two days on that beach, sewing on buttons. The hunter lent him a needle. He never said that it was all right again. He only said: That one's crooked."
+        },
+        "back": {
+          "Pay": 100,
+          "Say": "They rowed away with thirty buttons, and with one hand each on their coats. The hunter's moved his frames, to a place that one can't see from the water. He'd never had to do that before."
+        }
+      }
+    },
+    {
+      "Key": "seward-clean-beach",
+      "Name": "A Very Clean Beach",
+      "Kind": "fight",
+      "Twist": "the robbers have picked the beach because there is no driftwood on it, and the reason for that is the glacier opposite: a piece breaks off, and the wave sweeps the beach",
+      "Map": 1995904,
+      "Landform": "narrow pebble beach opposite the front of a glacier, without a single piece of driftwood",
+      "Hearsay": "There's a beach on the way that's as clean as a kitchen floor. Somebody's put his things out on it, in rows.",
+      "Piece": "OVR14904",
+      "Arrive": "Swept. - Osip's stopped where the grass ends. - On every beach here the drift logs are lying as high as a house. Here there isn't a twig. I don't mind it being tidy. I only want to know who does it.",
+      "People": [
+        {
+          "Id": "savva",
+          "Name": "Savva",
+          "Title": "Likes It Tidy",
+          "Model": 3205051,
+          "Page": "savva",
+          "When": "fight=off"
+        },
+        {
+          "Id": "fadey",
+          "Name": "Fadey",
+          "Title": "Is Waiting for His Boots",
+          "Model": 3201036,
+          "Page": "fadey"
+        }
+      ],
+      "Things": {
+        "line": "line",
+        "ice": "ice"
+      },
+      "Talk": [
+        {
+          "Id": "savva",
+          "Who": "savva",
+          "Says": "Nice, isn't it? Flat, dry, no rubbish. This is where we sort. - Behind him there's everything that they've taken this week, boots beside boots, and kettles beside kettles. - And what have you got? I'll show you where it goes.",
+          "Answers": [
+            {
+              "Text": "With me. It stays where it is.",
+              "To": "fight",
+              "When": "!beach-over"
+            },
+            {
+              "Text": "Who put that log up there?",
+              "To": "warn",
+              "When": "beach-line&!beach-over"
+            },
+            {
+              "Text": "Show us from up on the rock. One can see it all better there.",
+              "To": "rock",
+              "When": "!beach-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "fadey",
+          "Who": "fadey",
+          "Says": "Second row, third from the left. Those are mine. - He's standing on the pebbles in his socks. - They asked me whether they were a pair. They're very particular.",
+          "Instead": [
+            {
+              "When": "beach-over",
+              "Says": "- He's sitting on the highest place there is."
+            }
+          ]
+        },
+        {
+          "Id": "line",
+          "Says": "On the rock, far above your head, there's a strip of seaweed, still green. Above that there's a log, as long as a mast, and it's stuck in a crack. Somebody's put it there, and not long ago. He must have had long arms.",
+          "Do": {
+            "Learn": "beach-line"
+          }
+        },
+        {
+          "Id": "ice",
+          "Says": "On the other side of the water the glacier comes to an end. It's as high as a church tower, blue, and cracked from top to bottom. It's never quiet. It groans, and it bangs. Sometimes it stops for a while. It's just stopped."
+        },
+        {
+          "Id": "warn",
+          "Who": "savva",
+          "Says": "- He looks at the log. He looks at the seaweed. One can see him measuring it, first against himself, and then against his rows. - Up! he shouts. All of you! Boots first! - They've still got the kettles in their arms when it comes. It isn't even loud. The sea stands up, walks in, and takes with it whatever isn't holding on.",
+          "Do": {
+            "Learn": "beach-over",
+            "Remember": "seward-beach",
+            "Set": {
+              "beach": "swept"
+            },
+            "End": "warn"
+          }
+        },
+        {
+          "Id": "rock",
+          "Who": "fadey",
+          "Says": "- From up there one can really see it all. One can see that a piece of the glacier's leaning forward, slowly, as if it had noticed something in the water. There's just enough time to shout. They come up the rock on all fours, with Fadey in front, in his socks. Then there's only water where the rows were.",
+          "Do": {
+            "Learn": "beach-over",
+            "Remember": "seward-beach",
+            "Set": {
+              "beach": "swept"
+            },
+            "End": "rock"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "savva",
+          "Says": "- Savva sighs. - Unsorted, then, he says.",
+          "Do": {
+            "Fight": "beach"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "fadey",
+          "Says": "- Fadey's just got his boots on, the left one on the right foot, when a piece of the glacier lets go, as big as a church. First one sees it. Then one hears it. Then one runs. You pull them up on to the rock by their collars, one after the other, and below you the beach is being swept.",
+          "Do": {
+            "Learn": "beach-over",
+            "Remember": "seward-beach",
+            "Set": {
+              "beach": "swept"
+            },
+            "End": "fight"
+          }
+        }
+      ],
+      "Fights": {
+        "beach": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Savva",
+              "Kin": "Thief",
+              "Model": 3205051,
+              "Place": "savva"
+            },
+            {
+              "Name": "Man with a Kettle",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Man with a Kettle",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Man with a Kettle",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Man with a Kettle",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "foe4",
+              "Level": -2
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "fight": {
+          "Pay": 100,
+          "Say": "There's nothing lying on that beach any more. Savva's looking for another one. He starts by looking up."
+        },
+        "warn": {
+          "Pay": 100,
+          "Say": "They saved eleven boots. Savva's sorting them, up on the rock. Fadey's got one of his own back, and one that's better."
+        },
+        "rock": {
+          "Pay": 80,
+          "Say": "The beach is as tidy as it was, only without the rows. The next day a boot came ashore. It was Fadey's. The other one's expected."
+        }
+      }
+    },
+    {
+      "Key": "seward-big-beach",
+      "Name": "The Big Beach",
+      "Kind": "people",
+      "OnlyHere": "The town of Seward stands on a place that the people who live there call Qutekcak, which means Big Beach. It is what the place is: the wide flat beach at the head of a fjord of steep rock. The bay's other name was given to it by a man who came in out of a storm.",
+      "Map": 1995905,
+      "Landform": "wide flat beach with sunken houses, the only one between the cliffs",
+      "Hearsay": "A gentleman with a map's sitting on the shore. He's been there for a week. He's got one word missing.",
+      "Piece": "OVR14903",
+      "Arrive": "He asks them every morning what this place is called. - Osip nods towards the man at the folding table. - And every morning they tell him. I don't know what's the matter with him. He writes such a nice hand.",
+      "People": [
+        {
+          "Id": "lavrenty",
+          "Name": "Lavrenty",
+          "Title": "Needs a Name",
+          "Model": 3201063,
+          "Page": "lavrenty"
+        },
+        {
+          "Id": "mender",
+          "Name": "The Net Mender",
+          "Title": "Has Told Him Already",
+          "Model": 3202025,
+          "Page": "mender"
+        },
+        {
+          "Id": "neighbour",
+          "Name": "Her Neighbour",
+          "Title": "Has Told Him Louder",
+          "Model": 3207001,
+          "Page": "neighbour"
+        }
+      ],
+      "Things": {
+        "map": "map",
+        "shore": "shore"
+      },
+      "Talk": [
+        {
+          "Id": "lavrenty",
+          "Who": "lavrenty",
+          "Says": "The whole sheet's finished, except for one word. - He's got ink on his nose. - I ask them what this place is called, and they say: Big beach. Yes, I say, it's a big beach, I can see that. But what's it called? And then they look at each other.",
+          "Instead": [
+            {
+              "When": "name-over",
+              "Says": "- He's sharpening his pen. He looks up at the mountains, one after the other."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Write it down just as they say it.",
+              "To": "write",
+              "When": "!name-over"
+            },
+            {
+              "Text": "How would you find this place at night?",
+              "To": "find",
+              "When": "!name-over",
+              "Else": "circle",
+              "Check": {
+                "Skills": [
+                  "SKILL_NAVIGATE"
+                ],
+                "Help": [
+                  {
+                    "When": "name-only",
+                    "Add": 10,
+                    "Say": "You've seen the rock on either side"
+                  }
+                ]
+              }
+            },
+            {
+              "Text": "Take the finest name that you've got.",
+              "To": "grand",
+              "When": "!name-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "mender",
+          "Who": "mender",
+          "Says": "He asks what it's called. I tell him. He nods, and asks what it's called. - She pulls a knot tight. - Perhaps he doesn't hear very well. My neighbour's tried it louder.",
+          "Instead": [
+            {
+              "When": "name-over",
+              "Says": "Tomorrow he wants to know what the river's called. I'm looking forward to it."
+            }
+          ]
+        },
+        {
+          "Id": "neighbour",
+          "Who": "neighbour",
+          "Says": "I said it louder. Then he did write something down. - He thinks. - I asked him what. Loud, he said."
+        },
+        {
+          "Id": "map",
+          "Says": "A chart of the whole fjord, full of names: saints, admirals, and an aunt. In the middle, beside the best landing place far and wide, there's only something in pencil, quite small: Big beach, and a question mark."
+        },
+        {
+          "Id": "shore",
+          "Says": "To the left the rock goes straight down into the water, and to the right as well, as far as one can see. In between it's flat, with room for thirty boats and all the houses. Whoever comes in from the sea needs to know just one thing about this place.",
+          "Do": {
+            "Learn": "name-only"
+          }
+        },
+        {
+          "Id": "circle",
+          "Who": "lavrenty",
+          "Says": "- By the chart, says Lavrenty. - And how do you find it on the chart? - By its name. - You both look at the gap."
+        },
+        {
+          "Id": "write",
+          "Who": "mender",
+          "Says": "- He writes, and after each letter he waits, in case there's something more to come. - Big Beach, he reads out. - Yes, says the net mender. - And what does it mean? - She looks at him for a long time. Then she takes him by the sleeve, and leads him ten steps forward, till he's standing on it.",
+          "Do": {
+            "Learn": "name-over",
+            "Remember": "seward-name",
+            "End": "write"
+          }
+        },
+        {
+          "Id": "find",
+          "Who": "lavrenty",
+          "Says": "- He shuts his eyes. - Rock, he says. Rock. Rock. More rock... - He opens them again. - Oh, he says. - He rubs out the question mark, and writes it in ink. Then he asks what the mountain over there's called. The net mender tells him. He starts to laugh. He looks at the mountain, and stops, and writes that down as well.",
+          "Do": {
+            "Learn": "name-over",
+            "Remember": "seward-name",
+            "End": "find"
+          }
+        },
+        {
+          "Id": "grand",
+          "Who": "neighbour",
+          "Says": "- It's eleven words long, and the last four have to go across the mountains. He reads it out to the two of them, standing up. - That's a fine name, says the neighbour politely. And where is that?",
+          "Do": {
+            "Learn": "name-over",
+            "Remember": "seward-name",
+            "End": "grand"
+          }
+        }
+      ],
+      "Ends": {
+        "write": {
+          "Pay": 100,
+          "Say": "The chart's been printed. An admiral's written that somebody had forgotten the name on it. Lavrenty's written back that it's there, and that one can stand on it."
+        },
+        "find": {
+          "Pay": 100,
+          "Say": "There's a chart now with which one can find things. The names on it are rather short. No two people have ever quarrelled over it on a wet deck."
+        },
+        "grand": {
+          "Pay": 60,
+          "Say": "It's on the chart now, with all its eleven words. The people in the houses weren't asked, and they don't use it. For them the place is still called what it's called."
+        }
+      }
+    },
+    {
+      "Key": "seward-ice-worms",
+      "Name": "Six Jars of Water",
+      "Kind": "people",
+      "Map": 1995906,
+      "Landform": "glacier at dusk, with a tent and a lantern, and black threads in the ice",
+      "Hearsay": "There's a surgeon living on the ice. He's nursing somebody, day and night. One doesn't see whom.",
+      "Piece": "OVR14903",
+      "Arrive": "He's from the ship with the broken mast. He's collecting worms. - Osip knocks on the ice with his heel. - They live in there. If you ask me, whoever moves into a place like that doesn't want any visitors.",
+      "People": [
+        {
+          "Id": "crispin",
+          "Name": "Doctor Crispin",
+          "Title": "Is Nursing Them",
+          "Model": 3201020,
+          "Page": "crispin"
+        },
+        {
+          "Id": "femke",
+          "Name": "Femke",
+          "Title": "Holds the Lantern",
+          "Model": 3201008,
+          "Page": "femke"
+        }
+      ],
+      "Things": {
+        "threads": "threads",
+        "jars": "jars"
+      },
+      "Talk": [
+        {
+          "Id": "crispin",
+          "Who": "crispin",
+          "Says": "Six jars! In the evening there were sixty of them in each, as thin as thread, black, and full of life. And in the morning? Water! - He takes the seventh jar out from under his coat. He's been keeping it warm there. - It's got to be an illness. And I hardly let them out of my hands!",
+          "Instead": [
+            {
+              "When": "worms-over",
+              "Says": "- He's put a finger to his lips. The other nine are in his pockets."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Put it down in the snow, and take your hands away.",
+              "To": "snow",
+              "When": "worms-warm&!worms-over"
+            },
+            {
+              "Text": "Let me examine the doctor first.",
+              "To": "examine",
+              "When": "!worms-over",
+              "Else": "healthy",
+              "Check": {
+                "Skills": [
+                  "SKILL_LEECHCRAFT"
+                ]
+              }
+            },
+            {
+              "Text": "Leave them where they are, and draw them.",
+              "To": "draw",
+              "When": "!worms-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "femke",
+          "Who": "femke",
+          "Says": "He's good to them. That's just it. - She's holding the lantern as far from the ice as her arm will reach. - At night he breathes on the glass, so that they shan't freeze.",
+          "Instead": [
+            {
+              "When": "worms-over",
+              "Says": "He hasn't breathed on anything since yesterday."
+            }
+          ]
+        },
+        {
+          "Id": "threads",
+          "Says": "The sun's nearly gone, and they're coming up, first one, then a hundred, as if somebody had spilt black sewing thread. They don't mind the wind. But if one brings the lantern closer, they go down again. If one lays one's hand on the ice, there's an empty place round it, as big as a plate.",
+          "Do": {
+            "Learn": "worms-warm"
+          }
+        },
+        {
+          "Id": "jars",
+          "Says": "Six jars, with labels, Monday to Saturday. In each of them there's a finger's breadth of water, slightly brown. The glass is still warm. Beside them there's a little blanket."
+        },
+        {
+          "Id": "healthy",
+          "Who": "crispin",
+          "Says": "- Fit as a fiddle! says the doctor, and he holds out his hand to you. It's like a loaf straight from the oven. Then he puts it back round the jar."
+        },
+        {
+          "Id": "snow",
+          "Who": "crispin",
+          "Says": "- He takes his hands away, first the one, and then the other, the way one lets go of a child that's learning to walk. For a while nothing happens. Then something at the bottom of the jar starts to move. - They like it cold, whispers the doctor. - He picks up the little blanket, and doesn't know where to put it. Femke lays it round his shoulders.",
+          "Do": {
+            "Learn": "worms-over",
+            "Remember": "seward-worms",
+            "End": "snow"
+          }
+        },
+        {
+          "Id": "examine",
+          "Who": "crispin",
+          "Says": "- You feel his forehead, and then his hands, and write it down, as one does for any patient: Healthy. Too warm for his profession. - He reads it twice. - Then it was me, he says. - He looks along the six jars, from Monday to Saturday, and takes off his hat.",
+          "Do": {
+            "Learn": "worms-over",
+            "Remember": "seward-worms",
+            "End": "examine"
+          }
+        },
+        {
+          "Id": "draw",
+          "Who": "femke",
+          "Says": "- He lies down on the ice, on his stomach, with nothing but a pencil. Femke stands behind him with the lantern, so that his shadow falls in front. And that's where they come, by the thousand. Towards midnight his fingers are quite blue. - Look! whispers Femke. Now they aren't afraid of you any more.",
+          "Do": {
+            "Learn": "worms-over",
+            "Remember": "seward-worms",
+            "End": "draw"
+          }
+        }
+      ],
+      "Ends": {
+        "snow": {
+          "Pay": 100,
+          "Say": "The seventh jar got as far as the ship. It's standing outside on the rail, in the wind. The doctor's standing beside it, with his hands in his pockets."
+        },
+        "examine": {
+          "Pay": 100,
+          "Say": "He uses a wooden spoon now, with a very long handle. The worms are in excellent health. He's got a cold."
+        },
+        "draw": {
+          "Pay": 80,
+          "Say": "The drawings are very good. Learned people write to him that they can only see black lines. He writes back that that's quite right."
+        }
+      }
+    },
+    {
+      "Key": "seward-string",
+      "Name": "Hold the Sun a Little",
+      "Kind": "people",
+      "Map": 1995907,
+      "Landform": "grassy slope above the sea on a late summer evening, with a notch in the mountains",
+      "Hearsay": "Some girls are sitting up there with a piece of string. They're busy with the sun.",
+      "Piece": "OVR14906",
+      "Arrive": "They're playing with string. - Osip's talking more quietly than he usually does. - It isn't only a game. The sun's been going down earlier for some weeks now. So somebody's got to do something about it.",
+      "People": [
+        {
+          "Id": "sister",
+          "Name": "The Elder Sister",
+          "Title": "Has Got One Leg of It",
+          "Model": 3202026,
+          "Page": "sister"
+        },
+        {
+          "Id": "grandmother",
+          "Name": "The Grandmother",
+          "Title": "Showed Them How",
+          "Model": 3202025,
+          "Page": "grandmother"
+        },
+        {
+          "Id": "boy",
+          "Name": "The Boy with the Bow",
+          "Title": "Is Only Looking",
+          "Model": 3206002,
+          "Page": "boy"
+        },
+        {
+          "Id": "jonas",
+          "Name": "Jonas",
+          "Title": "Has Tied Up Bigger Things",
+          "Model": 3201082,
+          "Page": "jonas"
+        }
+      ],
+      "Things": {
+        "mountain": "mountain"
+      },
+      "Talk": [
+        {
+          "Id": "sister",
+          "Who": "sister",
+          "Says": "That's one of its legs. - She spreads her fingers, and there's something between them that wasn't there before. - If we get the other one as well, it stays longer. It does get loose. But later.",
+          "Instead": [
+            {
+              "When": "string-over",
+              "Says": "Tomorrow we'll need it again."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "May we sit with you for a while?",
+              "To": "sit",
+              "When": "!string-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "grandmother",
+          "Who": "grandmother",
+          "Says": "Boys don't play this. Their fingers would get caught in the bowstring later on, when they're hunting. That's how I learnt it. - She looks across to the rock. - He knows that. He's been standing there since noon all the same."
+        },
+        {
+          "Id": "boy",
+          "Who": "boy",
+          "Says": "I'm not playing. - He's holding both his hands behind his back. - I'm only looking. It's nearly at the notch. Yesterday it had gone behind the mountain before they'd got the second leg. They can't see it from down there.",
+          "Instead": [
+            {
+              "When": "string-over",
+              "Says": "- He's still looking at the notch. There's a red edge on it."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Then somebody's got to tell them when.",
+              "To": "when",
+              "When": "!string-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "jonas",
+          "Who": "jonas",
+          "Says": "Give it to me, I said, that's child's play, I'm a sailor. - He's sitting on a stone, with both hands in the air. The string goes round all ten fingers, once round his neck, and through a buttonhole. - I've tied up ships of three hundred tons.",
+          "Instead": [
+            {
+              "When": "string-over",
+              "Says": "- He's rubbing his fingers, and looking for the beginning."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Hold still. I'm looking for the end.",
+              "To": "free",
+              "When": "!string-over",
+              "Else": "worse",
+              "Check": {
+                "Skills": [
+                  "SKILL_SEWING"
+                ]
+              }
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "mountain",
+          "Says": "The sun's standing over the mountains on the other side, and it's going along them, slowly and at a slant. There's a notch there. After that it goes quickly."
+        },
+        {
+          "Id": "worse",
+          "Who": "jonas",
+          "Says": "- Now it's round you as well. The girls have put down their own string, so as to see better. Nobody says anything. - It's a good knot, says Jonas."
+        },
+        {
+          "Id": "when",
+          "Who": "grandmother",
+          "Says": "- He thinks about it for a moment. Then he calls down: Now! - Below him his sister pulls, and the string closes. He calls again, and they pull again, each time when it's right. The grandmother hasn't said that he may play. She hasn't said that he's playing, either. She only moves along on her log, so that he can see the notch.",
+          "Do": {
+            "Learn": "string-over",
+            "Remember": "seward-string",
+            "Feel": [
+              {
+                "Effect": "ROAD_WARM",
+                "Why": "from an evening that took its time"
+              }
+            ],
+            "End": "when"
+          }
+        },
+        {
+          "Id": "free",
+          "Who": "sister",
+          "Says": "- The beginning's behind his left ear, and from there it's only a matter of patience. When the last loop drops, the string's lying there as if nothing had happened. The elder sister picks it up, and tries it. - He had both legs, she says to the others. He just didn't know it.",
+          "Do": {
+            "Learn": "string-over",
+            "Remember": "seward-string",
+            "Feel": [
+              {
+                "Effect": "ROAD_WARM",
+                "Why": "from an evening that took its time"
+              }
+            ],
+            "End": "free"
+          }
+        },
+        {
+          "Id": "sit",
+          "Who": "sister",
+          "Says": "- One sits there. The string goes from hand to hand, and somebody hums. The light lies on the slope, and on the houses, and on Jonas, and it doesn't go away. - It's only that one's not in a hurry, says Osip after a while. - Yes, says the grandmother. That's how it's done.",
+          "Do": {
+            "Learn": "string-over",
+            "Remember": "seward-string",
+            "Feel": [
+              {
+                "Effect": "ROAD_WARM",
+                "Why": "from an evening that took its time"
+              }
+            ],
+            "End": "sit"
+          }
+        }
+      ],
+      "Ends": {
+        "when": {
+          "Pay": 100,
+          "Say": "It did get dark, but it took a long time over it. The boy says that he saw exactly where it got loose. Next August he'll tell them beforehand."
+        },
+        "free": {
+          "Pay": 100,
+          "Say": "Jonas has shown everybody on board how it goes. Three men had to be cut free. He says that they were too impatient."
+        },
+        "sit": {
+          "Pay": 80,
+          "Say": "You came down in the dark, and it was later than you'd thought. Or earlier. Osip's still working it out."
+        }
+      }
+    },
+    {
+      "Key": "seward-parka",
+      "Name": "It Weighs Nothing",
+      "Kind": "people",
+      "Map": 1995908,
+      "Landform": "open shed on the shore in heavy rain, with a wet wool coat and a parka of gut",
+      "Hearsay": "Somebody's selling coats in the rain. There's one customer. She's been looking at the first coat for an hour.",
+      "Piece": "OVR14904",
+      "Arrive": "It's raining from in front today. - Osip's cap is dripping into his collar. - There are two people in that shed, and one coat. He's selling, and she's examining it. I don't think he's noticed yet how well she does it.",
+      "People": [
+        {
+          "Id": "tobit",
+          "Name": "Mister Tobit",
+          "Title": "Sells Wool",
+          "Model": 3201071,
+          "Page": "tobit"
+        },
+        {
+          "Id": "seamstress",
+          "Name": "The Seamstress",
+          "Title": "Is Looking at the Seams",
+          "Model": 3202026,
+          "Page": "seamstress"
+        }
+      ],
+      "Things": {
+        "coat": "coat",
+        "gut": "gut"
+      },
+      "Talk": [
+        {
+          "Id": "tobit",
+          "Who": "tobit",
+          "Says": "Double wool! That isn't a coat, that's a house! And I've got forty of them, from the great fur company up on the hill. They're all it's got. - There's water running out of both his sleeves. - I think she's very nearly convinced. She's just asked me who made this.",
+          "Do": {
+            "Learn": "company-coats"
+          },
+          "Instead": [
+            {
+              "When": "parka-over",
+              "Says": "- He's got his hand out in the rain, and he's looking at it."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Put hers on, and go outside.",
+              "To": "outside",
+              "When": "!parka-over"
+            },
+            {
+              "Text": "Let's weigh the two of them.",
+              "To": "weigh",
+              "When": "parka-gut&!parka-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "seamstress",
+          "Who": "seamstress",
+          "Says": "It's well woven. - She's turned the sleeve inside out, and she's following the seam with her nail. - But the needle goes right through, every time. Where the thread goes in, the rain goes in. He says that it mustn't get wet. What's it for, then?",
+          "Instead": [
+            {
+              "When": "parka-over",
+              "Says": "One could make something out of the wool."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "May I try a hand's breadth of your seam?",
+              "To": "sew",
+              "When": "!parka-over",
+              "Else": "stars",
+              "Check": {
+                "Skills": [
+                  "SKILL_SEWING"
+                ]
+              }
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "coat",
+          "Says": "It's hanging from three pegs. It was one, to begin with. Under it there's a puddle that's on its way to the door. One can't lift it with one hand any more, and it's still drinking."
+        },
+        {
+          "Id": "gut",
+          "Says": "A parka made of seal gut, in long strips, so thin that one can see the rain through it. It rustles. At the seams the edges are folded over each other, and the needle's only ever gone half way in. One can hang it on one finger, and forget it there.",
+          "Do": {
+            "Learn": "parka-gut"
+          }
+        },
+        {
+          "Id": "stars",
+          "Who": "seamstress",
+          "Says": "- She holds your seam up against the light. One can see a row of little stars. - Pretty, she says. For the summer."
+        },
+        {
+          "Id": "outside",
+          "Who": "tobit",
+          "Says": "- He goes out the way one goes into cold water. He stands there with his shoulders up. After a while he lets them down. He lifts one arm, and then the other, and turns round once. - I can hear it! he calls. But it isn't coming in! - He stays out there for quite a long time.",
+          "Do": {
+            "Learn": "parka-over",
+            "Remember": "seward-parka",
+            "Feel": [
+              {
+                "Effect": "ROAD_STEADY",
+                "Why": "from half an hour of dry shoulders"
+              }
+            ],
+            "End": "outside"
+          }
+        },
+        {
+          "Id": "weigh",
+          "Who": "seamstress",
+          "Says": "- She lays the parka on one end of a plank, and he lays his coat on the other. The coat goes down, and the parka goes up. It goes on up, and stays in the rafters. Later on it comes down again, by itself, like a leaf. - That's only the water, says Mister Tobit. - Yes, says the seamstress. That's what I mean.",
+          "Do": {
+            "Learn": "parka-over",
+            "Remember": "seward-parka",
+            "End": "weigh"
+          }
+        },
+        {
+          "Id": "sew",
+          "Who": "seamstress",
+          "Says": "- One fold, a second one over it, and the needle only half way in. She watches your fingers, and says nothing. When you've finished she turns the piece over, and looks for the stitches, and doesn't find any. She looks at you. - Hm, she says. - She doesn't seem to say that often.",
+          "Do": {
+            "Learn": "parka-over",
+            "Remember": "seward-parka",
+            "Feel": [
+              {
+                "Effect": "ROAD_STEADY",
+                "Why": "from half an hour of dry shoulders"
+              }
+            ],
+            "End": "sew"
+          }
+        }
+      ],
+      "Ends": {
+        "outside": {
+          "Pay": 100,
+          "Say": "He gave her seven coats for one parka, and thought that he'd cheated her. She's cut them up, and lined boots with them. They're very warm, as long as nobody lets them get wet."
+        },
+        "weigh": {
+          "Pay": 100,
+          "Say": "He writes the weight on his coats now. He's an honest man, and so he's left room for a second number."
+        },
+        "sew": {
+          "Pay": 100,
+          "Say": "She's kept your piece. She's sewn it into a hood, at the back, where one doesn't see it. That's no judgment, says Osip. Or perhaps it is."
+        }
+      }
+    },
+    {
+      "Key": "seward-otter",
+      "Name": "The Pup Is Not Lost",
+      "Kind": "find",
+      "Map": 1995909,
+      "Landform": "quiet cove with kelp, where a small otter is lying on the water and crying",
+      "Hearsay": "Down in the cove there's a child crying. So they say. Nobody's gone to look.",
+      "Piece": "OVR14902",
+      "Arrive": "There's a child crying. - Osip's stopped on the stones, with his head on one side. - Out there, in the kelp. - He looks for a while. - It isn't a child. But I don't think it knows that.",
+      "People": [],
+      "Things": {
+        "pup": "pup",
+        "kelp": "kelp",
+        "rock": "rock"
+      },
+      "Talk": [
+        {
+          "Id": "pup",
+          "Says": "A young otter, as big as a loaf. It's lying on its back on the water, all fur, and it can't sink, and it can't swim. A ribbon of kelp's lying across its belly. It goes up and down with the waves, and never gets any further. It's screaming, at the top of its voice.",
+          "Instead": [
+            {
+              "When": "otter-over",
+              "Says": "It's quiet now. It's got something better to do."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Free it from the kelp.",
+              "To": "untie",
+              "When": "!otter-over"
+            },
+            {
+              "Text": "Sit down on the stones, and wait.",
+              "To": "wait",
+              "When": "!otter-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "kelp",
+          "Says": "It hasn't got caught in there. One only sees it when one looks closely: once round, once back, and the end's tucked in. The stalk goes down to the bottom, like an anchor rope. Somebody's moored it."
+        },
+        {
+          "Id": "rock",
+          "Says": "A flat rock, just above the water. Crab legs are lying on it, and empty mussels, and half a sea urchin, all quite fresh. There's a stone there too, that fits into one's hand. One edge of it's been knocked blunt. A row of bubbles is coming up beside the rock.",
+          "Instead": [
+            {
+              "When": "otter-over",
+              "Says": "There's a new crab leg."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Follow the bubbles with your finger.",
+              "To": "bubbles",
+              "When": "!otter-over",
+              "Else": "everywhere",
+              "Check": {
+                "Skills": [
+                  "SKILL_HALIEUTICS"
+                ]
+              }
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "everywhere",
+          "Says": "There are bubbles coming up over there too, and there, and behind you. The whole cove's breathing. The pup's got its breath back as well, and it begins again from the beginning."
+        },
+        {
+          "Id": "untie",
+          "Says": "The ribbon comes off quite easily. The pup stops crying, out of pure surprise, and then it floats away, as light as a cork, out to sea. One goes after it, up to the knees, up to the belt. Something brown shoots up beside one, takes the pup by the scruff, and looks at one. Then she moors it again, one stalk further out. Three times round.",
+          "Do": {
+            "Learn": "otter-over",
+            "Remember": "seward-otter",
+            "Set": {
+              "otter": "moved"
+            },
+            "Feel": [
+              {
+                "Effect": "ROAD_CHILLED",
+                "Why": "from a cove in which nobody was lost"
+              }
+            ],
+            "End": "untie"
+          }
+        },
+        {
+          "Id": "wait",
+          "Says": "One sits there, and it screams. Osip's got his hands over his ears. Then there's a second head beside it, with a crab in its mouth, and all at once it's quiet. She takes the pup on her belly, and blows into its fur till it's dry. Then she eats, and doesn't drop a crumb on it. After that she moors it again, and goes back to work.",
+          "Do": {
+            "Learn": "otter-over",
+            "Remember": "seward-otter",
+            "Set": {
+              "otter": "back"
+            },
+            "Feel": [
+              {
+                "Effect": "ROAD_LIGHT",
+                "Why": "from an otter that has got her work under control"
+              }
+            ],
+            "End": "wait"
+          }
+        },
+        {
+          "Id": "bubbles",
+          "Says": "They go round the rock, and in under the kelp. You follow them with your finger, and stop, and Osip's just about to ask something. Then she comes up, exactly at the tip of your finger, with a sea urchin under her arm. For a moment all three of you are equally surprised.",
+          "Do": {
+            "Learn": "otter-over",
+            "Remember": "seward-otter",
+            "Set": {
+              "otter": "back"
+            },
+            "Feel": [
+              {
+                "Effect": "ROAD_LIGHT",
+                "Why": "from an otter that has got her work under control"
+              }
+            ],
+            "End": "bubbles"
+          }
+        }
+      ],
+      "Ends": {
+        "wait": {
+          "Pay": 100,
+          "Say": "One could still hear it from the top of the hill. My mother was a washerwoman, said Osip after a while. She had me on a rope as well."
+        },
+        "bubbles": {
+          "Pay": 100,
+          "Say": "Osip's told them in the harbour that you know where otters come up. Since then the fishermen have been asking you all sorts of things."
+        },
+        "untie": {
+          "Pay": 60,
+          "Say": "She's moved to another cove since then. When the wind's right one can hear the little one screaming over there. So it's well."
+        }
+      }
+    },
+    {
+      "Key": "seward-moss",
+      "Name": "The Herd without Legs",
+      "Kind": "find",
+      "Unknown": true,
+      "Map": 1995910,
+      "Landform": "bare glacier with some two hundred balls of moss, and a row of little sticks",
+      "Hearsay": "Something's grazing on the glacier. That's what he said. He couldn't say what.",
+      "Piece": "OVR14906",
+      "Arrive": "Don't tread on them. - Osip lifts one foot, and puts it down again in the same place. - They're only balls of moss. But I came through here in spring, and they were over there then. All of them.",
+      "People": [],
+      "Things": {
+        "balls": "balls",
+        "sticks": "sticks",
+        "straggler": "straggler"
+      },
+      "Talk": [
+        {
+          "Id": "balls",
+          "Says": "Some two hundred balls of moss, each as big as a fist, in the middle of the ice, where nothing else grows. They aren't fastened to anything. They're lying as far apart as sheep do. Under some of them there's a little stalk of ice, as if somebody had served them in egg cups.",
+          "Instead": [
+            {
+              "When": "moss-over",
+              "Says": "They're lying there as if nothing had happened. Nothing has happened."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Turn one over, carefully.",
+              "To": "turn",
+              "When": "!moss-over",
+              "Else": "same",
+              "Check": {
+                "Skills": [
+                  "SKILL_PLANTING"
+                ]
+              }
+            },
+            {
+              "Text": "Lay a knife beside the first one, and stay till morning.",
+              "To": "stay",
+              "When": "!moss-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "sticks",
+          "Says": "A row of little sticks in the ice, a thumb's breadth from one to the next, and there's something written on each of them. Monday. Tuesday. On the ninth it says: All of them! On the last one it says: I'm just going to fetch a second pencil. That one's been standing there for some time."
+        },
+        {
+          "Id": "straggler",
+          "Says": "One ball's lying ten paces behind the rest. It's a bit smaller, and a bit flat on one side. It's facing the same way as all the others, if one can say that of a ball.",
+          "Instead": [
+            {
+              "When": "moss-over",
+              "Says": "One would like to know what it's thinking."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Carry it up to the others.",
+              "To": "carry",
+              "When": "!moss-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "same",
+          "Says": "One turns it over, and looks at it, and turns it back. Or was that the other side? Osip isn't sure either. It's green."
+        },
+        {
+          "Id": "turn",
+          "Says": "It's green underneath as well. It's green all the way round, and just as thick everywhere. But whatever lies on one side for long turns brown there. So they do turn round, every one of them, a little every day, and none of them's ever caught at it. One puts it back, exactly as it was. One hopes.",
+          "Do": {
+            "Learn": "moss-over",
+            "Remember": "seward-moss",
+            "End": "turn"
+          }
+        },
+        {
+          "Id": "stay",
+          "Says": "The knife's lying with its point against the first ball. One watches. Nothing moves. One eats something, and looks again. Nothing. In the grey of the morning there's a thumb's breadth of ice between the moss and the point. Osip was awake all night. He'd only been looking at another one.",
+          "Do": {
+            "Learn": "moss-over",
+            "Remember": "seward-moss",
+            "End": "stay"
+          }
+        },
+        {
+          "Id": "carry",
+          "Says": "One carries it up to the rest, and puts it down at the back, where there's a gap. It weighs hardly anything. It looks as if it had always been lying there. Osip clears his throat. - We don't know, he says, whether it wanted that.",
+          "Do": {
+            "Learn": "moss-over",
+            "Remember": "seward-moss",
+            "Set": {
+              "ball": "carried"
+            },
+            "End": "carry"
+          }
+        }
+      ],
+      "Ends": {
+        "turn": {
+          "Pay": 100,
+          "Say": "You didn't find out what turns them. It isn't the wind, which comes from the other side. It isn't the slope, which they cross at an angle. Osip's stuck his own stick in the ice, for the next person who wants to know."
+        },
+        "stay": {
+          "Pay": 100,
+          "Say": "You've stuck a stick in the ice too. It says: Sunday. Somebody will come along and take it from there. They'll be a little further on by then."
+        },
+        "carry": {
+          "Pay": 80,
+          "Say": "When you looked back from the edge of the ice, it was behind the others again. Perhaps it was the light. Perhaps it's the one that looks after the rest."
+        }
+      }
+    },
+    {
+      "Key": "seward-river",
+      "Name": "The River Is Too Small",
+      "Kind": "riddle",
+      "Map": 1995911,
+      "Landform": "broad gravel bank in the rain, beside a river that has nearly run dry",
+      "Hearsay": "It's been raining for five days, and the river's falling. Some people are glad about that.",
+      "Piece": "OVR14901",
+      "Arrive": "Five days of rain. - Osip wrings out his mitten. - Yesterday that river would have carried off a horse. Today it's a brook. They've pitched their tents on the gravel, and they're glad. I'm not glad.",
+      "People": [
+        {
+          "Id": "bertil",
+          "Name": "Bertil",
+          "Title": "Is Crossing Tomorrow",
+          "Model": 3205033,
+          "Page": "bertil"
+        },
+        {
+          "Id": "agata",
+          "Name": "Agata",
+          "Title": "Is Cooking Soup",
+          "Model": 3201076,
+          "Page": "agata"
+        }
+      ],
+      "Things": {
+        "logs": "logs",
+        "mark": "mark",
+        "water": "water"
+      },
+      "Talk": [
+        {
+          "Id": "bertil",
+          "Who": "bertil",
+          "Says": "Sometimes one's lucky! Flat ground, no mud, and a river that makes itself small for us. Tomorrow we'll walk across. - He's taken his boots off. - Or can you tell me why it's going down, when it ought to be going up?",
+          "Instead": [
+            {
+              "When": "river-over",
+              "Says": "- He's counting his people. It's the third time."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "The rain's soaking into the ground.",
+              "To": "wrong-ground",
+              "When": "!river-over"
+            },
+            {
+              "Text": "It's freezing, higher up.",
+              "To": "wrong-frost",
+              "When": "!river-over"
+            },
+            {
+              "Text": "The ice is holding it back. Get off the gravel.",
+              "To": "right",
+              "When": "river-mark&river-clear&!river-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "agata",
+          "Who": "agata",
+          "Says": "This soup needs two hours. He says that we've got plenty of time. - She stirs it, and looks up the valley. - I've put my own tent up there on the slope. The geese left this morning. I always do what the geese do.",
+          "Instead": [
+            {
+              "When": "river-over",
+              "Says": "There's still some soup."
+            }
+          ]
+        },
+        {
+          "Id": "logs",
+          "Says": "Tree trunks are lying on the gravel, washed quite white, and they're all pointing the same way, like needles in a tin. Some of them are lying higher up than the tents. A river did that, and it wasn't a small one."
+        },
+        {
+          "Id": "mark",
+          "Says": "On the rock there's a wet line, as high as one's chest. Under it the stone's still dark. There's just the one line. The water didn't go down little by little. Somebody turned it off.",
+          "Do": {
+            "Learn": "river-mark"
+          }
+        },
+        {
+          "Id": "water",
+          "Says": "All week it was as grey as milk, says the cook, since it comes out from under the glacier. Now one can see every pebble. That's only rain from the slopes. The glacier isn't sending anything at all.",
+          "Do": {
+            "Learn": "river-clear"
+          }
+        },
+        {
+          "Id": "wrong-ground",
+          "Who": "agata",
+          "Says": "- Into that? asks Agata, and knocks on the ground with her ladle. - It's stone. Whatever falls on it here runs off. It's been running off for five days. - But where to? asks Bertil. - Nobody says anything. Then he puts his boots on.",
+          "Do": {
+            "Learn": "river-over",
+            "Remember": "seward-river",
+            "End": "wrong"
+          }
+        },
+        {
+          "Id": "wrong-frost",
+          "Who": "agata",
+          "Says": "- Bertil holds out his hand till it's full of rain. It isn't even cold. - It's raining up there too, says Agata. One can see it from here. - He looks at the water in his hand, and at the water in the river. Then he puts his boots on.",
+          "Do": {
+            "Learn": "river-over",
+            "Remember": "seward-river",
+            "End": "wrong"
+          }
+        },
+        {
+          "Id": "right",
+          "Who": "bertil",
+          "Says": "- He's about to say something. He looks at the clear water, and at the line, and up the valley, where one can only see rain. - And how much has it got up there by now? he asks. - Five days, says Agata. She's already got the pot in her arms. By dark they're all up on the slope. Around midnight it comes, first a wind, then a smell of mud, and then the whole river at once.",
+          "Do": {
+            "Learn": "river-over",
+            "Remember": "seward-river",
+            "Set": {
+              "river": "back"
+            },
+            "End": "right"
+          }
+        }
+      ],
+      "Ends": {
+        "right": {
+          "Pay": 100,
+          "Say": "In the morning the gravel bank wasn't there any more. Bertil counted his people, and they were all there. He's stopped saying that one's got to be lucky. The soup was very good."
+        },
+        "wrong": {
+          "Pay": 60,
+          "Say": "They only moved up in the evening, because Agata wouldn't give anybody any soup down there. The river came back in the night. Since then nobody's told her that there's plenty of time."
+        }
+      }
+    },
+    {
+      "Key": "seward-old-ice",
+      "Name": "The Cup Is Talking",
+      "Kind": "rest",
+      "Map": 1995912,
+      "Landform": "shore at night with stranded ice, a fire and an upturned boat",
+      "Hearsay": "An old man's sitting on the shore, over there, listening to his cup. There's a fire as well.",
+      "Piece": "OVR14907",
+      "Arrive": "The cup's talking. - Osip's holding it out to you, across the fire. There's a piece of ice in it, from the shore, and it's crackling and whispering. - My grandmother always said that old things want to tell one something before they go. She was mostly talking about my grandfather.",
+      "People": [
+        {
+          "Id": "eskil",
+          "Name": "Old Eskil",
+          "Title": "Is Listening",
+          "Model": 3201035,
+          "Page": "eskil"
+        }
+      ],
+      "Things": {
+        "shore": "shore",
+        "kettle": "kettle"
+      },
+      "Talk": [
+        {
+          "Id": "eskil",
+          "Who": "eskil",
+          "Says": "Sh! It's only just begun. - He's got his ear on the rim. - That was snow once, and more snow fell on it, till it was squeezed so tight that the air couldn't get out. It's been sitting in there since before there were any ships here. Now it's coming out, bubble by bubble. What you're hearing is a very old morning.",
+          "Instead": [
+            {
+              "When": "cup-over",
+              "Says": "- He's fallen asleep, with the cup against his ear."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Give it to me. I'd like to hear it too.",
+              "To": "listen",
+              "When": "!cup-over"
+            },
+            {
+              "Text": "And what does it taste like?",
+              "To": "drink",
+              "When": "!cup-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "shore",
+          "Says": "The tide's left the ice lying on the stones, blue lumps, as clear as glass. If one bends down one can hear it, very softly, along the whole shore. In one of the lumps there's a buckle, an old one. - It takes everything, says Eskil behind you, and it gives everything back. It just needs time. One mustn't grab. One's got to hold out one's hands.",
+          "Do": {
+            "Learn": "ice-gives"
+          }
+        },
+        {
+          "Id": "kettle",
+          "Says": "A kettle on a hook, over driftwood. It burns green and blue, because of the salt. There's tea in the tin. There's only the water missing.",
+          "Instead": [
+            {
+              "When": "cup-over",
+              "Says": "It's still warm."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Make tea with the old ice.",
+              "To": "tea",
+              "When": "!cup-over",
+              "Else": "bang",
+              "Check": {
+                "Skills": [
+                  "SKILL_ALCHEMY"
+                ]
+              }
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "bang",
+          "Who": "eskil",
+          "Says": "- It goes off like a musket when it touches the hot iron. The lid's lying in the sea. Eskil is deeply moved. - That one had a lot to say, he says."
+        },
+        {
+          "Id": "listen",
+          "Who": "eskil",
+          "Says": "- One holds the cup to one's ear, and it ticks, and it crackles, and now and then it goes: Pst. Osip's got his head beside yours. Nobody puts any wood on the fire. Towards midnight there's nothing in the cup but water. - And what did it say? asks Osip. - Eskil thinks about it. - That it was cold, he says.",
+          "Do": {
+            "Learn": "cup-over",
+            "Remember": "seward-cup",
+            "Heal": 35,
+            "Feel": [
+              {
+                "Effect": "ROAD_RESTED",
+                "Why": "from a night on which only the ice talked"
+              }
+            ],
+            "End": "listen"
+          }
+        },
+        {
+          "Id": "drink",
+          "Who": "eskil",
+          "Says": "- It doesn't taste of anything. It tastes of nothing so thoroughly that one drinks it quite slowly. - There, says Eskil. Nobody's ever breathed that air before you. - For a while after that one breathes rather more carefully than usual.",
+          "Do": {
+            "Learn": "cup-over",
+            "Remember": "seward-cup",
+            "Heal": 35,
+            "Feel": [
+              {
+                "Effect": "ROAD_RESTED",
+                "Why": "from a night on which only the ice talked"
+              }
+            ],
+            "End": "drink"
+          }
+        },
+        {
+          "Id": "tea",
+          "Who": "eskil",
+          "Says": "- You break it up small, and let it finish what it's got to say while the kettle's still cold. Only then does it go over the fire. The tea's so clear that Eskil can see his own face in it. - That one hasn't got any younger, he says. But the water's good.",
+          "Do": {
+            "Learn": "cup-over",
+            "Remember": "seward-cup",
+            "Heal": 35,
+            "Feel": [
+              {
+                "Effect": "ROAD_CLEAR",
+                "Why": "from tea that was once snow"
+              }
+            ],
+            "End": "tea"
+          }
+        }
+      ],
+      "Ends": {
+        "listen": {
+          "Pay": 100,
+          "Say": "In the morning the lumps on the shore had got smaller, and it was quiet. Eskil went home. He'd come back for the next tide, he said, there was something that he hadn't quite understood."
+        },
+        "drink": {
+          "Pay": 80,
+          "Say": "Osip drank the rest of it. He said that he'd noticed nothing at all. He's been standing up rather straighter since then."
+        },
+        "tea": {
+          "Pay": 100,
+          "Say": "Eskil has filled his tin with tea again, and he's put the kettle under a rock, for the next people. On the lid it says: Cold first."
+        }
+      }
+    },
+    {
+      "Key": "seward-fur-company",
+      "Name": "The Fur Company Man",
+      "Kind": "last",
+      "Twist": "he has sold shares in a fur company that does not own a single fur to the very men who came to rob him, and now they defend their property; whoever has met the coat seller knows that all the company has got is forty wet coats, and then half of the shareholders sit down to think",
+      "Map": 1995921,
+      "Landform": "snowy hollow under a cliff, with a grand door that has no house behind it",
+      "Hearsay": "",
+      "Piece": "OVR14902",
+      "Arrive": "He's got nothing on. - Osip looks again. - A belt, and boots, in this snow, and that's all. And the ones round him look like robbers. But they've all got a piece of paper in their caps, and they're so well-behaved.",
+      "People": [
+        {
+          "Id": "man",
+          "Name": "The Fur Company Man",
+          "Model": 3205078,
+          "Page": "man",
+          "When": "fight=off"
+        },
+        {
+          "Id": "later",
+          "Name": "The Fur Company Man",
+          "Model": 3205078,
+          "Page": "later",
+          "When": "fight=won"
+        },
+        {
+          "Id": "frol",
+          "Name": "Frol",
+          "Title": "Has Invested",
+          "Model": 3205052,
+          "Page": "frol",
+          "When": "fight=off"
+        },
+        {
+          "Id": "frol2",
+          "Name": "Frol",
+          "Title": "Is Out of Business",
+          "Model": 3205052,
+          "Page": "frol2",
+          "When": "fight=won"
+        }
+      ],
+      "Things": {
+        "door": "door",
+        "box": "box"
+      },
+      "Talk": [
+        {
+          "Id": "man",
+          "Who": "man",
+          "Says": "The greatest fur company in the world! - He's standing in the snow, bare to the waist, and he's steaming. - No, I haven't got a fur on. I believed in it so much that I put everything into it, the shirt as well. These gentlemen came to rob me. I sold them shares. Since then it's been theirs, and nobody's guarded anything so well!",
+          "Answers": [
+            {
+              "Text": "I'd like to buy. But show me a fur first.",
+              "To": "fight",
+              "When": "!company-coats"
+            },
+            {
+              "Text": "I've seen your forty coats. They're wet.",
+              "To": "half",
+              "When": "company-coats"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "frol",
+          "Who": "frol",
+          "Says": "In the old days I'd have taken his purse, and that would have been that. Eleven coins. - He takes the paper out of his cap, smooths it, and puts it back. - Now I'm part of it. I gave him my own purse for this. One's got to think of later."
+        },
+        {
+          "Id": "door",
+          "Says": "A double door with brass knobs, and above it, in gold: The Great General Fur Company. One goes in through it, and comes out behind it. There isn't any house. The snow's been wiped off the doormat."
+        },
+        {
+          "Id": "box",
+          "Says": "The company's strongbox. There are four locks on it, because each of the four wanted one of his own. If one puts one's eye to the keyhole, one sees daylight. The bottom's missing."
+        },
+        {
+          "Id": "fight",
+          "Who": "man",
+          "Says": "- A fur, says the man. He looks at the door. The others look at the door as well. It's very quiet in the snow. Then they look at you, since you were the one who said it. - He's after our property! calls Frol.",
+          "Do": {
+            "Fight": "full"
+          }
+        },
+        {
+          "Id": "half",
+          "Who": "frol",
+          "Says": "- Wet? asks Frol. All forty? - He takes the paper out of his cap, and holds it up against the light, as though there might be a fur in it after all. Two of the others sit down on the strongbox. They're thinking, and one can't guard anything while one does that. - Gentlemen! calls the Fur Company Man. The share price!",
+          "Do": {
+            "Fight": "half"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "frol2",
+          "Says": "- They've lifted the door off its hinges, so as to see better. Behind it there's snow, and behind that there's the mountain. The Fur Company Man's standing in front of it, and he isn't steaming any more. He's shivering. Frol looks at him for a while. Then he takes off his own jacket. - But that's only lent, he says.",
+          "Do": {
+            "Learn": "company-over",
+            "Remember": "seward-company",
+            "Set": {
+              "door": "down"
+            },
+            "End": "treasure"
+          }
+        },
+        {
+          "Id": "later",
+          "Who": "later",
+          "Says": "I'd like to start again, quite small. - He's holding the jacket shut at the front. - With a shirt."
+        },
+        {
+          "Id": "frol2",
+          "Who": "frol2",
+          "Says": "- He's folding the paper into something. It's going to be a boat."
+        }
+      ],
+      "Fights": {
+        "full": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "way1",
+              "way2",
+              "way3",
+              "way4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "He's making a speech! Look up, the snow!",
+            "Says": "Whenever he raises his voice, snow comes down from the cliff."
+          },
+          "Foes": [
+            {
+              "Name": "The Fur Company Man",
+              "Model": 3205078,
+              "Place": "man",
+              "Boss": true
+            },
+            {
+              "Name": "Shareholder",
+              "Kin": "Thief",
+              "Model": 3205052,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Shareholder",
+              "Kin": "Thief",
+              "Model": 3205065,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Shareholder",
+              "Kin": "Thief",
+              "Model": 3205065,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Shareholder",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe4",
+              "Level": -1
+            }
+          ]
+        },
+        "half": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "way1",
+              "way2",
+              "way3",
+              "way4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "He's making a speech! Look up, the snow!",
+            "Says": "Whenever he raises his voice, snow comes down from the cliff."
+          },
+          "Foes": [
+            {
+              "Name": "The Fur Company Man",
+              "Model": 3205078,
+              "Place": "man",
+              "Boss": true
+            },
+            {
+              "Name": "Shareholder",
+              "Kin": "Thief",
+              "Model": 3205052,
+              "Place": "foe1",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Shareholder",
+              "Kin": "Thief",
+              "Model": 3205065,
+              "Place": "foe3",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "The company still exists. It's got five men, one jacket and a door. They cut wood now, and sell it, because one can look at wood before one buys it. The door's been a great help. They sleep under it."
+        }
+      }
+    },
+    {
+      "Key": "seward-ice-golem",
+      "Name": "The Ice Golem",
+      "Kind": "last",
+      "Twist": "it carries down to the people whatever the glacier has swallowed, and it fights only because it takes everybody for a thief; whoever has heard from old Eskil that one must not grab but hold out one's hands is let through more gently, and in the end it goes on down with its load",
+      "Map": 1995922,
+      "Landform": "tongue of a glacier with a path down to the shore, lined with flat stones",
+      "Hearsay": "",
+      "Piece": "OVR14901",
+      "Arrive": "That's my mitten. - Osip says it quite softly. - Something's coming down the glacier, blue, and as broad as a door, with both its arms full. A boot. A bell. Half a ladder. And on the very top there's a mitten with a blue stripe. - The left one, says Osip. Nine years.",
+      "People": [
+        {
+          "Id": "golem",
+          "Name": "The Ice Golem",
+          "Model": 3205081,
+          "Page": "golem",
+          "When": "fight=off"
+        },
+        {
+          "Id": "on",
+          "Name": "The Ice Golem",
+          "Model": 3205081,
+          "Page": "on",
+          "When": "fight=won"
+        },
+        {
+          "Id": "varvara",
+          "Name": "Varvara",
+          "Title": "Is Waiting for a Boot",
+          "Model": 3201076,
+          "Page": "varvara"
+        }
+      ],
+      "Things": {
+        "stones": "stones",
+        "track": "track"
+      },
+      "Talk": [
+        {
+          "Id": "golem",
+          "Who": "golem",
+          "Says": "- It stops. One can hear the ice working in its knees. It doesn't say anything. It looks at your hands, first at the one and then at the other, and holds its load a little tighter.",
+          "Answers": [
+            {
+              "Text": "Give me the mitten. It belongs to him.",
+              "To": "fight",
+              "When": "!ice-gives"
+            },
+            {
+              "Text": "- Hold out both your hands, and wait.",
+              "To": "half",
+              "When": "ice-gives"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "varvara",
+          "Who": "varvara",
+          "Says": "It's my husband's. He went up there with two boots, and came down with one. That's six years ago. - She's got the other one under her arm, and she's polished it. - He's never bought any new ones. He says one of them's still on its way.",
+          "Instead": [
+            {
+              "When": "fight=won",
+              "Says": "It fits the other one exactly. One wouldn't think so, after all this time."
+            }
+          ]
+        },
+        {
+          "Id": "stones",
+          "Says": "All along the path there are flat stones, and there's something lying on each of them: a thimble, half an oar, a child's sledge. They've been put down with the good side up. Some of the stones are empty. There are footprints in front of those, and they go down to the houses."
+        },
+        {
+          "Id": "track",
+          "Says": "A deep track, straight as a string, all the way from the top of the ice. There's another one beside it, older, and one beside that. It never goes back up in the same one. One only sees tracks going down with a load, and going up without."
+        },
+        {
+          "Id": "fight",
+          "Who": "varvara",
+          "Says": "- You take hold of the mitten. It doesn't let go. It hasn't carried that for nine years so that somebody can come along and pull it out of its arms.",
+          "Do": {
+            "Fight": "full"
+          }
+        },
+        {
+          "Id": "half",
+          "Who": "golem",
+          "Says": "- You hold out your hands, and beside you Osip holds out his. There's a mitten on one of them, and there isn't one on the other. It bends down to them, creaking, and compares. One can watch it thinking. It thinks about as fast as ice does. Then the slope behind it breaks, with a crash, and it gets a fright, and steps in front of its load.",
+          "Do": {
+            "Fight": "half"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "varvara",
+          "Says": "- It stands still. It isn't broken. It's only dripping a little. Then it kneels down, and puts the things on the stones, one after the other: the bell, the boot, the rungs. It takes its time over it. It holds the mitten out to Osip. He takes it, and he doesn't say anything, and that's rare. Then it picks up the rest, and goes on down.",
+          "Do": {
+            "Learn": "golem-over",
+            "Remember": "seward-golem",
+            "Set": {
+              "load": "given"
+            },
+            "End": "treasure"
+          }
+        },
+        {
+          "Id": "on",
+          "Who": "on",
+          "Says": "- It's holding a kettle, a ski and somebody's hat. It looks at your hands. Then it looks past you, down at the houses, and goes on."
+        }
+      ],
+      "Fights": {
+        "full": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "way1",
+              "way2",
+              "way3",
+              "way4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "The ice is breaking behind it! Get away from there!",
+            "Says": "Blocks of ice come down from the edge of the glacier."
+          },
+          "Foes": [
+            {
+              "Name": "The Ice Golem",
+              "Model": 3205081,
+              "Place": "golem",
+              "Boss": true
+            },
+            {
+              "Name": "Lump of Old Ice",
+              "Model": 3205081,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Lump of Old Ice",
+              "Model": 3205081,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Lump of Old Ice",
+              "Model": 3205081,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Lump of Old Ice",
+              "Model": 3205081,
+              "Place": "foe4",
+              "Level": -1
+            }
+          ]
+        },
+        "half": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "way1",
+              "way2",
+              "way3",
+              "way4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "The ice is breaking behind it! Get away from there!",
+            "Says": "Blocks of ice come down from the edge of the glacier."
+          },
+          "Foes": [
+            {
+              "Name": "The Ice Golem",
+              "Model": 3205081,
+              "Place": "golem",
+              "Boss": true
+            },
+            {
+              "Name": "Lump of Old Ice",
+              "Model": 3205081,
+              "Place": "foe1",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Lump of Old Ice",
+              "Model": 3205081,
+              "Place": "foe3",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "Osip's got two mittens now. The left one's nine years younger than the right one, and rather tight. He wears it all the same. The stones by the path are always empty by the evening, and in the morning there's something on them again."
+        }
+      }
+    }
+  ],
+  "Pieces": [
+    {
+      "Item": "OVR14901",
+      "Kind": "weapon",
+      "From": "the ladder on the glacier, the falling river and the Ice Golem"
+    },
+    {
+      "Item": "OVR14902",
+      "Kind": "weapon",
+      "From": "the landing place with the buttons, the cove with the otter and the door of the Fur Company Man"
+    },
+    {
+      "Item": "OVR14903",
+      "Kind": "clothes",
+      "From": "the big beach and the surgeon on the ice"
+    },
+    {
+      "Item": "OVR14904",
+      "Kind": "hat",
+      "From": "the clean beach and the shed with the wet coat"
+    },
+    {
+      "Item": "OVR14906",
+      "Kind": "recipe",
+      "From": "the evening with the string and the herd of moss"
+    },
+    {
+      "Item": "OVR14907",
+      "Kind": "recipe",
+      "From": "the salmon river and the fire beside the old ice"
+    }
+  ],
+  "Goods": [
+    {
+      "Item": "IDName00003413",
+      "Amount": 2,
+      "AmountMax": 4,
+      "ChancePercent": 25
+    },
+    {
+      "Item": "IDName00003420",
+      "Amount": 2,
+      "AmountMax": 4,
+      "ChancePercent": 20
+    },
+    {
+      "Item": "IDName00003475",
+      "Amount": 1,
+      "AmountMax": 2,
+      "ChancePercent": 15
+    },
+    {
+      "Item": "IDName00003459",
+      "Amount": 1,
+      "AmountMax": 1,
+      "ChancePercent": 10
+    },
+    {
+      "Item": "IDName00003464",
+      "Amount": 1,
+      "AmountMax": 1,
+      "ChancePercent": 6
+    },
+    {
+      "Item": "OVR14910",
+      "Amount": 1,
+      "AmountMax": 3,
+      "ChancePercent": 20
+    },
+    {
+      "Item": "OVR14911",
+      "Amount": 1,
+      "AmountMax": 3,
+      "ChancePercent": 20
+    },
+    {
+      "Item": "OVR14912",
+      "Amount": 1,
+      "AmountMax": 2,
+      "ChancePercent": 15
+    },
+    {
+      "Item": "OVR14913",
+      "Amount": 1,
+      "AmountMax": 2,
+      "ChancePercent": 15
+    }
+  ]
+}

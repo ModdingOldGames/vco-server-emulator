@@ -29,6 +29,9 @@ and could be wrong in detail.
 - Pick Up is not on the tick: it runs when the server fills the spoils window (item view 25) of a kill. [RE, confirmed]
   A kill further away than ClientSession.LootReach (3.5 m, a shot from afar) fills it only once the killer has walked to
   the corpse (rc8 tester; [server]).
+  What the bag has no room for when the corpse goes stays in the window until he leaves the area (owner 2026-12-30): it comes up again once
+  there is room, and with all 18 cells taken the oldest gives way. A sunk ship only says that the bag is full. The auto play asks twice for
+  such an article, then every ten seconds [our addition].
 - There are no stop conditions, no return to town, no avoiding players and nothing at sea except the Recovery rows for
   hull and sailors. Auto sail (`AutoDrive 1/0`, fun.ini fun4/fun5) and auto path (dlgAutoPath) are separate features.
 
@@ -40,7 +43,7 @@ and could be wrong in detail.
 |---|---|---|---|
 | ckAutoAttack | Active Attack (Use TAB to locate monsters) | Every tick: keep attacking the current target; when its RatioHP has not changed for **60 s** (0xEA60 ms) give it up and take the **nearest** selectable monster (object type 3 with SelectState 1) **within 100 m** of the character. No level filter, no home spot. | confirmed |
 | ckAttackLock | Auto-Attack (CtrlT00001482) | The check box is created but **never read** in 0.70: no effect. (A later client's `AutoRecover.ini` has [AutoAttack] AttackLock, IsAttackrange, AttackRange = 10; none of these strings is in the 0.70 DLLs.) | confirmed (no effect) |
-| ckAutoDefence | Passive Attack (Attack any targets that attack you first, land targets only) | On a change sends "Switch Retort"; the game's own counter-attack switch (self property EnableRetort). | confirmed (command), inferred (server side) |
+| ckAutoDefence | Passive Attack (Attack any targets that attack you first, land targets only) | On a change sends "Switch Retort"; the game's own counter-attack switch (self property EnableRetort). | confirmed (command), inferred (server side; ours: `ClientSession.Retort.cs`) |
 
 ### Page 2: Recovery (`radioAutoRecover`, "Recovery"; columns Selection, Cordon, Medicine Selection, Time Interval(sec))
 
@@ -97,8 +100,8 @@ hidden. The client's old ports of both windows (AutoPlayPanel and AutoPathPanel,
 | Active Attack | Farm script (`FarmBehaviour`), "Active Attack" (FarmSettings.ActiveAttack) | covered; OpenVCO adds the farming radius around the start spot, the level window, target priority, skipping taken monsters and packs |
 | Give up a target unhurt for 60 s | "Give up a target unhurt for" (GiveUpSeconds, default 60) | **added** (the farm gave up any fight after 45 s before) |
 | Nearest monster within 100 m | "Attack first: Nearest", "Farming radius" (10-200 m) | covered |
-| Auto-Attack (no effect in 0.70) | "Auto-Attack" (AttackLock): keep to the kind of monster selected at the start, else the first one attacked | **added** (OpenVCO meaning) |
-| Passive Attack | "Attack any targets that attack you first" (FightBack) in the farm; "also when no script runs" (AutopilotProfile.PassiveAttack, `AutoPlayHelpers`) | **added** outside the scripts; farm-only "Active Attack off" = passive farm, **added** |
+| Auto-Attack (no effect in 0.70) | "Keep to one kind of monster" (AttackLock; named "Auto-Attack" until 2026-12-29, which players took for the auto play itself): keep to the kind of monster selected at the start, else the first one attacked | **added** (OpenVCO meaning) |
+| Passive Attack | "Attack any targets that attack you first" (FightBack) in the farm; "also when no script runs" (AutopilotProfile.PassiveAttack, also "Automatic counter-attack" in the Control Panel), told to the server with "Switch Retort": an idle captain on land strikes back, never while he walks, gathers, crafts, trades or talks | **added** outside the scripts; farm-only "Active Attack off" = passive farm, **added** |
 | HP / SP | Recovery rows HP, SP: Cordon (%), Medicine Selection, Time Interval(sec) | covered; Medicine Selection and the interval **added** |
 | HP FirstAid / SP First Aid | rows HP FirstAid, SP First Aid (no interval: each 1.2 s) | **added** |
 | Special State / Other | rows Special State, Other (no cordon, once per interval; default 600 s) | **added** |
@@ -106,9 +109,9 @@ hidden. The client's old ports of both windows (AutoPlayPanel and AutoPathPanel,
 | Wounded Sailor | row Wounded Sailor: fit crew below the cordon % | covered (different trigger, see below) |
 | Open HP Auto-recovery | "Open HP Auto-recovery" (AutopilotProfile.AutoRecover): the rows also run with no script, in Harvest and on trade routes | **added** |
 | Cordon as a value | cordon as a percentage | different on purpose: a percentage keeps working as HP grows |
-| Weight Warning Line | Pick Up "Weight Warning Line" + "alert at load" % (PickUpSettings.LoadCheck / LoadLine), notice OTHER 6 | **added** |
+| Weight Warning Line | Pick Up "Weight Warning Line" + "alert at load" % (PickUpSettings.LoadCheck / LoadLine), notice OTHER 6 | **added**; different on purpose: treasure map pieces (cbtsp1-4) are taken all the same (owner 2026-12-29) |
 | Except White / Green / Purple Gear | Pick Up "Loot Everything Except ... Gear" (SkipWhite / SkipGreen / SkipPurple; ItemType 10 by QualityLevel) | **added** (the server gives no QualityLevel yet: all gear counts as white) |
-| Don't pick up heavy items | "Don't pick up the items that are heavy" (SkipHeavy: Weight above 0) | **added** |
+| Don't pick up heavy items | "Don't pick up the items that are heavy" (SkipHeavy: Weight above 0) | **added**; different on purpose: treasure map pieces (cbtsp1-4) are taken all the same (owner 2026-12-29) |
 | COLLECTMODE safe mode | "Keep room in the bag" (SafeMode, default on), notices OTHER 7 / 8 | **added** |
 | Open Autoloot | farm "Pick up loot" (with the filters); "Open Autoloot" (PickUpSettings.Always) with no script running | **added** outside the scripts; filters **added** to the farm |
 | Auto sail (AutoDrive) | Auto navigate, trade routes | covered (separate 0.70 feature) |

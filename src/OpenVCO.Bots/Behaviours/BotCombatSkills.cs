@@ -262,7 +262,7 @@ namespace OpenVCO.Bots.Behaviours
             c.Memory[StateKey] = state;
             State s = state;
             c.Client.ScriptReceived += message => OnScript(c, s, message.Text);
-            c.Client.SystemMessageReceived += message => OnSystem(c, s, message.Text);
+            c.Client.SystemMessageReceived += message => OnSystem(c, s, c.Client.Notice(message.Text));
             return state;
         }
 
@@ -302,7 +302,7 @@ namespace OpenVCO.Bots.Behaviours
             else if (text.Contains("not holding the weapon") || text.Contains("can only be used")) backoff = 60;
             else if (text.Contains("no ram fitted") || text.Contains("no grappling hook") || text.Contains("passive") || text.Contains("no effect")) backoff = 900;
             else if (text.Contains("no enemy within reach") || text.Contains("needs a target") || text.Contains("too far away") || text.Contains("cannot reach")
-                     || text.Contains("needs no repair") || text.Contains("Durability is lower") || text.Contains("must not move") || text.Contains("healthy sailors")
+                     || text.Contains("needs no repair") || text.Contains("does not need any repair") || text.Contains("Durability is lower") || text.Contains("must not move") || text.Contains("healthy sailors")
                      || text.Contains("You are stunned") || text.Contains("silenced"))
                 backoff = 4;
             else return;
@@ -324,6 +324,7 @@ namespace OpenVCO.Bots.Behaviours
         public static string Weapon(BotContext c) => c.Self.Int("ActionSet") switch
         {
             1 => "SKILL_AXE",
+            8 => "SKILL_AXE", // held in one hand
             2 => "SKILL_FALCHION",
             4 => "SKILL_SWORD",
             5 => "SKILL_SHOT",
@@ -395,7 +396,7 @@ namespace OpenVCO.Bots.Behaviours
             if (s.ReadyAt.TryGetValue(key, out double at) && c.Time < at) return false;
             if (info.Sea != c.See.AtSea) return false;
             if (info.OffshoreOnly && c.See.SceneKind == SceneKind.Ocean) return false;
-            if (info.Weapon.Length > 0 && info.Weapon != Weapon(c) && !(info.Weapon == "SKILL_SHOT" && Gear.OffHandPistol(c) != null)) return false;
+            if (info.Weapon.Length > 0 && info.Weapon != Weapon(c) && !(info.Weapon == "SKILL_SHOT" && Gear.OffHandPistol(c) != null) && info.Weapon != Gear.OffHandBladeSkill(c)) return false;
             if (info.Role == StuntRole.Area && (Gun(c) || Weapon(c) == "SKILL_HAND")) return false;
             return Sp(c) - spReserve >= info.Sp;
         }
@@ -534,6 +535,9 @@ namespace OpenVCO.Bots.Behaviours
                 if (f.Kiting && distance < 6f && Ready(c, "US_SHOT1", reserve)) return Use(c, "US_SHOT1", "hold the foe off");
                 if (f.Tough && standing && ratio >= 50 && !Active(c, "US_SHOT4") && Ready(c, "US_SHOT4", reserve)) return Use(c, "US_SHOT4", "steady aim for a long fight");
                 if (f.Tough && ratio >= 60 && !Debuffed(c, s, target) && Ready(c, "US_SHOT1", reserve + 30)) { Mark(c, s, target); return Use(c, "US_SHOT1", "opener"); }
+                // beside the main pistol a blade in the off hand strikes in reach only
+                string left = Gear.OffHandBladeSkill(c);
+                if (f.Tough && left.Length > 0 && distance <= Fighting.Reach + 1.5f && ratio > 20 && Ready(c, $"US_{left["SKILL_".Length..]}1", reserve)) return Use(c, $"US_{left["SKILL_".Length..]}1", "off hand");
                 if (ratio > 20 && Ready(c, "US_SHOT3", reserve)) return Use(c, "US_SHOT3", "filler");
                 return false;
             }
@@ -546,6 +550,10 @@ namespace OpenVCO.Bots.Behaviours
                 if (f.Pvp && Ready(c, "US_SHOT1", reserve + 30)) return Use(c, "US_SHOT1", "off hand: hold the foe");
                 if (Ready(c, "US_SHOT3", reserve)) return Use(c, "US_SHOT3", "off hand");
             }
+
+            // a blade of another kind in the off hand brings its own strike
+            string second = Gear.OffHandBladeSkill(c);
+            if (second.Length > 0 && second != weapon && ratio > 20 && Ready(c, $"US_{second["SKILL_".Length..]}1", reserve)) return Use(c, $"US_{second["SKILL_".Length..]}1", "off hand");
 
             // 7. opener: the debuff strike on a fresh tough target (it lasts 20 s; renewed when it has run out)
             bool canUlt = ultimate != null && Row(c, ultimate) >= 0 && MaxSp(c) >= 200;
@@ -738,8 +746,8 @@ namespace OpenVCO.Bots.Behaviours
         /// <summary>The ship's ammunition view (SeaPackets.AmmunitionView).</summary>
         public const int AmmunitionView = 9;
 
-        /// <summary>The ship window (view 10) and its mine cell (server ClientSession.MineSlot).</summary>
-        public const int ShipEquipmentView = 10, MineCell = 9;
+        /// <summary>The ship window; mines lie in any of its three auxiliary cells, so they are found by article.</summary>
+        public const int ShipEquipmentView = 10;
 
         /// <summary>How far from the ship the bot places a mine: well inside the server's default reach of 100 (seanpcs.json
         /// Rules.MineReach) so a smaller configured reach still mostly takes it.</summary>
@@ -763,7 +771,7 @@ namespace OpenVCO.Bots.Behaviours
         private static void LayMine(BotContext c, State s, SeaPicture p)
         {
             if (c.Time < s.NextMine || c.Time < s.NoMinesUntil) return;
-            ItemSlot? cell = c.See.Items(ShipEquipmentView).FirstOrDefault(slot => slot.Index == MineCell && slot.Amount > 0);
+            ItemSlot? cell = c.See.Items(ShipEquipmentView).FirstOrDefault(slot => MineSeries(slot.Name).Length > 0 && slot.Amount > 0);
             if (cell == null) return;
             if (c.See.RecentSystemText.Count > 0)
             {

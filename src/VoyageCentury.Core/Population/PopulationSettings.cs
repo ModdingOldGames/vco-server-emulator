@@ -40,6 +40,11 @@ public sealed class PopulationSettings
     /// (BotPlan).</summary>
     public bool ProfessionWeapons { get; set; } = true;
 
+    /// <summary>Whether the bots that hunt on their own choose monsters that look like people too (skeletons, cavemen, Vikings, tigers: 41 % of the
+    /// spots). Off, as they always did: their spoils and the market's prices were measured so. A bot in a captain's party fights every
+    /// monster he fights, and every bot defends itself, whatever this says.</summary>
+    public bool HuntPeopleShapedMonsters { get; set; } = false;
+
     /// <summary>Most full (client-driven) bots at once.</summary>
     public int MaxFullBots { get; set; } = 20;
 
@@ -61,6 +66,17 @@ public sealed class PopulationSettings
 
     /// <summary>Level band of the crowd: the player's total level plus or minus this share of it (at least 3 levels).</summary>
     public double CrowdLevelRange { get; set; } = 0.2;
+
+    /// <summary>Share of one core a growing crowd bot may use: one grows at a time and rests between its slices (server speed,
+    /// 2026-12-30: five at once kept one core full for minutes for a captain of total level 330).</summary>
+    public double CrowdGrowShare { get; set; } = 0.25;
+
+    /// <summary>Minutes a crowd bot that walked off waits, out of the world, to come again for another crowd of its band (0 = it
+    /// is forgotten at once, as before).</summary>
+    public int CrowdReserveMinutes { get; set; } = 30;
+
+    /// <summary>Most crowd bots waiting at once (the oldest are forgotten first).</summary>
+    public int CrowdReserveMax { get; set; } = 20;
 
     /// <summary>Longest simulated head start an ephemeral bot gets to reach its level (days).</summary>
     public int EphemeralHeadStartDaysMax { get; set; } = 240;
@@ -120,6 +136,10 @@ public sealed class PopulationSettings
     /// <summary>Period of the abstract simulation tick (real milliseconds).</summary>
     public int TickMilliseconds { get; set; } = 1000;
 
+    /// <summary>The bots of one tick run in slices of at most this many milliseconds under the world lock; between them commands,
+    /// fights and the world tick get the lock (0: all bots in one hold, as before 2026-12-29).</summary>
+    public int TickSliceMilliseconds { get; set; } = 20;
+
     /// <summary>Bots take part in the running world events (event NPC visits, event kills).</summary>
     public bool WorldEvents { get; set; } = true;
 
@@ -141,6 +161,9 @@ public sealed class PopulationSettings
     /// <summary>Profit-driven bots switch to gathering or crafting an article whose market price pays well (docs/market-prices.md
     /// "Market drive"); off = activity choice ignores market prices.</summary>
     public bool MarketDrive { get; set; } = true;
+
+    /// <summary>Bots buy pack animals and load them (docs/design/packanimal.md).</summary>
+    public bool PackAnimals { get; set; } = true;
 
     /// <summary>Bots found and join guilds and contribute to them.</summary>
     public bool Guilds { get; set; } = true;

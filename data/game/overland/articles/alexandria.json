@@ -1,0 +1,166 @@
+{
+  "Note": "Articles of the expeditions from Alexandria, all our own (reborn additions, docs/design/expeditions.md 6). The form is that of data/game/overland-articles.json.",
+  "Articles": {
+    "OVR1301": {
+      "Name": "Boatman's Gun",
+      "Like": "IDName00003546",
+      "Note": "Brass wire holds the stock together. It was made for shooting at ducks, and has often been used for pointing at passengers.",
+      "Set": {
+        "Level": 2,
+        "NeedSkillLevel": 16,
+        "Binding": 1,
+        "AddAT": 24,
+        "AddHitRatio": 13,
+        "AddMaxHP": 100,
+        "AddCritical": 2,
+        "LongGun": 1
+      }
+    },
+    "OVR1302": {
+      "Name": "Canal Digger's Hoe",
+      "Like": "IDName00000445",
+      "Note": "Broad, heavy and always a little muddy. With this they let the Nile in. It opens other things, too.",
+      "Set": {
+        "Level": 2,
+        "NeedSkillLevel": 16,
+        "Binding": 1,
+        "AddAT": 18,
+        "AddHitRatio": 10,
+        "AddDamagePercent": 5,
+        "AddMaxHP": 100
+      }
+    },
+    "OVR1304": {
+      "Name": "Salt Gatherer's Coat",
+      "Like": "IDName00000665",
+      "Note": "Linen, stiff with salt, so that it stands up by itself. In the evening one leans it against the wall.",
+      "Set": {
+        "Level": 2,
+        "NeedSkillLevel": 16,
+        "Binding": 1,
+        "AddMaxHP": 105,
+        "AddDF": 28,
+        "AddAT": 11,
+        "AddDodgeRatio": 16
+      }
+    },
+    "OVR1305": {
+      "Name": "Reed Hat",
+      "Like": "OVR472",
+      "Note": "Plaited from the reeds of the lake, wide and light. A quail once spent the night in it, and left it tidy.",
+      "Set": {
+        "Binding": 1,
+        "AddDF": 9,
+        "AddMaxHP": 55
+      }
+    },
+    "OVR1306": {
+      "Name": "Recipe: Beans from the Embers",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Written on an eggshell, in very small letters. The last line says: And now go to bed.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1307": {
+      "Name": "Recipe: Tamarind Water",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "On a roll as thin as an onion skin. It flew from Cairo. Somebody was evidently very thirsty.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1310": {
+      "Name": "Bag of Canal Beans",
+      "Photo": 170205,
+      "Price": 60,
+      "Note": "Grown where the river sleeps. Squeak when they're fresh.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1311": {
+      "Name": "Block of Tamarind",
+      "Photo": 170205,
+      "Price": 60,
+      "Note": "Brown, sticky and sour, pressed into a loaf. Came up the Red Sea, and hasn't got any sweeter on the way.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1312": {
+      "Name": "Beans from the Embers",
+      "Photo": 191702,
+      "Price": 200,
+      "Heal": 200,
+      "Note": "They've spent the night in the hot ash, with oil and lemon. By the morning they've forgiven everybody.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR1313": {
+      "Name": "Tamarind Water",
+      "Photo": 140201,
+      "Price": 300,
+      "Sp": 60,
+      "Note": "Sour, sweet and cold. The seller clinks his cups, and then one's thirsty.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR1314": {
+      "Name": "Flower of Salt",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "A crystal as large as a fist, with corners like a small city. It grew by itself, in the lake, in one summer.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1315": {
+      "Name": "Blue Glass Weight",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "A little disc of old blue glass, for weighing coins. It's still exact. The coins aren't there any more.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    }
+  }
+}

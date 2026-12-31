@@ -108,11 +108,19 @@ attack. The clock runs every `TickMilliseconds` (500) under the world lock, only
 * **Firing**: reloaded, in range and the target within the battery's arc (FireAngle/2 + `FireArcSlackDegrees` (3) off
   the beam, the same rule as the players' guns, section 10): a broadside of `Cannons` balls at `HitPercent`
   (`ClientSession.TakeSeaVolley`, packets unchanged).
-* **Ram** (Armed ships): straight at the target inside 0.6 x range; from `RamReach` (12) a charge (`SeaWorld.Ram.cs`:
-  `RamChargeSpeedPercent` 160 % speed, hard helm, re-aimed every 0.15 s, at most `RamChargeSeconds` 10 s) that strikes when
-  the hulls meet ("Hull sizes" below; `RamContactDistance` 7 at least): `RamHullPerLevel x level x (1 + speed/10)` hull and 1/25 of it in crew, a tenth
-  as recoil, `bump` effect and `Bumping` glow, then sheers off; every `RamSeconds` (20; half that after a missed charge).
-  Before, the blow landed at 12 units with no contact.
+* **Ram** (Armed ships): straight at the target inside 0.6 x range; from `RamReach` (12) a charge (`SeaWorld.Ram.cs`, at her
+  sailing speed and her own rate of turn, re-aimed every 0.15 s, at most `RamChargeSeconds` 10 s) that strikes when
+  the hulls meet ("Hull sizes" below; `RamContactDistance` 7 at least): **speed x the rammer's largest hull / 75**
+  (`CombatRules.RamHull`, measured on BBO, docs/bbo-sea-1229.md), nothing to sails or crew; the pirate's own hull loses a
+  tenth of the blow as before. Our limits [server]: at most 13.3 of speed count (`RamSpeedMost`, BBO's fastest ship), a pirate's
+  ram does at most 3 a level x (1 + speed / 10) (`NpcRamHull`; felt from rank 6 up, where the plain rule struck up to four times
+  as hard as before and turned fights of the captain's own level from won to lost), and no ram takes more than half of a
+  captain's whole hull (`RamOnCaptain`), so one blow never sinks a whole ship; `bump` effect
+  and `Bumping` glow, then sheers off; every `RamSeconds` (20; half that after a missed charge). A captain's own ram
+  (`ClientSession.SeaRam.cs`) follows the same rule from up to 500 units; after 3 s a click on the sea breaks it off.
+  Before 2026-12-29 a charge ran at 160 % speed with twice the turn rate, and cost recoil and crew.
+* **Turn rate** (`SeaContent.TurnTenths`, tenths of a degree a second): 60 for the lowest ranks up to 140 for the great
+  captains, by the ship's kind and rank as on BBO. Before: 180 for all.
 * **Board** (Raiding ships): only with `BoardCrewAdvantagePercent` (130) of the target's healthy crew and only after
   `BoardAfterSeconds` (45) of fighting or with the target's hull under `BoardTargetHullPercent` (50 %), so the guns soften
   a ship first; at `BoardReach` (14) the hooks fly (`hook` effect, SeaEvent `Grapple`), both ships are hauled alongside
@@ -172,7 +180,8 @@ and experience; **Boss** x5 hull, x1.5 guns, x2.5 crew, x10 silver and experienc
 * **Ships for tasks** (`SeaWorld.QuestShipFor`, [server]): when an unfinished hunt in the journal names a Raiding or Smuggling ship
   that belongs to the region's ranks and the ship that would attack here does not count for it (too high a rank for the
   captain's ship, a smuggler, or so weak that she turns away), every 100 units also roll `QuestShipChancePercentPer100Units` (3 %) x
-  region danger, with any hold, on a quiet time of their own. The ship **does not attack**: SeaEvent `Quarry` and a ShowQBox "... Give
+  region danger, with any hold, on a quiet time of their own, and she comes at the latest after `QuestShipSureSeconds` (600) under way in her
+  waters (the dice go by distance, and the world map is sailed far more slowly than an offshore scene). The ship **does not attack**: SeaEvent `Quarry` and a ShowQBox "... Give
   chase and fight?" whose yes is `PirateAnswer 0` and whose no is `PirateAnswer 1` (0 = fight, 1 = let sail, as with a demand).
   No answer, a fight with somebody else, sailing away or another scene let her go. An open task therefore neither adds
   attacks nor wards them off. The open journal is read each time, so tasks taken before this rule are served too.
@@ -601,6 +610,13 @@ between berth and high seas are not caught.
   for the sinking (x3 elite, x10 boss).
 * Smugglers: 1-3 trade goods of their rank's level into the hold (cost 0). Raiders/armed: 30 % chance of 1-2 "Level N
   Cloth" (the IGG "canvas from pirates").
+* **Finds** (`Finds`, `SeaSpoils.FindsOf`, DROP-03): every raiding or armed pirate of a rank leaves round shot (straight into the
+  magazine; amounts as on BBO), now and then a second kind of shot (35 / 15 / 5 %), a gun of her rank (12 % down to 5 %), a
+  figurehead (3 % to 0.25 %), a plate of ship armour (1.5 % to 0.1 %), a hook or thrower (3 % to 1 %) or, at ranks 1-3, sailors'
+  treatment kits. BBO's 202 wrecks hold more guns (up to half of the wrecks) and the merchants' cannons, which a shop would
+  pay 5-10 times the ship's silver for: ours are rarer so that all finds together stay below 60 % of the silver a wreck pays
+  (test `The_finds_of_a_wreck_are_worth_less_than_its_silver`). The Codex and the item pages read the same table. Map pieces stay at
+  `SeaPieceDropPercent` 3 %: BBO's wrecks held none, a 2008 guide says pirates drop them.
 * Elites and bosses roll their named table: treasure goods (Chest, Goldware, Gold: 100 %), **drawings** (the client's
   Captain/Admiral Gun, Command Sword and Navy uniform Drawing names, icon 190101; no 1.21 recipe uses them yet) and
   **BOSS Class One/Two/Three Cannons** (35-50 %). A boss sinking is announced to everyone online.
@@ -749,6 +765,23 @@ and the route passive tree texts (Suspend.ini). [server] marks numbers no source
   offshore refusals for 10 min. The player's autopilot lays none.
 * **SeaEvent** kinds for clients (docs/protocol.md): `MineLaid`, `MineBlast`, `MineGone`, `Accident`, `Splash`,
   `Thrower`; Unity draws mines, blasts, fires, smoke, leaks and splash rings from them (World/Sea/SeaBattleFx.cs).
+
+### Sea Mermaid (`ClientSession.SeaMermaid.cs`)
+
+0.70's tooltip: storms and pirates leave the ship alone on the open sea; in a group every captain needs one. Quests 751 and 817
+give her. A right-click puts her up at the bow and takes her down again; she stays in the bag and is never used up. Up, no
+pirate stops the ship on the world map (the navy still hunts wanted captains, each member of a group is looked at by himself)
+and a storm does no harm. The original's 24 hours are left out: nothing in Reborn expires. In exchange (owner 2026-12-29) a storm
+she keeps off gives nothing for its danger: no doubled Voyage and Maneuverability EXP, no training without provisions, no
+storm for the achievement "Wet to the Skin". She counts for the whole storm if she was up at any time in it: what the storm
+teaches beyond the ordinary is collected and paid when the ship is out of it (`EndStorm`: left, sunk or logged out), and
+putting her up in the storm forfeits it.
+
+### Set sail and Cast anchor (`ClientSession.SetSail.cs`, SEA-13)
+
+`AutoDrive 1` ("Set sail") now sails the ship along her bow, and on beyond the end of a clicked course, until `AutoDrive 0` ("Cast
+anchor") or land ahead; before, it only set the property. Every click on the water gives a new course with the sails still up. In the
+Unity client the held move button keeps the bow on the cursor (a new course every 0.4 s).
 
 ## 6e. Quest battles (`SeaWorld.QuestBattles.cs`, `data/game/sea-battles.json`, tests `SeaQuestBattleTests`)
 

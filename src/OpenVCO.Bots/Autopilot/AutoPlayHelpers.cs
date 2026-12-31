@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using OpenVCO.Client.World;
 
 namespace OpenVCO.Bots.Autopilot
@@ -5,14 +7,14 @@ namespace OpenVCO.Bots.Autopilot
     /// <summary>
     /// The parts of the 0.70 auto play that run while the player plays himself (no script running): "Open HP
     /// Auto-recovery" (the Recovery rules, also during Harvest and trade routes), "Open Autoloot" (the spoils of each kill by
-    /// the Pick Up filters) and "Passive Attack" (fight back a monster that attacks, land only). In 0.70 these ran on the
-    /// client's 1.2 s auto play tick once OK was pressed, with or without Active Attack.
+    /// the Pick Up filters) and "Passive Attack" (fight back a monster that attacks, land only). In 0.70 the first two ran on the
+    /// client's 1.2 s auto play tick once OK was pressed, with or without Active Attack; Passive Attack is the server's
+    /// counter-attack switch. The switches of the Control Panel (team invitations, trade requests) are kept the same way.
     /// </summary>
     public sealed class AutoPlayHelpers
     {
         private readonly Supplies _supplies;
-        private int _answered;
-        private double _answeredAt;
+        private readonly Dictionary<string, double> _switchedAt = new Dictionary<string, double>();
 
         public AutoPlayHelpers(Supplies supplies)
         {
@@ -20,30 +22,33 @@ namespace OpenVCO.Bots.Autopilot
         }
 
         public Looting Looting { get; } = new Looting();
-        /// <summary>Monsters fought back while no script ran (tests, QA).</summary>
-        public int FoughtBack { get; private set; }
+        /// <summary>What the player allows others (Control Panel, Game Functions); the server is told when it holds something else.</summary>
+        public Func<(bool Team, bool Trade)>? Allows { get; set; }
 
         public void Tick(BotContext c, AutopilotProfile p, AutopilotMode mode)
         {
             // the farm and the sea battle drink and repair by their own switches; the others (and no script) by this one
             if (p.AutoRecover && mode != AutopilotMode.Farm && mode != AutopilotMode.SeaBattle)
                 _supplies.Tick(c, p.Supplies, _ => true);
-            if (mode != AutopilotMode.Off) return;
-            if (p.PickUp.Always) Looting.Tick(c, p.PickUp);
-            if (p.PassiveAttack && !c.See.AtSea) FightBack(c);
+            if (Allows != null)
+            {
+                (bool team, bool trade) = Allows();
+                Switch(c, "Team", team);
+                Switch(c, "Exchange", trade);
+            }
+            // a running script has its own answer to an attack
+            Switch(c, "Retort", p.PassiveAttack && mode == AutopilotMode.Off);
+            if (mode == AutopilotMode.Off && p.PickUp.Always) Looting.Tick(c, p.PickUp);
         }
 
-        private void FightBack(BotContext c)
+        /// <summary>"Switch X" turns the server's switch over; its property Enable X tells how it stands. Asked again only after the answer had time
+        /// to come, or it would be turned back.</summary>
+        private void Switch(BotContext c, string what, bool on)
         {
-            Entity? attacker = c.See.Attacker;
-            if (attacker == null) return;
-            // one click starts the server's auto-attack; repeat now and then while it keeps swinging
-            if (attacker.Id == _answered && c.Time - _answeredAt < 4) return;
-            if (attacker.Id != _answered) FoughtBack++;
-            _answered = attacker.Id;
-            _answeredAt = c.Time;
-            c.Log($"auto play: Passive Attack on {attacker.Name}");
-            c.Client.Attack(attacker.Id);
+            if (!c.World.Self.Properties.ContainsKey("Enable" + what) || c.World.Self.Int("Enable" + what) != 0 == on) return;
+            if (_switchedAt.TryGetValue(what, out double at) && c.Time - at < 5) return;
+            _switchedAt[what] = c.Time;
+            c.Client.Command("Switch " + what);
         }
     }
 }

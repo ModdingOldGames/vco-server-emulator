@@ -61,7 +61,7 @@ public sealed partial class ClientSession
         if (found.Count == 0)
             return _findBoothName.Length == 0 ? $"No stall is open{(buying ? " to buy" : "")}." : $"No open stall {(buying ? "buys" : "sells")} {_findBoothName}.";
         return IsV070 ? "" : string.Join("; ", found.Skip(_findBoothPage * FindBoothRows).Take(FindBoothRows)
-            .Select(f => $"{f.Owner.Name}: {f.Entry.Remaining} x {Context.Data.NameOf(f.Entry.Name)} at {f.Entry.Price} ({Context.Data.NameOf(Context.Data.CityKeyOf(f.Owner.Scene))} {f.X:F0},{f.Z:F0})"));
+            .Select(f => $"{f.Owner.Name}: {f.Entry.Remaining} x {Context.Data.NameOf(f.Entry.Name)} at {f.Entry.Price:N0} ({Context.Data.NameOf(Context.Data.CityKeyOf(f.Owner.Scene))} {f.X:F0},{f.Z:F0})"));
     }
 
     private List<(ClientSession Owner, StallEntry Entry, float X, float Z)> FindStallEntries(string name, bool buying)

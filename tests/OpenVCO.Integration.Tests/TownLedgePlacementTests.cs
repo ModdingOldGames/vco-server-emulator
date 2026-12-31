@@ -277,8 +277,21 @@ public sealed partial class TownSeatPlacementTests
         Assert.NotEmpty(seats.SelectMany(s => s.Value.Ledges));
     }
 
+    /// <summary>What is written for a scene: the lists put in by hand are kept as they are.</summary>
+    private static Dictionary<string, object> Written(SeatBoard.AuthoredScene s)
+    {
+        var parts = new Dictionary<string, object> { ["Name"] = s.Name };
+        if (s.NoFound) parts["NoFound"] = true;
+        if (s.Real.Count > 0) parts["Real"] = s.Real;
+        if (s.Remove.Count > 0) parts["Remove"] = s.Remove;
+        if (s.Add.Count > 0) parts["Add"] = s.Add;
+        parts["Props"] = s.Props;
+        if (s.Ledges.Count > 0) parts["Ledges"] = s.Ledges;
+        return parts;
+    }
+
     private static void WriteSeats(string file, IEnumerable<KeyValuePair<string, SeatBoard.AuthoredScene>> seats)
-        => File.WriteAllText(file, JsonSerializer.Serialize(new { Scenes = seats.OrderBy(w => int.Parse(w.Key, CultureInfo.InvariantCulture)).ToDictionary(w => w.Key, w => w.Value.Ledges.Count > 0 ? (object)new { w.Value.Name, w.Value.Props, w.Value.Ledges } : new { w.Value.Name, w.Value.Props }) }, new JsonSerializerOptions { WriteIndented = true }) + "\n");
+        => File.WriteAllText(file, JsonSerializer.Serialize(new { Scenes = seats.OrderBy(w => int.Parse(w.Key, CultureInfo.InvariantCulture)).ToDictionary(w => w.Key, w => (object)Written(w.Value)) }, new JsonSerializerOptions { WriteIndented = true }) + "\n");
 
     [Client070InstallFact]
     public void Edges_to_sit_on_are_listed()

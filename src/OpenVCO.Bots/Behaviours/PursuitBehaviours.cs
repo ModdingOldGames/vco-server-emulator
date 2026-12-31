@@ -22,13 +22,13 @@ namespace OpenVCO.Bots.Behaviours
     {
         private static readonly Dictionary<string, Dictionary<string, double>> Defaults = new Dictionary<string, Dictionary<string, double>>(StringComparer.OrdinalIgnoreCase)
         {
-            ["adventurer"] = new Dictionary<string, double> { ["Treasure"] = 0.8, ["Explore"] = 0.8, ["Fish"] = 0.15 },
-            ["pirate"] = new Dictionary<string, double> { ["Treasure"] = 0.5, ["Explore"] = 0.3, ["Fish"] = 0.05 },
-            ["grinder"] = new Dictionary<string, double> { ["Treasure"] = 0.3 },
-            ["gatherer"] = new Dictionary<string, double> { ["Treasure"] = 0.3, ["Fish"] = 0.7 },
-            ["socialite"] = new Dictionary<string, double> { ["Treasure"] = 0.2, ["Explore"] = 0.3, ["Fish"] = 0.2 },
-            ["trader"] = new Dictionary<string, double> { ["Treasure"] = 0.15, ["Explore"] = 0.3, ["Fish"] = 0.05 },
-            ["crafter"] = new Dictionary<string, double> { ["Treasure"] = 0.1, ["Fish"] = 0.2 },
+            ["adventurer"] = new Dictionary<string, double> { ["Treasure"] = 0.8, ["Explore"] = 0.8, ["Fish"] = 0.15, ["Overland"] = 0.8 },
+            ["pirate"] = new Dictionary<string, double> { ["Treasure"] = 0.5, ["Explore"] = 0.3, ["Fish"] = 0.05, ["Overland"] = 0.3 },
+            ["grinder"] = new Dictionary<string, double> { ["Treasure"] = 0.3, ["Overland"] = 0.6 },
+            ["gatherer"] = new Dictionary<string, double> { ["Treasure"] = 0.3, ["Fish"] = 0.7, ["Overland"] = 0.15 },
+            ["socialite"] = new Dictionary<string, double> { ["Treasure"] = 0.2, ["Explore"] = 0.3, ["Fish"] = 0.2, ["Overland"] = 0.3 },
+            ["trader"] = new Dictionary<string, double> { ["Treasure"] = 0.15, ["Explore"] = 0.3, ["Fish"] = 0.05, ["Overland"] = 0.2 },
+            ["crafter"] = new Dictionary<string, double> { ["Treasure"] = 0.1, ["Fish"] = 0.2, ["Overland"] = 0.1 },
         };
 
         public static double Of(Persona? persona, string pursuit)
@@ -249,7 +249,7 @@ namespace OpenVCO.Bots.Behaviours
                 }
                 default:
                 {
-                    Entity? foe = c.See.Attacker ?? c.See.Monsters.Where(m => c.See.DistanceTo(m) < 25f).OrderBy(c.See.DistanceTo).FirstOrDefault();
+                    Entity? foe = c.See.Attacker ?? c.See.Monsters.Where(m => c.See.DistanceTo(m) < 25f && c.Hunts(m)).OrderBy(c.See.DistanceTo).FirstOrDefault();
                     if (c.See.HpRatio < 0.25) return GiveUp(c, "the guardians are too strong", 1800);
                     if (foe == null)
                     {

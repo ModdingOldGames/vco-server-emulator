@@ -1,0 +1,150 @@
+# Muscat 8: a stony valley at dusk; an old well inside a round wall with one gap, goats pressed close together; beside it a long box of stones with a falling slab
+use ../pieces.txt
+use pieces.txt
+trail 1993208 muscat-wolves
+title The Goat Wells
+size 56 56
+seed 8656
+climate north-africa
+hour 17.4
+haze 0.24
+shadow 0.82
+tint tint=0.84,0.83,0.88
+music 1006_1.ogg
+sound SE4055 0 6 40
+state fight off|on|won
+hills 0.42 15
+far 34
+level 0 5 13 soft=5
+layer turf SCENE/ylsd011.bmp metres=5 tint=1.0,0.88,0.6
+layer gravel SCENE/di01.bmp metres=4 patch=8,0.6
+layer earth SCENE/JQ005.bmp metres=2.6 patch=9,0.2
+layer path SCENE/di01.bmp metres=3
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.75,1.15 side=yes
+path 3.2 : -3 -44 | -2 -24 | -1 -12 | 0 -2
+set well -1 11.4 turn=0
+  box SCENE/JQ004.bmp 1.686 -0.3 4.172 1.24 1.731 0.6 turn=22 rough=0.05 metres=1.5 tint=0.92,0.78,0.62
+  box SCENE/JQ004.bmp 2.683 -0.3 3.613 1.24 1.818 0.6 turn=36.6 rough=0.05 metres=1.5 tint=1.0,0.84,0.66
+  box SCENE/JQ004.bmp 3.507 -0.3 2.82 1.24 1.875 0.6 turn=51.2 rough=0.05 metres=1.5 tint=0.92,0.78,0.62
+  box SCENE/JQ004.bmp 4.105 -0.3 1.845 1.24 1.837 0.6 turn=65.8 rough=0.05 metres=1.5 tint=1.0,0.84,0.66
+  box SCENE/JQ004.bmp 4.437 -0.3 0.75 1.24 1.81 0.6 turn=80.4 rough=0.05 metres=1.5 tint=0.92,0.78,0.62
+  box SCENE/JQ004.bmp 4.483 -0.3 -0.392 1.24 1.703 0.6 turn=95 rough=0.05 metres=1.5 tint=1.0,0.84,0.66
+  box SCENE/JQ004.bmp 4.239 -0.3 -1.51 1.24 1.703 0.6 turn=109.6 rough=0.05 metres=1.5 tint=0.92,0.78,0.62
+  box SCENE/JQ004.bmp 3.722 -0.3 -2.529 1.24 1.775 0.6 turn=124.2 rough=0.05 metres=1.5 tint=1.0,0.84,0.66
+  box SCENE/JQ004.bmp 2.964 -0.3 -3.386 1.24 1.705 0.6 turn=138.8 rough=0.05 metres=1.5 tint=0.92,0.78,0.62
+  box SCENE/JQ004.bmp 2.015 -0.3 -4.024 1.24 1.835 0.6 turn=153.4 rough=0.05 metres=1.5 tint=1.0,0.84,0.66
+  box SCENE/JQ004.bmp -1.331 -0.3 -4.299 1.24 1.918 0.6 turn=197.2 rough=0.05 metres=1.5 tint=0.92,0.78,0.62
+  box SCENE/JQ004.bmp -2.371 -0.3 -3.825 1.24 1.87 0.6 turn=211.8 rough=0.05 metres=1.5 tint=1.0,0.84,0.66
+  box SCENE/JQ004.bmp -3.259 -0.3 -3.103 1.24 1.841 0.6 turn=226.4 rough=0.05 metres=1.5 tint=0.92,0.78,0.62
+  box SCENE/JQ004.bmp -3.936 -0.3 -2.182 1.24 1.748 0.6 turn=241 rough=0.05 metres=1.5 tint=1.0,0.84,0.66
+  box SCENE/JQ004.bmp -4.359 -0.3 -1.119 1.24 1.73 0.6 turn=255.6 rough=0.05 metres=1.5 tint=0.92,0.78,0.62
+  box SCENE/JQ004.bmp -4.5 -0.3 0.016 1.24 1.815 0.6 turn=270.2 rough=0.05 metres=1.5 tint=1.0,0.84,0.66
+  box SCENE/JQ004.bmp -4.351 -0.3 1.15 1.24 1.864 0.6 turn=284.8 rough=0.05 metres=1.5 tint=0.92,0.78,0.62
+  box SCENE/JQ004.bmp -3.92 -0.3 2.209 1.24 1.9 0.6 turn=299.4 rough=0.05 metres=1.5 tint=1.0,0.84,0.66
+  box SCENE/JQ004.bmp -3.237 -0.3 3.126 1.24 1.916 0.6 turn=314 rough=0.05 metres=1.5 tint=0.92,0.78,0.62
+  box SCENE/JQ004.bmp -2.345 -0.3 3.841 1.24 1.708 0.6 turn=328.6 rough=0.05 metres=1.5 tint=1.0,0.84,0.66
+  lathe SCENE/JQ004.bmp 1.6 -0.2 1.2 sides=16 rough=0.03 metres=1.2 tint=0.95,0.8,0.64 : 1.05 0 | 1.05 0.85 | 0.68 0.88 | 0.66 0.4 | 0 0.4
+  lathe SCENE/JQ005.bmp 1.6 0.5 1.2 sides=14 tint=0.08,0.07,0.07 block=no : 0.67 0 | 0 0.01
+  box SCENE/JQ005.bmp 1.1 0.6 0.3 0.06 0.1 0.3 tint=0.3,0.25,0.2 block=no
+  box SCENE/JQ005.bmp 1.6 0.6 0.3 0.06 0.1 0.3 tint=0.3,0.25,0.2 block=no
+  box SCENE/JQ005.bmp 2.1 0.6 0.3 0.06 0.1 0.3 tint=0.3,0.25,0.2 block=no
+  lathe SCENE/026/001/y002.bmp -1.99 0.483 1.11 sides=9 lie=yes turn=170 rough=0.05 metres=0.6 tint=0.32,0.26,0.23 block=no : 0.057 0 | 0.23 0.092 | 0.265 0.46 | 0.23 0.897 | 0.092 1.035
+  box SCENE/026/001/y002.bmp -2.1 0 0.938 0.092 0.575 0.092 turn=80 tint=0.32,0.26,0.23 block=no
+  box SCENE/026/001/y002.bmp -1.828 0 0.986 0.092 0.575 0.092 turn=80 tint=0.32,0.26,0.23 block=no
+  box SCENE/026/001/y002.bmp -1.976 0 0.236 0.092 0.575 0.092 turn=80 tint=0.32,0.26,0.23 block=no
+  box SCENE/026/001/y002.bmp -1.704 0 0.284 0.092 0.575 0.092 turn=80 tint=0.32,0.26,0.23 block=no
+  box SCENE/026/001/y002.bmp -1.808 0.937 0.079 0.172 0.196 0.415 turn=170 lean=-56.31 tint=0.32,0.26,0.23 block=no
+  box SCENE/026/001/y002.bmp -1.766 1.098 -0.159 0.161 0.196 0.372 turn=170 lean=21.801 tint=0.32,0.26,0.23 block=no
+  box SCENE/JQ005.bmp -1.893 1.426 0.064 0.046 0.057 0.327 turn=-27.354 lean=-53.914 tint=0.35,0.28,0.22 block=no
+  box SCENE/JQ005.bmp -1.723 1.426 0.094 0.046 0.057 0.327 turn=7.354 lean=-53.914 tint=0.35,0.28,0.22 block=no
+  box SCENE/026/001/y002.bmp -2 0.955 1.166 0.069 0.069 0.195 turn=-10 lean=-45 tint=0.32,0.26,0.23 block=no
+  lathe SCENE/026/001/y002.bmp -0.957 0.462 1.793 sides=9 lie=yes turn=185 rough=0.05 metres=0.6 tint=0.9,0.82,0.7 block=no : 0.055 0 | 0.22 0.088 | 0.253 0.44 | 0.22 0.858 | 0.088 0.99
+  box SCENE/026/001/y002.bmp -1.101 0 1.662 0.088 0.55 0.088 turn=95 tint=0.9,0.82,0.7 block=no
+  box SCENE/026/001/y002.bmp -0.838 0 1.639 0.088 0.55 0.088 turn=95 tint=0.9,0.82,0.7 block=no
+  box SCENE/026/001/y002.bmp -1.16 0 0.983 0.088 0.55 0.088 turn=95 tint=0.9,0.82,0.7 block=no
+  box SCENE/026/001/y002.bmp -0.897 0 0.96 0.088 0.55 0.088 turn=95 tint=0.9,0.82,0.7 block=no
+  box SCENE/026/001/y002.bmp -1.044 0.897 0.796 0.165 0.187 0.397 turn=-175 lean=-56.31 tint=0.9,0.82,0.7 block=no
+  box SCENE/026/001/y002.bmp -1.064 1.051 0.566 0.154 0.187 0.355 turn=-175 lean=21.801 tint=0.9,0.82,0.7 block=no
+  box SCENE/JQ005.bmp -1.126 1.364 0.803 0.044 0.055 0.313 turn=-12.354 lean=-53.914 tint=0.35,0.28,0.22 block=no
+  box SCENE/JQ005.bmp -0.962 1.364 0.789 0.044 0.055 0.313 turn=22.354 lean=-53.914 tint=0.35,0.28,0.22 block=no
+  box SCENE/026/001/y002.bmp -0.952 0.913 1.848 0.066 0.066 0.187 turn=5 lean=-45 tint=0.9,0.82,0.7 block=no
+  lathe SCENE/026/001/y002.bmp -0.21 0.483 0.11 sides=9 lie=yes turn=190 rough=0.05 metres=0.6 tint=0.55,0.42,0.33 block=no : 0.057 0 | 0.23 0.092 | 0.265 0.46 | 0.23 0.897 | 0.092 1.035
+  box SCENE/026/001/y002.bmp -0.372 0 -0.014 0.092 0.575 0.092 turn=100 tint=0.55,0.42,0.33 block=no
+  box SCENE/026/001/y002.bmp -0.1 0 -0.062 0.092 0.575 0.092 turn=100 tint=0.55,0.42,0.33 block=no
+  box SCENE/026/001/y002.bmp -0.496 0 -0.716 0.092 0.575 0.092 turn=100 tint=0.55,0.42,0.33 block=no
+  box SCENE/026/001/y002.bmp -0.224 0 -0.764 0.092 0.575 0.092 turn=100 tint=0.55,0.42,0.33 block=no
+  box SCENE/026/001/y002.bmp -0.392 0.937 -0.921 0.172 0.196 0.415 turn=-170 lean=-56.31 tint=0.55,0.42,0.33 block=no
+  box SCENE/026/001/y002.bmp -0.434 1.098 -1.159 0.161 0.196 0.372 turn=-170 lean=21.801 tint=0.55,0.42,0.33 block=no
+  box SCENE/JQ005.bmp -0.477 1.426 -0.906 0.046 0.057 0.327 turn=-7.354 lean=-53.914 tint=0.35,0.28,0.22 block=no
+  box SCENE/JQ005.bmp -0.307 1.426 -0.936 0.046 0.057 0.327 turn=27.354 lean=-53.914 tint=0.35,0.28,0.22 block=no
+  box SCENE/026/001/y002.bmp -0.2 0.955 0.166 0.069 0.069 0.195 turn=10 lean=-45 tint=0.55,0.42,0.33 block=no
+  lathe SCENE/026/001/y002.bmp 0.559 0.441 -0.829 sides=9 lie=yes turn=175 rough=0.05 metres=0.6 tint=0.26,0.23,0.22 block=no : 0.053 0 | 0.21 0.084 | 0.242 0.42 | 0.21 0.819 | 0.084 0.945
+  box SCENE/026/001/y002.bmp 0.445 0 -0.976 0.084 0.525 0.084 turn=85 tint=0.26,0.23,0.22 block=no
+  box SCENE/026/001/y002.bmp 0.696 0 -0.954 0.084 0.525 0.084 turn=85 tint=0.26,0.23,0.22 block=no
+  box SCENE/026/001/y002.bmp 0.502 0 -1.625 0.084 0.525 0.084 turn=85 tint=0.26,0.23,0.22 block=no
+  box SCENE/026/001/y002.bmp 0.753 0 -1.603 0.084 0.525 0.084 turn=85 tint=0.26,0.23,0.22 block=no
+  box SCENE/026/001/y002.bmp 0.642 0.856 -1.781 0.158 0.179 0.379 turn=175 lean=-56.31 tint=0.26,0.23,0.22 block=no
+  box SCENE/026/001/y002.bmp 0.661 1.003 -2.001 0.147 0.179 0.339 turn=175 lean=21.801 tint=0.26,0.23,0.22 block=no
+  box SCENE/JQ005.bmp 0.564 1.302 -1.788 0.042 0.053 0.299 turn=-22.354 lean=-53.914 tint=0.35,0.28,0.22 block=no
+  box SCENE/JQ005.bmp 0.721 1.302 -1.774 0.042 0.053 0.299 turn=12.354 lean=-53.914 tint=0.35,0.28,0.22 block=no
+  box SCENE/026/001/y002.bmp 0.554 0.872 -0.777 0.063 0.063 0.178 turn=-5 lean=-45 tint=0.26,0.23,0.22 block=no
+  lathe SCENE/026/001/y002.bmp -1.284 0.42 -0.95 sides=9 lie=yes turn=182 rough=0.05 metres=0.6 tint=0.75,0.66,0.55 block=no : 0.05 0 | 0.2 0.08 | 0.23 0.4 | 0.2 0.78 | 0.08 0.9
+  box SCENE/026/001/y002.bmp -1.409 0 -1.076 0.08 0.5 0.08 turn=92 tint=0.75,0.66,0.55 block=no
+  box SCENE/026/001/y002.bmp -1.169 0 -1.084 0.08 0.5 0.08 turn=92 tint=0.75,0.66,0.55 block=no
+  box SCENE/026/001/y002.bmp -1.43 0 -1.696 0.08 0.5 0.08 turn=92 tint=0.75,0.66,0.55 block=no
+  box SCENE/026/001/y002.bmp -1.191 0 -1.704 0.08 0.5 0.08 turn=92 tint=0.75,0.66,0.55 block=no
+  box SCENE/026/001/y002.bmp -1.316 0.815 -1.86 0.15 0.17 0.361 turn=-178 lean=-56.31 tint=0.75,0.66,0.55 block=no
+  box SCENE/026/001/y002.bmp -1.323 0.955 -2.07 0.14 0.17 0.323 turn=-178 lean=21.801 tint=0.75,0.66,0.55 block=no
+  box SCENE/JQ005.bmp -1.391 1.24 -1.857 0.04 0.05 0.285 turn=-15.354 lean=-53.914 tint=0.35,0.28,0.22 block=no
+  box SCENE/JQ005.bmp -1.241 1.24 -1.862 0.04 0.05 0.285 turn=19.354 lean=-53.914 tint=0.35,0.28,0.22 block=no
+  box SCENE/026/001/y002.bmp -1.283 0.83 -0.9 0.06 0.06 0.17 turn=2 lean=-45 tint=0.75,0.66,0.55 block=no
+  lathe SCENE/026/001/y002.bmp -2.723 0.336 2.238 sides=9 lie=yes turn=160 rough=0.05 metres=0.6 tint=0.5,0.38,0.3 block=no : 0.04 0 | 0.16 0.064 | 0.184 0.32 | 0.16 0.624 | 0.064 0.72
+  box SCENE/026/001/y002.bmp -2.778 0 2.108 0.064 0.4 0.064 turn=70 tint=0.5,0.38,0.3 block=no
+  box SCENE/026/001/y002.bmp -2.597 0 2.173 0.064 0.4 0.064 turn=70 tint=0.5,0.38,0.3 block=no
+  box SCENE/026/001/y002.bmp -2.608 0 1.642 0.064 0.4 0.064 turn=70 tint=0.5,0.38,0.3 block=no
+  box SCENE/026/001/y002.bmp -2.428 0 1.707 0.064 0.4 0.064 turn=70 tint=0.5,0.38,0.3 block=no
+  box SCENE/026/001/y002.bmp -2.474 0.652 1.554 0.12 0.136 0.288 turn=160 lean=-56.31 tint=0.5,0.38,0.3 block=no
+  box SCENE/026/001/y002.bmp -2.417 0.764 1.396 0.112 0.136 0.258 turn=160 lean=21.801 tint=0.5,0.38,0.3 block=no
+  box SCENE/JQ005.bmp -2.531 0.992 1.534 0.032 0.04 0.228 turn=-37.354 lean=-53.914 tint=0.35,0.28,0.22 block=no
+  box SCENE/JQ005.bmp -2.418 0.992 1.575 0.032 0.04 0.228 turn=-2.646 lean=-53.914 tint=0.35,0.28,0.22 block=no
+  box SCENE/026/001/y002.bmp -2.737 0.664 2.276 0.048 0.048 0.136 turn=-20 lean=-45 tint=0.5,0.38,0.3 block=no
+  lathe SCENE/026/001/y002.bmp 0.429 0.315 0.936 sides=9 lie=yes turn=185 rough=0.05 metres=0.6 tint=0.85,0.75,0.62 block=no : 0.038 0 | 0.15 0.06 | 0.173 0.3 | 0.15 0.585 | 0.06 0.675
+  box SCENE/026/001/y002.bmp 0.331 0 0.847 0.06 0.375 0.06 turn=95 tint=0.85,0.75,0.62 block=no
+  box SCENE/026/001/y002.bmp 0.511 0 0.831 0.06 0.375 0.06 turn=95 tint=0.85,0.75,0.62 block=no
+  box SCENE/026/001/y002.bmp 0.291 0 0.384 0.06 0.375 0.06 turn=95 tint=0.85,0.75,0.62 block=no
+  box SCENE/026/001/y002.bmp 0.47 0 0.368 0.06 0.375 0.06 turn=95 tint=0.85,0.75,0.62 block=no
+  box SCENE/026/001/y002.bmp 0.37 0.611 0.256 0.112 0.128 0.27 turn=-175 lean=-56.31 tint=0.85,0.75,0.62 block=no
+  box SCENE/026/001/y002.bmp 0.356 0.716 0.099 0.105 0.128 0.242 turn=-175 lean=21.801 tint=0.85,0.75,0.62 block=no
+  box SCENE/JQ005.bmp 0.314 0.93 0.261 0.03 0.038 0.213 turn=-12.354 lean=-53.914 tint=0.35,0.28,0.22 block=no
+  box SCENE/JQ005.bmp 0.426 0.93 0.251 0.03 0.038 0.213 turn=22.354 lean=-53.914 tint=0.35,0.28,0.22 block=no
+  box SCENE/026/001/y002.bmp 0.433 0.623 0.974 0.045 0.045 0.127 turn=5 lean=-45 tint=0.85,0.75,0.62 block=no
+end
+set trough 4.6 7.4 turn=20
+  box SCENE/JQ004.bmp 0 -0.1 0 2.8 0.6 0.9 rough=0.03 metres=1.2 tint=0.95,0.8,0.64
+  box SCENE/JQ005.bmp 0 0.42 0 2.4 0.1 0.56 tint=0.24,0.19,0.16 block=no
+end
+set trap -9.4 6.4 turn=-28
+  box SCENE/JQ004.bmp -0.62 -0.2 0 0.4 1.05 3 rough=0.05 metres=1.2 tint=0.88,0.75,0.6
+  box SCENE/JQ004.bmp 0.62 -0.2 0 0.4 1.05 3 rough=0.05 metres=1.2 tint=0.95,0.81,0.65
+  box SCENE/JQ004.bmp 0 0.8 0.3 1.7 0.2 2.3 rough=0.04 metres=1.3 tint=0.9,0.77,0.62 block=no
+  box SCENE/JQ004.bmp 0 -0.1 1.4 1 1 0.3 metres=1 tint=0.8,0.68,0.55 block=no
+  box SCENE/JQ004.bmp 0 0.75 -1.25 0.95 1.05 0.14 metres=1 tint=1.0,0.86,0.7 block=no
+  box SCENE/br016.bmp 0 1.4 -0.3 0.05 0.05 1.914 turn=0 lean=19.855 block=no
+  box SCENE/ays004.bmp -0.01 0.01 -0.775 0.09 0.09 0.372 turn=113.806 lean=-1.541 tint=1.25,1.2,1.1 block=no
+end
+grass 4 0.7 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,earth,cliff,gravel patch=6,0.6 tint=1.05,0.98,0.7
+rocks SCENE/JQ008.bmp 30 0.2 1 0 0 30 keep=1.2 metres=1.6 tint=0.95,0.82,0.68
+scatter broom,shrub 18 0 0 30 beyond=13 keep=3 apart=2.4 size=0.4,0.9 tint=0.95,0.95,0.75
+scatter leafy 10 0 0 40 beyond=18 keep=4 apart=6 size=0.22,0.36 tint=0.9,0.95,0.75
+scatter acacia 5 0 0 46 beyond=22 keep=5 apart=9 size=0.22,0.34
+place entrance -2 -23 5
+place packmaster -4.6 -11 35
+place rahma -1.4 5.2 185
+foe foe1 0 1 185
+foe foe2 5.4 3.8 220
+foe foe3 -5.4 2 140
+foe foe4 9 6.4 235
+foe foe5 -9 2.4 120
+thing well 2.2 6 .9 kind=look
+thing trap -8 4.2 .9 kind=look
+fight 0 1.5 9

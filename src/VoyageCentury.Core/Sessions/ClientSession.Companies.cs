@@ -55,17 +55,114 @@ public sealed partial class ClientSession
         => Companies.OathRank > 0 && CompanyRankOf(company) < Companies.OathRank && Character.Companies.Any(c => c.Key != company && c.Value.Rank >= Companies.OathRank);
 
     /// <summary>What a conversation remembers (TalkVariant.When): a word the captain has said, "q" and the number of a finished quest, "a" and the number of one he has now,
-    /// with "!" the opposite; nothing asked is always true.</summary>
+    /// "member" for whoever is in any company's book and "member-eic" for that company's, "short-eic" while he lacks a skill for that company's first task ({0} in the words is the level he has), "turn0" to "turn2" for a third of the captains each; with "!" the
+    /// opposite, with "&amp;" all of them; nothing asked is always true.</summary>
     public bool Remembered(string when)
     {
         if (when.Length == 0) return true;
+        if (when.Contains('&')) return when.Split('&').All(Remembered);
         if (when[0] == '!') return !Remembered(when[1..]);
         if (when[0] is 'q' or 'a' && int.TryParse(when.AsSpan(1), out int quest)) return when[0] == 'q' ? QuestCompleted(quest) : QuestActive(quest);
+        if (when == "member") return CompanyMember;
+        if (when.StartsWith("short-", StringComparison.Ordinal)) return ShortFor(when[6..]) != null;
+        if (when.StartsWith("member-", StringComparison.Ordinal)) return CompanyRankOf(when[7..]) > 0;
+        if (when.StartsWith("turn", StringComparison.Ordinal) && int.TryParse(when.AsSpan(4), out int turn)) return turn == TalkTurn(3);
         return Character.StoryChoices.Contains(when);
     }
 
+    /// <summary>The skill this captain still lacks for a company's first task, with the level he has; null = he may begin.</summary>
+    private (string Key, int Have, int Want)? ShortFor(string company)
+        => QuestBook.Quests.Where(quest => quest.Company == company && quest.Giver != 0 && quest.MinCompanyRank == 0).MinBy(quest => quest.Id) is { } first
+            && MissingSkills(first) is [var gate, ..] ? gate : null;
+
     /// <summary>One of the lines holds; a line may ask for several things at once: "q9631101&amp;!q9631111".</summary>
-    public bool RememberedAny(IEnumerable<string> lines) => lines.Any(line => line.Split('&').All(Remembered));
+    public bool RememberedAny(IEnumerable<string> lines) => lines.Any(Remembered);
+
+    /// <summary>His name stands in the book of at least one company.</summary>
+    private bool CompanyMember => Character.Companies.Values.Any(company => company.Rank > 0);
+
+    /// <summary>Which of so many equal things this captain hears first; the same every time he asks.</summary>
+    private int TalkTurn(int among) => Name.Sum(letter => letter) % among;
+
+    /// <summary>Keeps words of a conversation for good, and tells the open Hear steps.</summary>
+    private void Remember(IEnumerable<string> words)
+    {
+        bool any = false;
+        foreach (string word in words)
+        {
+            if (word.Length == 0 || Character.StoryChoices.Contains(word)) continue;
+            Character.StoryChoices.Add(word);
+            any = true;
+        }
+        if (!any) return;
+        foreach ((QuestDefinition quest, QuestProgress progress) in RecordedQuests().ToList())
+            if (quest.Kind == QuestKind.Hear && StandingProgress(quest, progress) is int heard && heard > progress.Count)
+                SystemMessage(heard < quest.Count ? $"{QuestTitle(quest)}: {heard}/{quest.Count} heard." : StepDone(quest), SystemMessageKind.Prompt);
+        SendQuestState();
+        Save();
+    }
+
+    /// <summary>A Join step ends the moment a name is in a book, whichever company's it is.</summary>
+    private void FinishJoining()
+    {
+        if (!CompanyMember) return;
+        foreach (QuestProgress progress in Character.Quests.ToList())
+            if (QuestBook.TaskOf(progress) is { Kind: QuestKind.Join } quest && HandInQuest(quest, progress, null))
+                SystemMessage(ClosingWords(quest), SystemMessageKind.Information);
+    }
+
+    /// <summary>Steps that begin with the answer that handed this one in (QuestDefinition.Follows).</summary>
+    private void StartFollowers(QuestDefinition done)
+    {
+        foreach (QuestDefinition next in QuestBook.Quests)
+            if (next.Follows == done.Id && QuestAvailable(next))
+            {
+                StartQuest(next);
+                // on the page that pays, beside the chain's own next task
+                if (_talkDone.LastOrDefault().Page is { } page) page.Notes.Add(Tr("New task: {0}").Replace("{0}", Tr(QuestTitle(next))));
+            }
+    }
+
+    /// <summary>The endings of an expedition a step remembers ("exp-first-treasure", "exp-first-early", "exp-first-beaten").</summary>
+    public const string RunTreasure = "treasure", RunEarly = "early", RunBeaten = "beaten";
+
+    /// <summary>
+    /// A run of an expedition is over (docs/design/expeditions.md calls this once per run, with its key, one of the three endings and when it
+    /// began, Unix seconds). An open Expedition step for it is done with any ending; the first one is remembered for the report.
+    /// </summary>
+    public void ExpeditionEnded(string expedition, string ending, long began)
+    {
+        foreach (QuestProgress progress in Character.Quests.ToList())
+        {
+            if (QuestBook.TaskOf(progress) is not { Kind: QuestKind.Expedition } quest || quest.Expedition != expedition || progress.Count >= quest.Count || began < progress.At) continue;
+            progress.Count = quest.Count;
+            if (!Character.StoryChoices.Exists(word => word.StartsWith("exp-first-", StringComparison.Ordinal))) Character.StoryChoices.Add("exp-first-" + ending);
+            Save();
+            SendQuestState();
+            SystemMessage(StepDone(quest), SystemMessageKind.Prompt);
+            Log.Info(Tag, $"{Name} ends expedition {expedition} ({ending}) for quest {quest.Id}");
+        }
+    }
+
+    // ---- a step beside a chain (QuestDefinition.After) ---------------------------------------------------------------------
+
+    /// <summary>The step whose offer follows the page of the one just handed in; 0 = none.</summary>
+    private int _offerNext;
+
+    private bool OfferNext(int npc)
+    {
+        int id = _offerNext;
+        _offerNext = 0;
+        if (id == 0 || QuestBook.Find(id) is not { } step || step.Giver != npc || !QuestAvailable(step)) return false;
+        OfferStory(npc, step, chained: true);
+        return true;
+    }
+
+    /// <summary>"Another time": the chain goes on without the step, which stays on offer.</summary>
+    private void GoOnWithChain(QuestDefinition step)
+    {
+        if (QuestBook.Find(step.After) is { Next: not 0 } before && QuestCompleted(before.Id) && QuestBook.Find(before.Next) is { } next && QuestAvailable(next)) StartQuest(next);
+    }
 
     /// <summary>Steps that end where they are done (QuestDefinition.OnTheSpot): handed in at once, which starts what follows.</summary>
     private void FinishOnTheSpot()
@@ -101,6 +198,7 @@ public sealed partial class ClientSession
         mine.Rank = quest.CompanyRank;
         SystemMessage($"{company.Name}: you are now {rank.Title}.", SystemMessageKind.Information);
         Log.Info(Tag, $"{Name} is {rank.Title} ({mine.Rank}) of {company.Key}, standing {mine.Standing}");
+        FinishJoining();
     }
 
     // ---- the oath ---------------------------------------------------------------------------------------------------------
@@ -151,6 +249,33 @@ public sealed partial class ClientSession
         ShowStory();
     }
 
+    /// <summary>
+    /// A company's task in parts ("Short Weight (1/4)") pays with its last part, so its offer said nothing of a reward (owner,
+    /// 2026-12-29: shown before it is taken, as with other quests). This is the task with what all parts from this one on pay together;
+    /// any other quest is itself. For showing only: each part still pays its own.
+    /// </summary>
+    public QuestDefinition WholeTask(QuestDefinition quest)
+    {
+        List<QuestDefinition> parts = [quest];
+        while (quest.Company.Length > 0 && parts[^1].Next != 0 && QuestBook.Find(parts[^1].Next) is { Giver: 0 } next && next.Company == quest.Company && !parts.Contains(next)) parts.Add(next);
+        if (parts.Count == 1) return quest;
+        return new QuestDefinition
+        {
+            Id = parts[^1].Id, Name = quest.Name, Giver = quest.Giver, Company = quest.Company, Skill = parts[^1].Skill, Parts = parts.Count,
+            Gold = parts.Sum(p => p.Gold), Experience = parts.Sum(p => p.Experience), Standing = parts.Sum(p => p.Standing), CompanyRank = parts.Max(p => p.CompanyRank),
+            Reputation = parts.Sum(p => p.Reputation), BagSlots = parts.Sum(p => p.BagSlots), RewardTitle = parts.Select(p => p.RewardTitle).LastOrDefault(t => t.Length > 0) ?? "",
+            RewardItems = parts.SelectMany(p => p.RewardItems).ToList(), RewardChoice = parts.Any(p => p.RewardChoice),
+        };
+    }
+
+    /// <summary>The reward in words, for a task in parts that of the whole.</summary>
+    private string WholeReward(QuestDefinition quest)
+    {
+        QuestDefinition whole = WholeTask(quest);
+        string reward = QuestReward(whole, own: true);
+        return whole.Parts > 1 && reward.Length > 0 ? $"{reward} {Tr("(for the whole task)")}" : reward;
+    }
+
     private IEnumerable<string> CompanyRewards(QuestDefinition quest)
     {
         if (Companies.Find(quest.Company) is not { } company) yield break;
@@ -169,6 +294,7 @@ public sealed partial class ClientSession
     /// <summary>Goods sold to a Trader: Sell quests count the pieces that brought more than they cost.</summary>
     private void CountSale(ItemStack item, int unit, int quantity)
     {
+        DeedSale(item, unit, quantity);
         if (item.Cost <= 0 || unit <= item.Cost) return;
         var recorded = RecordedQuests().ToList();
         for (int row = 0; row < recorded.Count; row++)
@@ -188,7 +314,7 @@ public sealed partial class ClientSession
 
     /// <summary>What one of the companies' people says to this captain: the last of his lines that fits; null for anybody else.</summary>
     public string? CompanyGreeting(int npc)
-        => ShortOfStanding(npc) ?? (Companies.Of(npc) is { } company && Companies.Person(npc) is { } person
+        => ShortOfStanding(npc) ?? Companies.Greetings.LastOrDefault(line => line.Npc == npc && Remembered(line.When))?.Text ?? (Companies.Of(npc) is { } company && Companies.Person(npc) is { } person
             ? person.Lines.LastOrDefault(line => CompanyRankOf(company.Key) >= line.MinRank && (line.After == 0 || QuestCompleted(line.After)) && Remembered(line.When))?.Text
             : null);
 
@@ -263,17 +389,21 @@ public sealed partial class ClientSession
         public List<string> Said { get; } = [];
         public List<TalkReply> Answers { get; set; } = [];
         public int Turn { get; set; }
+        /// <summary>His own conversation (CompanyPerson.Talk): there is no other page to go back to.</summary>
+        public bool Own { get; init; }
+        /// <summary>The offer came by itself behind a step of a chain, which waits for the answer.</summary>
+        public bool Chained { get; init; }
     }
 
     private StoryTalk? _story;
 
-    /// <summary>The conversation that hands in a finished step at this NPC, or what he says when its silver is missing.</summary>
+    /// <summary>The conversation that hands in a finished step at this NPC, or what he says when its silver is missing; else his own.</summary>
     private bool OpenStory(int npc)
     {
         foreach (QuestProgress progress in Character.Quests)
         {
             if (QuestBook.TaskOf(progress) is not { DoneTalk.Count: > 0 } quest || quest.ReturnTo != npc) continue;
-            if (QuestSatisfied(quest, progress))
+            if (quest.TalkAt == npc || QuestSatisfied(quest, progress))
             {
                 _story = new StoryTalk { Npc = npc, Quest = quest, Offer = false, Node = "start" };
                 ShowStory();
@@ -284,12 +414,23 @@ public sealed partial class ClientSession
                 [(DialogueEntry.Text, 0, quest.TooPoor), (DialogueEntry.Option, TalkMenuOption, "Back")], "(quest talk)");
             return true;
         }
-        return false;
+        if (Companies.Person(npc) is not { Talk.Count: > 0 } person || Companies.Of(npc) is not { } company) return false;
+        // like the oath: a conversation without a task behind it
+        _story = new StoryTalk { Npc = npc, Quest = new QuestDefinition { Name = company.Name, OfferTalk = person.Talk }, Offer = true, Node = "start", Own = true };
+        ShowStory();
+        return true;
     }
 
-    private void OfferStory(int npc, QuestDefinition quest)
+    private void OfferStory(int npc, QuestDefinition quest, bool chained = false)
     {
-        _story = new StoryTalk { Npc = npc, Quest = quest, Offer = true, Node = "start" };
+        _story = new StoryTalk { Npc = npc, Quest = quest, Offer = true, Node = "start", Chained = chained };
+        ShowStory();
+    }
+
+    /// <summary>An open step talked over with the NPC of its TalkAt.</summary>
+    private void TalkOver(int npc, QuestDefinition quest)
+    {
+        _story = new StoryTalk { Npc = npc, Quest = quest, Offer = false, Node = "start" };
         ShowStory();
     }
 
@@ -305,22 +446,38 @@ public sealed partial class ClientSession
             return;
         }
         story.Read.Add(page.Id);
-        List<TalkReply> open = page.Answers.Where(answer => Remembered(answer.When) && !story.Read.Contains(answer.To)).Take(StoryAnswers).ToList();
-        story.Answers = open.Count > 0 ? open : page.Answers.Where(answer => Remembered(answer.When)).Take(StoryAnswers).ToList();
-        string says = page.Instead.Find(other => Remembered(other.When))?.Says ?? page.Says;
+        List<TalkReply> answers = page.Answers;
+        if (page.Turning > 1)
+        {
+            int turn = TalkTurn(page.Turning);
+            answers = [.. answers.Take(page.Turning).Skip(turn), .. answers.Take(turn), .. answers.Skip(page.Turning)];
+        }
+        List<TalkReply> open = answers.Where(answer => Remembered(answer.When) && !story.Read.Contains(answer.To)).Take(StoryAnswers).ToList();
+        story.Answers = open.Count > 0 ? open : answers.Where(answer => Remembered(answer.When)).Take(StoryAnswers).ToList();
+        TalkVariant? other = page.Instead.Find(variant => Remembered(variant.When));
+        string says = other?.Says ?? page.Says;
+        if (other != null && other.When.StartsWith("short-", StringComparison.Ordinal) && ShortFor(other.When[6..]) is { } gate) says = Tr(says).Replace("{0}", $"{gate.Have}");
         story.Turn ^= 1;
         int first = FirstStoryOption + story.Turn * StoryAnswers;
-        var entries = new List<(DialogueEntry, int, string)> { (DialogueEntry.Text, 0, says) };
+        // what it asks for and pays, on every page where it can be taken
+        bool terms = story.Offer && !story.Own && story.Answers.Any(answer => answer.To is "accept" or "done");
+        QuestDefinition whole = terms ? WholeTask(story.Quest) : story.Quest;
+        string plain = says;
+        if (terms && !TalkPages) // the classic window has only its words
+        {
+            if (WholeReward(story.Quest) is { Length: > 0 } reward) plain = Tr(says) + (English ? $" Reward: {reward}." : Tr(" Reward: {0}.").Replace("{0}", reward));
+            if (AdviceText(story.Quest) is { Length: > 0 } advice) plain = (plain == says ? Tr(says) : plain) + " " + advice;
+        }
+        var entries = new List<(DialogueEntry, int, string)> { (DialogueEntry.Text, 0, plain) };
         for (int i = 0; i < story.Answers.Count; i++) entries.Add((DialogueEntry.Option, first + i, story.Answers[i].Text));
         // his shop or service stays in reach while a conversation waits
-        if (story.Answers.All(answer => answer.To != "leave")) entries.Add((DialogueEntry.Option, TalkMenuOption, "Back"));
-        // what it asks for and pays, on every page where it can be taken
-        bool terms = story.Offer && story.Answers.Any(answer => answer.To == "accept");
+        if (!story.Own && (!story.Offer && story.Quest.TalkAt != 0 || story.Answers.All(answer => answer.To != "leave"))) entries.Add((DialogueEntry.Option, TalkMenuOption, "Back"));
         SendTalk(new TalkPage
         {
             Npc = story.Npc, Kind = "story", Heading = QuestTitle(story.Quest), Speech = says,
-            Needs = terms ? TalkNeeds(story.Quest) : [], Rewards = terms ? TalkRewards(story.Quest) : [],
-            Articles = terms ? TalkArticles(story.Quest) : [], Notes = terms ? TalkNotes(story.Quest) : [],
+            Needs = terms ? TalkNeeds(story.Quest) : [], Rewards = terms ? TalkRewards(whole) : [],
+            Articles = terms ? TalkArticles(whole) : [],
+            Notes = !terms ? [] : whole.Parts > 1 ? [string.Format(Tr("The reward is for the whole task, all {0} parts."), whole.Parts), .. TalkNotes(story.Quest)] : TalkNotes(story.Quest),
         }, entries, "(quest talk)");
     }
 
@@ -340,20 +497,25 @@ public sealed partial class ClientSession
         if (!Context.Data.Npcs.TryGetValue(target, out NpcDefinition? npc) || npc.Scene != Scene || !InTalkReach(npc.X, npc.Z)) { CloseMenu(); return true; }
         TalkReply answer = story.Answers[index];
         if (answer.Remember.Length > 0) story.Said.Add(answer.Remember);
+        // no task waits for these words: they count from here on, however the window is closed
+        if (story.Own && answer.Remember.Length > 0) Remember([answer.Remember]);
         switch (answer.To)
         {
             case "accept" when story.Offer:
                 _story = null;
                 AcceptQuest(target, story.Quest);
                 break;
-            case "done" when !story.Offer:
+            case "done" when !story.Own:
                 _story = null;
-                if (Character.Quests.FirstOrDefault(p => p.Id == story.Quest.Id) is not { } progress || !QuestSatisfied(story.Quest, progress))
+                // an offer answered in one breath: taken and handed in at once
+                if (story.Offer && story.Quest.Giver == target && QuestAvailable(story.Quest))
+                    Character.Quests.Add(new QuestProgress { Id = story.Quest.Id, Date = Today(), Terms = QuestProgress.CurrentTerms });
+                if (Character.Quests.FirstOrDefault(p => p.Id == story.Quest.Id) is not { } progress || story.Quest.TalkAt != target && !QuestSatisfied(story.Quest, progress))
                     SystemMessage("This task is not finished yet.", SystemMessageKind.Prompt);
                 else if (HandInQuest(story.Quest, progress, null))
                 {
-                    foreach (string word in story.Said) if (!Character.StoryChoices.Contains(word)) Character.StoryChoices.Add(word);
-                    Save();
+                    Remember(story.Said);
+                    StartFollowers(story.Quest);
                     if (NextTalkPage(target)) break;
                 }
                 TalkMenu(target);
@@ -363,6 +525,7 @@ public sealed partial class ClientSession
                 break;
             case "leave":
                 CloseMenu();
+                if (story.Chained) GoOnWithChain(story.Quest);
                 break;
             default:
                 story.Node = answer.To;

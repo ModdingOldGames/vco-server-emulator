@@ -1,0 +1,123 @@
+{
+  "Articles": {
+    "OVR1901": {
+      "Name": "Shepherd's Axe",
+      "Like": "IDName00000452",
+      "Note": "Its handle was once the lower end of a jumping pole. The upper end is still up there somewhere. The iron came later, and holds.",
+      "Set": {
+        "NeedSkillLevel": 32,
+        "Binding": 1,
+        "AddAT": 49,
+        "AddDodgeRatio": 3,
+        "AddHitRatio": 20,
+        "AddMaxHP": 200
+      }
+    },
+    "OVR1902": {
+      "Name": "Watering-Place Pistol",
+      "Like": "OVR801",
+      "Note": "There's a foreign word on the lock. It means \"dry\". It's either the maker, or a piece of advice.",
+      "Set": {
+        "NeedSkillLevel": 32,
+        "Binding": 1,
+        "AddAT": 54,
+        "AddHitRatio": 20,
+        "AddMaxHP": 200,
+        "AddCritical": 4
+      }
+    },
+    "OVR1903": {
+      "Name": "Coat of the Two Rims",
+      "Like": "IDName00000677",
+      "Note": "Undyed wool, warm on the shady side and too warm on the sunny one. It has a hood with two slits in it, so that one hears what's being said about one.",
+      "Set": {
+        "NeedSkillLevel": 32,
+        "Binding": 1,
+        "AddDF": 46,
+        "AddMaxHP": 160,
+        "AddAT": 11,
+        "AddDodgeRatio": 21
+      }
+    },
+    "OVR1904": {
+      "Name": "Saltmaker's Hat",
+      "Like": "OVR472",
+      "Note": "Felt, with a white rim that isn't trimming. When it rains the wearer's collar gets salted.",
+      "Set": {
+        "NeedSkillLevel": 32,
+        "AddDF": 23,
+        "Binding": 1,
+        "AddMaxHP": 210
+      }
+    },
+    "OVR1905": {
+      "Name": "Recipe: Dragon's Blood Salve",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Red resin, oil, and patience over a small flame. It turns everything red: the wound, the shirt, the table and the cat.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1906": {
+      "Name": "Recipe: Gofio with Honey",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Roast the grain first, and grind it after that. Whoever does it the other way round, it says, will be cleaning the mill for a week.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1910": {
+      "Name": "Dragon's Blood",
+      "Photo": 190181,
+      "Price": 80,
+      "Note": "Drops of dark red resin, as hard as glass. A tree has thought it over for ten years.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1911": {
+      "Name": "Dragon's Blood Salve",
+      "Photo": 191232,
+      "Price": 300,
+      "Heal": 270,
+      "Note": "It closes a cut in no time. Afterwards one looks far worse than before, but that's only the salve.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR1912": {
+      "Name": "Gofio with Honey",
+      "Photo": 191702,
+      "Price": 320,
+      "Sp": 90,
+      "Note": "Roasted grain, ground fine and kneaded with honey into a ball. It fits into a pocket, and lasts from one rim to the other.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

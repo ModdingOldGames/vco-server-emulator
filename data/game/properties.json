@@ -923,5 +923,19 @@
   { "Name": "TwoHanded", "Type": "U32" },
   { "Name": "OffHandReady", "Type": "U32" },
   { "Name": "OffHandBlow", "Type": "U32" },
-  { "Name": "S/Company", "Type": "U32" }
+  { "Name": "OffHandActionSet", "Type": "U32" },
+  { "Name": "S/Company", "Type": "U32" },
+  { "Name": "PackLoad", "Type": "U32" },
+  { "Name": "NeedShipMove", "Type": "U32" },
+  { "Name": "WeaponsAway", "Type": "U32" },
+  { "Name": "ExpeditionStops", "Type": "U32" },
+  { "Name": "AddCritical", "Type": "U32" },
+  { "Name": "AddDamagePercent", "Type": "U32" },
+  { "Name": "AddReduction", "Type": "U32" },
+  { "Name": "AddParry", "Type": "U32" },
+  { "Name": "AddHpRecovery", "Type": "U32" },
+  { "Name": "AddSpRecovery", "Type": "U32" },
+  { "Name": "GearReduction", "Type": "U32" },
+  { "Name": "EnableRetort", "Type": "U32" },
+  { "Name": "Finding", "Type": "String" }
 ]

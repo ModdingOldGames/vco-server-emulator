@@ -56,7 +56,7 @@ public sealed class ItemModelFallbacks
     private static bool IsShip(int id) => id is >= 2019001 and <= 2019999;
 
     /// <summary>The plain 0.70 model of an own id's kind, or 0 for an id outside our ranges (the ranges of the client's
-    /// ItemModelIds: weapons, hats, props, bodies with odd male and even female ids, ships, sail cloths).</summary>
+    /// ItemModelIds: weapons, hats, props, bodies with odd male and even female ids, ships, sail cloths, animals).</summary>
     private static int Default(int id) => id switch
     {
         >= 4900001 and <= 4949999 => 4000039,
@@ -65,6 +65,9 @@ public sealed class ItemModelFallbacks
         >= 3490001 and <= 3499999 => id % 2 == 0 ? 3401002 : 3401001,
         >= 2019001 and <= 2019999 => 2011001,
         >= 2990001 and <= 2990999 => 2900000, // a sail cloth: the plain one
+        4998903 or 4998904 or 4998905 => 3205098, // our apes: the gorilla
+        >= Data.OwnAnimals.FirstWild and <= Data.OwnAnimals.LastWild => 3300028, // a wild animal: the wolf
+        >= Data.OwnAnimals.First and <= Data.OwnAnimals.Last => 3205096, // a tame one: the zebra
         _ => 0,
     };
 

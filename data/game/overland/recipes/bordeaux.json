@@ -1,0 +1,50 @@
+[
+  {
+    "Name": "OVR11112",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 170211,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 16,
+    "Ingredients": [
+      {
+        "Name": "IDName00003423",
+        "Amount": 4,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003435",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR11105",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): sheepfold soup of Bordeaux"
+  },
+  {
+    "Name": "OVR11113",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 170219,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 16,
+    "Ingredients": [
+      {
+        "Name": "IDName00003447",
+        "Amount": 2,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003440",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR11106",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): vintager's cordial of Bordeaux"
+  }
+]

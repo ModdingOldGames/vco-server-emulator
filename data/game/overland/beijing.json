@@ -1,0 +1,2747 @@
+{
+  "Key": "beijing",
+  "Name": "The Hills and the Wall behind Beijing",
+  "Region": "h",
+  "Level": 98,
+  "Waymaster": {
+    "Name": "Bian",
+    "Model": 3205031,
+    "Scene": 1058001,
+    "X": -7.85,
+    "Y": 0.04,
+    "Z": 75.85,
+    "Facing": 1912,
+    "Greeting": "I used to embroider the birds that the officials wear on their chests. A crane for the first rank, a quail for the ninth. None of them ever got anywhere. With me people do.",
+    "Rules": [
+      "Gao goes with you. When a stop's settled he asks: on, or home? You may say either. What you've earned by then is yours.",
+      "Where the way divides he tells you what he's heard about both. He carried a sedan chair, front left, so he hears a good deal. He's hardly ever seen any of it.",
+      "If there's a number beside an answer, it's your chance out of a hundred. In the offices one isn't told that number. That's the whole difference.",
+      "If every one of you is lying on the ground, the road's over. Gao brings you home. You've lost that road, and nothing else. I've unpicked higher ranks than that.",
+      "And the same stop again and again teaches you only a quarter each time, till you've been to the end of a road. After that everything counts in full once more."
+    ]
+  },
+  "Packmaster": {
+    "Name": "Gao",
+    "Model": 3205033,
+    "Greeting": "Sedan chair, front left. I know half the ministry by its weight. - He looks round for the poles, out of habit. - And you walk by yourself? I'll have to get used to that. What have you got?"
+  },
+  "Stops": [
+    {
+      "Key": "beijing-singer",
+      "Name": "It Only Sings",
+      "Kind": "people",
+      "Mood": "merry",
+      "Map": 1995201,
+      "Landform": "village among millet fields and old graves",
+      "Hearsay": "There's a village out there that has to hand in a cricket. They've got one. It's got everything it needs, except the wish.",
+      "Piece": "OVR14203",
+      "Arrive": "For the palace. - Gao's put down the pack, and he's listening. - I've carried gentlemen to a cricket match who hadn't found the time for their own mother's birthday. That one there's good. But he isn't angry.",
+      "People": [
+        {
+          "Id": "tian",
+          "Name": "Granny Tian",
+          "Title": "Owes the Palace a Cricket",
+          "Model": 3206031,
+          "Page": "tian"
+        },
+        {
+          "Id": "que",
+          "Name": "Little Que",
+          "Title": "Found Him",
+          "Model": 3207033,
+          "Page": "que"
+        },
+        {
+          "Id": "pu",
+          "Name": "Clerk Pu",
+          "Title": "Collects Crickets",
+          "Model": 3205024,
+          "Page": "pu"
+        }
+      ],
+      "Things": {
+        "pot": "pot",
+        "wall": "wall"
+      },
+      "Talk": [
+        {
+          "Id": "tian",
+          "Who": "tian",
+          "Says": "One cricket from every village, by the end of the month, and it's got to be a fighter. If not, each house pays a sack of millet. - She pushes a clay pot across to you. - He's got the head for it, and the legs. We've put him in front of three others. He sang them something.",
+          "Instead": [
+            {
+              "When": "singer-over",
+              "Says": "The sacks are staying where they are."
+            }
+          ]
+        },
+        {
+          "Id": "que",
+          "Who": "que",
+          "Says": "He isn't afraid. He just doesn't see why he should. - Que's got both hands round the pot. - He begins when it gets dark. The whole village has its supper later now, because of him.",
+          "Instead": [
+            {
+              "When": "singer-over",
+              "Says": "- Que's lying with one ear in the grass, and isn't to be spoken to."
+            }
+          ]
+        },
+        {
+          "Id": "pu",
+          "Who": "pu",
+          "Says": "This is Black Pepper. He's tried out eleven villages. Whatever gets past him goes to the palace. - He strokes the lid of his own pot. - I need the weight, the colour, and the number of victories. There isn't a line for singing.",
+          "Instead": [
+            {
+              "When": "singer-over",
+              "Says": "I've got everything I need. It's only the numbers that look a little odd."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Then let Black Pepper try this one.",
+              "To": "bout",
+              "When": "!singer-over"
+            },
+            {
+              "Text": "If Black Pepper beats them all, why isn't he going to the palace?",
+              "To": "pepper",
+              "When": "!singer-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "pot",
+          "Says": "He's brown, with a broad head. He looks up. Then he goes on cleaning his feelers."
+        },
+        {
+          "Id": "wall",
+          "Says": "What's left of a temple wall. There's chirping in the cracks, short and bad-tempered. That's another sort altogether.",
+          "Instead": [
+            {
+              "When": "singer-over",
+              "Says": "It's quiet in there."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Tickle it with a blade of grass till it comes out.",
+              "To": "caught",
+              "When": "!singer-over",
+              "Else": "toad",
+              "Check": {
+                "Skills": [
+                  "SKILL_HAND"
+                ]
+              }
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "toad",
+          "Says": "Something comes out. It's a toad. It looks at you as though you hadn't got an appointment, and goes in again."
+        },
+        {
+          "Id": "caught",
+          "Who": "que",
+          "Says": "- It comes out backwards, and it's biting the grass. It bites the pot as well, and then the lid. Clerk Pu needs both hands to write it all down. And when he's gone, Que gives you a little box with holes in it. - Take him with you, says Que. He's never been anywhere.",
+          "Do": {
+            "Learn": "singer-box",
+            "Remember": "beijing-singer",
+            "End": "caught"
+          }
+        },
+        {
+          "Id": "bout",
+          "Who": "pu",
+          "Says": "- Black Pepper comes out with his jaws wide open. The other one turns round once, and begins to sing. The jaws close. After a while Black Pepper sits down. After another while Pu notices that he's sitting down too. - Defeats, he says, and clears his throat. None. - And he writes that down.",
+          "Do": {
+            "Learn": "singer-over",
+            "Remember": "beijing-singer",
+            "End": "bout"
+          }
+        },
+        {
+          "Id": "pepper",
+          "Who": "pu",
+          "Says": "- Pu looks at Black Pepper, and Black Pepper looks at Pu. He puts his sleeve over the pot. - A bad year, he says very quickly. No crickets at all in this village. It's the drought. - It's been raining since noon. Que presses a little box with holes in it into your hand. - Take him away, before he thinks again!",
+          "Do": {
+            "Learn": "singer-box",
+            "Remember": "beijing-singer",
+            "End": "pepper"
+          }
+        }
+      ],
+      "Ends": {
+        "caught": {
+          "Pay": 100,
+          "Say": "The angry one's in the palace now. He's bitten two officials of the fourth rank, and he's been promoted."
+        },
+        "bout": {
+          "Pay": 100,
+          "Say": "He's living in a jar with blue dragons on it now. In his papers it says 'undefeated', and that's true. The sentries go past that window more often than they'd have to."
+        },
+        "pepper": {
+          "Pay": 80,
+          "Say": "In the book it says 'drought'. The village has asked whether that means a lower tax. It does."
+        }
+      }
+    },
+    {
+      "Key": "beijing-ice-stone",
+      "Name": "The Stone before the Door",
+      "Kind": "people",
+      "OnlyHere": "the great stones for the palace were pulled here in winter on a road of ice; a well was dug every half li to water it, and one stone took twenty-eight days from the quarry to the city",
+      "Map": 1995202,
+      "Landform": "frozen road with a giant stone on a sledge",
+      "Hearsay": "There's something standing on the ice road. It's as long as a house, and it's standing in front of one.",
+      "Piece": "OVR14202",
+      "Arrive": "One pours water on the road, it freezes, and then the stone slides. - Gao tries it with one foot. - That one isn't sliding. I've put down heavy things at the wrong door myself. But I could pick them up again.",
+      "People": [
+        {
+          "Id": "lei",
+          "Name": "Lei",
+          "Title": "Lives Behind It",
+          "Model": 3205029,
+          "Page": "lei"
+        },
+        {
+          "Id": "fu",
+          "Name": "Overseer Fu",
+          "Title": "Office of Works",
+          "Model": 3205027,
+          "Page": "fu"
+        },
+        {
+          "Id": "zhao",
+          "Name": "Zhao",
+          "Title": "Third Rope, on the Left",
+          "Model": 3205033,
+          "Page": "zhao"
+        }
+      ],
+      "Things": {
+        "runner": "runner",
+        "well": "well"
+      },
+      "Talk": [
+        {
+          "Id": "lei",
+          "Who": "lei",
+          "Says": "Three days it's been standing in front of my door. I come and go by the window. - He takes a sock down from the stone. It's quite stiff. - And I've got a well! Behind the house! I've been shouting it since the first evening.",
+          "Instead": [
+            {
+              "When": "stone-over",
+              "Says": "One can see the road again. I'd got used to the other thing."
+            }
+          ]
+        },
+        {
+          "Id": "fu",
+          "Who": "fu",
+          "Says": "Every half li there's a well for watering the road. This one's dry. - He holds up his list, so that the well can see it. - The next one comes in half a li. So that man hasn't got one.",
+          "Instead": [
+            {
+              "When": "stone-over",
+              "Says": "It's moving. I've entered it as moving."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Then we'll fetch the water out of the well he hasn't got.",
+              "To": "chain",
+              "When": "stone-well&!stone-over"
+            },
+            {
+              "Text": "Let the men sleep in his house. It'll freeze harder tonight.",
+              "To": "night",
+              "When": "!stone-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "zhao",
+          "Who": "zhao",
+          "Says": "I'm a farmer too. My field's three hundred li from here. - He's got rags round his hands. - Two hundred men on the ropes. When it slides, one hardly feels it. When it stands, one feels everything.",
+          "Instead": [
+            {
+              "When": "stone-over",
+              "Says": "One hardly feels it."
+            }
+          ]
+        },
+        {
+          "Id": "runner",
+          "Says": "The stone's lying on a sledge as long as a boat, and the runners have frozen fast. There isn't a gap there, not even for a fingernail.",
+          "Instead": [
+            {
+              "When": "stone-over",
+              "Says": "Two shining tracks, as wide as a hand."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Pour hot water from Lei's kitchen along the runners.",
+              "To": "kettle",
+              "When": "!stone-over",
+              "Else": "early",
+              "Check": {
+                "Skills": [
+                  "SKILL_FOUNDRY"
+                ]
+              }
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "well",
+          "Says": "One gets there through Lei's window. It's a small well, and it's full. Somebody's hung a lamp over it, so that it can be seen from the road. From the road one can see the stone.",
+          "Do": {
+            "Learn": "stone-well"
+          }
+        },
+        {
+          "Id": "early",
+          "Says": "By the time you've got to the other end, the first one's frozen again. - Two kettles, says Lei's wife from the window."
+        },
+        {
+          "Id": "chain",
+          "Who": "zhao",
+          "Says": "- Two hundred men, one behind the other, through the window, through the kitchen, and out to the well. Lei's wife says good evening to every one of them. The buckets come back over the top of the stone. By midnight the road's shining, and at daybreak it slides, as if it had never wanted anything else.",
+          "Do": {
+            "Learn": "stone-over",
+            "Remember": "beijing-stone",
+            "Set": {
+              "stone": "gone"
+            },
+            "End": "chain"
+          }
+        },
+        {
+          "Id": "kettle",
+          "Who": "lei",
+          "Says": "- It steams along the whole length of it, and then there's a crack that one feels in one's teeth. - Now! calls Zhao. Two hundred men lean forward, and Lei's house gets its light back, one window after the other.",
+          "Do": {
+            "Learn": "stone-over",
+            "Remember": "beijing-stone",
+            "Set": {
+              "stone": "gone"
+            },
+            "End": "kettle"
+          }
+        },
+        {
+          "Id": "night",
+          "Who": "zhao",
+          "Says": "- They lie in Lei's kitchen, in Lei's stable and under Lei's table, and there's soup, as thin as it has to be for two hundred. In the night it gets so cold that the beams crack. In the morning the road's like glass.",
+          "Do": {
+            "Learn": "stone-over",
+            "Remember": "beijing-stone",
+            "Set": {
+              "stone": "gone"
+            },
+            "Feel": [
+              {
+                "Effect": "ROAD_RESTED",
+                "Why": "from a night on Lei's kitchen floor"
+              }
+            ],
+            "End": "night"
+          }
+        }
+      ],
+      "Ends": {
+        "chain": {
+          "Pay": 100,
+          "Say": "Lei opened his door, and fell out. He'd been leaning on it. His well's in the list now. Every spring he gets a letter that says it's too close to the next one."
+        },
+        "kettle": {
+          "Pay": 100,
+          "Say": "That stone's lying in front of the great hall now, and it's got dragons on it. Hardly anybody's allowed to walk on it. Somewhere underneath there's a sock."
+        },
+        "night": {
+          "Pay": 80,
+          "Say": "In spring somebody left a sack of seed at Lei's window. The door was free. It seems he'd only heard about the window."
+        }
+      }
+    },
+    {
+      "Key": "beijing-shadow",
+      "Name": "The Shadow at Noon",
+      "Kind": "people",
+      "Mood": "merry",
+      "Map": 1995203,
+      "Landform": "terrace with a gnomon and a stone scale",
+      "Hearsay": "Two offices are standing up there on the terrace, looking at a pole. There's going to be a shadow at noon.",
+      "Piece": "OVR14204",
+      "Arrive": "Each of them has worked out how long the shadow will be. Whoever's right makes the calendar. - Gao looks up. - I've carried them both. They're equally heavy. And that there's a cloud.",
+      "People": [
+        {
+          "Id": "zuo",
+          "Name": "Master Zuo",
+          "Title": "Office of the Old Tables",
+          "Model": 3205026,
+          "Page": "zuo"
+        },
+        {
+          "Id": "qiao",
+          "Name": "Master Qiao",
+          "Title": "Office of the New Tables",
+          "Model": 3205020,
+          "Page": "qiao"
+        },
+        {
+          "Id": "hui",
+          "Name": "Auntie Hui",
+          "Title": "Sweeps the Terrace",
+          "Model": 3206030,
+          "Page": "hui"
+        }
+      ],
+      "Things": {
+        "scale": "scale"
+      },
+      "Talk": [
+        {
+          "Id": "zuo",
+          "Who": "zuo",
+          "Says": "Up to here! - He's drawn a line across the stone, in red. - My tables are three hundred years old. The sun's had plenty of time to get used to them. His line's too short by a finger.",
+          "Instead": [
+            {
+              "When": "shadow-over",
+              "Says": "We've talked. One needn't mention it."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "The black ends at his line, and the grey at yours.",
+              "To": "two",
+              "When": "shadow-edge&!shadow-over"
+            },
+            {
+              "Text": "And if nobody sees any shadow today?",
+              "To": "cloud",
+              "When": "!shadow-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "qiao",
+          "Who": "qiao",
+          "Says": "Up to here. - His line's blue. - The old tables have been wrong about two eclipses. I'd never say so. I've only written it. His line's too long by a finger.",
+          "Instead": [
+            {
+              "When": "shadow-over",
+              "Says": "A finger. We've been talking about that finger for seven years."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "I work out the noon sun every day. May I?",
+              "To": "third",
+              "When": "!shadow-over",
+              "Else": "upside",
+              "Check": {
+                "Skills": [
+                  "SKILL_NAVIGATE"
+                ]
+              }
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "hui",
+          "Who": "hui",
+          "Says": "They both look at their own line. - She's leaning on her broom. - I look at the shadow, because I sweep there. It doesn't stop the way a plank stops. It stops like the evening.",
+          "Instead": [
+            {
+              "When": "shadow-over",
+              "Says": "They've got chalk on their knees, the two of them."
+            }
+          ]
+        },
+        {
+          "Id": "scale",
+          "Says": "A pole of bronze, and at its foot a long flat stone with a scale. There are two lines on it, a red one and a blue one, a finger's breadth apart. The cloud isn't in anybody's tables.",
+          "Instead": [
+            {
+              "When": "shadow-over",
+              "Says": "Two lines. The sun's moved on."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Wait here, and keep your eyes on the stone.",
+              "To": "thin",
+              "When": "!shadow-edge&!shadow-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "thin",
+          "Says": "The cloud gets thin, for three breaths. There's the shadow! First it's black, as far as the blue line. After that it's grey, and the grey goes on as far as the red one. Then it's gone. The two gentlemen have been watching each other.",
+          "Do": {
+            "Learn": "shadow-edge"
+          }
+        },
+        {
+          "Id": "two",
+          "Who": "zuo",
+          "Says": "- The sun comes out properly, and they kneel down, one on the left and one on the right, with their noses over the stone. For a long time nobody says anything. - Where does a shadow end? says Zuo. - That's what one would have had to ask first, says Qiao.",
+          "Do": {
+            "Learn": "shadow-over",
+            "Remember": "beijing-shadow",
+            "Set": {
+              "sky": "sun"
+            },
+            "End": "two"
+          }
+        },
+        {
+          "Id": "cloud",
+          "Who": "qiao",
+          "Says": "- Then nobody was right, says Qiao. Zuo's gone pale. - Or nobody was wrong, he says. - They look up. It's a beautiful cloud, broad, and in no hurry at all. By the time it's gone by, they've got the report ready.",
+          "Do": {
+            "Learn": "shadow-over",
+            "Remember": "beijing-shadow",
+            "End": "cloud"
+          }
+        },
+        {
+          "Id": "upside",
+          "Says": "According to your instrument the sun's just setting. Auntie Hui turns it round for you, the right way up. But by then the cloud's there again."
+        },
+        {
+          "Id": "third",
+          "Who": "qiao",
+          "Says": "- You draw your own line, in white. It's exactly between the two. The gentlemen bend over it. Then they look at each other, for the first time today. - What does a sailor know about the sun? says Zuo. - Just what I was going to say, says Qiao.",
+          "Do": {
+            "Learn": "shadow-over",
+            "Remember": "beijing-shadow",
+            "Set": {
+              "line": "white"
+            },
+            "End": "third"
+          }
+        }
+      ],
+      "Ends": {
+        "two": {
+          "Pay": 100,
+          "Say": "They share an office now. One of them does the black, and the other one does the grey. At the back of the calendar there's a page about edges now."
+        },
+        "cloud": {
+          "Pay": 80,
+          "Say": "In the report it says 'cloud', and there are two seals under it. It's the first one in seven years that both offices have signed. The palace has praised it for its clearness."
+        },
+        "third": {
+          "Pay": 100,
+          "Say": "They've written to the palace that foreigners can't measure. It's a joint letter. They sat up half the night over it, and it turns out that they like the same tea."
+        }
+      }
+    },
+    {
+      "Key": "beijing-third-watch",
+      "Name": "The Third Watch",
+      "Kind": "people",
+      "Mood": "serious",
+      "NotNextTo": [
+        "beijing-paces"
+      ],
+      "Map": 1995204,
+      "Landform": "temple yard at night, under a small drum tower",
+      "Hearsay": "There's a temple where one can sleep. At night somebody goes across the yard, and he isn't a thief.",
+      "Piece": "OVR14204",
+      "Arrive": "We can stay here till morning. - Gao puts the pack down very quietly, though nobody's asked him to. - If somebody walks across the yard at the third watch, let him. He's got work to do.",
+      "People": [
+        {
+          "Id": "chai",
+          "Name": "Old Chai",
+          "Title": "Kept a Gate",
+          "Model": 3205034,
+          "Page": "chai"
+        },
+        {
+          "Id": "ren",
+          "Name": "Brother Ren",
+          "Title": "Beats the Watches",
+          "Model": 3205018,
+          "Page": "ren"
+        }
+      ],
+      "Things": {
+        "ground": "ground",
+        "steps": "steps"
+      },
+      "Talk": [
+        {
+          "Id": "chai",
+          "Who": "chai",
+          "Says": "In the palace there was a small gate behind the drum tower. At every watch somebody went up there to beat the hour. By himself, and without a light. That was the rule, in rain and in snow. - He goes on sweeping. - I opened for him. And I said: The third step's loose.",
+          "Instead": [
+            {
+              "When": "watch-over",
+              "Says": "- He moves the broom a little to one side, so that you can get past."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "There isn't any gate here.",
+              "To": "know",
+              "When": "!watch-over"
+            },
+            {
+              "Text": "Would you open for me tonight?",
+              "To": "through",
+              "When": "!watch-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "know",
+          "Who": "chai",
+          "Says": "No, he says. I handed in the key, and somebody signed for it. - He looks at you in quite a friendly way. - When one's got up at the third watch for forty years, one wakes up. Then one can lie there and look at the beam. Or one can go and open.",
+          "Answers": [
+            {
+              "Text": "Would you open for me tonight?",
+              "To": "through",
+              "When": "!watch-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "ren",
+          "Who": "ren",
+          "Says": "I beat the watches here. We don't take a light, because of the hay. - The young monk's holding his clapper in both hands. - And at the third watch somebody's standing in the middle of the yard, in the dark. I know that it's him. I go round by the wall all the same.",
+          "Instead": [
+            {
+              "When": "watch-over",
+              "Says": "I go straight across now. It's shorter."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Go past him. He's got something to say to you.",
+              "To": "past",
+              "When": "watch-step&!watch-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "ground",
+          "Says": "The yard's full of leaves. Only in the middle there's a place without any, two paces wide. That's how wide a small gate is."
+        },
+        {
+          "Id": "steps",
+          "Says": "Eight steps, between two walls, up to the drum. Even by day one has to feel one's way. The third one tips when one puts a foot on it. On the edge of the fourth there's a little dried blood.",
+          "Do": {
+            "Learn": "watch-step"
+          },
+          "Instead": [
+            {
+              "When": "watch-over",
+              "Says": "Eight steps, between two walls."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Push a flat stone in under it, till it's firm.",
+              "To": "mend",
+              "When": "!watch-over",
+              "Else": "rocks",
+              "Check": {
+                "Skills": [
+                  "SKILL_MINING"
+                ]
+              }
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "rocks",
+          "Says": "Now it tips to the left. You take the stone out again. One had got used to the other way."
+        },
+        {
+          "Id": "through",
+          "Says": "At the third watch he's standing there. He puts out his hand in the dark, and lifts something, and steps to one side. - The third step's loose, he says. - You go through. It's quite a small gate. One bends one's head without meaning to.",
+          "Do": {
+            "Learn": "watch-over",
+            "Remember": "beijing-watch",
+            "End": "through"
+          }
+        },
+        {
+          "Id": "past",
+          "Says": "At the third watch the clapper comes across the yard. In the middle it stops. One hears an old voice, only a few words, and then a young one that says thank you. After that there are feet on the steps. One. Two. Then for a moment nothing, and then the fourth.",
+          "Do": {
+            "Learn": "watch-over",
+            "Remember": "beijing-watch",
+            "End": "past"
+          }
+        },
+        {
+          "Id": "mend",
+          "Says": "It holds. Brother Ren tried it himself, with both feet. At the third watch one hears the clapper, and then the old man's voice in the dark: The third step's loose. - Yes, says Ren. Thank you. - And he steps over it.",
+          "Do": {
+            "Learn": "watch-over",
+            "Remember": "beijing-watch",
+            "End": "mend"
+          }
+        }
+      ],
+      "Ends": {
+        "through": {
+          "Pay": 100,
+          "Say": "In the morning he nodded to you, the way one nods to somebody who works at night as well."
+        },
+        "past": {
+          "Pay": 100,
+          "Say": "They say that in that temple the third watch is always beaten a little more calmly than the others."
+        },
+        "mend": {
+          "Pay": 100,
+          "Say": "The step's as firm as a rock. Everybody in that temple takes a long stride there all the same, and the visitors do it too."
+        }
+      }
+    },
+    {
+      "Key": "beijing-black-faces",
+      "Name": "Black Faces",
+      "Kind": "fight",
+      "Map": 1995205,
+      "Landform": "mountain pass with a resting coal caravan",
+      "Hearsay": "There's a coal caravan resting up on the pass. The people there are black in the face, as one would expect.",
+      "Piece": "OVR14201",
+      "Arrive": "Coal from the hills. It keeps the whole city warm. - Gao looks along the row. - I never saw faces in my trade, only feet. So look at the feet. Some of them are wearing riding boots.",
+      "People": [
+        {
+          "Id": "shi",
+          "Name": "Mother Shi",
+          "Title": "Twelve Camels",
+          "Model": 3207030,
+          "Page": "shi"
+        },
+        {
+          "Id": "coal",
+          "Name": "Coal Man",
+          "Title": "Sat Very High",
+          "Model": 3205021,
+          "Page": "coal",
+          "When": "fight=off"
+        },
+        {
+          "Id": "c1lying",
+          "Name": "Coal Camel",
+          "Model": 4998194,
+          "Page": "camel",
+          "Pose": "sit",
+          "PackLoad": 2,
+          "Place": "c1",
+          "When": "camels=lying"
+        },
+        {
+          "Id": "c1up",
+          "Name": "Coal Camel",
+          "Model": 4998194,
+          "Page": "camel",
+          "PackLoad": 2,
+          "Place": "c1",
+          "When": "camels=up"
+        },
+        {
+          "Id": "c2lying",
+          "Name": "Coal Camel",
+          "Model": 4998194,
+          "Page": "camel",
+          "Pose": "sit",
+          "PackLoad": 2,
+          "Place": "c2",
+          "When": "camels=lying"
+        },
+        {
+          "Id": "c2up",
+          "Name": "Coal Camel",
+          "Model": 4998194,
+          "Page": "camel",
+          "PackLoad": 2,
+          "Place": "c2",
+          "When": "camels=up"
+        },
+        {
+          "Id": "c3lying",
+          "Name": "Coal Camel",
+          "Model": 4998194,
+          "Page": "camel",
+          "Pose": "sit",
+          "PackLoad": 2,
+          "Place": "c3",
+          "When": "camels=lying"
+        },
+        {
+          "Id": "c3up",
+          "Name": "Coal Camel",
+          "Model": 4998194,
+          "Page": "camel",
+          "PackLoad": 2,
+          "Place": "c3",
+          "When": "camels=up"
+        },
+        {
+          "Id": "c4lying",
+          "Name": "Coal Camel",
+          "Model": 4998194,
+          "Page": "camel",
+          "Pose": "sit",
+          "PackLoad": 2,
+          "Place": "c4",
+          "When": "camels=lying"
+        },
+        {
+          "Id": "c4up",
+          "Name": "Coal Camel",
+          "Model": 4998194,
+          "Page": "camel",
+          "PackLoad": 2,
+          "Place": "c4",
+          "When": "camels=up"
+        },
+        {
+          "Id": "c5lying",
+          "Name": "Coal Camel",
+          "Model": 4998194,
+          "Page": "camel",
+          "Pose": "sit",
+          "PackLoad": 2,
+          "Place": "c5",
+          "When": "camels=lying"
+        },
+        {
+          "Id": "c5up",
+          "Name": "Coal Camel",
+          "Model": 4998194,
+          "Page": "camel",
+          "PackLoad": 2,
+          "Place": "c5",
+          "When": "camels=up"
+        }
+      ],
+      "Things": {
+        "sack": "sack"
+      },
+      "Talk": [
+        {
+          "Id": "shi",
+          "Who": "shi",
+          "Says": "They came out of the fog, sat down up there, and since then they've been coal people. They want to get into the city with us. What they want there they haven't said, but they've brought sacks, and the sacks are empty. - She spits. - Coal dust's brown when one rubs it. That's soot. Whoever puts that on does it because he wants to look like us. We'd rather not.",
+          "Instead": [
+            {
+              "When": "faces-over",
+              "Says": "Now all we need is somebody to load up again. - She looks at the men on the ground. - They'll do."
+            }
+          ]
+        },
+        {
+          "Id": "coal",
+          "Who": "coal",
+          "Says": "Good day. We're carrying coal. - He's climbed down from his load to say so, and he's folded his arms again. - It's black, and it's heavy. One gets very tired from it. Was there anything else?",
+          "Instead": [
+            {
+              "When": "faces-over",
+              "Says": "- He's lying on his back, and he's got a cough."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "You've missed a bit behind your ear.",
+              "To": "fight",
+              "When": "!faces-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "camel",
+          "Says": "They're lying in a row, each one tied to the tail of the one in front, and chewing. When a camel stands up, it does the back legs first. Whoever's sitting on it has to know that.",
+          "Instead": [
+            {
+              "When": "faces-over",
+              "Says": "They're chewing. It doesn't seem to have been anything special."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Call out the way Mother Shi does in the morning.",
+              "To": "up",
+              "When": "fight=off&!faces-over",
+              "Else": "hoarse",
+              "Check": {
+                "Skills": [
+                  "SKILL_LEECHCRAFT"
+                ]
+              }
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "sack",
+          "Says": "One of the coal sacks is open. There's coal in it, and on the coal there's the print of a hand, with a ring on it. Under the next strap there's an iron bar for doors, wrapped in a shirt."
+        },
+        {
+          "Id": "up",
+          "Who": "shi",
+          "Says": "- First the front one gets up, and then it goes along the row, like a line of washing in the wind: back legs, front legs, back legs, front legs. Six coal men fly past, one after the other, all of them with their arms folded. - Hup, says Mother Shi afterwards, from sheer habit.",
+          "Do": {
+            "Learn": "faces-over",
+            "Remember": "beijing-faces",
+            "Set": {
+              "camels": "up"
+            },
+            "Feel": [
+              {
+                "Effect": "ROAD_LIGHT",
+                "Why": "from the sight of six flying coal men"
+              }
+            ],
+            "End": "up"
+          }
+        },
+        {
+          "Id": "hoarse",
+          "Says": "The front one turns its head. It looks at you, and it spits, and it hits. - That isn't the call, says somebody up there. That's no coal man! - It takes a moment till he notices what he's said.",
+          "Do": {
+            "Fight": "pass"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "coal",
+          "Says": "- He puts his hand behind his ear. A coal man would have known that it isn't any use. He looks at his finger, and then at you, and he sighs. - Get down, he says to the others. We've been noticed. - By Mother Shi, an hour ago.",
+          "Do": {
+            "Fight": "pass"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "shi",
+          "Says": "- She gives them back their sacks, and a shovel for each of them. - You wanted to be coal people, she says. Four hundredweight a head, down to the bridge. - By evening nobody can tell them apart any more.",
+          "Do": {
+            "Learn": "faces-over",
+            "Remember": "beijing-faces",
+            "End": "fight"
+          }
+        }
+      ],
+      "Fights": {
+        "pass": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Coal Man",
+              "Kin": "Thief",
+              "Model": 3205021,
+              "Place": "coal"
+            },
+            {
+              "Name": "Coal Man in Riding Boots",
+              "Kin": "Thief",
+              "Model": 3205022,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Coal Man with a Ring",
+              "Kin": "Thief",
+              "Model": 3205017,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Coal Man in Riding Boots",
+              "Kin": "Thief",
+              "Model": 3205022,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Coal Man with a Ring",
+              "Kin": "Thief",
+              "Model": 3205017,
+              "Place": "foe4",
+              "Level": -2
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "fight": {
+          "Pay": 100,
+          "Say": "They were handed over at the coal gate, together with the coal. The clerk entered them both. For the coal there was duty to pay."
+        },
+        "up": {
+          "Pay": 100,
+          "Say": "They landed on the coal, and so they were black all over in the end, and quite properly. Mother Shi says that it's the first time anybody's fallen into the trade."
+        }
+      }
+    },
+    {
+      "Key": "beijing-drums",
+      "Name": "Drums for the Sun",
+      "Kind": "fight",
+      "Twist": "while everybody beats drums to help the sun, robbers break through a wall in time with the noise; whoever has found the hole can call out that somebody is not drumming, and they have to drum till the sun is whole; or whoever knows that the drums stop when a cloud comes makes one out of smoke, and in the sudden silence everybody hears the hammer",
+      "Mood": "merry",
+      "Map": 1995206,
+      "Landform": "market square during an eclipse",
+      "Hearsay": "The sun's going to be eaten today. It's been announced. The whole market's got drums, and pots as well.",
+      "Piece": "OVR14201",
+      "Arrive": "When it goes dark, everybody drums till the sun's round again. - Gao's already got a cooking pot in his hand. - I had a passenger once who slept through it.",
+      "People": [
+        {
+          "Id": "shen",
+          "Name": "Clerk Shen",
+          "Title": "Leads the Drums",
+          "Model": 3205024,
+          "Page": "shen"
+        },
+        {
+          "Id": "gui",
+          "Name": "Madam Gui",
+          "Title": "Pawnshop with Thick Walls",
+          "Model": 3206032,
+          "Page": "gui"
+        },
+        {
+          "Id": "hammer",
+          "Name": "Man with a Hammer",
+          "Title": "Hasn't Got a Drum",
+          "Model": 3205022,
+          "Page": "hammer",
+          "When": "fight=off"
+        }
+      ],
+      "Things": {
+        "hole": "hole",
+        "chestnuts": "chestnuts"
+      },
+      "Talk": [
+        {
+          "Id": "shen",
+          "Who": "shen",
+          "Says": "Three beats from me, and then everybody! Nobody stops before the sun's round again. - He has to shout. - Except if there's a cloud. If one can't see it, it's cancelled. That's in the rules!",
+          "Do": {
+            "Learn": "drums-cloud"
+          },
+          "Instead": [
+            {
+              "When": "drums-over",
+              "Says": "Round! It's round! - He's hoarse, and he's happy."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Those people over there aren't drumming!",
+              "To": "join",
+              "When": "drums-hole&!drums-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "gui",
+          "Who": "gui",
+          "Says": "I've got half the town's winter coats in there, and all its wedding rings. The walls are as thick as my arm is long. - She's beating a brass basin, exactly in time. - In all this noise one couldn't hear it if they fell down. Why do you ask?",
+          "Instead": [
+            {
+              "When": "drums-over",
+              "Says": "The wall was only as thick as my forearm. I'd paid for the whole arm."
+            }
+          ]
+        },
+        {
+          "Id": "hammer",
+          "Who": "hammer",
+          "Says": "I'm drumming. - He's standing behind the pawnshop with a hammer in his hand, and there's plaster in his hair. - Up there it's getting dark, and one does what one can.",
+          "Instead": [
+            {
+              "When": "drums-over",
+              "Says": "- He's drumming."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "On what?",
+              "To": "fight",
+              "When": "!drums-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "hole",
+          "Says": "Behind the pawnshop, at knee height: a hole, as big as a head, with bricks piled neatly beside it. Somebody's in there with a hammer, and he only strikes when the big drum strikes. He's got a very good ear.",
+          "Do": {
+            "Learn": "drums-hole"
+          },
+          "Instead": [
+            {
+              "When": "drums-over",
+              "Says": "A hole, with a board in front of it."
+            }
+          ]
+        },
+        {
+          "Id": "chestnuts",
+          "Says": "A brazier with a pan of chestnuts. The man it belongs to is drumming too. Beside it there's wet straw.",
+          "Instead": [
+            {
+              "When": "drums-over",
+              "Says": "The chestnuts taste of straw."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Put the wet straw on the coals.",
+              "To": "cloud",
+              "When": "drums-cloud&fight=off&!drums-over",
+              "Else": "burst",
+              "Check": {
+                "Skills": [
+                  "SKILL_ALCHEMY"
+                ]
+              }
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "burst",
+          "Says": "It hisses, and then the chestnuts go off, all of them, one after the other. - Louder! calls Clerk Shen, and he waves across to you gratefully."
+        },
+        {
+          "Id": "cloud",
+          "Who": "shen",
+          "Says": "- It rises, thick and yellow, just where one would be looking. - Cloud! calls Clerk Shen. Cancelled! - And three hundred people stop, all on the same beat. It's so quiet that one can hear the chestnuts. And then, from behind the pawnshop: tock. - And after a while, much more softly: tock?",
+          "Do": {
+            "Learn": "drums-over",
+            "Remember": "beijing-drums",
+            "End": "cloud"
+          }
+        },
+        {
+          "Id": "join",
+          "Who": "shen",
+          "Says": "- Not drumming? cries Clerk Shen. - Three hundred heads turn round. Somebody hands the man with the hammer a pot, and somebody else pulls three of his friends out of a hole and gives them lids. The sun's taking its time today.",
+          "Do": {
+            "Learn": "drums-over",
+            "Remember": "beijing-drums",
+            "Set": {
+              "sun": "back"
+            },
+            "End": "join"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "hammer",
+          "Says": "- On what? he says, and he looks for something. In the end he takes the wall. It gives way at once, and three men look out. - I'd like to have done that in time, he says, and he turns the hammer round.",
+          "Do": {
+            "Fight": "market"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "gui",
+          "Says": "- When it's over, it's getting light. A thin edge first, and then more and more, and the whole square's shouting. Madam Gui looks round, sees the hole, and drops her basin.",
+          "Do": {
+            "Learn": "drums-over",
+            "Remember": "beijing-drums",
+            "Set": {
+              "sun": "back"
+            },
+            "End": "fight"
+          }
+        }
+      ],
+      "Fights": {
+        "market": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Man with a Hammer",
+              "Kin": "Thief",
+              "Model": 3205022,
+              "Place": "hammer"
+            },
+            {
+              "Name": "Man from the Hole",
+              "Kin": "Thief",
+              "Model": 3205017,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Man from the Hole",
+              "Kin": "Thief",
+              "Model": 3205021,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Man from the Hole",
+              "Kin": "Thief",
+              "Model": 3205017,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Man from the Hole",
+              "Kin": "Thief",
+              "Model": 3205021,
+              "Place": "foe4",
+              "Level": -2
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "fight": {
+          "Pay": 100,
+          "Say": "In Clerk Shen's report it says: The sun was saved. And below that, a good deal smaller: The pawnshop as well."
+        },
+        "join": {
+          "Pay": 100,
+          "Say": "They drummed for two hours. The guard had nothing to do but wait. When it was over, they couldn't lift their arms any more, not even to be tied up."
+        },
+        "cloud": {
+          "Pay": 100,
+          "Say": "In the book it says that there was a cloud on that day, and that it smelt of chestnuts. The drummers have asked after the man with the good ear."
+        }
+      }
+    },
+    {
+      "Key": "beijing-smoke",
+      "Name": "Smoke for Ten Thousand",
+      "Kind": "fight",
+      "Twist": "deserters hold a beacon tower and take toll from everybody; the number of fires tells the frontier how many enemies are there; whoever has read the rule lights all five, which means ten thousand, and the whole frontier comes for nine men",
+      "Map": 1995207,
+      "Landform": "beacon tower on a mountain ridge",
+      "Hearsay": "There's a tower up there with nine soldiers in it. They aren't soldiers any more. But they're still in it.",
+      "Piece": "OVR14206",
+      "Arrive": "One can see seven towers from here. When there's smoke on the first, there's smoke on the last before one's got one's shoes on. - Gao's breathing heavily. - I've never had to carry anybody up here. Ranks like that don't come here.",
+      "People": [
+        {
+          "Id": "nan",
+          "Name": "Corporal Nan",
+          "Title": "Kept the Fires",
+          "Model": 3205029,
+          "Page": "nan"
+        },
+        {
+          "Id": "guo",
+          "Name": "Guo",
+          "Title": "Keeps the Tower Now",
+          "Model": 3205022,
+          "Page": "guo",
+          "When": "fight=off"
+        }
+      ],
+      "Things": {
+        "rule": "rule",
+        "stacks": "stacks"
+      },
+      "Talk": [
+        {
+          "Id": "nan",
+          "Who": "nan",
+          "Says": "There were ten of us. We haven't been paid for fourteen months. Captain Huo says there isn't any money. He says it from a new chair. I can understand that somebody walks away. - He's sitting on a stone, with his hands between his knees. - But they didn't walk away. They've stayed, and they take the mule off everybody who comes by. Yesterday it was a midwife.",
+          "Instead": [
+            {
+              "When": "smoke-over",
+              "Says": "Fourteen months. - He weighs the purse in his hand. - Do you know, I'd forgotten what it's for."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "What's one fire for?",
+              "To": "one",
+              "When": "!smoke-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "guo",
+          "Who": "guo",
+          "Says": "The road costs something. - He doesn't get up. - We've guarded it for six years, and nobody ever asked us what that cost. The mule can stay here.",
+          "Instead": [
+            {
+              "When": "smoke-over",
+              "Says": "- He's looking down into the valley. It's still coming closer."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Then come down here and take it.",
+              "To": "fight",
+              "When": "!smoke-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "rule",
+          "Says": "A board by the stairs, black with smoke. One fire: up to a hundred. Two: five hundred. Three: a thousand. Four: five thousand. Five: ten thousand and more. For each fire there's one shot. And quite at the bottom: Mistakes will be punished.",
+          "Do": {
+            "Learn": "smoke-rule"
+          }
+        },
+        {
+          "Id": "stacks",
+          "Says": "Five stacks of reeds and dung, in a row behind the tower, each one as high as a man and covered with straw. They're dry. Somebody's looked after them well, right up to the end.",
+          "Instead": [
+            {
+              "When": "smoke-over",
+              "Says": "Five black rings on the ground, still warm."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Light all five.",
+              "To": "five",
+              "When": "smoke-rule&fight=off&!smoke-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "one",
+          "Who": "nan",
+          "Says": "One? For up to a hundred. - He thinks about it. - Then the next tower lights one as well, so that it's been done. And after a few days somebody comes and asks how it was."
+        },
+        {
+          "Id": "five",
+          "Who": "guo",
+          "Says": "- At the second one Guo comes out. At the fourth one he runs, and then the fifth one's burning. For a moment nothing happens. Then there's smoke on the next mountain, five times. And on the one behind that. It runs along the ridge, faster than a horse, as far as one can see. - What have you told them? asks Guo. - Ten thousand. - He looks at his people. There are nine of them. - Could you tell them that it's less?",
+          "Do": {
+            "Learn": "smoke-over",
+            "Remember": "beijing-smoke",
+            "Set": {
+              "fires": "five"
+            },
+            "End": "five"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "guo",
+          "Says": "- He gets up after all, and his knees crack. - You can see what one's come to, he says, and he picks up his spear. One can see that he used to be good at it.",
+          "Do": {
+            "Fight": "ridge"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "nan",
+          "Says": "- Nan takes away their spears, and gives them back their bowls. Then he sits down beside them. - I'll have to write something, he says. - For a while nine men think it over with him, and the best sentence is Guo's.",
+          "Do": {
+            "Learn": "smoke-over",
+            "Remember": "beijing-smoke",
+            "End": "fight"
+          }
+        }
+      ],
+      "Fights": {
+        "ridge": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Guo",
+              "Kin": "Thief",
+              "Model": 3205022,
+              "Place": "guo"
+            },
+            {
+              "Name": "Deserter",
+              "Kin": "Thief",
+              "Model": 3205021,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Deserter",
+              "Kin": "Thief",
+              "Model": 3205033,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Deserter",
+              "Kin": "Thief",
+              "Model": 3205021,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Deserter",
+              "Kin": "Thief",
+              "Model": 3205033,
+              "Place": "foe4",
+              "Level": -2
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "fight": {
+          "Pay": 100,
+          "Say": "In Nan's report it says that nine men had left their tower, and had come back again. It doesn't say who brought them. The midwife's got her mule."
+        },
+        "five": {
+          "Pay": 100,
+          "Say": "They came from seven garrisons. The first one there was the paymaster, because he's got the best horse. With so many people looking on, he had to pay. It took him till the evening, and Guo was in the queue as well, under guard."
+        }
+      }
+    },
+    {
+      "Key": "beijing-gates",
+      "Name": "Every Gate Has Its Goods",
+      "Kind": "fight",
+      "Twist": "thieves with stolen coal stand at the gate for wine, for every gate lets in only its own goods; whoever sends them to the coal gate lets them queue in front of the owner; whoever has read the board proves to the clerk that anything which comes in here must be wine, and they pay the duty on it",
+      "Mood": "merry",
+      "NotNextTo": [
+        "beijing-black-faces"
+      ],
+      "Map": 1995208,
+      "Landform": "city gate with a queue of carts",
+      "Hearsay": "There are three carts of coal at the wine gate. They want to get in. That takes a while.",
+      "Piece": "OVR14206",
+      "Arrive": "Coal goes in at the west, wood at the east, and wine here. Every gate has its goods. - Gao puts down the pack. - I once carried a gentleman round the whole city, because he had a bottle with him.",
+      "People": [
+        {
+          "Id": "ning",
+          "Name": "Gate Clerk Ning",
+          "Title": "For Wine",
+          "Model": 3205016,
+          "Page": "ning"
+        },
+        {
+          "Id": "bo",
+          "Name": "Mistress Bo",
+          "Title": "Deals in Coal",
+          "Model": 3206032,
+          "Page": "bo"
+        },
+        {
+          "Id": "lu",
+          "Name": "Lu",
+          "Title": "In a Hurry",
+          "Model": 3205021,
+          "Page": "lu",
+          "When": "fight=off"
+        }
+      ],
+      "Things": {
+        "board": "board",
+        "carts": "carts"
+      },
+      "Talk": [
+        {
+          "Id": "ning",
+          "Who": "ning",
+          "Says": "Wine? - He looks at the first cart. - That isn't wine. - He looks at the second one. - Nor is that. I've been telling him so since this morning, and he keeps on showing me the same coal.",
+          "Instead": [
+            {
+              "When": "gates-over",
+              "Says": "Next! - It's wine. He's almost a little disappointed."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Only wine comes in here. So that must be wine.",
+              "To": "wine",
+              "When": "gates-board&!gates-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "bo",
+          "Who": "bo",
+          "Says": "Those are my carts! They were standing in my yard last night. But how does one prove that with coal? - She's got a wooden tally at her belt. - I can go and complain. Complaints are taken at the seventh gate. On even days.",
+          "Instead": [
+            {
+              "When": "gates-over",
+              "Says": "- She strokes the wheel of the first cart, as one strokes a horse."
+            }
+          ]
+        },
+        {
+          "Id": "lu",
+          "Who": "lu",
+          "Says": "It's urgent. People are cold! - He's sweating. - At the coal gate there's a queue a day and a half long. A decent person can't be expected to wait for that.",
+          "Instead": [
+            {
+              "When": "gates-over",
+              "Says": "I should have stolen wine."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "And whose coal is it?",
+              "To": "fight",
+              "When": "!gates-over"
+            },
+            {
+              "Text": "Coal goes in at the coal gate. You'll have to queue.",
+              "To": "queue",
+              "When": "!gates-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "board",
+          "Says": "A board as tall as a man, with nine gates on it. Coal, wood, water, grain, wine. One gate's for armies going out, and another one's for armies coming back. And in red: Through this gate comes wine, and nothing but wine.",
+          "Do": {
+            "Learn": "gates-board"
+          }
+        },
+        {
+          "Id": "carts",
+          "Says": "Three carts, with coal in big lumps. There's a mark cut into the tailboard. Somebody's tried to scratch it out, and got tired of it."
+        },
+        {
+          "Id": "wine",
+          "Who": "ning",
+          "Says": "- He reads the board. Then he reads it again, with his finger. - Nothing but wine, he says slowly, and he dips his brush. Three carts of wine. Black. In lumps. - The duty on wine's eight times as high. Lu turns out his pockets, and after that his friends turn out theirs. Then they leave the carts there as security, and go off on foot.",
+          "Do": {
+            "Learn": "gates-over",
+            "Remember": "beijing-gates",
+            "End": "wine"
+          }
+        },
+        {
+          "Id": "queue",
+          "Who": "bo",
+          "Says": "- There isn't a word one could say against it. So Lu turns round, with all three carts, and goes and queues. Mistress Bo queues up directly behind him. She's brought a stool. - That big lump on the left, she says to his back, that one's from the lower gallery. - And then she begins to tell him about the next one.",
+          "Do": {
+            "Learn": "gates-over",
+            "Remember": "beijing-gates",
+            "Set": {
+              "carts": "gone"
+            },
+            "End": "queue"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "lu",
+          "Says": "- Lu looks at Mistress Bo, and he looks at the gate. - Everybody's got something against us today! he calls out, and at that a good many people climb down from the carts. In coal there's room for more than one would think.",
+          "Do": {
+            "Fight": "gate"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "bo",
+          "Says": "- She takes hold of the first shaft herself. - And now to the coal gate, she says. A day and a half. - She looks back at the three carts, and at the people lying beside them. - They'd have got that far by themselves.",
+          "Do": {
+            "Learn": "gates-over",
+            "Remember": "beijing-gates",
+            "End": "fight"
+          }
+        }
+      ],
+      "Fights": {
+        "gate": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Lu",
+              "Kin": "Thief",
+              "Model": 3205021,
+              "Place": "lu"
+            },
+            {
+              "Name": "Man from the Coal",
+              "Kin": "Thief",
+              "Model": 3205017,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Man from the Coal",
+              "Kin": "Thief",
+              "Model": 3205022,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Man from the Coal",
+              "Kin": "Thief",
+              "Model": 3205017,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Man from the Coal",
+              "Kin": "Thief",
+              "Model": 3205022,
+              "Place": "foe4",
+              "Level": -2
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "fight": {
+          "Pay": 100,
+          "Say": "The guard took a statement from the thieves, at the gate for armies coming back. There wasn't any other gate that was free."
+        },
+        "wine": {
+          "Pay": 100,
+          "Say": "Mistress Bo's got her coal back. On paper it's wine, and she's been advised to keep it cool."
+        },
+        "queue": {
+          "Pay": 100,
+          "Say": "When they got to the front, the clerk asked for the dealer's tally. Lu pointed at Mistress Bo by himself. He'd heard about every single lump by then."
+        }
+      }
+    },
+    {
+      "Key": "beijing-paces",
+      "Name": "Twelve Paces, Paid For",
+      "Kind": "find",
+      "Map": 1995209,
+      "Landform": "the great wall on a ridge, with a gap",
+      "Hearsay": "There's a place up on the Wall that isn't in any report. Goats know it.",
+      "Piece": "OVR14207",
+      "Arrive": "The Wall. Six thousand li, without a break. - Gao puts on his hat to look at it. He takes it off again. - There's a break in it.",
+      "People": [],
+      "Things": {
+        "left": "left",
+        "right": "right",
+        "gap": "gap",
+        "wicket": "wicket"
+      },
+      "Talk": [
+        {
+          "Id": "left",
+          "Says": "A stone, let into the end of the wall. 'From here to the west, thirty-two zhang. Built under Captain Huo. Inspected and found good.' Below that there are the names of seven inspectors, in order of rank."
+        },
+        {
+          "Id": "right",
+          "Says": "A stone, let into the other end. 'From here to the east, forty zhang. Built under Captain Meng. Inspected and found good.' They're the same seven names. Each of the two captains built up to the stone of the other one. Only the stones aren't in the same place."
+        },
+        {
+          "Id": "gap",
+          "Says": "Between the two stones it's twelve paces. There isn't any rubble there, and there aren't any foundations. There are thistles, and a path, trodden by small hooves. On an old scrap of paper under a stone it says: 'Guard for the piece between Huo and Meng: thirty men. Paid.'",
+          "Do": {
+            "Learn": "paces-seen"
+          }
+        },
+        {
+          "Id": "wicket",
+          "Says": "In the middle of the gap, across the path, there's a garden gate. It's made of willow, and it's hip-high, and it hangs on two loops of leather. There's a bit of slate on it, with chalk letters: Please shut. Goats.",
+          "Instead": [
+            {
+              "When": "paces-over",
+              "Says": "A garden gate, made of willow. It's shut."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Go through, look at the other side, and shut it behind you.",
+              "To": "shut",
+              "When": "!paces-over"
+            },
+            {
+              "Text": "One of the loops is worn through. Sew it up.",
+              "To": "sew",
+              "When": "!paces-over",
+              "Else": "thread",
+              "Check": {
+                "Skills": [
+                  "SKILL_SEWING"
+                ]
+              }
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "thread",
+          "Says": "The leather's harder than the needle. You try it with the thumb behind it, and then you know that as well. The gate's still hanging, by the other loop."
+        },
+        {
+          "Id": "shut",
+          "Says": "The thistles go on over there. There's the same grass, and the same wind. A goat's standing there, and it looks past you to see whether anybody's coming who'll leave it open. You shut it. It clicks.",
+          "Do": {
+            "Learn": "paces-over",
+            "Remember": "beijing-paces",
+            "End": "shut"
+          }
+        },
+        {
+          "Id": "sew",
+          "Says": "Eight stitches, and it hangs straight. You let go of it, and it falls to by itself, with a small dry click. In the whole of the Wall that's probably the only part that moves.",
+          "Do": {
+            "Learn": "paces-over",
+            "Remember": "beijing-paces",
+            "End": "sew"
+          }
+        }
+      ],
+      "Ends": {
+        "shut": {
+          "Pay": 100,
+          "Say": "To the left the Wall goes on as far as the desert, and to the right as far as the sea. In between there's a garden gate, and it's shut."
+        },
+        "sew": {
+          "Pay": 100,
+          "Say": "Seven inspectors have signed that this place is closed. Now it is."
+        }
+      }
+    },
+    {
+      "Key": "beijing-whistle",
+      "Name": "A Whistle in the Snow",
+      "Kind": "find",
+      "Mood": "serious",
+      "Map": 1995210,
+      "Landform": "snowed-in yard with a pigeon loft on the roof",
+      "Hearsay": "There's a yard out there with pigeons over it. They've been flying in a circle since this morning.",
+      "Piece": "OVR14207",
+      "Arrive": "They've got whistles on their tails. One hears that from one end of the city to the other in winter. - Gao's standing there with his head back. - Something's missing. I couldn't tell you what.",
+      "People": [],
+      "Things": {
+        "snow": "snow",
+        "loft": "loft",
+        "flock": "flock"
+      },
+      "Talk": [
+        {
+          "Id": "flock",
+          "Says": "Six pigeons, round and round, high above the roof. One hears them before one sees them: a long chord, like wind in five bottles. They don't come down. Each time round, there's a place in it where one waits for something."
+        },
+        {
+          "Id": "snow",
+          "Says": "There's something small and round in the snow. It's half a gourd, no bigger than an egg, and lacquered. It's got a slit in it, and a little tongue of bamboo for sewing it on between the tail feathers. It weighs about as much as a breath.",
+          "Do": {
+            "Learn": "whistle-found"
+          },
+          "Instead": [
+            {
+              "When": "whistle-over",
+              "Says": "Snow, and in it a dent as big as an egg."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Blow on it.",
+              "To": "blow",
+              "When": "!whistle-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "loft",
+          "Says": "The loft's open, and there's fresh grain in the bowl. Next to it, on a beam, there are six hooks for six whistles, and over every hook there's a name in charcoal: Grey Uncle. First Secretary. Second Secretary. Teapot. Slow One. Never Home. - The snow on the ladder hasn't been trodden on today.",
+          "Instead": [
+            {
+              "When": "whistle-over",
+              "Says": "Six hooks. The bowl's half empty."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Hang the whistle on the sixth hook.",
+              "To": "hook",
+              "When": "whistle-found&!whistle-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "blow",
+          "Says": "It's a deep note, and it's a little hoarse. Up there the whole flock turns, all at once, like a page. Then they come down. Five of them sit down on the roof. The sixth one, a small white one, sits down on your sleeve. It's quite warm. It hasn't got anything on its tail.",
+          "Answers": [
+            {
+              "Text": "Tie it on again, between the two middle feathers.",
+              "To": "tie",
+              "Else": "flutter",
+              "Check": {
+                "Skills": [
+                  "SKILL_SEWING"
+                ]
+              }
+            },
+            {
+              "Text": "Carry it up, and hang the whistle on its hook.",
+              "To": "hook"
+            }
+          ]
+        },
+        {
+          "Id": "flutter",
+          "Says": "It holds still for as long as one thinks about it, and not for as long as one needs. Then it's sitting on the roof, with the others. But the whistle's still in your hand.",
+          "Answers": [
+            {
+              "Text": "Hang it on its hook in the loft.",
+              "To": "hook"
+            }
+          ]
+        },
+        {
+          "Id": "tie",
+          "Says": "Two stitches, and a knot. It shakes itself, looks at you with one eye, and is gone. The other five go up after it.",
+          "Do": {
+            "Learn": "whistle-over",
+            "Remember": "beijing-whistle",
+            "End": "tie"
+          }
+        },
+        {
+          "Id": "hook",
+          "Says": "'Never Home', it says over it. The six of them walk in past you, one behind the other, and begin to eat. You leave the hatch the way it was.",
+          "Do": {
+            "Learn": "whistle-over",
+            "Remember": "beijing-whistle",
+            "End": "hook"
+          }
+        }
+      ],
+      "Ends": {
+        "tie": {
+          "Pay": 100,
+          "Say": "One could hear them on the road for a long time. The sixth one always comes in a little late. Now one knows that it belongs there."
+        },
+        "hook": {
+          "Pay": 100,
+          "Say": "Somebody'll come back in the evening. There'll be a stranger's tracks in the snow, up the ladder and down again, and there'll be nothing missing. On the contrary."
+        }
+      }
+    },
+    {
+      "Key": "beijing-beasts",
+      "Name": "Kneeling, Standing",
+      "Kind": "riddle",
+      "Map": 1995211,
+      "Landform": "avenue of stone animals leading to a tomb",
+      "Hearsay": "There's a road where the elephants are made of stone. One thing about it's wrong. The inspector's seen that, but he won't say what.",
+      "Piece": "OVR14202",
+      "Arrive": "Two rows, and each animal has its twin across the way. That's so that they've got something to look at. - Gao's walking down the middle, very upright. - Nobody rides in here. Everybody gets down, whatever his rank. It was the only stretch where we all walked.",
+      "People": [
+        {
+          "Id": "guan",
+          "Name": "Mason Guan",
+          "Title": "Put Some of Them Up Again",
+          "Model": 3205033,
+          "Page": "guan"
+        },
+        {
+          "Id": "pei",
+          "Name": "Inspector Pei",
+          "Title": "Has Found One Mistake",
+          "Model": 3205026,
+          "Page": "pei"
+        }
+      ],
+      "Things": {
+        "west": "west",
+        "east": "east",
+        "foot": "foot"
+      },
+      "Talk": [
+        {
+          "Id": "guan",
+          "Who": "guan",
+          "Says": "The storm brought the big trees down, and they knocked over half a dozen of the beasts. I put them back where I thought they'd been. - He's got a rope over his shoulder. - I can shift something once more before the evening. So what is it?",
+          "Instead": [
+            {
+              "When": "beasts-over",
+              "Says": "Done. - He's lying on his back on an empty plinth."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "The elephants on the right. Change the two of them over.",
+              "To": "right",
+              "When": "!beasts-over"
+            },
+            {
+              "Text": "The elephants on the left. Change the two of them over.",
+              "To": "left",
+              "When": "!beasts-over"
+            },
+            {
+              "Text": "The horse. It's lost an ear.",
+              "To": "ear",
+              "When": "!beasts-over"
+            },
+            {
+              "Text": "Nothing. At night they change the guard, and one was early.",
+              "To": "guard",
+              "When": "!beasts-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "pei",
+          "Who": "pei",
+          "Says": "One mistake. That's in my report. Which one it is isn't in it, because then I'd have to say how I know. - He walks up and down a little. - It's quite obvious. One feels it. Have you felt it yet?",
+          "Instead": [
+            {
+              "When": "beasts-over",
+              "Says": "Exactly what I'd meant."
+            }
+          ]
+        },
+        {
+          "Id": "west",
+          "Says": "The left-hand row, seen from the entrance: a lion kneeling, a lion standing. A camel kneeling, a camel standing. An elephant kneeling, an elephant standing. A horse kneeling, a horse standing. - The first of each kind's asleep, they say, and the second one's keeping watch."
+        },
+        {
+          "Id": "east",
+          "Says": "The right-hand row: the same lions, the same camels, the same elephants, the same horses. One horse has lost an ear, a long time ago, for there's a swallow's nest in it. One has to go back to the middle of the road to see them properly."
+        },
+        {
+          "Id": "foot",
+          "Says": "The stones they're standing on aren't all alike. Under the ones that kneel they're long, and under the ones that stand they're short. On the right-hand side there's one whose knees are sticking out over the edge."
+        },
+        {
+          "Id": "right",
+          "Who": "guan",
+          "Says": "- It takes forty people the whole afternoon. When they've finished, Guan goes back to the entrance and looks along it, first to the left and then to the right. - That's it, he says. - It's quieter somehow. Nobody could say why.",
+          "Do": {
+            "Learn": "beasts-over",
+            "Remember": "beijing-beasts",
+            "Set": {
+              "elephants": "right"
+            },
+            "End": "right"
+          }
+        },
+        {
+          "Id": "left",
+          "Who": "guan",
+          "Says": "- By evening the elephants match. Each one's got its twin across the way. But now with the elephants the one that's on guard comes first, and with all the others it's the one that's asleep. - It's more regular, says Guan. It's just regularly wrong.",
+          "Do": {
+            "Learn": "beasts-over",
+            "Remember": "beijing-beasts",
+            "Set": {
+              "elephants": "left"
+            },
+            "End": "left"
+          }
+        },
+        {
+          "Id": "ear",
+          "Who": "guan",
+          "Says": "- He carves it a new one. It's a good ear, but it's a new one, and one sees it from a long way off. The horse looks as though it had just heard something.",
+          "Do": {
+            "Learn": "beasts-over",
+            "Remember": "beijing-beasts",
+            "End": "ear"
+          }
+        },
+        {
+          "Id": "guard",
+          "Who": "pei",
+          "Says": "- Inspector Pei opens his mouth. Then he takes out his report, and he thinks. - Changing of the guard, he says. Premature. - It turns out that there's a form for that.",
+          "Do": {
+            "Learn": "beasts-over",
+            "Remember": "beijing-beasts",
+            "End": "guard"
+          }
+        }
+      ],
+      "Ends": {
+        "right": {
+          "Pay": 100,
+          "Say": "Inspector Pei's praised the mason in his report, for having found by himself what he hadn't been told."
+        },
+        "left": {
+          "Pay": 80,
+          "Say": "The next inspector's found one mistake as well. He won't say which one it is either."
+        },
+        "ear": {
+          "Pay": 60,
+          "Say": "The swallow's moved into the camel. The elephants are still standing the wrong way round, and they can wait. They're good at it."
+        },
+        "guard": {
+          "Pay": 80,
+          "Say": "The elephant's been reprimanded in writing. The letter's lying under its foot, and it hasn't answered yet."
+        }
+      }
+    },
+    {
+      "Key": "beijing-two-sheds",
+      "Name": "Two Sheds, One Pilgrim",
+      "Kind": "rest",
+      "Mood": "merry",
+      "Map": 1995212,
+      "Landform": "mountain path between two tea sheds",
+      "Hearsay": "There's tea on the pilgrims' path, and it costs nothing. There's a second shed across the way. It costs nothing there either.",
+      "Piece": "OVR14203",
+      "Arrive": "Now one of them's going to call you over. - Gao's stopped exactly in the middle of the path. - And then the other one. I've known people who turned back down there because they didn't want to hurt anybody.",
+      "People": [
+        {
+          "Id": "sun",
+          "Name": "Madam Sun",
+          "Title": "Society of the Full Cup",
+          "Model": 3207031,
+          "Page": "sun"
+        },
+        {
+          "Id": "wei",
+          "Name": "Old Wei",
+          "Title": "Society of the Warm Hand",
+          "Model": 3205029,
+          "Page": "wei"
+        }
+      ],
+      "Things": {
+        "path": "path",
+        "kettles": "kettles"
+      },
+      "Talk": [
+        {
+          "Id": "sun",
+          "Who": "sun",
+          "Says": "Sit down, sit down! Our society's been giving tea here for nothing for three generations. We come up in the dark, with the water on our backs. - She's already pouring. - Over there there's tea too. It's hot, one's got to say that for it.",
+          "Instead": [
+            {
+              "When": "sheds-over",
+              "Says": "There's some more. There's always some more."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "When did somebody last pour one for you?",
+              "To": "serve",
+              "When": "!sheds-over"
+            },
+            {
+              "Text": "I'll have one here, and then I'll have one over there.",
+              "To": "both",
+              "When": "!sheds-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "wei",
+          "Who": "wei",
+          "Says": "You've come a long way, one can see that. With us there's porridge as well, with red dates. - He lowers his voice. - They haven't got any dates over there. I don't say that because of the dates. I'm only saying it.",
+          "Instead": [
+            {
+              "When": "sheds-over",
+              "Says": "She puts in ginger. - He shakes his head, and holds out his cup."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Then bring your porridge out here, onto the path.",
+              "To": "middle",
+              "When": "!sheds-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "path",
+          "Says": "It's worn down in the middle by a great many feet, for a great many years. Just between the two sheds it gets wider, on both sides. That's where people stood and couldn't make up their minds."
+        },
+        {
+          "Id": "kettles",
+          "Says": "There's a kettle in each shed, and there's a row of cups in front of each kettle, forty here and forty there. All of them are clean, and they've been warmed. Nobody's come by since the morning."
+        },
+        {
+          "Id": "serve",
+          "Who": "sun",
+          "Says": "- For me? says Madam Sun. - You've got to take the kettle out of her hand, and it doesn't come easily. She sits down on the bench, right at the edge, like somebody who's only visiting. She holds the cup in both hands. Then you go across, and do the same with Old Wei. For the length of one cup nobody on the whole mountain's giving anybody anything.",
+          "Do": {
+            "Learn": "sheds-over",
+            "Remember": "beijing-sheds",
+            "Feel": [
+              {
+                "Effect": "ROAD_WARM",
+                "Why": "from two societies that drank up their own tea"
+              }
+            ],
+            "End": "serve"
+          }
+        },
+        {
+          "Id": "both",
+          "Who": "wei",
+          "Says": "- One here, and one there, and then another one here, so that it comes out even. It doesn't come out even. By the fifth cup they're standing on the path, both of them, and they're watching you with real concern. - That's enough now, says Madam Sun. - For once Old Wei's of the same opinion.",
+          "Do": {
+            "Learn": "sheds-over",
+            "Remember": "beijing-sheds",
+            "Feel": [
+              {
+                "Effect": "ROAD_FED",
+                "Why": "from five cups of tea and the porridge with dates"
+              }
+            ],
+            "End": "both"
+          }
+        },
+        {
+          "Id": "middle",
+          "Who": "wei",
+          "Says": "- He brings out the pot, and she can't leave it at that, so she brings out the bench. He's got the bowls. She's got the ladle. After a while there's a table standing across the pilgrims' path, and nobody can get past any more without having eaten something.",
+          "Do": {
+            "Learn": "sheds-over",
+            "Remember": "beijing-sheds",
+            "Set": {
+              "table": "out"
+            },
+            "Feel": [
+              {
+                "Effect": "ROAD_FED",
+                "Why": "from porridge at a table across the path"
+              }
+            ],
+            "End": "middle"
+          }
+        }
+      ],
+      "Ends": {
+        "serve": {
+          "Pay": 100,
+          "Say": "Madam Sun says that it was a little weak, her own tea. She'd never known that. Nobody'd ever told her."
+        },
+        "both": {
+          "Pay": 80,
+          "Say": "There's a new rule on the pilgrims' path now: three cups for each person, taken together. It's the first thing that the two societies have ever decided with each other."
+        },
+        "middle": {
+          "Pay": 100,
+          "Say": "The table's stayed there. The societies still take turns at being the older one. They change over at noon."
+        }
+      }
+    },
+    {
+      "Key": "beijing-wall-captain",
+      "Name": "The Wall Captain",
+      "Kind": "last",
+      "Twist": "the captain draws pay for thirty men who guard a piece of wall that does not exist; whoever has seen the gap can say so in front of his unpaid men, and half of them put down their spears",
+      "Map": 1995221,
+      "Landform": "fortress yard under the Wall",
+      "Hearsay": "",
+      "Piece": "OVR14201",
+      "Arrive": "Captain Huo's yard. He's the one with the best figures on the whole frontier. - Gao looks at the soldiers along the wall, and then at what they've got on their feet. - I've carried paymasters. They were always heavier going up than coming down.",
+      "People": [
+        {
+          "Id": "ding",
+          "Name": "Little Ding",
+          "Title": "Keeps the Pay Book",
+          "Model": 3205016,
+          "Page": "ding"
+        },
+        {
+          "Id": "huo",
+          "Name": "The Wall Captain",
+          "Model": 3205076,
+          "Page": "huo",
+          "When": "fight=off"
+        }
+      ],
+      "Things": {
+        "book": "book",
+        "boots": "boots"
+      },
+      "Talk": [
+        {
+          "Id": "ding",
+          "Who": "ding",
+          "Says": "I only write down what I'm told. A hundred and ten men get nothing, because there isn't any money. Thirty get their pay every month. - He looks round. - They must be very good. I've never met one of them.",
+          "Instead": [
+            {
+              "When": "fight=won",
+              "Says": "I've read out the thirty names. Nobody answered. I read them out twice, to be on the safe side."
+            }
+          ]
+        },
+        {
+          "Id": "huo",
+          "Who": "huo",
+          "Says": "Thirty men on twelve paces of wall! They're the best I've got. None of them's ever been ill, none of them's ever asked for boots, and there's never been a single complaint! - He looks at the others, along the wall. - Take an example from them!",
+          "Answers": [
+            {
+              "Text": "Who draws the pay for the thirty?",
+              "To": "fight",
+              "When": "!paces-seen"
+            },
+            {
+              "Text": "I've been there. It's a garden gate. For goats.",
+              "To": "half",
+              "When": "paces-seen"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "book",
+          "Says": "Guard for the piece between Huo and Meng: thirty men. Paid, paid, paid, nine years long, always in the same handwriting. The thirty names are written there as well. The first ten are the captain's uncles. After that he used the names of dishes."
+        },
+        {
+          "Id": "boots",
+          "Says": "The guard's boots are standing along the wall to dry. There are more holes than boots. In one of them somebody's put a page out of the regulations as a sole. It's the page about boots."
+        },
+        {
+          "Id": "fight",
+          "Who": "huo",
+          "Says": "- Who? says the captain. They come and fetch it themselves. At night. One doesn't see them. - It's very quiet in the yard. Then he says that the wall gun's to be turned round.",
+          "Do": {
+            "Fight": "full"
+          }
+        },
+        {
+          "Id": "half",
+          "Who": "huo",
+          "Says": "- Goats? says the captain. - Somewhere at the back somebody begins to laugh. He hasn't had any pay for fourteen months, and it isn't a nice laugh. Then the first spear's lying on the ground, and then a good many are. - Turn the wall gun round! shouts the captain. - It takes rather a long time till he's found somebody who will.",
+          "Do": {
+            "Fight": "half"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "ding",
+          "Says": "- The chest was under his bed. Little Ding opens the book, crosses out thirty names, and begins to read out the others. At each name somebody steps forward, and says: Here. Some of them say it twice.",
+          "Do": {
+            "Learn": "captain-over",
+            "Remember": "beijing-captain",
+            "End": "treasure"
+          }
+        }
+      ],
+      "Fights": {
+        "full": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "way1",
+              "way2",
+              "way3",
+              "way4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "They're lighting the wall gun! Get out of the way!",
+            "Says": "The wall gun goes off, and a handful of nails sweeps across the yard."
+          },
+          "Foes": [
+            {
+              "Name": "The Wall Captain",
+              "Kin": "Thief",
+              "Model": 3205076,
+              "Place": "huo",
+              "Boss": true
+            },
+            {
+              "Name": "Captain's Guard",
+              "Kin": "Thief",
+              "Model": 3205022,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Captain's Guard",
+              "Kin": "Thief",
+              "Model": 3205021,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Captain's Guard",
+              "Kin": "Thief",
+              "Model": 3205022,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Captain's Guard",
+              "Kin": "Thief",
+              "Model": 3205021,
+              "Place": "foe4",
+              "Level": -1
+            }
+          ]
+        },
+        "half": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "way1",
+              "way2",
+              "way3",
+              "way4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "They're lighting the wall gun! Get out of the way!",
+            "Says": "The wall gun goes off, and a handful of nails sweeps across the yard."
+          },
+          "Foes": [
+            {
+              "Name": "The Wall Captain",
+              "Kin": "Thief",
+              "Model": 3205076,
+              "Place": "huo",
+              "Boss": true
+            },
+            {
+              "Name": "Captain's Guard",
+              "Kin": "Thief",
+              "Model": 3205022,
+              "Place": "foe1",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Captain's Guard",
+              "Kin": "Thief",
+              "Model": 3205021,
+              "Place": "foe3",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "There was something left over, nine years are a long time, and the men wouldn't hear of keeping it. There's going to be a wall on the twelve paces now. Somebody's gone to ask the goatherd where he'd like to have his gate."
+        }
+      }
+    },
+    {
+      "Key": "beijing-cricket-magistrate",
+      "Name": "The Cricket Magistrate",
+      "Kind": "last",
+      "Twist": "he judges the matches, and all the winners are his; whoever has the cricket that only sings opens its box, and then nobody in the yard wants to fight any more, least of all the crickets, and half of his men sit down",
+      "Map": 1995222,
+      "Landform": "courtyard with lanterns round a cricket table",
+      "Hearsay": "",
+      "Piece": "OVR14202",
+      "Arrive": "Nobody's lost a match here for years, if the cricket belonged to him. - Gao looks at the lanterns. - He's the judge, he holds the scales, and he sells the pots as well. I've never carried him. He lets himself be carried by people who owe him money.",
+      "People": [
+        {
+          "Id": "fang",
+          "Name": "Fang",
+          "Title": "Has Bet His Donkey",
+          "Model": 3205017,
+          "Page": "fang"
+        },
+        {
+          "Id": "judge",
+          "Name": "The Cricket Magistrate",
+          "Model": 3300045,
+          "Page": "judge",
+          "When": "fight=off"
+        }
+      ],
+      "Things": {
+        "scales": "scales",
+        "pots": "pots"
+      },
+      "Talk": [
+        {
+          "Id": "fang",
+          "Who": "fang",
+          "Says": "Mine was winning. He had the other one by the leg! Then the magistrate sneezed, and when I could see again, mine had lost. - He's turning an empty pot round in his hands. - It was a good donkey.",
+          "Instead": [
+            {
+              "When": "fight=won",
+              "Says": "She recognised me. - He means the donkey."
+            }
+          ]
+        },
+        {
+          "Id": "judge",
+          "Who": "judge",
+          "Says": "All matches are decided by weight, colour, and justice. I'm the justice. - He doesn't look up from the pot. - I've never yet decided against a cricket that I didn't know personally. What have you brought?",
+          "Answers": [
+            {
+              "Text": "Nothing. I'd like to have a look at your scales.",
+              "To": "fight",
+              "When": "!singer-box"
+            },
+            {
+              "Text": "One that's never lost. Open the box.",
+              "To": "half",
+              "When": "singer-box"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "scales",
+          "Says": "Scales for crickets, made of ivory, and so fine that they tremble when one breathes. There's a little beeswax under the left-hand pan. It's been there for so long that dust has settled on it."
+        },
+        {
+          "Id": "pots",
+          "Says": "Nineteen pots in a row, each one with a lid and a name. The General. The Tiger. The Taxes. There's grumbling under all the lids. Beside them there's a chest with what other people have lost, and a halter's hanging out of it."
+        },
+        {
+          "Id": "fight",
+          "Who": "judge",
+          "Says": "- My scales? says the magistrate. For the first time he looks up. - The scales can't be examined. They're the ones that do the examining. - Then he pushes his chair back, and a good many people do the same.",
+          "Do": {
+            "Fight": "full"
+          }
+        },
+        {
+          "Id": "half",
+          "Who": "judge",
+          "Says": "- For a while there's nothing. Then he begins, quite softly, as he does at home before supper. Under nineteen lids the grumbling stops. Round the yard people are sitting down, one after the other, and one of them's taken off his hat. The magistrate's got his eyes shut. Then he notices that everybody's seen it. - Seize that insect! he shouts.",
+          "Do": {
+            "Fight": "half"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "fang",
+          "Says": "- Fang takes the lids off, all nineteen of them. For a moment nobody moves. Then The Taxes jumps over the edge, and after that there's no stopping them.",
+          "Do": {
+            "Learn": "judge-over",
+            "Remember": "beijing-judge",
+            "End": "treasure"
+          }
+        }
+      ],
+      "Fights": {
+        "full": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "way1",
+              "way2",
+              "way3",
+              "way4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "He's throwing the lanterns! Look out!",
+            "Says": "A lantern bursts on the paving, and burning oil runs into the cracks."
+          },
+          "Foes": [
+            {
+              "Name": "The Cricket Magistrate",
+              "Kin": "Thief",
+              "Model": 3300045,
+              "Place": "judge",
+              "Boss": true
+            },
+            {
+              "Name": "Bailiff of the Pots",
+              "Kin": "Thief",
+              "Model": 3205021,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Bailiff of the Pots",
+              "Kin": "Thief",
+              "Model": 3205022,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Bailiff of the Pots",
+              "Kin": "Thief",
+              "Model": 3205021,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Bailiff of the Pots",
+              "Kin": "Thief",
+              "Model": 3205022,
+              "Place": "foe4",
+              "Level": -1
+            }
+          ]
+        },
+        "half": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "way1",
+              "way2",
+              "way3",
+              "way4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "He's throwing the lanterns! Look out!",
+            "Says": "A lantern bursts on the paving, and burning oil runs into the cracks."
+          },
+          "Foes": [
+            {
+              "Name": "The Cricket Magistrate",
+              "Kin": "Thief",
+              "Model": 3300045,
+              "Place": "judge",
+              "Boss": true
+            },
+            {
+              "Name": "Bailiff of the Pots",
+              "Kin": "Thief",
+              "Model": 3205021,
+              "Place": "foe1",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Bailiff of the Pots",
+              "Kin": "Thief",
+              "Model": 3205022,
+              "Place": "foe3",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "Everybody fetched back what was his, and what was left over is yours. There's chirping in every garden in that part of the city now. People there have their supper later than they used to."
+        }
+      }
+    }
+  ],
+  "Pieces": [
+    {
+      "Item": "OVR14201",
+      "Kind": "weapon",
+      "From": "the coal pass, the market square and the yard of the Wall Captain"
+    },
+    {
+      "Item": "OVR14202",
+      "Kind": "weapon",
+      "From": "the ice road, the stone beasts and the Cricket Magistrate"
+    },
+    {
+      "Item": "OVR14203",
+      "Kind": "clothes",
+      "From": "the cricket village and the two tea sheds"
+    },
+    {
+      "Item": "OVR14204",
+      "Kind": "hat",
+      "From": "the terrace with the shadow and the temple yard"
+    },
+    {
+      "Item": "OVR14206",
+      "Kind": "recipe",
+      "From": "the beacon tower and the wine gate"
+    },
+    {
+      "Item": "OVR14207",
+      "Kind": "recipe",
+      "From": "the gap in the Wall and the pigeon loft"
+    }
+  ],
+  "Goods": [
+    {
+      "Item": "IDName00003413",
+      "Amount": 2,
+      "AmountMax": 4,
+      "ChancePercent": 25
+    },
+    {
+      "Item": "IDName00003420",
+      "Amount": 2,
+      "AmountMax": 4,
+      "ChancePercent": 20
+    },
+    {
+      "Item": "IDName00003475",
+      "Amount": 1,
+      "AmountMax": 2,
+      "ChancePercent": 15
+    },
+    {
+      "Item": "IDName00003459",
+      "Amount": 1,
+      "AmountMax": 1,
+      "ChancePercent": 10
+    },
+    {
+      "Item": "IDName00003464",
+      "Amount": 1,
+      "AmountMax": 1,
+      "ChancePercent": 6
+    },
+    {
+      "Item": "OVR14210",
+      "Amount": 1,
+      "AmountMax": 3,
+      "ChancePercent": 20
+    },
+    {
+      "Item": "OVR14211",
+      "Amount": 1,
+      "AmountMax": 3,
+      "ChancePercent": 20
+    },
+    {
+      "Item": "OVR14212",
+      "Amount": 1,
+      "AmountMax": 2,
+      "ChancePercent": 15
+    },
+    {
+      "Item": "OVR14213",
+      "Amount": 1,
+      "AmountMax": 2,
+      "ChancePercent": 15
+    }
+  ]
+}

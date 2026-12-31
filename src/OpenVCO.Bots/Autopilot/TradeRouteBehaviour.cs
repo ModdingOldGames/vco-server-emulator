@@ -80,9 +80,36 @@ namespace OpenVCO.Bots.Autopilot
         /// <summary>Log of what happened at the stops (newest last, at most 40 lines).</summary>
         public List<string> Journal { get; } = new List<string>();
         private int _moneyAtStart;
+        private int _sailRefusalsSeen;
 
-        public void Load(TradeRoute route, int startStop = 0)
+        /// <summary>Why a route ends when the ship cannot leave port (player-facing, bots.json).</summary>
+        public const string WreckReason = "The ship is a wreck: have her repaired, then start the route again.";
+        /// <summary>A whole round without an order to carry out: the captain would count rounds in port without end.</summary>
+        public const string IdleReason = "The route has nothing to do at any stop: add orders, then start it again.";
+        public const string StuckReason = "The ship cannot put to sea: the route has stopped.";
+        /// <summary>Rounds in which no order could be carried out are not counted; so many in a row end the route.</summary>
+        public const string EmptyReason = "No order could be carried out for three rounds: the route has stopped.";
+        private const int EmptyRoundsMost = 3;
+        /// <summary>Every quest of the route is done and nothing else is ordered.</summary>
+        public const string QuestsDoneReason = "Route done: its quests are completed and cannot be taken again now.";
+        public const string NoQuestReason = "None of its quests can be taken now: the route has stopped.";
+        public const string GoodsLeftReason = "Goods for a quest could not be handed in and are still aboard: the route has stopped.";
+        // the last stop is behind, but goods for a quest wait to be handed in: the round ends where that happens
+        private bool _roundOpen;
+        private int _openPasses;
+        // taken on this route, and its goods not looked for yet
+        private readonly HashSet<int> _toFetch = new HashSet<int>();
+        // his giver would not let him have it
+        private readonly HashSet<int> _refused = new HashSet<int>();
+        private bool _goOn, _finished, _traded;
+        // this round: an order carried out (goods, quests), the ship looked after (repair, provisions), a task that failed
+        private bool _orderDone, _shipServed, _taskFailed;
+        private int _emptyRounds;
+
+        /// <summary>The route to sail; with <paramref name="goOn"/> the one that was stopped goes on with its rounds.</summary>
+        public void Load(TradeRoute route, int startStop = 0, bool goOn = false)
         {
+            _goOn = goOn && _route == route && !_finished;
             _route = route;
             _stop = Math.Max(0, Math.Min(startStop, route.Stops.Count - 1));
         }
@@ -94,8 +121,20 @@ namespace OpenVCO.Bots.Autopilot
             EndReason = "";
             Waiting = false;
             _fighting = false;
-            _moneyAtStart = c.See.Money;
-            RoundsDone = 0;
+            _idleStops = 0;
+            if (!_goOn)
+            {
+                _moneyAtStart = c.See.Money;
+                RoundsDone = 0;
+                _emptyRounds = 0;
+                _orderDone = _shipServed = _taskFailed = false;
+                _roundOpen = false;
+                _openPasses = 0;
+                _toFetch.Clear();
+            }
+            _refused.Clear();
+            _goOn = _finished = false;
+            _sailRefusalsSeen = c.Nav.SailRefusals;
             Begin(c, Step.Arrive);
             Note(c, $"route {_route?.Name} started at stop {_stop + 1}");
         }
@@ -107,6 +146,8 @@ namespace OpenVCO.Bots.Autopilot
             EndReason = "";
             Waiting = false;
             _fighting = false;
+            _sailRefusalsSeen = c.Nav.SailRefusals;
+            _idleStops = 0;
             Begin(c, _step == Step.Leave ? Step.Leave : Step.Arrive);
             Note(c, $"route {_route?.Name} resumed at stop {_stop + 1}");
         }
@@ -124,10 +165,14 @@ namespace OpenVCO.Bots.Autopilot
             _stepAt = c.Time;
         }
 
+        /// <summary>Stops in a row that had nothing to do.</summary>
+        private int _idleStops;
+
         private RouteStop CurrentStop => _route!.Stops[_stop];
 
         private BehaviourResult End(BotContext c, string why, bool done)
         {
+            _finished = true;
             EndReason = why;
             Status = why;
             Note(c, why);
@@ -144,6 +189,7 @@ namespace OpenVCO.Bots.Autopilot
             // ---- the sea on the way
             if (c.See.AtSea)
             {
+                _sailRefusalsSeen = c.Nav.SailRefusals;
                 BehaviourResult? sea = Sea(c);
                 if (sea != null) return sea.Value;
             }
@@ -157,7 +203,10 @@ namespace OpenVCO.Bots.Autopilot
             switch (_step)
             {
                 case Step.Arrive:
+                    if (QuestsOver(c)) return EndQuests(c);
                     PlanStop(c);
+                    _idleStops = _tasks.Count > 0 ? 0 : _idleStops + 1;
+                    if (_idleStops > _route.Stops.Count) return End(c, IdleReason, false);
                     Begin(c, Step.Errand);
                     return NextTask(c);
                 case Step.Errand:
@@ -165,21 +214,94 @@ namespace OpenVCO.Bots.Autopilot
                     return DoTask(c);
                 case Step.Leave:
                 {
+                    if (_roundOpen && !QuestWaits(c))
+                    {
+                        CountRound(c);
+                        if (RoundsOver(c) is { } over) return over;
+                    }
+                    if (QuestsOver(c)) return EndQuests(c);
                     _stop++;
                     if (_stop >= _route.Stops.Count)
                     {
                         _stop = 0;
-                        RoundsDone++;
-                        Note(c, $"round {RoundsDone} done, money {c.See.Money} ({(Profit >= 0 ? "+" : "")}{Profit})");
-                        if (_route.Rounds > 0 && RoundsDone >= _route.Rounds) return End(c, $"Route done: {RoundsDone} round(s), {(Profit >= 0 ? "+" : "")}{Profit} silver.", true);
-                        if (_route.StopWhenQuestsDone && _route.QuestIds.Any() && _route.QuestIds.All(id => Completed(c).Contains(id)))
-                            return End(c, "Route done: its quests are completed.", true);
+                        if (QuestWaits(c))
+                        {
+                            // a whole way round without handing them in: once more, then it is no use
+                            _openPasses = _roundOpen ? _openPasses + 1 : 0;
+                            if (_openPasses >= 2) return End(c, GoodsLeftReason, false);
+                            if (!_roundOpen) Note(c, "the round ends when the goods for its quests are handed in");
+                            _roundOpen = true;
+                        }
+                        else
+                        {
+                            CountRound(c);
+                            if (RoundsOver(c) is { } over) return over;
+                        }
                     }
                     Begin(c, Step.Arrive);
                     return BehaviourResult.Running;
                 }
             }
             return BehaviourResult.Running;
+        }
+
+        // ---- rounds -----------------------------------------------------------------------------------------------------
+
+        private void CountRound(BotContext c)
+        {
+            bool done = _orderDone || _shipServed && !_taskFailed;
+            _orderDone = _shipServed = _taskFailed = _roundOpen = false;
+            _openPasses = 0;
+            _emptyRounds = done ? 0 : _emptyRounds + 1;
+            if (done)
+            {
+                RoundsDone++;
+                Note(c, $"round {RoundsDone} done, money {c.See.Money} ({(Profit >= 0 ? "+" : "")}{Profit})");
+            }
+            else Note(c, $"no order carried out: the round does not count, money {c.See.Money} ({(Profit >= 0 ? "+" : "")}{Profit})");
+        }
+
+        private BehaviourResult? RoundsOver(BotContext c)
+        {
+            if (_emptyRounds >= EmptyRoundsMost) return End(c, EmptyReason, false);
+            if (_route!.Rounds > 0 && RoundsDone >= _route.Rounds) return End(c, $"Route done: {RoundsDone} round(s), {(Profit >= 0 ? "+" : "")}{Profit} silver.", true);
+            if (_route.StopWhenQuestsDone && _route.QuestIds.Any() && _route.QuestIds.All(id => Completed(c).Contains(id)))
+                return End(c, "Route done: its quests are completed.", true);
+            return null;
+        }
+
+        private IEnumerable<int> Ordered(OrderKind kind) => _route!.Stops.SelectMany(s => s.Orders).Where(o => o.Kind == kind).Select(o => o.QuestId);
+
+        /// <summary>Goods for a quest are aboard, or it was taken after its market was passed: the round is not over. Only for quests the
+        /// route hands in itself.</summary>
+        private bool QuestWaits(BotContext c)
+        {
+            HashSet<int> accepted = Accepted(c);
+            return Ordered(OrderKind.DeliverQuest).Any(id => accepted.Contains(id)
+                && (_toFetch.Contains(id) || QuestGoods(c, id) is { } goods && c.See.CountOf(goods) > 0));
+        }
+
+        /// <summary>The way back at the end of the last round: only what its quests still need.</summary>
+        private bool Homeward => _roundOpen && _route!.Rounds > 0 && RoundsDone + 1 >= _route.Rounds;
+
+        private bool QuestsOnly => _route!.QuestIds.Any() && !_route.Stops.Any(s => s.Orders.Any(o => o.Kind == OrderKind.Buy || o.Kind == OrderKind.Sell));
+
+        /// <summary>Not done yet, or offered again: the server marks every quest it would give now (repeatable ones by their waiting time).</summary>
+        private static bool CanTake(BotContext c, int quest) => !Completed(c).Contains(quest)
+            || QuestMarks.From(c.Client)?.Any(mark => mark.Quest == quest && mark.State == QuestMarks.Available) == true;
+
+        /// <summary>All the route has to do are quests, and each of them is done or refused.</summary>
+        private bool QuestsOver(BotContext c)
+        {
+            if (!QuestsOnly) return false;
+            HashSet<int> accepted = Accepted(c);
+            return _route!.QuestIds.All(id => !accepted.Contains(id) && (_refused.Contains(id) || !CanTake(c, id)));
+        }
+
+        private BehaviourResult EndQuests(BotContext c)
+        {
+            bool done = _route!.QuestIds.All(id => Completed(c).Contains(id));
+            return End(c, done ? QuestsDoneReason : NoQuestReason, done);
         }
 
         // ---- pirates and battles ---------------------------------------------------------------------------------------
@@ -262,19 +384,63 @@ namespace OpenVCO.Bots.Autopilot
             HashSet<int> accepted = Accepted(c);
             foreach (RouteOrder o in s.Orders.Where(o => o.Kind == OrderKind.DeliverQuest))
                 if (accepted.Contains(o.QuestId) && QuestGoods(c, o.QuestId) is { } goods && c.See.CountOf(goods) > 0) _tasks.Enqueue(new Task(Job.Deliver, o.QuestId));
-            foreach (RouteOrder o in s.Orders.Where(o => o.Kind == OrderKind.AcceptQuest))
-                if (!accepted.Contains(o.QuestId) && !Completed(c).Contains(o.QuestId)) _tasks.Enqueue(new Task(Job.Accept, o.QuestId));
-            if (s.Orders.Any(o => o.Kind == OrderKind.Buy || o.Kind == OrderKind.Sell || o.Kind == OrderKind.BuyForQuest)) _tasks.Enqueue(new Task(Job.Market));
+            foreach (RouteOrder o in s.Orders.Where(o => !Homeward && o.Kind == OrderKind.AcceptQuest))
+                if (!accepted.Contains(o.QuestId) && CanTake(c, o.QuestId)) _tasks.Enqueue(new Task(Job.Accept, o.QuestId));
+            bool fetch = s.Orders.Any(o => o.Kind == OrderKind.BuyForQuest && _toFetch.Contains(o.QuestId));
+            if (Homeward ? fetch || s.Orders.Any(o => o.Kind == OrderKind.Sell && c.See.CountOf(o.Goods) > 0)
+                : s.Orders.Any(o => o.Kind == OrderKind.Buy || o.Kind == OrderKind.Sell || o.Kind == OrderKind.BuyForQuest)) _tasks.Enqueue(new Task(Job.Market));
+            // on the way back the ship is served only where a voyage still follows
+            bool sails = !Homeward || fetch || _route!.Stops.Any(other => other != s && other.Orders.Any(o => o.Kind == OrderKind.DeliverQuest
+                && accepted.Contains(o.QuestId) && QuestGoods(c, o.QuestId) is { } load && c.See.CountOf(load) > 0));
             // provisions: counted from the bag against the crew's daily ration (the server's SupplyCost; SupplyDay is only
             // recomputed when the stock changes, so a fresh login read the default 10 days and never restocked)
-            if (ProvisionDays > 0 && ProvisionsNeeded(c) > 0) _tasks.Enqueue(new Task(Job.Provisions));
+            if (sails && ProvisionDays > 0 && ProvisionsNeeded(c) > 0) _tasks.Enqueue(new Task(Job.Provisions));
             int repairBelow = s.RepairBelow > 0 ? s.RepairBelow : _route!.RepairBelow;
-            if (repairBelow > 0 && (Supplies.Percent(c, SupplyKind.Hull) < repairBelow || Gear.ShipArmourWorn(c))) _tasks.Enqueue(new Task(Job.Repair));
-            Note(c, $"stop {_stop + 1} {s.Name}: " + (_tasks.Count > 0 ? string.Join(", ", _tasks) : "nothing to do"));
+            if (sails && repairBelow > 0 && (Supplies.Percent(c, SupplyKind.Hull) < repairBelow || Gear.ShipArmourWorn(c))) _tasks.Enqueue(new Task(Job.Repair));
+            Note(c, $"stop {_stop + 1} {s.Name}: " + (_tasks.Count > 0 ? _tasks.Count + " to do" : "nothing to do"));
+            if (_tasks.Count > 0) c.Log("route tasks: " + string.Join(", ", _tasks));
         }
 
-        private BehaviourResult NextTask(BotContext c)
+        /// <summary>After the other hand-ins, before the market.</summary>
+        private void TakeAgain(int quest)
         {
+            List<Task> rest = _tasks.ToList();
+            int at = rest.FindIndex(t => t.Job != Job.Deliver);
+            rest.Insert(at < 0 ? rest.Count : at, new Task(Job.Accept, quest));
+            _tasks.Clear();
+            foreach (Task t in rest) _tasks.Enqueue(t);
+        }
+
+        private BehaviourResult NextTask(BotContext c, bool worked = false)
+        {
+            if (_task != null)
+            {
+                if (_task.Job == Job.Accept)
+                {
+                    if (worked) _refused.Remove(_task.Quest);
+                    else _refused.Add(_task.Quest);
+                    // nothing to buy or to sail for
+                    if (QuestsOver(c)) _tasks.Clear();
+                }
+                // a quest route that finds nothing to buy has done nothing there
+                bool idle = worked && _task.Job == Job.Market && QuestsOnly && !_traded;
+                if (!worked) _taskFailed = true;
+                else if (idle) { }
+                else if (_task.Job == Job.Repair || _task.Job == Job.Provisions) _shipServed = true;
+                else _orderDone = true;
+                if (worked && _task.Job == Job.Market) _toFetch.ExceptWith(CurrentStop.Orders.Where(o => o.Kind == OrderKind.BuyForQuest).Select(o => o.QuestId));
+                if (worked && _task.Job == Job.Deliver)
+                {
+                    // the round just ended here: the rest of this stop belongs to the next one
+                    bool newRound = _roundOpen && !Homeward && !QuestWaits(c);
+                    if (newRound) CountRound(c);
+                    if (QuestsOver(c)) _tasks.Clear();
+                    // one that can be repeated is taken again here while a round is left for it
+                    else if ((newRound || _route!.Rounds == 0 || RoundsDone + 1 < _route.Rounds) && CurrentStop.Orders.Any(o => o.Kind == OrderKind.AcceptQuest && o.QuestId == _task.Quest)
+                        && Completed(c).Contains(_task.Quest) && !Accepted(c).Contains(_task.Quest) && CanTake(c, _task.Quest))
+                        TakeAgain(_task.Quest);
+                }
+            }
             EndErrand();
             if (_tasks.Count == 0)
             {
@@ -283,10 +449,11 @@ namespace OpenVCO.Bots.Autopilot
                 return BehaviourResult.Running;
             }
             _task = _tasks.Dequeue();
+            if (_task.Quest != 0) QuestName(c, _task.Quest);   // Describe names it from here on
             AtlasNpc? npc = NpcFor(c, _task);
             if (npc == null)
             {
-                Note(c, $"stop {_stop + 1}: no NPC for {_task} in port {CurrentStop.Port}");
+                Note(c, $"stop {_stop + 1}: no NPC for {Describe(_task)} in port {CurrentStop.Name}");
                 return NextTask(c);
             }
             BeginErrand(npc);
@@ -335,7 +502,9 @@ namespace OpenVCO.Bots.Autopilot
                         ready = () => QuestOption(c, task.Quest) > 0 || MoreOption(c) > 0 || c.Time - _stepAt > 20;
                         break;
                     case Job.Repair:
-                        option = v => v.OptionContaining("Repair hull");
+                        // the order itself is a command: choosing the option would ask the player for the price, and the
+                        // question stayed open on his screen after the repair
+                        option = v => RepairOption(v) > 0 ? JustTalk : 0;
                         ready = null;
                         break;
                     default:
@@ -346,7 +515,10 @@ namespace OpenVCO.Bots.Autopilot
                 BehaviourResult r = Errand(c, option, ready);
                 if (r == BehaviourResult.Failed)
                 {
-                    Note(c, $"stop {_stop + 1}: {task} failed (cannot reach or talk to {ErrandNpc?.Name})");
+                    Note(c, $"stop {_stop + 1}: {Describe(task)} failed (cannot reach or talk to {ErrandNpc?.Name})");
+                    // the ship does not leave port: the other stops are no nearer, and the rounds would run through without a voyage
+                    if (c.See.OnLand && c.See.ShipWrecked) return End(c, WreckReason, false);
+                    if (c.See.OnLand && c.Nav.SailRefusals - _sailRefusalsSeen >= 3) return End(c, StuckReason, false);
                     return NextTask(c);
                 }
                 if (r == BehaviourResult.Done)
@@ -370,7 +542,7 @@ namespace OpenVCO.Bots.Autopilot
                     bool done = Completed(c).Contains(task.Quest) && !Accepted(c).Contains(task.Quest);
                     Note(c, done ? $"quest {QuestName(c, task.Quest)} completed" : $"quest {QuestName(c, task.Quest)}: delivered, {QuestProgress(c, task.Quest)}/{QuestCount(c, task.Quest)} so far ({c.See.CountOf(goods)} still aboard)");
                     CloseDialogue(c, ErrandNpc!.Id);
-                    return NextTask(c);
+                    return NextTask(c, worked: true);
                 }
                 case Job.Accept:
                 {
@@ -405,8 +577,9 @@ namespace OpenVCO.Bots.Autopilot
                     if (Accepted(c).Contains(task.Quest))
                     {
                         Note(c, $"accepted quest {QuestName(c, task.Quest)}");
+                        if (Ordered(OrderKind.BuyForQuest).Contains(task.Quest)) _toFetch.Add(task.Quest);
                         CloseDialogue(c, ErrandNpc!.Id);
-                        return NextTask(c);
+                        return NextTask(c, worked: true);
                     }
                     if (c.Time - _stepAt > 6)
                     {
@@ -428,7 +601,7 @@ namespace OpenVCO.Bots.Autopilot
                     if (c.Time - _stepAt < 2) return BehaviourResult.Running;
                     Note(c, $"repaired the ship ({Supplies.Percent(c, SupplyKind.Hull)} % hull)");
                     CloseDialogue(c, ErrandNpc!.Id);
-                    return NextTask(c);
+                    return NextTask(c, worked: true);
                 case Job.Provisions:
                     return Provisions(c);
                 default:
@@ -438,9 +611,9 @@ namespace OpenVCO.Bots.Autopilot
 
         private string Describe(Task t) => t.Job switch
         {
-            Job.Deliver => "delivering " + QuestNameOrId(t.Quest),
-            Job.Accept => "taking " + QuestNameOrId(t.Quest),
-            Job.Market => _step == Step.Errand ? "going to the market" : "trading",
+            Job.Deliver => "handing in " + QuestNameOrId(t.Quest),
+            Job.Accept => "asking for the quest " + QuestNameOrId(t.Quest),
+            Job.Market => _step == Step.Errand ? "going to the market" : "trading at the market",
             Job.Provisions => "buying provisions",
             _ => "repairing the ship",
         };
@@ -481,10 +654,11 @@ namespace OpenVCO.Bots.Autopilot
                             left -= n;
                         }
                     }
+                    _traded = false;
                     _buys.Clear();
                     // quest goods first (they have a deadline of sorts), then the trade orders
                     _buys.AddRange(s.Orders.Where(o => o.Kind == OrderKind.BuyForQuest));
-                    _buys.AddRange(s.Orders.Where(o => o.Kind == OrderKind.Buy));
+                    if (!Homeward) _buys.AddRange(s.Orders.Where(o => o.Kind == OrderKind.Buy));
                     _buyIndex = 0;
                     _trade = Trade.NextBuy;
                     _stepAt = c.Time;
@@ -528,7 +702,7 @@ namespace OpenVCO.Bots.Autopilot
                     }
                     _trade = Trade.Done;
                     CloseDialogue(c, ErrandNpc!.Id);
-                    return NextTask(c);
+                    return NextTask(c, worked: true);
                 }
                 case Trade.Asking:
                 {
@@ -565,6 +739,7 @@ namespace OpenVCO.Bots.Autopilot
                         Note(c, $"the purchase of {_buyGoods} did not arrive (hold or purse full)");
                         _failedGoods.Add(_buyGoods);
                     }
+                    else _traded = true;
                     // more of the same in another lot (99 per purchase) while the hold and the purse allow
                     if (landed && _buyWant > 0)
                     {
@@ -576,7 +751,7 @@ namespace OpenVCO.Bots.Autopilot
                 }
             }
             CloseDialogue(c, ErrandNpc!.Id);
-            return NextTask(c);
+            return NextTask(c, worked: true);
         }
 
         /// <summary>Meals of the crew in a game day: the server feeds it every 30 s (seanpcs.json SupplyMealSeconds) of a
@@ -605,14 +780,18 @@ namespace OpenVCO.Bots.Autopilot
                     for (int left = need; left > 0; left -= 99) asked += Shopping.Buy(c, ProvisionItem, Math.Min(left, 99));
                     Note(c, $"bought {asked} provisions ({ProvisionDays} days for the crew)");
                 }
-                else if (need > 0) Note(c, "no provisions on sale here");
+                else if (need > 0)
+                {
+                    Note(c, "no provisions on sale here");
+                    _taskFailed = true;
+                }
                 _trade = Trade.Done;
                 _stepAt = c.Time;
                 return BehaviourResult.Running;
             }
             if (c.Time - _stepAt < 1.5) return BehaviourResult.Running;
             CloseDialogue(c, ErrandNpc!.Id);
-            return NextTask(c);
+            return NextTask(c, worked: true);
         }
 
         private void NotePrices(BotContext c)
@@ -650,6 +829,10 @@ namespace OpenVCO.Bots.Autopilot
         {
             NpcDialogueMessage? dialogue = c.World.Dialogue;
             if (dialogue == null || ErrandNpc == null || dialogue.ObjectId != ErrandNpc.Id || !c.Atlas.Quests.TryGetValue(id, out AtlasQuest? q)) return 0;
+            // by the server's number for it: the titles come in the player's language. Only when this page of the list shows it
+            // (the marks can be a moment older than the dialogue); an older server sends no number.
+            int number = QuestMarks.From(c.Client)?.FirstOrDefault(m => m.State == QuestMarks.Available && m.Quest == id && m.Npc == dialogue.ObjectId)?.Option ?? 0;
+            if (number > 0) return QuestDialogue.Offers(dialogue, number) ? number : 0;
             return QuestDialogue.Task(dialogue, text => QuestDialogue.IsTitle(text, q.Name) || (q.Name.Length == 0 && text == "Task " + id));
         }
 

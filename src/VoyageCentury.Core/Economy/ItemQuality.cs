@@ -45,17 +45,20 @@ public static class ItemQuality
     };
 
     /// <summary>
-    /// A crafted copy's bonus (the players' rule, RecipeRules): up to one point per BonusLevelsPerPoint skill levels above the
-    /// recipe's, rolled evenly from 0, capped at BonusMax; null when none rolled or the product has no bonus stat.
+    /// A crafted copy's bonus (FineWorkRules, the players' and the bots' rule): at least one point, and by the crafter's lead over the
+    /// recipe a chance of more; null when the product has no bonus stat.
     /// </summary>
-    public static Dictionary<string, int>? RollCraftBonus(RecipeRules rules, string product, int skillLevel, int recipeLevel, Random random)
+    public static Dictionary<string, int>? RollCraftBonus(FineWorkRules rules, string product, int skillLevel, int recipeLevel, Random random)
     {
         string stat = BonusStat(product);
-        if (stat.Length == 0 || rules.BonusLevelsPerPoint <= 0) return null;
-        int most = Math.Min(rules.BonusMax, Math.Max(0, skillLevel - recipeLevel) / rules.BonusLevelsPerPoint);
-        int points = most > 0 ? random.Next(most + 1) : 0;
+        if (stat.Length == 0) return null;
+        int points = rules.Roll(ItemCatalog.Number(product, stat), skillLevel, recipeLevel, random);
         return points > 0 ? new Dictionary<string, int> { [stat] = points } : null;
     }
+
+    /// <summary>The most a crafter of this skill can add to the product (0 = the product has no bonus stat).</summary>
+    public static int MostCraftBonus(FineWorkRules rules, string product, int skillLevel, int recipeLevel)
+        => BonusStat(product) is { Length: > 0 } stat ? rules.Most(ItemCatalog.Number(product, stat), skillLevel, recipeLevel) : 0;
 
     /// <summary>The copy differs from a plain new one (a crafted bonus or wear).</summary>
     public static bool Distinct(ItemStack? copy)
@@ -63,7 +66,7 @@ public static class ItemQuality
 
     /// <summary>More pieces of an article go onto this stack: a plain one of the same article and origin. Found goods never mix with
     /// others (FoundGoods), so nobody's full-price pieces lose value and no found piece gains any.</summary>
-    public static bool TakesMore(ItemStack held, string name, bool found) => held.Name == name && held.Found == found && !Distinct(held);
+    public static bool TakesMore(ItemStack held, string name, bool found) => held.Name == name && held.Found == found && held.SellsFor == 0 && !Distinct(held);
 
     /// <summary>Value factor of the bonus alone (1 = none): the product of ((stat + bonus) / stat) ^ exponent, uncapped.</summary>
     public static double BonusFactor(string item, IReadOnlyDictionary<string, int>? bonus)
@@ -109,7 +112,8 @@ public static class ItemQuality
         var parts = new List<string>();
         if (bonus != null && bonus.Any(b => b.Value != 0))
             parts.Add("Fine work, " + string.Join(", ", bonus.Where(b => b.Value != 0)
-                .Select(b => $"{(b.Value > 0 ? "+" : "")}{b.Value.ToString(CultureInfo.InvariantCulture)} {(b.Key == "AddAT" ? "attack" : b.Key == "AddDF" ? "defence" : b.Key)}")));
+                .Select(b => b.Key is "AddAT" or "AddDF" ? $"{(b.Value > 0 ? "+" : "")}{b.Value.ToString(CultureInfo.InvariantCulture)} {(b.Key == "AddAT" ? "attack" : "defence")}"
+                    : OpenVCO.Formats.I18n.GearPoints.Say(b.Key, b.Value, text => text)).Where(words => words.Length > 0)));
         if ((wear > 0 || maxLoss > 0) && ItemCatalog.Number(item, "DFGMax") > 0)
             parts.Add($"worn {ConditionPercent(item, wear, maxLoss).ToString(CultureInfo.InvariantCulture)} %");
         return string.Join(", ", parts);

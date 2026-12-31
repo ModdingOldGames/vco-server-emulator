@@ -22,6 +22,8 @@ public sealed partial class CharacterRecord
     /// profession is optional: a player who abandons or ignores the task is not given it again.
     /// </summary>
     public bool ProfessionLineStarted { get; set; }
+    /// <summary>Verne's stories the captain dropped from the Voyage Log: not added by themselves again (ClientSession.VerneStories).</summary>
+    public HashSet<int> DroppedStories { get; set; } = [];
     /// <summary>
     /// Vocation (profession) experience in all, from which WorkLevel is read (GameRules.Vocation). -1 = not counted yet: a
     /// record from before the vocation system gets it from its skills' experience on first use (VocationRules.Migrated).

@@ -106,6 +106,8 @@ public sealed partial class Generator
             // Prefer a key the server already knows (several keys can share an English name).
             if (!_nameToKey.TryGetValue(n, out string? old) || (!KnownItem(old) && KnownItem(key))) _nameToKey[n] = key;
         }
+        // "Cashmere" is the namelist's English for the seed slot of Fine Wool (see FineWool): whoever names it means Fine Wool
+        if (_client.Names.ContainsKey(FineWool)) _nameToKey[ItemNorm("Cashmere")] = FineWool;
         if (_client.Exists("ini/window/stuff.ini"))
             foreach (IniEntry entry in _client.Ini("ini/window/stuff.ini").Sections.SelectMany(s => s.Entries))
             {
@@ -117,6 +119,12 @@ public sealed partial class Generator
     /// <summary>The herb sage: the namelist's English calls it "Affine Cudweed" and gives the word "Sage" to IDName00006670, a wise
     /// man. The Chinese recipe of IDName00003637 (window_template/makingitem.ini) names the herb [high].</summary>
     private const string SageHerb = "IDName00000255";
+
+    /// <summary>Fine Wool, the level 6 textile. The Chinese namelist calls it 羊绒 and gives IDName00004417, "Cashmere" in English,
+    /// the name 羊绒种子: the seed slot of the same textile, as IDName00004415 is Wool's; neither is an article. The Snail drop
+    /// lists of Goat and Bellwether and the Level 6 Cloth of makingitem.ini say 羊绒 [high: 0.70 mapped.ini]; BBO live gave Fine Wool
+    /// in 14 of 87 parcels of Bellwethers and "Cashmere" in none of 171 of Goats and Bellwethers (docs/bbo-ingest-1229.md).</summary>
+    private const string FineWool = "IDName00000250";
 
     private bool KnownItem(string key) => HandHasGoods(key) || HandHasProps(key) || _goods.ContainsKey(key);
 
@@ -439,7 +447,9 @@ public sealed partial class Generator
                 {
                     // the second pass takes only materials that are real articles by then (no generic stand-in for a quest weapon)
                     if (aliases != null) { unknownMaterials[phrase] = unknownMaterials.GetValueOrDefault(phrase) + 1; ok = false; continue; }
-                    EnsureItem(key, 190101, 50, "Material", 11, 1, "recipe material without other data: generic photo and price [low]");
+                    // Fine Wool is a monster's drop first (BuildResearchLoot): its picture and price come from there
+                    if (key == FineWool) EnsureItem(key, 170318, 27, "Material", 11, 1, $"{MonsterDropSource}; photo of Hide [low]; price 15+12*L [low]");
+                    else EnsureItem(key, 190101, 50, "Material", 11, 1, "recipe material without other data: generic photo and price [low]");
                 }
                 IngredientOut? same = ingredients.FirstOrDefault(i => i.Name == key);
                 if (same != null) same.Amount += amount;

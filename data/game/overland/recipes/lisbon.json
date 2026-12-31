@@ -1,0 +1,50 @@
+[
+  {
+    "Name": "OVR1811",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 170107,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 14,
+    "Ingredients": [
+      {
+        "Name": "IDName00003418",
+        "Amount": 2,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003434",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR1805",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): candied orange of Lisbon"
+  },
+  {
+    "Name": "OVR1812",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 191702,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 14,
+    "Ingredients": [
+      {
+        "Name": "OVR1810",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003437",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR1806",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): cod in oil of Lisbon"
+  }
+]

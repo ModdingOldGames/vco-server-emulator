@@ -1,0 +1,50 @@
+[
+  {
+    "Name": "OVR13712",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 170208,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 34,
+    "Ingredients": [
+      {
+        "Name": "OVR13711",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003434",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR13704",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): ginseng tonic of Seoul"
+  },
+  {
+    "Name": "OVR13713",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 170210,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 34,
+    "Ingredients": [
+      {
+        "Name": "IDName00003411",
+        "Amount": 2,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003434",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR13705",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): scorched-rice water of Seoul"
+  }
+]

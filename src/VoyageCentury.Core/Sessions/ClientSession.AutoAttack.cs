@@ -76,6 +76,8 @@ public sealed partial class ClientSession
         // a click on the corpse whose spoils wait walks over to it; a new fight shows any spoils kept back at once
         if (Context.World.Monster(monster, Copy).Dead) { if (WalkToCorpse(monster)) return; }
         else ReleaseHeldSpoils();
+        BreakOffCraft("fight");
+        DrawWeapons();
         SwiftStrideFightBegins();
         bool changed = _autoAttack != monster;
         _autoAttackPlayer = null;
@@ -100,6 +102,8 @@ public sealed partial class ClientSession
     {
         if (AtSea || Hp <= 0 || Mover == null || target == this) return;
         ReleaseHeldSpoils();
+        BreakOffCraft("fight");
+        DrawWeapons();
         SwiftStrideFightBegins();
         bool changed = _autoAttackPlayer != target;
         _autoAttack = null;
@@ -162,6 +166,12 @@ public sealed partial class ClientSession
         float reach = AttackReach;
         if (distance > reach)
         {
+            // told to stay: it lets the target go rather than leave its place
+            if (HoldsPlace)
+            {
+                if (!TryOffHandShot(monster, state, distance) && !ReachesFromHere(distance)) StopAutoAttack();
+                return;
+            }
             if (distance > Math.Max(Rule.Combat.ChaseLimit, _chaseReach))
             {
                 PromptOnce("The target is too far away.");

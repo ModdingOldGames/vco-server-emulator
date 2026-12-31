@@ -102,6 +102,8 @@ public sealed partial class ClientSession
             // a ship that is after one of us, but only near the captain: a bot stayed behind with it while he sailed on (SEA-11)
             return Sea.SeenBy(this).FirstOrDefault(s => !s.Dead && !s.Gone && s.Target?.Team == team && Near(team.Leader, s))?.Definition.Id ?? 0;
         }
+        // told to stay it joins no fight: its only target is the one it is striking back at
+        if (HoldsPlace) return AutoAttackTarget;
         // a bounty target the captain is only walking up to is not a bot's business yet (BountyTarget.Sees)
         int target = team.Leader.AutoAttackTarget;
         // nor is a city guard: a captain who attacks the law does it alone

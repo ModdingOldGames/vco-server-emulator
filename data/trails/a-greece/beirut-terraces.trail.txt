@@ -1,0 +1,151 @@
+# Beirut 8, A Leopard with Four Left Feet: stone terraces at dusk, a goat fold with a hut, paw prints along the wall
+use ../pieces.txt
+use pieces.txt
+trail 1991208 beirut-terraces
+title The Goat Fold on the Terraces
+size 60 60
+seed 7408
+climate east-mediterranean
+hour 18.9
+haze 0.22
+shadow 0.8
+music 1006_1.ogg
+sound SE4055 0 6 40
+state fight off|on|won
+state prints left|four
+hills 0.25 10
+terraces 12 1.3 8 3 start=8
+hump -28 10 18 5
+far 30
+level 0 2 8 soft=4
+layer turf SCENE/ylsd011.bmp metres=5 tint=0.95,1.02,0.78
+layer earth SCENE/JQ005.bmp metres=2.6 patch=8,0.35
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.75,1.15 side=yes
+spot earth 0 3 7 share=0.8
+path 3 : -4 -34 | -3 -22 | -2 -11 | 0 -3 | 0 2
+set hut -6.6 7.4 turn=155
+  box SCENE/024/001/kxj030.bmp 0 -0.6 0 4.6 3.2 3.8 metres=3 tint=1.8,1.75,1.6
+  box SCENE/JQ005.bmp 0 2.6 0 5.1 0.35 4.3 rough=0.05 metres=2 tint=0.95,0.85,0.7 block=no
+  box SCENE/wood_c0.bmp -1.8 2.42 2.05 0.14 0.14 0.5 tint=0.6,0.76,0.82 block=no
+  box SCENE/wood_c0.bmp -1 2.42 2.05 0.14 0.14 0.5 tint=0.6,0.76,0.82 block=no
+  box SCENE/wood_c0.bmp -0.2 2.42 2.05 0.14 0.14 0.5 tint=0.6,0.76,0.82 block=no
+  box SCENE/wood_c0.bmp 0.6 2.42 2.05 0.14 0.14 0.5 tint=0.6,0.76,0.82 block=no
+  box SCENE/wood_c0.bmp 1.4 2.42 2.05 0.14 0.14 0.5 tint=0.6,0.76,0.82 block=no
+  arch SCENE/JQ004.bmp SCENE/ays030.bmp -0.828 -0.05 1.92 1.05 1.95 0.12 stones=0.2
+  box SCENE/night.bmp 1.4 1.5 1.91 0.6 0.7 0.04 block=no
+  box SCENE/wood_c0.bmp 1.4 1.45 1.95 0.8 0.08 0.12 tint=0.6,0.76,0.82 block=no
+  lamp fire 1.4 1.8 2.6 5 0.8
+end
+wall SCENE/024/001/kxj030.bmp 0.5 1.1 tint=1.8,1.75,1.6 : 2.2 8.2 | 8 8.6 | 11.6 6 | 11.8 1.8 | 9.6 -1.4
+wall SCENE/024/001/kxj030.bmp 0.5 1.1 tint=1.8,1.75,1.6 : 2.2 8.2 | 1.6 6.2
+wall SCENE/024/001/kxj030.bmp 0.5 0.9 tint=1.8,1.75,1.6 : -10 9.8 | -16 9 | -24 9.6
+set prints 4.2 4.6 turn=60
+  box SCENE/JQ005.bmp -0.04 0.02 -1.9 0.24 0.03 0.21 turn=-8 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp -0.157 0.02 -1.785 0.09 0.03 0.105 turn=-8 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp -0.098 0.02 -1.737 0.09 0.03 0.105 turn=-8 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp -0.029 0.02 -1.727 0.09 0.03 0.105 turn=-8 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp 0.041 0.02 -1.757 0.09 0.03 0.105 turn=-8 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp 0.06 0.02 -1.28 0.24 0.03 0.21 turn=5 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp -0.028 0.02 -1.142 0.09 0.03 0.105 turn=5 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp 0.04 0.02 -1.108 0.09 0.03 0.105 turn=5 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp 0.11 0.02 -1.114 0.09 0.03 0.105 turn=5 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp 0.171 0.02 -1.159 0.09 0.03 0.105 turn=5 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp -0.04 0.02 -0.66 0.24 0.03 0.21 turn=2 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp -0.135 0.02 -0.527 0.09 0.03 0.105 turn=2 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp -0.069 0.02 -0.489 0.09 0.03 0.105 turn=2 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp 0.001 0.02 -0.491 0.09 0.03 0.105 turn=2 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp 0.064 0.02 -0.534 0.09 0.03 0.105 turn=2 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp 0.06 0.02 -0.04 0.24 0.03 0.21 turn=-1 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp -0.042 0.02 0.088 0.09 0.03 0.105 turn=-1 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp 0.022 0.02 0.129 0.09 0.03 0.105 turn=-1 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp 0.092 0.02 0.131 0.09 0.03 0.105 turn=-1 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp 0.158 0.02 0.092 0.09 0.03 0.105 turn=-1 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp -0.04 0.02 0.58 0.24 0.03 0.21 turn=-4 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp -0.149 0.02 0.703 0.09 0.03 0.105 turn=-4 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp -0.087 0.02 0.747 0.09 0.03 0.105 turn=-4 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp -0.017 0.02 0.752 0.09 0.03 0.105 turn=-4 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp 0.051 0.02 0.717 0.09 0.03 0.105 turn=-4 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp 0.06 0.02 1.2 0.24 0.03 0.21 turn=-7 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp -0.055 0.02 1.317 0.09 0.03 0.105 turn=-7 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp 0.005 0.02 1.364 0.09 0.03 0.105 turn=-7 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp 0.074 0.02 1.373 0.09 0.03 0.105 turn=-7 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp 0.143 0.02 1.341 0.09 0.03 0.105 turn=-7 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp -0.04 0.02 1.82 0.24 0.03 0.21 turn=6 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp -0.126 0.02 1.96 0.09 0.03 0.105 turn=6 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp -0.057 0.02 1.993 0.09 0.03 0.105 turn=6 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp 0.013 0.02 1.985 0.09 0.03 0.105 turn=6 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp 0.073 0.02 1.939 0.09 0.03 0.105 turn=6 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=left
+  box SCENE/JQ005.bmp 0.3 0.02 -1.4 0.24 0.03 0.21 turn=-7 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.185 0.02 -1.283 0.09 0.03 0.105 turn=-7 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.245 0.02 -1.236 0.09 0.03 0.105 turn=-7 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.314 0.02 -1.227 0.09 0.03 0.105 turn=-7 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.383 0.02 -1.259 0.09 0.03 0.105 turn=-7 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.7 0.02 -1.04 0.24 0.03 0.21 turn=6 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.614 0.02 -0.9 0.09 0.03 0.105 turn=6 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.683 0.02 -0.867 0.09 0.03 0.105 turn=6 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.753 0.02 -0.875 0.09 0.03 0.105 turn=6 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.813 0.02 -0.921 0.09 0.03 0.105 turn=6 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.3 0.02 -0.68 0.24 0.03 0.21 turn=5 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.212 0.02 -0.542 0.09 0.03 0.105 turn=5 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.28 0.02 -0.508 0.09 0.03 0.105 turn=5 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.35 0.02 -0.514 0.09 0.03 0.105 turn=5 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.411 0.02 -0.559 0.09 0.03 0.105 turn=5 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.7 0.02 -0.32 0.24 0.03 0.21 turn=4 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.609 0.02 -0.183 0.09 0.03 0.105 turn=4 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.677 0.02 -0.148 0.09 0.03 0.105 turn=4 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.747 0.02 -0.153 0.09 0.03 0.105 turn=4 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.809 0.02 -0.197 0.09 0.03 0.105 turn=4 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.3 0.02 0.04 0.24 0.03 0.21 turn=3 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.207 0.02 0.175 0.09 0.03 0.105 turn=3 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.274 0.02 0.212 0.09 0.03 0.105 turn=3 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.344 0.02 0.208 0.09 0.03 0.105 turn=3 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.407 0.02 0.165 0.09 0.03 0.105 turn=3 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.7 0.02 0.4 0.24 0.03 0.21 turn=2 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.605 0.02 0.533 0.09 0.03 0.105 turn=2 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.671 0.02 0.571 0.09 0.03 0.105 turn=2 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.741 0.02 0.569 0.09 0.03 0.105 turn=2 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.804 0.02 0.526 0.09 0.03 0.105 turn=2 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.3 0.02 0.76 0.24 0.03 0.21 turn=1 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.202 0.02 0.892 0.09 0.03 0.105 turn=1 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.268 0.02 0.931 0.09 0.03 0.105 turn=1 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.338 0.02 0.929 0.09 0.03 0.105 turn=1 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.402 0.02 0.888 0.09 0.03 0.105 turn=1 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.7 0.02 1.12 0.24 0.03 0.21 turn=0 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.6 0.02 1.25 0.09 0.03 0.105 turn=0 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.665 0.02 1.29 0.09 0.03 0.105 turn=0 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.735 0.02 1.29 0.09 0.03 0.105 turn=0 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+  box SCENE/JQ005.bmp 0.8 0.02 1.25 0.09 0.03 0.105 turn=0 metres=0.6 tint=0.35,0.3,0.28 block=no when=prints=four
+end
+set drum 9.8 4.6 turn=280
+  lathe SCENE/ays022.bmp 0 0 0 sides=14 metres=0.9 tint=1.1,0.95,0.8 : 0.16 0 | 0.3 0.2 | 0.33 0.45 | 0.26 0.62
+  lathe SCENE/ays004.bmp 0 0.6 0 sides=14 metres=0.8 tint=1.5,1.35,1.1 block=no : 0.28 0 | 0.28 0.05 | 0 0.05
+  box SCENE/br016.bmp 0.02 0.65 0 0.02 0.4 0.02 lean=20 tint=1.4,1.2,0.8 block=no
+  box SCENE/ays030.bmp 0.62 0.06 0.1 0.28 0.1 0.3 turn=20 rough=0.03 metres=0.4 tint=1.3,1.1,0.85 block=no
+  box SCENE/ays030.bmp 0.53 0.08 0.32 0.07 0.09 0.12 turn=20 metres=0.4 tint=1.3,1.1,0.85 block=no
+  box SCENE/ays030.bmp 0.62 0.08 0.32 0.07 0.09 0.12 turn=20 metres=0.4 tint=1.3,1.1,0.85 block=no
+  box SCENE/ays030.bmp 0.71 0.08 0.32 0.07 0.09 0.12 turn=20 metres=0.4 tint=1.3,1.1,0.85 block=no
+end
+prop 4000572 7.6 6.6 scale=0.8 block=no
+prop leafy 12.6 9.6 scale=0.42 tint=0.92,0.95,0.8
+prop leafy -12 5 scale=0.5 tint=0.92,0.95,0.8
+rocks SCENE/JQ008.bmp 22 0.3 1.2 0 0 27 keep=1 metres=1.6 tint=1.2,1.18,1.1
+scatter pine-broad,leafy,pine 18 0 0 36 beyond=17 keep=3.5 apart=5 size=0.35,0.7
+scatter pine-broad,pine-tall,poplar,pine 26 0 0 62 beyond=26 keep=4 apart=5.5 steep=0.8 size=0.75,1.2
+scatter broom,shrub,oleander 18 0 0 28 beyond=11 keep=3 apart=2.5 size=0.5,1
+scatter 4000553,4000548,4000549 45 0 0 24 keep=2 apart=1 size=0.45,0.85 block=no
+grass 4 1.8 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,earth,cliff patch=6,0.66 tint=1.0,1.08,0.82
+scatter leafy 12 0 0 38 beyond=20 keep=3.5 apart=5 size=0.26,0.42 tint=0.92,0.95,0.8
+place entrance -3 -20 5
+place packmaster -5.4 -11 35
+place asma -3.6 4.2 150
+place goat 7.4 4.4 220
+place hamza 1.4 2.6 200
+foe hamza 1.4 2.6 200
+foe foe2 4.0 0.6 230
+foe foe3 -1.4 0.0 150
+foe foe4 6.4 -1.8 250
+foe foe5 -6 0.4 120
+thing tracks 4.2 4.8 1.2 kind=look
+thing drum 9.0 4.4 1.0 kind=look
+fight 0 -1 8

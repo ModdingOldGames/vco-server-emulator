@@ -71,6 +71,11 @@ public sealed class LandCollisionTests
     }
 
     /// <summary>Follows the server's position of the session until it stops; returns every sample.</summary>
+    private T OnServer<T>(Func<T> read)
+    {
+        lock (World.Sync) return read();
+    }
+
     private async Task<List<(float X, float Z)>> TrackAsync(GameClient client, TimeSpan limit)
     {
         var samples = new List<(float X, float Z)>();
@@ -133,7 +138,11 @@ public sealed class LandCollisionTests
         (float tx, float tz) = Along(150f, 220f);
         Assert.Null(grid.NearestWalkable(tx, tz, 24));
         client.MoveTo(tx, tz);
-        List<(float X, float Z)> track = await TrackAsync(client, TimeSpan.FromSeconds(40));
+        // the click lies 150 degrees off her bow: she first turns at her own rate (5 degrees a second for the starter ship), so
+        // the time allowed is a full circle at that rate and the way to the coast, and she must have stopped by then
+        double allowed = OnServer(() => 3600.0 / Session(client).ManoeuvreSettings().TurnRate + 76.0 / Session(client).ShipSpeed);
+        List<(float X, float Z)> track = await TrackAsync(client, TimeSpan.FromSeconds(allowed));
+        Assert.True(OnServer(() => Session(client).RouteLegsLeft == 0 && Session(client).Mover!.SecondsLeft <= 0f), $"still under way after {allowed:F0} s");
         (float ex, float ez) = track[^1];
         float sailed = MathF.Sqrt((ex - StartX) * (ex - StartX) + (ez - StartZ) * (ez - StartZ));
         _output.WriteLine($"stopped at ({ex:F1}, {ez:F1}) after {sailed:F1} units, {track.Count} samples");

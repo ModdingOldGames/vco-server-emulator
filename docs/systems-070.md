@@ -124,7 +124,7 @@ item-mall practice scrolls only, so the server gives no practice experience (doc
 A fleet is a named group of up to **20** captains under one captain, founded **inside a guild** for **100,000** silver (the
 fleet's first fund), at most **10 fleets a guild**; every day at **20:00** the fund pays **10,000** upkeep, and a fleet that
 could not pay **3 days** in a row disbands (research-070 secF #0, vc.woniu.com/jjzl/jd.html [high];
-`Systems070Directory.TickFleets`). Separate from the own-ships fleet window. Words [RE formats]: `AskFleetOpen <fleet>` (captain: toggles recruiting; without a fleet the text twin founds one),
+`Systems070Directory.TickFleets`). Separate from the own-ships fleet window. Words [RE formats]: `AskFleetOpen <fleet>` (captain: toggles recruiting; without a fleet the text twin founds one, after a yes to the price),
 `JoinFleet <name>` (apply; no name = the fleet list window), `AskFleetJoin <fleet> <player> 1|0` (captain or vice admits/
 refuses), `AskFleetKick <fleet> <player>`, `AskFleetQuit <fleet>`, `AskFleetDismiss <fleet>`, `AskFleetInstate <fleet>
 <player> <job>` (0 member, 1 vice captain; 2 = hand the fleet over [server]), `AskFleetModifyBulletin <fleet> <text>`,
@@ -151,7 +151,8 @@ Window dlgLeaveExchange (feeds below). Fixed price **per piece**, the buyer choo
 search page (the window's 7 rows); 24 or 48 hours, then the article comes back as a parcel from "Auction House" (mail
 window, online or not; checked on every auction word and at world entry); the seller is paid into his bank (online or
 not) minus a 5 % cut; silver only (pay type 4, points, is refused). Trade goods in the cabin are refused: a lot taken back or
-bought in another city would carry them there without the ship (`TradeGoodsStorageTests`). Persisted. Text twins: `AskPostSellPut <view>
+bought in another city would carry them there without the ship (`TradeGoodsStorageTests`). A purchase of 100,000 silver or
+more in all names the total and asks once [server]; the lot must still have the price and the pieces he was asked about. Persisted. Text twins: `AskPostSellPut <view>
 <index>` consigns a bag slot (instead of the cursor drop), `AskPostSellModify <Index> <price>` reprices at once.
 
 ## Trade goods: bag, cabin and travel
@@ -226,7 +227,7 @@ section "Boat race" below.
   route that is not at its highest level; older colonies' talent levels are spread over the items once.
 * `Colony tax <0-10>` (leader): the colony collects that share (+ Commerce) of its guild members' shop purchases into its
   fund; the buyer pays the shop price as before (the share is the NPC's).
-* `Colony siege <colony>`: a guild leader pays 1,000,000 and besieges another guild's colony for 120 minutes (research-070
+* `Colony siege <colony>`: a guild leader pays 1,000,000 (asked first [server]) and besieges another guild's colony for 120 minutes (research-070
   secD #5 "typically 2 hours" [high]; was 30 [server]): the two
   guilds may fight in its scenes (locked or not, without PK switch or notoriety), kills are counted; attackers with more
   kills plunder 20 % of the fund into their guild fund; then 24 h of peace. World-wide announcements at the declaration
@@ -412,7 +413,7 @@ Code: `Sessions/ArenaDirectory.Cups.cs` (cups), `ArenaDirectory.cs` (matches, te
   first round of 16; the winner of unit u plays in unit u/2 (even u: first slot). Unit 0 = `<champion>\b \b<runner-up>`
   (btnGroup0, btnForth0/1), unit 16 = `<third>\b \b<fourth>` (btnForth2/3). Slots are coloured by the client (own name red).
 * **Honor Arena** (research-070 secE #2 [high]): the solo cups are Seville's Honor Arena: profession level 100 and a
-  5,000,000 silver fee (refunded on withdrawal before the start); the land cup starts on **Thursday 19:00**, the sea cup on
+  5,000,000 silver fee (asked first [server]; refunded on withdrawal before the start); the land cup starts on **Thursday 19:00**, the sea cup on
   **Sunday 14:00** (server local time; `ArenaDirectory.NextHonorCup`), or at 16 entrants, or by `Arena cup start`.
 * **Sign-up**: `Arena cup land|sea` (solo, types 0/1), `Arena cup team land|sea` (types 2/3; a named team leader or a party
   leader with a party of 2-5, entered under the team's name or "<leader>'s party"), `Arena cup leave [type]`,
@@ -572,19 +573,19 @@ What OpenVCO does:
   (Crops070.WildIn: Athens Linen/Catnip/Jute, Alexandria Langdu/Catnip/Jute, Istanbul Mystic Fruit/Rosemary/Thyme,
   Reykjavik Pure White Lotus, Semarang Ginseng/Reishi/Bloodthirsty [high]; the other suburbs [estimate]). Action 303.
   Each wild plant carries its plant's name (Jute, Linen, Catnip...) on its name tab. One pick gives the seed of its own kind
-  and no other (until 2026-12-24 a plant could give a lower seed of the district) and, half the time, one of its crops
-  [estimate]; a plant above the worker (Planting 1 + 10 (L - 1), hoe) is refused before it costs SP or time, with what is
-  missing and a plant he can pick here. A picked plant is gone for everyone; 3-6 minutes later [estimate] it grows again at
+  and no other (until 2026-12-24 a plant could give a lower seed of the district) and one of its crops,
+  at any Planting level (BBO live: 29 picks of 29 gave both, level 8 Reishi at Planting 15; docs/bbo-ingest-1229.md; until
+  2026-12-29 half the crops and a gate at Planting 1 + 10 (L - 1), both [estimate]). A plant above the hoe is refused before it
+  costs SP or time, with a plant he can pick here. One above that old gate pays the work EXP of the best plant within it. A picked plant is gone for everyone; 3-6 minutes later [estimate] it grows again at
   another spot of the same fields (Sessions/WildPlants.cs). Source: 17173 guide 14 [high] "野生植物会在城市郊外随机产生，
   时间和具体地点不固定，需要时常的收集" (wild plants appear at random in the suburbs, at no fixed time or place) and "左键点击
   后，可以摘得种子和农作物" (a click picks seeds and crops). The quest go-to links of Tasks.ini -746 "Collect Special Plants"
   (Jute and Linen in Athens Suburb) are these plants, not NPCs: data/game/npc-hidden.csv keeps them out of the world
   (tester rc8 "Jute and Linen NPCs in suburbs").
 - A beginner's task for plants (746; ClientSession.QuestPlants, tests QuestPlantsTests) [Reborn addition]: while it is open the
-  plants it still lacks are picked by hand, without Planting, level or hoe, and every pick gives the crop itself, no seed and no
+  plants it still lacks are picked by hand, without Planting or hoe, and every pick gives the crop and a seed but no
   work EXP, up to the 4 + 4 (stored ones count). Original: the task, its plants, its levels 1-20, and a level limit on *growing*
-  (task.ini 8240301). Ours: the level limit on *picking* (GatheringRules.CanCollect: Jute, level 3, needs Planting 21), for which
-  no source was found, and this exception from it. It holds for tasks with a top level up to Crops070.BeginnerTopLevel that are
+  (task.ini 8240301). Ours: this exception from the skill and the hoe. It holds for tasks with a top level up to Crops070.BeginnerTopLevel that are
   done once, today 746 alone; the Labour tasks (30 Jute, 40 Linen) keep the ordinary rules.
 - Sowing: right-click a seed (UseItem -> TryPlantSeed) inside a planting node's reach with the hoe worn: the Planting
   stunt Botany Study (US_PLANTING2) >= the seed level L [video: "Special Skill requirement: Botany Study 5"], hoe tier >= L,
@@ -728,9 +729,10 @@ is the right era; confidence [medium]. ContentGen step `Generator.TreasureGuide2
 
 | Step | Rule | Source |
 |---|---|---|
-| Pieces | Four kinds: cbtsp1 Metal Board, cbtsp2 Slate, cbtsp3 Old scroll, cbtsp4 Parchment. Land monsters of level 5 and up (goats, bellwethers, reindeer, coyotes, boars, bees, tomb raiders ...; not crabs, foxes, chests or treasure guardians) put one random piece into the spoils window at 1 %; sunk or boarded NPC ships 3 % into the bag. Explore at a flashing place at sea gives 1-3 pieces; the place then rests 24 h for that captain. Every offshore scene (xxxx003) floats 3 Drifters (IDName00000324; 120 hull, 40 % for one piece, back after 20-40 min) and 1 Wreckage Drifters (IDName00000325; 300 hull, always 1-3 pieces, back after 40-80 min): unarmed hulks that hold still and never fire; cannon fire breaks them up ("You break up the ..."), with no Sea Battle exp, reputation or kill count (`SeaWorld.Drifters`, ids 946000-949999). | ways 1-4: guide lines 7-15 ("Drifters, especially Wreckage Drifters have TONS"); RU forum t95 2007-04-04 and drops_found 2007-08 (Bellwether, Reindeer, Coyote, Wild Boar, Killer Bee, Tomb Raider Swordsman; land drops "very rare"); FR wikibook 2009-02-11; rates, level floor, drifter numbers and yields [estimate, low on purpose]; 0.70 has the drifter names but no drifter model, so they borrow ship hulls 2011001 / 2011032 [estimate] |
+| Pieces | Four kinds: cbtsp1 Metal Board, cbtsp2 Slate, cbtsp3 Old scroll, cbtsp4 Parchment. Land monsters of every level (not chests or treasure guardians) put four pieces of one random kind into the spoils window at 1 %, from level 60 on at 4.4 % (BBO live, docs/bbo-ingest-1229.md; until 2026-12-29 one piece at 1 %); sunk or boarded NPC ships 3 % into the bag. Explore at a flashing place at sea gives 1-3 pieces; the place then rests 24 h for that captain. Every offshore scene (xxxx003) floats 3 Drifters (IDName00000324; 120 hull, 40 % for one piece, back after 20-40 min) and 1 Wreckage Drifters (IDName00000325; 300 hull, always 1-3 pieces, back after 40-80 min): unarmed hulks that hold still and never fire; cannon fire breaks them up ("You break up the ..."), with no Sea Battle exp, reputation or kill count (`SeaWorld.Drifters`, ids 946000-949999). | ways 1-4: guide lines 7-15 ("Drifters, especially Wreckage Drifters have TONS"); RU forum t95 2007-04-04 and drops_found 2007-08 (Bellwether, Reindeer, Coyote, Wild Boar, Killer Bee, Tomb Raider Swordsman; land drops "very rare"); FR wikibook 2009-02-11; sea rates, drifter numbers and yields [estimate, low on purpose]; 0.70 has the drifter names but no drifter model, so they borrow ship hulls 2011001 / 2011032 [estimate] |
 | Combine | At the Barcelona Treasure Hunter (map mark IDName00000637), option 660 opens the menu and 662-665 put together all pieces of one kind (at most 60). The cost is 1,500 x pieces^2, so 6 = 54k, 12 = 216k, 24 = 864k, 50 = 3,750k, 60 = 5,400k. 6+ pieces make a level 1 map. At 12+, 24+ and 50+ the next level comes with a chance of 26 % at the threshold plus 23 % per extra piece scaled by 12 / threshold, at most 95 % (12 pieces 26 %, 15 pieces 95 %; 24 pieces 26 %, 30 pieces 95 %; 50 pieces 26 %, 60 pieces 81 %). Fewer than 6 pieces: "I need at least 6"; too little silver: the price is named and nothing is taken. | guide lines 20-32; 15 pieces ~95 %: RU forum 2007-04-04, FR wikibook 2009-02-11; the rest of the curve [estimate] |
 | Map | TreasureMap1-4 articles. Each one owned has a record: level, material (the piece kind), treasure, dig spot, read or not. Right-click sends `TreasureMap <level> <material> <scene> <x> <z> <known>` (dlgTreasureMap). Level 1 maps name the place; level 2+ maps name it only after reading. A map's treasure is of its own level 50 %, one level lower 30 %, two lower 15 %, three lower 5 % (never below level 1). | guide lines 36-38 and 68; split [estimate] |
+| Map for a task | While a task asks for a treasure, the first new map of that treasure's level or higher leads to it, once for each task (`TreasureRules.WantedTreasurePercent`, `ClientSession.QuestFinds`); the offer and the Voyage Log say so. Captains whose drawing a task asks for give it up on 30 of 100 (`seacombat.json` QuestDrawingPercent). | owner 2026-12-29 [OpenVCO] |
 | Read | Option 661 at the authenticators, 200,000 a map: Adatol (Seville), Philhouse (Oslo, 0.70 mark -26.8, 98.9; the guide gives -27.7, 98.8), Cathelin (Cape Town), Butcher Li (Beijing tavern) and "Palma (Athens tavern)", read as Pamafes of the 0.70 Athens tavern [low]. The Seville, Cape Town and Athens taverns are not scenes of this server, so those NPCs stand 7 m from the city's tavern keeper. | guide lines 41-44, 71-75, 80 |
 | Explore | On land, "Explore" (or the magnifier "scan" when the player carries a map) costs 20 SP. Within 3 m of the cross it digs. Within 25 m it answers "Something is strange in the <east/west/north/south>". Elsewhere in the map's scene it answers "Right location, try again", and in any other scene "Seems to be nothing here". | guide lines 47-54, 66; radii [estimate] |
 | Guardians | 75 of the 139 dig spots are guarded: every level 2+ spot outside towns, plus spots where the guide names guardians. Each has 3 dormant copies of the scene's strongest monster or of the named one (Caveman, Spider/Witch, Mummy ...). For level 3-4 treasures the last copy has elite stats. The first dig with a map wakes them (`SummonedBy "treasure:<spot>"`). They do not respawn, and the treasure can be dug only once they are dead. Town spots and the Congo jungle mask are not guarded. | guide lines 67, 190-213; which and how many [estimate] |

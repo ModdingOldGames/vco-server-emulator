@@ -18,12 +18,25 @@ public class SeaScriptTextTests
     internal static Translator Client(string language)
     {
         var translator = new Translator(language);
-        foreach (string name in new[] { "client-ui", "names", "strings-by-english", "system", "company-quests" })
+        foreach (string name in new[] { "client-ui", "names", "strings-by-english", "system", "company-quests", "overland-names" })
         {
             string path = Path.Combine(TestEnvironment.RepositoryRoot, "data", "i18n", language, name + ".json");
             if (File.Exists(path)) translator.AddTable(FlatJson.Parse(File.ReadAllText(path)));
         }
         return translator;
+    }
+
+    /// <summary>The bag shows an article of the expeditions by the name in the client's own tables (UiText.Get, ServerArticles).</summary>
+    [Theory]
+    [MemberData(nameof(Others))]
+    public void Every_article_of_the_expeditions_has_its_name_in_the_client(string language)
+    {
+        var client = Client(language);
+        string path = Path.Combine(TestEnvironment.RepositoryRoot, "data", "game", "generated", "strings.json");
+        using var strings = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
+        var names = strings.RootElement.GetProperty("Strings").EnumerateObject().Where(p => p.Name.StartsWith("OVR", StringComparison.Ordinal)).Select(p => p.Value.GetString()!).Distinct().ToList();
+        Assert.True(names.Count > 600, names.Count + " names");
+        Assert.Empty(names.Where(name => client.Exact(name) is not { } text || text == name));
     }
 
     [Theory]

@@ -149,6 +149,8 @@ public sealed class HeadlessClientTests
     public async Task Three_wander_bots_move_for_ten_seconds_and_the_server_stays_healthy()
     {
         var server = _fixture.Server!;
+        // All servers of a test run write into one log, and other tests provoke errors there on purpose: only this test's part counts.
+        long logStart = new FileInfo(_fixture.LogFile).Length;
         var runner = new BotRunner(new BotRunnerOptions
         {
             ListPort = server.ListPort,
@@ -184,10 +186,13 @@ public sealed class HeadlessClientTests
         Assert.Equal("ovbotprobe", probe.World.Self.Name);
         string log;
         await using (var stream = new FileStream(_fixture.LogFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
-        using (var reader = new StreamReader(stream))
+        {
+            stream.Seek(logStart, SeekOrigin.Begin);
+            using var reader = new StreamReader(stream);
             log = await reader.ReadToEndAsync();
+        }
         Assert.DoesNotContain(" ERROR ", log);
-        Assert.Contains("Provisioned bot account 'ovbot01'", log);
+        lock (server.Context.World.Sync) Assert.NotEmpty(server.Context.Accounts.Characters("ovbot01")); // provisioned on joining
     }
 
     private static async Task<bool> WaitAsync(Func<bool> condition, TimeSpan timeout)

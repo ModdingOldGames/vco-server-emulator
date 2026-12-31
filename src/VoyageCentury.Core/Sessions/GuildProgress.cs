@@ -45,7 +45,7 @@ public static class GuildProgress
         GuildDirectory.SaveAll();
         GuildDirectory.RefreshLater(session, 200);
         return $"You give {amount:N0} silver to the fund of {guild.Name} (now {guild.Fund:N0})"
-            + (points > 0 ? $" and earn {points} contribution." : $". Every {rules.SilverPerContribution} silver earns 1 contribution.");
+            + (points > 0 ? $" and earn {points} contribution." : $". Every {rules.SilverPerContribution:N0} silver earns 1 contribution.");
     }
 
     /// <summary>The highest task the member can hand in now: level n and its metal or timber, TaskBase - n of them.</summary>
@@ -72,6 +72,7 @@ public static class GuildProgress
             return $"A commercialization task asks for {rules.TaskBase - 1} {first} or Level 1 Timber, fewer of a higher level (down to {rules.TaskBase - 10} of level 10).";
         }
         session.TakeOwned(task.Item, task.Count, "(guild task)");
+        session.Deed("guildtask");
         int contribution = task.Level * Math.Max(0, rules.TaskContributionPerLevel);
         member.Contribution = (int)Math.Min(int.MaxValue, (long)member.Contribution + contribution);
         AddCommerce(session.Context, guild, task.Level);

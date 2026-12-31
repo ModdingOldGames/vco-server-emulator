@@ -1,0 +1,62 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1994602 nagasaki-nine-words trail
+place entrance 0 -0.05 -11.6 0 0
+place packmaster -2.8 -0.05 -6.4 -15 0
+place pauwels 1.6 -0.05 4.4 175 0
+place genzo -1.4 -0.05 4.6 170 0
+place sakai 0.9 -0.05 7.9 180 0
+trigger screen use -3.7 -0.05 5.1 1 - - keep - - look -
+block box 0 14.8 6.3 0.08 180 -0.95 3.15 -
+block box 6.22 11.6 0.08 3.2 180 -0.95 3.15 -
+block box -6.22 11.6 0.08 3.2 180 -0.95 3.15 -
+block block 0.9 9 0.75 0.25 180 -0.55 0.31 -
+block block -4.2 6.2 2.2 0.25 152 -0.55 1.65 -
+block lathe 4.6 5.9 0.298 0.298 20 -0.58 0.52 -
+block lathe 4.6 5.9 0.298 0.298 50 -0.58 0.52 -
+block lathe 4.6 5.9 0.298 0.298 80 -0.58 0.52 -
+block box 7.4 3.4 0.475 0.35 336 -0.58 0.62 -
+block box 8.364 3.939 0.475 0.35 344 -0.58 0.62 -
+block box -11.6 -5 16.5 0.15 90 -0.95 1.95 -
+block box 11.6 -5 16.5 0.15 90 -0.95 1.95 -
+block box -6.8 -21.6 4.8 0.15 0 -0.95 1.95 -
+block box 6.8 -21.6 4.8 0.15 0 -0.95 1.95 -
+block pine-old 8.4 -9 0.385 0.385 0 -0.55 2.95 -
+block pine-old -8.4 -8 0.35 0.35 0 -0.55 2.95 -
+block stone-lamp 3.602 1.002 0.3 0.3 0 -0.55 2.95 -
+block pine-old -38.191 20.029 0.581 0.581 0 -0.497 3.003 -
+block pine-old -36.903 -2.336 0.465 0.465 0 -0.489 3.011 -
+block pine-old 7.253 -26.546 0.544 0.544 0 -0.51 2.99 -
+block pine-old 27.761 17.703 0.383 0.383 0 -0.501 2.999 -
+block pine-old 9.504 35.815 0.582 0.582 0 -0.487 3.013 -
+block pine-old -22.828 21.742 0.578 0.578 0 -0.53 2.97 -
+block pine-old -9.111 38.319 0.366 0.366 0 -0.445 3.055 -
+block pine-cloud -26.915 -6.591 0.261 0.261 0 -0.492 3.008 -
+block pine-cloud -25.872 -27.751 0.293 0.293 0 -0.494 3.006 -
+block pine-cloud -39.412 6.919 0.322 0.322 0 -0.462 3.038 -
+block pine-cloud 36.119 13.547 0.388 0.388 0 -0.496 3.004 -
+block pine-cloud 22.799 28.096 0.258 0.258 0 -0.495 3.005 -
+block pine-cloud 14.539 -23.473 0.345 0.345 0 -0.52 2.98 -
+block pine-cloud 28.994 3.69 0.372 0.372 0 -0.483 3.017 -
+block pine-cloud 33.035 -27.854 0.38 0.38 0 -0.5 3 -
+block camphor 8.435 28.61 0.252 0.252 0 -0.506 2.994 -
+block camphor 16.548 17.697 0.301 0.301 0 -0.55 2.95 -
+block camphor -7.493 -40.272 0.331 0.331 0 -0.37 3.13 -
+block camphor -27.023 4.449 0.369 0.369 0 -0.506 2.994 -
+block camphor 35.016 -4.134 0.312 0.312 0 -0.498 3.002 -
+block camphor 18.31 -38.209 0.295 0.295 0 -0.475 3.025 -
+block camphor -24.878 12.118 0.287 0.287 0 -0.517 2.983 -
+block camphor 9.154 -43.004 0.295 0.295 0 -0.158 3.342 -
+block camphor -19.56 -16.58 0.333 0.333 0 -0.548 2.952 -
+block bamboo -27.269 25.021 0.587 0.587 0 -0.53 2.97 -
+block bamboo -18.904 -29.957 0.586 0.586 0 -0.502 2.998 -
+block bamboo 30.059 24.539 0.585 0.585 0 -0.49 3.01 -
+block bamboo 8.168 -38.509 0.719 0.719 0 -0.488 3.012 -
+block bamboo 9.737 -34.948 0.676 0.676 0 -0.51 2.99 -
+block bamboo 14.212 -18.664 0.581 0.581 0 -0.55 2.95 -
+block bamboo -0.709 32.574 0.481 0.481 0 -0.485 3.015 -
+block bamboo 24.238 24.391 0.617 0.617 0 -0.506 2.994 -
+block bamboo 14.159 30.856 0.454 0.454 0 -0.502 2.998 -
+block bamboo -33.652 16.876 0.638 0.638 0 -0.497 3.003 -
+block closed -3.25 8.5 0 0.25 0 -1.05 0.55 -
+block closed 3.25 8.5 0 0.25 0 -1.05 0.55 -
+ground -24 -24 0.5 97 97 7ZqLTsMwDEWTruL/P4k/G4pjx3YTQdfaA6R7NLYw4J7Z6R4k3WsppVTzpQNCRzObXG1+3L/hW43jUb/8GG4t9kL3WIl5vCN9FHKOHsf5dDNcLqurOP98/FHRLkbgLRfzfaO2WeCaY+bgkoLyt0lwO7+4/JWAJHfyeR5avAr4ppZ6vf1rwyy41x5n0BLGwUoFBOQbgz2SegEh+c5ATw9qe4sPyi8mnyqg3NGiUEMvoQlGi6INXEKVFsUZmmKXEsQQKNAKNprh8HwzDXUYYuEe9RbFF6BNEkF4vhqSCqAmteOoH0IJ+VJCXr68MdRHSoPI0MgrgA0lr4AuyCyADCVXUPbWokSoRbmC2PeBhSE5v9DrNQTfky1ILwAAAAAAAHRoxSsz/99/+H2DINcgWyB5gvZvZq4gcLl0ld8XBRMFbU0tczGE5yBxtYWeB2k94uXxtBJ4nT903d0LegWyfROfL3tRSSVwg9wWV6xANuwoPWx7RfNlCsYk1JQG2RaF7oDojmZtb8rhhtEgfssfjrh8v18qW8lBBt7QPAiitho1vwtoDkQTt5lJ+dWdn1BjDLJpLR9YRpvYcHcibP6Ku3vKq3xXx8026TkVLpF/pN9fVKxO29Ak3iCfTz95JV4f/TwDeu+lZ93xNJpJ4O98dYN//LUbHH9FO2dems44/Dk/9npZnznV6IRDH64LXj8JAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOC9PH+PR/N/Yozxnx1/yBg8c/gC

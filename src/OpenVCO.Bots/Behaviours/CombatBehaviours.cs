@@ -51,7 +51,7 @@ namespace OpenVCO.Bots.Behaviours
         }
 
         public static bool Fightable(BotContext c, Entity monster)
-            => monster.Visible && monster.Int("Level") <= MaxMonsterLevel(c) && monster.Int("HP", 1) > 0 && !IsCityGuard(monster);
+            => monster.Visible && monster.Int("Level") <= MaxMonsterLevel(c) && monster.Int("HP", 1) > 0 && !IsCityGuard(monster) && c.Hunts(monster);
 
         /// <summary>The city guards at the suburb gates (server CityGuards, ids 890000 up): never prey, attacking one turns the
         /// name pink and they arrest.</summary>
@@ -74,6 +74,23 @@ namespace OpenVCO.Bots.Behaviours
                 return;
             }
             if (c.See.IsMoving) c.Client.Stop();
+            Swing(c, monster, picture, ref nextSwing);
+        }
+
+        /// <summary>The server's own reach (rules.json Combat: 2.5 and 12 m), a hand's breadth less: from here it strikes without a step.</summary>
+        public static float ServerReachOf(BotContext c) => c.See.Self.Int("ActionSet") is 5 or 6 ? 11.8f : 2.4f;
+
+        /// <summary>Strikes from where the captain stands, with the special skills and potions of <see cref="Engage"/> and no step.</summary>
+        public static void Strike(BotContext c, Entity monster, ref double nextSwing)
+        {
+            Gear.WearWeapon(c);
+            FightPicture picture = BotCombatSkills.Pve(c, monster);
+            BotCombatSkills.Sustain(c, fighting: true, pvp: picture.Pvp, tough: picture.Tough);
+            Swing(c, monster, picture, ref nextSwing);
+        }
+
+        private static void Swing(BotContext c, Entity monster, FightPicture picture, ref double nextSwing)
+        {
             if (c.Time >= nextSwing)
             {
                 c.Client.Attack(monster.Id);
@@ -215,7 +232,8 @@ namespace OpenVCO.Bots.Behaviours
             _attacker = attacker?.Id ?? 0;
             _fleeing = c.See.HpRatio < 0.25;
             if (attacker != null) c.Log($"attacked by {attacker.Name}: {(_fleeing ? "fleeing" : "fighting back")}");
-            _fleeUntil = c.Time + 30;
+            // in a dungeon it lets go only after 30 s without catching up (FollowRules): run a little longer than that
+            _fleeUntil = c.Time + 40;
             if (_fleeing && attacker != null) RunFrom(c, attacker);
         }
 

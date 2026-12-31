@@ -108,6 +108,7 @@ public sealed class QuestCompletability
         // instance and dungeon scenes are entered by passport or NPC, not by a link: a monster spawned in a scene file counts,
         // summoned ones too (the Mayan King rises after the 3F rescue)
         var landMonsters = data.Monsters.Values.Where(m => m.Hp > 0 && data.Scenes.Exists(m.Scene)).ToList();
+        List<string> landNames = landMonsters.Select(m => m.Name).Distinct().ToList();
 
         foreach (ItemStack stack in data.Items.StarterItems.Concat(data.Items.StarterEquipment)) Have(stack.Name, "start");
         foreach (NpcDefinition npc in data.Npcs.Values.Where(n => n.Shop != null))
@@ -154,7 +155,7 @@ public sealed class QuestCompletability
                 else if (giver.Hidden.Length > 0) Fail(q, $"giver {giver.Name} is kept out of the world ({giver.Hidden})");
                 else if (!Reachable(data, giver.Scene) && !data.Scenes.Exists(giver.Scene)) Fail(q, $"giver {giver.Name} stands in scene {giver.Scene}, which does not exist");
             }
-            else if (!chained.Contains(q.Id) && q.Id != PrologueFirst && !(text.GuideGroup(q.Id) > 0 && (q.Source.Contains("NewTask", StringComparison.Ordinal) || q.Source.Contains("Tasks.ini", StringComparison.Ordinal))))
+            else if (!chained.Contains(q.Id) && !byId.ContainsKey(q.Follows) && q.Id != PrologueFirst && !(text.GuideGroup(q.Id) > 0 && (q.Source.Contains("NewTask", StringComparison.Ordinal) || q.Source.Contains("Tasks.ini", StringComparison.Ordinal))))
                 Fail(q, "no giver, and neither a quest (Next), the prologue nor the 0.70 quest guide starts it");
             if (q.Kind is QuestKind.Talk or QuestKind.Deliver || q.Kind == QuestKind.Bring && q.Target != 0)
             {
@@ -165,6 +166,10 @@ public sealed class QuestCompletability
             }
             if (q.ReturnNpc != 0 && (!data.Npcs.TryGetValue(q.ReturnNpc, out NpcDefinition? reportTo) || reportTo.Hidden.Length > 0))
                 Fail(q, $"turn-in NPC {q.ReturnNpc} does not exist or is kept out of the world");
+            foreach (int person in q.Hear.Select(who => who.Npc).Append(q.Kind == QuestKind.Join ? q.Target : 0).Append(q.TalkAt).Where(id => id != 0))
+                if (!data.Npcs.TryGetValue(person, out NpcDefinition? met) || met.Hidden.Length > 0) Fail(q, $"NPC {person} does not exist or is kept out of the world");
+            if (q.After != 0 && !byId.ContainsKey(q.After)) Fail(q, $"it stands behind {q.After}, which does not exist");
+            if (q.Kind == QuestKind.Hear && (q.Hear.Count == 0 || q.Count != q.Hear.Count)) Fail(q, "its count is not the number of people to be heard");
             if (q.Kind == QuestKind.Kill)
             {
                 var wanted = q.Targets.Count > 0 ? q.Targets.Select(t => t.Name).ToList()
@@ -174,7 +179,7 @@ public sealed class QuestCompletability
                     bool Meant(string creature) => q.Targets.Count > 0 ? QuestNames.CountsFor(q, name, creature) : QuestNames.Matches(name, creature);
                     bool eventMonster = q.Event.Length > 0 && data.Events.Find(q.Event)?.Monsters.Any(m => Meant(m.Name)) == true;
                     if (name.Length == 0) Fail(q, "kill target has no name");
-                    else if (!eventMonster && !landMonsters.Any(m => Meant(m.Name)) && !sea.Any(Meant))
+                    else if (!eventMonster && !landNames.Any(Meant) && !sea.Any(Meant))
                         Fail(q, $"no monster or sea NPC named '{name}' is spawned");
                 }
             }

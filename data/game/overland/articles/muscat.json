@@ -1,0 +1,165 @@
+{
+  "Note": "Articles of the expeditions from Muscat, all our own (reborn additions, docs/design/expeditions.md 6). The form is that of data/game/overland-articles.json.",
+  "Articles": {
+    "OVR12201": {
+      "Name": "Tower Gun",
+      "Like": "IDName00003546",
+      "Note": "Eleven bands of brass, and no two of the same age. It was made for a wall, and it still looks round for one.",
+      "Set": {
+        "Level": 2,
+        "NeedSkillLevel": 64,
+        "Binding": 1,
+        "AddAT": 166,
+        "AddHitRatio": 35,
+        "AddCritical": 3,
+        "AddMaxHP": 350,
+        "LongGun": 1
+      }
+    },
+    "OVR12202": {
+      "Name": "Boat Sewer's Sword",
+      "Like": "IDName00000361",
+      "Note": "Straight, thin, and light in the hand. The grip's wrapped with coconut cord, and if one pulls at the end nothing happens. That's the art of it.",
+      "Set": {
+        "NeedSkillLevel": 64,
+        "Binding": 1,
+        "AddAT": 110,
+        "AddHitRatio": 35,
+        "AddMaxHP": 350,
+        "AddDamagePercent": 3
+      }
+    },
+    "OVR12204": {
+      "Name": "Pearl Diver's Cotton",
+      "Like": "IDName00000695",
+      "Note": "Thin white cotton from the neck to the ankles, against jellyfish. On land it's cool, and people ask you how deep it was.",
+      "Set": {
+        "NeedSkillLevel": 64,
+        "Binding": 1,
+        "AddDF": 117,
+        "AddDodgeRatio": 36,
+        "AddMaxHP": 301,
+        "AddAT": 11
+      }
+    },
+    "OVR12205": {
+      "Name": "Star Watcher's Cloth",
+      "Like": "OVR475",
+      "Note": "Wound so that nothing hangs down over one's eyes. At the back it's got a flat place, from lying on.",
+      "Set": {
+        "NeedSkillLevel": 64,
+        "Binding": 1,
+        "AddDF": 38,
+        "AddMaxHP": 370
+      }
+    },
+    "OVR12206": {
+      "Name": "Recipe: Halwa with Rose Water",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Stir, and don't stop. In the margin: Who's that knocking? Let him stir as well.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR12207": {
+      "Name": "Recipe: Boiled Dates",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "For the yellow ones, that aren't sweet yet. The recipe's short. The waiting isn't written down.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR12210": {
+      "Name": "Jar of Date Syrup",
+      "Photo": 170205,
+      "Price": 60,
+      "Note": "Brown, thick, and in no hurry. If it's hot, it's sweet for longer than one would like.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR12211": {
+      "Name": "Basket of Yellow Dates",
+      "Photo": 170205,
+      "Price": 60,
+      "Note": "Hard, and a little bitter. They're going to be sweet. One only has to help them.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR12212": {
+      "Name": "Halwa with Rose Water",
+      "Photo": 191702,
+      "Price": 300,
+      "Sp": 60,
+      "Note": "It wobbles, shines, and smells of a garden. One takes it with three fingers. After that one's only got two that are clean.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR12213": {
+      "Name": "Boiled Dates",
+      "Photo": 191702,
+      "Price": 200,
+      "Heal": 200,
+      "Note": "Dried in the sun, on a roof, and turned over by children. That's why there are always fewer than one had reckoned.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR12214": {
+      "Name": "The Creditor's Last Book",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "The pages are empty. He'd bought it for next year.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR12215": {
+      "Name": "Lamp Without a Wick",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "A clay lamp from the tunnel, very old. It doesn't burn any more. In the dark one isn't quite sure of that.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    }
+  }
+}

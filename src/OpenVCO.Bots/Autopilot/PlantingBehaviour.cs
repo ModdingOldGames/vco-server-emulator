@@ -415,8 +415,7 @@ namespace OpenVCO.Bots.Autopilot
             {
                 if (!_wild && CabinSeeds(c) > 0) { BeginDock(c); return BehaviourResult.Running; }
                 if (!_wild && _memory.CountOf(_kind!.Seed) != 0 && BeginBox(c, seeds: true, hoe: false)) return BehaviourResult.Running;
-                if (own.Count == 0 && !(_s.PickWildPlants && Crops070.WildIn(field.Scene).Any(k => k.Seed == _kind!.Seed)
-                        && c.See.SkillLevel(Crops070.Skill) >= Crops070.PickSkillFor(_kind!.Level)))
+                if (own.Count == 0 && !(_s.PickWildPlants && Crops070.WildIn(field.Scene).Any(k => k.Seed == _kind!.Seed)))
                     return End(c, $"Out of {SeedName(c)}: none in the bag, the storage or the ship's cabin");
             }
             // the crops grow: pick wild plants for seeds meanwhile
@@ -434,10 +433,10 @@ namespace OpenVCO.Bots.Autopilot
             }
             if (_s.PickWildPlants && c.Time >= _wildAt && sp * 100 >= Math.Max(1, c.See.Self.Int("MaxSP", 1)) * 30)
             {
-                // a plant gives its own seed only, and the server refuses one above the worker: the wanted kind first
+                // a plant gives its own seed only, and the server refuses one above the hoe: the wanted kind first
                 IReadOnlyList<CropKind> wild = Crops070.WildIn(field.Scene);
-                int planting = c.See.SkillLevel(Crops070.Skill), hoeCap = BestHoeCap(c);
-                bool Fits(CropKind? kind) => kind == null || planting >= Crops070.PickSkillFor(kind.Level) && CapAllows(hoeCap, kind.Level);
+                int hoeCap = BestHoeCap(c);
+                bool Fits(CropKind? kind) => kind == null || CapAllows(hoeCap, kind.Level);
                 Entity? plant = c.World.Entities.Values.Where(e => Crops070.IsWildPlantObject(e.Id) && e.Visible
                         && (e.X - field.X) * (e.X - field.X) + (e.Z - field.Z) * (e.Z - field.Z) <= field.Reach * field.Reach)
                     .Select(e => (Plant: e, Kind: wild.FirstOrDefault(k => k.Model == e.Model))).Where(p => Fits(p.Kind))

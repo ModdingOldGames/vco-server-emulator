@@ -1,3 +1,4 @@
+using System.Reflection;
 using OpenVCO.Client;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Persistence;
@@ -232,6 +233,54 @@ public sealed class SeaEncounterRankTests
             Assert.Null(On(() => Sea.QuestShipFor(session)));
         }
         finally { Clear(session); }
+    }
+
+    /// <summary>The first task of the Black Pennant asks for one Peg Leg raider off Corsica; the battlefield there has armed ships only. With
+    /// the worst dice she is sighted after ten minutes under way on the world map; before, never.</summary>
+    [ClientInstallFact]
+    public async Task A_tasks_ship_is_sighted_after_ten_minutes_whatever_the_dice_say()
+    {
+        (GameClient client, ClientSession session, _) = await AfloatAsync("quarrysure", "Corsica");
+        using GameClient _1 = client;
+        MethodInfo roll = typeof(SeaWorld).GetMethod("RollQuestShip", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        EncounterRules rules = Sea.Combat.Encounters;
+        int sure = rules.QuestShipSureSeconds;
+        try
+        {
+            On(() =>
+            {
+                session.Character.Quests.Add(new QuestProgress { Id = 9630101 });
+                Random dice = Sea.Random;
+                float chart = Context.Settings.World.WorldMapCoordinateSpeed(session.ShipSpeed);
+                long leg = (long)(100_000 / chart); // 100 units on the world map
+                _output.WriteLine($"a starter ship makes {session.ShipSpeed:F1} units a second offshore, {chart:F2} on the world map: by the dice alone {100 / rules.QuestShipChancePercentPer100Units * 100 / chart / 60:F0} minutes on average there, {100 / rules.QuestShipChancePercentPer100Units * 100 / session.ShipSpeed / 60:F0} offshore");
+                try
+                {
+                    Sea.Random = new NeverLucky();
+                    long now = 1_000_000_000;
+                    int? Minutes()
+                    {
+                        long start = now;
+                        for (int i = 0; i < 200; i++, now += leg)
+                            if ((bool)roll.Invoke(Sea, [session, now])!) return (int)((now - start) / 60_000);
+                        return null;
+                    }
+                    rules.QuestShipSureSeconds = 0;
+                    Assert.Null(Minutes());
+                    rules.QuestShipSureSeconds = sure;
+                    Assert.InRange(Minutes() ?? 999, 9, 12);
+                    Assert.Contains("Corsica Peg Leg Raiding Ship", Sea.PendingFor(session)!.Group);
+                }
+                finally { Sea.Random = dice; rules.QuestShipSureSeconds = sure; }
+                return 0;
+            });
+        }
+        finally { Clear(session); }
+    }
+
+    private sealed class NeverLucky : Random
+    {
+        public override double NextDouble() => 0.999999;
     }
 
     private static async Task<bool> UntilAsync(Func<bool> done)

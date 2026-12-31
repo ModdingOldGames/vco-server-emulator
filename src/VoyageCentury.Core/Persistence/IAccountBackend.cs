@@ -18,4 +18,18 @@ public interface IAccountBackend
     void Backup(string tag)
     {
     }
+
+    /// <summary>As Backup, but only the first copy with this tag is made: it is never made again nor written over.</summary>
+    void BackupOnce(string tag) => Backup(tag);
+}
+
+/// <summary>A backend that stores the accounts as a text: the text is made under the world lock (a consistent copy), the disk
+/// is written after it is free again (AccountRepository.Capture / Write).</summary>
+public interface ITextAccountBackend : IAccountBackend
+{
+    /// <summary>The accounts as the text <see cref="Write"/> stores.</summary>
+    string Text(Dictionary<string, AccountRecord> accounts);
+
+    /// <summary>Stores a text made by <see cref="Text"/> together with the other files of the same moment, all or none.</summary>
+    void Write(string accounts, IReadOnlyList<(string Path, string Text)> others);
 }

@@ -127,6 +127,10 @@ a single voice in a crowd, it is never in two stretches in a row. Crowds have a 
 
 - The murmur of a crowd (`SE4011`, 9.4 s, by day in 33 scenes) and the running water (`SE4048`) are not loops in 0.70: they are played once every
   10 to 50 seconds and break in and off at full strength. Here they run on without a pause, at 0.75 of their loudness.
+- At sea (AUDIO-08): the rush of a sailing ship (`SE5255` "sailing at sea", three files of 2.5 s, in 0.70's list but played by no script we know) runs as a
+  bed, from nothing at anchor to 0.55 under way; the water along the hull (`SE5102`, 3.7 s, the loudest of the sea sounds) lies under it at 0.08 to 0.2,
+  on the high seas at 0.04, where the open wind (`SE4064`) is heard instead. Before, `SE5102` ran alone at 0.7 on every sea, at anchor too. The own ship's
+  sails are heard going up (`SE5168`) and coming down (`SE5169`). All volumes are our choice.
 - The smith's anvil (`SE4012`) and the creaking wood (`SE4066`) keep their plain loop: a rhythm and single noises, no bed.
 - One stream per place in earshot (`SoundBank.Bed`: an AudioClip that asks SoundBed for its samples), so distance, volume sliders and filters work
   as for any other sound. The samples are read once and shared. Loops come in over 1.5 s and go out over 0.8 s instead of being cut.

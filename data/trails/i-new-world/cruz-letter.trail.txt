@@ -1,0 +1,110 @@
+# A quiet river to be crossed on foot; a saddle with four ropes tied to it
+use ../pieces.txt
+use pieces.txt
+trail 1995404 cruz-letter
+title Ford on the Mule Road
+size 64 64
+seed 5404
+climate ceylon
+hour 8.4
+haze 0.42
+shadow 0.7
+tint tint=0.94,0.96,0.98
+music 1006_1.ogg
+sound SE4055 0 6 40
+state fight off|on|won
+hills 0.28 12
+hump -46 15.208 7.6 -1
+hump -41 14.774 7.6 -1
+hump -36 14.183 7.6 -1
+hump -31 13.555 7.6 -1
+hump -26 13.017 7.6 -1
+hump -21 12.679 7.6 -1
+hump -16 12.609 7.6 -1
+hump -11 12.822 7.6 -1
+hump -6 13.274 7.6 -1
+hump -1 13.873 7.6 -1
+hump 4 14.498 7.6 -1
+hump 9 15.022 7.6 -1
+hump 14 15.338 7.6 -1
+hump 19 15.383 7.6 -1
+hump 24 15.147 7.6 -1
+hump 29 14.678 7.6 -1
+hump 34 14.071 7.6 -1
+hump 39 13.45 7.6 -1
+hump 44 12.94 7.6 -1
+far 10
+level 0 0 10 soft=5
+layer turf SCENE/603/011/sd017.bmp metres=5
+layer olive SCENE/603/003/qingma004.bmp metres=5 patch=10,0.4
+layer earth SCENE/di01.bmp metres=3 patch=8,0.15
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.75,1.15 side=yes
+path 3.4 : -3 -44 | -2 -24 | -1 -12 | 0 0 | 0 6 | 0 22 | 2 46
+set river 0 4 turn=0
+  box SCENE/water.bmp 0 -0.62 5 170 0.3 11 metres=6 tint=0.56,0.68,0.6 block=no
+end
+set stones 0 9 turn=0
+  lathe SCENE/JQ008.bmp -0.833 -0.75 -5 sides=9 rough=0.12 metres=1.2 tint=0.78,0.76,0.7 block=no : 0.448 0 | 0.4 0.3 | 0.22 0.42 | 0 0.44
+  lathe SCENE/JQ008.bmp 0.192 -0.75 -3.75 sides=9 rough=0.12 metres=1.2 tint=0.78,0.76,0.7 block=no : 0.545 0 | 0.4 0.3 | 0.22 0.42 | 0 0.44
+  lathe SCENE/JQ008.bmp 0.862 -0.75 -2.5 sides=9 rough=0.12 metres=1.2 tint=0.78,0.76,0.7 block=no : 0.423 0 | 0.4 0.3 | 0.22 0.42 | 0 0.44
+  lathe SCENE/JQ008.bmp 0.42 -0.75 -1.25 sides=9 rough=0.12 metres=1.2 tint=0.78,0.76,0.7 block=no : 0.543 0 | 0.4 0.3 | 0.22 0.42 | 0 0.44
+  lathe SCENE/JQ008.bmp 0.096 -0.75 0 sides=9 rough=0.12 metres=1.2 tint=0.78,0.76,0.7 block=no : 0.618 0 | 0.4 0.3 | 0.22 0.42 | 0 0.44
+  lathe SCENE/JQ008.bmp -1.167 -0.75 1.25 sides=9 rough=0.12 metres=1.2 tint=0.78,0.76,0.7 block=no : 0.464 0 | 0.4 0.3 | 0.22 0.42 | 0 0.44
+  lathe SCENE/JQ008.bmp -1.165 -0.75 2.5 sides=9 rough=0.12 metres=1.2 tint=0.78,0.76,0.7 block=no : 0.569 0 | 0.4 0.3 | 0.22 0.42 | 0 0.44
+  lathe SCENE/JQ008.bmp -0.317 -0.75 3.75 sides=9 rough=0.12 metres=1.2 tint=0.78,0.76,0.7 block=no : 0.427 0 | 0.4 0.3 | 0.22 0.42 | 0 0.44
+  lathe SCENE/JQ008.bmp -1.141 -0.75 5 sides=9 rough=0.12 metres=1.2 tint=0.78,0.76,0.7 block=no : 0.484 0 | 0.4 0.3 | 0.22 0.42 | 0 0.44
+end
+set saddle 5.2 3.4 turn=-25
+  lathe SCENE/603/004/treepi.bmp -0.8 0.75 0 sides=11 lie=yes turn=90 rough=0.04 metres=1.4 tint=0.9,0.82,0.7 block=no : 0 0 | 0.086 0 | 0.09 0.15 | 0.081 1.5 | 0.076 1.6 | 0 1.6
+  box SCENE/603/004/treepi.bmp -0.65 0.36 -0.185 0.07 0.07 1.006 turn=0 lean=-62.162 block=no
+  box SCENE/603/004/treepi.bmp -0.65 0.36 0.185 0.07 0.07 1.006 turn=180 lean=-62.162 block=no
+  box SCENE/603/004/treepi.bmp 0.65 0.36 -0.185 0.07 0.07 1.006 turn=0 lean=-62.162 block=no
+  box SCENE/603/004/treepi.bmp 0.65 0.36 0.185 0.07 0.07 1.006 turn=180 lean=-62.162 block=no
+  box SCENE/603/004/cloth001.bmp -0.02 0.605 -0.21 0.8 0.06 0.724 turn=180 lean=54.554 metres=0.6 tint=0.62,0.4,0.28 block=no
+  box SCENE/603/004/cloth001.bmp -0.02 0.605 0.21 0.8 0.06 0.724 turn=0 lean=54.554 metres=0.6 tint=0.62,0.4,0.28 block=no
+  lathe SCENE/603/004/cloth001.bmp -0.32 0.8 0 sides=9 metres=0.5 tint=0.5,0.32,0.22 block=no : 0.16 0 | 0.15 0.28 | 0.06 0.36 | 0 0.37
+  box SCENE/br016.bmp -0.45 0.563 -0.29 0.035 0.035 0.569 turn=180 lean=79.875 metres=0.2 tint=1.2,1.0,0.7 block=no
+  lathe SCENE/br016.bmp -0.45 0.12 -0.38 sides=10 lie=yes metres=0.2 tint=1.2,1.0,0.7 block=no : 0.13 0 | 0.16 0.02 | 0.13 0.04 | 0.12 0.02 | 0.13 0
+  box SCENE/br016.bmp -0.15 0.578 -0.29 0.035 0.035 0.539 turn=180 lean=79.315 metres=0.2 tint=1.2,1.0,0.7 block=no
+  lathe SCENE/br016.bmp -0.15 0.15 -0.38 sides=10 lie=yes metres=0.2 tint=1.2,1.0,0.7 block=no : 0.13 0 | 0.16 0.02 | 0.13 0.04 | 0.12 0.02 | 0.13 0
+  box SCENE/br016.bmp 0.15 0.593 -0.29 0.035 0.035 0.51 turn=180 lean=78.69 metres=0.2 tint=1.2,1.0,0.7 block=no
+  lathe SCENE/br016.bmp 0.15 0.18 -0.38 sides=10 lie=yes metres=0.2 tint=1.2,1.0,0.7 block=no : 0.13 0 | 0.16 0.02 | 0.13 0.04 | 0.12 0.02 | 0.13 0
+  box SCENE/br016.bmp 0.45 0.608 -0.29 0.035 0.035 0.481 turn=180 lean=77.989 metres=0.2 tint=1.2,1.0,0.7 block=no
+  lathe SCENE/br016.bmp 0.45 0.21 -0.38 sides=10 lie=yes metres=0.2 tint=1.2,1.0,0.7 block=no : 0.13 0 | 0.16 0.02 | 0.13 0.04 | 0.12 0.02 | 0.13 0
+end
+set loads -7.6 2.6 turn=30
+  lathe SCENE/603/004/cloth001.bmp 0 0 0 sides=11 rough=0.05 metres=0.7 turn=0 tint=0.95,0.85,0.66 block=no  : 0 0 | 0.294 0.02 | 0.42 0.15 | 0.428 0.3 | 0.328 0.48 | 0.126 0.582 | 0 0.6
+  lathe SCENE/603/004/cloth001.bmp 0.8 0 0.3 sides=11 rough=0.05 metres=0.7 turn=50 tint=0.86,0.76,0.58 block=no  : 0 0 | 0.28 0.02 | 0.4 0.138 | 0.408 0.275 | 0.312 0.44 | 0.12 0.533 | 0 0.55
+  lathe SCENE/br016.bmp -0.4 0 0.9 sides=13 metres=0.35 tint=1.25,1.0,0.66 block=no  : 0.259 0 | 0.36 0.276 | 0.374 0.46 | 0.324 0.46 | 0.31 0.368 | 0 0.359
+  lathe SCENE/026/001/n03S045.bmp -0.4 0.322 0.9 sides=13 rough=0.015 metres=0.4 tint=0.35,0.28,0.2 block=no  : 0.317 0 | 0.216 0.092 | 0 0.129
+end
+prop oak-broad 8.398 -14.202 scale=0.674 turn=124
+prop fan-palm -9.379 -14.056 scale=0.715 turn=191
+prop leafy 9.622 -5.865 scale=0.724 turn=258
+prop fan-palm 11.437 1.618 scale=0.613 turn=392
+prop leafy -11.015 4.054 scale=0.609 turn=459
+prop shrub 5.049 -16.551 scale=0.799 turn=0
+prop lowbush 6.525 -11.802 scale=0.815 turn=97
+prop lowbush -6.328 -16.813 scale=0.814 turn=194
+prop shrub 5.539 -7.946 scale=0.591 turn=291
+prop lowbush -7.34 -7.631 scale=0.712 turn=388
+prop lowbush 5.962 -3.156 scale=0.729 turn=485
+prop lowbush 8.29 -10.168 scale=0.961 turn=679
+rocks SCENE/JQ008.bmp 30 0.25 1.3 0 0 30 keep=1.2 metres=1.6 tint=0.98,0.86,0.72
+scatter leafy,oak-broad 12 0 0 50 beyond=17 keep=4 apart=6 size=0.45,0.8 tint=0.95,0.95,0.75
+scatter fan-palm,shrub,lowbush 34 0 0 32 beyond=10 keep=2.4 apart=2 size=0.5,1
+scatter forest 10 0 0 62 beyond=33 keep=13 apart=9 size=0.4,0.6
+grass 4 1.8 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,earth,cliff patch=6,0.6 tint=1.1,1.05,0.7
+place entrance -2 -21 5
+place packmaster -4.6 -10.5 35
+place leonor -3.4 1.6 110
+place hunter .2 2.4 235
+foe foe2 2.8 3.6 220
+foe foe3 4 .2 240
+foe foe4 -1 5 180
+place m1 -7.4 -.6 100 body=2.2,0.7
+place m2 -8.6 -3.6 80 body=2.2,0.7
+place m3 -6 5.4 120 body=2.2,0.7
+thing ropes 5 3 1 kind=look
+fight 0 0 6

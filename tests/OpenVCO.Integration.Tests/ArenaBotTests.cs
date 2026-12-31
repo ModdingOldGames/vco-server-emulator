@@ -423,7 +423,7 @@ public sealed class ArenaBotTests
         {
             (GameClient client, List<string> heard) = await JoinAsync(run, "pvpcup1", "Laurel");
             using GameClient owner = client;
-            client.Say("/cmd Arena cup land");
+            await client.PayAsync(() => client.Say("/cmd Arena cup land"));
             Assert.True(await WaitAsync(() => Heard(heard, "is entered for the land arena cup"), TimeSpan.FromSeconds(10), client), "not entered");
             ArenaCup cup = run.Locked(() => run.Arenas.OpenCup(0)!);
             run.Locked(() => cup.StartsAt = GameClock.UnixSeconds + 3);
@@ -555,7 +555,7 @@ public sealed class ArenaBotTests
         {
             client.Say("/money 3000000");
             await Task.Delay(300);
-            client.Say("/cmd Colony siege " + colony.Name);
+            await client.PayAsync(() => client.Say("/cmd Colony siege " + colony.Name));
             Assert.True(await WaitAsync(() => Heard(heard, "lays siege to " + colony.Name), TimeSpan.FromSeconds(10), client), "siege not declared");
             client.Say($"/colonysiege start {colony.Name} 10");
             Assert.True(await WaitAsync(() => Heard(heard, "The siege of " + colony.Name + " begins"), TimeSpan.FromSeconds(10), client), "the siege did not begin");

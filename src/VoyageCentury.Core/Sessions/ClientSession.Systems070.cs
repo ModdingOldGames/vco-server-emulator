@@ -404,7 +404,7 @@ public sealed partial class ClientSession
     private string NationOf(CharacterRecord? record)
         => record == null ? "" : Nations.NationOf(record, Rule.Nobility);
 
-    public string FleetCommand(string verb, string[] args)
+    public string FleetCommand(string verb, string[] args, bool agreed = false)
     {
         string Arg(int i) => args.Length > i ? args[i] : "";
         FleetGroup? mine = Systems.FleetOf(Name);
@@ -430,11 +430,12 @@ public sealed partial class ClientSession
                 Guild? guild = GuildDirectory.Of(Context, Name);
                 if (guild == null) return "A captain's fleet is founded inside a guild: join a guild first.";
                 if (Systems.Fleets.Count(f => GuildDirectory.Same(f.Guild, guild.Name)) >= rule.MaxPerGuild) return $"{guild.Name} already has {rule.MaxPerGuild} fleets.";
-                if (Money < rule.CreateFee) return $"Founding a fleet costs {rule.CreateFee} silver coins.";
+                if (Money < rule.CreateFee) return $"Founding a fleet costs {rule.CreateFee:N0} silver coins.";
+                if (!agreed) return AskToPay($"Founding a fleet costs {rule.CreateFee:N0} silver coins. Do you pay?", () => FleetCommand(verb, args, agreed: true));
                 SetMoney(Money - rule.CreateFee);
                 FleetGroup fleet = Systems.Open(name, Name, guild.Name, rule.CreateFee);
                 RefreshFleetProperties();
-                return $"You open the fleet {fleet.Name} of {guild.Name} as its captain ({rule.CreateFee} silver coins into its fund).";
+                return $"You open the fleet {fleet.Name} of {guild.Name} as its captain ({rule.CreateFee:N0} silver coins into its fund).";
             }
             case "AskFleetState":
             case "JoinFleet" when args.Length == 0:
@@ -848,7 +849,7 @@ public sealed partial class ClientSession
                 if (Number(0) == 4) return Refuse("The auction house takes silver coins only.");
                 if (price < 0) return Refuse("Enter the price as a whole number of silver coins.");
                 if (price == 0) return Refuse("Enter a price in silver coins first.");
-                if (price > AuctionMaxPrice) return Refuse($"The highest price the auction house takes is {AuctionMaxPrice} silver coins.");
+                if (price > AuctionMaxPrice) return Refuse($"The highest price the auction house takes is {AuctionMaxPrice:N0} silver coins.");
                 if (OwnLots().Count >= Systems070Directory.LotsPerSeller) return Refuse($"You can have {Systems070Directory.LotsPerSeller} lots up at once: take one back or wait until one sells.");
                 if (_consign is not { } consigned || OwnSlots(consigned.View) is not { } bag || !bag.TryGetValue(consigned.Slot, out ItemStack? item) || item.Name != consigned.Item
                     || item.Found != (_consigned?.Found == true)
@@ -868,7 +869,7 @@ public sealed partial class ClientSession
                 TakeFrom(consigned.View, consigned.Slot, item.Amount, "(put up for auction)");
                 Save();
                 SendOwnLots();
-                return $"Lot {lot.Id}: {lot.Amount} x {Context.Data.NameOf(lot.Item)} for {price} silver coins each, {hours} hours.";
+                return $"Lot {lot.Id}: {lot.Amount} x {Context.Data.NameOf(lot.Item)} for {price:N0} silver coins each, {hours} hours.";
             }
             case "AskPostSellUnSell":
             {
@@ -889,7 +890,7 @@ public sealed partial class ClientSession
                 if (lot == null || !lot.Seller.Equals(Name, StringComparison.OrdinalIgnoreCase)) return Refuse("Choose one of your own lots first.");
                 if (Number(1) > 0) return Reprice(lot, Number(1));
                 _auctionModify = lot.Id;
-                Send(UiPackets.InputBox("AskPostSellPrice", "New price", $"{Context.Data.NameOf(lot.Item)}: {lot.Price} silver coins each now"), "(ask new price)");
+                Send(UiPackets.InputBox("AskPostSellPrice", "New price", $"{Context.Data.NameOf(lot.Item)}: {lot.Price:N0} silver coins each now"), "(ask new price)");
                 return "";
             }
             case "AskPostSellPrice":
@@ -899,34 +900,13 @@ public sealed partial class ClientSession
                 if (lot == null || !lot.Seller.Equals(Name, StringComparison.OrdinalIgnoreCase)) return Refuse("That lot is gone: it sold or expired.");
                 long newPrice = ParsePrice(args, 0);
                 if (newPrice <= 0) return Refuse("Enter the new price as a whole number of silver coins.");
-                if (newPrice > AuctionMaxPrice) return Refuse($"The highest price the auction house takes is {AuctionMaxPrice} silver coins.");
+                if (newPrice > AuctionMaxPrice) return Refuse($"The highest price the auction house takes is {AuctionMaxPrice:N0} silver coins.");
                 return Reprice(lot, newPrice);
             }
             case "AskPostSellBuy":
             {
-                AuctionLot? lot = _auctionResults.TryGetValue(Number(0), out int id) ? Systems.Lot(id) : null;
-                int amount = Math.Max(1, Number(1));
-                if (lot == null)
-                {
-                    if (!_auctionResults.ContainsKey(Number(0))) return Refuse("Choose a lot in the list first.");
-                    SendAuctionPage();
-                    return Refuse("That lot is gone: someone bought it or it expired.");
-                }
-                if (lot.Seller.Equals(Name, StringComparison.OrdinalIgnoreCase)) return Refuse("That is your own lot: take it back on the Sell page.");
-                amount = Math.Min(amount, lot.Amount);
-                long cost = lot.Price * amount;
-                if (Money < cost)
-                    return Refuse($"Not enough silver: {amount} x {Context.Data.NameOf(lot.Item)} cost {cost} silver coins and you carry {Money}.");
-                if (!HasRoomFor(lot.Item, amount, lot.Copy(1))) return Refuse($"Your bag has no room for {amount} x {Context.Data.NameOf(lot.Item)}: make room first.");
-                SetMoney(Money - cost);
-                ItemStack bought = lot.Copy(amount);
-                Systems.Sell(lot, amount, buyer: Name);
-                ReceiveIntoBag(lot.Item, lot.Photo, amount, "(bought at auction)", bought);
-                Systems.PaySeller(lot, cost);
-                Save();
-                Log.Info(Tag, $"{Name} buys {amount} of auction lot {lot.Id} ({lot.Item}) from {lot.Seller} for {cost}");
-                SendAuctionPage();
-                return $"You buy {amount} x {Context.Data.NameOf(lot.Item)} for {cost} silver coins.";
+                if (!_auctionResults.TryGetValue(Number(0), out int id)) return Refuse("Choose a lot in the list first.");
+                return BuyLot(id, Math.Max(1, Number(1)));
             }
             case "AskPostSellClose":
                 CloseAuction();
@@ -935,12 +915,53 @@ public sealed partial class ClientSession
         return "";
     }
 
+    /// <summary>Buys from a lot. A total from AskSilverFrom on is asked about first; agreed: the price each he said yes to, and
+    /// then the lot must still have that price and as many pieces as he was asked about.</summary>
+    private string BuyLot(int id, int amount, long? agreed = null)
+    {
+        if (Systems.Lot(id) is not { } lot)
+        {
+            SendAuctionPage();
+            return Refuse("That lot is gone: someone bought it or it expired.");
+        }
+        if (lot.Seller.Equals(Name, StringComparison.OrdinalIgnoreCase)) return Refuse("That is your own lot: take it back on the Sell page.");
+        if (agreed is { } price && (lot.Price != price || lot.Amount < amount))
+        {
+            SendAuctionPage();
+            return Refuse("That lot has changed: look at it again.");
+        }
+        amount = Math.Min(amount, lot.Amount);
+        long cost = lot.Price * amount;
+        if (Money < cost)
+            return Refuse($"Not enough silver: {amount} x {Context.Data.NameOf(lot.Item)} cost {cost:N0} silver coins and you carry {Money:N0}.");
+        if (!HasRoomFor(lot.Item, amount, lot.Copy(1))) return Refuse($"Your bag has no room for {amount} x {Context.Data.NameOf(lot.Item)}: make room first.");
+        if (agreed == null && cost >= AskSilverFrom)
+        {
+            (long each, int scene, bool open) = (lot.Price, Scene, _auctionOpen);
+            return AskToPay($"{amount} x {Context.Data.NameOf(lot.Item)} cost {cost:N0} silver coins in all. Do you pay?", () =>
+            {
+                if (Scene != scene || open && !_auctionOpen) return Refuse("You have left the auction house: open it again to buy.");
+                Systems.ExpireLots();
+                return BuyLot(id, amount, each);
+            });
+        }
+        SetMoney(Money - cost);
+        ItemStack bought = lot.Copy(amount);
+        Systems.Sell(lot, amount, buyer: Name);
+        ReceiveIntoBag(lot.Item, lot.Photo, amount, "(bought at auction)", bought);
+        Systems.PaySeller(lot, cost);
+        Save();
+        Log.Info(Tag, $"{Name} buys {amount} of auction lot {lot.Id} ({lot.Item}) from {lot.Seller} for {cost}");
+        SendAuctionPage();
+        return $"You buy {amount} x {Context.Data.NameOf(lot.Item)} for {cost:N0} silver coins.";
+    }
+
     private string Reprice(AuctionLot lot, long price)
     {
         lot.Price = price;
         Systems.Save();
         SendOwnLots();
-        return $"Your {Context.Data.NameOf(lot.Item)} now costs {lot.Price} silver coins each.";
+        return $"Your {Context.Data.NameOf(lot.Item)} now costs {lot.Price:N0} silver coins each.";
     }
 
     /// <summary>Closing the window: the consigned article just leaves the slot (it never left the bag).</summary>
@@ -956,7 +977,7 @@ public sealed partial class ClientSession
         if (PropertyTable.Has("PsSearchPage")) SetProperty("PsSearchPage", 0);
     }
 
-    private string LotText(AuctionLot lot) => $"{lot.Amount} x {Context.Data.NameOf(lot.Item)} {lot.Price} each ({lot.Seller}, {TimeLeft(lot)})";
+    private string LotText(AuctionLot lot) => $"{lot.Amount} x {Context.Data.NameOf(lot.Item)} {lot.Price:N0} each ({lot.Seller}, {TimeLeft(lot)})";
 
     // ---------------------------------------------------------------- sailor bar quiz (0.70 dlgSailorBar, game type 1)
 
@@ -1082,7 +1103,7 @@ public sealed partial class ClientSession
         SendText($"scQuizOver {_quizRunGain}", "(quiz over)");
         SendQuizRanking();
         Save();
-        return $"The quiz is over: you earned {_quizRunGain} silver coins ({Character.QuizCorrect}/{Character.QuizAnswered} right in all).";
+        return $"The quiz is over: you earned {_quizRunGain:N0} silver coins ({Character.QuizCorrect}/{Character.QuizAnswered} right in all).";
     }
 
     /// <summary>Quiz ranking, table 42: name, right answers [RE: 2 columns].</summary>
@@ -1110,7 +1131,7 @@ public sealed partial class ClientSession
             // "a certain Profession Exps" per right answer (numtostring.ini RiddleQuizHelp [client]); amount [server estimate]
             GainVocationExperience(VocationRule.QuizExperience);
             _quizRunGain += QuizSilver;
-            reply = $"Right! The bartender pays {QuizSilver} silver coins ({Character.QuizCorrect}/{Character.QuizAnswered} right).";
+            reply = $"Right! The bartender pays {QuizSilver:N0} silver coins ({Character.QuizCorrect}/{Character.QuizAnswered} right).";
         }
         else reply = $"Wrong: the answer was {quiz.Answer}.";
         Save();

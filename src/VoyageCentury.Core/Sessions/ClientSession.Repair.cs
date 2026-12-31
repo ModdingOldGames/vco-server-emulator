@@ -211,15 +211,15 @@ public sealed partial class ClientSession
         int cost = owner?.StallRepairPrice ?? NpcRepairCost(item);
         if (Money < cost)
         {
-            SystemMessage($"You need {cost} silver for this repair.", SystemMessageKind.Prompt);
+            SystemMessage($"You need {cost:N0} silver for this repair.", SystemMessageKind.Prompt);
             return;
         }
         int max = MaxDurability(item);
         int after = owner == null ? Math.Max(1, max - RepairLoss(item)) : owner.CanMake(item.Name) ? DurabilityMax(item.Name) : Math.Max(1, max - RepairLoss(item));
         string label = ItemLabel(item.Name);
         int wear = item.Wear;
-        Ask(after < max ? $"Repair {label} for {cost} silver? Durability {Durability(item)} of {max} becomes {after}, which is then its highest value."
-            : $"Repair {label} for {cost} silver? Durability {Durability(item)} of {max} becomes {after}.", yes =>
+        Ask(after < max ? $"Repair {label} for {cost:N0} silver? Durability {Durability(item)} of {max} becomes {after}, which is then its highest value."
+            : $"Repair {label} for {cost:N0} silver? Durability {Durability(item)} of {max} becomes {after}.", yes =>
         {
             if (!yes) return;
             // another article in the slot, more wear, another stall or a new fee since the question: ask again, never charge something else
@@ -315,7 +315,7 @@ public sealed partial class ClientSession
         int cost = NpcRepairCost(item);
         if (Money < cost)
         {
-            SystemMessage($"Not enough money: the repair costs {cost} silver.");
+            SystemMessage($"Not enough money: the repair costs {cost:N0} silver.");
             return;
         }
         SetMoney(Money - cost);
@@ -324,7 +324,7 @@ public sealed partial class ClientSession
         int catalogueMax = DurabilityMax(item.Name);
         if (loss > 0) item.MaxLoss = Math.Min(Math.Max(0, catalogueMax - 1), item.MaxLoss + loss);
         RefreshDurability(view, index);
-        SystemMessage(loss > 0 ? $"Your equipment was repaired for {cost} silver. Its maximum durability is now {MaxDurability(item)}." : $"Your equipment was repaired for {cost} silver.");
+        SystemMessage(loss > 0 ? $"Your equipment was repaired for {cost:N0} silver. Its maximum durability is now {MaxDurability(item)}." : $"Your equipment was repaired for {cost:N0} silver.");
         Save();
         Log.Info(Tag, $"{Name} has {item.Name} repaired for {cost}");
     }
@@ -342,7 +342,7 @@ public sealed partial class ClientSession
         if (WornItem(view, index) is not { } item) return;
         if (Money < price)
         {
-            SystemMessage($"Not enough money: the repair costs {price} silver.");
+            SystemMessage($"Not enough money: the repair costs {price:N0} silver.");
             return;
         }
         if ((long)owner.Money + price > int.MaxValue)
@@ -361,9 +361,9 @@ public sealed partial class ClientSession
         if (canMake) item.MaxLoss = 0;
         else if (loss > 0) item.MaxLoss = Math.Min(Math.Max(0, DurabilityMax(item.Name) - 1), item.MaxLoss + loss);
         RefreshDurability(view, index);
-        SystemMessage(loss > 0 ? $"{owner.Name} repaired your equipment for {price} silver. Not being able to make it, they lowered its maximum durability to {MaxDurability(item)}."
-            : $"{owner.Name} repaired your equipment for {price} silver.");
-        owner.SystemMessage($"You repaired equipment for {Name} and earned {price} silver.");
+        SystemMessage(loss > 0 ? $"{owner.Name} repaired your equipment for {price:N0} silver. Not being able to make it, they lowered its maximum durability to {MaxDurability(item)}."
+            : $"{owner.Name} repaired your equipment for {price:N0} silver.");
+        owner.SystemMessage($"You repaired equipment for {Name} and earned {price:N0} silver.");
         Save();
         owner.Save();
         Log.Info(Tag, $"{Name} has {item.Name} repaired at the stall of {owner.Name} for {price}");

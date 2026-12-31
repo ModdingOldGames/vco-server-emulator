@@ -1,0 +1,71 @@
+use ../pieces.txt
+use pieces.txt
+trail 1993706 mogadishu-skins
+title The Choked Well
+size 60 60
+seed 7106
+climate senegal
+hour 13.2
+haze 0.22
+music 1013_1.ogg
+sound SE4058 0 0 50
+state fight off|on|won
+state two there|gone
+# noon, heat: a hollow of pale earth, a well with a rim of stones, a dry trough, a thorn bush with flat water skins on it
+hills 0.6 13
+far 6
+level 0 4 13 soft=7
+layer dry SCENE/mahs027.bmp metres=5
+layer earth SCENE/dlbl011.bmp metres=6 patch=8,0.5
+layer path SCENE/di01.bmp metres=4
+spot earth 0 4 8 share=1
+path 3 : -5 -38 | -4 -24 | -1 -10 | 0 0
+set well 0 6 turn=0
+  lathe SCENE/di03.bmp 0 0.05 0 sides=16 metres=2 tint=0.1,0.08,0.07 block=no : 1 0 | 0 0.01
+  rock SCENE/JQ015.bmp 0 1.35 0.62 flat=0.7 turn=0 tint=1.3,1.15,0.95
+  rock SCENE/JQ015.bmp 0.59 1.22 0.7 flat=0.7 turn=37 tint=1.3,1.15,0.95
+  rock SCENE/JQ015.bmp 1.06 0.84 0.78 flat=0.7 turn=74 tint=1.3,1.15,0.95
+  rock SCENE/JQ015.bmp 1.32 0.3 0.62 flat=0.7 turn=111 tint=1.3,1.15,0.95
+  rock SCENE/JQ015.bmp 1.32 -0.3 0.7 flat=0.7 turn=148 tint=1.3,1.15,0.95
+  rock SCENE/JQ015.bmp 1.06 -0.84 0.78 flat=0.7 turn=185 tint=1.3,1.15,0.95
+  rock SCENE/JQ015.bmp 0.59 -1.22 0.62 flat=0.7 turn=222 tint=1.3,1.15,0.95
+  rock SCENE/JQ015.bmp 0 -1.35 0.7 flat=0.7 turn=259 tint=1.3,1.15,0.95
+  rock SCENE/JQ015.bmp -0.59 -1.22 0.78 flat=0.7 turn=296 tint=1.3,1.15,0.95
+  rock SCENE/JQ015.bmp -1.06 -0.84 0.62 flat=0.7 turn=333 tint=1.3,1.15,0.95
+  rock SCENE/JQ015.bmp -1.32 -0.3 0.7 flat=0.7 turn=370 tint=1.3,1.15,0.95
+  rock SCENE/JQ015.bmp -1.32 0.3 0.78 flat=0.7 turn=407 tint=1.3,1.15,0.95
+  rock SCENE/JQ015.bmp -1.06 0.84 0.62 flat=0.7 turn=444 tint=1.3,1.15,0.95
+  rock SCENE/JQ015.bmp -0.59 1.22 0.7 flat=0.7 turn=481 tint=1.3,1.15,0.95
+  box SCENE/br018.bmp -1.5 -0.3 0 0.13 2.3 0.13 tint=0.9,0.8,0.65 
+  box SCENE/br018.bmp 1.5 -0.3 0 0.13 2.3 0.13 tint=0.9,0.8,0.65 
+  box SCENE/br018.bmp 0 1.95 0 3.4 0.12 0.12 tint=0.9,0.8,0.65 block=no
+  lathe SCENE/assd006.bmp 0 2 0 turn=0 lean=180 sides=5 metres=0.5 tint=1.2,1.05,0.72 block=no : 0.03 0 | 0.03 1.5
+  lathe SCENE/assd004.bmp 0 0.3 0 sides=10 metres=0.5 tint=0.6,0.42,0.3 block=no : 0.1 0 | 0.2 0.1 | 0.22 0.3 | 0.19 0.3 | 0.1 0.08
+end
+set trough 3.6 5.4 turn=20
+  box SCENE/JQ015.bmp 0 -0.1 0 2.2 0.55 0.7 turn=0 rough=0.03 metres=1.6 tint=1.15,1.08,0.98
+  box SCENE/ays004.bmp 0 0.44 0 1.9 0.02 0.44 metres=2 tint=0.6,0.55,0.45 block=no
+end
+set bush -5.4 5.6 turn=0
+  prop broom 0 0 scale=1.5 tint=0.9,0.75,0.5
+  lathe SCENE/assd004.bmp -0.7 0.25 -0.5 sides=9 turn=0 metres=0.6 tint=0.5,0.36,0.26 block=no : 0 0 | 0.12 0.08 | 0.16 0.28 | 0.1 0.47 | 0.04 0.57 | 0 0.59
+  lathe SCENE/assd004.bmp -0.25 0.55 -0.75 sides=9 turn=40 metres=0.6 tint=0.5,0.36,0.26 block=no : 0 0 | 0.12 0.08 | 0.16 0.28 | 0.1 0.47 | 0.04 0.57 | 0 0.59
+  lathe SCENE/assd004.bmp 0.25 0.3 -0.8 sides=9 turn=80 metres=0.6 tint=0.5,0.36,0.26 block=no : 0 0 | 0.12 0.08 | 0.16 0.28 | 0.1 0.47 | 0.04 0.57 | 0 0.59
+  lathe SCENE/assd004.bmp 0.7 0.5 -0.45 sides=9 turn=120 metres=0.6 tint=0.5,0.36,0.26 block=no : 0 0 | 0.12 0.08 | 0.16 0.28 | 0.1 0.47 | 0.04 0.57 | 0 0.59
+  lathe SCENE/assd004.bmp 1.05 0.3 -0.2 sides=9 turn=30 metres=0.6 tint=0.5,0.36,0.26 block=no : 0 0 | 0.08 0.05 | 0.1 0.18 | 0.06 0.3 | 0.02 0.36 | 0 0.37
+end
+scatter acacia 8 0 0 34 beyond=19 keep=8 apart=8 size=0.3,0.46 tint=0.85,0.85,0.6
+scatter broom,shrub 24 0 0 28 beyond=11 keep=2.8 apart=2.6 size=0.4,0.95 tint=1.05,0.95,0.68
+scatter tuft 48 0 0 28 beyond=9 keep=2 apart=1.3 size=1,1.9 tint=1.7,1.3,0.7 block=no
+rocks SCENE/JQ015.bmp 26 0.15 0.9 0 0 28 beyond=9 keep=2 metres=1.4 tint=1.4,1.15,0.9
+place entrance -4.4 -25 8
+place packmaster -5 -13 20
+place barre -0.8 2.4 185
+place jibril 3 2.2 210
+foe foe1 -4.2 1.6 140
+foe foe2 5.4 1.2 235
+foe foe3 -3.4 -1.4 110
+foe foe4 3 -2 250
+thing well 1.6 3.9 1.1 kind=look
+thing skins -5.2 3.4 1.1 kind=look
+fight 0 0 7.4

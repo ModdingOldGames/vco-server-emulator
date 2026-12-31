@@ -1,0 +1,125 @@
+# Istanbul 5, The Soup Is Turned Over: a company halted on the road in the early afternoon, its great pot upside down in the middle
+use ../pieces.txt
+use pieces.txt
+trail 1991105 istanbul-soup
+title The Company on the Road
+size 64 64
+seed 7523
+climate mediterranean
+hour 14.2
+haze 0.16
+music 1006_1.ogg
+sound SE4055 6 8 40
+state fight off|on|won
+state pot over|up
+hills 0.4 12
+hump 22 24 18 4
+far 20
+level 1 6 12 soft=5
+layer turf SCENE/ylsd011.bmp metres=5 tint=1.12,1.06,0.78
+layer earth SCENE/JQ005.bmp metres=2.6 patch=9,0.4
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.75,1.15 side=yes
+spot path 0 5 8 share=0.8
+path 4 : 0 -38 | 0 -26 | -1 -14 | 0 -4 | 1 6 | 4 20 | 10 38
+set pot 0 4.4
+  lathe SCENE/wood_c0.bmp 0 0 0 sides=18 metres=1.4 tint=0.7,0.62,0.5 block=no when=pot=over : 1.05 0 | 0.95 0.1 | 1.1 0.55 | 0.95 1.1 | 0.4 1.35 | 0 1.38
+  lathe SCENE/wood_c0.bmp 0 0.35 0 sides=18 metres=1.4 tint=0.7,0.62,0.5 block=no when=pot=up : 0.4 0 | 0.95 0.25 | 1.1 0.8 | 0.95 1.25 | 1.05 1.35 | 0.9 1.35 | 0.85 1.1
+  box SCENE/JQ004.bmp 0.75 -0.1 0 0.3 0.6 0.3 rough=0.06 block=no when=pot=up
+  box SCENE/JQ004.bmp -0.4 -0.1 0.65 0.3 0.6 0.3 rough=0.06 block=no when=pot=up
+  box SCENE/JQ004.bmp -0.4 -0.1 -0.65 0.3 0.6 0.3 rough=0.06 block=no when=pot=up
+  block 0 0 2 2 1.4
+  lathe SCENE/JQ005.bmp 0 0.0 0 sides=20 metres=1.6 block=no tint=1.35,1.25,1.1 : 2.1 0 | 2.05 0.03 | 1.1 0.03
+  lamp flames 0 0.05 0 0.4 0.8 when=pot=up
+  lamp smoke 0 1.6 0 0.8 0.7 when=pot=up
+end
+set tent1 -9.6 10.4 turn=130
+  lathe SCENE/JQ009.bmp 0 -0.1 0 sides=12 metres=2.4 tint=1.3,1.25,1.1 : 1.9 0 | 1.85 1.3 | 0.1 2.9
+  arch SCENE/wood_c0.bmp SCENE/night.bmp 0 -0.05 1.82 0.9 1.3 0.08 stones=0.1
+  box SCENE/wood_c0.bmp 0 2.7 0 0.07 0.8 0.07 tint=0.6,0.76,0.82 block=no
+end
+set tent2 -6.4 14.2 turn=160
+  lathe SCENE/JQ009.bmp 0 -0.1 0 sides=12 metres=2.4 tint=1.25,1.15,0.95 : 1.9 0 | 1.85 1.3 | 0.1 2.9
+  arch SCENE/wood_c0.bmp SCENE/night.bmp 0 -0.05 1.82 0.9 1.3 0.08 stones=0.1
+  box SCENE/wood_c0.bmp 0 2.7 0 0.07 0.8 0.07 tint=0.6,0.76,0.82 block=no
+end
+set tent3 7.6 14.6 turn=205
+  lathe SCENE/JQ009.bmp 0 -0.1 0 sides=12 metres=2.4 tint=1.3,1.25,1.1 : 1.9 0 | 1.85 1.3 | 0.1 2.9
+  arch SCENE/wood_c0.bmp SCENE/night.bmp 0 -0.05 1.82 0.9 1.3 0.08 stones=0.1
+  box SCENE/wood_c0.bmp 0 2.7 0 0.07 0.8 0.07 tint=0.6,0.76,0.82 block=no
+end
+set tent4 11.4 10.6 turn=235
+  lathe SCENE/JQ009.bmp 0 -0.1 0 sides=12 metres=2.4 tint=1.2,0.5,0.42 : 1.9 0 | 1.85 1.3 | 0.1 2.9
+  arch SCENE/wood_c0.bmp SCENE/night.bmp 0 -0.05 1.82 0.9 1.3 0.08 stones=0.1
+  box SCENE/wood_c0.bmp 0 2.7 0 0.07 0.8 0.07 tint=0.6,0.76,0.82 block=no
+end
+set drum -3.6 6.8 turn=20
+  lathe SCENE/wood_c0.bmp 0 0 0 sides=16 metres=1 tint=0.7,0.35,0.3 : 0.42 0 | 0.5 0.12 | 0.5 0.6 | 0.42 0.7
+  disc SCENE/JQ009.bmp 0 0.7 0 0.43 tint=1.3,1.2,1
+  lathe SCENE/JQ009.bmp -0.2 0.7 0.1 sides=8 metres=0.3 tint=0.65,0.65,0.7 block=no : 0.07 0 | 0.06 0.05 | 0 0.08
+  lathe SCENE/JQ009.bmp 0.02 0.7 0.2 sides=8 metres=0.3 tint=0.65,0.65,0.7 block=no : 0.07 0 | 0.06 0.05 | 0 0.08
+  lathe SCENE/JQ009.bmp 0.2 0.7 0 sides=8 metres=0.3 tint=0.65,0.65,0.7 block=no : 0.07 0 | 0.06 0.05 | 0 0.08
+  lathe SCENE/JQ009.bmp -0.05 0.7 -0.15 sides=8 metres=0.3 tint=0.65,0.65,0.7 block=no : 0.07 0 | 0.06 0.05 | 0 0.08
+end
+set chest 5.6 6.4 turn=215
+  box SCENE/ays030.bmp 0 0 0 1.1 0.5 0.6 metres=1
+  box SCENE/JQ004.bmp 0 0.18 0.31 0.2 0.2 0.03 tint=0.5,0.5,0.55 block=no
+end
+set arms -9 3 turn=80
+  box SCENE/wood_c0.bmp 0 1.0 0 2.4 0.07 0.07 tint=0.6,0.76,0.82
+  box SCENE/wood_c0.bmp -1.1 -0.1 0 0.08 1.15 0.08 tint=0.6,0.76,0.82 block=no
+  box SCENE/wood_c0.bmp 1.1 -0.1 0 0.08 1.15 0.08 tint=0.6,0.76,0.82 block=no
+  box SCENE/wood_c0.bmp -0.8 0 0.28 0.05 2.0 0.05 lean=-15 tint=0.6,0.76,0.82 block=no
+  box SCENE/wood_c0.bmp -0.4 0 0.28 0.05 2.0 0.05 lean=-15 tint=0.6,0.76,0.82 block=no
+  box SCENE/wood_c0.bmp 0 0 0.28 0.05 2.0 0.05 lean=-15 tint=0.6,0.76,0.82 block=no
+  box SCENE/wood_c0.bmp 0.4 0 0.28 0.05 2.0 0.05 lean=-15 tint=0.6,0.76,0.82 block=no
+  box SCENE/wood_c0.bmp 0.8 0 0.28 0.05 2.0 0.05 lean=-15 tint=0.6,0.76,0.82 block=no
+end
+prop 4002036 9.4 4.4 turn=250
+prop 4000223 8.6 6.8 turn=20
+prop 4000628 6.8 9.6 turn=40
+prop chestnut -12.6 5.6 scale=1.1
+rocks SCENE/JQ008.bmp 22 0.3 1.2 0 0 30 keep=1 metres=1.6
+scatter lime-tree,poplar 18 0 0 42 beyond=18 keep=3.5 apart=4.5 size=0.7,1.05
+scatter pine-broad,poplar,lime-tree,pine 25 0 0 60 beyond=28 keep=4 apart=5 steep=0.8 size=0.75,1.25
+scatter broom,shrub 18 0 0 34 beyond=14 keep=3 apart=2.5 size=0.5,1
+scatter 4000553,4000548,4000549 50 0 0 30 keep=2 apart=1 size=0.45,0.85 block=no
+grass 4 1.8 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,earth,cliff patch=6,0.66 tint=1.0,1.08,0.85
+scatter leafy 10 0 0 40 beyond=20 keep=3.5 apart=5 size=0.26,0.42 tint=0.92,0.95,0.8
+set cypress0 -19.6 6.6 turn=79
+  lathe SCENE/wood_c0.bmp 0 -0.3 0 sides=7 metres=1 tint=0.5,0.6,0.62 : 0.17 0 | 0.13 2.06
+  lathe SCENE/026/001/y011.bmp 0 0.72 0 sides=9 metres=1.7 tint=0.42,0.5,0.4 block=no : 0.1 0 | 0.72 0.82 | 0.91 2.47 | 0.80 4.74 | 0.52 7.42 | 0 9.79
+  lathe SCENE/026/001/y011.bmp 0.23 1.03 -0.15 sides=7 metres=1.4 tint=0.5,0.6,0.46 block=no : 0.1 0 | 0.82 1.55 | 0.72 3.91 | 0.35 6.39 | 0 8.24
+end
+set cypress1 -17.7 7.5 turn=55
+  lathe SCENE/wood_c0.bmp 0 -0.3 0 sides=7 metres=1 tint=0.5,0.6,0.62 : 0.17 0 | 0.13 1.84
+  lathe SCENE/026/001/y011.bmp 0 0.64 0 sides=9 metres=1.7 tint=0.42,0.5,0.4 block=no : 0.1 0 | 0.64 0.74 | 0.81 2.21 | 0.72 4.23 | 0.46 6.62 | 0 8.74
+  lathe SCENE/026/001/y011.bmp 0.20 0.92 -0.14 sides=7 metres=1.4 tint=0.5,0.6,0.46 block=no : 0.1 0 | 0.74 1.38 | 0.64 3.50 | 0.31 5.70 | 0 7.36
+end
+set cypress2 -8.4 31.3 turn=41
+  lathe SCENE/wood_c0.bmp 0 -0.3 0 sides=7 metres=1 tint=0.5,0.6,0.62 : 0.17 0 | 0.13 1.86
+  lathe SCENE/026/001/y011.bmp 0 0.65 0 sides=9 metres=1.7 tint=0.42,0.5,0.4 block=no : 0.1 0 | 0.65 0.74 | 0.82 2.23 | 0.73 4.28 | 0.47 6.70 | 0 8.84
+  lathe SCENE/026/001/y011.bmp 0.20 0.93 -0.14 sides=7 metres=1.4 tint=0.5,0.6,0.46 block=no : 0.1 0 | 0.74 1.40 | 0.65 3.53 | 0.32 5.77 | 0 7.44
+end
+set cypress3 28.6 -3.6 turn=224
+  lathe SCENE/wood_c0.bmp 0 -0.3 0 sides=7 metres=1 tint=0.5,0.6,0.62 : 0.17 0 | 0.13 2.06
+  lathe SCENE/026/001/y011.bmp 0 0.72 0 sides=9 metres=1.7 tint=0.42,0.5,0.4 block=no : 0.1 0 | 0.72 0.82 | 0.91 2.47 | 0.80 4.74 | 0.52 7.42 | 0 9.79
+  lathe SCENE/026/001/y011.bmp 0.23 1.03 -0.15 sides=7 metres=1.4 tint=0.5,0.6,0.46 block=no : 0.1 0 | 0.82 1.55 | 0.72 3.91 | 0.35 6.39 | 0 8.24
+end
+set cypress4 -23.4 14.5 turn=156
+  lathe SCENE/wood_c0.bmp 0 -0.3 0 sides=7 metres=1 tint=0.5,0.6,0.62 : 0.17 0 | 0.13 1.46
+  lathe SCENE/026/001/y011.bmp 0 0.51 0 sides=9 metres=1.7 tint=0.42,0.5,0.4 block=no : 0.1 0 | 0.51 0.58 | 0.64 1.75 | 0.57 3.36 | 0.36 5.26 | 0 6.93
+  lathe SCENE/026/001/y011.bmp 0.16 0.73 -0.11 sides=7 metres=1.4 tint=0.5,0.6,0.46 block=no : 0.1 0 | 0.58 1.09 | 0.51 2.77 | 0.25 4.53 | 0 5.84
+end
+place entrance 0 -25 0
+place packmaster -3.4 -10.5 35
+place cafer 3.0 3.6 270
+place veli -0.6 7.4 180
+place shaban 5.0 5.6 215
+thing pot 0 4.4 1.9 kind=look
+thing coins -3.4 6.4 1.1 kind=look
+fight 0 10 6
+foe foe2 -2.2 9.8 180
+foe foe3 2.0 8.8 190
+foe foe4 -4 11.4 170
+foe foe5 4.2 11.8 190

@@ -13,12 +13,18 @@ public sealed class InstanceCopy
     public InstanceDefinition Definition { get; init; } = new();
     /// <summary>Team leader (or solo player) the copy belongs to; arenas and colonies use their own owner keys.</summary>
     public string Owner { get; init; } = "";
+    /// <summary>The quest it was opened free for (<see cref="InstanceDefinition.FreeFor"/>), else 0: one captain's own copy, not his team's,
+    /// of the first floor alone, where only the quest's own monsters live.</summary>
+    public int Quest { get; init; }
+    public bool Visit => Quest != 0;
     public long OpenedAt { get; set; }
     public long EmptySince { get; set; }
     public bool Warned { get; set; }
     /// <summary>Copies the directory does not time out (colonies, arena matches: their own directories close them).</summary>
     public bool Managed { get; init; }
     public HashSet<int> OpenedChests { get; } = [];
+    /// <summary>Seconds each captain and companion has spent in the copy, by name (InstanceDirectory.Tick).</summary>
+    public Dictionary<string, int> Present { get; } = new(StringComparer.Ordinal);
 }
 
 /// <summary>
@@ -77,7 +83,7 @@ public sealed class InstanceDirectory
     /// </summary>
     public void LeftTeam(ClientSession session)
     {
-        if (!session.InWorld || Copy(session.Copy) is not { Managed: false } copy) return;
+        if (!session.InWorld || Copy(session.Copy) is not { Managed: false, Visit: false } copy) return;
         string name = copy.Definition.Name;
         session.SystemMessage(HasArticle(name) ? $"You are no longer in a team: you leave {name}." : $"You are no longer in a team: you leave the {name}.", SystemMessageKind.System);
         PutOut(session, copy.Definition);
@@ -119,6 +125,17 @@ public sealed class InstanceDirectory
         SceneLink? back = definition.Floors.Count == 0 ? null
             : links.Links.FirstOrDefault(l => l.Scene == definition.Floors[0] && l.TargetScene == definition.Entry);
         return back == null ? null : new System.Numerics.Vector3(back.TargetX, back.TargetY, back.TargetZ);
+    }
+
+    /// <summary>
+    /// The members of a player's team who share the dungeon with him: on his floor of the copy, and there for at least half as long as
+    /// the longest of them. Whoever is fetched for the last blow is no companion.
+    /// </summary>
+    public List<ClientSession> Companions(ClientSession session, InstanceCopy copy)
+    {
+        List<ClientSession> here = (session.Team?.Members ?? [session]).Where(m => m.InWorld && m.Copy == copy.Id && m.Scene == session.Scene).ToList();
+        int longest = here.Count == 0 ? 0 : here.Max(m => copy.Present.GetValueOrDefault(m.Name));
+        return here.Where(m => copy.Present.GetValueOrDefault(m.Name) * 2 >= longest).ToList();
     }
 
     public int Inside(InstanceCopy copy) => _context.World.Sessions.Count(s => s.Copy == copy.Id && s.InWorld);
@@ -167,13 +184,33 @@ public sealed class InstanceDirectory
         if (definition == null) return true;
         InstanceCopy? current = Copy(session.Copy);
         string owner = OwnerOf(session);
-        InstanceCopy? party = current != null && current.Definition == definition ? current
-            : _copies.Values.FirstOrDefault(c => c.Definition == definition && !c.Managed && c.Owner == owner);
+        InstanceCopy? party = current is { Visit: false } && current.Definition == definition ? current
+            : _copies.Values.FirstOrDefault(c => c.Definition == definition && !c.Managed && !c.Visit && c.Owner == owner);
         int floor = definition.Floors.IndexOf(target);
+        int level = definition.Skill.Length > 0 ? session.SkillLevel(definition.Skill) : session.ProfessionLevel;
+        // A quest on the first floor lets its captain into a copy of his own with nothing but the quest's monsters in it. Who could pay the
+        // usual way in goes by the usual rule.
+        bool low = level < definition.MinLevel;
+        int quest = floor == 0 ? definition.FreeFor.Find(session.QuestActive) : 0;
+        if (quest != 0 && (party == null || (party != current && low))
+            && (low || (definition.EntryItem.Length > 0 && session.OwnedAnywhereOf(definition.EntryItem) <= 0)))
+        {
+            InstanceCopy? visit = _copies.Values.FirstOrDefault(c => c.Definition == definition && c.Quest == quest && c.Owner == session.Name);
+            if (visit == null)
+            {
+                visit = new InstanceCopy { Id = ++_next, Definition = definition, Owner = session.Name, OpenedAt = Now, EmptySince = Now, Quest = quest };
+                _copies[visit.Id] = visit;
+                Log.Info("Instance", $"copy {visit.Id} of {definition.Name} opened for {session.Name}, quest {quest}");
+            }
+            _pending[session] = visit.Id;
+            if (visit == current) return true;
+            Welcome(session, visit);
+            session.SystemMessage(VisitText, SystemMessageKind.System);
+            return true;
+        }
         if (party == null || party != current)
         {
             // Coming in from outside: the instance's own entry rules.
-            int level = definition.Skill.Length > 0 ? session.SkillLevel(definition.Skill) : session.ProfessionLevel;
             string what = definition.Skill.Length > 0 ? SkillLabel(definition.Skill) : "profession";
             if (definition.MinLevel > 0 && level < definition.MinLevel)
                 return Refuse(session, $"The {definition.Name} needs {what} level {definition.MinLevel} (you have {level}).");
@@ -234,6 +271,14 @@ public sealed class InstanceDirectory
         return true;
     }
 
+    /// <summary>A copy opened free for a quest holds the quest's monsters and no others: else an open quest would be a free run of the first
+    /// floor again and again, and deadly for a captain of its level.</summary>
+    public bool Absent(MonsterDefinition monster, int copy)
+        => Copy(copy) is { Visit: true } visit && !(QuestBook.For(_context.Settings).Find(visit.Quest) is { } quest && QuestNames.Matches(quest.TargetName, monster.Name));
+
+    /// <summary>Said to a captain who is let in for his quest alone.</summary>
+    public const string VisitText = "This part of the forest is quiet. The way deeper is closed.";
+
     /// <summary>Rooms of our own bring their article along ("The Two Sisters"): no second one before it.</summary>
     public static bool HasArticle(string name) => name.StartsWith("The ", StringComparison.Ordinal);
 
@@ -252,6 +297,9 @@ public sealed class InstanceDirectory
 
     /// <summary>The boss of a floor: its strongest monster (most hit points) [server].</summary>
     public MonsterDefinition? BossOf(int scene) => BossOf(_context.Data, scene);
+
+    /// <summary>The leader of the last floor that has one (Hurricane Island ends in an empty room).</summary>
+    public MonsterDefinition? LastLeader(InstanceDefinition definition) => definition.Floors.AsEnumerable().Reverse().Select(BossOf).FirstOrDefault(boss => boss != null);
 
     public static MonsterDefinition? BossOf(GameData data, int scene)
         => scene == Vault ? null : data.Monsters.InScene(scene).Where(m => m.Bounty == null && m.Boss != World.ExecutionerMarker
@@ -281,7 +329,7 @@ public sealed class InstanceDirectory
         InstanceDefinition? definition = Data.Of(scene);
         if (definition == null || definition.SharedFloors) return 0;
         string owner = OwnerOf(session);
-        InstanceCopy copy = _copies.Values.FirstOrDefault(c => c.Definition == definition && !c.Managed && c.Owner == owner) ?? Open(definition, owner);
+        InstanceCopy copy = _copies.Values.FirstOrDefault(c => c.Definition == definition && !c.Managed && !c.Visit && c.Owner == owner) ?? Open(definition, owner);
         return Touch(copy);
     }
 
@@ -319,6 +367,8 @@ public sealed class InstanceDirectory
                 continue;
             }
             copy.EmptySince = 0;
+            foreach (ClientSession session in _context.World.Sessions.Where(s => s.Copy == copy.Id && s.InWorld))
+                copy.Present[session.Name] = copy.Present.GetValueOrDefault(session.Name) + 1;
             long lifetime = definition.LifetimeMinutes * 60000L;
             if (lifetime <= 0) continue;
             if (!copy.Warned && now - copy.OpenedAt >= lifetime - 5 * 60000L)

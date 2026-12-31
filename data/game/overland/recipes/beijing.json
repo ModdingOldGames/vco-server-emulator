@@ -1,0 +1,50 @@
+[
+  {
+    "Name": "OVR14214",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 190841,
+    "Amount": 1,
+    "Seconds": 3,
+    "SkillLevel": 32,
+    "Ingredients": [
+      {
+        "Name": "OVR14210",
+        "Amount": 4,
+        "Level": 1
+      },
+      {
+        "Name": "OVR14212",
+        "Amount": 2,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR14206",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): pigeon whistle of Beijing"
+  },
+  {
+    "Name": "OVR14215",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 190940,
+    "Amount": 1,
+    "Seconds": 3,
+    "SkillLevel": 32,
+    "Ingredients": [
+      {
+        "Name": "OVR14213",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "OVR14211",
+        "Amount": 2,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR14207",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): porridge of the pilgrims' path"
+  }
+]

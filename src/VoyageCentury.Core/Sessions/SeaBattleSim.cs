@@ -120,10 +120,9 @@ public static class SeaBattleSim
             if (pirate.Rams && t >= ramNext && t >= 10)
             {
                 ramNext = t + Math.Max(1, ai.RamSeconds);
-                int ram = Math.Max(5, (int)Math.Round(ai.RamHullPerLevel * Math.Max(1, pirate.Level) * (1f + (pirate.Speed > 0 ? pirate.Speed : 9f) / 10f)));
-                hull -= ram;
-                sailors = Math.Max(0, sailors - Math.Max(1, ram / 25));
-                theirHull -= Math.Max(1, ram / 10);
+                int blow = CombatRules.RamOnCaptain(CombatRules.NpcRamHull(pirate.Speed > 0 ? pirate.Speed : 9f, pirate.Hull, pirate.Level), hullMax);
+                hull -= blow;
+                theirHull = Math.Max(1, theirHull - Math.Max(1, blow / 10));
                 if (hull <= 0) return new SeaDuelResult(SeaDuelOutcome.Lost, t, 0, sailors, boardings, theirHull, experience);
             }
             if (pirate.Boards && t >= boardNext && theirSailors > 0

@@ -1,0 +1,56 @@
+# Honey Road 3, What Follows Honey: a dry gully with a bend one cannot see round, before noon
+use ../pieces.txt
+trail 1996003 honey-jackals
+title The Dry Gully
+size 64 64
+seed 5231
+climate mediterranean
+hour 11
+haze 0.12
+music 1006_1.ogg
+state fight off|on|won
+sound SE4058 2 0 60
+
+hills 0.5 9
+gorge 15 7 soft=3.4 : -8 -42 | -6 -30 | -1 -18 | 7 -8 | 7 1 | 0 9 | -4 19 | -2 30 | 0 42
+far 14
+
+layer turf SCENE/mahs027.bmp metres=5
+layer earth SCENE/JQ005.bmp metres=2.6 patch=9,0.4
+layer path SCENE/di01.bmp metres=4
+layer pebbles SCENE/kxj012.bmp metres=2.4
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.7,1.1 side=yes
+spot pebbles 5 -6 5
+spot pebbles 4 4 6
+spot pebbles -3 16 5
+
+path 3.4 : -7 -37 | -5 -28 | 0 -18 | 7 -8 | 7 0 | 1 8 | -4 19 | -2 30 | 0 38
+
+# broken comb along the way
+set comb 5.4 -9.4 turn=25
+  box SCENE/br023.bmp 0 0.02 0 0.42 0.07 0.3 turn=10 rough=0.03 metres=0.3 tint=1.3,0.98,0.5 block=no
+  box SCENE/br023.bmp 0.5 0.0 0.35 0.26 0.06 0.2 turn=60 rough=0.03 metres=0.3 tint=1.3,0.98,0.5 block=no
+  box SCENE/br023.bmp -0.3 0.0 0.6 0.2 0.06 0.16 turn=110 rough=0.03 metres=0.3 tint=1.25,0.92,0.45 block=no
+end
+set comb2 6.6 -3.6 turn=70
+  box SCENE/br023.bmp 0 0.01 0 0.3 0.06 0.22 turn=10 rough=0.03 metres=0.3 tint=1.3,0.98,0.5 block=no
+end
+prop 4000388 12.2 -10 turn=60
+prop 4000388 -6.4 6 turn=10
+
+rocks SCENE/JQ008.bmp 46 0.3 1.3 0 0 32 keep=1.4 metres=1.6
+rocks SCENE/JQ008.bmp 16 1.6 3.4 0 0 34 keep=5 metres=2.5
+scatter 4000553,4000548,4000549 90 0 0 32 keep=2 apart=1 size=0.45,0.85 block=no
+scatter broom,shrub 26 0 0 34 keep=4.5 apart=2.5 size=0.5,0.9
+scatter leafy 9 0 0 38 beyond=15 keep=8 apart=5 size=0.24,0.34 tint=1.0,1.0,0.82
+scatter pine,pine-tall,pine-broad 40 0 0 60 beyond=16 keep=11 apart=5 steep=0.9 size=0.5,0.95
+grass 4 1.3 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,pebbles,cliff patch=6,0.5 tint=1.1,1.05,0.8
+
+place entrance -5.2 -27 15
+place packmaster -3.6 -20.6 200
+thing comb 5.2 -9 1.6 kind=look
+fight 2 7 7
+foe foe1 2.6 9 160
+foe foe2 -1.6 12 160
+foe foe3 0.6 14 170
+foe foe4 -4 16.5 160

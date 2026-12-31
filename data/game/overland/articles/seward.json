@@ -1,0 +1,162 @@
+{
+  "Articles": {
+    "OVR14901": {
+      "Name": "The Glacier Sword",
+      "Like": "IDName00000387",
+      "Note": "A traded blade in a new home. The grip's walrus ivory, in long smooth waves, and the guard's beaten copper. It lay in the ice for some years. It hasn't got any warmer since.",
+      "Set": {
+        "NeedSkillLevel": 118,
+        "Binding": 1,
+        "AddAT": 314,
+        "AddDamagePercent": 2,
+        "AddHitRatio": 51,
+        "AddMaxHP": 565
+      }
+    },
+    "OVR14902": {
+      "Name": "The Musket That Stayed Outside",
+      "Like": "IDName00003576",
+      "Note": "The flint's new. The old one's lying in the sea, quite a long way out. There's a button on the strap, of horn, sewn on crooked.",
+      "Set": {
+        "NeedSkillLevel": 118,
+        "Binding": 1,
+        "LongGun": 1,
+        "AddAT": 410,
+        "AddHitRatio": 51,
+        "AddMaxHP": 565,
+        "AddCritical": 2
+      }
+    },
+    "OVR14903": {
+      "Name": "The Boot-Lining Coat",
+      "Like": "OVR425",
+      "Note": "Good wool, and plenty of it. A seamstress has gone over all the seams again. She didn't say what she thought of them, but there are twice as many now.",
+      "Set": {
+        "NeedSkillLevel": 118,
+        "Binding": 1,
+        "AddDF": 270,
+        "AddMaxHP": 1900,
+        "AddDodgeRatio": 94,
+        "AddAT": 11
+      }
+    },
+    "OVR14904": {
+      "Name": "The Fur-Lined Hood",
+      "Like": "ZZB001734",
+      "Note": "Lined with fur, and sewn with folded seams. If one pulls it down over one's ears, one hears the ice only when it's got something important to say.",
+      "Set": {
+        "NeedSkillLevel": 118,
+        "Binding": 1,
+        "AddDF": 95,
+        "AddMaxHP": 2400,
+        "AddDodgeRatio": 7
+      }
+    },
+    "OVR14906": {
+      "Name": "Recipe: Boot Grease",
+      "Photo": 190130,
+      "Price": 2600,
+      "Note": "Seal oil and spruce pitch, warmed slowly. It keeps the water out of a seam that hasn't been folded twice. It's an apology for the needle.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14907": {
+      "Name": "Recipe: Salmon on Ice",
+      "Photo": 190130,
+      "Price": 2600,
+      "Note": "Salmon, and ice that's older than the harbour. Nothing else. Whoever adds something didn't trust one of the two.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14910": {
+      "Name": "Old Glacier Ice",
+      "Photo": 192326,
+      "Price": 90,
+      "Note": "It crackles in one's pocket. By the time one's found out what it wants to say, the pocket's wet.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14911": {
+      "Name": "Spruce Pitch",
+      "Photo": 192327,
+      "Price": 60,
+      "Note": "It sticks to the fingers, the knife, the pot, and whoever offers to help.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14912": {
+      "Name": "Seal Oil",
+      "Photo": 191668,
+      "Price": 120,
+      "Note": "For lamps, for boots, and for the supper. One ought to know beforehand which of the three it's for.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14913": {
+      "Name": "Salmon without a Head",
+      "Photo": 192326,
+      "Price": 140,
+      "Note": "Silver, fresh, and already begun. Somebody took the part that he liked best, and left you the rest.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14914": {
+      "Name": "Boot Grease",
+      "Photo": 190841,
+      "Price": 560,
+      "Note": "For the seams. One rubs it in with one's thumb, and thinks of dry socks.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14915": {
+      "Name": "Salmon on Ice",
+      "Photo": 190940,
+      "Price": 255,
+      "Heal": 2360,
+      "Note": "It keeps for days, and it's very quiet company, apart from the ice.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

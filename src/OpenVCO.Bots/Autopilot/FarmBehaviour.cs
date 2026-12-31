@@ -5,6 +5,7 @@ using OpenVCO.Bots.Behaviours;
 using OpenVCO.Bots.Navigation;
 using OpenVCO.Client;
 using OpenVCO.Client.World;
+using OpenVCO.Formats.Navigation;
 using OpenVCO.Protocol;
 
 namespace OpenVCO.Bots.Autopilot
@@ -72,6 +73,9 @@ namespace OpenVCO.Bots.Autopilot
 
         private bool _lockGiven;
 
+        /// <summary>A farm that keeps to one kind says so: with other monsters in reach it looked as if it did not see them.</summary>
+        private string Waiting => _s.AttackLock && _lockName.Length > 0 ? $"Waiting for more {_lockName} (keeps to one kind of monster)" : "Waiting for monsters";
+
         public (float X, float Z) Anchor { get; private set; }
         public int Kills { get; private set; }
         public string Status { get; private set; } = "";
@@ -122,7 +126,7 @@ namespace OpenVCO.Bots.Autopilot
             _targetHp = -1;
             _knockOuts0 = c.See.KnockOuts;   // a knock-out while the player had the wheel is not the farm's
             _homeward = c.See.SceneId != _scene || c.See.AtSea;
-            Set(c, State.Seek, _homeward || c.See.DistanceTo(Anchor.X, Anchor.Z) > Math.Max(6f, _s.Radius * 0.4f) ? "Returning to the farming spot" : "Waiting for monsters");
+            Set(c, State.Seek, _homeward || c.See.DistanceTo(Anchor.X, Anchor.Z) > Math.Max(6f, _s.Radius * 0.4f) ? "Returning to the farming spot" : Waiting);
             c.Log($"farm: resumed, anchor ({Anchor.X:F0}, {Anchor.Z:F0}) in {_scene}{(_homeward ? " (travelling back)" : "")}");
         }
 
@@ -208,7 +212,12 @@ namespace OpenVCO.Bots.Autopilot
                     _target = 0;
                     Set(c, State.Seek, "");
                 }
-                else return Fight(c, t!);
+                else
+                {
+                    // the last kill's spoils can show a moment after the next target is chosen, and the way there can outlast the corpse
+                    if (_s.Loot) _looting.Tick(c, _pickUp());
+                    return Fight(c, t!);
+                }
             }
 
             // between fights
@@ -254,7 +263,7 @@ namespace OpenVCO.Bots.Autopilot
             else
             {
                 c.Nav.Update();
-                Set(c, State.Seek, "Waiting for monsters");
+                Set(c, State.Seek, Waiting);
             }
             return BehaviourResult.Running;
         }
@@ -298,14 +307,22 @@ namespace OpenVCO.Bots.Autopilot
                 c.Nav.GoTo(Anchor.X, Anchor.Z, 3f);
                 return BehaviourResult.Running;
             }
-            // one click starts the server's auto-attack (it walks into reach and keeps swinging); repeat now and then
-            if (c.Time - _lastAttackSent > 4)
+            // one click starts the server's auto-attack: it walks into reach and keeps swinging. Only one of the two may steer: a step
+            // of ours breaks its attack off, and captain and monster then keep stepping about in front of each other (UI-15). We walk
+            // where it cannot: round a wall or a rock.
+            bool near = c.See.DistanceTo(t) <= Fighting.ServerReachOf(c);
+            if (near || Open(c, t))
             {
-                Gear.WearWeapon(c);
-                c.Client.Attack(t.Id);
-                _lastAttackSent = c.Time;
+                if (c.Nav.Status == NavStatus.Moving) { c.Nav.Stop(); _lastAttackSent = 0; }
+                if (c.Time - _lastAttackSent > 4)
+                {
+                    Gear.WearWeapon(c);
+                    c.Client.Attack(t.Id);
+                    _lastAttackSent = c.Time;
+                }
+                if (near) Fighting.Strike(c, t, ref _nextSwing);
             }
-            Fighting.Engage(c, t, ref _nextSwing);
+            else Fighting.Engage(c, t, ref _nextSwing);
             if (_s.UseStunts && c.Time >= _nextStunt && c.See.DistanceTo(t) < 4f)
             {
                 _nextStunt = c.Time + 2;
@@ -313,6 +330,16 @@ namespace OpenVCO.Bots.Autopilot
             }
             Status = $"Fighting {t.Name} ({Supplies.Percent(c, SupplyKind.Hp)} % HP)";
             return BehaviourResult.Running;
+        }
+
+        /// <summary>Open ground between the captain and the monster: the server walks up to it in a straight line.</summary>
+        private static bool Open(BotContext c, Entity t)
+        {
+            NavGrid? grid = c.Nav.Grid;
+            if (grid == null) return true;
+            (float x, float z) = c.See.Position;
+            (float mx, float mz) = t.PositionAt(GameClient.Now);
+            return grid.LineOfSight(x, z, mx, mz);
         }
 
         private BehaviourResult Flee(BotContext c, int hp)
@@ -391,7 +418,7 @@ namespace OpenVCO.Bots.Autopilot
         {
             (int min, int max) = LevelWindow(c);
             var players = c.See.Players.Where(p => p.Id != c.Self.Id).Select(p => p.PositionAt(GameClient.Now)).ToList();
-            var monsters = c.See.Monsters.Where(m => Alive(m)).ToList();
+            var monsters = c.See.Monsters.Where(m => Alive(m) && (!m.IsCityGuard || m.Category == EntityCategory.Monster)).ToList(); // the people of a room's story are the player's own business
             var candidates = new List<Entity>();
             foreach (Entity m in monsters)
             {

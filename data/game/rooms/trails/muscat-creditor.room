@@ -1,0 +1,60 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1993222 muscat-creditor trail
+state fight copy off|on|won
+state stone1 copy off|warn|on
+state stone2 copy off|warn|on
+state stone3 copy off|warn|on
+state stone4 copy off|warn|on
+place entrance -2 -0.06 -23 5 0
+place packmaster -4.6 0 -11 35 0
+place creditor 0.4 0 6.6 185 0
+place creditor 0.4 0 6.6 185 0
+place foe1 4 0 5.6 210 0
+place foe2 -3.6 0 5.8 155 0
+place latifa -9 0 0.4 120 0
+place stone1 -4.6 0 2.8 0 0
+place stone2 4.8 0 2.8 0 0
+place stone3 2.4 0 -2.6 0 0
+place stone4 -2.6 0 -2.8 0 0
+trigger books use -1.8 0 9.8 0.9 - - keep - - look -
+trigger stones use 9.6 0 1.4 0.9 - - keep - - look -
+block box 0 15.6 5.7 0.25 0 -1 4.5 -
+block box -5.5 13.4 0.3 2.3 0 -1 4.5 -
+block box 5.5 13.4 0.3 2.3 0 -1 4.5 -
+block box -3.6 11.3 0.25 0.25 0 -1 4 -
+block box 3.6 11.3 0.25 0.25 0 -1 4 -
+block box 0 12.6 1.1 0.45 0 -0.55 0.85 -
+block box -9.008 7.249 0.13 0.13 62 -0.8 5.3 -
+block box -6.192 1.951 0.13 0.13 62 -0.8 5.3 -
+block box 6.192 1.951 0.13 0.13 298 -0.8 5.3 -
+block box 9.008 7.249 0.13 0.13 298 -0.8 5.3 -
+block rock -14.329 4.865 0.427 0.427 0 -0.5 0.498 -
+block rock -22.815 2.595 0.369 0.369 0 -0.5 0.431 -
+block rock 19.282 -5.555 0.449 0.449 0 -0.5 0.523 -
+block palm -17.475 9.023 0.3 0.3 0 -0.5 3 -
+block palm -15.43 9.92 0.3 0.3 0 -0.5 3 -
+block palm 17.054 10.58 0.29 0.29 0 -0.5 3 -
+block palm 15.9 8.756 0.29 0.29 0 -0.5 3 -
+block palm 18.294 10.556 0.25 0.25 0 -0.5 3 -
+block palm 18.24 12.416 0.25 0.25 0 -0.5 3 -
+block leafy 16.776 -33.911 0.133 0.133 0 -0.5 3 -
+block leafy -38.932 -2.189 0.139 0.139 0 -0.5 3 -
+block leafy 28.824 21.547 0.168 0.168 0 -1.381 2.119 -
+block leafy -13.501 30.32 0.149 0.149 0 -4.444 -0.944 -
+block leafy 30.338 -1.663 0.124 0.124 0 -0.5 3 -
+block leafy -28.862 24.204 0.169 0.169 0 -2.257 1.243 -
+block leafy -23.166 -24.785 0.135 0.135 0 -0.5 3 -
+block leafy -37.729 11.855 0.162 0.162 0 -0.5 3 -
+block leafy -10.422 -23.137 0.159 0.159 0 -0.5 3 -
+block leafy 8.532 -33.601 0.138 0.138 0 -0.5 3 -
+block acacia -17.476 -35.27 0.172 0.172 0 -0.5 3 -
+block acacia 14.982 40.982 0.152 0.152 0 -6.889 -3.389 -
+block acacia -8.534 34.958 0.152 0.152 0 -7.32 -3.82 -
+block acacia 34.745 -19.401 0.142 0.142 0 -0.5 3 -
+block acacia 5.409 -45.899 0.136 0.136 0 -0.473 3.027 -
+block closed 8.25 -5.5 0 0.25 0 -1 0.6 -
+block closed 9 -5.25 0.25 0 0 -1 0.6 -
+block closed 8.75 -4.75 0 0 0 -1 0.6 -
+block closed 4.75 10.5 0 0.75 0 -1 0.6 -
+block closed 4.25 10.25 0 0 0 -1 0.6 -
+ground -30 -30 0.5 121 121 7ZtZbtswEIZFDhftctIVSF+NoPAVerfkBn3pHdobtI89Sk/SFDOkJCtesopWmv+DgIqeGf7cY5jTLHsQih+l+F+t5ckSoZSi/l1rbVLpZhmNwpmB8LzCSo3COtniyhQtQFgbCEP4OYUVRWGlkwur8ayGMISfU1gRfwFh4fR/FxcgnPjo6if5ZMLJD2sIpxF+hUfX6xN+dWfmKHyCM/PkX3DT9piHOsrptMJDj/lnkITC/OtLr5zw5xfu8vieVni7kFB3opxUFwAAAAAAAAAAAACAebm+OpHwN8q+nkb518/T6AIAHsOPfR9+T98OABZH1x68ulKPvdU6EjiYmu59dJnmh4e08TEHgY33E+UwdXed77pP8sYufAktt7J8TxtyH6LNROPY6q1mbBVjWLzJP1rnBQsruQY22hjDjuxARCG1JtoC+vaN5oiYOIwj1d11XnQfufOxbmdccLJk+xqizTnntMl0SN8f5m94ZQMpa62dxh2q80N3Lgni3DTnHLdO7uJJalDbNuc46YPNuxe58ikpjtqJ21/nWZfLhb/RTpz6+RAnqyY2YyQHQhwmwiLLE0i0L25vnb4jTqUNg8k1D42nMGgTW1gqYYEOCyhMryydQ3H76rw0YcydCWMSZ05GhuyOTZYMz2fcM7LTQrqCOha3Y6N1qZTS7CRTMe4YcdtnC1s65hyHJKNh6I/FTW3FekX8Mq6bYcHI4Byw9TkZ/ea+b9xo6y7fhjHPtBr/l0s4cDS7zWV7sz4PH8uy61NLuCNxMc5lO1uvwljJXphufd49s9m6y9oYLRswrnVxCjtBtu5Mtmrtcn7x1no5daITH1S5m9O2cXmulffeF976cSPkLi/zfD6b/WxKp5UtGO/5LOXFblyel8xsNtqY0hmyRVVVhS94XHixO1fmZV3X89lYmLteNOxVWGvZyTlXsk87n402puauV01TNUXhreVhcS4vy7Zu2/ls1M9x03ShecGJG7dq2/lstMmjU9c1VVF4oiwzJi/Lul2t2vlsftMf4VWEdzjv9bKu5amKSh753kJk68hT4wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAXjw3D8FPQv+giOKSi2YZzXhBxetlNGNf8fetIh0rXqv71/zl8a36e3N1pPi0/i66ePPf8Q8=

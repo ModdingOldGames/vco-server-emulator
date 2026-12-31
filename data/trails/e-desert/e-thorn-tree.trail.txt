@@ -1,0 +1,56 @@
+# One great thorn tree on an empty plain at dusk, under it a small fire and a bundle of wood brought along
+use ../pieces.txt
+use pieces.txt
+trail 1996415 e-thorn-tree
+title The Thorn Tree
+size 52 52
+seed 4415
+climate north-africa
+hour 18.5
+haze 0.24
+tint tint=0.96,0.92,0.86
+music 1006_1.ogg
+sound SE4058 0 6 40
+hills 0.3 16
+far 7
+level 0 4 10 soft=6
+layer sand SCENE/assd004.bmp metres=6
+layer ripple SCENE/ays004.bmp metres=3.5 patch=13,0.35
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.8,1.2 side=yes
+path 3 : -7 -42 | -5 -24 | -2 -10 | 0 0
+prop acacia .6 9.4 scale=0.62 turn=40 tint=0.95,0.9,0.68
+set fire -0.6 3.6 turn=0
+  rock SCENE/JQ008.bmp 0.55 0 0.3 flat=0.8 tint=0.6,0.5,0.4 block=no
+  rock SCENE/JQ008.bmp 0.342 0.431 0.3 flat=0.8 tint=0.6,0.5,0.4 block=no
+  rock SCENE/JQ008.bmp -0.125 0.536 0.3 flat=0.8 tint=0.6,0.5,0.4 block=no
+  rock SCENE/JQ008.bmp -0.497 0.235 0.3 flat=0.8 tint=0.6,0.5,0.4 block=no
+  rock SCENE/JQ008.bmp -0.493 -0.243 0.3 flat=0.8 tint=0.6,0.5,0.4 block=no
+  rock SCENE/JQ008.bmp -0.116 -0.538 0.3 flat=0.8 tint=0.6,0.5,0.4 block=no
+  rock SCENE/JQ008.bmp 0.349 -0.425 0.3 flat=0.8 tint=0.6,0.5,0.4 block=no
+  disc SCENE/JQ005.bmp 0 0.03 0 0.45 metres=1 tint=0.3,0.26,0.24
+  box SCENE/ays030.bmp 0 0.06 0 0.07 0.07 0.8 turn=0 metres=0.6 block=no
+  box SCENE/ays030.bmp 0 0.06 0 0.07 0.07 0.8 turn=60 metres=0.6 block=no
+  box SCENE/ays030.bmp 0 0.06 0 0.07 0.07 0.8 turn=120 metres=0.6 block=no
+  lamp flames 0 0.12 0 0.6 1
+  lamp fire 0 0.8 0 12 1.8
+  lamp smoke 0 0.9 0 0.9 0.4
+end
+set wood -3.4 5.8 turn=25
+  box SCENE/ays030.bmp 0 -0.02 0 0.11 0.11 1.3 turn=-4 metres=0.7 tint=0.9,0.74,0.58 block=no
+  box SCENE/ays030.bmp 0.13 -0.02 0 0.11 0.11 1.398 turn=-1.395 metres=0.7 tint=1.1,0.9,0.72 block=no
+  box SCENE/ays030.bmp 0.26 -0.02 0 0.11 0.11 1.543 turn=2.472 metres=0.7 tint=0.9,0.74,0.58 block=no
+  box SCENE/ays030.bmp 0.39 -0.02 0 0.11 0.11 1.518 turn=1.809 metres=0.7 tint=1.1,0.9,0.72 block=no
+  box SCENE/ays030.bmp 0.07 0.1 0 0.11 0.11 1.568 turn=3.158 metres=0.7 tint=0.9,0.74,0.58 block=no
+  box SCENE/ays030.bmp 0.2 0.1 0 0.11 0.11 1.456 turn=0.148 metres=0.7 tint=1.1,0.9,0.72 block=no
+  box SCENE/ays030.bmp 0.33 0.1 0 0.11 0.11 1.463 turn=0.359 metres=0.7 tint=0.9,0.74,0.58 block=no
+end
+set mats -0.6 3.6 turn=0
+  box SCENE/026/001/y002.bmp 2.2 -0.03 0.4 1.9 0.06 0.8 turn=95 metres=1 tint=1.1,0.5,0.36 block=no
+  box SCENE/026/001/y002.bmp -2.1 -0.03 -0.6 1.9 0.06 0.8 turn=80 metres=1 tint=0.95,0.8,0.55 block=no
+  box SCENE/026/001/y002.bmp 0.3 -0.03 2.4 1.9 0.06 0.8 turn=0 metres=1 tint=0.5,0.55,0.75 block=no
+end
+rocks SCENE/JQ008.bmp 50 0.15 0.7 0 0 30 keep=1 metres=1.6 tint=1.0,0.82,0.62
+scatter broom,4000553 22 0 4 30 beyond=14 keep=2.5 apart=2 size=0.4,0.8
+place entrance -5 -19 14
+place packmaster -2.8 1.0 40

@@ -181,7 +181,7 @@ Each skill has three or four **special skills** (stunts). Some are passive and a
 shortcut bar for SP and then recharge.
 
 - **Points**: a skill gives 1 special-skill point when you learn it and one more every 4 levels. Each level of a
-  special skill uses one point of its own skill.
+  special skill uses one point of its own skill. The character window's Skill tab shows them as **Stunt Points**, free / earned.
 - **Skill level needed**: special-skill level N needs the skill at level **6 x N - 5** (level 1 at 1, level 2 at 7,
   level 10 at 55). The fighting skills' fourth (ultimate) skills open at skill level 40 and have only one level; the
   crafting skills' fourth skills open at 60.
@@ -225,7 +225,7 @@ skill, all of one skill, or all you have. The points come back and so does all t
 | Guard | Voyage | 100 SP, every 120 s | 10 | 1 / 55 | for 35 s: cannon damage 120%, hull damage taken 80%, slowest speed | for 80 s: cannon damage 120%, hull damage taken 80%, slowest speed |
 | Pursuit | Voyage | 100 SP, every 120 s | 10 | 1 / 55 | for 12 s: speed x1.25 towards the target, hit rate -15, hull damage taken 120% | for 30 s: speed x1.25 towards the target, hit rate -15, hull damage taken 120% |
 | Full Speed | Voyage | 100 SP, every 120 s | 10 | 1 / 55 | for 12 s: speed x1.5, no cannon fire; only while the sails are below 60% | for 30 s: speed x1.5, no cannon fire; only while the sails are below 60% |
-| Ramming | Sea Battle | 100 SP, every 20 s | 10 | 1 / 55 | ram damage +10%; rams up to level 1 | ram damage +100%; rams up to level 10 |
+| Ramming | Sea Battle | 100 SP, every 20 s | 10 | 1 / 55 | ram damage +0%; rams up to level 1 | ram damage +90%; rams up to level 10 |
 | Grappling | Sea Battle | 100 SP, every 20 s | 10 | 1 / 55 | boarding strength +10; grappling hooks up to level 1 | boarding strength +100; grappling hooks up to level 10 |
 | Cannon Fight | Sea Battle | passive | 10 | 1 / 55 | cannon accuracy +3; cannons up to grade 1 | cannon accuracy +30; cannons up to grade 10 |
 | Harvesting | Planting | 10 SP, every 10 s | 10 | 1 / 55 | harvests up to 2 ripe plants within 15 m at once | harvests up to 11 ripe plants within 15 m at once |

@@ -23,8 +23,10 @@
     <None Include="..\..\data\game\*.csv" Link="data\game\%(Filename)%(Extension)" CopyToOutputDirectory="Never" CopyToPublishDirectory="Always" />
     <None Include="..\..\docs\guides\*.md" Exclude="..\..\docs\guides\README.md" Link="data\guides\%(Filename)%(Extension)" CopyToOutputDirectory="Never" CopyToPublishDirectory="Always" />
     <None Include="..\..\data\game\generated\*.json" Link="data\game\generated\%(Filename)%(Extension)" CopyToOutputDirectory="Never" CopyToPublishDirectory="Always" />
-    <!-- our own halls: rooms.json and the .room files; and the translations (Localization/Localizer.cs) -->
-    <None Include="..\..\data\game\rooms\*.json;..\..\data\game\rooms\*.room" Link="data\game\rooms\%(Filename)%(Extension)" CopyToOutputDirectory="Never" CopyToPublishDirectory="Always" />
+    <!-- the overland expeditions: trips, effects and rules (docs/design/expeditions.md) -->
+    <None Include="..\..\data\game\overland\**\*.json" Link="data\game\overland\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="Never" CopyToPublishDirectory="Always" />
+    <!-- our own halls: rooms.json and the .room files, with the trails of the expeditions; and the translations (Localization/Localizer.cs) -->
+    <None Include="..\..\data\game\rooms\**\*.json;..\..\data\game\rooms\**\*.room" Link="data\game\rooms\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="Never" CopyToPublishDirectory="Always" />
     <None Include="..\..\data\i18n\**\*.json" Exclude="..\..\data\i18n\glossary\**;..\..\data\i18n\en\**" Link="data\i18n\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="Never" CopyToPublishDirectory="Always" />
     <None Include="..\..\data\game\generated\i18n\**\*.json" Link="data\game\generated\i18n\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="Never" CopyToPublishDirectory="Always" />
     <None Include="..\..\data\game\generated\i18n-own\**\*.json" Link="data\game\generated\i18n-own\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="Never" CopyToPublishDirectory="Always" />

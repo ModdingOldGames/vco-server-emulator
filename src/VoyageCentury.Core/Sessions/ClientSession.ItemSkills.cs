@@ -41,7 +41,7 @@ public sealed partial class ClientSession
     {
         var skills = new List<(BuffDefinition, string)>();
         if (Context.Data.Buffs.ItemSkills.Count == 0 || Character.Bags == null || !Character.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn)) return skills;
-        foreach ((int _, ItemStack item) in worn.Where(pair => pair.Key != ViewId.OffHandSlot).OrderBy(pair => pair.Key))
+        foreach (ItemStack item in StatGear(worn)) // both hands' weapons; two alike give the skill once
         {
             if (!Context.Data.Buffs.ItemSkills.TryGetValue(item.Name, out string? key) || Context.Data.Buffs.Find(key) is not { Active: true } skill) continue;
             if (DurabilityMax(item.Name) > 0 && Durability(item) <= 0) continue;
@@ -179,6 +179,7 @@ public sealed partial class ClientSession
         }
         if (!ApplyBuff(skill.Key, skill.Seconds, "item skill")) return;
         SetSp(Sp - skill.SpCost);
+        if (Character.Overland is { } road) road.GearIdle = 0;
         _itemSkillReady[skill.Key] = GameClock.TickCount64 + skill.Cooldown * 1000L;
         Send(ChatPackets.Script(0, $"UniqueSkillReload {skill.Key} {skill.Cooldown * 1000}"), "(item skill cooldown)");
         Log.Info(Tag, $"{Name} uses item skill {skill.Key}");

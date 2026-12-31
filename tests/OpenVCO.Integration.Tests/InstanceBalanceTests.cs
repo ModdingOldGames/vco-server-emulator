@@ -29,6 +29,9 @@ public sealed class InstanceBalanceTests
     /// <summary>Seconds of walking between two pulls on a floor [estimate: 50 m at the 5 m/s run speed].</summary>
     public const int WalkPerPullSeconds = 10;
 
+    /// <summary>Fights simulated for each pull of the whole way.</summary>
+    private const int FightsPerPull = 9;
+
     /// <summary>
     /// Researched kill speeds (data/game/research/gaps3_leveling, RESEARCH_GAPS3.md Q3: 2005-2010 player guides and video
     /// stopwatches): per level band the player's level, the prey the band grinds, the documented kill seconds and whether the band
@@ -112,8 +115,8 @@ public sealed class InstanceBalanceTests
     private static bool Wearable(string name, int level)
         => ItemCatalog.Number(name, "NeedSkillLevel") <= level && ItemCatalog.Number(name, "NeedAnySkillLevel") <= level;
 
-    private static string Best(string wear, string? skill, int level, Func<string, int> score)
-        => ItemCatalog.Names.Where(n => ItemCatalog.Text(n, "WearProp") == wear && (skill == null || ItemCatalog.Text(n, "NeedSkill") == skill) && Wearable(n, level))
+    internal static string Best(string wear, string? skill, int level, Func<string, int> score)
+        => ItemCatalog.Names.Where(n => ItemCatalog.Text(n, "WearProp") == wear && (skill == null || ItemCatalog.Text(n, "NeedSkill") == skill) && Wearable(n, level) && !OverlandFinds.Given(n))
             .OrderByDescending(score).ThenBy(n => n, StringComparer.Ordinal).FirstOrDefault() ?? "";
 
     /// <summary>A fighter built by the server: skills at the level, a profession route (level 120 only), the best gear it may wear.</summary>
@@ -312,27 +315,31 @@ public sealed class InstanceBalanceTests
                         BossRule? rule = monster.Boss.Length > 0 ? data.Research070.Boss(monster.Boss) : null;
                         List<MonsterDefinition> adds = rule == null ? [] : all.Where(m => m.SummonedBy == rule.Key).ToList();
                         double seconds = 0;
-                        foreach (int seed in new[] { 1, 2, 3 })
+                        // the luck of a fight hangs on the monster's number: nine fights each, so that a new numbering moves the whole way less
+                        foreach (int seed in Enumerable.Range(1, FightsPerPull))
                         {
                             // The fight, then the rest sitting down (healer's heals, potions still working) to full HP and SP.
                             SimResult r = new BossFightSim(data.Rules.Combat, data.Rules.Character, seed + monster.Id).Run(monster, rule, adds, Fresh(party), 3600, rest: true);
                             if (!r.Cleared) failures.Add($"{monster.Name} ({floor}, seed {seed}): {r}");
                             deaths += r.Deaths;
                             seconds += r.Seconds + r.RestSeconds + WalkPerPullSeconds;
-                            rest += r.RestSeconds / 3.0;
-                            potions += r.PotionsUsed / 3.0;
-                            fight += r.Seconds / 3.0;
+                            rest += r.RestSeconds / (double)FightsPerPull;
+                            potions += r.PotionsUsed / (double)FightsPerPull;
+                            fight += r.Seconds / (double)FightsPerPull;
                             if (seed == 1 && rule == null && monster.Boss.Length == 0 && monster.Hp < 70_000) normalTtk.Add(r.Seconds);
                         }
-                        fights += 3;
-                        floorSeconds += seconds / 3;
-                        if (rule == null) trash += seconds / 3;
+                        fights += FightsPerPull;
+                        floorSeconds += seconds / FightsPerPull;
+                        if (rule == null) trash += seconds / FightsPerPull;
                     }
                     total += floorSeconds;
                     instancePotions += potions;
                     normalTtk.Sort();
                     _output.WriteLine($"{instance.Key} {floor}: {pulls.Count} pulls, clear {floorSeconds / 60:0.0} min (fighting {fight / 60:0.0}, resting {rest / 60:0.0}, walking {pulls.Count * WalkPerPullSeconds / 60.0:0.0}; trash + elites {trash / 60:0.0} min), normal TTK median "
                                       + (normalTtk.Count > 0 ? $"{normalTtk[normalTtk.Count / 2]} s" : "-") + $", deaths {deaths} in {fights} fights");
+                    // what the floor pays the party in an hour of clearing it: kill experience of the blows and the kills, and silver
+                    double hours = floorSeconds / 3600, kill = pulls.Sum(m => (double)m.KillExp), silver = pulls.Sum(m => (m.Gold + Math.Max(m.Gold, m.GoldMax)) / 2.0);
+                    _output.WriteLine($"    pays an hour: {kill / hours / 1000:0}k kill EXP, {silver / hours / 1000:0}k silver, {pulls.Count / hours:0} kills");
                     if (deaths > 0) failures.Add($"{instance.Key} {floor}: {deaths} deaths");
                     if (normalTtk.Count > 0 && (normalTtk[normalTtk.Count / 2] < InstanceTtkMinSeconds || normalTtk[normalTtk.Count / 2] > InstanceTtkMaxSeconds))
                         failures.Add($"{instance.Key} {floor}: normal TTK median {normalTtk[normalTtk.Count / 2]} s outside the researched {InstanceTtkMinSeconds:0}-{InstanceTtkMaxSeconds:0} s");

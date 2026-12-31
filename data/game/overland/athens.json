@@ -1,0 +1,3033 @@
+{
+  "Key": "athens",
+  "Name": "The Country behind Athens",
+  "Region": "a",
+  "Level": 10,
+  "Waymaster": {
+    "Name": "Kyriakos",
+    "Model": 3201017,
+    "Scene": 1024001,
+    "X": 14,
+    "Y": 23.16,
+    "Z": 16,
+    "Facing": 1800,
+    "Greeting": "You've got the look of somebody who has only ever seen this country from the water. Well. It goes on behind the beach.",
+    "Rules": [
+      "Photini walks with the loads. At every stop she asks the same thing: on, or home? Whenever you turn round, what you've earned by then is yours.",
+      "The road forks, and she tells you the truth about both ways, as far as she has it. She doesn't always have it.",
+      "When an answer has a number beside it, that's your chance. The number doesn't lie. People do.",
+      "If you're all lying on the ground, the road is over. She brings you back. She won't say anything about it. She'll look at you.",
+      "And don't walk to the first bend and back all week. What you've settled once teaches you a quarter, until you've been to the end of a road. After that it all counts again."
+    ]
+  },
+  "Packmaster": {
+    "Name": "Photini",
+    "Model": 3201037,
+    "Greeting": "The loads are tied. Say when."
+  },
+  "Stops": [
+    {
+      "Key": "athens-lime-kiln",
+      "Name": "The Reader of Stones",
+      "Kind": "people",
+      "OnlyHere": "ancient marble burnt for lime",
+      "Map": 1991003,
+      "Landform": "quarry",
+      "Hearsay": "Smoke from the old temple. White smoke.",
+      "Piece": "OVR1001",
+      "People": [
+        {
+          "Id": "stamatis",
+          "Name": "Stamatis",
+          "Title": "Lime Burner",
+          "Model": 3201005,
+          "Page": "stamatis"
+        },
+        {
+          "Id": "crusius",
+          "Name": "Master Crusius",
+          "Title": "Scholar",
+          "Model": 3201036,
+          "Pose": "sit",
+          "Page": "crusius"
+        }
+      ],
+      "Things": {
+        "slab": "slab",
+        "kiln": "kiln",
+        "drums": "drums"
+      },
+      "Arrive": "That's lime they're burning. Look at the white of it. There's only one kind of stone burns that white.",
+      "Talk": [
+        {
+          "Id": "stamatis",
+          "Who": "stamatis",
+          "Says": "Tell him to get up. He's been there since the morning. He's holding hands with it.",
+          "Instead": [
+            {
+              "When": "lime-over",
+              "Says": "The fire's out by itself in two days. It doesn't need either of us."
+            }
+          ],
+          "Answers": [
+            {
+              "When": "!lime-over",
+              "Text": "What does lime for one wall cost? I'll pay for the slab.",
+              "Silver": 30,
+              "To": "paid"
+            },
+            {
+              "When": "!lime-over",
+              "Text": "Who asked for the lime, Stamatis?",
+              "To": "priest",
+              "Else": "pushed",
+              "Check": {
+                "Skills": [
+                  "SKILL_SPEECHCRAFT"
+                ],
+                "Help": [
+                  {
+                    "When": "lime-girl",
+                    "Add": 10,
+                    "Say": "You have seen her face"
+                  }
+                ]
+              }
+            },
+            {
+              "When": "!lime-over",
+              "Text": "It's your stone. Get on with it.",
+              "To": "let"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "crusius",
+          "Who": "crusius",
+          "Says": "I am reading. There are four lines, and he wants to make whitewash of them.",
+          "Instead": [
+            {
+              "When": "lime-over",
+              "Says": "Thank you, no. I should like to sit a little longer."
+            }
+          ],
+          "Answers": [
+            {
+              "When": "!lime-over",
+              "Text": "Then read, and quickly. I'll keep him busy.",
+              "To": "struck",
+              "Else": "splinter",
+              "Check": {
+                "Skills": [
+                  "SKILL_MINING"
+                ],
+                "Hard": "easy",
+                "Help": [
+                  {
+                    "When": "lime-girl",
+                    "Add": 10,
+                    "Say": "You know which stone is hers"
+                  }
+                ]
+              }
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "slab",
+          "Says": "A girl's face, no bigger than your hand. She has a hare in her arms, and the hare looks more pleased than she does. Under it are four lines in Greek. Somebody has wiped the dust out of the first one with his sleeve.",
+          "Do": {
+            "Learn": "lime-girl"
+          }
+        },
+        {
+          "Id": "kiln",
+          "Says": "Wood below, marble above, two days and two nights. In the heap by the door lies a marble hand. It is holding nothing, very carefully."
+        },
+        {
+          "Id": "drums",
+          "Says": "Pieces of a column. Three still stand on each other. The top one is chipped all round, at the height a man reaches with a hammer when he is standing on a cart."
+        },
+        {
+          "Id": "paid",
+          "Who": "stamatis",
+          "Says": "For thirty I'd sell you the kiln.",
+          "Do": {
+            "Learn": "lime-over",
+            "Remember": "philto",
+            "End": "saved",
+            "Set": {
+              "slab": "gone"
+            }
+          }
+        },
+        {
+          "Id": "priest",
+          "Who": "stamatis",
+          "Says": "The priest. For the church wall.",
+          "Answers": [
+            {
+              "Text": "Then the priest gets a wall with a girl on it, and you go home early.",
+              "To": "lent"
+            }
+          ]
+        },
+        {
+          "Id": "lent",
+          "Who": "stamatis",
+          "Says": "She'd look at him. All through Lent. - He scratches his neck, laughs till he coughs, and turns the cart.",
+          "Do": {
+            "Learn": "lime-over",
+            "Remember": "philto",
+            "End": "saved",
+            "Set": {
+              "slab": "gone"
+            }
+          }
+        },
+        {
+          "Id": "pushed",
+          "Who": "stamatis",
+          "Says": "You're one of his. - He gives the cart a push. Crusius lies in the dust, the slab lies in the kiln.",
+          "Do": {
+            "Learn": "lime-over",
+            "End": "burnt",
+            "Set": {
+              "slab": "gone"
+            }
+          }
+        },
+        {
+          "Id": "struck",
+          "Who": "stamatis",
+          "Says": "You strike like somebody who's been paid for it. Left of the vein, that's right. - Behind his back it is very quiet. There is time for all four lines.",
+          "Do": {
+            "Learn": "lime-over",
+            "End": "read",
+            "Set": {
+              "slab": "gone"
+            }
+          }
+        },
+        {
+          "Id": "splinter",
+          "Who": "stamatis",
+          "Says": "That's not the stone that broke, that's you. Show me. - A splinter, and he sees to it himself, and then he sees Crusius. There was time for two lines.",
+          "Do": {
+            "Hurt": 6,
+            "Learn": "lime-over",
+            "End": "half",
+            "Set": {
+              "slab": "gone"
+            }
+          }
+        },
+        {
+          "Id": "let",
+          "Who": "stamatis",
+          "Says": "There. Somebody who understands work. - He lifts Crusius out of the way like a chair, quite gently. The slab goes in with the rest.",
+          "Do": {
+            "Learn": "lime-over",
+            "End": "burnt",
+            "Set": {
+              "slab": "gone"
+            }
+          }
+        }
+      ],
+      "Ends": {
+        "saved": {
+          "Pay": 100,
+          "Say": "Crusius: \"I can't give you anything. I can tell you what she says.\" He reads: \"I am Philto. I was quick. The hare was quicker, until he loved me.\" The slab goes to the church wall."
+        },
+        "read": {
+          "Pay": 100,
+          "Say": "The slab burns. The lines are in his book. Crusius: \"Now there are two of us who know her.\""
+        },
+        "half": {
+          "Pay": 80,
+          "Say": "Crusius: \"I am Philto. I was quick.\" And then? \"That's all we have now.\""
+        },
+        "burnt": {
+          "Pay": 60,
+          "Say": "Crusius says nothing. At the end he takes a warm piece out of the ashes and puts it in his pocket.",
+          "Goods": [
+            {
+              "Item": "OVR1010",
+              "Amount": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "Key": "athens-goats",
+      "Name": "Goats on the Graves",
+      "Kind": "people",
+      "Map": 1991004,
+      "Landform": "churchyard hill",
+      "Hearsay": "Somebody's shouting at a goat. The goat's winning.",
+      "Piece": "OVR1004",
+      "Arrive": "That wall's lower than a goat thinks. Nothing worse has happened here. Mind you, that's enough.",
+      "People": [
+        {
+          "Id": "anestis",
+          "Name": "Anestis",
+          "Title": "Sexton",
+          "Model": 3201023,
+          "Page": "anestis"
+        },
+        {
+          "Id": "maro",
+          "Name": "Maro",
+          "Title": "Widow",
+          "Model": 3201075,
+          "Page": "maro"
+        },
+        {
+          "Id": "goat",
+          "Name": "The Ill One",
+          "Model": 3300030,
+          "Page": "goat"
+        }
+      ],
+      "Things": {
+        "grave": "grave",
+        "wreath": "wreath"
+      },
+      "Talk": [
+        {
+          "Id": "anestis",
+          "Who": "anestis",
+          "Says": "Eleven goats. And the grass in here is paid for. The dead have paid for it, in advance.",
+          "Instead": [
+            {
+              "When": "goats-over",
+              "Says": "Eleven, still. I count them so that nobody says I don't."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Which of the dead has complained?",
+              "To": "none",
+              "When": "!goats-over",
+              "Else": "all",
+              "Check": {
+                "Skills": [
+                  "SKILL_SPEECHCRAFT"
+                ],
+                "Help": [
+                  {
+                    "When": "goats-grave",
+                    "Add": 10,
+                    "Say": "You have seen where they sleep"
+                  }
+                ]
+              }
+            },
+            {
+              "Text": "Look at the third row, Anestis. By the cypress.",
+              "To": "third",
+              "When": "goats-grave&!goats-over"
+            },
+            {
+              "Text": "What's a year's grass worth?",
+              "To": "grass",
+              "When": "!goats-over",
+              "Silver": 20
+            },
+            {
+              "Text": "I'll drive them out and mend the wall.",
+              "To": "wall",
+              "When": "!goats-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "maro",
+          "Who": "maro",
+          "Says": "I'm from over the hill, they don't bury us here. But he was born in this village. So he's here, and I'm there, and the goats are on his side.",
+          "Instead": [
+            {
+              "When": "goats-over",
+              "Says": "He never could shut a gate. I used to go after him."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "They look well, apart from the one.",
+              "To": "ill",
+              "When": "!goats-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "ill",
+          "Who": "maro",
+          "Says": "That one's eaten a wreath. With the ribbon. The butcher's widow has already been to see me about it."
+        },
+        {
+          "Id": "goat",
+          "Who": "goat",
+          "Says": "It stands with its legs apart and looks inward. A bit of black ribbon hangs out of its mouth, with a gold edge.",
+          "Instead": [
+            {
+              "When": "goats-cured",
+              "Says": "It has forgotten all about it. It is looking at the other wreath."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Take hold of the ribbon, and slowly.",
+              "To": "comes",
+              "When": "!goats-cured",
+              "Else": "kicks",
+              "Check": {
+                "Skills": [
+                  "SKILL_LEECHCRAFT"
+                ],
+                "Hard": "easy"
+              }
+            },
+            {
+              "Text": "Leave it alone.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "comes",
+          "Who": "goat",
+          "Says": "It comes. It goes on coming. At the end there are the words, back to front, and quite clean: ...ER FORGOTTEN. The goat takes a breath, as if it had been waiting to be asked.",
+          "Do": {
+            "Learn": "goats-cured",
+            "Heal": 10
+          }
+        },
+        {
+          "Id": "kicks",
+          "Who": "goat",
+          "Says": "The ribbon stays where it is. So does the mark of a hoof on your shin. Maro will take her home and give her oil; it has worked before.",
+          "Do": {
+            "Hurt": 6
+          }
+        },
+        {
+          "Id": "grave",
+          "Says": "A wooden cross, two winters old. Nowhere is the grass shorter than here. There are eleven hollows in it, side by side, where something has slept.",
+          "Do": {
+            "Learn": "goats-grave"
+          }
+        },
+        {
+          "Id": "wreath",
+          "Says": "Wire, two leaves, and half a ribbon. NEV..., it says."
+        },
+        {
+          "Id": "none",
+          "Who": "anestis",
+          "Says": "The third row, he never... - He stops. - He never complained when he was alive, either. All right. Till the first rain. Then they're out, all eleven, and him I'll talk to myself.",
+          "Do": {
+            "Learn": "goats-over",
+            "End": "stay",
+            "Feel": [
+              {
+                "Effect": "ROAD_FED",
+                "Why": "from Maro's bread by the cypress"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "all",
+          "Who": "anestis",
+          "Says": "All of them. I'm the only one who listens. - He has a stick, he has a good arm, and he doesn't ask whose goats you are.",
+          "Do": {
+            "Learn": "goats-over",
+            "End": "out"
+          }
+        },
+        {
+          "Id": "third",
+          "Who": "anestis",
+          "Says": "He goes and looks. He looks for a long time. - They sleep there? - It seems so. - All of them? - He takes off his hat, and as he can't very well take it off to eleven goats, he pretends it was hot.",
+          "Do": {
+            "Learn": "goats-over",
+            "End": "stay",
+            "Feel": [
+              {
+                "Effect": "ROAD_FED",
+                "Why": "from Maro's bread by the cypress"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "grass",
+          "Who": "anestis",
+          "Says": "Twenty. For the grass. - He writes it down under Receipts, and after a while he adds: from the family.",
+          "Do": {
+            "Learn": "goats-over",
+            "End": "stay",
+            "Feel": [
+              {
+                "Effect": "ROAD_FED",
+                "Why": "from Maro's bread by the cypress"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "wall",
+          "Who": "anestis",
+          "Says": "Forty stones. By the time the last one lies, the goats are outside, looking in, and everybody has a bad conscience except the goats.",
+          "Do": {
+            "Learn": "goats-over",
+            "End": "wall"
+          }
+        }
+      ],
+      "Ends": {
+        "stay": {
+          "Pay": 100,
+          "Say": "Maro says thank you to the goats, not to you. Then she sits down by the cypress and takes out her bread. It is enough for three."
+        },
+        "wall": {
+          "Pay": 100,
+          "Say": "Maro: \"It's a good wall.\" She looks over it. \"He'd have built it lower.\""
+        },
+        "out": {
+          "Pay": 60,
+          "Say": "Eleven goats go home over the hill. Every few steps one of them turns round."
+        }
+      }
+    },
+    {
+      "Key": "athens-six-thousand-pounds",
+      "Name": "Six Thousand Pounds",
+      "Kind": "people",
+      "OnlyHere": "the honey tax of the monastery of Penteli",
+      "Map": 1991005,
+      "Landform": "monastery terrace",
+      "Hearsay": "Monks counting. Out loud. They've started again three times.",
+      "Piece": "OVR1007",
+      "Arrive": "It's the honey for the Sultan's mother. Six thousand pounds, every year, and she's never even written to say it arrived.",
+      "People": [
+        {
+          "Id": "gerasimos",
+          "Name": "Brother Gerasimos",
+          "Title": "Monk",
+          "Model": 3201048,
+          "Page": "gerasimos"
+        },
+        {
+          "Id": "loukas",
+          "Name": "Brother Loukas",
+          "Title": "Monk",
+          "Model": 3300046,
+          "Page": "loukas"
+        }
+      ],
+      "Things": {
+        "shelf": "shelf",
+        "book": "book"
+      },
+      "Talk": [
+        {
+          "Id": "gerasimos",
+          "Who": "gerasimos",
+          "Says": "Five hundred and sixty. Ten pounds to the jar, and it must be six hundred, and the cart leaves at noon. I've counted from the left. I've counted from the right.",
+          "Instead": [
+            {
+              "When": "honey-tax-over",
+              "Says": "Six hundred less forty. One can write that. I hadn't known one can write that."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Write that they were lost in a hard winter.",
+              "To": "lost",
+              "When": "honey-tax-both&!honey-tax-over"
+            },
+            {
+              "Text": "There's comb left in the high hives. I'll fetch it.",
+              "To": "comb",
+              "When": "!honey-tax-over",
+              "Else": "empty",
+              "Check": {
+                "Skills": [
+                  "SKILL_PLANTING"
+                ]
+              }
+            },
+            {
+              "Text": "Honey takes a little water. Who'd taste it?",
+              "To": "water",
+              "When": "!honey-tax-over",
+              "Else": "burst",
+              "Check": {
+                "Skills": [
+                  "SKILL_ALCHEMY"
+                ]
+              }
+            },
+            {
+              "Text": "Then send what there is.",
+              "To": "less",
+              "When": "!honey-tax-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "loukas",
+          "Who": "loukas",
+          "Says": "He counts beautifully. Ask anybody.",
+          "Instead": [
+            {
+              "When": "honey-tax-over",
+              "Says": "I'll fill the forty again. It takes about as long as a child takes to walk."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "There was a child here, Brother.",
+              "To": "child",
+              "When": "honey-tax-shelf&!honey-tax-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "shelf",
+          "Says": "Dust on all the boards, and in the dust forty rings where jars have stood. Beside them somebody small has drawn with a finger. A bee, or else a very light cow.",
+          "Do": {
+            "Learn": "honey-tax-shelf"
+          }
+        },
+        {
+          "Id": "book",
+          "Says": "Gerasimos' book. Every jar is in it, every candle, a broken cup. Under February two winters ago it says: Snow. Nothing else, for the whole of the month."
+        },
+        {
+          "Id": "child",
+          "Who": "loukas",
+          "Says": "There were nine. It was February. - He looks across at the other. - He thinks I don't know that he knows.",
+          "Do": {
+            "Learn": "honey-tax-both"
+          }
+        },
+        {
+          "Id": "lost",
+          "Who": "gerasimos",
+          "Says": "Lost. - He tries the word with the dry pen first. - That's what one writes when a jar falls. - And he writes it. Not once: forty times, one under the other, in his best hand.",
+          "Do": {
+            "Learn": "honey-tax-over",
+            "End": "signed"
+          }
+        },
+        {
+          "Id": "comb",
+          "Who": "gerasimos",
+          "Says": "You know where bees keep what they'd rather not mention. - Forty jars, thin ones, dark as tea. He doesn't ask from which hives. He counts them.",
+          "Do": {
+            "Learn": "honey-tax-over",
+            "End": "full"
+          }
+        },
+        {
+          "Id": "empty",
+          "Who": "gerasimos",
+          "Says": "Those are next winter's. The bees say so as well, seven of them, no, more. - He counts the stings, too. It calms him.",
+          "Do": {
+            "Learn": "honey-tax-over",
+            "Hurt": 6,
+            "End": "short",
+            "Feel": [
+              {
+                "Effect": "ROAD_SMARTING",
+                "Why": "from the bees of Penteli"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "water",
+          "Who": "gerasimos",
+          "Says": "A thimble to the jar, and stirred till one's arm drops off. Six hundred. - He signs, and puts the pen down as if it were sticky.",
+          "Do": {
+            "Learn": "honey-tax-over",
+            "End": "thin"
+          }
+        },
+        {
+          "Id": "burst",
+          "Who": "gerasimos",
+          "Says": "That was too much, and too warm. - Somewhere at the back a jar gives a sigh, and then a second one. It's a long time before everybody has washed.",
+          "Do": {
+            "Learn": "honey-tax-over",
+            "End": "short"
+          }
+        },
+        {
+          "Id": "less",
+          "Who": "gerasimos",
+          "Says": "They'll send it back, with a man to ask questions. - Then we shall have a guest, says Loukas. - Gerasimos counts the beds.",
+          "Do": {
+            "Learn": "honey-tax-over",
+            "End": "short"
+          }
+        }
+      ],
+      "Ends": {
+        "signed": {
+          "Pay": 100,
+          "Goods": [
+            {
+              "Item": "OVR1011",
+              "Amount": 1
+            }
+          ],
+          "Say": "The cart leaves at noon. At the gate Loukas takes a jar off the back, looks at Gerasimos, and gives it to you. Gerasimos looks at the sky. \"Lost,\" he says."
+        },
+        "full": {
+          "Pay": 100,
+          "Say": "Six hundred. The cart leaves at noon. Nobody has said anything about February, and nobody will."
+        },
+        "thin": {
+          "Pay": 100,
+          "Say": "\"She'll have it in sherbet,\" says Loukas. \"It will only mean she's thinner.\""
+        },
+        "short": {
+          "Pay": 60,
+          "Say": "Five hundred and sixty go down the hill. Gerasimos stands there and counts the cart until it's one."
+        }
+      }
+    },
+    {
+      "Key": "athens-bell-in-the-well",
+      "Name": "The Bell in the Well",
+      "Kind": "people",
+      "Map": 1991006,
+      "Landform": "village well",
+      "Hearsay": "The water's bad up there. They won't say why, and all of them look at the well.",
+      "Piece": "OVR1002",
+      "Arrive": "Don't drink that. They'll say it's the iron in the ground. Look at them saying it.",
+      "People": [
+        {
+          "Id": "thanasis",
+          "Name": "Thanasis",
+          "Title": "Village Elder",
+          "Model": 3201062,
+          "Page": "thanasis"
+        },
+        {
+          "Id": "sophia",
+          "Name": "Kyra Sophia",
+          "Model": 3201076,
+          "Page": "sophia",
+          "Pose": "sit"
+        },
+        {
+          "Id": "lefteris",
+          "Name": "Lefteris",
+          "Model": 3201009,
+          "Page": "lefteris"
+        }
+      ],
+      "Things": {
+        "well": "well",
+        "plank": "plank"
+      },
+      "Talk": [
+        {
+          "Id": "thanasis",
+          "Who": "thanasis",
+          "Says": "No bells. That was the rule when my father was young. A plank is allowed. So he and five others put it where nobody rings it, and for forty years the water was good.",
+          "Instead": [
+            {
+              "When": "bell-over",
+              "Says": "It tastes as it always has. I'll say so to anybody who asks."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Get it up, scrape it, grease it, and bury it dry.",
+              "To": "raised",
+              "When": "!bell-over",
+              "Else": "slips",
+              "Check": {
+                "Skills": [
+                  "SKILL_FOUNDRY"
+                ]
+              }
+            },
+            {
+              "Text": "Give me a line. There's a ring on top, there always is.",
+              "To": "raised",
+              "When": "!bell-over",
+              "Else": "slips",
+              "Check": {
+                "Skills": [
+                  "SKILL_HALIEUTICS"
+                ]
+              }
+            },
+            {
+              "Text": "Then we carry water. Where's the next spring?",
+              "To": "carry",
+              "When": "!bell-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "sophia",
+          "Who": "sophia",
+          "Says": "I was married to that sound. I'm eighty, I think. I'd like to know whether I've made it up.",
+          "Instead": [
+            {
+              "When": "bell-heard",
+              "Says": "I hadn't made it up. That's all I wanted. You can go on now, and so can I."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Come to the well. The boy has a stone.",
+              "To": "stone",
+              "When": "bell-boy&!bell-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "lefteris",
+          "Who": "lefteris",
+          "Says": "I've heard it. I dropped a stone. It fell out of my hand, on purpose. It says: dooom.",
+          "Instead": [
+            {
+              "When": "bell-over",
+              "Says": "I've got more stones."
+            }
+          ],
+          "Do": {
+            "Learn": "bell-boy"
+          },
+          "Answers": [
+            {
+              "Text": "Keep the next one in your hand for a moment.",
+              "To": "leave",
+              "When": "!bell-over"
+            },
+            {
+              "Text": "Mind the edge.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "well",
+          "Says": "A long way down there's a round piece of sky, and under it something green, and round as well, that is no sky."
+        },
+        {
+          "Id": "plank",
+          "Says": "A plank on two ropes, as long as a man. In the middle the wood is worn hollow with knocking. When the wind moves it, everybody in the square looks up, and then at something else."
+        },
+        {
+          "Id": "stone",
+          "Who": "lefteris",
+          "Says": "The stone falls. It takes longer than one thinks. Then the well says it, once, through all that water. - Kyra Sophia has shut her eyes. - Lower, she says. I had it higher. He was singing so high, that was it. He couldn't sing.",
+          "Do": {
+            "Learn": "bell-over",
+            "Remember": "athens-bell",
+            "End": "heard",
+            "Feel": [
+              {
+                "Effect": "ROAD_BOLD",
+                "Why": "from a bell that was heard once"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "raised",
+          "Who": "thanasis",
+          "Says": "After dark, in three blankets, eight men on the rope. At the edge it turns and touches the stone. Hardly at all. All eight stand still, and the whole valley with them. - Then a door shuts somewhere, and Kyra Sophia laughs in the dark.",
+          "Do": {
+            "Learn": "bell-over",
+            "Remember": "athens-bell",
+            "End": "heard",
+            "Feel": [
+              {
+                "Effect": "ROAD_BOLD",
+                "Why": "from a bell that was heard once"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "slips",
+          "Who": "thanasis",
+          "Says": "Hold it, hold it, hold... - It has gone back. It takes the skin off your hands with it, and it says what it had to say, all the way down.",
+          "Do": {
+            "Learn": "bell-over",
+            "Hurt": 6,
+            "End": "back",
+            "Feel": [
+              {
+                "Effect": "ROAD_BRUISED",
+                "Why": "from a rope with a bell on it"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "carry",
+          "Who": "thanasis",
+          "Says": "Half an hour, uphill. - Two buckets for the square, and one for Kyra Sophia, who tastes it and says nothing against it.",
+          "Do": {
+            "Learn": "bell-over",
+            "End": "carried"
+          }
+        }
+      ],
+      "Ends": {
+        "heard": {
+          "Pay": 100,
+          "Say": "In the morning the plank calls to church, as always. Some people find it has got a little flat."
+        },
+        "back": {
+          "Pay": 60,
+          "Say": "Nobody has come to ask. \"Thunder,\" says Thanasis, and looks at the clear sky till it agrees."
+        },
+        "carried": {
+          "Pay": 80,
+          "Say": "The boy carries the third bucket. It's half full when he arrives. \"It fell out of my hand,\" he says."
+        }
+      }
+    },
+    {
+      "Key": "athens-toll-at-daphni",
+      "Name": "The Toll at Daphni",
+      "Kind": "fight",
+      "Twist": "false soldiers in a real soldier's clothes, behind an expired order; words, silver or the reeds end it too",
+      "Map": 1991007,
+      "Landform": "pass",
+      "Hearsay": "Soldiers at the monastery pass. New ones. Very friendly.",
+      "Piece": "OVR1002",
+      "Arrive": "A rope across the road. Last month there was no rope. Last month there were no soldiers, either.",
+      "People": [
+        {
+          "Id": "sergeant",
+          "Name": "The Sergeant",
+          "Model": 3205066,
+          "Page": "sergeant",
+          "When": "fight=off"
+        },
+        {
+          "Id": "halil",
+          "Name": "The Man in the Shirt",
+          "Model": 3201053,
+          "Page": "halil"
+        }
+      ],
+      "Things": {
+        "box": "box"
+      },
+      "Talk": [
+        {
+          "Id": "sergeant",
+          "Who": "sergeant",
+          "Says": "Road toll. By order. Ten silver a head, and the cart counts as a head. The lady goes free. She keeps looking at me.",
+          "Instead": [
+            {
+              "When": "toll-over",
+              "Says": "Sergeant? What sergeant? I'm in oil."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Here. Ten for me and ten for the cart.",
+              "To": "paid",
+              "When": "!toll-over",
+              "Silver": 20
+            },
+            {
+              "Text": "May I see the order?",
+              "To": "paper",
+              "When": "!toll-over&!toll-paper"
+            },
+            {
+              "Text": "Which regiment?",
+              "To": "regiment",
+              "When": "!toll-over",
+              "Else": "sword",
+              "Check": {
+                "Skills": [
+                  "SKILL_SPEECHCRAFT"
+                ],
+                "Help": [
+                  {
+                    "When": "toll-paper",
+                    "Add": 10,
+                    "Say": "You have seen the paper"
+                  },
+                  {
+                    "When": "toll-shirt",
+                    "Add": 10,
+                    "Say": "You know whose hats those are"
+                  }
+                ]
+              }
+            },
+            {
+              "Text": "I'll go round by the reeds.",
+              "To": "reeds",
+              "When": "!toll-over",
+              "Else": "loud",
+              "Check": {
+                "Skills": [
+                  "SKILL_NAVIGATE"
+                ],
+                "Hard": "easy"
+              }
+            },
+            {
+              "Text": "I don't pay for ropes.",
+              "To": "three",
+              "When": "!toll-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "paper",
+          "Who": "sergeant",
+          "Says": "He holds it out, and holds on to it. It is an order, with a seal. It is for a bridge, it ran out three years ago, and he has it upside down.",
+          "Do": {
+            "Learn": "toll-paper"
+          },
+          "Answers": [
+            {
+              "Text": "I see. All in order.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "halil",
+          "Who": "halil",
+          "Says": "He stands behind the wall in his shirt, tied to an olive tree, and shakes his head very hard. In front of him on the grass lie three pairs of boots that did not fit anybody.",
+          "Do": {
+            "Learn": "toll-shirt"
+          },
+          "Instead": [
+            {
+              "When": "toll-over",
+              "Says": "Sergeant Halil, second regiment. If you ever tell anybody about the shirt, I'll deny you were here."
+            }
+          ]
+        },
+        {
+          "Id": "box",
+          "Says": "A money box with a slot. It is quite heavy. On the lid it says ALMS."
+        },
+        {
+          "Id": "paid",
+          "Who": "sergeant",
+          "Says": "A safe journey! - He even lifts the rope. Behind the bend Photini says: I've paid that toll twice this year. To different sergeants.",
+          "Do": {
+            "Learn": "toll-over",
+            "End": "paid"
+          }
+        },
+        {
+          "Id": "regiment",
+          "Who": "sergeant",
+          "Says": "The... second. - Second what? - One of his men looks at his boots. Then he looks at the hills, and then he's in them. The other holds on to his hat and runs after him. - The sergeant is alone with his rope, and draws.",
+          "Do": {
+            "Fight": "one"
+          }
+        },
+        {
+          "Id": "sword",
+          "Who": "sergeant",
+          "Says": "The one with the swords.",
+          "Do": {
+            "Fight": "three"
+          }
+        },
+        {
+          "Id": "reeds",
+          "Who": "halil",
+          "Says": "You come out behind all three of them, next to the olive tree. The knot is a good one. He tied it himself, he says, they'd asked him to show them. - The first man turns round and falls over the rope.",
+          "Do": {
+            "Fight": "two"
+          }
+        },
+        {
+          "Id": "loud",
+          "Who": "sergeant",
+          "Says": "Reeds are the loudest plant there is. When you come out, all three are standing there with their hands on their hips.",
+          "Do": {
+            "Fight": "three"
+          }
+        },
+        {
+          "Id": "three",
+          "Who": "sergeant",
+          "Says": "Then you'll pay for the swords.",
+          "Do": {
+            "Fight": "three"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "halil",
+          "Says": "He counts the money in the box, twice, and pushes half of it across. - That's evidence. It got lost.",
+          "Do": {
+            "Learn": "toll-over",
+            "Remember": "halil",
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "three": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "The Sergeant",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe1",
+              "Hp": 115
+            },
+            {
+              "Name": "Man in a Big Hat",
+              "Kin": "Thief",
+              "Model": 3205070,
+              "Place": "foe2",
+              "Level": -2,
+              "Hit": 85
+            },
+            {
+              "Name": "Man in a Big Hat",
+              "Kin": "Thief",
+              "Model": 3205070,
+              "Place": "foe3",
+              "Level": -2,
+              "Hit": 85,
+              "Hp": 80
+            }
+          ],
+          "More": [
+            {
+              "Name": "Man without a Hat",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe4",
+              "Level": -1
+            },
+            {
+              "Name": "Man without a Hat",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe5",
+              "Level": -1
+            }
+          ]
+        },
+        "two": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "The Sergeant",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe1",
+              "Hp": 115
+            },
+            {
+              "Name": "Man in a Big Hat",
+              "Kin": "Thief",
+              "Model": 3205070,
+              "Place": "foe2",
+              "Level": -2,
+              "Hit": 85
+            }
+          ],
+          "More": [
+            {
+              "Name": "Man without a Hat",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe4",
+              "Level": -1
+            },
+            {
+              "Name": "Man without a Hat",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe5",
+              "Level": -1
+            }
+          ]
+        },
+        "one": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "The Sergeant",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe1",
+              "Hp": 115
+            }
+          ],
+          "More": [
+            {
+              "Name": "Man without a Hat",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe4",
+              "Level": -1
+            },
+            {
+              "Name": "Man without a Hat",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe5",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "won": {
+          "Pay": 100,
+          "Say": "Halil takes the rope along. \"It's a good rope,\" he says, and rubs his wrists."
+        },
+        "paid": {
+          "Pay": 80,
+          "Say": "Twenty silver. The road goes on. It would have gone on for nothing."
+        }
+      }
+    },
+    {
+      "Key": "athens-dogs-of-parnes",
+      "Name": "The Dogs of Parnes",
+      "Kind": "fight",
+      "Twist": "one stands by two dogs that keep a fold without their shepherd; nobody asks to be saved",
+      "Map": 1991008,
+      "Landform": "fold on a ridge",
+      "Hearsay": "Sheep, and nobody calling them. It's getting dark, and I don't like it when nobody calls.",
+      "Piece": "OVR1004",
+      "Arrive": "Two dogs, two hundred sheep and no shepherd. Don't go up to them quickly. Don't go up to them slowly, either. Go up to them properly.",
+      "People": [
+        {
+          "Id": "grey",
+          "Name": "The Black Dog",
+          "Model": 3324132,
+          "Page": "grey"
+        },
+        {
+          "Id": "brown",
+          "Name": "The Brown Dog",
+          "Model": 3324131,
+          "Page": "brown"
+        }
+      ],
+      "Things": {
+        "hut": "hut"
+      },
+      "Talk": [
+        {
+          "Id": "grey",
+          "Who": "grey",
+          "Says": "It doesn't growl. It gets up. That's worse. The brown one is standing at the other end of the fold without having gone there.",
+          "Instead": [
+            {
+              "When": "dogs-over",
+              "Says": "It has lain down across the gate, with its nose towards the mountain. You may step over it. Nobody else may."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Sit down on the ground and wait.",
+              "To": "wait",
+              "When": "!dogs-calm&!dogs-over"
+            },
+            {
+              "Text": "Show me that paw.",
+              "To": "paw",
+              "When": "!dogs-calm&!dogs-over",
+              "Else": "teeth",
+              "Check": {
+                "Skills": [
+                  "SKILL_LEECHCRAFT"
+                ],
+                "Hard": "easy"
+              }
+            },
+            {
+              "Text": "Stay with them till it's dark.",
+              "To": "dark",
+              "When": "!dogs-over"
+            },
+            {
+              "Text": "They know what they're doing. Go on.",
+              "To": "leavethem",
+              "When": "!dogs-over"
+            },
+            {
+              "Text": "Step back.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "brown",
+          "Who": "brown",
+          "Says": "She looks at you as one looks at a sheep of whom one has heard things.",
+          "Instead": [
+            {
+              "When": "dogs-over",
+              "Says": "She puts her head on your boot. It is a very heavy head."
+            }
+          ]
+        },
+        {
+          "Id": "hut",
+          "Says": "A coat on a nail, a spoon, a heel of bread. The ashes are three days old. A shepherd may go off without his coat. He doesn't go off without his spoon.",
+          "Do": {
+            "Learn": "dogs-hut"
+          }
+        },
+        {
+          "Id": "wait",
+          "Who": "grey",
+          "Says": "It takes a while. The sun is a hand lower when somebody breathes on the back of your neck. Then it sits down as well, with its back to you, and that is the greatest honour it has to give.",
+          "Do": {
+            "Learn": "dogs-calm"
+          }
+        },
+        {
+          "Id": "paw",
+          "Who": "grey",
+          "Says": "A thorn as long as a needle. It holds still, looks over your head, and trembles only at the very end. Then it licks the place, and then your hand, since it's there.",
+          "Do": {
+            "Learn": "dogs-calm"
+          }
+        },
+        {
+          "Id": "teeth",
+          "Who": "grey",
+          "Says": "It closes its teeth round your hand, not hard, the way one closes a door. You'll remember it for a day or two.",
+          "Do": {
+            "Hurt": 6
+          }
+        },
+        {
+          "Id": "dark",
+          "Who": "grey",
+          "Says": "The sheep hear it first. They all look the same way. Then the brown one barks, once, and up on the ridge there are eyes.",
+          "Do": {
+            "Fight": "wolves"
+          }
+        },
+        {
+          "Id": "leavethem",
+          "Who": "grey",
+          "Says": "All night long one hears them, up there, two voices, turn and turn about. In the morning they're hoarse, and there are two hundred sheep.",
+          "Do": {
+            "Learn": "dogs-over",
+            "End": "passed"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "brown",
+          "Says": "The wolves have remembered another valley. - The brown one takes your sleeve between her teeth, politely, and pulls. Two hundred steps down lies a man with a broken ankle and a sack of salt. Are they all there? he asks. - The sheep? - The dogs.",
+          "Do": {
+            "Learn": "dogs-over",
+            "Remember": "dogs-friend",
+            "End": "held"
+          }
+        }
+      ],
+      "Fights": {
+        "wolves": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Wolf of Parnes",
+              "Model": 3300028,
+              "Place": "foe1"
+            },
+            {
+              "Name": "Wolf of Parnes",
+              "Model": 3300028,
+              "Place": "foe2",
+              "Level": -1
+            },
+            {
+              "Name": "Young Wolf",
+              "Model": 3300028,
+              "Place": "foe3",
+              "Level": -2,
+              "Hp": 75,
+              "Unless": "dogs-calm"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Wolf of Parnes",
+              "Model": 3300028,
+              "Place": "foe4",
+              "Level": -1
+            },
+            {
+              "Name": "Wolf of Parnes",
+              "Model": 3300028,
+              "Place": "foe5",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "held": {
+          "Pay": 100,
+          "Say": "You carry him up. The dogs walk on both sides, and count."
+        },
+        "passed": {
+          "Pay": 0,
+          "Say": "Photini: \"They'd have managed without us.\" A bend later: \"I'd have liked to see it, though.\""
+        }
+      }
+    },
+    {
+      "Key": "athens-strangers-on-the-beach",
+      "Name": "Strangers on the Beach",
+      "Kind": "fight",
+      "Twist": "a village holds its breath; the boat can be holed first, or one waits with them till the raiders leave",
+      "Map": 1991009,
+      "Landform": "shore",
+      "Hearsay": "Nets spread out to dry, and nobody mending them. Go quietly.",
+      "Piece": "OVR1002",
+      "Arrive": "That boat isn't here for fish. - She has stopped the cart. She has never stopped the cart before.",
+      "People": [
+        {
+          "Id": "kalliope",
+          "Name": "Kalliope",
+          "Model": 3201008,
+          "Page": "kalliope"
+        }
+      ],
+      "Things": {
+        "nets": "nets",
+        "boat": "boat"
+      },
+      "Talk": [
+        {
+          "Id": "kalliope",
+          "Who": "kalliope",
+          "Says": "Not so loud, please. - Behind her it is dark, and the dark is breathing. - We're all in here. They've been in the houses since noon. They're looking for people.",
+          "Instead": [
+            {
+              "When": "vari-over",
+              "Says": "She has sent the children out first. They are quite quiet still. It will take them until tomorrow."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "How many are they?",
+              "To": "many",
+              "When": "!vari-over&!vari-many"
+            },
+            {
+              "Text": "Stay in there. I'm going down.",
+              "To": "down",
+              "When": "!vari-over"
+            },
+            {
+              "Text": "I'll stay with you till they've gone.",
+              "To": "stay",
+              "When": "!vari-over"
+            },
+            {
+              "Text": "I'll be back in a moment.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "many",
+          "Who": "kalliope",
+          "Says": "Four. I've counted them every time they walked past. One of them limps, on the left.",
+          "Do": {
+            "Learn": "vari-many"
+          },
+          "Answers": [
+            {
+              "Text": "Good. That helps.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "nets",
+          "Says": "The nets have been cut across, all of them, neatly. Whoever does that doesn't mean to come back for fish, and doesn't want to be followed."
+        },
+        {
+          "Id": "boat",
+          "Says": "A long boat with twelve oars and a chain under each bench. One man is asleep beside it. He would hear a step on the stones.",
+          "Instead": [
+            {
+              "When": "vari-over",
+              "Says": "The village has pulled it up on the sand. They'll make doors of it."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "One ball, just below the waterline.",
+              "To": "ball",
+              "When": "!vari-boat&!vari-over",
+              "Else": "heard",
+              "Check": {
+                "Skills": [
+                  "SKILL_SHOT"
+                ],
+                "Help": [
+                  {
+                    "When": "vari-many",
+                    "Add": 10,
+                    "Say": "You know when they walk past"
+                  }
+                ]
+              }
+            },
+            {
+              "Text": "Not now.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "ball",
+          "Says": "It makes less noise than one would think. The sleeper wipes his face and sleeps on. When he wakes he'll have other things to do.",
+          "Do": {
+            "Learn": "vari-boat"
+          }
+        },
+        {
+          "Id": "heard",
+          "Says": "The sleeper is on his feet, and he has a whistle.",
+          "Do": {
+            "Fight": "raiders"
+          }
+        },
+        {
+          "Id": "down",
+          "Who": "kalliope",
+          "Says": "She nods. Then she does something with her hand, and behind her thirty people stop breathing.",
+          "Do": {
+            "Fight": "raiders"
+          }
+        },
+        {
+          "Id": "stay",
+          "Who": "kalliope",
+          "Says": "It takes until dark. A small boy holds your thumb, the whole time, with his whole hand. In the end one hears oars.",
+          "Do": {
+            "Learn": "vari-over",
+            "End": "waited"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "kalliope",
+          "Says": "She has come down. She counts. Then she counts again, aloud this time, so that they can all hear that the number is right. Thirty-one.",
+          "Do": {
+            "Learn": "vari-over",
+            "Remember": "athens-vari",
+            "End": "all"
+          }
+        }
+      ],
+      "Fights": {
+        "raiders": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Slaver",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe1"
+            },
+            {
+              "Name": "Slaver",
+              "Kin": "Thief",
+              "Model": 3205048,
+              "Place": "foe2",
+              "Level": -1
+            },
+            {
+              "Name": "Limping Slaver",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe3",
+              "Level": -2,
+              "Hp": 80
+            },
+            {
+              "Name": "Slaver at the Boat",
+              "Kin": "Thief",
+              "Model": 3205048,
+              "Place": "foe4",
+              "Level": -2,
+              "Hp": 75,
+              "Unless": "vari-boat"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Slaver",
+              "Kin": "Thief",
+              "Model": 3205048,
+              "Place": "foe5",
+              "Level": -1
+            },
+            {
+              "Name": "Slaver",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe6",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "all": {
+          "Pay": 100,
+          "Say": "Nobody says thank you. An old man takes your hand, turns it over, looks at it and gives it back."
+        },
+        "waited": {
+          "Pay": 80,
+          "Say": "The houses are empty and the nets are cut. Nobody is missing. Kalliope says it twice: \"Nobody is missing.\""
+        }
+      }
+    },
+    {
+      "Key": "athens-bleeding-pines",
+      "Name": "The Bleeding Pines",
+      "Kind": "fight",
+      "Twist": "the ambush can be smelled, and a boy may whistle late",
+      "Map": 1991010,
+      "Landform": "pine wood",
+      "Hearsay": "Smoke in the pines. It smells sweet. Charcoal doesn't smell sweet.",
+      "Piece": "OVR1005",
+      "Arrive": "Breathe in. That's resin. Nobody burns resin. It'd be like lighting the stove with money.",
+      "People": [
+        {
+          "Id": "yorgis",
+          "Name": "Barba Yorgis",
+          "Title": "Resin Tapper",
+          "Model": 3201015,
+          "Page": "yorgis"
+        },
+        {
+          "Id": "mitsos",
+          "Name": "Mitsos",
+          "Model": 3201010,
+          "Page": "mitsos"
+        }
+      ],
+      "Things": {
+        "tree": "tree",
+        "smoke": "smoke"
+      },
+      "Talk": [
+        {
+          "Id": "yorgis",
+          "Who": "yorgis",
+          "Says": "One cut, slanting, in July. A cup under it. Then the tree gets two years' peace, and so do I. That's how my father did it. - Somebody's been here at night. Look at her. He's cut her like bread.",
+          "Instead": [
+            {
+              "When": "pines-over",
+              "Says": "I need somebody who can whistle. The wood's long."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Which way did they go?",
+              "To": "way",
+              "When": "!pines-over"
+            },
+            {
+              "Text": "I'll have a look at that smoke.",
+              "To": "leave",
+              "When": "!pines-over"
+            },
+            {
+              "Text": "Look after her.",
+              "To": "leave",
+              "When": "pines-over"
+            }
+          ]
+        },
+        {
+          "Id": "way",
+          "Who": "yorgis",
+          "Says": "Where the smoke is. They've even lit a fire, so I'll find them. - He scratches his chin. - That's odd, now I say it."
+        },
+        {
+          "Id": "mitsos",
+          "Who": "mitsos",
+          "Says": "Are you with them? No? Then go left. No. Right. I'm to whistle when somebody comes. I can't whistle and think.",
+          "Instead": [
+            {
+              "When": "pines-over",
+              "Says": "I whistled, didn't I? Once for him and once for you."
+            }
+          ],
+          "Do": {
+            "Learn": "pines-boy"
+          },
+          "Answers": [
+            {
+              "Text": "Whistle a little late.",
+              "To": "late",
+              "When": "!pines-late&!pines-over"
+            },
+            {
+              "Text": "Go home, it's getting dark.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "late",
+          "Who": "mitsos",
+          "Says": "How late? - Till you've counted to twenty. - He thinks. - I can do twelve.",
+          "Do": {
+            "Learn": "pines-late"
+          }
+        },
+        {
+          "Id": "tree",
+          "Says": "Three cuts, one above the other, each a hand deep, and round more than half of the trunk. It runs out of all of them, slowly, like something that has stopped asking."
+        },
+        {
+          "Id": "smoke",
+          "Says": "A fire of cones and resin, in the middle of the clearing, with nobody sitting at it.",
+          "Instead": [
+            {
+              "When": "pines-over",
+              "Says": "Embers. It still smells of Sunday."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Look at the trees round it.",
+              "To": "trap",
+              "When": "!pines-trap&!pines-over",
+              "Else": "close",
+              "Check": {
+                "Skills": [
+                  "SKILL_LUMBER"
+                ],
+                "Help": [
+                  {
+                    "When": "pines-boy",
+                    "Add": 10,
+                    "Say": "The boy looked to the right"
+                  }
+                ]
+              }
+            },
+            {
+              "Text": "Go up to it.",
+              "To": "walkin",
+              "When": "!pines-over"
+            },
+            {
+              "Text": "Stay among the trees.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "trap",
+          "Says": "Nobody makes such a fire to be warm. It's there to be looked at. And while one is looking at it, one has one's back to the big pine on the right, and the big pine has boots.",
+          "Do": {
+            "Learn": "pines-trap"
+          }
+        },
+        {
+          "Id": "close",
+          "Says": "Trees. More trees. One of them coughs.",
+          "Do": {
+            "Fight": "thieves"
+          }
+        },
+        {
+          "Id": "walkin",
+          "Says": "It crackles very pleasantly. Then there's a whistle.",
+          "Do": {
+            "Fight": "thieves"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "mitsos",
+          "Says": "The one with the hat's my uncle. Is he dead? - No. He's sitting down. - He's always sitting down. - He looks at the barrels. - Whose are they now?",
+          "Do": {
+            "Learn": "pines-won"
+          },
+          "Answers": [
+            {
+              "Text": "Barba Yorgis'. You'll help him roll them.",
+              "To": "roll"
+            },
+            {
+              "Text": "The one's who can count to twelve.",
+              "To": "boy"
+            }
+          ]
+        },
+        {
+          "Id": "roll",
+          "Who": "yorgis",
+          "Says": "Four barrels. The boy pushes, the old man steers, and neither says a word until the third. Then they quarrel about the way, and from then on it goes well.",
+          "Do": {
+            "Learn": "pines-over",
+            "End": "returned"
+          }
+        },
+        {
+          "Id": "boy",
+          "Who": "yorgis",
+          "Says": "The boy looks at them for a long time. Then he rolls them over to the old man, one after another. - What am I to do with them? he says. - It's not summer pay I'm offering, says Yorgis. It's all year.",
+          "Do": {
+            "Learn": "pines-over",
+            "Remember": "athens-mitsos",
+            "End": "returned"
+          }
+        }
+      ],
+      "Fights": {
+        "thieves": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Resin Thief",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe1"
+            },
+            {
+              "Name": "The Uncle with the Hat",
+              "Kin": "Thief",
+              "Model": 3205051,
+              "Place": "foe2",
+              "Level": -1,
+              "Hit": 85
+            },
+            {
+              "Name": "The Pine with Boots",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe3",
+              "Level": -1,
+              "Unless": "pines-trap"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Resin Thief",
+              "Kin": "Thief",
+              "Model": 3205051,
+              "Place": "foe4",
+              "Level": -1
+            },
+            {
+              "Name": "Resin Thief",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe5",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "returned": {
+          "Pay": 100,
+          "Say": "Barba Yorgis stops the cuts with clay, one after another, with his thumb. It takes him longer than the fight took you."
+        }
+      }
+    },
+    {
+      "Key": "athens-man-who-carved-himself",
+      "Name": "The Man Who Carved Himself",
+      "Kind": "find",
+      "Map": 1991011,
+      "Landform": "cave",
+      "Hearsay": "There's a hole in the hill with steps in it. Shepherds bring it cheese.",
+      "Piece": "OVR1005",
+      "Arrive": "I'll stay up here. Somebody's got to be up here. - She has brought a lamp, though, and it's already lit.",
+      "People": [
+        {
+          "Id": "stathis",
+          "Name": "Stathis",
+          "Title": "Shepherd Boy",
+          "Model": 3201010,
+          "Page": "stathis"
+        }
+      ],
+      "Things": {
+        "man": "man",
+        "letters": "letters",
+        "bowl": "bowl",
+        "crack": "crack"
+      },
+      "Talk": [
+        {
+          "Id": "stathis",
+          "Who": "stathis",
+          "Says": "He's a saint. My grandmother says he isn't. She sends him cheese as well.",
+          "Instead": [
+            {
+              "When": "cave-over",
+              "Says": "He eats it at night. Or the fox does. It's gone, anyway."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "What does he do for you?",
+              "To": "does",
+              "When": "!cave-over"
+            },
+            {
+              "Text": "Has anybody been further in?",
+              "To": "further"
+            },
+            {
+              "Text": "Sit down beside you for a bit.",
+              "To": "sat",
+              "When": "!cave-over"
+            },
+            {
+              "Text": "Mind the steps.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "does",
+          "Who": "stathis",
+          "Says": "Nothing. That's why everybody likes him."
+        },
+        {
+          "Id": "further",
+          "Who": "stathis",
+          "Says": "There's a crack at the back. The wind comes out of it, and it smells of rain. My arm fits in up to here."
+        },
+        {
+          "Id": "man",
+          "Says": "A man, as high as your arm is long, cut out of the living rock. He has a hammer in one hand and a square in the other. The head is a box. The hands are enormous. He wasn't vain. Or he was, and this is what came of it. On his shoulder somebody has cut a cross, much later, to be on the safe side.",
+          "Do": {
+            "Learn": "cave-man"
+          }
+        },
+        {
+          "Id": "letters",
+          "Says": "ARCHEDEMOS OF THERA, it says, and that the nymphs have seized him, and that he has made all this because they told him to, and that he has planted them a garden. Of the garden there is nothing left. Of him there's everything.",
+          "Do": {
+            "Learn": "cave-letters"
+          }
+        },
+        {
+          "Id": "bowl",
+          "Says": "A hollow in the rock, too round to be an accident. In it lies a piece of cheese with the print of a thumb.",
+          "Instead": [
+            {
+              "When": "cave-over",
+              "Says": "The bowl is empty. That was quick."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Put five silver beside it.",
+              "To": "gift",
+              "Silver": 5,
+              "When": "!cave-over"
+            },
+            {
+              "Text": "Leave him his supper.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "crack",
+          "Says": "A crack behind the last step, a hand wide. On one side the marks of a chisel, short and close together. He had begun something here.",
+          "Instead": [
+            {
+              "When": "cave-over",
+              "Says": "The wind still comes out of it. It smells of rain, or of a garden."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Go on where he stopped.",
+              "To": "open",
+              "When": "!cave-over",
+              "Else": "falls",
+              "Check": {
+                "Skills": [
+                  "SKILL_MINING"
+                ],
+                "Help": [
+                  {
+                    "When": "cave-man",
+                    "Add": 5,
+                    "Say": "You have seen how he held his hammer"
+                  },
+                  {
+                    "When": "cave-letters",
+                    "Add": 5,
+                    "Say": "You know what he was making"
+                  }
+                ]
+              }
+            },
+            {
+              "Text": "Let it be.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "open",
+          "Says": "Three blows, where he would have struck the fourth. Behind it is a chamber no bigger than a cupboard, and in it stands a row of clay pots with earth in them. Seeds, once. He had got as far as the seeds. Beside them lies his money, for the water.",
+          "Do": {
+            "Learn": "cave-over",
+            "Give": [
+              {
+                "Item": "OVR1012",
+                "Amount": 1
+              }
+            ],
+            "End": "garden"
+          }
+        },
+        {
+          "Id": "falls",
+          "Says": "The rock had been waiting for that since Archedemos. It is not much that comes down, but all of it on your foot. The crack is a finger wide now.",
+          "Do": {
+            "Learn": "cave-over",
+            "Hurt": 6,
+            "End": "hurt",
+            "Feel": [
+              {
+                "Effect": "ROAD_FOOTSORE",
+                "Why": "from a stone in the cave of Archedemos"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "gift",
+          "Who": "stathis",
+          "Says": "What's he going to do with money? - He thinks. - He could buy cheese.",
+          "Do": {
+            "Learn": "cave-over",
+            "End": "gift"
+          }
+        },
+        {
+          "Id": "sat",
+          "Who": "stathis",
+          "Says": "It is cool, and it drips, and the man with the big hands looks past you as if you were a customer. After a while one no longer finds him ugly.",
+          "Do": {
+            "Learn": "cave-over",
+            "Heal": 25,
+            "End": "sat",
+            "Feel": [
+              {
+                "Effect": "ROAD_RESTED",
+                "Why": "from an hour in the cave of Archedemos"
+              }
+            ]
+          }
+        }
+      ],
+      "Ends": {
+        "garden": {
+          "Pay": 100,
+          "Say": "Stathis takes one pot up into the light and waters it. Nothing happens. \"It takes a while,\" he says."
+        },
+        "gift": {
+          "Pay": 100,
+          "Say": "At the top Photini holds up the lamp. \"Well? Is he in?\""
+        },
+        "sat": {
+          "Pay": 80,
+          "Say": "The light outside is so bright that Photini has no face for a moment."
+        },
+        "hurt": {
+          "Pay": 60,
+          "Say": "The light outside is so bright that Photini has no face for a moment. \"You're limping,\" she says."
+        }
+      }
+    },
+    {
+      "Key": "athens-jam",
+      "Name": "What the Jam Is Covered With",
+      "Kind": "find",
+      "Map": 1991012,
+      "Landform": "monastery kitchen",
+      "Hearsay": "An old monastery. Fourteen monks once, now one cook. She makes jam.",
+      "Piece": "OVR1006",
+      "Arrive": "Plum. You can smell it from the gate. I'll just wait here by the kitchen, in the sun. By chance.",
+      "People": [
+        {
+          "Id": "angeliki",
+          "Name": "Kyra Angeliki",
+          "Title": "Monastery Cook",
+          "Model": 3201066,
+          "Page": "angeliki"
+        }
+      ],
+      "Things": {
+        "jar1": "jar1",
+        "jar2": "jar2",
+        "jar3": "jar3",
+        "jar4": "jar4"
+      },
+      "Talk": [
+        {
+          "Id": "angeliki",
+          "Who": "angeliki",
+          "Says": "Paper's paper. It keeps the wasps out. The library was full of it, and nobody was reading it.",
+          "Instead": [
+            {
+              "When": "jam-over",
+              "Says": "I've put cloth over the others. Don't look at me like that, it's only cloth."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "These four are one letter, Kyra Angeliki.",
+              "To": "letter",
+              "When": "jam-1&jam-2&jam-3&jam-4&!jam-over"
+            },
+            {
+              "Text": "These belong together. One is spoilt.",
+              "To": "part",
+              "When": "jam-1&jam-2&jam-3&jam-torn&!jam-over"
+            },
+            {
+              "Text": "I'll take a spoonful, please.",
+              "To": "spoon",
+              "When": "!jam-over"
+            },
+            {
+              "Text": "I'll look at the jars.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "jar1",
+          "Says": "Plum. On top, brown and stiff with sugar: To my brother Nikephoros. You haven't answered my last letter, so I shall write the same again.",
+          "Do": {
+            "Learn": "jam-1"
+          }
+        },
+        {
+          "Id": "jar2",
+          "Says": "Quince. On top: ...froze, the vines and the well. The child whom you haven't seen has four teeth and has bitten the priest...",
+          "Do": {
+            "Learn": "jam-2"
+          }
+        },
+        {
+          "Id": "jar3",
+          "Says": "Plum. On top: ...and you needn't write much. A word. Write Yes, and I'll know what to...",
+          "Do": {
+            "Learn": "jam-3"
+          }
+        },
+        {
+          "Id": "jar4",
+          "Says": "The oldest jar, right at the back. The jam has boiled over and stuck the page to the rim.",
+          "Instead": [
+            {
+              "When": "jam-4",
+              "Says": "...I hear from the miller that it's your eyes. Then let somebody read you this. Let him read slowly. I'm not in a hurry any more."
+            },
+            {
+              "When": "jam-torn",
+              "Says": "...I hear from the miller that... Below that it says plum."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Warm water, and patience.",
+              "To": "loose",
+              "When": "!jam-4&!jam-torn",
+              "Else": "torn",
+              "Check": {
+                "Skills": [
+                  "SKILL_ALCHEMY"
+                ],
+                "Hard": "easy"
+              }
+            },
+            {
+              "Text": "Leave it.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "loose",
+          "Says": "It lets go, one corner after the other. ...I hear from the miller that it's your eyes. Then let somebody read you this. Let him read slowly. I'm not in a hurry any more.",
+          "Do": {
+            "Learn": "jam-4"
+          }
+        },
+        {
+          "Id": "torn",
+          "Says": "...I hear from the miller that... The rest stays on the jar. It has been there longer than you have.",
+          "Do": {
+            "Learn": "jam-torn"
+          }
+        },
+        {
+          "Id": "letter",
+          "Who": "angeliki",
+          "Says": "Nikephoros? He was cook here before me. Blind as a ladle. - She wipes her hands. - He covered those four himself. Nobody was allowed to open them. When he thought he was alone, he used to put his hand on them, one after another. I thought he was counting.",
+          "Do": {
+            "Learn": "jam-over",
+            "Remember": "athens-letter",
+            "End": "read"
+          }
+        },
+        {
+          "Id": "part",
+          "Who": "angeliki",
+          "Says": "Nikephoros, that was the cook before me. He couldn't see. He always had his hand on that old jar. - She turns it round, and round again. - What does it say, then, the last one? - Nobody knows now.",
+          "Do": {
+            "Learn": "jam-over",
+            "End": "half"
+          }
+        },
+        {
+          "Id": "spoon",
+          "Who": "angeliki",
+          "Says": "One. - It becomes four. Afterwards you know a lot about plums, and she has asked after your mother.",
+          "Do": {
+            "Learn": "jam-over",
+            "Heal": 40,
+            "End": "jam",
+            "Feel": [
+              {
+                "Effect": "ROAD_LIGHT",
+                "Why": "from four spoonfuls of plum jam"
+              }
+            ]
+          }
+        }
+      ],
+      "Ends": {
+        "read": {
+          "Pay": 100,
+          "Say": "She has you read it out to her, all four pages. Slowly. Then she takes a clean sheet and asks how one writes Yes."
+        },
+        "half": {
+          "Pay": 80,
+          "Say": "\"He'd have known it by heart,\" says Kyra Angeliki. \"That's something, isn't it?\""
+        },
+        "jam": {
+          "Pay": 80,
+          "Say": "Photini has a spot on her sleeve. She says it was there before."
+        }
+      }
+    },
+    {
+      "Key": "athens-brothers-water",
+      "Name": "The Two Brothers' Water",
+      "Kind": "riddle",
+      "Map": 1991013,
+      "Landform": "gardens with a channel",
+      "Hearsay": "Two men shouting. About water, I think. It's always water.",
+      "Piece": "OVR1007",
+      "Arrive": "It's August, and the water has to go round. Till noon the one has it, after noon the other. My uncles did that. One of them's still speaking to us.",
+      "People": [
+        {
+          "Id": "petros",
+          "Name": "Petros",
+          "Title": "Gardener",
+          "Model": 3201054,
+          "Page": "petros"
+        },
+        {
+          "Id": "nikos",
+          "Name": "Nikos",
+          "Title": "Gardener",
+          "Model": 3201055,
+          "Page": "nikos"
+        },
+        {
+          "Id": "vasso",
+          "Name": "Kyra Vasso",
+          "Title": "Their Mother",
+          "Model": 3201076,
+          "Page": "vasso",
+          "Pose": "sit"
+        }
+      ],
+      "Things": {
+        "stone": "stone",
+        "peg": "peg",
+        "channel": "channel"
+      },
+      "Talk": [
+        {
+          "Id": "petros",
+          "Who": "petros",
+          "Says": "He steals. I don't know how. I've sat here for three days and watched him not steal.",
+          "Instead": [
+            {
+              "When": "water-over",
+              "Says": "The melons will be small. Small ones are sweeter. Everybody says so who has small ones."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "The peg has been moved. Noon comes later now.",
+              "To": "right",
+              "When": "!water-over"
+            },
+            {
+              "Text": "There's a leak further down.",
+              "To": "leak",
+              "When": "!water-over&!water-leak"
+            },
+            {
+              "Text": "Nobody's stealing. It's a dry year.",
+              "To": "dry",
+              "When": "!water-over&!water-dry"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "nikos",
+          "Who": "nikos",
+          "Says": "Hear that? Three days he's been sitting there. His melons did the same.",
+          "Instead": [
+            {
+              "When": "water-over",
+              "Says": "He could have asked. He's right. Don't tell him I said so."
+            }
+          ]
+        },
+        {
+          "Id": "vasso",
+          "Who": "vasso",
+          "Says": "I'm not saying anything. I've got two sons.",
+          "Instead": [
+            {
+              "When": "water-over",
+              "Says": "Beans don't shell themselves. Sit down, there's another bowl."
+            }
+          ],
+          "Do": {
+            "Learn": "water-mother"
+          },
+          "Answers": [
+            {
+              "Text": "You needn't say anything, Kyra. You need only stop shelling.",
+              "To": "mother",
+              "When": "!water-over",
+              "Else": "beans",
+              "Check": {
+                "Skills": [
+                  "SKILL_SPEECHCRAFT"
+                ],
+                "Hard": "hard",
+                "Help": [
+                  {
+                    "When": "water-hole",
+                    "Add": 15,
+                    "Say": "You have found the old hole"
+                  }
+                ]
+              }
+            },
+            {
+              "Text": "I didn't ask.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "stone",
+          "Says": "A flat stone with five notches. When the peg's shadow reaches the third one it is noon, and the sluice changes hands. Four of the notches are grey. The third is white, and sharp.",
+          "Do": {
+            "Learn": "water-notch"
+          }
+        },
+        {
+          "Id": "peg",
+          "Says": "Olive wood, smooth with age. A hand further to the east there's an old hole, stopped up with clay. The clay still has a thumb in it.",
+          "Do": {
+            "Learn": "water-hole"
+          }
+        },
+        {
+          "Id": "channel",
+          "Says": "Above the sluice there are frogs. Below it there are none. No leak, no damp spot, only dust with Petros' footprints in it."
+        },
+        {
+          "Id": "leak",
+          "Who": "petros",
+          "Says": "You search for an hour. You find the opinion of the frogs.",
+          "Do": {
+            "Learn": "water-leak"
+          }
+        },
+        {
+          "Id": "dry",
+          "Who": "petros",
+          "Says": "He sits down again. Nikos brings you a cup of wine, and that is an answer, too.",
+          "Do": {
+            "Learn": "water-dry"
+          }
+        },
+        {
+          "Id": "right",
+          "Who": "nikos",
+          "Says": "And the notch is new. One without the other would have been noticed. - It's very quiet. Even the beans have stopped. Nikos has a red face.",
+          "Answers": [
+            {
+              "Text": "Put it back. I haven't seen anything.",
+              "To": "quiet"
+            },
+            {
+              "Text": "Tell your brother, Nikos.",
+              "To": "tell"
+            }
+          ]
+        },
+        {
+          "Id": "mother",
+          "Who": "vasso",
+          "Says": "She puts the bowl down. She gets up, she pulls out the peg, and she puts it into the old hole, as one puts a child to bed. Then she looks at the one, and then at the other, and the other is the longer look.",
+          "Do": {
+            "Learn": "water-over",
+            "End": "peace"
+          }
+        },
+        {
+          "Id": "beans",
+          "Who": "vasso",
+          "Says": "Beans don't shell themselves."
+        },
+        {
+          "Id": "quiet",
+          "Who": "nikos",
+          "Says": "The two of them do it together and say nothing. Afterwards each brings you a melon. Nikos' is the better one.",
+          "Do": {
+            "Learn": "water-quiet"
+          },
+          "Answers": [
+            {
+              "Text": "Thank you, both of you.",
+              "To": "done",
+              "When": "!water-leak&!water-dry"
+            },
+            {
+              "Text": "It took me long enough.",
+              "To": "doneslow",
+              "When": "water-leak"
+            },
+            {
+              "Text": "It wasn't the weather, then.",
+              "To": "doneslow",
+              "When": "water-dry"
+            }
+          ]
+        },
+        {
+          "Id": "tell",
+          "Who": "nikos",
+          "Says": "The boy was ill. I needed the melons, for the doctor. - You could have asked. - I'd have had to ask you. - Petros says nothing. Then he takes a bucket, fills it, and carries it across to the other garden.",
+          "Do": {
+            "Learn": "water-told",
+            "Remember": "athens-brothers"
+          },
+          "Answers": [
+            {
+              "Text": "Leave them to it.",
+              "To": "done",
+              "When": "!water-leak&!water-dry"
+            },
+            {
+              "Text": "Leave them to it, at last.",
+              "To": "doneslow",
+              "When": "water-leak"
+            },
+            {
+              "Text": "Leave them the weather, too.",
+              "To": "doneslow",
+              "When": "water-dry"
+            }
+          ]
+        },
+        {
+          "Id": "done",
+          "Who": "vasso",
+          "Says": "She has gone on shelling. Faster, though.",
+          "Do": {
+            "Learn": "water-over",
+            "End": "peace"
+          }
+        },
+        {
+          "Id": "doneslow",
+          "Who": "vasso",
+          "Says": "She has gone on shelling. - You're not from here, she says, and means it kindly.",
+          "Do": {
+            "Learn": "water-over",
+            "End": "late"
+          }
+        }
+      ],
+      "Ends": {
+        "peace": {
+          "Pay": 100,
+          "Say": "Below the sluice the dust turns dark, a hand's breadth, a step, a whole bed. Somewhere the first frog moves house."
+        },
+        "late": {
+          "Pay": 80,
+          "Say": "The water runs. It's a little late, but in August nobody minds that."
+        }
+      }
+    },
+    {
+      "Key": "athens-eyes-come-first",
+      "Name": "The Eyes Come First",
+      "Kind": "rest",
+      "Map": 1991014,
+      "Landform": "hollow at night",
+      "Hearsay": "A fire, and one man at it. He's talking, but not to himself.",
+      "Piece": "OVR1007",
+      "Arrive": "An ikon painter. They walk from village to village. Sit down, if he asks you. He doesn't ask everybody.",
+      "People": [
+        {
+          "Id": "theophilos",
+          "Name": "Theophilos",
+          "Title": "Ikon Painter",
+          "Model": 3201029,
+          "Page": "theophilos",
+          "Pose": "sit"
+        }
+      ],
+      "Talk": [
+        {
+          "Id": "theophilos",
+          "Who": "theophilos",
+          "Says": "The eyes come first. That's how it's done. And now he's watching me, and I can't go on. Would you sit down there? No. Further to the left. - Now he's looking at you. Thank you.",
+          "Instead": [
+            {
+              "When": "eyes-over",
+              "Says": "He's looking at the wall now. He likes the wall."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "How long have I got to sit?",
+              "To": "sit",
+              "When": "!eyes-over"
+            },
+            {
+              "Text": "Shall I mix you the yolk?",
+              "To": "yolk",
+              "When": "!eyes-over"
+            },
+            {
+              "Text": "Good night.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "sit",
+          "Who": "theophilos",
+          "Says": "Till the gold's dry. - He paints. The fire ticks. Up in the rocks an owl has an opinion, and then it hasn't. When you look up again there is a hand on the board, raised, and you couldn't say whether it means stop or good evening.",
+          "Do": {
+            "Learn": "eyes-over",
+            "Heal": 60,
+            "End": "sat",
+            "Feel": [
+              {
+                "Effect": "ROAD_CLEAR",
+                "Why": "from a night by the painter's fire"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "yolk",
+          "Who": "theophilos",
+          "Says": "Roll it in your palm till it's dry. Then hold it by the skin, and prick it. - It runs down to your elbow. - Everybody does that. I always bring two eggs. - The second one works. It's the yellow of his sleeve now, and nobody will know but you.",
+          "Do": {
+            "Learn": "eyes-over",
+            "Heal": 60,
+            "End": "sat",
+            "Feel": [
+              {
+                "Effect": "ROAD_CLEAR",
+                "Why": "from a night by the painter's fire"
+              }
+            ]
+          }
+        }
+      ],
+      "Ends": {
+        "sat": {
+          "Pay": 100,
+          "Say": "In the morning the place at the fire is empty. On the stone where you sat lies half an eggshell, washed out, with a little gold in it."
+        }
+      }
+    },
+    {
+      "Key": "athens-head-seller",
+      "Name": "The Head-Seller",
+      "Kind": "last",
+      "Twist": "a dealer in heads one can unsettle by knowing his ware",
+      "Map": 1991021,
+      "Landform": "quarry by lamplight",
+      "Hearsay": "",
+      "Piece": "OVR1001",
+      "Arrive": "Lamps in the old quarry. That's Skouras. He sells to captains. Only the heads, the rest is too heavy. - Watch the ramp. He's got wedges in it.",
+      "People": [
+        {
+          "Id": "skouras",
+          "Name": "Skouras",
+          "Title": "Dealer in Antiquities",
+          "Model": 3300047,
+          "Page": "skouras",
+          "When": "fight=off",
+          "Place": "skouras"
+        },
+        {
+          "Id": "beaten",
+          "Name": "Skouras",
+          "Title": "Dealer in Antiquities",
+          "Model": 3300047,
+          "Page": "beaten",
+          "When": "fight=won",
+          "Place": "skouras",
+          "Pose": "sit"
+        }
+      ],
+      "Things": {
+        "heads": "heads",
+        "bodies": "bodies"
+      },
+      "Talk": [
+        {
+          "Id": "skouras",
+          "Who": "skouras",
+          "Says": "Careful, that one's a goddess. Or a washerwoman. It depends who's buying. - Forty for the lady. For you, thirty-eight. The nose is original.",
+          "Answers": [
+            {
+              "Text": "Do you have anything with a hare?",
+              "To": "hare",
+              "When": "philto"
+            },
+            {
+              "Text": "I'll take all of them. Back.",
+              "To": "fight"
+            },
+            {
+              "Text": "Where are the rest of them?",
+              "To": "rest"
+            },
+            {
+              "Text": "I'm only looking.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "rest",
+          "Who": "skouras",
+          "Says": "The rest? It goes into the lime. You wouldn't believe what an arm weighs.",
+          "Do": {
+            "Learn": "heads-rest"
+          },
+          "Answers": [
+            {
+              "Text": "Then I've seen enough.",
+              "To": "fight"
+            },
+            {
+              "Text": "I see.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "hare",
+          "Who": "skouras",
+          "Says": "A girl with a hare! You know your business. A copy, very old... - She's in a church wall. I put her there. - He looks round, quite quickly, at the place where he'd had one standing.",
+          "Do": {
+            "Learn": "heads-wavers"
+          },
+          "Answers": [
+            {
+              "Text": "Now the others.",
+              "To": "fight"
+            }
+          ]
+        },
+        {
+          "Id": "heads",
+          "Says": "Eleven heads on a plank, in order of size. They have all been turned to the wall. Perhaps they were looking at him."
+        },
+        {
+          "Id": "bodies",
+          "Says": "Behind the ramp lies what was too heavy. A shoulder, folds, a hand that is holding up a dress so that it won't get wet. There's been no water here for a thousand years."
+        },
+        {
+          "Id": "fight",
+          "Who": "skouras",
+          "Says": "He sighs, like somebody who has to put his prices up. Then he reaches for the lamp, and with the other hand for something longer.",
+          "Do": {
+            "Fight": "skouras"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "beaten",
+          "Says": "You've broken my... no. That was broken before. - He looks along the plank. - It was all broken before. I've only been carrying it about.",
+          "Do": {
+            "End": "treasure"
+          }
+        },
+        {
+          "Id": "beaten",
+          "Who": "beaten",
+          "Says": "Eleven heads. And nine bodies, back there. I've often wondered about that."
+        }
+      ],
+      "Fights": {
+        "skouras": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "block1",
+              "block2",
+              "block3",
+              "block4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "The ramp! To the side!",
+            "Says": "A wedge rings on the stone. Something large begins to move."
+          },
+          "Foes": [
+            {
+              "Name": "Skouras",
+              "Kin": "Thief",
+              "Model": 3300047,
+              "Place": "skouras",
+              "Boss": true,
+              "Unless": "heads-wavers"
+            },
+            {
+              "Name": "Skouras",
+              "Kin": "Thief",
+              "Model": 3300047,
+              "Place": "skouras",
+              "Boss": true,
+              "Hp": 88,
+              "Unless": "!heads-wavers"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Marble Saw",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Marble Saw",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "Under the heads stands his chest. Photini turns them round before she'll load it, one after another, so that they can see out."
+        }
+      }
+    },
+    {
+      "Key": "athens-goat-of-parnes",
+      "Name": "The Goat of Parnes",
+      "Kind": "last",
+      "Map": 1991022,
+      "Landform": "ledge on a mountain",
+      "Hearsay": "",
+      "Piece": "OVR1004",
+      "Arrive": "That's her ledge. She doesn't know that there are any others. - Photini ties her headscarf afresh, which she doesn't do for bishops.",
+      "People": [
+        {
+          "Id": "goat",
+          "Name": "The Goat of Parnes",
+          "Model": 3300030,
+          "Page": "goat",
+          "When": "fight=off",
+          "Place": "goat"
+        },
+        {
+          "Id": "after",
+          "Name": "The Goat of Parnes",
+          "Model": 3300030,
+          "Page": "after",
+          "When": "fight=won",
+          "Place": "goat"
+        }
+      ],
+      "Things": {
+        "boots": "boots"
+      },
+      "Talk": [
+        {
+          "Id": "goat",
+          "Who": "goat",
+          "Says": "She is chewing. She looks at you, and goes on chewing, and one of her feet draws a line in the dust, quite slowly, so that nobody can say afterwards he hadn't known.",
+          "Answers": [
+            {
+              "Text": "Walk where the dogs walk, along the wall.",
+              "To": "wall",
+              "When": "dogs-friend"
+            },
+            {
+              "Text": "Step over the line.",
+              "To": "fight"
+            },
+            {
+              "Text": "Good day. We're only passing.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "boots",
+          "Says": "Below the ledge lie thirteen boots. All of them left ones. One would like to know, and then again one wouldn't."
+        },
+        {
+          "Id": "wall",
+          "Who": "goat",
+          "Says": "Close to the rock, one foot behind the other, as the brown dog does it. She has to turn round to find you, and she has never had to do that before.",
+          "Do": {
+            "Learn": "parnes-wall"
+          },
+          "Answers": [
+            {
+              "Text": "Now.",
+              "To": "fight"
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Who": "goat",
+          "Says": "She stops chewing.",
+          "Do": {
+            "Fight": "goat"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "after",
+          "Says": "She isn't beaten. She has made up her mind. She walks past you, so close that she brushes your sleeve, and looks at the view as if she had put it there.",
+          "Do": {
+            "End": "treasure"
+          }
+        },
+        {
+          "Id": "after",
+          "Who": "after",
+          "Says": "She moves over by the width of a hand. It is a great deal."
+        }
+      ],
+      "Fights": {
+        "goat": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              80,
+              55,
+              30
+            ],
+            "Spots": [
+              "charge1",
+              "charge2",
+              "charge3",
+              "charge4",
+              "charge5"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "Aside! She only knows straight on!",
+            "Says": "She lowers her head."
+          },
+          "Foes": [
+            {
+              "Name": "The Goat of Parnes",
+              "Model": 3300030,
+              "Place": "goat",
+              "Boss": true,
+              "Unless": "parnes-wall"
+            },
+            {
+              "Name": "The Goat of Parnes",
+              "Model": 3300030,
+              "Place": "goat",
+              "Boss": true,
+              "Hp": 88,
+              "Unless": "!parnes-wall"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Her Eldest",
+              "Model": 3300030,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Her Second",
+              "Model": 3300030,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "Behind the place where she stood there's a hollow, and in it is everything that forty years of travellers have dropped while running. Photini finds a hat that she knows."
+        }
+      }
+    },
+    {
+      "Key": "athens-threshing-floor",
+      "Name": "The Threshing Floor",
+      "Kind": "camp",
+      "Map": 1991030,
+      "Landform": "hilltop",
+      "Hearsay": "A flat place, a fire, and nobody who wants anything.",
+      "Arrive": "We'll stop here. It's round, it's level, and one sees who's coming. Somebody thought about that, a long time ago.",
+      "People": [],
+      "Talk": []
+    }
+  ],
+  "Pieces": [
+    {
+      "Item": "OVR1001",
+      "Kind": "weapon",
+      "From": "the lime kiln under the old temple"
+    },
+    {
+      "Item": "OVR1002",
+      "Kind": "weapon",
+      "From": "the coast and the well"
+    },
+    {
+      "Item": "OVR1004",
+      "Kind": "clothes",
+      "From": "the shepherds and the mountain"
+    },
+    {
+      "Item": "OVR1005",
+      "Kind": "hat",
+      "From": "the pines and the cave"
+    },
+    {
+      "Item": "OVR1006",
+      "Kind": "recipe",
+      "From": "the monastery kitchen"
+    },
+    {
+      "Item": "OVR1007",
+      "Kind": "recipe",
+      "From": "honey, water and an egg"
+    }
+  ],
+  "Goods": []
+}

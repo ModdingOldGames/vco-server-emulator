@@ -209,7 +209,8 @@ namespace OpenVCO.Bots.Behaviours
                 case "craft": return Voice.Pick(c, "nice, sell me one?", "how much do they sell for?", "crafting takes forever", "gj");
                 case "treasure": return Voice.Pick(c, "lucky!", "where was it??", "jealous", "nice find");
                 case "loot": return Voice.Pick(c, "lucky drop", "gz", "sell it to me lol", "nice");
-                case "level": return Voice.Pick(c, "gz", "grats", "nice, gz");
+                case "level":
+                case "deed": return Voice.Pick(c, "gz", "grats", "nice, gz");
                 case "voyage": return Voice.Pick(c, "pirates out there?", "how were the seas?", "long trip", "welcome back");
                 case "quest": return Voice.Pick(c, "good reward?", "i did that one too", "nice");
                 case "sea": return Voice.Pick(c, "nice shooting", "they hit hard out there", "gj");
@@ -243,6 +244,8 @@ namespace OpenVCO.Bots.Behaviours
         public const float AudienceRange = 30f;
         /// <summary>Base price from which a looted article is worth a brag.</summary>
         public static int RareValue { get; set; } = 1500;
+        /// <summary>A player is congratulated on a big achievement at most once in this time [ours].</summary>
+        public const double CongratulationSeconds = 1800;
 
         private readonly Dictionary<string, double> _next = new Dictionary<string, double>(StringComparer.Ordinal);
         private readonly List<(double At, string Text, bool Team, string? Emote)> _queue = new List<(double, string, bool, string?)>();
@@ -408,6 +411,16 @@ namespace OpenVCO.Bots.Behaviours
                     if (GreetingEtiquette.IsBot(s.Who) && !c.See.TeamMembers.Contains(s.Who)) return;
                     if (Due(c, "gz", 120) && c.Random.NextDouble() < 0.3 + 0.5 * Chatty(c) && ChatBoard.Claim("lvl:" + s.Who, 60))
                         Speak(c, Voice.Pick(c, "gz", "grats", $"gz {s.Who}", "gratz!", "nice ding"), c.See.TeamMembers.Contains(s.Who));
+                    break;
+                case Sighting.Achieved:
+                    // the server tells big ones only: the bot's own, and a player's who has his hands free (ClientSession.TellBigDeed)
+                    if (string.Equals(s.Who, me, StringComparison.OrdinalIgnoreCase))
+                    {
+                        BotDiary.Add(c, "deed", $"got the achievement '{s.Detail}'", s.Detail);
+                        if (Due(c, "brag", 300) && c.Random.NextDouble() < 0.6) Speak(c, Voice.Pick(c, $"'{s.Detail}', finally done!", $"got '{s.Detail}' at last"), c.See.InTeam);
+                    }
+                    else if (ChatBoard.Claim("deed:" + s.Who, CongratulationSeconds))
+                        Speak(c, Voice.Pick(c, $"gz {s.Who}!", $"'{s.Detail}', nice one {s.Who}", $"well done {s.Who}", "grats, that took me ages"), c.See.TeamMembers.Contains(s.Who));
                     break;
                 case Sighting.KnockedOut:
                     if (Due(c, "ko", 120) && c.Random.NextDouble() < 0.6 && ChatBoard.Claim("ko:" + s.Who, 90))

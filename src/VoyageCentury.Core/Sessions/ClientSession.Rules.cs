@@ -12,6 +12,12 @@ public sealed partial class ClientSession
     public const int SeaStancePursuit = 2;
     public const int SeaStanceFullSpeed = 3;
     public const int ChatLength = 64;
+
+    /// <summary>
+    /// Letters in one line of a bot. 0.70's 64 is the size of the box a player types in; a bot types in none. Its line stays
+    /// whole, so that it is translated as one text (LocalizedPackets) and the chat window wraps it between words.
+    /// </summary>
+    public const int BotChatLength = OpenVCO.Bots.BotContext.WholeLineLength;
     public const int LeaveSceneLockSeconds = 30;
     public const string ProvisionItem = "IDName00004590";
 
@@ -78,9 +84,14 @@ public sealed partial class ClientSession
 
     /// <summary>What lies in the ship: her pages and the cabin (and provisions an old save still has in the bag, which are stowed at
     /// world entry). Trade goods in the bag weigh on the captain (RefreshLoad).</summary>
-    public int ShipLoad => Character.Items == null ? 0
-        : (int)MathF.Round(Items.Values.Where(item => item.Name == ProvisionItem).Sum(Weight) + Bags.Where(pair => IsShipHold(pair.Key))
-            .SelectMany(pair => pair.Value.Values).Sum(Weight)) + (Character.ShipMine?.Amount ?? 0) * MountedMineWeight;
+    public int ShipLoad => Character.Items == null ? 0 : (int)MathF.Round(ShipLoadExact);
+
+    /// <summary>The ship's load before rounding. A catch of trade goods on the Article page (Fish, Salmon) weighs what such a find
+    /// weighs in the bag (<see cref="ItemCatalog.CarriedWeight"/>), so the hold carries it as the bag did (ClientSession.FishHold).</summary>
+    private float ShipLoadExact => Character.Items == null ? 0
+        : Items.Values.Where(item => item.Name == ProvisionItem).Sum(Weight)
+            + Bags.Where(pair => IsShipHold(pair.Key)).Sum(pair => pair.Value.Values.Sum(item => pair.Key == ViewId.ShipArticle ? CarriedWeight(item) : Weight(item)))
+            + (Character.ShipMine?.Amount ?? 0) * MountedMineWeight;
 
     public void SetSp(int sp)
     {
@@ -89,7 +100,7 @@ public sealed partial class ClientSession
         SetProperty("RatioSP", 100 * Sp / Math.Max(1, MaxSp), visibleToOthers: true);
     }
 
-    public int WarehouseSlots => Rule.Economy.WarehouseSlots;
+    public int WarehouseSlots => WarehouseSpace.Slots(Character, Rule.Economy);
 
     public float WarehouseLoadMax => Rule.Economy.WarehouseLoad + Character.WarehouseLoad;
 
@@ -109,6 +120,7 @@ public sealed partial class ClientSession
         RefreshLoad();
         RefreshStallLimits();   // the Eloquence outfits
         RefreshLevelQuests();
+        StoriesAfterLevel();
         RefreshItemSkills();
     }
 
@@ -165,6 +177,7 @@ public sealed partial class ClientSession
         PulsePotions();
         TickBuffs();
         TickSwiftStride();
+        ShowWeaponsAway();
         TickHolidaySnow();
         if (AtSea && !SeaSunk)
         {
@@ -175,6 +188,7 @@ public sealed partial class ClientSession
         }
         else _voyageClock = 0;
         TickStorm();
+        TickShipVoyage();
         TickWorldPorts();
         TickSalvage();
         TickDiscoveryExpedition(now);
@@ -195,11 +209,13 @@ public sealed partial class ClientSession
         PublishPartyStatus();
         TickPartySupport();
         TickWalkAway();
+        TickAchievements(tick);
     }
 
     public bool ChatAllowed(string channel, ref string text)
     {
-        if (text.Length > ChatLength)
+        if (IsBot) text = Commands.TypedText.Cut(text, BotChatLength);
+        else if (text.Length > ChatLength)
         {
             text = Commands.TypedText.Cut(text, ChatLength);
             SystemMessage($"You can only enter {ChatLength} letters in the Chat Text Box, so your message was shortened.", SystemMessageKind.Prompt);
@@ -305,6 +321,7 @@ public sealed partial class ClientSession
         if (Convert.ToSingle(Properties.GetValueOrDefault("Load", -1f)) != carried) SetProperty("Load", carried);
         if (Convert.ToSingle(Properties.GetValueOrDefault("LoadMax", -1f)) != most) SetProperty("LoadMax", most);
         SayTooHeavy();
+        SendPackState();
         int hold = ShipLoad;
         int holdMax = ShipLoadMax;
         if (hold == _shipLoadSent && holdMax == _shipLoadMaxSent) return;
@@ -416,8 +433,7 @@ public sealed partial class ClientSession
         [
             (DialogueEntry.Text, 0, $"Click something in your bag to store it here. Click something in the warehouse to take it back. "
                 + $"It holds {WarehouseSlots} articles within {WarehouseLoadMax:F0} loads in total."),
-            (DialogueEntry.Option, (int)DialogueAction.WarehouseExpand,
-                $"Buy {Rule.Economy.WarehouseLoadLot} more loads ({(long)Rule.Economy.WarehouseLoadPrice * Rule.Economy.WarehouseLoadLot} silver)"),
+            .. WarehouseOffers(),
             (DialogueEntry.Option, (int)DialogueAction.SharedStorage, SharedStorageLabel),
             (DialogueEntry.Option, (int)DialogueAction.Bye, "Goodbye"),
         ]), "(npc dialogue)");
@@ -446,11 +462,22 @@ public sealed partial class ClientSession
             SystemMessage("Trade goods can't be stored. Keep them in your ship's cabin.", SystemMessageKind.Prompt);
             return true;
         }
+        if (view == CatchPage && ShipPageStack(index) is { } aboard)
+        {
+            // the catch (ClientSession.FishHold) is stored straight from the ship's Article page; provisions feed the crew
+            if (aboard.Name == ProvisionItem) SystemMessage("Provisions stay aboard: they feed your crew at sea.", SystemMessageKind.Prompt);
+            else WarehouseDeposit(view, index, aboard.Amount);
+            return true;
+        }
         Dictionary<int, ItemStack>? bag = MailBagOf(view);
         if (bag == null || !bag.TryGetValue(index, out ItemStack? item)) return false;
         WarehouseDeposit(view, index, item.Amount);
         return true;
     }
+
+    /// <summary>A stack of the ship's Article page while the hold is in reach (ClientSession.FishHold), else null.</summary>
+    private ItemStack? ShipPageStack(int index)
+        => HoldInReach() && OwnSlots(CatchPage)!.TryGetValue(index, out ItemStack? stack) ? stack : null;
 
     public void WarehouseTake(int index, int amount)
     {
@@ -477,24 +504,6 @@ public sealed partial class ClientSession
         SendWarehouseLoad();
         Save();
         Log.Info(Tag, $"{Name} takes {amount} x {stored.Name} from the {(_sharedStore ? "shared storage" : "warehouse")}");
-    }
-
-    public void ExpandWarehouse()
-    {
-        EconomyRules rules = Rule.Economy;
-        int lot = Math.Max(1, rules.WarehouseLoadLot);
-        long price = (long)rules.WarehouseLoadPrice * lot;
-        if (Money < price)
-        {
-            SystemMessage($"It will cost you {rules.WarehouseLoadPrice} silver coins for one load: {price} for {lot}.");
-            return;
-        }
-        SetMoney((int)(Money - price));
-        Character.WarehouseLoad += lot;
-        SendWarehouseLoad();
-        Save();
-        SystemMessage($"Your warehouse now holds {WarehouseLoadMax:F0} loads.");
-        Log.Info(Tag, $"{Name} enlarges the warehouse to {WarehouseLoadMax:F0} loads");
     }
 
     /// <summary>Stores into the character's warehouse (mail overflow, bag compaction), or into the open box when
@@ -548,7 +557,7 @@ public sealed partial class ClientSession
 
     private void WarehouseDeposit(int view, int index, int amount)
     {
-        Dictionary<int, ItemStack> bag = MailBagOf(view)!;
+        Dictionary<int, ItemStack> bag = view == CatchPage ? OwnSlots(CatchPage)! : MailBagOf(view)!;
         ItemStack item = bag[index];
         if (PetIsOut(item)) return;
         amount = Math.Clamp(amount, 1, item.Amount);
@@ -571,7 +580,12 @@ public sealed partial class ClientSession
             SystemMessage(_sharedStore ? "Your shared storage is full." : "Your warehouse is full.");
             return;
         }
-        MailTake(view, index, amount, "(stored in warehouse)");
+        if (view == CatchPage)
+        {
+            TakeFrom(view, index, amount, "(stored in warehouse)");
+            RefreshLoad();
+        }
+        else MailTake(view, index, amount, "(stored in warehouse)");
         SendWarehouseLoad();
         Save();
         Log.Info(Tag, $"{Name} stores {amount} x {item.Name} in the {(_sharedStore ? "shared storage" : "warehouse")}");
@@ -853,22 +867,31 @@ public sealed partial class ClientSession
         // that at the ordinary rate of the high seas.
         bool storm = InStorm;
         long now = SeaWorld.Now;
-        bool sailingStorm = storm && moving && Sea.StormLessonWait(this, now) == 0;
+        if (storm) GuardStorm();
+        bool sailingStorm = storm && moving && !_stormGuarded && Sea.StormLessonWait(this, now) == 0;
         if (storm && moving && !sailingStorm && !_stormLessonTold) TellStormLesson();
-        if ((!OnOcean && !moving) || (!sailingStorm && ProvisionsAboard <= 0))
+        bool ordinary = ProvisionsAboard > 0;
+        if ((!OnOcean && !moving) || (!sailingStorm && !ordinary))
         {
             _voyageClock = 0;
             return;
         }
         if (++_voyageClock < Math.Max(1, Rule.Skills.VoyageExperienceSeconds)) return;
         _voyageClock = 0;
-        int factor = sailingStorm ? Math.Max(1, StormRule.VoyageExperienceFactor) : 1;
         if (sailingStorm) Sea.SpendStormLesson(this, Math.Max(1, Rule.Skills.VoyageExperienceSeconds), now);
         var tick = Rule.Skills.SailingTick(OnOcean || storm ? ActiveShipType : null);
-        GainSkillExperience("SKILL_NAVIGATE", (long)tick.Voyage * factor);
+        // the storm's own share is paid when she is out of it (EndStorm): it depends on the Sea Mermaid having stayed down throughout
+        if (sailingStorm)
+        {
+            int extra = Math.Max(1, StormRule.VoyageExperienceFactor) - (ordinary ? 1 : 0);
+            _stormVoyageBonus += (long)tick.Voyage * extra;
+            _stormMoveBonus += (long)tick.Maneuver * extra;
+        }
+        if (!ordinary) return;
+        GainSkillExperience("SKILL_NAVIGATE", tick.Voyage);
         // Maneuverability is trained by sailing, not by riding at anchor (owner 2026-12-23): the anchored ship keeps its
         // Voyage training (the FAQ above), the helm idles
-        if (moving) GainShipExperience(ShipAttribute.Move, (long)tick.Maneuver * factor);
+        if (moving) GainShipExperience(ShipAttribute.Move, tick.Maneuver);
     }
 
     /// <summary>Provisions and trade goods: the kinds of article a ship carries as cargo, wherever this stack lies.</summary>

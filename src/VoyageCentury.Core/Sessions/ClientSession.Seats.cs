@@ -41,6 +41,7 @@ public sealed partial class ClientSession
         ClearRoute();
         _seat = seat;
         SeatIndex = index;
+        DeedMet("seats", $"{Scene}:{index}");
         Mover = new Mover(seat.X, seat.Z, Mover.Speed, seat.Heading, 0);
         Resting = true;
         Send(ScenePackets.PlaceObject(OpenVCO.Protocol.ProtocolConstants.SelfObjectId, seat.X, Height, seat.Z, orient: seat.Heading), "(to the seat)");

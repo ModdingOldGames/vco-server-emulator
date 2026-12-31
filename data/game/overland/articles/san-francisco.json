@@ -1,0 +1,162 @@
+{
+  "Articles": {
+    "OVR14801": {
+      "Name": "The Redwood Sword",
+      "Like": "IDName00000387",
+      "Note": "A soldier's sword that's had enough of being a soldier's. The grip's new, dark red and very light, and cut from what was left over from a stair. There are nine notches in it.",
+      "Set": {
+        "NeedSkillLevel": 114,
+        "Binding": 1,
+        "AddAT": 312,
+        "AddDamagePercent": 2,
+        "AddHitRatio": 51,
+        "AddMaxHP": 565
+      }
+    },
+    "OVR14802": {
+      "Name": "The Wax Digger's Musket",
+      "Like": "IDName00003576",
+      "Note": "The lock's been rubbed with beeswax, so that it stays dry in the fog. There's a scrap of white rag round the stock. Whose it was can't be settled any more.",
+      "Set": {
+        "NeedSkillLevel": 114,
+        "Binding": 1,
+        "LongGun": 1,
+        "AddAT": 408,
+        "AddHitRatio": 51,
+        "AddMaxHP": 565,
+        "AddCritical": 2
+      }
+    },
+    "OVR14803": {
+      "Name": "The Fog Coat",
+      "Like": "OVR429",
+      "Note": "Heavy wool, waxed at the shoulders. It's sewn for a country in which it doesn't rain, and one still gets wet. On the left sleeve there's a little blue and white bird.",
+      "Set": {
+        "NeedSkillLevel": 114,
+        "Binding": 1,
+        "AddDF": 270,
+        "AddMaxHP": 1900,
+        "AddDodgeRatio": 94,
+        "AddAT": 11
+      }
+    },
+    "OVR14804": {
+      "Name": "The Pilot's Felt Hat",
+      "Like": "OVR513",
+      "Note": "With a broad brim, against the sun from in front. At the back the brim's turned up. Somebody would have liked to look behind him after all.",
+      "Set": {
+        "NeedSkillLevel": 114,
+        "Binding": 1,
+        "AddDF": 95,
+        "AddMaxHP": 2400,
+        "AddDodgeRatio": 7
+      }
+    },
+    "OVR14806": {
+      "Name": "Recipe: Bark Dye",
+      "Photo": 190130,
+      "Price": 2600,
+      "Note": "Bark of the red tree, and a root that foams. It takes a day to boil. It gives a red like a fire that somebody's put out.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14807": {
+      "Name": "Recipe: Creek Salmon",
+      "Photo": 190130,
+      "Price": 2600,
+      "Note": "Salmon, alder chips, and patience. The fire's got to smoke, and mustn't burn. Whoever's in a hurry gets boiled fish.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14810": {
+      "Name": "Strip of Redwood Bark",
+      "Photo": 192327,
+      "Price": 90,
+      "Note": "As thick as a hand is broad, and as light as bread. One can hold it over a flame, and it isn't interested.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14811": {
+      "Name": "Alder Chips",
+      "Photo": 192327,
+      "Price": 60,
+      "Note": "For smoking fish. They smell of autumn, and after a while one does too.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14812": {
+      "Name": "Hairy Root",
+      "Photo": 191668,
+      "Price": 120,
+      "Note": "Soap, glue, brush, supper. The fifth thing one finds out when one's touched the wrong shrub.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14813": {
+      "Name": "Fresh Salmon",
+      "Photo": 192326,
+      "Price": 140,
+      "Note": "It knew exactly where it was going. It very nearly got there.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14814": {
+      "Name": "Bark Dye",
+      "Photo": 190841,
+      "Price": 560,
+      "Note": "A dark red. It's on one's fingers sooner than on the wool, and it stays there longer.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14815": {
+      "Name": "Creek Salmon",
+      "Photo": 190940,
+      "Price": 255,
+      "Heal": 2280,
+      "Note": "Smoked over alder. It keeps for a whole winter, if nobody comes by night with a sack.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

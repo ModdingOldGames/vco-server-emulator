@@ -149,6 +149,7 @@ public sealed class BotSocialTests
     {
         var server = _fixture.Server!;
         SocialBoard.Reset();
+        LoiterBehaviour.GroundShare = 1; // this one is about the ground; the benches are in BotSeatTests
         var names = new[] { "Sedia", "Sedib", "Talka", "Talkb" };
         var modes = new[] { LoiterBehaviour.Mode.Sit, LoiterBehaviour.Mode.Sit, LoiterBehaviour.Mode.Chat, LoiterBehaviour.Mode.Chat };
         var runner = new BotRunner(new BotRunnerOptions { ListPort = server.ListPort, ClientPath = TestEnvironment.ClientPath, Atlas = Atlas, Seed = 41 }, _ => new WanderBrain());
@@ -276,6 +277,7 @@ public sealed class BotSocialTests
             stop.Cancel();
             await Task.WhenAll(loops).WaitAsync(TimeSpan.FromSeconds(10)).ContinueWith(_ => { });
             watcher.Disconnect();
+            LoiterBehaviour.GroundShare = 0.17;
             SocialBoard.Reset();
         }
     }

@@ -1,0 +1,119 @@
+use ../pieces.txt
+use pieces.txt
+trail 1993404 dakar-shade-moves
+title The Market Tree
+size 52 52
+seed 4104
+climate senegal
+hour 12
+haze 0.3
+music 1013_1.ogg
+sound SE4011 0 6 60
+# noon: one huge tree in leaf, a peg at its foot, a line of stones to the west and one to the east, cloth on one side, mats on the other
+hills 0.3 12
+far 8
+level 0 5 13 soft=5
+layer sand SCENE/ays004.bmp metres=5
+layer earth SCENE/dlbl011.bmp metres=6 patch=8,0.3
+layer dry SCENE/mahs027.bmp metres=5 patch=11,0.4
+layer path SCENE/di01.bmp metres=4
+path 3.4 : 2 -34 | 1 -22 | -1 -12 | 0 -4 | 0 2
+path 2.8 : 0 2 | -9 4 | -20 9
+path 2.8 : 0 2 | 9 4 | 20 7
+set baobab 0 9.5
+  lathe SCENE/treepi.bmp 0 -0.4 0 sides=20 metres=3 tint=1.35,1.25,1.2 : 3.65 0 | 2.92 1.11 | 2.7 3.33 | 2.81 5.18 | 2.21 6.66 | 1.08 7.77 | 0 8.14
+  lathe SCENE/treepi.bmp -0.23 5.77 0.92 sides=7 metres=1.6 turn=-14 lean=60 tint=1.35,1.25,1.2 block=no : 0.92 0 | 0.7 1.95 | 0.46 3.9
+  lathe SCENE/treepi.bmp 0.56 5.77 0.76 sides=7 metres=1.6 turn=36 lean=49 tint=1.35,1.25,1.2 block=no : 0.92 0 | 0.7 2.25 | 0.46 4.5
+  lathe SCENE/treepi.bmp 0.92 5.77 0.2 sides=7 metres=1.6 turn=78 lean=62 tint=1.35,1.25,1.2 block=no : 0.92 0 | 0.7 2.44 | 0.46 4.89
+  lathe SCENE/treepi.bmp 0.78 5.77 -0.54 sides=7 metres=1.6 turn=125 lean=62 tint=1.35,1.25,1.2 block=no : 0.92 0 | 0.7 2.42 | 0.46 4.84
+  lathe SCENE/treepi.bmp -0.03 5.77 -0.94 sides=7 metres=1.6 turn=182 lean=52 tint=1.35,1.25,1.2 block=no : 0.92 0 | 0.7 2.03 | 0.46 4.06
+  lathe SCENE/treepi.bmp -0.6 5.77 -0.73 sides=7 metres=1.6 turn=220 lean=52 tint=1.35,1.25,1.2 block=no : 0.92 0 | 0.7 2.02 | 0.46 4.04
+  lathe SCENE/treepi.bmp -0.93 5.77 0.17 sides=7 metres=1.6 turn=280 lean=64 tint=1.35,1.25,1.2 block=no : 0.92 0 | 0.7 2.04 | 0.46 4.09
+  lathe SCENE/treepi.bmp -0.75 5.77 0.57 sides=7 metres=1.6 turn=307 lean=63 tint=1.35,1.25,1.2 block=no : 0.92 0 | 0.7 2.48 | 0.46 4.97
+  prop crown 0 0 turn=67 up=7.77 scale=0.68 block=no tint=0.9,0.95,0.7
+  prop crown 2.96 1.46 turn=278 up=6.36 scale=0.62 block=no tint=0.9,0.95,0.7
+  prop crown 2.1 -2.55 turn=307 up=6.36 scale=0.62 block=no tint=0.9,0.95,0.7
+  prop crown -1.55 -2.91 turn=193 up=6.36 scale=0.62 block=no tint=0.9,0.95,0.7
+  prop crown -3.12 1.07 turn=32 up=6.36 scale=0.62 block=no tint=0.9,0.95,0.7
+end
+set peg 0 4.6 turn=0
+  box SCENE/br018.bmp 0 -0.15 0 0.09 0.95 0.09 tint=1.1,0.9,0.7
+  rock SCENE/JQ015.bmp -3.1 0.25 0.24 flat=0.6 turn=-185 tint=1.7,1.6,1.45
+  rock SCENE/JQ015.bmp -2.48 0.2 0.24 flat=0.6 turn=-148 tint=1.7,1.6,1.45
+  rock SCENE/JQ015.bmp -1.86 0.15 0.24 flat=0.6 turn=-111 tint=1.7,1.6,1.45
+  rock SCENE/JQ015.bmp -1.24 0.1 0.24 flat=0.6 turn=-74 tint=1.7,1.6,1.45
+  rock SCENE/JQ015.bmp -0.62 0.05 0.24 flat=0.6 turn=-37 tint=1.7,1.6,1.45
+  rock SCENE/JQ015.bmp 0.62 0.05 0.24 flat=0.6 turn=37 tint=1.7,1.6,1.45
+  rock SCENE/JQ015.bmp 1.24 0.1 0.24 flat=0.6 turn=74 tint=1.7,1.6,1.45
+  rock SCENE/JQ015.bmp 1.86 0.15 0.24 flat=0.6 turn=111 tint=1.7,1.6,1.45
+  rock SCENE/JQ015.bmp 2.48 0.2 0.24 flat=0.6 turn=148 tint=1.7,1.6,1.45
+  rock SCENE/JQ015.bmp 3.1 0.25 0.24 flat=0.6 turn=185 tint=1.7,1.6,1.45
+end
+set cloths -5.2 3.4 turn=30
+  box SCENE/assd006.bmp 0 0.02 0 2.6 0.03 1.5 turn=0 metres=1.2 tint=1.1,1.0,0.75 block=no
+  box SCENE/assd004.bmp -0.8 0.03 0.2 0.62 0.1 0.42 turn=-8 metres=1 tint=0.16,0.24,0.5 block=no
+  box SCENE/assd004.bmp -0.8 0.14 0.2 0.62 0.1 0.42 turn=-1 metres=1 tint=0.35,0.5,0.8 block=no
+  box SCENE/assd004.bmp -0.8 0.25 0.2 0.62 0.1 0.42 turn=6 metres=1 tint=1.1,1.08,1.0 block=no
+  box SCENE/assd004.bmp -0.8 0.36 0.2 0.62 0.1 0.42 turn=13 metres=1 tint=0.16,0.24,0.5 block=no
+  box SCENE/assd004.bmp 0 0.03 0.3 0.62 0.1 0.42 turn=-8 metres=1 tint=1.1,1.08,1.0 block=no
+  box SCENE/assd004.bmp 0 0.14 0.3 0.62 0.1 0.42 turn=-1 metres=1 tint=0.75,0.25,0.15 block=no
+  box SCENE/assd004.bmp 0 0.25 0.3 0.62 0.1 0.42 turn=6 metres=1 tint=1.1,1.08,1.0 block=no
+  box SCENE/assd004.bmp 0.8 0.03 0.15 0.62 0.1 0.42 turn=-8 metres=1 tint=0.95,0.7,0.35 block=no
+  box SCENE/assd004.bmp 0.8 0.14 0.15 0.62 0.1 0.42 turn=-1 metres=1 tint=0.16,0.24,0.5 block=no
+  box SCENE/assd004.bmp 0.8 0.25 0.15 0.62 0.1 0.42 turn=6 metres=1 tint=0.95,0.7,0.35 block=no
+  box SCENE/assd004.bmp 0.8 0.36 0.15 0.62 0.1 0.42 turn=13 metres=1 tint=0.35,0.5,0.8 block=no
+  box SCENE/br018.bmp -1.5 -0.2 1.1 0.08 2.1 0.08 tint=0.9,0.8,0.65
+  box SCENE/br018.bmp 1.5 -0.2 1.1 0.08 2.1 0.08 tint=0.9,0.8,0.65
+  box SCENE/br018.bmp 0 1.8 1.1 3.3 0.07 0.07 tint=0.9,0.8,0.65 block=no
+  box SCENE/assd004.bmp -0.95 0.45 1.12 0.85 1.4 0.04 metres=1.2 tint=0.16,0.24,0.5 block=no
+  box SCENE/assd004.bmp 0 0.6 1.12 0.8 1.25 0.04 metres=1.2 tint=1.1,1.08,1.0 block=no
+  box SCENE/assd004.bmp 0.95 0.5 1.12 0.85 1.35 0.04 metres=1.2 tint=0.35,0.5,0.8 block=no
+end
+set mats 5.2 3.4 turn=-30
+  box SCENE/assd006.bmp 0 0.02 0 2.4 0.03 1.4 turn=0 metres=1.2 tint=1.1,1.0,0.75 block=no
+  lathe SCENE/assd006.bmp -0.75 -0.02 0.5 sides=12 metres=0.8 tint=1.15,1.0,0.7 : 0.15 0 | 0.16 0.9 | 0 0.9
+  lathe SCENE/assd006.bmp -0.33 -0.02 0.5 sides=12 metres=0.8 tint=1.15,1.0,0.7 : 0.15 0 | 0.16 1.1 | 0 1.1
+  lathe SCENE/assd006.bmp 0.09 -0.02 0.5 sides=12 metres=0.8 tint=1.15,1.0,0.7 : 0.15 0 | 0.16 0.9 | 0 0.9
+  lathe SCENE/assd006.bmp 0.51 -0.02 0.5 sides=12 metres=0.8 tint=1.15,1.0,0.7 : 0.15 0 | 0.16 1.1 | 0 1.1
+  box SCENE/assd006.bmp 0.7 0.06 -0.2 0.9 0.16 0.6 metres=1 tint=1.1,0.8,0.5 block=no
+  box SCENE/assd006.bmp -0.6 0.02 -0.3 0.9 0.03 0.6 turn=14 metres=1.2 tint=0.85,0.5,0.35 block=no
+end
+prop awning -13 -3 scale=0.55 turn=20
+prop awning 13.5 -4 scale=0.5 turn=-40
+set gourds -12.4 -4 turn=0
+  lathe SCENE/dd025.bmp -0.6 -0.03 0 sides=14 metres=1 tint=0.95,0.62,0.45 : 0.11 0 | 0.24 0.16 | 0.26 0.3 | 0.18 0.46 | 0.1 0.53 | 0.14 0.59 | 0.1 0.59 | 0 0.48
+  lathe SCENE/dd025.bmp 0.1 -0.03 0.3 sides=14 metres=1 tint=0.95,0.62,0.45 : 0.08 0 | 0.18 0.12 | 0.2 0.23 | 0.13 0.35 | 0.08 0.4 | 0.1 0.44 | 0.07 0.44 | 0 0.36
+  lathe SCENE/dd025.bmp 0.7 -0.03 -0.1 sides=14 metres=1 tint=0.95,0.62,0.45 : 0.13 0 | 0.27 0.18 | 0.3 0.34 | 0.2 0.52 | 0.12 0.59 | 0.15 0.67 | 0.11 0.67 | 0 0.54
+  box SCENE/assd006.bmp 0 0.02 -0.9 2 0.03 1.1 turn=5 metres=1.2 tint=1.1,1.0,0.75 block=no
+end
+prop 4001130 13 -5 turn=20
+prop 4001150 14.4 -4.2 turn=70
+prop 4000793 11.8 -5.4
+prop 4000797 -14 -4.6
+set hut1 -17 12 turn=120
+  prop straw-hut 0 0 scale=0.85 tint=1.15,1.05,0.85
+  arch SCENE/assd006.bmp SCENE/night.bmp 0 -0.05 2 0.95 1.45 0.25 stones=0.12
+end
+set hut2 16.5 13 turn=230
+  prop straw-hut 0 0 scale=0.9 tint=1.15,1.05,0.85
+  arch SCENE/assd006.bmp SCENE/night.bmp 0 -0.05 2.12 0.95 1.45 0.25 stones=0.12
+end
+set house1 -10 19 turn=165
+  box SCENE/dd025.bmp 0 -0.4 0 5.4 2.8 4 metres=3 rough=0.03 tint=1.05,0.95,0.85
+  box SCENE/ays031.bmp 0 2.75 1.2 6.4 0.22 3.44 lean=28 metres=2.4 tint=1.2,1.05,0.8 block=no
+  box SCENE/ays031.bmp 0 2.75 -1.2 6.4 0.22 3.44 lean=-28 metres=2.4 tint=1.2,1.05,0.8 block=no
+  box SCENE/dd025.bmp 0 2.3 0 5.4 0.75 2.2 metres=3 tint=0.9,0.8,0.7 block=no
+  arch SCENE/dd025.bmp SCENE/night.bmp -0.92 -0.05 2.02 1.05 1.8 0.14 stones=0.14
+  arch SCENE/dd025.bmp SCENE/night.bmp 1.46 0.95 2.02 0.55 0.65 0.1 stones=0.1
+  box SCENE/br018.bmp -2.8 -0.2 3 0.13 2.5 0.13 tint=0.9,0.8,0.65
+  box SCENE/br018.bmp 2.8 -0.2 3 0.13 2.5 0.13 tint=0.9,0.8,0.65
+end
+scatter acacia 7 0 0 36 beyond=21 keep=4 apart=7 size=0.32,0.5 tint=0.85,0.85,0.65
+scatter 4000548,4000553 26 0 0 26 beyond=13 keep=2 apart=1.4 size=0.5,0.9 tint=1.3,1.1,0.65 block=no
+rocks SCENE/JQ015.bmp 14 0.15 0.6 0 0 26 beyond=14 keep=1 metres=1.4 tint=1.5,1.2,1.0
+place entrance 1.4 -21.5 -4
+place packmaster -3.6 -11 30
+place penda -2.6 3 160
+place ngagne 2.6 3 200
+thing peg 0 4 1.4 kind=look
+thing trunk 3.4 6.4 1.5 kind=look

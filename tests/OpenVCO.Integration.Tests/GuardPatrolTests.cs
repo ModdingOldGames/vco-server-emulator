@@ -76,7 +76,7 @@ public sealed class GuardPatrolTests
             List<SceneLink> exits = SceneLinks.Load(settings).Links.Where(l => l.Scene == route.Scene && !l.Sail).ToList();
             foreach ((float x, float z) in Along(route))
             {
-                Assert.DoesNotContain(npcs, n => Distance(n.X, n.Z, x, z) < 0.9f);
+                Assert.True(npcs.TrueForAll(n => Distance(n.X, n.Z, x, z) >= 0.9f), $"route {route.Id} in {route.Scene} walks through " + string.Join(", ", Context.Data.Npcs.Values.Where(n => n.Scene == route.Scene && Distance(n.X, n.Z, x, z) < 0.9f).Select(n => $"{n.Name} at {n.X} {n.Z}")));
                 Assert.DoesNotContain(posts, p => Distance(p.X, p.Z, x, z) < 0.9f);
                 Assert.DoesNotContain(exits, e => Distance(e.X, e.Z, x, z) < Math.Max(e.Radius, 1.5f));
             }

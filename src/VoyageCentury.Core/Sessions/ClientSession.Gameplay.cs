@@ -32,19 +32,40 @@ public sealed partial class ClientSession
         // a dungeon boss's profession outfit, cut for the captain the kill belongs to (outfit-drops.json)
         if (Gameplay.OutfitsOf(monster) is { } outfits && (IsBot ? outfits.For(IsFemale, Character.WorkRoute) : outfits.For(IsFemale)) is { Count: > 0 } pieces
             && CombatRules.Chance(DropChance(Math.Clamp(outfits.ChancePercent, 0, 100)))) rolled.Add((pieces[Random.Shared.Next(pieces.Count)], 1));
+        // an old pack for a pack animal (pack-animals.json)
+        if (PackBook.DropOf(monster) is { Items.Count: > 0 } packs && CombatRules.Chance(DropChance(Math.Clamp(packs.ChancePercent, 0, 100))))
+            rolled.Add((packs.Items[Random.Shared.Next(packs.Items.Count)], 1));
         // a treasure map piece now and then (ClientSession.Treasure)
         rolled.AddRange(TreasurePieceLoot(monster));
         return rolled;
     }
 
-    /// <summary>The instance loot of a floor boss killed in this player's team copy (InstanceDefinition.FloorBossLoot).</summary>
+    /// <summary>The instance loot of a floor boss killed in this player's copy (InstanceDefinition.FloorBossLoot). For a team every floor
+    /// boss may have it; a lone captain gets one roll, at the first floor boss of his visit, and the next one after a copy's lifetime,
+    /// whatever became of the copy (owner decision 2026-12-30).</summary>
     private IEnumerable<(string Item, int Amount)> RollFloorBossLoot(MonsterDefinition monster)
     {
-        // a team copy only: a player who came in alone (rc10 owner decision: instances can be entered solo) gets the floor's own loot
-        if (Copy <= 0 || monster.Id == 0 || Team is not { Members.Count: >= 2 }) yield break;
+        if (Copy <= 0 || monster.Id == 0) yield break;
         InstanceDirectory instances = InstanceDirectory.Of(Context);
         if (instances.Copy(Copy) is not { Managed: false } copy || copy.Definition.FloorBossLoot.Count == 0
             || !copy.Definition.Has(monster.Scene) || instances.BossOf(monster.Scene)?.Id != monster.Id) yield break;
+        List<ClientSession> together = instances.Companions(this, copy);
+        DateTime now = GameClock.UtcNow;
+        if (together.Count < 2)
+        {
+            if (IsBot) yield break;
+            if (Character.FloorBossLootAt.TryGetValue(copy.Definition.Key, out DateTime last)
+                && now >= last && now - last < TimeSpan.FromMinutes(copy.Definition.LifetimeMinutes))
+            {
+                SystemMessage($"The {monster.Name} leaves no Rare Gold: a lone captain gets one chance in {copy.Definition.LifetimeMinutes} minutes.");
+                yield break;
+            }
+        }
+        foreach (ClientSession captain in together.Where(m => !m.IsBot).Append(this).Where(m => !m.IsBot).Distinct())
+        {
+            captain.Character.FloorBossLootAt[copy.Definition.Key] = now;
+            captain.Save();
+        }
         foreach (LootDrop drop in copy.Definition.FloorBossLoot)
         {
             if (drop.Item.Length == 0 || !CombatRules.Chance(DropChance(Math.Clamp(drop.ChancePercent, 0, 100)))) continue;
@@ -54,11 +75,11 @@ public sealed partial class ClientSession
 
     /// <summary>Rolls the loot table; drops go straight into the bag (chests, playerbots; land kills of players go to the
     /// spoils window, see LootCorpse; 2007 land drops were owner-protected).</summary>
-    public List<(string Item, int Amount)> DropLoot(MonsterDefinition monster)
+    public List<(string Item, int Amount)> DropLoot(MonsterDefinition monster, List<(string Item, int Amount)>? rolled = null)
     {
         var dropped = new List<(string, int)>();
         bool full = false;
-        foreach ((string item, int amount) in RollLoot(monster))
+        foreach ((string item, int amount) in rolled ?? RollLoot(monster))
         {
             if (!ReceiveFound(item, amount, "(loot)"))
             {
@@ -101,12 +122,14 @@ public sealed partial class ClientSession
     /// The "Search" action (and the "Gather" alias): in a district with the skill and its tool, roll for a local
     /// material before testing the worker's skill. False when no node is in reach (the caller falls back to plain searching).
     /// </summary>
-    public bool TryGather()
+    public bool TryGather(bool onlyIfAble = false)
     {
         // a plant a beginner's task asks for, at the player's feet (ClientSession.QuestPlants)
         if (TaskPlantInReach() is { } wanted) return OnGatherSpotClicked(wanted.Id);
         ResourceNode? node = NodeInReach();
         if (node == null) return false;
+        // the magnifier of a player without the trade or its tool searches; it is no order to mine
+        if (onlyIfAble && CannotGather(node) != null) return false;
         // an agricultural district: harvest a ripe plant, sow a seed, else pick wild plants for seeds (ClientSession.Farming)
         if (node.Skill == PlantingSkill && TryFarmStep(node)) return true;
         TryGatherAt(node);
@@ -143,6 +166,15 @@ public sealed partial class ClientSession
             if (AtSea && node.Skill == "SKILL_HALIEUTICS" && Sp >= rules.SpCost) ShowFishingNet();
             return;
         }
+        // the catch goes into the hold (ClientSession.FishHold): a full one stops the casting before SP or the net are spent
+        bool fishing = AtSea && node.Skill == "SKILL_HALIEUTICS";
+        if (fishing && HoldFullForCatch(CatchableYields(node, level, tool)) is { } holdFull)
+        {
+            SystemMessage(holdFull, SystemMessageKind.Prompt);
+            StopAutoGather();
+            return;
+        }
+        BreakOffCraft();
         _nextGatherAt = now + rules.Interval(node.Skill);
         if (Sp < rules.SpCost)
         {
@@ -166,10 +198,11 @@ public sealed partial class ClientSession
         NodeYield yield;
         if (node.Skill == PlantingSkill)
         {
-            var seeds = yields.Where(y => rules.CanCollect(y.Level, level, study, cap)).ToList();
+            // a clicked plant asks for the skill and a fitting hoe only; work without one goes by the Planting level
+            var seeds = yields.Where(y => spot != null ? y.Level <= cap : rules.CanCollect(y.Level, level, study, cap)).ToList();
             // a task's plant the worker could not pick on his own account
             if (taskPlant != null && (why != null || !seeds.Any(y => y.Item == taskPlant.Seed))) { PickTaskPlant(spot!, taskPlant); return; }
-            if (seeds.Count == 0) { SystemMessage(CannotPickMessage(node, Crops070.BySeed(yields.MinBy(y => y.Level)!.Item)!, tool)); return; }
+            if (seeds.Count == 0) { SystemMessage("Nothing you find by searching here is within your Planting level. Click a wild plant to pick it."); return; }
             var best = seeds.MaxBy(y => y.Level)!;
             yield = CombatRules.Chance(25) ? seeds.Where(y => y.Level < best.Level).MaxBy(y => y.Level) ?? best : best;
         }
@@ -188,7 +221,11 @@ public sealed partial class ClientSession
             if (rules.FailureExperience(Rule.Skills.WorkExperienceAt(yield.Level)) is > 0 and int consolation) GainSkillExperience(node.Skill, consolation);
             return;
         }
-        if (!ReceiveFound(yield.Item, 1, "(gathered)"))
+        if (fishing && CatchGoesAboard(yield.Item))
+        {
+            if (!ReceiveCatch(yield.Item)) return;
+        }
+        else if (!ReceiveFound(yield.Item, 1, "(gathered)"))
         {
             if (HoldRefusal(yield.Item, 1) == null) SystemMessage("Your bag is full.");
             return;
@@ -197,18 +234,19 @@ public sealed partial class ClientSession
         // a wild plant gives "seeds and crops" and is gone once picked (17173 guide 14; WildPlants)
         if (spot != null && WildPlants.IsWildPlant(spot))
         {
-            // a plant a beginner's task still lacks gives its crop for certain
-            if ((taskPlant ?? Crops070.BySeed(yield.Item)) is { } plant && (taskPlant != null || CombatRules.Chance(WildPlants.CropChancePercent))
-                && ReceiveFound(plant.Crop, 1, "(gathered)"))
-                AnnounceGain(plant.Crop, 1);
+            if ((taskPlant ?? Crops070.BySeed(yield.Item)) is { } plant && ReceiveFound(plant.Crop, WildPlants.CropsPerPick, "(gathered)"))
+                AnnounceGain(plant.Crop, WildPlants.CropsPerPick);
             StopAutoGather();
             WildPlants.Of(Context).Picked(spot);
         }
         if (AtSea && node.Skill == "SKILL_HALIEUTICS") NetShell();
         if (node.Skill != PlantingSkill) RecordFieldwork(node.Scene, node.Skill);
+        DeedGathered(node.Skill);
         OnEventGathered();
         OnJewelMaterialFished(node);
-        GainSkillExperience(node.Skill, Rule.Skills.WorkExperienceAt(yield.Level));
+        // a plant above the worker's level pays what the best plant of his level pays: no short cut to high levels
+        int grade = node.Skill == PlantingSkill ? Math.Min(yield.Level, 1 + Math.Max(0, level - 1) / rules.LevelsPerMaterialLevel) : yield.Level;
+        GainSkillExperience(node.Skill, Rule.Skills.WorkExperienceAt(grade));
         RefreshLoad();
         Save();
         Log.Info(Tag, $"{Name} gathers {yield.Item} at {node.Id}");
@@ -231,6 +269,15 @@ public sealed partial class ClientSession
         "SKILL_PLANTING" => "303",
         _ => "301",
     };
+
+    /// <summary>The yields of a fishing ground this worker can bring up with this net (the hold must have room for each).</summary>
+    private List<string> CatchableYields(ResourceNode node, int level, ItemStack? tool)
+    {
+        GatheringRules rules = Gameplay.Gathering;
+        int cap = tool != null && ToolLevelCap(tool.Name) is > 0 and int max ? max : int.MaxValue;
+        int study = GatherStudyLevel(node.Skill);
+        return node.Yields.Where(y => rules.CanCollect(y.Level, level, study, cap)).Select(y => y.Item).ToList();
+    }
 
     /// <summary>Why this node cannot be worked now for want of the skill or of a worn tool (null: it can).</summary>
     public string? CannotGather(ResourceNode node)

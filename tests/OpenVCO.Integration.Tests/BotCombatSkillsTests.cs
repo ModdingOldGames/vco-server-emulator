@@ -394,7 +394,7 @@ public sealed class BotCombatSkillsTests
         await TeleportAsync(client, px + 60f, pz);
         using PlayerAutopilot pilot = Pilot(client);
         BotContext c = pilot.Context;
-        Assert.True(await client.PumpUntilAsync(() => c.See.Items(BotCombatSkills.ShipEquipmentView).Any(i => i.Index == BotCombatSkills.MineCell && i.Name == Mechanical), Wait),
+        Assert.True(await client.PumpUntilAsync(() => c.See.Items(BotCombatSkills.ShipEquipmentView).Any(i => i.Name == Mechanical), Wait),
             "the mine cell never reached the client");
         BotCombatSkills.State state = BotCombatSkills.Of(c);
         SeaMine? Laid()

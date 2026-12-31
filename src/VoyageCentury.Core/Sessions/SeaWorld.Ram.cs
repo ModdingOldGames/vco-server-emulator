@@ -74,9 +74,8 @@ public sealed partial class SeaWorld
                 wasBowOn = bowOn;
                 MoveShip(ship, ax, az, speed, s =>
                 {
-                    s.TurnRate = Math.Clamp(s.TurnRate * Math.Max(100, rules.RamTurnPercent) / 100, 30, 3600);
-                    s.TurnAccelerationSeconds = 0.2f;
-                    s.TurnDecelerationSeconds = 0.2f;
+                    s.TurnAccelerationSeconds = 0.6f;
+                    s.TurnDecelerationSeconds = 0.6f;
                     s.AccelerationSeconds = Math.Max(0.1f, rules.RamAccelerationSeconds);
                     s.DecelerationSeconds = 0.05f;
                     s.ArrivalShare = 1f;

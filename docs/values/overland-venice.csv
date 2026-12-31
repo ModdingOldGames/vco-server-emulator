@@ -1,0 +1,25 @@
+area,location,key,value,client070,period,bbo,class,source,reason,decided
+overland,data/game/overland/articles/venice.json,Articles.OVR1401.Set.NeedSkillLevel,22,-,-,-,reborn-addition,docs/design/expeditions.md,"the level of the city in the plan (22)",2026-12-27
+overland,data/game/overland/articles/venice.json,Articles.OVR1402.Set.NeedSkillLevel,22,-,-,-,reborn-addition,docs/design/expeditions.md,"the level of the city in the plan (22)",2026-12-27
+overland,data/game/overland/articles/venice.json,Articles.OVR1403.Set.NeedSkillLevel,22,-,-,-,reborn-addition,docs/design/expeditions.md,"the level of the city in the plan (22)",2026-12-27
+overland,data/game/overland/articles/venice.json,Articles.OVR1404.Set.NeedSkillLevel,22,-,-,-,reborn-addition,docs/design/expeditions.md,"the level of the city in the plan (22)",2026-12-27
+overland,data/game/overland/articles/venice.json,Articles.OVR1404.Set.AddDF,18,-,-,-,reborn-addition,docs/design/expeditions.md,was 7; Raftsman's Hat: beats the best a crafter makes for that level (5 stops); 10 and 15 stops add to the copy,2026-12-28
+overland,data/game/overland/articles/venice.json,Articles.OVR1405.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-27
+overland,data/game/overland/articles/venice.json,Articles.OVR1406.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-27
+overland,data/game/overland/articles/venice.json,Articles.OVR1410.Price,80,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-27
+overland,data/game/overland/articles/venice.json,Articles.OVR1411.Price,320,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-27
+overland,data/game/overland/articles/venice.json,Articles.OVR1411.Sp,80,-,-,-,reborn-addition,docs/design/expeditions.md,"a small help on the road, below the shops' own of this level",2026-12-27
+overland,data/game/overland/articles/venice.json,Articles.OVR1412.Price,240,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-27
+overland,data/game/overland/articles/venice.json,Articles.OVR1412.Heal,240,-,-,-,reborn-addition,docs/design/expeditions.md,"a small help on the road, below the shops' own of this level",2026-12-27
+overland,data/game/overland/recipes/venice.json,{Name=OVR1411}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"two for one round of work, as with the recipes of Athens",2026-12-27
+overland,data/game/overland/recipes/venice.json,{Name=OVR1411}.Seconds,3,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-27
+overland,data/game/overland/recipes/venice.json,{Name=OVR1411}.SkillLevel,12,-,-,-,reborn-addition,docs/design/expeditions.md,"below the level of the city, so that the finder can use it",2026-12-27
+overland,data/game/overland/recipes/venice.json,{Name=OVR1411}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-27
+overland,data/game/overland/recipes/venice.json,{Name=OVR1411}.Ingredients{Name=OVR1410}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-27
+overland,data/game/overland/recipes/venice.json,{Name=OVR1411}.Ingredients{Name=IDName00003847}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-27
+overland,data/game/overland/recipes/venice.json,{Name=OVR1412}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"two for one round of work, as with the recipes of Athens",2026-12-27
+overland,data/game/overland/recipes/venice.json,{Name=OVR1412}.Seconds,3,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-27
+overland,data/game/overland/recipes/venice.json,{Name=OVR1412}.SkillLevel,12,-,-,-,reborn-addition,docs/design/expeditions.md,"below the level of the city, so that the finder can use it",2026-12-27
+overland,data/game/overland/recipes/venice.json,{Name=OVR1412}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-27
+overland,data/game/overland/recipes/venice.json,{Name=OVR1412}.Ingredients{Name=IDName00003523}.Amount,3,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-27
+overland,data/game/overland/recipes/venice.json,{Name=OVR1412}.Ingredients{Name=CJ002235}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-27

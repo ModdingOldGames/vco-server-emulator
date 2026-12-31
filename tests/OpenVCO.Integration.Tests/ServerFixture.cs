@@ -103,6 +103,7 @@ public sealed class ServerFixture : IAsyncLifetime
         VoyageCentury.Core.Sessions.ArenaDirectory.PrepSeconds = 0;
         VoyageCentury.Core.Sessions.ArenaDirectory.SoloRounds = 1;
         Server = await EmbeddedServer.StartAsync(settings);
+        TestFolders.SharedLog = LogFile;
     }
 
     public async Task DisposeAsync()

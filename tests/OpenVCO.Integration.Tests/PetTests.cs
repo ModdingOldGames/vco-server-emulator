@@ -584,6 +584,43 @@ public sealed class PetTests
         }
     }
 
+    /// <summary>A pack animal walks behind on the left (client, World/PackTrail): the pet keeps to the right of the way.</summary>
+    [ClientInstallFact]
+    public async Task With_a_pack_animal_out_the_pet_runs_on_the_right()
+    {
+        using GameClient owner = await JoinAsync("petandpack");
+        await GoAsync(owner, AthensSuburb);
+        (float X, float Z, float ToX) run = OnServer(owner, s =>
+        {
+            var grid = s.MovementGrid!;
+            for (int cz = 4; cz < grid.Height - 4; cz += 4)
+                for (int cx = 0; cx < grid.Width; cx += 4)
+                {
+                    (float x, float z) = grid.Center(cx, cz);
+                    if (new[] { -2f, 0f, 2f }.All(side => grid.IsWalkable(x, z + side) && grid.IsWalkable(x + 40f, z + side) && grid.LineOfSight(x, z + side, x + 40f, z + side))) return (x, z, x + 40f);
+                }
+            return default;
+        });
+        Assert.NotEqual(default, run);
+        OnServer(owner, s =>
+        {
+            s.Character.PackTrain = new PackTrain { Owned = ["donkey"], Active = "donkey" };
+            s.TeleportTo(run.X, run.Z);
+            s.SummonPet(s.GivePet(RedFox)!);
+            s.MoveTo(run.ToX, run.Z);
+            return 0;
+        });
+        List<float> sides = [];
+        Assert.True(await owner.PumpUntilAsync(() => OnServer(owner, s =>
+        {
+            // heading +x, the right hand is -z
+            if (s.Mover!.SecondsLeft > 0f && s.Mover.Now().X > run.X + 12f) sides.Add(run.Z - s.PetPosition.Z);
+            return s.Mover.SecondsLeft <= 0f;
+        }), TimeSpan.FromSeconds(30)), "the owner did not arrive");
+        Assert.NotEmpty(sides);
+        Assert.All(sides, side => Assert.InRange(side, 0.8f, 1.6f));
+    }
+
     [ClientInstallFact]
     public async Task The_pet_fights_beside_its_owner_and_others_see_it()
     {

@@ -1,0 +1,101 @@
+# Suez 22: a ruined cistern house in the sand at the end of the night, a wide dark doorway with a stair, rings in the sand, and one high stone
+use ../pieces.txt
+use pieces.txt
+trail 1993022 suez-nest
+title The Cistern of the Pilgrims
+size 62 62
+seed 8454
+climate north-africa
+hour 5.2
+haze 0.24
+shadow 0.85
+tint tint=1.5,1.2,0.94
+music 1006_1.ogg
+sound SE4038 0 20 40
+state fight off|on|won
+hills 0.2 18
+far 12
+level 0 4 14 soft=6
+layer sand SCENE/assd004.bmp metres=6
+layer gravel SCENE/di01.bmp metres=4 patch=10,0.4
+layer path SCENE/assd004.bmp metres=3
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.75,1.15 side=yes
+path 3.4 : -3 -44 | -2 -24 | -1 -12 | 0 -2
+set house 0 13.4 turn=0
+  box SCENE/JQ004.bmp -4.6 -0.5 0 5.2 4.6 7 rough=0.03 metres=2.2 tint=1.35,1.15,0.88
+  box SCENE/JQ004.bmp 4.6 -0.5 0 5.2 4 7 rough=0.03 metres=2.2 tint=1.35,1.15,0.88
+  box SCENE/JQ004.bmp 0 -0.5 2.6 4.2 4.4 1.8 rough=0.03 metres=2.2 tint=1.35,1.15,0.88
+  box SCENE/JQ004.bmp 0 3 -2.6 1.8 0.8 4.2 turn=90 lean=0 metres=2.2 tint=1.45,1.25,0.98 block=no
+  box SCENE/JQ005.bmp 0 -0.1 0.6 4.1 3.5 2.6 metres=2 tint=0.09,0.08,0.09 block=no
+  box SCENE/JQ004.bmp 0 0.02 -3.1 4 0.2 0.6 metres=1.4 tint=1.2,1.05,0.82 block=no
+  box SCENE/JQ004.bmp 0 0.02 -2.5 4 0.13 0.6 metres=1.4 tint=0.8,0.7,0.56 block=no
+  box SCENE/JQ004.bmp 0 0.02 -1.9 4 0.06 0.6 metres=1.4 tint=0.45,0.4,0.34 block=no
+  box SCENE/JQ004.bmp -6.4 4.1 1.6 1.6 1.1 3.4 rough=0.05 metres=2 tint=1.35,1.15,0.88 block=no
+  box SCENE/JQ004.bmp -8 -0.2 -2.6 1.1 0.88 1.1 turn=-72 rough=0.05 metres=1.6 tint=1.35,1.15,0.88
+  box SCENE/JQ004.bmp 7.8 -0.2 -3.4 0.9 0.72 0.9 turn=70 rough=0.05 metres=1.6 tint=1.35,1.15,0.88
+  box SCENE/JQ004.bmp 8.8 -0.2 -1.2 1.3 1.04 1.3 turn=79 rough=0.05 metres=1.6 tint=1.35,1.15,0.88
+end
+set seat -7.6 3.6 turn=0
+  box SCENE/JQ004.bmp 0 -0.3 0 1.5 1.4 1.3 rough=0.05 metres=1.4 tint=1.35,1.15,0.88
+  lamp fire 0.3 2 -0.6 9 1.3
+  lamp flames 0.45 1.12 0 0.14 0.6
+  lathe SCENE/assd004.bmp 0.45 1.05 0 sides=10 metres=0.3 tint=0.95,0.66,0.46 block=no : 0.08 0 | 0.14 0.05 | 0.1 0.07 | 0 0.06
+end
+set burrow1 -4.6 -1.6 turn=47
+  lathe SCENE/assd004.bmp 0 -0.06 0 sides=18 rough=0.09 metres=2.4 tint=1.2,1.0,0.78 block=no : 1.5 0 | 1.15 0.09 | 0.8 0.17 | 0.56 0.18 | 0.4 0.09 | 0 0.06
+  disc SCENE/JQ005.bmp 0.03 0.075 0 0.43 metres=1 tint=0.1,0.08,0.07
+  rock SCENE/assd004.bmp 0.675 1.052 0.664 flat=0.28 turn=0 metres=2.4 tint=1.18,0.98,0.76 block=no
+  rock SCENE/assd004.bmp -1.13 0.534 0.767 flat=0.28 turn=70 metres=2.4 tint=1.18,0.98,0.76 block=no
+  rock SCENE/assd004.bmp -0.384 -1.19 0.699 flat=0.28 turn=140 metres=2.4 tint=1.18,0.98,0.76 block=no
+  rock SCENE/assd004.bmp 1.229 -0.228 0.649 flat=0.28 turn=210 metres=2.4 tint=1.18,0.98,0.76 block=no
+end
+set burrow2 4.8 -2.4 turn=94
+  lathe SCENE/assd004.bmp 0 -0.06 0 sides=18 rough=0.09 metres=2.4 tint=1.2,1.0,0.78 block=no : 1.65 0 | 1.265 0.09 | 0.88 0.17 | 0.616 0.18 | 0.44 0.09 | 0 0.06
+  disc SCENE/JQ005.bmp 0.03 0.075 0 0.473 metres=1 tint=0.1,0.08,0.07
+  rock SCENE/assd004.bmp -0.572 1.25 0.767 flat=0.28 turn=0 metres=2.4 tint=1.18,0.98,0.76 block=no
+  rock SCENE/assd004.bmp -1.166 -0.729 0.699 flat=0.28 turn=70 metres=2.4 tint=1.18,0.98,0.76 block=no
+  rock SCENE/assd004.bmp 0.873 -1.063 0.649 flat=0.28 turn=140 metres=2.4 tint=1.18,0.98,0.76 block=no
+  rock SCENE/assd004.bmp 0.941 1.002 0.455 flat=0.28 turn=210 metres=2.4 tint=1.18,0.98,0.76 block=no
+end
+set burrow3 5.4 3.6 turn=141
+  lathe SCENE/assd004.bmp 0 -0.06 0 sides=18 rough=0.09 metres=2.4 tint=1.2,1.0,0.78 block=no : 1.35 0 | 1.035 0.09 | 0.72 0.17 | 0.504 0.18 | 0.36 0.09 | 0 0.06
+  disc SCENE/JQ005.bmp 0.03 0.075 0 0.387 metres=1 tint=0.1,0.08,0.07
+  rock SCENE/assd004.bmp -1.114 0.159 0.699 flat=0.28 turn=0 metres=2.4 tint=1.18,0.98,0.76 block=no
+  rock SCENE/assd004.bmp -0.014 -1.125 0.649 flat=0.28 turn=70 metres=2.4 tint=1.18,0.98,0.76 block=no
+  rock SCENE/assd004.bmp 1.117 0.131 0.455 flat=0.28 turn=140 metres=2.4 tint=1.18,0.98,0.76 block=no
+  rock SCENE/assd004.bmp -0.274 1.091 0.455 flat=0.28 turn=210 metres=2.4 tint=1.18,0.98,0.76 block=no
+end
+set burrow4 -1.8 1.4 turn=188
+  lathe SCENE/assd004.bmp 0 -0.06 0 sides=18 rough=0.09 metres=2.4 tint=1.2,1.0,0.78 block=no : 1.5 0 | 1.15 0.09 | 0.8 0.17 | 0.56 0.18 | 0.4 0.09 | 0 0.06
+  disc SCENE/JQ005.bmp 0.03 0.075 0 0.43 metres=1 tint=0.1,0.08,0.07
+  rock SCENE/assd004.bmp -0.817 -0.946 0.649 flat=0.28 turn=0 metres=2.4 tint=1.18,0.98,0.76 block=no
+  rock SCENE/assd004.bmp 1.043 -0.688 0.455 flat=0.28 turn=70 metres=2.4 tint=1.18,0.98,0.76 block=no
+  rock SCENE/assd004.bmp 0.548 1.123 0.455 flat=0.28 turn=140 metres=2.4 tint=1.18,0.98,0.76 block=no
+  rock SCENE/assd004.bmp -1.185 0.399 0.586 flat=0.28 turn=210 metres=2.4 tint=1.18,0.98,0.76 block=no
+end
+set small 8.4 8.6 turn=0
+  lathe SCENE/JQ005.bmp 0 0 0 sides=8 metres=0.3 tint=0.75,0.55,0.35 block=no : 0.05 0 | 0.12 0.04 | 0.09 0.09 | 0 0.1
+  box SCENE/JQ005.bmp 0.012 0.12 -0.079 0.035 0.03 0.206 turn=171.127 lean=-39.094 tint=0.7,0.5,0.32 block=no
+  box SCENE/JQ005.bmp 0.017 0.223 -0.109 0.03 0.025 0.122 turn=-8.873 lean=-34.992 tint=0.4,0.25,0.18 block=no
+  lathe SCENE/JQ005.bmp 0.6 0 0.35 sides=8 metres=0.3 tint=0.75,0.55,0.35 block=no : 0.05 0 | 0.12 0.04 | 0.09 0.09 | 0 0.1
+  box SCENE/JQ005.bmp 0.591 0.12 0.27 0.035 0.03 0.206 turn=-173.662 lean=-39.094 tint=0.7,0.5,0.32 block=no
+  box SCENE/JQ005.bmp 0.588 0.223 0.241 0.03 0.025 0.122 turn=6.338 lean=-34.992 tint=0.4,0.25,0.18 block=no
+end
+rocks SCENE/JQ008.bmp 40 0.2 1.1 0 0 30 keep=1.2 metres=1.6 tint=1.0,0.8,0.62
+scatter broom,4000553 12 0 0 32 beyond=12 keep=2.5 apart=2.2 size=0.4,0.8 tint=0.95,0.95,0.75
+scatter acacia 2 0 0 44 beyond=21 keep=5 apart=9 size=0.22,0.34
+place entrance -2 -23 5
+place packmaster -4.6 -12.5 35
+place nest 0 7.4 180
+place atiyya -6 2.4 130
+foe nest 0 7.4 180
+foe foe1 4.4 5.4 205
+foe foe2 -4.2 6.2 155
+thing rings -1.8 -.6 1 kind=look
+thing cistern 2.8 8.4 1 kind=look
+thing shade 7.4 7.6 1 kind=look
+fight 0 1 9
+danger ring1 -4.8 .6 2.6 sand
+danger ring2 4.6 .4 2.6 sand
+danger ring3 2 -3.8 2.6 sand
+danger ring4 -2.6 -4.2 2.6 sand

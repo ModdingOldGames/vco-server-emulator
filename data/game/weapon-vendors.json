@@ -1,0 +1,367 @@
+{
+  "Note": "The optional shelves of additional weapons, on the same switch as the profession outfits (World.OutfitVendors, off by default; docs/outfit-vendors.md). Owner 2026-12-27; the smiths and cities follow BBO, stats and prices are our own. Prices by the skill level a weapon asks for. More: articles at their usual price in more shops.",
+  "Prices": {
+    "11": 36000,
+    "21": 108000,
+    "51": 600000,
+    "61": 877500
+  },
+  "Lines": [
+    {
+      "Name": "Long Blade",
+      "Items": [
+        "ZZB005044",
+        "ZZB005045",
+        "ZZB005048",
+        "ZZB005049"
+      ],
+      "Vendors": [
+        {
+          "Npc": 104,
+          "Place": "Athens Blacksmith",
+          "MinLevel": 11,
+          "MaxLevel": 21
+        },
+        {
+          "Npc": 20164,
+          "Place": "Istanbul Blacksmith",
+          "MinLevel": 11,
+          "MaxLevel": 21
+        },
+        {
+          "Npc": 20192,
+          "Place": "Alexandria Blacksmith",
+          "MinLevel": 11,
+          "MaxLevel": 21
+        },
+        {
+          "Npc": 20003,
+          "Place": "Oslo Weapon Store",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        },
+        {
+          "Npc": 20148,
+          "Place": "Venice Blacksmith",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        },
+        {
+          "Npc": 20270,
+          "Place": "Las Palmas Blacksmith",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        },
+        {
+          "Npc": 20334,
+          "Place": "Mozambique Weapon Store",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        },
+        {
+          "Npc": 20383,
+          "Place": "Muscat Weapon Store",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        },
+        {
+          "Npc": 20443,
+          "Place": "Semarang Weapon Store",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        },
+        {
+          "Npc": 20531,
+          "Place": "Beijing Weapon Store",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        },
+        {
+          "Npc": 20492,
+          "Place": "Nagasaki Weapon Store",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        }
+      ]
+    },
+    {
+      "Name": "Giant Sword",
+      "Items": [
+        "ZZB005128",
+        "ZZB005129",
+        "ZZB005132",
+        "ZZB005133"
+      ],
+      "Vendors": [
+        {
+          "Npc": 104,
+          "Place": "Athens Blacksmith",
+          "MinLevel": 11,
+          "MaxLevel": 21
+        },
+        {
+          "Npc": 20164,
+          "Place": "Istanbul Blacksmith",
+          "MinLevel": 11,
+          "MaxLevel": 21
+        },
+        {
+          "Npc": 20192,
+          "Place": "Alexandria Blacksmith",
+          "MinLevel": 11,
+          "MaxLevel": 21
+        },
+        {
+          "Npc": 20240,
+          "Place": "Stockholm Weapon Store",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        },
+        {
+          "Npc": 20101,
+          "Place": "Seville Blacksmith",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        },
+        {
+          "Npc": 20221,
+          "Place": "Algiers Blacksmith",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        },
+        {
+          "Npc": 20310,
+          "Place": "Luanda Weapon Store",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        },
+        {
+          "Npc": 20357,
+          "Place": "Aden Weapon Store",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        },
+        {
+          "Npc": 20407,
+          "Place": "Bombay Weapon Store",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        },
+        {
+          "Npc": 20467,
+          "Place": "Quanzhou Weapon Store",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        },
+        {
+          "Npc": 20506,
+          "Place": "Edo Weapon Store",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        }
+      ]
+    },
+    {
+      "Name": "Long Gun",
+      "Items": [
+        "ZZB005212",
+        "ZZB005213",
+        "ZZB005216",
+        "ZZB005217"
+      ],
+      "Vendors": [
+        {
+          "Npc": 104,
+          "Place": "Athens Blacksmith",
+          "MinLevel": 11,
+          "MaxLevel": 21
+        },
+        {
+          "Npc": 20164,
+          "Place": "Istanbul Blacksmith",
+          "MinLevel": 11,
+          "MaxLevel": 21
+        },
+        {
+          "Npc": 20192,
+          "Place": "Alexandria Blacksmith",
+          "MinLevel": 11,
+          "MaxLevel": 21
+        },
+        {
+          "Npc": 20059,
+          "Place": "Amsterdam Weapon Store",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        },
+        {
+          "Npc": 20087,
+          "Place": "Lisbon Blacksmith",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        },
+        {
+          "Npc": 20297,
+          "Place": "Accra Weapon Store",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        },
+        {
+          "Npc": 20346,
+          "Place": "Mogadishu Weapon Store",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        },
+        {
+          "Npc": 20395,
+          "Place": "Basra Weapon Store",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        },
+        {
+          "Npc": 20455,
+          "Place": "Tourane Weapon Store",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        },
+        {
+          "Npc": 20477,
+          "Place": "Seoul Weapon Store",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        }
+      ]
+    },
+    {
+      "Name": "Axe",
+      "Items": [
+        "ZZB005254"
+      ],
+      "Vendors": [
+        {
+          "Npc": 104,
+          "Place": "Athens Blacksmith",
+          "MinLevel": 11,
+          "MaxLevel": 21
+        },
+        {
+          "Npc": 20164,
+          "Place": "Istanbul Blacksmith",
+          "MinLevel": 11,
+          "MaxLevel": 21
+        },
+        {
+          "Npc": 20192,
+          "Place": "Alexandria Blacksmith",
+          "MinLevel": 11,
+          "MaxLevel": 21
+        }
+      ]
+    },
+    {
+      "Name": "Broad Axe",
+      "Items": [
+        "ZZB005296",
+        "ZZB005297",
+        "ZZB005300",
+        "ZZB005301"
+      ],
+      "Vendors": [
+        {
+          "Npc": 104,
+          "Place": "Athens Blacksmith",
+          "MinLevel": 11,
+          "MaxLevel": 21
+        },
+        {
+          "Npc": 20164,
+          "Place": "Istanbul Blacksmith",
+          "MinLevel": 11,
+          "MaxLevel": 21
+        },
+        {
+          "Npc": 20192,
+          "Place": "Alexandria Blacksmith",
+          "MinLevel": 11,
+          "MaxLevel": 21
+        },
+        {
+          "Npc": 20076,
+          "Place": "Bordeaux Weapon Store",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        },
+        {
+          "Npc": 20131,
+          "Place": "Genoa Blacksmith",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        },
+        {
+          "Npc": 20255,
+          "Place": "Madeira Blacksmith",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        },
+        {
+          "Npc": 20321,
+          "Place": "Cape Town Weapon Store",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        },
+        {
+          "Npc": 20372,
+          "Place": "Suez Weapon Store",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        },
+        {
+          "Npc": 20419,
+          "Place": "Sri Lanka Weapon Store",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        },
+        {
+          "Npc": 20520,
+          "Place": "Zhigu Weapon Store",
+          "MinLevel": 51,
+          "MaxLevel": 61
+        }
+      ]
+    }
+  ],
+  "More": [
+    {
+      "Items": [
+        "IDName00000453",
+        "IDName00003558"
+      ],
+      "Vendors": [
+        {
+          "Npc": 20566,
+          "Place": "Seward Weapon Store"
+        },
+        {
+          "Npc": 20572,
+          "Place": "Cruz Weapon Store"
+        },
+        {
+          "Npc": 20579,
+          "Place": "Salinas Weapon Store"
+        },
+        {
+          "Npc": 20585,
+          "Place": "Magellan Supply Station Weapon Store"
+        },
+        {
+          "Npc": 20591,
+          "Place": "San Francisco Weapon Store"
+        },
+        {
+          "Npc": 20599,
+          "Place": "San Diego Weapon Store"
+        }
+      ]
+    }
+  ]
+}

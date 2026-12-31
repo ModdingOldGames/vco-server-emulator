@@ -1,0 +1,25 @@
+area,location,key,value,client070,period,bbo,class,source,reason,decided
+overland,data/game/overland/articles/nagasaki.json,Articles.OVR13601.Set.NeedSkillLevel,86,-,-,-,reborn-addition,docs/design/expeditions.md,"the level of the city in the plan (86)",2026-12-28
+overland,data/game/overland/articles/nagasaki.json,Articles.OVR13602.Set.NeedSkillLevel,86,-,-,-,reborn-addition,docs/design/expeditions.md,"the level of the city in the plan (86)",2026-12-28
+overland,data/game/overland/articles/nagasaki.json,Articles.OVR13603.Set.NeedSkillLevel,86,-,-,-,reborn-addition,docs/design/expeditions.md,"the level of the city in the plan (86)",2026-12-28
+overland,data/game/overland/articles/nagasaki.json,Articles.OVR13604.Price,2450,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/nagasaki.json,Articles.OVR13605.Price,2450,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/nagasaki.json,Articles.OVR13606.Set.NeedSkillLevel,86,-,-,-,reborn-addition,docs/design/expeditions.md,"the level of the city in the plan (86)",2026-12-28
+overland,data/game/overland/articles/nagasaki.json,Articles.OVR13610.Price,90,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/nagasaki.json,Articles.OVR13611.Price,240,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/nagasaki.json,Articles.OVR13612.Price,2580,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/nagasaki.json,Articles.OVR13612.Sp,516,-,-,-,reborn-addition,docs/design/expeditions.md,"a small help on the road, below the shops' own of this level",2026-12-28
+overland,data/game/overland/articles/nagasaki.json,Articles.OVR13613.Price,1720,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/nagasaki.json,Articles.OVR13613.Heal,1720,-,-,-,reborn-addition,docs/design/expeditions.md,"a small help on the road, below the shops' own of this level",2026-12-28
+overland,data/game/overland/recipes/nagasaki.json,{Name=OVR13612}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"two for one round of work, as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/nagasaki.json,{Name=OVR13612}.Seconds,3,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/nagasaki.json,{Name=OVR13612}.SkillLevel,33,-,-,-,reborn-addition,docs/design/expeditions.md,"below the level of the city, so that the finder can use it",2026-12-28
+overland,data/game/overland/recipes/nagasaki.json,{Name=OVR13612}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/nagasaki.json,{Name=OVR13612}.Ingredients{Name=OVR13610}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-28
+overland,data/game/overland/recipes/nagasaki.json,{Name=OVR13612}.Ingredients{Name=IDName00003434}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-28
+overland,data/game/overland/recipes/nagasaki.json,{Name=OVR13613}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"two for one round of work, as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/nagasaki.json,{Name=OVR13613}.Seconds,3,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/nagasaki.json,{Name=OVR13613}.SkillLevel,33,-,-,-,reborn-addition,docs/design/expeditions.md,"below the level of the city, so that the finder can use it",2026-12-28
+overland,data/game/overland/recipes/nagasaki.json,{Name=OVR13613}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/nagasaki.json,{Name=OVR13613}.Ingredients{Name=OVR13610}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-28
+overland,data/game/overland/recipes/nagasaki.json,{Name=OVR13613}.Ingredients{Name=IDName00003411}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-28

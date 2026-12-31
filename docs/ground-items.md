@@ -31,8 +31,11 @@ a stack. The ship's pages, and everything at sea, can only be destroyed. The bag
 
 ## Never lost, never doubled
 
-Everything happens under the world lock, so of two clicks the first wins. The ground (`ground-items.json` beside the account file) and
-the bags (the account file, written up to some seconds later) are two files, so a crash can fall between them:
+Everything happens under the world lock, so of two clicks the first wins. The ground (`ground-items.json` beside the account file) is
+joined to the account file (`AccountRepository.Join`, since 2026-12-30): its text is made under the world lock together with the
+bags', the disk is written after the lock is free, and both files go in one save list, so a crash finds both of the same moment. A
+newer moment that is on the disk is never overwritten by an older one (`SaveOutsideLockTests`, `DiskOutsideLockTests`). The rules
+below still hold, for saves of older versions, which wrote the ground first and the bags up to some seconds later:
 
 1. An article goes into the ground file before it leaves the bag. Its number goes into the dropper's record
    (`GroundDropped`), saved together with the shorter bag.

@@ -16,8 +16,11 @@ documented yet. It does not mean the value is original.
 | `quests.csv` | quest reward caps, daily gear once, Reborn pacing trims, Reborn chain gear, bags and ship chests, the cash-shop list |
 | `sea.csv` | sea combat, encounters and bribes, battlefields and world spawns, boarding, provisions, wind, ships, guards, bounties |
 | `company-ships.csv` | the ships the companies build for their members: rank, skills, size, silver and materials of each grade |
+| `pack-animals.csv` | pack animals and their packs: prices, levels, slots, load, finds |
+| `overland.csv` | overland expeditions: lengths, pay, chances of finds, checks, strength of enemies and what a party adds |
 | `item-pictures.csv` | picture numbers of the buff articles, the throwers and the cannons of the higher grades |
 | `world.csv` | prices, buffs, bag and warehouse slots, weather, city life, pets, colonies, events |
+| `achievements.csv` | the goal and the pay level of every step in `data/game/achievements.json` |
 | `code-constants.csv` | constants in the C# code that hold a gameplay value |
 | `code-constants-unsourced.csv` | constants with no known source: still to be researched. These are not checked and have no class |
 

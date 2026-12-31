@@ -37,13 +37,39 @@ public static class BotProfession
     private static readonly string[] Blades = ["SKILL_SWORD", "SKILL_FALCHION"];
 
     /// <summary>
-    /// Percent of a profession's bots that mean to hold a pistol beside their sword or falchion (owner 2026-12-26: a fitting
+    /// Percent of a profession's bots that mean to hold two weapons (owner 2026-12-26: a fitting
     /// share, pirates and hunters most). They hold two only once both skills are high enough.
     /// </summary>
     public static int PairPercent(int profession) => profession is >= Officer and <= Businessman ? PairPercents[profession - 1] : 0;
 
     /// <summary>By profession number, from the Officer to the Armed Businessman.</summary>
     public static readonly int[] PairPercents = [10, 8, 30, 25, 8];
+
+    /// <summary>
+    /// Percent of the bots with a blade in the main hand and two weapons that hold a second blade instead of a pistol (coordinator 2026-12-27): half of the
+    /// Officers, Guardians and Businessmen, a third of the pirates, a quarter of the hunters, whose skills favour the gun.
+    /// </summary>
+    public static readonly int[] BladePercents = [50, 50, 33, 25, 50];
+
+    /// <summary>Percent of the gunners meaning to hold two weapons whose main hand keeps the pistol.</summary>
+    public const int PistolFirstPercent = 50;
+
+    /// <summary>Percent of these with a second pistol; the others hold a sword or falchion in the off hand.</summary>
+    public const int TwoPistolsPercent = 30;
+
+    /// <summary>Percent of the axe fighters meaning to hold two weapons that keep the axe, in the off hand beside a sword or falchion.</summary>
+    public const int AxeSecondPercent = 50;
+
+    /// <summary>What a bot with two weapons holds in the off hand, for good. One from before the blades that has begun with
+    /// Shooting keeps to the pistol; half of the blades are of the main weapon's own kind, half of the other.</summary>
+    public static string SecondWeapon(PopulationBot bot, int shooting)
+    {
+        if (bot.Second.Length > 0) return bot.Second;
+        if (bot.Weapon == "SKILL_SHOT")
+            return bot.Second = Roll(bot, 0x2B1AE5, 100) < TwoPistolsPercent ? "SKILL_SHOT" : Blades[Roll(bot, 0x2B1AE7, Blades.Length)];
+        bool blade = shooting <= 1 && bot.Profession is >= Officer and <= Businessman && Roll(bot, 0x2B1AE1, 100) < BladePercents[bot.Profession - 1];
+        return bot.Second = !blade ? "SKILL_SHOT" : Roll(bot, 0x51C0B75, 2) == 0 ? bot.Weapon : Blades.First(skill => skill != bot.Weapon);
+    }
 
     /// <summary>The profession a persona took before professions were drawn; also the one its experience is paid by.</summary>
     public static int Former(string persona) => persona switch
@@ -74,6 +100,10 @@ public static class BotProfession
         bot.Planned = true;
         bot.Pair = Roll(bot, 0x2B1ADE, 100) < PairPercent(bot.Profession);
         if (!bot.Pair || Blades.Contains(bot.Weapon)) return;
+        // half of the gunners among them keep the pistol in the main hand; half of the axe fighters hold the axe in the off hand, where it
+        // is at its best, once they can buy a one-handed one (61)
+        if (bot.Weapon == "SKILL_AXE" && Roll(bot, 0x2B1AE9, 100) < AxeSecondPercent) bot.Second = "SKILL_AXE";
+        if (bot.Weapon == "SKILL_SHOT" && Roll(bot, 0x2B1AE3, 100) < PistolFirstPercent) return;
         string[] blades = Blades.Where(good.Contains).ToArray();
         if (blades.Length == 0) blades = Blades;
         bot.Weapon = blades[Roll(bot, 0x2B1ADF, blades.Length)];
@@ -126,7 +156,7 @@ public static class BotProfession
     }
 
     public static bool FitsWeapon(PopulationBot bot, VocationRules rules)
-        => rules.FavouredSkills.TryGetValue(bot.Profession, out List<string>? good) && (good.Contains(bot.Weapon) || bot.Pair && good.Contains("SKILL_SHOT"));
+        => rules.FavouredSkills.TryGetValue(bot.Profession, out List<string>? good) && (good.Contains(bot.Weapon) || bot.Pair && good.Contains(bot.Second.Length > 0 ? bot.Second : "SKILL_SHOT"));
 
     /// <summary>A number below <paramref name="below"/> that stays the same for this bot for good.</summary>
     private static int Roll(PopulationBot bot, int salt, int below) => new Random(bot.Seed ^ salt).Next(below);

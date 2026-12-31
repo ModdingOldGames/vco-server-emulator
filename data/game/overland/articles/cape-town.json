@@ -1,0 +1,164 @@
+{
+  "Articles": {
+    "OVR12601": {
+      "Name": "The Deserter's Musket",
+      "Like": "ZZB005188",
+      "Note": "Oiled every evening for two years. The barrel is thin from polishing. It has been presented, shouldered and grounded nine thousand times, and hardly ever fired.",
+      "Set": {
+        "Level": 5,
+        "NeedSkillLevel": 52,
+        "Binding": 1,
+        "AddAT": 141,
+        "AddCritical": 3,
+        "AddHitRatio": 30,
+        "AddMaxHP": 300,
+        "LongGun": 1
+      }
+    },
+    "OVR12602": {
+      "Name": "The Camp Carpenter's Axe",
+      "Like": "ZZB005272",
+      "Note": "It built four walls, a gallows and a bowling alley. One can tell from the edge which of them it enjoyed.",
+      "Set": {
+        "Level": 5,
+        "NeedSkillLevel": 52,
+        "Binding": 1,
+        "AddAT": 110,
+        "AddHitRatio": 30,
+        "AddMaxHP": 375
+      }
+    },
+    "OVR12603": {
+      "Name": "The Herder's Cloak",
+      "Like": "OVR425",
+      "Note": "Soft hide, fur inside in winter and outside in summer. It has moved house more often than most people have moved a chair.",
+      "Set": {
+        "Level": 5,
+        "NeedSkillLevel": 52,
+        "Binding": 1,
+        "AddDF": 86,
+        "AddMaxHP": 265,
+        "AddAT": 11,
+        "AddDodgeRatio": 31
+      }
+    },
+    "OVR12604": {
+      "Name": "The Gardener's Hat",
+      "Like": "OVR475",
+      "Note": "There's a flower pressed in the band, and nobody knows it. The hat is waiting to be asked.",
+      "Set": {
+        "Level": 5,
+        "NeedSkillLevel": 52,
+        "Binding": 1,
+        "AddDF": 33,
+        "AddMaxHP": 315
+      }
+    },
+    "OVR12606": {
+      "Name": "Recipe: Dried Meat",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Cut it with the grain, salt it, hang it in the wind, and do nothing. Most people fail at the last step.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12607": {
+      "Name": "Recipe: Pitched Letter Case",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Canvas, pitch, small stitches. What's sewn in here will reach home drier than the sender.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12610": {
+      "Name": "Chestnut Bulb",
+      "Photo": 0,
+      "Price": 45,
+      "Note": "It has a brown skin and a small blue past. Out of the ash it tastes of chestnuts.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12611": {
+      "Name": "Piece of Pitched Canvas",
+      "Photo": 0,
+      "Price": 110,
+      "Note": "Stiff, black and waterproof. It's kept a letter dry for longer than anybody meant to wait.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12612": {
+      "Name": "Pan Salt",
+      "Photo": 0,
+      "Price": 40,
+      "Note": "Coarse and grey, scraped up where a pool used to be. It tastes a little of the sky.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12613": {
+      "Name": "Yellow Melon",
+      "Photo": 0,
+      "Price": 55,
+      "Note": "Heavy, sweet, and with two sets of finger marks. Only one of them is human.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 2,
+        "Level": 5
+      }
+    },
+    "OVR12614": {
+      "Name": "Dried Meat",
+      "Photo": 191623,
+      "Price": 90,
+      "Heal": 680,
+      "Note": "It keeps for months. One chews it for nearly as long.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 5,
+        "UseCount": 1
+      }
+    },
+    "OVR12615": {
+      "Name": "Pitched Letter Case",
+      "Photo": 0,
+      "Price": 230,
+      "Note": "It has held two letters, or none. One can't tell from outside, and that's what it's for.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 5
+      }
+    }
+  }
+}

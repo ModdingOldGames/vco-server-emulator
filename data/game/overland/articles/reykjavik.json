@@ -1,0 +1,111 @@
+{
+  "Note": "Articles of the country behind Reykjavik, all our own (reborn additions, docs/design/expeditions.md 6). Like: the 0.70 article whose values it takes; Set lays ours over them.",
+  "Articles": {
+    "OVR11701": {
+      "Name": "Outlaw's Axe",
+      "Like": "IDName00000463",
+      "Note": "It split wood for twenty winters and frightened people on two evenings. The handle has been whittled thin where one hand has always held it.",
+      "Set": {
+        "NeedSkillLevel": 62,
+        "Binding": 1,
+        "AddAT": 140,
+        "AddDamagePercent": 2,
+        "AddMaxHP": 350,
+        "AddHitRatio": 35
+      }
+    },
+    "OVR11702": {
+      "Name": "Whaler's Sword",
+      "Like": "IDName00000369",
+      "Note": "Left behind by foreigners who came for the whales. A word has been scratched into the blade that nobody has been able to translate.",
+      "Set": {
+        "NeedSkillLevel": 62,
+        "Binding": 1,
+        "AddAT": 109,
+        "AddMaxHP": 350,
+        "AddHitRatio": 35,
+        "AddReduction": 2
+      }
+    },
+    "OVR11703": {
+      "Name": "Lava Coat",
+      "Like": "IDName00000708",
+      "Note": "Black, stiff and warm inside, like the country. Whoever lies down in the lava in it has to be called by name to be found.",
+      "Set": {
+        "NeedSkillLevel": 62,
+        "Binding": 1,
+        "AddDF": 116,
+        "AddMaxHP": 301,
+        "AddAT": 11,
+        "AddDodgeRatio": 36
+      }
+    },
+    "OVR11704": {
+      "Name": "Falcon Catcher's Hood",
+      "Like": "ZZB001734",
+      "Note": "Grey wool, closed up to the eyes. The falcons wear one too, but theirs has a feather on it.",
+      "Set": {
+        "NeedSkillLevel": 62,
+        "Binding": 1,
+        "AddDF": 38,
+        "AddMaxHP": 370
+      }
+    },
+    "OVR11705": {
+      "Name": "Recipe: Bread out of the Ground",
+      "Photo": 190130,
+      "Price": 1850,
+      "Note": "Dough and honey in a closed pot, dug in where the ground is hot. One day later somebody has to remember where.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11706": {
+      "Name": "Recipe: Hot Spring Tea",
+      "Photo": 190130,
+      "Price": 1850,
+      "Note": "Water that comes out of the ground hot, with tea and honey. The honey is for the smell.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11712": {
+      "Name": "Bread out of the Ground",
+      "Photo": 110509,
+      "Price": 1240,
+      "Heal": 1240,
+      "Note": "Dark, sweet and heavy. The ground did the baking. The cook had the day off.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR11713": {
+      "Name": "Hot Spring Tea",
+      "Photo": 170213,
+      "Price": 1860,
+      "Sp": 372,
+      "Note": "It smells of eggs and tastes of honey. After the third sip the two of them have come to terms.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

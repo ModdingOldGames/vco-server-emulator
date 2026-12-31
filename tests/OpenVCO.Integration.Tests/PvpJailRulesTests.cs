@@ -239,6 +239,8 @@ public sealed class PvpJailRulesTests(ServerFixture fixture)
         {
             ListPort = server.ListPort, AccountPrefix = "ovbotrep", Seed = 51, ClientPath = TestEnvironment.ClientPath, Atlas = LazyAtlas.Value,
         }, _ => PersonaBrain.Create(persona));
+        var said = new List<string>();
+        runner.Log += line => { lock (said) said.Add(line); };
         using var stop = GameWait.Timeout(TimeSpan.FromSeconds(90));
         Task running = runner.RunAsync(1, stop.Token);
         try
@@ -256,7 +258,7 @@ public sealed class PvpJailRulesTests(ServerFixture fixture)
             });
             Assert.True(await WaitAsync(() => OnServer(context => context.World.FindPlayer("Penitent")!.Repenting), TimeSpan.FromSeconds(20)),
                 "the bot did not begin Resipiscence: " + OnServer(context => context.World.FindPlayer("Penitent") is { } bot
-                    ? $"scene {bot.Scene}, notoriety {bot.Notoriety}, HP {bot.Hp}/{bot.MaxHp}, imprisoned {bot.Imprisoned}" : "gone"));
+                    ? $"scene {bot.Scene}, notoriety {bot.Notoriety}, HP {bot.Hp}/{bot.MaxHp}, imprisoned {bot.Imprisoned}" : "gone") + "; the bot: " + string.Join(" | ", said.ToArray().TakeLast(8)));
             Assert.True(await WaitAsync(() => OnServer(context => context.World.FindPlayer("Penitent")!.Notoriety == 0), TimeSpan.FromSeconds(30)), "the bot's name did not turn blue");
         }
         finally

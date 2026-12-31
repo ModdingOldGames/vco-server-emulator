@@ -1,0 +1,71 @@
+# Athens 10, The Bleeding Pines: a pine wood in the afternoon, a clearing with a fire nobody sits at
+use ../pieces.txt
+trail 1991010 athens-bleeding-pines
+title The Resin Wood
+size 64 64
+seed 6089
+climate mediterranean
+hour 16.8
+haze 0.28
+music 1006_1.ogg
+sound SE4055 6 8 40
+state fight off|on|won
+hills 0.8 11
+far 16
+level 0 8 9 soft=4
+layer turf SCENE/mahs027.bmp metres=5
+layer earth SCENE/JQ005.bmp metres=2.6 patch=7,0.55
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.75,1.15 side=yes
+path 3 : -9 -40 | -7 -28 | -2 -16 | -3 -5 | 0 4 | 0 8
+set tapped -5.4 -4.6 turn=20
+  lathe SCENE/wood_c0.bmp 0 -0.3 0 sides=12 metres=1.2 tint=0.4,0.5,0.52 : 0.44 0 | 0.36 1.4 | 0.33 3.4
+  box SCENE/ays022.bmp 0.02 0.9 0.37 0.4 0.08 0.05 turn=0 lean=0 tint=1.6,1.1,0.5 glow=0.15 block=no
+  box SCENE/ays022.bmp 0.02 1.25 0.36 0.4 0.08 0.05 tint=1.6,1.1,0.5 glow=0.15 block=no
+  box SCENE/ays022.bmp 0.02 1.6 0.35 0.4 0.08 0.05 tint=1.6,1.1,0.5 glow=0.15 block=no
+  box SCENE/ays022.bmp 0.1 0.3 0.4 0.05 1.3 0.03 tint=1.7,1.2,0.5 glow=0.15 block=no
+  lathe SCENE/di03.bmp 0.1 0.12 0.55 sides=8 metres=0.5 block=no : 0.09 0 | 0.13 0.2 | 0.1 0.2
+end
+set fire 0.6 9.6
+  prop 4000628 0 0 scale=0.7 block=no
+  lamp flames 0 0.15 0 0.6 0.9
+  lamp fire 0 0.6 0 7 0.9
+  lamp smoke 0 0.8 0 1.6 1.1
+end
+set barrel0 -4.6 13.4 turn=0
+  lathe SCENE/wood_c0.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.6,0.76,0.82 : 0.3 0 | 0.38 0.4 | 0.38 0.55 | 0.3 0.95 | 0 0.95
+end
+set barrel1 -3.6 14 turn=40
+  lathe SCENE/wood_c0.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.6,0.76,0.82 : 0.3 0 | 0.38 0.4 | 0.38 0.55 | 0.3 0.95 | 0 0.95
+end
+set barrel2 -4.2 14.8 turn=80
+  lathe SCENE/wood_c0.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.6,0.76,0.82 : 0.3 0 | 0.38 0.4 | 0.38 0.55 | 0.3 0.95 | 0 0.95
+end
+set barrel3 -5.4 14.4 turn=120
+  lathe SCENE/wood_c0.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.6,0.76,0.82 : 0.3 0 | 0.38 0.4 | 0.38 0.55 | 0.3 0.95 | 0 0.95
+end
+set bigpine 6.2 11.4 turn=0
+  lathe SCENE/wood_c0.bmp 0 -0.3 0 sides=12 metres=1.2 tint=0.4,0.5,0.52 : 0.7 0 | 0.55 1.4 | 0.5 4.5
+end
+prop pine-broad 6.2 12 scale=1.25
+prop pine-broad -5.6 -5 scale=0.9
+prop pine 9.4 3.6 scale=0.9
+prop pine-tall -8.6 6.4 scale=0.95
+prop 4000617 -2.4 -7.6 turn=30
+rocks SCENE/JQ008.bmp 34 0.3 1.3 0 0 32 keep=1 metres=1.6
+scatter pine,pine-tall,pine-broad 90 0 0 62 beyond=14 keep=4 apart=4.2 steep=0.9 size=0.6,1.1
+scatter broom,shrub 22 0 0 34 beyond=11 keep=3 apart=2.5 size=0.5,1
+scatter 4000553,4000548,4000549 50 0 0 30 keep=2 apart=1 size=0.45,0.85 block=no
+grass 4 1.6 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,earth,cliff patch=6,0.6 tint=1.1,1.03,0.8
+place entrance -6.4 -27 12
+place packmaster -5 -15.4 60
+place yorgis -3.6 -2.4 190
+place mitsos 3.6 2 230
+thing tree -4.9 -3.4 1.2 kind=look
+thing smoke 0.4 7.8 1.5 kind=look
+fight 0 6 7
+foe foe1 -3.2 11.4 170
+foe foe2 -1.4 13 175
+foe foe3 5 9.4 230
+foe foe4 -6.4 9 130
+foe foe5 2.8 13.6 190

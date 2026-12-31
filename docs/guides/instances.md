@@ -16,15 +16,15 @@ cleared stays clear. **Arenas** are the organised way to fight other players, fo
 ## The instances
 
 <!-- gen:instances-list -->
-| Instance | Way in | Floors | Level | Party | Ticket | Floor bosses also drop (team copy) | Copy closes after |
+| Instance | Way in | Floors | Level | Party | Ticket | Floor bosses also drop (your own copy) | Copy closes after |
 |---|---|---|---|---|---|---|---|
 | Hurricane Island | [[scene:1601002\|Hurricane Island Beach]] | 6 | Bare-handed Fighting 91+ | alone or a team, up to 5 | [[item:Prop00017\|Swamp map]] (7,500,000 silver, used up) |  | 240 min |
 | Mayan Instance | [[scene:1603003\|Salinas]] | 4 | Profession 120+ | alone or a team, up to 5 | [[item:Prop00251\|Crystal Stone]] (17,500,000 silver, used up) |  | 160 min |
-| Mallorca Instance | [[scene:1508012\|Mallorca Beach]] | 1 | Profession 1-81 | alone or a team, up to 5 | none | [[item:DJ007069\|Rare Gold]] (20%) | 120 min |
-| Cretan Labyrinth Instance | [[scene:1505999\|Crete Inland]] | 3 | Profession 1-81 | alone or a team, up to 5 | none | [[item:DJ007069\|Rare Gold]] (20%) | 120 min |
-| Madagascar Instance | [[scene:1503001\|Madagascar]] | 1 | Profession 50-111 | alone or a team, up to 5 | none | [[item:DJ007069\|Rare Gold]] (25%) | 120 min |
-| Taj Mahal Instance | [[scene:1048999\|Bombay Suburb]] | 1 | Profession 50-111 | alone or a team, up to 5 | none | [[item:DJ007069\|Rare Gold]] (25%) | 120 min |
-| Imperial Mausoleum | [[scene:1058999\|Beijing Suburb]] | 2 | Profession 80-120 | alone or a team, up to 5 | [[item:Prop00254\|Royal Tomb Admission]] (2,000,000 silver, used up) | [[item:DJ007069\|Rare Gold]] (30%) | 120 min |
+| Mallorca Instance | [[scene:1508012\|Mallorca Beach]] | 1 | Profession 1+ | alone or a team, up to 5 | none | [[item:DJ007069\|Rare Gold]] (20%) | 120 min |
+| Cretan Labyrinth Instance | [[scene:1505999\|Crete Inland]] | 3 | Profession 1+ | alone or a team, up to 5 | none | [[item:DJ007069\|Rare Gold]] (20%) | 120 min |
+| Madagascar Instance | [[scene:1503001\|Madagascar]] | 1 | Profession 50+ | alone or a team, up to 5 | none | [[item:DJ007069\|Rare Gold]] (25%) | 120 min |
+| Taj Mahal Instance | [[scene:1048999\|Bombay Suburb]] | 1 | Profession 50+ | alone or a team, up to 5 | none | [[item:DJ007069\|Rare Gold]] (25%) | 120 min |
+| Imperial Mausoleum | [[scene:1058999\|Beijing Suburb]] | 2 | Profession 80+ | alone or a team, up to 5 | [[item:Prop00254\|Royal Tomb Admission]] (2,000,000 silver, used up) | [[item:DJ007069\|Rare Gold]] (30%) | 120 min |
 <!-- /gen -->
 
 "Profession" means your profession (vocation) level. Ticket prices are the shop prices *(est.)*. The Royal Tomb
@@ -81,8 +81,8 @@ rescue is over.
 | Floor | Boss | Level | HP | What it does |
 |---|---|---|---|---|
 | [[scene:1601020\|Hurricane Island Beach]] | [[monster:100995\|Taskmaster Rowan]] | 100 | 150,000 | a plain, very strong fight |
-| [[scene:1601021\|Hurricane island lizard cave]] | [[monster:101019\|Lizard man Lens]] | 105 | 155,000 | calls 10 helpers every 30 s once below 66% HP |
-| [[scene:1601022\|Cliff valley]] | [[monster:101061\|Barbarian chieftain Patty]] | 105 | 360,727 | calls 3 helpers every 180 s (120,000 HP each); a blow on a target below 4,000 HP kills |
+| [[scene:1601021\|Hurricane island lizard cave]] | [[monster:101019\|Lizard man Lens]] | 105 | 155,000 | calls 6 helpers every 30 s once below 66% HP |
+| [[scene:1601022\|Cliff valley]] | [[monster:101061\|Barbarian chieftain Patty]] | 105 | 206,000 | calls 3 helpers every 180 s (120,000 HP each); a blow on a target below 4,000 HP kills |
 | [[scene:1601023\|Ancient grave]] | [[monster:101087\|Grave Robber Leader Dante]] | 110 | 316,162 | rises again when it falls (325,000 HP); the party loses 1,000 defence for 30 s |
 | [[scene:1601024\|Giant Ship of Hurricane Island]] | [[monster:101099\|Peter. Hoiin]] | 115 | 268,083 | a plain, very strong fight |
 | [[scene:1601024\|Giant Ship of Hurricane Island]] | [[monster:101098\|Catalina. Hoiin]] | 114 | 69,297 | a plain, very strong fight |
@@ -110,9 +110,11 @@ How to beat them:
 
 Bosses drop their own loot into the spoils window and pay kill EXP like any monster (see
 [[guide:land-combat|Land combat]]). There is no treasure chest at the end: an instance's loot comes from its monsters
-and bosses (the Hurricane Island vault and the Mayan rescue chests above are the only chests). In a team copy of the
-five smaller instances each floor boss can also drop [[item:DJ007069|Rare Gold]] (see the table at the top); a copy
-you entered alone gives none. There is no limit on how often you can go in.
+and bosses (the Hurricane Island vault and the Mayan rescue chests above are the only chests). In your own copy of the
+five smaller instances each floor boss can also drop [[item:DJ007069|Rare Gold]] (see the table at the top). If you go
+in alone, only the first floor boss you defeat can leave it, once in 120 minutes for each instance, however often you
+go in. A companion counts if he was in the copy with you for at least half of the time. There is no limit on how often
+you can go in.
 
 Two of them hold profession outfits, very rarely. In the Mallorca Caves the Vampire Bat, the Giant Lizard and the Dragon
 Lizard can drop ordinary clothes of skill level 25, 35 and 45. In the Taj Mahal the Phantom Lord can drop a hat of
@@ -123,10 +125,10 @@ The instance quests add to that:
 <!-- gen:instances-quests 86 118 119 90150 623 624 625 -->
 | Quest | Given by | Profession level | Repeat | Reward |
 |---|---|---|---|---|
-| [[quest:86\|Hunter Chief Luoen]] | [[npc:28000\|Captain Migna, Explorer]] |  | once | [[item:DJ003508\|Level 2 Kiss of Holy Gun Special Skill Manual]] |
+| [[quest:86\|Hunter Chief Luoen]] | [[npc:28000\|Captain Migna, Explorer]] | 91+ | once | [[item:DJ003508\|Level 2 Kiss of Holy Gun Special Skill Manual]] |
 | [[quest:118\|Key to grave]] | [[npc:28004\|Bastien, Grave Keeper]] |  | once | [[item:Prop00018\|Key to grave]] |
-| [[quest:119\|Kill head of grave robbers Dante]] | [[npc:28004\|Bastien, Grave Keeper]] |  | once | 2 x [[item:DJ006639\|Flawless diamond]] |
-| [[quest:90150\|The Hell Messenger's Trinket Map]] | [[npc:28002\|Hell Messenger]] |  | once | [[item:propDJ3151\|Trinket Map]] |
+| [[quest:119\|Kill head of grave robbers Dante]] | [[npc:28004\|Bastien, Grave Keeper]] | 91+ | once | 2 x [[item:DJ006639\|Flawless diamond]] |
+| [[quest:90150\|The Hell Messenger's Trinket Map]] | [[npc:28002\|Hell Messenger]] | 91+ | once | [[item:propDJ3151\|Trinket Map]] |
 | [[quest:623\|Defeat Evil Mage Image]] | [[npc:28005\|Sebastian Huchim, Priest]] | 120+ | every 24 h | 45,000,000 profession EXP |
 | [[quest:624\|Defeat Clan Leader]] | [[npc:28006\|Gaspar Chel, Villager]] | 120+ | every 24 h | 6,000,000 profession EXP, 5 x [[item:DJ007069\|Rare Gold]] |
 | [[quest:625\|Defeat Maya King]] | [[npc:28007\|Ana Pech, Soldier]] | 120+ | every 24 h | 10,000,000 profession EXP, 7 x [[item:DJ007069\|Rare Gold]] |

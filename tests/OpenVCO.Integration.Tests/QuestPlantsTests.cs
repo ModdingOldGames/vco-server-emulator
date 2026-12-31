@@ -20,8 +20,8 @@ namespace OpenVCO.Integration.Tests;
 public sealed class QuestPlantsTests(ServerFixture fixture, ITestOutputHelper output)
 {
     private static readonly TimeSpan Wait = TimeSpan.FromSeconds(15);
-    private const string Jute = "IDName00000247", Linen = "IDName00000245", LinenGoods = "IDName00003456", InferiorHoe = "IDName00003403";
-    private const int Suburb = 1024999, TripoliSuburb = 1033999, PlantTask = 746;
+    private const string Jute = "IDName00000247", Linen = "IDName00000245", Cotton = "IDName00000251", LinenGoods = "IDName00003456", InferiorHoe = "IDName00003403";
+    private const int Suburb = 1024999, LondonSuburb = 1007999, PlantTask = 746;
     /// <summary>"Jute" for the Labour guild: 30 of them, no level [0.70 task].</summary>
     private const int LabourJute = 8240303;
 
@@ -105,8 +105,8 @@ public sealed class QuestPlantsTests(ServerFixture fixture, ITestOutputHelper ou
             Assert.False(await Pick(client, crop), "picked more than the task asks");
             Assert.Equal(4, On(client, s => s.Owned(crop)));
         }
-        // the crop alone, no seed and no work EXP to train on
-        Assert.Equal(0, On(client, s => s.Owned(Crops070.ByCrop(Jute)!.Seed) + s.Owned(Crops070.ByCrop(Linen)!.Seed)));
+        // every pick gave its seed too (17173 guide 14, BBO live), but no work EXP to train on
+        Assert.Equal((4, 4), On(client, s => (s.Owned(Crops070.ByCrop(Jute)!.Seed), s.Owned(Crops070.ByCrop(Linen)!.Seed))));
         Assert.Equal(0, On(client, s => s.SkillLevel(ClientSession.PlantingSkill)));
         On(client, s => { s.OnNpcTalked(Book.Find(PlantTask)!.ReturnTo); return 0; });
         Assert.True(On(client, s => s.QuestCompleted(PlantTask)), "the task was not handed in");
@@ -162,26 +162,20 @@ public sealed class QuestPlantsTests(ServerFixture fixture, ITestOutputHelper ou
             .Concat(s.Items.Select(i => (View: ViewId.BagItems, Slot: i.Key, i.Value.Name))).Where(i => i.Name == InferiorHoe).Select(i => (i.View, i.Slot)).First());
         client.UseItem(view, slot);
         await client.PumpUntilAsync(() => false, TimeSpan.FromSeconds(1));
-        // the worker reaches level 1: Jute (level 3) is refused before it costs SP, and he is told what he lacks and can pick
+        // at Planting 1 the Inferior Hoe (up to level 3) picks Jute (level 3): always the crop and its own seed, no lower kind's
         string linenSeed = Crops070.ByCrop(Linen)!.Seed, juteSeed = Crops070.ByCrop(Jute)!.Seed;
-        Assert.False(await Pick(client, Jute), "picked a plant above the worker");
-        Assert.Equal(0, On(client, s => s.Owned(Jute) + s.Owned(juteSeed) + s.Owned(linenSeed)));
-        lock (said) Assert.Contains("To pick Jute you need Planting level 21; yours is 1. You can pick Linen here.", said);
-        // Linen gives Linen seeds; the stroke can miss
-        for (int n = 0; n < 12 && On(client, s => s.Owned(linenSeed)) == 0; n++) await Pick(client, Linen);
-        Assert.True(On(client, s => s.Owned(linenSeed)) > 0, "a beginner got no Linen seed from Linen");
-        // with the level every plant gives its own seed and none of a lower kind
-        int linenSeeds = On(client, s => { s.GrantSkill(ClientSession.PlantingSkill, 40); return s.Owned(linenSeed); });
-        for (int n = 0; n < 30 && On(client, s => s.Owned(juteSeed)) < 5; n++) await Pick(client, Jute);
-        Assert.True(On(client, s => s.Owned(juteSeed)) >= 5, "Jute gave no seeds of its own");
-        Assert.Equal(linenSeeds, On(client, s => s.Owned(linenSeed)));
-        On(client, s => { s.GrantSkill(ClientSession.PlantingSkill, 1); return 0; });
-        // where every plant is above him he is told what is missing
-        On(client, s => { s.Character.Quests.Clear(); return 0; });
-        client.Say("/go " + TripoliSuburb);
-        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == TripoliSuburb && client.World.Self.MoveCount > 0, Wait), "not in Tripoli's suburb");
-        Assert.False(await Pick(client, Jute, TripoliSuburb), "picked a plant above the worker");
-        lock (said) Assert.Contains(said, m => m.StartsWith("To pick Jute you need Planting level 21; yours is ", StringComparison.Ordinal));
+        for (int n = 1; n <= 5; n++)
+        {
+            Assert.True(await Pick(client, Jute), $"pick {n} of Jute failed");
+            Assert.Equal((n, n, 0), On(client, s => (s.Owned(Jute), s.Owned(juteSeed), s.Owned(linenSeed))));
+        }
+        Assert.True(await Pick(client, Linen), "the pick of Linen failed");
+        Assert.Equal((5, 1, 1), On(client, s => (s.Owned(juteSeed), s.Owned(Linen), s.Owned(linenSeed))));
+        // Cotton (level 7) is above his hoe: refused before it costs SP, and he is told what he needs and can pick
+        client.Say("/go " + LondonSuburb);
+        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == LondonSuburb && client.World.Self.MoveCount > 0, Wait), "not in London's suburb");
+        Assert.False(await Pick(client, Cotton, LondonSuburb), "picked a plant above the hoe");
+        lock (said) Assert.Contains(said, m => m.EndsWith("Cotton is level 7. You need a better hoe. You can pick Linen here.", StringComparison.Ordinal));
     }
 
     [ClientInstallTheory]

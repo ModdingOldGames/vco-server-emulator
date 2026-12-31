@@ -99,12 +99,16 @@ public sealed class Systems070Store : System.Text.Json.Serialization.IJsonOnDese
     /// <summary>Step of OwnedFullPrice the lots are at; a file without the field is from before.</summary>
     public int FullPriceVersion { get; set; } = OwnedFullPrice.Current;
 
+    /// <summary>Step of OwnedMadePieces the lots are at.</summary>
+    public int MadePiecesVersion { get; set; } = OwnedMadePieces.Current;
+
     /// <summary>Step of DrawingRefund the lots are at.</summary>
     public int DrawingRefundVersion { get; set; } = DrawingRefund.Current;
 
     void System.Text.Json.Serialization.IJsonOnDeserializing.OnDeserializing()
     {
         FullPriceVersion = 0;
+        MadePiecesVersion = 0;
         DrawingRefundVersion = 0;
     }
 
@@ -144,6 +148,8 @@ public sealed class Systems070Directory
         _path = Path.Combine(Path.GetDirectoryName(guilds) ?? ".", "systems070.json");
         _store = Persistence.SaveFiles.Load<Systems070Store>(_path, SavedText.Json, "Systems070") ?? new Systems070Store();
         _file = context.Accounts.Join(_path, () => JsonSerializer.Serialize(_store, EmulatorSettings.Json));
+        if (OwnedMadePieces.Apply(_store, seller => context.Accounts.AccountOf(seller) is { } account && context.Settings.IsBotAccount(account),
+                RecipeBook.For(context.Settings), context.Data.Rules.Economy.FineWork.Least)) Save();
         if (OwnedFullPrice.Apply(_store, seller => context.Accounts.AccountOf(seller) is { } account && context.Settings.IsBotAccount(account))) Save();
         if (DrawingRefund.Apply(_store, context.Accounts, context.Settings.IsBotAccount, context.Data.Rules.Economy.SilverCap)) Save();
     }
@@ -291,8 +297,8 @@ public sealed class Systems070Directory
     /// the characters, at the latest with BotPopulation's periodic save.</summary>
     public void Flush()
     {
-        _context.Accounts.Save();
         Economy.MarketLedger.Of(_context).SaveIfDirty();
+        _context.Accounts.Save();
     }
 
     public AuctionLot List(string seller, string item, int photo, int amount, long price, int hours = 24, string password = "", long listedAt = 0, bool save = true,
@@ -336,10 +342,19 @@ public sealed class Systems070Directory
     public int ExpireLots()
     {
         long now = GameClock.UnixSeconds;
-        List<AuctionLot> expired = _store.Lots.Where(l => l.ExpiresAt > 0 && l.ExpiresAt <= now).ToList();
+        // The bots' errands call this thousands of times while a fresh population catches up (43,333 lots in 138 s in the third
+        // test build): one pass that copies nothing when nothing is due, and one removal instead of a search per lot.
+        List<AuctionLot>? expired = null;
+        foreach (AuctionLot lot in _store.Lots)
+            if (lot.ExpiresAt > 0 && lot.ExpiresAt <= now) (expired ??= []).Add(lot);
+        if (expired == null)
+        {
+            SummarizeExpiry(0, now);
+            return 0;
+        }
+        _store.Lots.RemoveAll(l => l.ExpiresAt > 0 && l.ExpiresAt <= now);
         foreach (AuctionLot lot in expired)
         {
-            _store.Lots.Remove(lot);
             CharacterRecord? seller = MailDirectory.Find(_context, lot.Seller);
             if (seller == null) continue;
             seller.Parcels.Add(new ParcelEntry
@@ -399,10 +414,11 @@ public sealed class Systems070Directory
         CharacterRecord? record = online?.Character ?? _context.Accounts.AllCharacters().FirstOrDefault(c => c.Name.Equals(lot.Seller, StringComparison.OrdinalIgnoreCase));
         if (record == null) return 0;
         record.Bank = (int)Math.Min(int.MaxValue, record.Bank + net);
+        AchievementMeasures.Count(record, "lot");
         if (online != null)
         {
             online.SetProperty("BankMoney", record.Bank);
-            online.SystemMessage($"Auction house: your {_context.Data.NameOf(lot.Item)} sold for {price} silver coins; {net} were paid into your bank.", SystemMessageKind.System);
+            online.SystemMessage($"Auction house: your {_context.Data.NameOf(lot.Item)} sold for {price:N0} silver coins; {net:N0} were paid into your bank.", SystemMessageKind.System);
         }
         if (save) _context.Accounts.Save();
         return net;

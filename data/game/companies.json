@@ -423,6 +423,146 @@
        "Text": "It smells of tea, even down here. I never noticed it from above."
       }
      ]
+    },
+    {
+     "Id": 898023,
+     "Name": "Edith Larkin",
+     "Title": "Writer of the East India Company",
+     "Model": 3201040,
+     "Scene": 1024001,
+     "X": 20.2,
+     "Y": 23.16,
+     "Z": -4.2,
+     "Facing": 300,
+     "Lines": [
+      {
+       "Text": "Good day, Captain. The Company is strict about minutes."
+      }
+     ],
+     "Talk": [
+      {
+       "Id": "start",
+       "Says": "Good day, Captain. I may take two minutes of your time. The Company is strict about minutes.",
+       "Instead": [
+        {
+         "When": "heard-eic&member-eic",
+         "Says": "Good day, colleague. Your handwriting has been mentioned."
+        },
+        {
+         "When": "heard-eic&member",
+         "Says": "I hear it was another book. Congratulations. I mean that, I have it in writing."
+        },
+        {
+         "When": "heard-eic&company-refused",
+         "Says": "Good day, Captain. I had a very good peach."
+        },
+        {
+         "When": "heard-eic",
+         "Says": "Good day again, Captain. I have found the other two minutes."
+        }
+       ],
+       "Answers": [
+        {
+         "When": "!heard-eic",
+         "Text": "What does the Company do?",
+         "To": "what"
+        },
+        {
+         "When": "!heard-eic",
+         "Text": "What would I do there?",
+         "To": "do"
+        },
+        {
+         "When": "!heard-eic",
+         "Text": "What does it cost me?",
+         "To": "cost"
+        },
+        {
+         "Text": "I've heard enough, thank you.",
+         "To": "heard",
+         "Remember": "heard-eic",
+         "When": "!heard-eic"
+        },
+        {
+         "When": "heard-eic",
+         "Text": "Tell me again about your company.",
+         "To": "what"
+        },
+        {
+         "When": "heard-eic",
+         "Text": "Good day.",
+         "To": "leave"
+        }
+       ]
+      },
+      {
+       "Id": "what",
+       "Says": "We buy things where they are cheap and sell them where they are not. In between there is a great deal of sea, and even more paper. I like the paper.",
+       "Answers": [
+        {
+         "Text": "What would I do there?",
+         "To": "do"
+        },
+        {
+         "Text": "What does it cost me?",
+         "To": "cost"
+        },
+        {
+         "Text": "I've heard enough, thank you.",
+         "To": "heard",
+         "Remember": "heard-eic"
+        }
+       ]
+      },
+      {
+       "Id": "do",
+       "Says": "Carry something, and arrive with all of it. You would be surprised. After that they let you trade. After that they ask for your opinion, and I am told there are biscuits.",
+       "Answers": [
+        {
+         "Text": "What does the Company do?",
+         "To": "what"
+        },
+        {
+         "Text": "What does it cost me?",
+         "To": "cost"
+        },
+        {
+         "Text": "I've heard enough, thank you.",
+         "To": "heard",
+         "Remember": "heard-eic"
+        }
+       ]
+      },
+      {
+       "Id": "cost",
+       "Says": "Nothing. You sign a book and you get a coat. You may work for the other two as well, the Governor calls it a broad education. At the seventh rank she asks for an oath to us alone. She reads it to you first, and one may say \"not yet\".",
+       "Answers": [
+        {
+         "Text": "What does the Company do?",
+         "To": "what"
+        },
+        {
+         "Text": "What would I do there?",
+         "To": "do"
+        },
+        {
+         "Text": "I've heard enough, thank you.",
+         "To": "heard",
+         "Remember": "heard-eic"
+        }
+       ]
+      },
+      {
+       "Id": "heard",
+       "Says": "Then we have forty seconds left, and I shall go and buy a peach. If it is to be London, begin with Amira Haddad. She has a camp outside Istanbul. You should be able to haggle a little before you go.",
+       "Answers": [
+        {
+         "Text": "Good day.",
+         "To": "leave"
+        }
+       ]
+      }
+     ]
     }
    ],
    "OpenRanks": 10,
@@ -800,6 +940,186 @@
      "Lines": [
       {
        "Text": "Hello? Is there somebody? I can hear breathing. It could be mine, of course."
+      }
+     ]
+    },
+    {
+     "Id": 898114,
+     "Name": "Simão Pinho",
+     "Title": "Chainman of the Astrolabe Society",
+     "Model": 3201054,
+     "Scene": 1024001,
+     "X": 34.0,
+     "Y": 23.16,
+     "Z": -5.8,
+     "Facing": 3000,
+     "Lines": [
+      {
+       "Text": "Could you step to the left? A bit more. Thank you."
+      }
+     ],
+     "Talk": [
+      {
+       "Id": "start",
+       "Says": "Could you step to the left? A bit more. Thank you, you were standing on forty-one. I'm measuring the square. Nobody asked me to.",
+       "Instead": [
+        {
+         "When": "heard-astrolabe&member-astrolabe",
+         "Says": "You've been in the cave! Is it still damp? Write that down."
+        },
+        {
+         "When": "heard-astrolabe&member",
+         "Says": "Oh, good, you found something. Have you been anywhere deep?"
+        },
+        {
+         "When": "heard-astrolabe&company-refused",
+         "Says": "Forty-one and a half, still. I check on Thursdays."
+        },
+        {
+         "When": "heard-astrolabe",
+         "Says": "You're standing on thirty-eight. That's fine, I've done thirty-eight."
+        }
+       ],
+       "Answers": [
+        {
+         "When": "!heard-astrolabe",
+         "Text": "Then why measure it?",
+         "To": "why"
+        },
+        {
+         "When": "!heard-astrolabe",
+         "Text": "What does the Society do?",
+         "To": "what"
+        },
+        {
+         "When": "!heard-astrolabe",
+         "Text": "What would I do there?",
+         "To": "do"
+        },
+        {
+         "When": "!heard-astrolabe",
+         "Text": "What does it cost me?",
+         "To": "cost"
+        },
+        {
+         "Text": "I'll leave you to it.",
+         "To": "heard",
+         "Remember": "heard-astrolabe",
+         "When": "!heard-astrolabe"
+        },
+        {
+         "When": "heard-astrolabe",
+         "Text": "Tell me again about your company.",
+         "To": "what"
+        },
+        {
+         "When": "heard-astrolabe",
+         "Text": "Good day.",
+         "To": "leave"
+        }
+       ]
+      },
+      {
+       "Id": "why",
+       "Says": "The map says forty paces across. It's forty-one and a half! People have walked over it every day for a hundred years, and nobody told the map.",
+       "Answers": [
+        {
+         "Text": "What does the Society do?",
+         "To": "what"
+        },
+        {
+         "Text": "What would I do there?",
+         "To": "do"
+        },
+        {
+         "Text": "What does it cost me?",
+         "To": "cost"
+        },
+        {
+         "Text": "I'll leave you to it.",
+         "To": "heard",
+         "Remember": "heard-astrolabe"
+        }
+       ]
+      },
+      {
+       "Id": "what",
+       "Says": "We go to places and write down what's there. Also when it's nothing. I once handed in three pages about an empty hole, and Beatriz read them twice.",
+       "Answers": [
+        {
+         "Text": "Then why measure it?",
+         "To": "why"
+        },
+        {
+         "Text": "What would I do there?",
+         "To": "do"
+        },
+        {
+         "Text": "What does it cost me?",
+         "To": "cost"
+        },
+        {
+         "Text": "I'll leave you to it.",
+         "To": "heard",
+         "Remember": "heard-astrolabe"
+        }
+       ]
+      },
+      {
+       "Id": "do",
+       "Says": "Hold the other end of this, to begin with. The bench is good at it, but it doesn't travel. Later they send you to places, and then to places that aren't on anything yet.",
+       "Answers": [
+        {
+         "Text": "Then why measure it?",
+         "To": "why"
+        },
+        {
+         "Text": "What does the Society do?",
+         "To": "what"
+        },
+        {
+         "Text": "What does it cost me?",
+         "To": "cost"
+        },
+        {
+         "Text": "I'll leave you to it.",
+         "To": "heard",
+         "Remember": "heard-astrolabe"
+        }
+       ]
+      },
+      {
+       "Id": "cost",
+       "Says": "A pair of boots now and then. No, nothing, honestly. You sign, you get a coat, and the other two can have you on the days between. There's an oath at the seventh rank, just to us. They ask first, and you can say \"not yet\" for as long as you like.",
+       "Answers": [
+        {
+         "Text": "Then why measure it?",
+         "To": "why"
+        },
+        {
+         "Text": "What does the Society do?",
+         "To": "what"
+        },
+        {
+         "Text": "What would I do there?",
+         "To": "do"
+        },
+        {
+         "Text": "I'll leave you to it.",
+         "To": "heard",
+         "Remember": "heard-astrolabe"
+        }
+       ]
+      },
+      {
+       "Id": "heard",
+       "Says": "Mind the chain. If it's us, it's Lisbon, the house by the tower. Ask for Beatriz Arroyo. She'll want to know that you can find your way at sea. And if it isn't us, and you find something deep, would you tell me how deep?",
+       "Answers": [
+        {
+         "Text": "I will.",
+         "To": "leave"
+        }
+       ]
       }
      ]
     }
@@ -1207,6 +1527,151 @@
        "Text": "Take a number, please. Oh. It is you. Then not."
       }
      ]
+    },
+    {
+     "Id": 898214,
+     "Name": "Zita Corradi",
+     "Sits": true,
+     "Title": "Boarder of the Black Pennant",
+     "Model": 3201007,
+     "Scene": 1024001,
+     "X": 15.2,
+     "Y": 23.16,
+     "Z": 25,
+     "Facing": 1350,
+     "Lines": [
+      {
+       "Text": "I'm eating. Talk, I can do both."
+      }
+     ],
+     "Talk": [
+      {
+       "Id": "start",
+       "Says": "I'm eating. Talk, I can do both.",
+       "Instead": [
+        {
+         "When": "heard-blackpennant&member-blackpennant",
+         "Says": "You're one of us. Then you can sit on the other keg."
+        },
+        {
+         "When": "heard-blackpennant&member",
+         "Says": "Not us, then. Fine. Olive?"
+        },
+        {
+         "When": "heard-blackpennant&company-refused",
+         "Says": "Captain. Olive?"
+        },
+        {
+         "When": "heard-blackpennant",
+         "Says": "Still eating. Go on."
+        }
+       ],
+       "Answers": [
+        {
+         "When": "!heard-blackpennant",
+         "Text": "What does the Black Pennant do?",
+         "To": "what"
+        },
+        {
+         "When": "!heard-blackpennant",
+         "Text": "What would I do there?",
+         "To": "do"
+        },
+        {
+         "When": "!heard-blackpennant",
+         "Text": "What does it cost me?",
+         "To": "cost"
+        },
+        {
+         "Text": "Enjoy your meal.",
+         "To": "heard",
+         "Remember": "heard-blackpennant",
+         "When": "!heard-blackpennant"
+        },
+        {
+         "When": "heard-blackpennant",
+         "Text": "Tell me again about your company.",
+         "To": "what"
+        },
+        {
+         "When": "heard-blackpennant",
+         "Text": "Good day.",
+         "To": "leave"
+        }
+       ]
+      },
+      {
+       "Id": "what",
+       "Says": "We fight for money. There's a paper that says who, and it says when it stops. When it stops, we stop. You'd be amazed how many people leave that bit out.",
+       "Answers": [
+        {
+         "Text": "What would I do there?",
+         "To": "do"
+        },
+        {
+         "Text": "What does it cost me?",
+         "To": "cost"
+        },
+        {
+         "Text": "Enjoy your meal.",
+         "To": "heard",
+         "Remember": "heard-blackpennant"
+        }
+       ]
+      },
+      {
+       "Id": "do",
+       "Says": "Carry powder, and walk. Then boarding, that's me. You go over the rail, you shout, mostly they give up. Then guns. After guns I don't know, those people have chairs.",
+       "Answers": [
+        {
+         "Text": "What does the Black Pennant do?",
+         "To": "what"
+        },
+        {
+         "Text": "What does it cost me?",
+         "To": "cost"
+        },
+        {
+         "Text": "Enjoy your meal.",
+         "To": "heard",
+         "Remember": "heard-blackpennant"
+        }
+       ]
+      },
+      {
+       "Id": "cost",
+       "Says": "You bring him one pennant, so he knows you're not a talker. You get a coat. Work for the other two if you like, he says somebody here ought to be able to count. At the seventh rank there's an oath, us and nobody else. He asks you first. You can say \"not yet\". He's got soup, he can wait.",
+       "Answers": [
+        {
+         "Text": "What does the Black Pennant do?",
+         "To": "what"
+        },
+        {
+         "Text": "What would I do there?",
+         "To": "do"
+        },
+        {
+         "Text": "Enjoy your meal.",
+         "To": "heard",
+         "Remember": "heard-blackpennant"
+        }
+       ]
+      },
+      {
+       "Id": "heard",
+       "Says": "Genoa. Ottavio Morosco. He'll want somebody who can handle a ship in a fight. If you don't come, that's all right too. Olive?",
+       "Answers": [
+        {
+         "Text": "Thank you.",
+         "To": "leave"
+        },
+        {
+         "Text": "No, thank you.",
+         "To": "leave"
+        }
+       ]
+      }
+     ]
     }
    ],
    "Leader": 898201,
@@ -1271,6 +1736,18 @@
     }
    ],
    "ShortOfStanding": "Not yet. The crews have to know you better before I send you there. Raise your standing with us. {0} has work for you."
+  }
+ ],
+ "Greetings": [
+  {
+   "Npc": 28047,
+   "When": "q9640002&company-refused&!member",
+   "Text": "Still your own captain? Good. Somebody has to be."
+  },
+  {
+   "Npc": 28047,
+   "When": "q9640002&member",
+   "Text": "So that's the coat. Turn round. Hm. It's a good coat."
   }
  ]
 }

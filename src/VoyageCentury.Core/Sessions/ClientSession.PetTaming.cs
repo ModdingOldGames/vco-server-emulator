@@ -257,6 +257,7 @@ public sealed partial class ClientSession
         if (roll >= capture.Species.CatchPercent)
         {
             SystemMessage($"The {capture.Species.Name} breaks free: the capture failed. Try again with more food.", SystemMessageKind.Prompt);
+            Deed("escape");
             Log.Info(Tag, $"{Name} fails to capture {capture.Species.Name}");
             return;
         }
@@ -274,6 +275,7 @@ public sealed partial class ClientSession
         Context.World.ScheduleRespawn(capture.Monster, Copy);
         SystemMessage($"You tamed a {capture.Species.Name}! Its whistle ({Context.Data.NameOf(capture.Species.Whistle)}) is in your bag: right-click it to call your pet.", SystemMessageKind.Gain);
         Log.Info(Tag, $"{Name} tames a {capture.Species.Name}");
+        DeedMet("pets", pet.Kind);
         OnPetTamed(pet);
     }
 

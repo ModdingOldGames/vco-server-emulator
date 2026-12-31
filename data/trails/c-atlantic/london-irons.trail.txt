@@ -1,0 +1,101 @@
+# London 1: a crossroads on a heath at dusk, gorse in flower, and a gibbet with an iron cage hanging too low
+use ../pieces.txt
+use pieces.txt
+trail 1992301 london-irons
+title The Crossroads
+size 64 64
+seed 8101
+climate north-sea
+hour 18.7
+haze 0.35
+music 1007_1.ogg
+state fight off|on|won
+state toby hanging|locked|gone
+sound SE4052 0 0 60
+hills 0.35 13
+level 0 4 9 soft=4
+far 5
+layer meadow SCENE/green_wns.bmp metres=6
+layer turf SCENE/mahs027.bmp metres=5 patch=9,0.22
+layer path SCENE/di01.bmp metres=4
+path 3.2 : -4 -46 | -3 -28 | -1 -15 | 0 -6 | 1 3 | 4 14 | 9 34
+path 2.6 : -34 6 | -14 3 | 0 1 | 15 3 | 36 1
+set gibbet 0 7 turn=180
+  box SCENE/br018.bmp 1.15 -0.6 0 0.26 5.2 0.26 metres=2 tint=0.5,0.46,0.42
+  box SCENE/br018.bmp 0.45 4.3 0 1.7 0.2 0.2 tint=0.94,0.92,0.87 block=no
+  box SCENE/JQ004.bmp 0 2.5 0 0.05 1.85 0.05 metres=1 tint=0.3,0.28,0.27 block=no
+  box SCENE/JQ004.bmp 0 0.62 0.44 0.035 1.23 0.035 turn=0 metres=1 tint=0.28,0.26,0.25 block=no
+  box SCENE/JQ004.bmp 0.259 0.62 0.356 0.035 1.23 0.035 turn=36 metres=1 tint=0.28,0.26,0.25 block=no
+  box SCENE/JQ004.bmp 0.418 0.62 0.136 0.035 1.23 0.035 turn=72 metres=1 tint=0.28,0.26,0.25 block=no
+  box SCENE/JQ004.bmp 0.418 0.62 -0.136 0.035 1.23 0.035 turn=108 metres=1 tint=0.28,0.26,0.25 block=no
+  box SCENE/JQ004.bmp 0.259 0.62 -0.356 0.035 1.23 0.035 turn=144 metres=1 tint=0.28,0.26,0.25 block=no
+  box SCENE/JQ004.bmp 0 0.62 -0.44 0.035 1.23 0.035 turn=180 metres=1 tint=0.28,0.26,0.25 block=no
+  box SCENE/JQ004.bmp -0.259 0.62 -0.356 0.035 1.23 0.035 turn=216 metres=1 tint=0.28,0.26,0.25 block=no
+  box SCENE/JQ004.bmp -0.418 0.62 -0.136 0.035 1.23 0.035 turn=252 metres=1 tint=0.28,0.26,0.25 block=no
+  box SCENE/JQ004.bmp -0.418 0.62 0.136 0.035 1.23 0.035 turn=288 metres=1 tint=0.28,0.26,0.25 block=no
+  box SCENE/JQ004.bmp -0.259 0.62 0.356 0.035 1.23 0.035 turn=324 metres=1 tint=0.28,0.26,0.25 block=no
+  lathe SCENE/JQ004.bmp 0 0.62 0 sides=14 metres=1 tint=0.28,0.26,0.25 block=no : 0.46 0 | 0.47 0.05 | 0.43 0.05 | 0.43 0
+  lathe SCENE/JQ004.bmp 0 1.235 0 sides=14 metres=1 tint=0.28,0.26,0.25 block=no : 0.46 0 | 0.47 0.05 | 0.43 0.05 | 0.43 0
+  lathe SCENE/JQ004.bmp 0 1.81 0 sides=14 metres=1 tint=0.28,0.26,0.25 block=no : 0.46 0 | 0.47 0.05 | 0.43 0.05 | 0.43 0
+  lathe SCENE/JQ004.bmp 0 2.42 0 sides=8 metres=1 tint=0.28,0.26,0.25 block=no : 0.1 0 | 0.1 0.08 | 0 0.08
+  box SCENE/JQ004.bmp 0 1.83 0.24 0.03 0.68 0.03 turn=0 lean=-35 metres=1 tint=0.28,0.26,0.25 block=no
+  box SCENE/JQ004.bmp 0.17 1.83 0.17 0.03 0.68 0.03 turn=45 lean=-35 metres=1 tint=0.28,0.26,0.25 block=no
+  box SCENE/JQ004.bmp 0.24 1.83 0 0.03 0.68 0.03 turn=90 lean=-35 metres=1 tint=0.28,0.26,0.25 block=no
+  box SCENE/JQ004.bmp 0.17 1.83 -0.17 0.03 0.68 0.03 turn=135 lean=-35 metres=1 tint=0.28,0.26,0.25 block=no
+  box SCENE/JQ004.bmp 0 1.83 -0.24 0.03 0.68 0.03 turn=180 lean=-35 metres=1 tint=0.28,0.26,0.25 block=no
+  box SCENE/JQ004.bmp -0.17 1.83 -0.17 0.03 0.68 0.03 turn=225 lean=-35 metres=1 tint=0.28,0.26,0.25 block=no
+  box SCENE/JQ004.bmp -0.24 1.83 0 0.03 0.68 0.03 turn=270 lean=-35 metres=1 tint=0.28,0.26,0.25 block=no
+  box SCENE/JQ004.bmp -0.17 1.83 0.17 0.03 0.68 0.03 turn=315 lean=-35 metres=1 tint=0.28,0.26,0.25 block=no
+end
+set lockpost -1.9 6.4 turn=150
+  box SCENE/br018.bmp 0 -0.3 0 0.16 1.6 0.16 tint=0.94,0.92,0.87
+  lathe SCENE/JQ004.bmp 0 0.84 -0.12 sides=8 metres=1 tint=0.55,0.45,0.25 block=no : 0.09 0 | 0.1 0.12 | 0 0.13
+end
+set finger 4.4 -1.6 turn=20
+  box SCENE/br018.bmp 0 -0.4 0 0.18 3.2 0.18 tint=0.94,0.92,0.87
+  box SCENE/br018.bmp 0.6 2.4 0 1.3 0.24 0.06 tint=0.94,0.92,0.87 block=no
+  box SCENE/br018.bmp 0 2 0.6 0.06 0.24 1.3 tint=0.94,0.92,0.87 block=no
+end
+set cards 0.9 5.5 turn=30
+  box SCENE/assd004.bmp 0 0.05 0 0.1 0.012 0.15 turn=0 metres=1 tint=1.35,1.3,1.15 block=no
+  box SCENE/assd004.bmp 0.13 0.05 0.12 0.1 0.012 0.15 turn=31 metres=1 tint=1.35,1.3,1.15 block=no
+  box SCENE/assd004.bmp 0.26 0.05 0 0.1 0.012 0.15 turn=62 metres=1 tint=1.35,1.3,1.15 block=no
+  box SCENE/assd004.bmp 0.39 0.05 0.12 0.1 0.012 0.15 turn=93 metres=1 tint=1.35,1.3,1.15 block=no
+end
+set lm0 -3.4 -17 turn=0
+  box SCENE/br018.bmp 0 -0.3 0 0.12 2.3 0.12 tint=0.94,0.92,0.87
+  box SCENE/br018.bmp 0.2 1.95 0 0.5 0.06 0.06 tint=0.94,0.92,0.87 block=no
+  lathe SCENE/di03.bmp 0.4 1.6 0 sides=8 metres=1 tint=1,0.8,0.45 glow=1.4 block=no : 0 0 | 0.08 0.02 | 0.08 0.2 | 0 0.22
+  lathe SCENE/JQ004.bmp 0.4 1.8 0 sides=8 metres=1 tint=0.4,0.38,0.35 block=no : 0.12 0 | 0.03 0.1 | 0 0.1
+  lamp fire 0.4 1.9 0 13 1.6
+end
+set lm1 3 4.6 turn=190
+  box SCENE/br018.bmp 0 -0.3 0 0.12 2.3 0.12 tint=0.94,0.92,0.87
+  box SCENE/br018.bmp 0.2 1.95 0 0.5 0.06 0.06 tint=0.94,0.92,0.87 block=no
+  lathe SCENE/di03.bmp 0.4 1.6 0 sides=8 metres=1 tint=1,0.8,0.45 glow=1.4 block=no : 0 0 | 0.08 0.02 | 0.08 0.2 | 0 0.22
+  lathe SCENE/JQ004.bmp 0.4 1.8 0 sides=8 metres=1 tint=0.4,0.38,0.35 block=no : 0.12 0 | 0.03 0.1 | 0 0.1
+  lamp fire 0.4 1.9 0 11 1.5
+end
+set lm2 -4.6 1.4 turn=20
+  box SCENE/br018.bmp 0 -0.3 0 0.12 2.3 0.12 tint=0.94,0.92,0.87
+  box SCENE/br018.bmp 0.2 1.95 0 0.5 0.06 0.06 tint=0.94,0.92,0.87 block=no
+  lathe SCENE/di03.bmp 0.4 1.6 0 sides=8 metres=1 tint=1,0.8,0.45 glow=1.4 block=no : 0 0 | 0.08 0.02 | 0.08 0.2 | 0 0.22
+  lathe SCENE/JQ004.bmp 0.4 1.8 0 sides=8 metres=1 tint=0.4,0.38,0.35 block=no : 0.12 0 | 0.03 0.1 | 0 0.1
+  lamp fire 0.4 1.9 0 10 1.3
+end
+scatter broom 46 0 4 20 beyond=6.6 keep=2 apart=1 size=0.7,1.2
+scatter broom 80 0 0 40 beyond=18 keep=2 apart=1 size=0.7,1.2
+scatter oak,oak-broad,leafy 12 0 0 66 beyond=38 keep=5 apart=7 steep=0.9 size=0.5,0.85
+scatter pine 6 0 10 60 beyond=34 keep=5 apart=7 size=0.6,0.9
+grass 4 1.8 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path patch=7,0.7 tint=1.0,1.0,0.7
+place entrance -3 -28 8
+place packmaster -5.6 -13 40
+place toby 0 7 180
+thing boots .7 5.8 1.2 kind=look
+thing lock -1.9 5.8 1.2 kind=look
+fight 0 2 8
+foe toby 0 5.2 180
+foe foe1 -5 5 150
+foe foe2 5 5 210
+foe foe3 -6 0 110
+foe foe4 6.4 -.4 250

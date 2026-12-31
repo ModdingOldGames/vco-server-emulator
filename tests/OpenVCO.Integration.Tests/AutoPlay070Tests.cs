@@ -1,6 +1,8 @@
 using OpenVCO.Bots.Autopilot;
 using OpenVCO.Bots.Knowledge;
 using OpenVCO.Client;
+using OpenVCO.Client.World;
+using OpenVCO.Bots.Perception;
 using OpenVCO.Protocol;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Sessions;
@@ -247,6 +249,50 @@ public sealed class AutoPlay070Tests
         Assert.True(pilot.Helpers.Looting.Taken >= 2);
     }
 
+    private static void Slots(ItemView view, int capacity) => typeof(ItemView).GetProperty(nameof(ItemView.Capacity))!.SetValue(view, capacity);
+
+    /// <summary>Owner 2026-12-29: neither weight setting holds back the four treasure map pieces. Everything else heavy is still left, and
+    /// safe mode works as before.</summary>
+    [ClientInstallTheory]
+    [InlineData(true, false, "heavy item left")]
+    [InlineData(false, true, Looting.LoadWarning)]
+    [InlineData(true, true, Looting.LoadWarning)]
+    public async Task Map_pieces_are_taken_whatever_the_weight_settings_say(bool skipHeavy, bool loadCheck, string why)
+    {
+        string account = "itappieces" + (skipHeavy ? "h" : "") + (loadCheck ? "l" : "");
+        using GameClient client = await JoinAsync(account);
+        string[] pieces = ["cbtsp1", "cbtsp2", "cbtsp3", "cbtsp4"];
+        const string openSea = "cbtsp5";
+        string heavy = ItemCatalog.Names.First(n => ItemCatalog.Number(n, "ItemType") == Looting.GoodsType && ItemCatalog.Weight(n) >= 1f);
+        (string potion, _) = Potions();
+        int had = Owned(account, heavy);
+        lock (World.Sync)
+        {
+            ClientSession s = Session(account);
+            if (loadCheck) Assert.True(s.GiveItem(potion, 30));
+            s.OfferSpoils([.. pieces.Select(p => (p, 4)), (heavy, 1), (openSea, 1)], "(test spoils)");
+        }
+        Assert.True(await client.PumpUntilAsync(() => client.World.View(FarmBehaviour.SpoilsView)?.Items.Count == 6, Wait), "no spoils window");
+        using PlayerAutopilot pilot = Autopilot(client);
+        PickUpSettings pick = pilot.Profile.PickUp;
+        (pick.SkipHeavy, pick.LoadCheck, pick.LoadLine, pick.Always) = (skipHeavy, loadCheck, 1, true);
+        if (loadCheck) Assert.True(client.World.Self.Int("Load") * 100L >= client.World.Self.Int("LoadMax"), "the load is under the line");
+
+        // safe mode as before: few free slots hold goods back; it never spoke of task articles, which the pieces are
+        List<ItemSlot> spoils = pilot.Context.See.Items(FarmBehaviour.SpoilsView).ToList();
+        ItemSlot piece = spoils.Single(i => i.Name == pieces[0]), goods = spoils.Single(i => i.Name == heavy);
+        var tabs = new[] { ViewId.BagItems, ViewId.BagArticle, ViewId.BagEquip }.Select(v => client.World.View(v)).Where(v => v != null).Select(v => (View: v!, v!.Capacity)).ToList();
+        foreach ((ItemView view, _) in tabs) Slots(view, view.Items.Count + 2);
+        (string fewPiece, string fewGoods) = (Looting.Reason(pilot.Context, pick, piece), Looting.Reason(pilot.Context, pick, goods));
+        foreach ((ItemView view, int capacity) in tabs) Slots(view, capacity);
+        Assert.Equal(("", loadCheck ? Looting.BothWarning : Looting.SpaceWarning), (fewPiece, fewGoods));
+
+        Assert.True(await DriveAsync(client, pilot, () => pieces.All(p => Owned(account, p) == 4), TimeSpan.FromSeconds(8)), "not every piece was taken");
+        await DriveAsync(client, pilot, () => false, TimeSpan.FromSeconds(2));
+        Assert.Equal((had, 0), (Owned(account, heavy), Owned(account, openSea)));
+        Assert.Equal(why, pilot.Helpers.Looting.LastNote);
+    }
+
     /// <summary>A land scene with weak monsters of at least two kinds within 60 m of each other (the lock has a choice).</summary>
     private (int Scene, AtlasMonster Spawn) FarmSpot()
     {
@@ -297,15 +343,34 @@ public sealed class AutoPlay070Tests
         Assert.True(pilot.StartFarm(), pilot.LastEnd);
         var models = new HashSet<int>();
         var around = new HashSet<string>();
+        // UI-15: with open ground between them the server's walk alone brings the captain up to the monster. The farm steered him there as
+        // well, each of its steps broke the server's attack off, and the two of them kept stepping about in front of each other.
+        bool Open(OpenVCO.Client.World.Entity foe)
+        {
+            var (x, z) = pilot.Context.See.Position;
+            var (fx, fz) = foe.PositionAt(GameClient.Now);
+            return pilot.Context.Nav.Grid is not { } grid || grid.LineOfSight(x, z, fx, fz);
+        }
+        int steps = 0, issued = pilot.Context.Nav.MovesIssued;
         bool ok = await DriveAsync(client, pilot, () => pilot.Farm.Kills >= 2 || pilot.Mode == AutopilotMode.Off, TimeSpan.FromSeconds(150), () =>
         {
             if (pilot.Farm.Target != 0 && client.World.Find(pilot.Farm.Target) is { } t && !pilot.Context.See.UnderAttack) models.Add(t.Model);
             foreach (var m in pilot.Context.See.Monsters) if (pilot.Context.See.DistanceTo(m) < 80f) around.Add(m.Name);
+            if (pilot.Context.Nav.MovesIssued != issued && pilot.Farm.Target != 0 && client.World.Find(pilot.Farm.Target) is { } foe && Open(foe)) steps++;
+            issued = pilot.Context.Nav.MovesIssued;
         });
+        Say($"steps of the farm's own on open ground: {steps}");
         Say($"lock: {pilot.Farm.Kills} kills of {pilot.Farm.LockedName} (model {pilot.Farm.LockedModel}), targets of models {string.Join(",", models)}; monsters around: {string.Join(", ", around)}; {pilot.Status} / {pilot.LastEnd}");
         Assert.True(ok && pilot.Farm.Kills >= 2, $"only {pilot.Farm.Kills} kills: {pilot.Status} / {pilot.LastEnd}");
+        Assert.Equal(0, steps);
         Assert.NotEqual(0, pilot.Farm.LockedModel);
         Assert.All(models, m => Assert.Equal(pilot.Farm.LockedModel, m));
+        pilot.Stop();
+
+        // with none of the chosen kind about, the farm says what it waits for, whatever else stands around
+        pilot.Farm.LockTo(1, "Bellwether");
+        Assert.True(pilot.StartFarm(), pilot.LastEnd);
+        Assert.True(await DriveAsync(client, pilot, () => pilot.Status.Contains("Waiting for more Bellwether (keeps to one kind of monster)", StringComparison.Ordinal), TimeSpan.FromSeconds(40)), pilot.Status);
         pilot.Stop();
     }
 }

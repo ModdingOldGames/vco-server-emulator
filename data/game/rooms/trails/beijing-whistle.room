@@ -1,0 +1,34 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1995210 beijing-whistle trail
+place entrance 0 -0.06 -17 0 0
+place packmaster 2.2 -0.026 -9.5 -15 0
+trigger snow use 2.4 -0.02 1.2 1.1 - - keep - - look -
+trigger loft use -1.6 -0.02 5 1.2 - - keep - - look -
+trigger flock use -4.6 -0.02 0.6 1.4 - - keep - - look -
+block box -5.9 -3.4 4.2 0.18 0 -1.12 1.88 -
+block box 5.9 -3.4 4.2 0.18 0 -1.12 1.88 -
+block box -10 4.2 7.6 0.18 90 -1.12 1.88 -
+block box 10 4.2 7.6 0.18 90 -1.12 1.88 -
+block box -1.75 -3.4 0.3 0.35 0 -0.92 2.28 -
+block box 1.75 -3.4 0.3 0.35 0 -0.92 2.28 -
+block box 1.4 10.6 6 2.5 180 -1.02 2.78 -
+block box -8 3.6 2.7 1.5 90 -1.02 2.28 -
+block block 7.6 7.4 0.85 0.5 90 -0.52 0.68 -
+block lathe 5.4 7.4 0.394 0.394 0 -0.52 0.83 -
+block lathe 5.4 7.4 0.394 0.394 30 -0.52 0.83 -
+block lathe 5.4 7.4 0.394 0.394 60 -0.52 0.83 -
+block rock -4.928 30.038 0.551 0.551 0 -0.482 0.661 -
+block rock -3.229 -23.924 0.563 0.563 0 -0.512 0.645 -
+block rock 5.098 -17.02 0.517 0.517 0 -0.482 0.621 -
+block rock -29.392 -9.666 0.391 0.391 0 -0.466 0.49 -
+block rock 6.457 -22.27 0.454 0.454 0 -0.491 0.538 -
+block rock -28.653 -15.454 0.555 0.555 0 -0.482 0.666 -
+block spruce -34.874 2.235 0.298 0.298 0 -0.478 3.022 -
+block spruce 17.765 39.695 0.263 0.263 0 -0.4 3.1 -
+block spruce -32.75 10.857 0.224 0.224 0 -0.467 3.033 -
+block pine-old 30.148 -10.865 0.455 0.455 0 -0.468 3.032 -
+block pine-old 39.337 17.587 0.481 0.481 0 -0.429 3.071 -
+block pine-old 31.378 -28.072 0.472 0.472 0 -0.491 3.009 -
+block pine-old -44.642 10.256 0.472 0.472 0 -0.26 3.24 -
+block pine-old -29.484 -31.882 0.4 0.4 0 -0.515 2.985 -
+ground -24 -24 0.5 97 97 7ZpRctwwCIZtxTN97Y16tTz0oD1Cb5COLQH/j9DuWnY3L5Bp4vXKfAIJJORuy7IuS/vVSbGv1vaz39tvF/2pv6wBaDuerx9X+7x2Xx5/11U7UarKclwclBUBTkFRE9odvDbDekCzoMIAEHR/KNKfUgHStVKqnxRBHnoEaNbAN2DCh9oOBBkH9VHoY/UNKJSmMjjgogNQB0HHHPQ7pQMA6a93bAy2sonnBdIsiL18NLWxBueDBQdgrW13gHbKPDEcTrEWGinA/AmDvJVtc8+3xuALbmARYJGCTt1nOsyijQDSJ4ilWD+Y0AF2C5ZHAH20J8h0A5/ztBOAzSIFYEha23qrxAAzwU0MBkh0iQYaYx1U/LinE2zWmYDTtAFo2tRn24xkSDDIzwG1R3sqQ/1KgIFVAqqPXSQaDoC5SKcpaGMA52mKYyBSHIxc5NcKEheJ+xP7P001GAfiIq+/WWBZdqBcBsSipwPoU5gE2opnSxENKbhLomEIEMdHNhzK6z8XVr3PZBCKA+DDvY8O5XWpUwDM4h7Q1nQCRC4NAPilrQziugqQXHAaoHEm6m2W4YKgCmDRHwBkwBSwq4YVWydBBzic+fEYIMFT46wx1O1GMABsKbwFZn1H0FC2dfuYIZob6k1KGwIwe8CA5oEyAFQT+uQfhR5YMFgaY4Boc6t2HNqRZyJCCzV62OXqQMCCkcgsqcmIngySxnCX8Eg/qccsHTprRn+dZNB/1t9S9En97NKaSVWFA9gO/Ez3idASab2GnRwAZgQ3Fd1yxovlHAHnmNZVbUF0i/EcgRas50vyeYabGFr5YJ1wJ8CKt4fN5wBHPFcTVrXgLkCTaAy0A/cAhNDFVLkEgP1v+/sBxdwlAISQ1riyihADN16XANRVRPR7tkuELj5gPzZBsP5aAa2i/Z8V2BoN681LAFu1RppcXTKPGBGuA9zuYz02d6D+Bv1R3eD2aZfE18z+yxv0+4KKdE8Hmamp5RYVHJ5ygWAZ1PbKnf5LgFaYHT+Qhdj58wA9ITRAFNQ3AKr+Nsg4SdfbLFAAn4lc2HgJoBWV7oiNtsLTAMs0ri4elApXAfQFAqYJfLw4qIiumIDJ2Bvgc8gswHm7u80H9DMEH1NFSm9Ns+utAF3c9MjiNgBt4P4DgDIzHYBcAPT69Vqz+JVphLPFZSDZgYnyGYDmZTfMcADFkBn90TSS13hcYp4mWG3Zf4H+mSUM+28CGs8XyyP/D3LTaYKq7vs/2KicJFBFQ2UHx3O3aq7T+q1QkDcrCLQTmJcIWPJFYxysPacIcLIyLur94rbn8BfTEuhHDGjEl8x+h/f8dIpe+PLSxRZQNfs6Qc4wm8buKND06CamxXWdTrBFftL/IaD5Wt9P8A7jiQmoX7rVu4jeZnWD8DJAfDwAhGOA6AhDp38M4BEYAHh16wltxKCokReAXZUJR7FWpPHrcfnlClL4fyH2ckOaa1DBEQMkP3qPSZ0AYzVNyCzxmwlXcuIk0/09bzY4KQAApynFrTy5hoBuw9fVpXUoHgCCl+XoIniRTS6iVaw1ohfTaEI41flNhX6ORhkkBgwJtPD4RuYsn6zD1JmSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkpKSkvJu+XpBftSmP5dl+dOulzdeb4Prd/Yhr89f//3xPdeP+vYJ17+jefX59fXrXdfL94zL265fyS3/AA==

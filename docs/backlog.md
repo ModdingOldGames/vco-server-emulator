@@ -12,6 +12,18 @@ Planned work that is decided but not yet scheduled into a build.
 6. **Saving without stopping the world (2026-12-27, first of all).** The server writes the characters while it holds the game's lock, so a slow disk stops everybody; most likely a Windows restore point did so for 13 seconds. Plan, crash rule for articles on the ground and tests: docs/design/saving.md.
 7. **"Vegetables is all the rage" (seen 2026-12-27).** The fashion news puts "is" behind every ware; plural wares need "are".
 8. **Quint's Guard Captain drops "Advanced Hide" (seen 2026-12-27).** He is a man; his spoils should fit.
+9. **The axe is too weak (measured 2026-12-27, DualWieldBalanceTests).** Damage a second on one monster, one sword = 100, all special skills: 68 at level 40, 73 at 100, 67 at 120 (Storm-Coast Boarding Axe 274, Espada Ropera 404); ordinary blows 68 to 78. Reasons: 1.7 s a swing against 1.4 s (BBO), 16 points less hit than the sword, 20 % less armour. What it gives instead: a third more attack on the article, Block (3 % a level to halve a blow), Defensive Stance (no armour penalty, +2 defence a level, ends with a step), Thunder Hack (target's dodge down), Rage of God (one blow of 300 % that ignores defence). It has no blow at several targets and no stun. The guide's "hit hard enough to make up for it" (land-combat.md, Weapons) is not true. Next: fights against groups of 3 and 5 monsters, with damage taken, then a proposal. It changes weapons players own: the owner decides.
+10. **Following monsters that fall back (measured 2026-12-30).** Some end up to 7.5 m farther behind than their speed explains, most likely because a one-second leg that ends early loses the rest of its second. Figures: docs/monster-movement.md. Only if it looks wrong in the game or a measurement goes above 10 m.
+11. **The pistol is weak up to level 40, two pistols most of all (measured 2026-12-30, PairTableTests).** One sword = 100: one pistol does 82 to 99 damage with 56 to 68 toughness at levels 10 to 40, two pistols 78 to 95 with 57 to 65. It comes from the pistol itself and its light armour, not from the second hand. Left as it is for now (docs/design/dual-wielding.md).
+
+## Board steps say what they want (branch board-steps)
+
+- **Boarded, not sunk (Supremus 2026-12-27, done).** Quest 990104 The Agia Eleni wants one Crete Iron Hand Armed Ship boarded. A player
+  sank several and stood at 0/1: that is the rule, but the tracker said only "0/1  Crete Iron Hand Armed Ship". Now the line begins with
+  "Board", the journal names what the captain lacks (Grappling, hook, sailors) with links to a Skill Tutor or shipyard, a wanted ship is
+  announced when the fight starts and marked in the target window, sinking her says why it doesn't count, and the giver says it too.
+  *For the release notes:* "Tasks that ask you to board a ship now say so: in the tracker, when she comes up, and when you sink her
+  instead. They also tell you what you still need for a boarding. Thanks to Supremus."
 
 ## Founding a guild with bots (branch guild-founding)
 
@@ -20,6 +32,15 @@ Planned work that is decided but not yet scheduled into a build.
   guild has only bots in it now signs as a witness and stays there; bots without a guild join the new one at once. The refusal says how
   many supporters are missing and names who is bound to another guild. *For the release notes:* "You can found a guild with four bots in
   your team again: bots of a bots' guild sign as witnesses, bots without a guild join yours at once. Thanks to Soldier96."
+- **After the founding (2026-12-27, branch guild-founding-2, done).** The founding window put its caption "Guild Name" in front of the tenet; it now sends the
+  tenet alone. Tenets already saved stay as they are; a leader can amend his. The Guild Manager's open page turns into the member's page after the founding. *For the
+  release notes:* "A new guild's tenet no longer begins with 'Guild Name', and the Guild Manager shows the member's page right after the founding."
+
+## Next version: bots on benches
+
+- **Loitering bots sit on real seats (owner 2026-12-27, done on `bots-on-seats`).** docs/bots.md "Seats of loitering bots". *For the release
+  notes:* "Captains who take a rest in town now sit on benches, stools and quay edges instead of on the ground. They leave seats free for
+  you, and get up when you wait in front of one."
 
 ## Bundle-5: ships in port
 
@@ -83,33 +104,10 @@ Planned work that is decided but not yet scheduled into a build.
   Bots, NPCs, town crowd and sailors never get the article and stay dressed (BotClothesTests). Known limit: a save opened
   by an older server loses the article (that server does not know it) but the character is drawn dressed there.
 
-- **Both hook cells of the ship window: grappling hook and thrower fitted at once (player ghost35, rc11; proposal only,
-  the owner decides whether it is built; not rc12).** rc12 explains the second hook cell (OTHER2, ship equipment view 10
-  slot 7) with a tooltip: the server stores one hook or thrower per character (`Character.ShipHook`, `HookSlot` 6) and
-  fills nothing in slot 7. Sources for what slot 7 was in 0.70:
-  - 0.70 client `ini/window/interface_main.ini`: the layout comments name OTHER3 "hook (the only one)", OTHER2 "hook" and
-    OTHER1 "fishing net" (in Chinese).
-  - 0.70 client `ini/window/suspend/data/Suspend.ini`, the hover text of the auxiliary cells: ship auxiliaries such as a
-    fishing net, a mine or a grappling hook go there, only one article of each type.
-  - 17173 guide hhsj.17173.com/guide/06.htm (`research-070/items/equipment_rules.csv` equipment_slots): three auxiliary
-    cells (grapple, mine, tools).
-  - The 0.70 wiki files hooks and throwers together as boarding parts (`research-070/vcwiki/pages_read.csv`, "Ship
-    parts/Boarding").
-  - The research holds no BBO evidence either way.
-
-  Reading: slot 6 holds the one grappling hook, and slot 7 a second article of the same family (a thrower or a mechanical
-  hook) fitted at the same time. That fits the sources but none says it outright.
-
-  What it would take:
-  - **Save format:** a second fitted article and its wear (`ShipHookWear`) need new fields. Old saves load unchanged.
-    Open question: does a thrower saved today in slot 6 stay there or move to slot 7 on the first login?
-  - **Grappling stunt:** today a thrower in slot 6 throws instead of grappling (`GrappleStunt` / `FittedThrower`).
-    With both fitted, Grappling grapples, and the thrower needs its own sea-bar action (new client UI) or a route stunt.
-  - **Bots:** their sea combat rotation (`BotCombatSkills`) has to learn the second action.
-  - **Wear and repair:** two articles wear and are repaired.
-  - **Balance:** in sea PvP a captain can slow or burn a target and then board it in the same fight, which is a real gain
-    in power. NPC ships are unaffected.
-  - **Tests:** fitting, wear, repair, the stunt choice, bots, and an rc11 save with a hook and with a thrower.
+- **Auxiliary cells of the ship window: built (thrower beside the hook SHIP-14, 2026-12-25; three equal cells 2026-12-27).**
+  Grappling hook in cell 6; thrower, fishing net and mines, one of each, in any of cells 7-9 (ClientSession.AuxiliaryCells;
+  0.70 Suspend.ini gives the three cells one hover text). 0.70's text names grappling for these cells too: a second grappling
+  hook fitted at once is not built, it would be a gain in boarding [owner's decision].
 
 ## Open from the Soldier96 2026-12-18 report (ships & items lane)
 
@@ -216,6 +214,16 @@ Silver an hour from the drawings, simulated (200 duels a rank, 3 minutes to find
 With 1 minute to find a ship it is about 2.5 times as much, with 10 minutes about a third.
 ## The version after the big one
 
+- **Weapons that looked like another kind (done on `weapon-kinds-1227`, 2026-12-27; not in 0.3.1).** docs/research/item-model-audit.md,
+  "Weapons of another kind". *For the release notes, thanks to Soldier96:* "Some weapons looked like another kind of weapon. The Dragon
+  Edge was a gun, the Mutiple-tempered Falchion a sword, the Sword of Damocles and Pharaoh's Mace were falchions, and three of the
+  Dragon Sacred Swords wore a bayonet, a katana and a sabre. They now look like what they are, and so do the Gigantic Sword, the
+  Bayonet, the Giant Sword, the Espandon Sword and the Damascus Scimitar. Weapons you own change too; their values stay. The Dragon
+  Edge needs only one hand now."
+  *Models of our own, later:* the five Dragon Sacred Swords (the other dragon weapons have theirs; Flame, Green, Golden and Black borrow a
+  named or shop sword until then), and one each for Muramasa or the Mutiple-tempered Falchion, and for Pharaoh's Mace or the Hammer of
+  Thunder, which share a look. *Free for a later weapon:* the bone gun (icon 191463, model 4002540; BBO gives it to a level 110 gun)
+  and the rifle 191414 / 4002418.
 - **Prices of gathered goods (done on `fish-prices-1226`, owner's decision 2026-12-26).** Eleven fish, crops and Cold Iron, and the two
   hawsers of Sisal Hemp, had placeholder prices (`Generator.DecidedPrices.cs`; value ledger). *For the release notes:* "Merchants
   pay less for Anchovy, Cod, Herring, Mackerel, Electric Ray, Sturgeon, Cold Iron, Thymus, Sisal Hemp, Holy light leaves, Chamomile and
@@ -290,20 +298,53 @@ With 1 minute to find a ship it is about 2.5 times as much, with 10 minutes abou
   - "The masts and helms of Ship-building have a use: a shipwright fits a mast (+3 % sail health) and a helm (+3 % rate of turn) of your ship's level, free of charge, in port. They last until her next rebuild and are never needed for one."
   - Our own rule: no 0.70 source says what the finished parts were for. Price: twice the materials, before that a piece cost less than its timber and metal.
   - "The Level 9 Mast and Helm need Ship-building 81, between level 8 (71) and level 10 (91). The original list says 11, a typo."
+- **Numbers in the language's own form (open).** 1.234 in German, Spanish and Turkish, 1 234 in French. Client and server together, or not at all: a purse with
+  1.234 beside a server sentence with 1,234 is worse than the comma everywhere, which is what we have. The client's place is UiText.Money.
+- **Numbers in the server's sentences (done on `rebuild-list-2`).** They followed the Windows region of the machine the server runs on (100.000 on a German one, 100 000 on a Polish one);
+  the server now writes 100,000 everywhere (EmbeddedServer.StartAsync).
+- **Rebuild window, second round (done on `rebuild-list-2`).** Nearest yards by sailing time round the land (data/game/sea-distances.json, measured from the
+  charts by SeaDistancesTests) with the minutes; hulls whose texture alpha is a gloss mask no longer vanish in the ship pictures; a lighter ground behind ships;
+  thousands separators in the needs list. *For the release notes:* "When a yard can't build your ship's next level, it names the
+  nearest yards by sailing time, with about how many minutes. Dark hulls can be seen in the ship windows, and large numbers are easier to read."
+- **The rebuild list by port (done on `rebuild-list-next`).** Closes the point "per-port rebuild list". *For the release notes, thanks to Soldier96:*
+  - "The shipyard's rebuild window shows every ship that yard builds, all levels and all three classes, and you can look at each: values, price, materials and skills. Your ship still grows one level at a time. If the yard can't build her next level, the window names the nearest ones that can. Your ship's cannons are shown there too."
+- **Athens and the other starting ports build levels 1 to 4 (checked 2026-12-27, nothing to change).** A player (Cod) remembered 1 to 5. The Almanac 1.09
+  (ship_rebuild.csv) begins level 5 in Tripoli, Venice, Barcelona and Genoa, and BBO's own offer list in Athens Port (12 offers, session 814,
+  BBO-DeepResearch export/shipyard-models) ends at 4 in all three classes. Algiers and Lisbon have 3 to 6 there, Dakar and Zhigu 7 to 10, as ours.
 - **The six ports of the New World are six ports (2026-12-27, done on `fix-newworld-ports`, for 0.3.1).** They share scene group 1603, and
   every lookup by group found Cruz. Ports are now looked up by scene first (`GameplayData.PortOf`, `ShipyardOf`, `SamePort`; `Scenes` in
   economy.json and shipyards.json). A ship left there is still saved with the port "Cruz", so that an older program finds her, and with
-  her real port in `Berth`. Still by group: the bots that play as clients (OpenVCO.Bots, WorldAtlas.PortOf). *For the release notes:*
+  her real port in `Berth`. The bots and scripts that play as clients followed on `trade-routes-newworld` (WorldAtlas.PortOf), for the version after. *For the release notes:*
   "The six ports of the New World are six ports again. The game took them all for Cruz: no shipyard could rebuild a ship to level 11 or
   12, and all six had one dock and one market. Ships already docked there can be fetched in any of the six."
   Known fault for the same release text: "Known fault: the trade route window and its autopilot still treat the six ports of the New World
   as one, so a route can lead to the wrong one of them. Auto Navigate (Ctrl+N) finds the right port."
+  *For the release notes of the version after:* "Trade routes tell the six ports of the New World apart. Routes you saved keep the ports
+  you chose. Prices the window had noted for the six ports together are forgotten, and are noted again as you trade there."
 - **Profession outfits in shops, as an option (done on `outfit-vendors-1226`, owner's decision 2026-12-26).** Off by default; docs/outfit-vendors.md.
   *For the release notes, thanks to Soldier96:* "New option in the launcher: 'Profession outfits in shops'. It is off unless you choose
   it. Switched on, merchants in fourteen cities sell the outfits of the five professions for silver, at a high price, and other
   captains buy them too. Outfits you own stay yours when you switch it off again."
+- **More outfits and weapons in shops: hints, Athens and the smiths' weapons (done on `outfit-hints-1227`, client branch of the same
+  name, owner's decisions 2026-12-27).** docs/outfit-vendors.md. The option above has a new name for both; its key stays `OutfitVendors`,
+  so a player's choice survives. *Merge server and client together:* without the client's `PlainWeapons` the 17 weapons glow.
+  *For the release notes, thanks to Soldier96:* "The launcher's option for profession outfits is now called 'More outfits and
+  weapons in shops'. Merchants tell you whose outfits they sell and where to find your own, and Verne knows all the shops. The
+  tailor in Athens dresses every profession at level 25 and 35. Smiths sell 17 more weapons: levels 11 and 21 in Athens,
+  Istanbul and Alexandria, levels 51 and 61 in thirty other cities, one kind in each. They hit a little harder than the usual
+  shop weapon and cost more. The Battle-axe and the Breech-loading Gun are now sold in the New World too. All of it only with the
+  option on; what you bought stays yours."
 - **Profession outfits ask for their profession (done on `outfit-professions-1226`, owner's decision 2026-12-26).** docs/outfit-professions.md.
   *For the release notes, thanks to Lorântes:* "Outfits and hats of the five professions can now only be put on by their own
   profession; the tooltip says which one, in red when it is not yours. Quests offer you your own profession's piece. What you
   wear stays on until you take it off, and Verne in Athens exchanges the pieces of other professions in your bag for your own,
   free, once."
+- **Tests that sometimes fail.** All three failed once, in the full run of `d59e17e8` (2026-12-27), and passed in the repeats on `5cfc2e20`
+  and on the expeditions branch the same day. The cause of each is not known. Look again when one of them falls in another run.
+  - `SeaTrafficTests.Day_traffic_and_night_smugglers_sail_lanes_on_water_near_Athens` (line 192): `Assert.Contains() Failure: Filter not
+    matched in collection`. No smuggler of that night had a name beginning with "Crete".
+  - `SeaQuestBattleTests.A_weaker_captain_wins_with_his_allies_at_the_second_try_at_the_latest(id: 9631121, variant: "tier")` (line 416):
+    `the fleet without friends off Sicily (tier) not won at the second try: try 1: lost after 126 s, waves at 0/30 s, hull 1/6130, allies
+    afloat 0/0; try 2: lost after 135 s, waves at 0/30 s, hull 1/6140, allies afloat 0/0`.
+  - `OriginalClientAudit2Tests.A_provoked_monster_turns_to_face_the_player_and_follows_him_round` (line 175): `the crab did not follow the
+    player round (client heading 900)`.

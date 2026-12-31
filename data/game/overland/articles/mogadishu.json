@@ -1,0 +1,151 @@
+{
+  "Articles": {
+    "OVR12701": {
+      "Name": "The Caravan Leader's Sword",
+      "Like": "ZZB005104",
+      "Note": "Short, straight, with a grip of dark horn. There's grass in the sheath, so that it won't rattle. It's the quietest thing in the whole caravan.",
+      "Set": {
+        "Level": 5,
+        "NeedSkillLevel": 56,
+        "Binding": 1,
+        "AddAT": 84,
+        "AddHitRatio": 30,
+        "AddMaxHP": 300,
+        "AddDodgeRatio": 2
+      }
+    },
+    "OVR12702": {
+      "Name": "The Thorn Cutter",
+      "Like": "ZZB005020",
+      "Note": "A curved blade on a long grip. It was made for people who want to cut the bush and keep their arms.",
+      "Set": {
+        "Level": 5,
+        "NeedSkillLevel": 56,
+        "Binding": 1,
+        "AddAT": 100,
+        "AddHitRatio": 30,
+        "AddDamagePercent": 3,
+        "AddMaxHP": 300
+      }
+    },
+    "OVR12703": {
+      "Name": "The Cloth with the Blue Line",
+      "Like": "OVR428",
+      "Note": "White cotton in many folds, with two blue lines along the edge. In one place the thread has made a mistake. Whoever finds it knows that it's real.",
+      "Set": {
+        "Level": 5,
+        "NeedSkillLevel": 56,
+        "Binding": 1,
+        "AddDF": 115,
+        "AddMaxHP": 301,
+        "AddAT": 11,
+        "AddDodgeRatio": 36
+      }
+    },
+    "OVR12704": {
+      "Name": "The Guest's Turban",
+      "Like": "OVR473",
+      "Note": "Seven steps of thin cloth, wound by somebody who had till sunrise. It's got two dents in it, from something that isn't there any more.",
+      "Set": {
+        "Level": 5,
+        "NeedSkillLevel": 56,
+        "Binding": 1,
+        "AddDF": 33,
+        "AddMaxHP": 315
+      }
+    },
+    "OVR12706": {
+      "Name": "Recipe: The Covered Dish",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Rice, butter, and whatever the house has got. The lid's part of the recipe. Without it, it's only dinner.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12707": {
+      "Name": "Recipe: Evening Incense",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Resin, and one crumb of something grey. Don't ask where that comes from, and above all don't ask it at table.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12710": {
+      "Name": "Grain of Sweet Resin",
+      "Photo": 0,
+      "Price": 55,
+      "Note": "A yellow tear from a thorny tree. It's in no hurry. On hot coals it tells you everything at once.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12711": {
+      "Name": "Jar of Clear Butter",
+      "Photo": 0,
+      "Price": 60,
+      "Note": "Boiled down till it keeps. It'll go hard if it's offered to too many ships.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12712": {
+      "Name": "Strip of White Cotton",
+      "Photo": 0,
+      "Price": 85,
+      "Note": "A hand wide, close and smooth. It's been as far as Cairo, or it's going there.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12714": {
+      "Name": "Covered Dish",
+      "Photo": 191623,
+      "Price": 95,
+      "Heal": 710,
+      "Note": "Lift the lid, and you're somebody's guest. Think it over first. Then eat it while it's hot.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 5,
+        "UseCount": 1
+      }
+    },
+    "OVR12715": {
+      "Name": "Evening Incense",
+      "Photo": 0,
+      "Price": 240,
+      "Note": "One puts it on the coals when the day's over, and holds one's clothes over it. It lasts until somebody asks what it is.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 5
+      }
+    }
+  }
+}

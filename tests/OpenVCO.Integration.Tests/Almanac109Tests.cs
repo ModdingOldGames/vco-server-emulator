@@ -132,6 +132,9 @@ public sealed class Almanac109Tests
         JsonElement rules = Generated("treasures.json").GetProperty("Rules");
         Assert.Equal(0, rules.GetProperty("LandPieceMinLevel").GetInt32());
         Assert.Equal(1.0, rules.GetProperty("LandPieceDropPercent").GetDouble());
+        Assert.Equal((60, 4.4, 4), (rules.GetProperty("LandPieceHighLevel").GetInt32(), rules.GetProperty("LandPieceHighPercent").GetDouble(), rules.GetProperty("LandPieceAmount").GetInt32()));
+        // owner 2026-12-30: two groups with a chance of their own (BBO: Pyramid 8 of 357 parcels; level 60 and up 17 of 385)
+        Assert.Equal([2.0, 4.4], rules.GetProperty("LandPieceKinds").EnumerateArray().Select(k => k.GetProperty("Percent").GetDouble()));
 
         string noCashShop = File.ReadAllText(Path.Combine(TestEnvironment.RepositoryRoot, "data", "game", "no-cash-shop.json"));
         var drops = Rows("almanac_apply.csv").Where(r => r["target"] == "drop").ToList();
@@ -142,7 +145,8 @@ public sealed class Almanac109Tests
             var loot = Loot(table);
             Assert.All(spawns.Where(m => m.GetProperty("Name").GetString() == row["key"]), m =>
             {
-                Assert.Equal(table, m.GetProperty("Loot").GetString());
+                // an added strong monster has its kind's table with BBO's lower chance of weapons (MonsterDensity070.FurtherLoot)
+                Assert.Contains(m.GetProperty("Loot").GetString(), new[] { table, table + ":further" });
                 Assert.Contains(Cite, m.GetProperty("Source").GetString());
             });
             if (row["old"].Length > 0)

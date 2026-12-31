@@ -146,6 +146,10 @@ public sealed partial class ClientSession
         return grid == null ? [(x, z)] : PlanRoute(x, z, fromX, fromZ, grid);
     }
 
+    /// <summary>The point itself, or the nearest one of the open sea when it lies ashore or in a pocket of water cut off from it.</summary>
+    internal static (float X, float Z) OnMainWater(NavGrid grid, float x, float z)
+        => InMainWater(grid, x, z) ? (x, z) : NearestMainWater(grid, x, z, EscapeCells) ?? (x, z);
+
     private static List<(float X, float Z)> PlanRoute(float x, float z, float fromX, float fromZ, NavGrid grid)
     {
         // A destination off the scene's water (past the edge of the walk patch, where the original scene ends) is brought
@@ -252,6 +256,8 @@ public sealed partial class ClientSession
                         if (wait > 0) delay = TimeSpan.FromMilliseconds(wait);
                         else if (_chords.Count > 0)
                         {
+                            // a fight began while she was being brought round beside land: on at her own rate of turn
+                            if (Math.Abs(_chords.Peek().Turn) > ShipTurnRate && AtSeaWar && ResumeManoeuvre()) return;
                             // the next chord goes out a little before this one ends, so neither client stops the ship
                             // between two chords while the packet is on its way (the original client stands at a leg's end)
                             float left = Mover.SecondsLeft;
@@ -321,12 +327,17 @@ public sealed partial class ClientSession
             DecelerationSeconds = WorldSettings.ShipDecelerationSeconds,
             TurnAccelerationSeconds = WorldSettings.ShipTurnAccelerationSeconds,
             TurnDecelerationSeconds = WorldSettings.ShipTurnDecelerationSeconds,
+            Wind = AtSea ? heading => WindSpeed(1f, heading) : null,
         };
+
+    /// <summary>In a fight at sea, or in waters made for one: hunted, shot at, firing, in a battle copy or an arena round. There
+    /// the bow turns at the ship's own rate only.</summary>
+    private bool AtSeaWar => SeaFighting || InSeaBattle || InSeaCopyBattle || ArenaDirectory.Of(Context).RoundOn(this);
 
     /// <summary>
     /// Sails a route as a manoeuvre (ShipManeuver): arcs at the ship's rate of turn, way gathered and lost, sent as short
-    /// straight chords. Every chord must stay on the sea mask (a wide arc near a coast is tried again with twice and four
-    /// times the rate, i.e. a tighter circle); false when none fits, and the route is sailed as straight legs.
+    /// straight chords. Every chord must stay on the sea mask (a wide arc near a coast is tried again slower, i.e. a tighter
+    /// circle at the same rate); false when none fits, and the route is sailed as straight legs.
     /// </summary>
     private bool StartManoeuvre(List<(float X, float Z)> legs, bool automatic)
     {
@@ -335,7 +346,9 @@ public sealed partial class ClientSession
         int heading = Mover.HeadingNow();
         if (!automatic && (MathF.Abs(legs[0].X - x) > 1e-3f || MathF.Abs(legs[0].Z - z) > 1e-3f))
             OnCourseChanged(Mover.Heading, ShipManeuver.Tenths(Math.Atan2(legs[0].X - x, legs[0].Z - z)));
-        List<ManeuverLeg>? plan = PlanManoeuvre(MovementGrid, x, z, heading, legs, ManoeuvreSettings());
+        ManeuverSettings settings = ManoeuvreSettings();
+        if (!AtSeaWar) settings.HarbourTurn = WorldSettings.ShipHarbourTurn;
+        List<ManeuverLeg>? plan = PlanManoeuvre(MovementGrid, x, z, heading, legs, settings);
         if (plan == null || plan.Count == 0) return false;
         foreach (ManeuverLeg chord in plan.Skip(1)) _chords.Enqueue(chord);
         SailChord(plan[0], chained: false);
@@ -345,19 +358,12 @@ public sealed partial class ClientSession
     }
 
     /// <summary>The chords a ship at (x, z) with her bow on heading sails along the route legs: every chord stays on the
-    /// mask (a wide arc near a coast is tried again with twice and four times the rate of turn); null when none fits (the
+    /// mask (a wide arc near a coast is tried again slower: <see cref="ShipManeuver.PlanInside"/>); null when none fits (the
     /// legs are then sailed straight). Unchecked when the ship is off the mask.</summary>
     public static List<ManeuverLeg>? PlanManoeuvre(NavGrid? grid, float x, float z, int heading, List<(float X, float Z)> legs, ManeuverSettings settings)
     {
         Func<float, float, float, float, bool>? clear = grid != null && grid.IsWalkable(x, z) ? grid.LineOfSight : null;
-        int rate = settings.TurnRate;
-        foreach (int factor in new[] { 1, 2, 4 })
-        {
-            settings.TurnRate = Math.Min(3600, rate * factor);
-            List<ManeuverLeg>? plan = ShipManeuver.Plan(x, z, heading, legs, settings, clear);
-            if (plan != null) return plan;
-        }
-        return null;
+        return ShipManeuver.PlanInside(x, z, heading, legs, settings, clear);
     }
 
     /// <summary>The legs of a move from (fromX, fromZ) to (x, z) on a mask, as MoveTo plans them (straight, routed round
@@ -368,9 +374,8 @@ public sealed partial class ClientSession
     private void SailChord(ManeuverLeg chord, bool chained)
     {
         if (Mover == null) return;
-        // the wind on the chord's course (SeaWind)
-        if (AtSea && (MathF.Abs(chord.ToX - chord.FromX) > 1e-4f || MathF.Abs(chord.ToZ - chord.FromZ) > 1e-4f))
-            chord = chord with { Speed = WindSpeed(chord.Speed, ShipManeuver.Tenths(Math.Atan2(chord.ToX - chord.FromX, chord.ToZ - chord.FromZ))) };
+        // (the wind is in the chord's speed already: ManeuverSettings.Wind. Put on here, a fair wind shortened the arc's time
+        // but not its angle, so the ship turned up to 23 % faster than her rate and the bow jumped at every chord's end)
         (float fromX, float fromZ) = Mover.Begin(chord, chained);
         int heading = Mover.HeadingNow();
         Send(ScenePackets.PlaceObject(ProtocolConstants.SelfObjectId, fromX, Height, fromZ, chord.ToX, chord.ToZ, chord.Speed, 0, heading, chord.EndHeading, chord.Turn), "(sail)");

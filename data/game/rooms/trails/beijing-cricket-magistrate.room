@@ -1,0 +1,60 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1995222 beijing-cricket-magistrate trail
+state fight copy off|on|won
+state way1 copy off|warn|on
+state way2 copy off|warn|on
+state way3 copy off|warn|on
+state way4 copy off|warn|on
+place entrance 0 -0.07 -29 0 0
+place packmaster 2.6 0.02 -18 -15 0
+place fang -3.4 0.02 6.2 165 0
+place judge 0.4 0.02 8 185 0
+place foe1 -2.6 0.02 8.6 170 0
+place foe2 4.4 0.02 6.4 215 0
+place foe3 -5 0.02 1.6 110 0
+place foe4 5.8 0.02 0.4 250 0
+place way1 -2.8 0.02 3.2 0 0
+place way2 3.4 0.02 2.6 0 0
+place way3 0.4 0.02 5.6 0 0
+place way4 0.4 0.02 -1.6 0 0
+trigger scales use -0.6 0.02 9.9 1.3 - - keep - - look -
+trigger pots use -8.4 0.02 3.4 1.5 - - keep - - look -
+block jars 11.403 -6.204 0.72 0.72 0 -0.48 3.02 -
+block box 0 20.6 7.5 3 180 -0.98 3.82 -
+block box -15.8 5 7 2.5 90 -0.98 3.12 -
+block box 15.8 5 7 2.5 270 -0.98 3.12 -
+block box -7.6 -9.4 5.5 0.18 0 -1.08 2.52 -
+block box 7.6 -9.4 5.5 0.18 0 -1.08 2.52 -
+block box -2.05 -9.4 0.4 0.5 0 -0.88 3.22 -
+block box 2.05 -9.4 0.4 0.5 0 -0.88 3.22 -
+block box 1.2 11.9 1.3 0.425 180 -0.18 1.2 -
+block lathe 2.4 9.2 0.63 0.63 0 -0.58 0.76 -
+block lathe 2.4 9.2 0.63 0.63 30 -0.58 0.76 -
+block lathe 2.4 9.2 0.63 0.63 60 -0.58 0.76 -
+block block -9.6 4.4 3.9 0.275 90 -0.48 0.82 -
+block box -9.3 9.6 0.65 0.375 115 -0.5 0.62 -
+block willow -20 -14 0.4 0.4 0 -0.48 3.02 -
+block willow 19 -16 0.36 0.36 0 -0.49 3.01 -
+block willow 22.646 23.771 0.307 0.307 0 -0.503 2.997 -
+block willow 6.625 -38.816 0.417 0.417 0 -0.522 2.978 -
+block willow 11.089 27.606 0.368 0.368 0 -0.48 3.02 -
+block willow -35.837 -14.212 0.337 0.337 0 -0.504 2.996 -
+block willow -40.544 -1.179 0.423 0.423 0 -0.521 2.979 -
+block willow 27.834 -30.907 0.42 0.42 0 -0.52 2.98 -
+block broadleaf 18.249 41.039 0.259 0.259 0 -0.494 3.006 -
+block broadleaf 20.451 40.242 0.259 0.259 0 -0.494 3.006 -
+block broadleaf 29.568 -18.997 0.211 0.211 0 -0.51 2.99 -
+block broadleaf 30.157 -17.181 0.211 0.211 0 -0.51 2.99 -
+block broadleaf -34.42 26.299 0.25 0.25 0 -0.53 2.97 -
+block broadleaf -34.65 24.048 0.25 0.25 0 -0.53 2.97 -
+block broadleaf 41.07 -8.59 0.238 0.238 0 -0.515 2.985 -
+block broadleaf 43.219 -8.509 0.238 0.238 0 -0.515 2.985 -
+block broadleaf -18.112 38.199 0.243 0.243 0 -0.52 2.98 -
+block broadleaf -18.47 36.035 0.243 0.243 0 -0.52 2.98 -
+block pine-old -39.31 17.048 0.371 0.371 0 -0.51 2.99 -
+block pine-old -22.753 -36.102 0.403 0.403 0 -0.5 3 -
+block pine-old 38.617 6.691 0.397 0.397 0 -0.51 2.99 -
+block closed 9.75 -2.25 0 0.5 0 -0.98 0.62 -
+block closed 10.25 3.5 0 0.75 0 -0.98 0.62 -
+block closed 11.25 3.75 0 0.5 0 -0.98 0.62 -
+ground -40 -38 0.5 161 153 7ZxNkts2EIUJjitZ+gjJEbK3L5I4VfFN4qPlKDlCllllUhJJoF//AKAEkirXe3bNSCAJfmp0NxrgzMxTRSlsdI6k5f98f3P/ury0yqcs/3Xf0WXdhEtzOXTvMKUETebehvD2RZ21deBdadpSjVAgrhdawIohpAnFvcXNysXzrX1u2el+lvcBytsb4W7AlpUbWrxqO1fe35rXAFZv0EPYgbiacBtEvDC/TUcBBscWlxeExkPydeKshwD3DfLcSCYqamVj2gmYDznniKa5HcQu4JojpJFXQHHKXAGECO3Cn5upThlQemXqAJRuE9pINzc+hwLEFCW9sA2onNgBNEc257wPVDMJIiAk/wDwxtcP6Hl3ngd7AcEFMUqWGSSlN2nlPsCq/5UbhUOsZosEtpf2Sxbwg70pTI32hpBzVCURRYk/FecrFyu3ABVhALjOt9tRW+rM3YTiQmHCHsCKttGp1WKmq+2GCOkGybOAMPqlDpvlTOZ0llpZJg9ymtJbigBbhLrKQsDqlJI6griMsMiDCFgj1D4EdLrKAzfVV5dR2A8oPMsmBq2tGs+JugIYRvHjgNilD1hWDPOUpA9awKiHNqAqFkSE+hMonOvEcGEL8o0LWKqFFqDsW3l2smdl+6lDuooICHUQb3m6F1AVxOa0bYyFS5TQ8UPOdgIGuAPGedABFBdOFUDIjZh2cFbqAsQ8uFpQl7nqU6cQUNtJrrRzMmgAFg9aCQFQXxuY8DzACQFlzkvdgNtJdUCfRNVbOgbdW9UCTESYOrqRqFomLh6SGSqRz3L/HokIVkNYIhj9FDPMukUQAZZ4MRN6BGakIMC0mBFlaeAMZnU7yrVBU1ivYcVvUqDctzN3gTzY4NtDKK7N3hYBmr71PFIBlK5UNXT1+hWxChh2XQU0I7Sb0BvR/EWUVJWOYXqJ8aJ6Yj+iWxd6Ha8LYz3X6QQBPTwEqLKBHl53gZ4bZY0ok99IPtVnNTt5zmmKMDkkY/iw0/QgIBR7aTAfTm4xopt/5gjw+fjYbURVc6+AaxjPAeAgvi5CJ5ScMc6DUdLrCD742Kqs00kNZnAdxk6uH8MXz3P22PYIR2fC2e1lGF+TUAPmL1XCgXyqbyxu0YS4VEJcG8ODCXP5AY1gQq9MREDby0hCtxVHTvKhR7aL5XGEOGCOhwJmJjwW0PiggtsGEJYo5fsJgNq/bYyYElmCOo+IDyKEhZ4a36XgElwi8ZSF28GEagmNQXwHUovQR5YdIwjbgJuuIRRZ7ZUAM6EMjA7Ak02o3ukS4FJAoPHqRIdmWG3aJbsWtUWeB3gaoqnv/VkOXp9KiPW9t6Bz3o2s8JtKO/jMbHeGZOR2zV6q6Dpcnat5kPeo5zjpFXiP1Br5WHnPIyrnqkXo1YDwxL1UkC8CeNvcNIsq2Ko5R/gUaIp++hLWwGcD3v+5OU/Vs5cCBtOGo7LZdTIgQFXufzLg4oRmE6MOeCYfAvYUKxcA4uPc/GU9vC7U55cEdHaSLgNUG5YWsJQylwDmRCMBnRQ+XwmY4SpbWCveiYB3OgTU25RXA66IDqC7DLgIcN3MUgWzAbwdbf0w/mGAECPLjojzqOHsGNGJMAK8LE9HgMvT+LUZqoizXTAC3A6a/YVrALGece+fy4hTtwh9QAdA+uAlgOqhkb+nlbPQFYBGs/zpLfH9bD5hP++YMerYXYXfpunXNmCFcBNgDjRgP2B+XaE7YO+yEzBC9HZYxzpgN6B6SGdQjsHrA9RofkTLb6ertVU9lu/rHw9cBEaMNqsf5vusGz499zjCblk/Dbj+cPzbdHv1thfQPG+yPxcwjwHcMD89+cTOAj6Xn4cCBhPLIMDfv+wH1CiL+Q4CvOsVAZUGAC7foAy8Pk2Xt6Z+fSVAePh0VJU1DRhjrFbPr6MRSL+HVWh+cQ2hmXlxPoZidX5BQLtiejVAZb35BfkuJdwiQm2bexNJvJg/Fk89BquUrJX9kMPx8r2yAW9JsPHru0cTetEq+VRuVovj4xFNVQq/a7P5pbsyhvfz8XzmaTb+jlawQM5vjiFUiyO4iVPxh6Y8agaUBYG5vwuo4OQcfQCgtzIqt7GljIe4vTyC0F+5QSY0f6YiRDxgkIOV5XbrcHRLRjdl4nwkHw4m/Ai3sKKqv4wPzkfyRd0v6O68XF6OJnT59vWuM87IYS6pBTcDiw3SpYQCDcsq0X8HIZKMQ4TMbFYeKst4t0vK1qJ+GEGISGYewZJ1jVUwZzmwZaORhLoQ1YBuz/A3Z0Q4OYDPEppCWfpgX8cKEPLn0/nGFvKV7FZpio5sH/HREtFZCXnrtj66cHUCAzGP5dtZyAfLJ+UqnYwYtwfxSe+zWbLO5TV1jm/0u191wOAsm2cfB8xJcCdg0FG3IsDAgPFHjiM+JBIHzMaZR2X3hkyD12VMqADjBUPcTxjEDQO6iA3CRg2n8Z0yqgLoD1aTUM56GhAW2bLAM8r1cWoG22ZGLGzbgCL20YmVSwdzv5z1ws+Qv0GF2AisSgsi1YbfGesq4KYuwji0DVK0ooXz64CeB3YlT7epL6a1l3YAogfunx5rVHo0a1nNuXL2hrdO6NE0of2k3TahLEsKYX3i8/JL2xHcmG6b0Pw10Bqg8Arndo4jiDP9fYNuwNUH9Vrf5VtfoQkrkygsdvYAFnPsLEUoiqIoiqIoiqIoiqIoiqIoiqIoiqIoiqIoiqIoiqIoiqIoiqIoiqIoiqIoiqIoiqIoiqIoiqIoiqIoiqIoiqIoiqIoiqIoihqr9yf04zRNH7C7v29t03fY9u2FWNjGNrY91/ZXZ9tLMP/z0/Lu349sO6Ht89C2X5y2n522rw7L19TH/BHbUKLth842e+03t7/Xafvv/f3P77Wt1wZs+z7b3p/Q/w==

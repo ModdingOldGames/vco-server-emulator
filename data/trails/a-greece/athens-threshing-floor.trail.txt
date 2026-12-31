@@ -1,0 +1,96 @@
+# Athens camp, The Threshing Floor: a round paved place on a hilltop, dusk, a fire
+use ../pieces.txt
+trail 1991030 athens-threshing-floor
+title The Threshing Floor
+size 44 44
+seed 6163
+climate mediterranean
+hour 19.2
+haze 0.22
+music 1006_1.ogg
+sound SE4058 0 8 40
+hills 0.3 10
+hump 0 4 24 4
+far 24
+level 0 4 8 soft=4
+layer turf SCENE/mahs027.bmp metres=5
+layer earth SCENE/JQ005.bmp metres=2.6 patch=8,0.35
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.75,1.15 side=yes
+layer paving SCENE/floor_tile_stoneIrregular.bmp metres=3
+spot paving 0 4 5.4
+path 3 : -5 -26 | -4 -17 | -1 -9 | 0 -2 | 0 2
+set kerb0 0.00 10.00 turn=0
+  box SCENE/JQ004.bmp 0 -0.3 0 1.75 0.62 0.28 rough=0.04 metres=2
+end
+set kerb1 1.85 9.71 turn=18
+  box SCENE/JQ004.bmp 0 -0.3 0 1.75 0.62 0.28 rough=0.04 metres=2
+end
+set kerb2 3.53 8.85 turn=36
+  box SCENE/JQ004.bmp 0 -0.3 0 1.75 0.62 0.28 rough=0.04 metres=2
+end
+set kerb3 4.85 7.53 turn=54
+  box SCENE/JQ004.bmp 0 -0.3 0 1.75 0.62 0.28 rough=0.04 metres=2
+end
+set kerb4 5.71 5.85 turn=72
+  box SCENE/JQ004.bmp 0 -0.3 0 1.75 0.62 0.28 rough=0.04 metres=2
+end
+set kerb5 6.00 4.00 turn=90
+  box SCENE/JQ004.bmp 0 -0.3 0 1.75 0.62 0.28 rough=0.04 metres=2
+end
+set kerb6 5.71 2.15 turn=108
+  box SCENE/JQ004.bmp 0 -0.3 0 1.75 0.62 0.28 rough=0.04 metres=2
+end
+set kerb7 4.85 0.47 turn=126
+  box SCENE/JQ004.bmp 0 -0.3 0 1.75 0.62 0.28 rough=0.04 metres=2
+end
+set kerb8 3.53 -0.85 turn=144
+  box SCENE/JQ004.bmp 0 -0.3 0 1.75 0.62 0.28 rough=0.04 metres=2
+end
+set kerb11 -1.85 -1.71 turn=198
+  box SCENE/JQ004.bmp 0 -0.3 0 1.75 0.62 0.28 rough=0.04 metres=2
+end
+set kerb12 -3.53 -0.85 turn=216
+  box SCENE/JQ004.bmp 0 -0.3 0 1.75 0.62 0.28 rough=0.04 metres=2
+end
+set kerb13 -4.85 0.47 turn=234
+  box SCENE/JQ004.bmp 0 -0.3 0 1.75 0.62 0.28 rough=0.04 metres=2
+end
+set kerb14 -5.71 2.15 turn=252
+  box SCENE/JQ004.bmp 0 -0.3 0 1.75 0.62 0.28 rough=0.04 metres=2
+end
+set kerb15 -6.00 4.00 turn=270
+  box SCENE/JQ004.bmp 0 -0.3 0 1.75 0.62 0.28 rough=0.04 metres=2
+end
+set kerb16 -5.71 5.85 turn=288
+  box SCENE/JQ004.bmp 0 -0.3 0 1.75 0.62 0.28 rough=0.04 metres=2
+end
+set kerb17 -4.85 7.53 turn=306
+  box SCENE/JQ004.bmp 0 -0.3 0 1.75 0.62 0.28 rough=0.04 metres=2
+end
+set kerb18 -3.53 8.85 turn=324
+  box SCENE/JQ004.bmp 0 -0.3 0 1.75 0.62 0.28 rough=0.04 metres=2
+end
+set kerb19 -1.85 9.71 turn=342
+  box SCENE/JQ004.bmp 0 -0.3 0 1.75 0.62 0.28 rough=0.04 metres=2
+end
+set fire 0 5
+  prop 4000628 0 0 scale=0.7 block=no
+  lamp flames 0 0.15 0 0.6 1
+  lamp fire 0 0.8 0 9 1.3
+  lamp smoke 0 0.9 0 0.9 0.7
+end
+set cart -8.4 5.6 turn=70
+  prop 4002036 0 0
+end
+prop 4000572 2.6 7.4 turn=60 scale=1.6 block=no
+prop 4000572 -2.6 7.2 turn=130 scale=1.6 block=no
+prop 4000554 3.6 5.4
+prop leafy 8.6 9.6 scale=0.42
+rocks SCENE/JQ008.bmp 24 0.3 1.3 0 0 22 keep=1 metres=1.6
+scatter leafy 16 0 0 30 beyond=13 keep=3.5 apart=4.5 size=0.24,0.38 tint=1.0,1.0,0.82
+scatter pine,pine-tall,pine-broad 28 0 0 60 beyond=22 keep=4 apart=5 steep=0.8 size=0.6,1.05
+scatter 4000553,4000548,4000549 60 0 0 22 keep=2 apart=1 size=0.45,0.85 block=no
+grass 4 1.6 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=paving,path,earth,cliff patch=6,0.6 tint=1.1,1.03,0.8
+place entrance -4 -17 12
+place packmaster -2 2.2 60

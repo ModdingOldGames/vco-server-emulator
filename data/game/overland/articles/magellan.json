@@ -1,0 +1,112 @@
+{
+  "Note": "Articles of the country behind Magellan Supply Station, all our own (reborn additions, docs/design/expeditions.md 6). Like: the 0.70 article whose values it takes; Set lays ours over them.",
+  "Articles": {
+    "OVR14601": {
+      "Name": "The Casting Vote",
+      "Like": "IDName00003578",
+      "Note": "A wheel lock pistol, dull from the sea air. Somebody's scratched Aye on one side of the grip, and nothing on the other. It's always been on its owner's side, and it's always been in the minority.",
+      "Set": {
+        "NeedSkillLevel": 108,
+        "Binding": 1,
+        "AddAT": 366,
+        "AddHitRatio": 61,
+        "AddMaxHP": 520,
+        "AddCritical": 1
+      }
+    },
+    "OVR14602": {
+      "Name": "Sword with a Whalebone Grip",
+      "Like": "IDName00000389",
+      "Note": "Plain steel, and a grip the grey-yellow of old bone. It's never quite dry. When the tide goes out, one has the feeling that it's pulling a little.",
+      "Set": {
+        "NeedSkillLevel": 108,
+        "Binding": 1,
+        "AddAT": 274,
+        "AddHitRatio": 61,
+        "AddMaxHP": 520,
+        "AddCritical": 1
+      }
+    },
+    "OVR14603": {
+      "Name": "The Wind Cloak",
+      "Like": "IDName00000756",
+      "Note": "Skins of the guanaco, sewn so closely that one has to look for the seam with a fingernail. The painting is for the others. The fur is for you.",
+      "Set": {
+        "NeedSkillLevel": 108,
+        "Binding": 1,
+        "AddDF": 260,
+        "AddMaxHP": 1780,
+        "AddDodgeRatio": 94,
+        "AddAT": 11
+      }
+    },
+    "OVR14604": {
+      "Name": "Hat with a Brown Cord",
+      "Like": "OVR478",
+      "Note": "One ties it under the chin, or one buys a new one every day. The cord goes round to the left, twice, and both ends have been bound with thread.",
+      "Set": {
+        "NeedSkillLevel": 108,
+        "Binding": 1,
+        "AddDF": 90,
+        "AddMaxHP": 2150,
+        "AddDodgeRatio": 7
+      }
+    },
+    "OVR14605": {
+      "Name": "Recipe: Mussels from the Embers",
+      "Photo": 190130,
+      "Price": 3000,
+      "Note": "Lay them on a flat stone, and the stone in the embers. They open one after another, with a small sigh. Whoever's sitting nearest gets the next one. For ships that have no mussels: any fish will do, but it doesn't sigh.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14606": {
+      "Name": "Recipe: Bark Tea",
+      "Photo": 190130,
+      "Price": 3000,
+      "Note": "Bark that bites the tongue, boiled until the water is brown. Where that tree doesn't grow, take lemon and pepper, and honey for those who pull too many faces.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14612": {
+      "Name": "Mussels from the Embers",
+      "Photo": 170211,
+      "Price": 2160,
+      "Heal": 2160,
+      "Note": "They taste of smoke and of the sea. One moves up a little nearer without noticing it.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR14613": {
+      "Name": "Bark Tea",
+      "Photo": 170213,
+      "Price": 3240,
+      "Sp": 648,
+      "Note": "It burns, first on the tongue and then behind the ears. Whoever pulls a face over it is going to live.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

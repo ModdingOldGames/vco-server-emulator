@@ -24,17 +24,26 @@ public static class CombatRules
         return Math.Max(1, taken * (100 + percent) / 100);
     }
 
+    /// <summary>The same with what worn gear takes off (GearEffects.Reduction): it multiplies with the buffs' share, and both together
+    /// stay under the same MaxDamageReducePercent.</summary>
+    public static int Taken(int taken, int percent, int gear)
+    {
+        if (gear <= 0) return Taken(taken, percent);
+        long left = Math.Max((100L + Math.Max(percent, -MaxDamageReducePercent)) * (100 - gear), (100L - MaxDamageReducePercent) * 100);
+        return (int)Math.Max(1, taken * left / 10000);
+    }
+
     public static int HitPercent(CombatRuleSet rules, int hit, int dodge)
         => Math.Clamp(hit - dodge, Math.Clamp(rules.HitFloorPercent, 0, 100), 100);
 
     public static bool Hits(CombatRuleSet rules, int hit, int dodge) => Chance(HitPercent(rules, hit, dodge));
 
-    public static int Damage(CombatRuleSet rules, int attack, int defence, int percent = 100, double spreadScale = 1)
+    public static int Damage(CombatRuleSet rules, int attack, int defence, int percent = 100, double spreadScale = 1, Random? dice = null)
     {
         attack = Math.Max(1, attack);
         defence = Math.Max(0, defence);
         double raw = Raw(rules, attack, defence);
-        double spread = 1.0 + (Random.Shared.NextDouble() * 2.0 - 1.0) * Math.Max(0, rules.DamageSpreadPercent) * Math.Max(0, spreadScale) / 100.0;
+        double spread = 1.0 + ((dice ?? Random.Shared).NextDouble() * 2.0 - 1.0) * Math.Max(0, rules.DamageSpreadPercent) * Math.Max(0, spreadScale) / 100.0;
         return Math.Max(1, (int)Math.Round(raw * spread * percent / 100.0));
     }
 
@@ -74,9 +83,30 @@ public static class CombatRules
     public static int MonsterHit(CombatRuleSet rules, MonsterDefinition monster)
         => monster.Hit > 0 ? monster.Hit : rules.MonsterHitBase + rules.MonsterRatingPerTier * monster.Level;
 
-    /// <summary>Milliseconds between a monster's blows: its own entry in MonsterAttackMillisecondsByName, else the common rate.</summary>
+    /// <summary>Milliseconds between a monster's blows: its own interval (MonsterDefinition.BlowEveryMs, as it is: an expedition enemy), else its
+    /// entry in MonsterAttackMillisecondsByName or the common rate, at the pace players have (MonsterBlowPace).</summary>
     public static int MonsterAttackMilliseconds(CombatRuleSet rules, MonsterDefinition monster)
-        => Math.Max(500, rules.MonsterAttackMillisecondsByName.TryGetValue(monster.Name, out int own) && own > 0 ? own : rules.MonsterAttackMilliseconds);
+        => monster.BlowEveryMs is > 0 and int every ? Math.Max(500, every)
+            : MonsterBlowPace(rules, Math.Max(500, rules.MonsterAttackMillisecondsByName.TryGetValue(monster.Name, out int own) && own > 0 ? own : rules.MonsterAttackMilliseconds));
+
+    /// <summary>The pace of a set interval on the one-second monster timer as players had it before the due time was carried on
+    /// (CombatRuleSet.MonsterLivePace): up to the next whole second, a whole second plus MonsterBlowSlipMilliseconds. Pets too.</summary>
+    public static int MonsterBlowPace(CombatRuleSet rules, int set)
+    {
+        if (!rules.MonsterLivePace || set <= 0) return set;
+        int whole = (set + 999) / 1000 * 1000;
+        // the slip measured on a quiet computer (27/28 Dec): 1000 -> 1415 ms, 2000 -> 2522 ms; at most 40 % of the set interval
+        return set % 1000 == 0 ? whole + Math.Min(Math.Max(0, rules.MonsterBlowSlipMilliseconds), set * 40 / 100) : whole;
+    }
+
+    /// <summary>A break longer than this between the due time and the blow starts the rhythm afresh: one tick of the monster timer and
+    /// half a tick of lateness (a blow that waited for the next tick is no break).</summary>
+    public const int BlowBreakMilliseconds = 1500;
+
+    /// <summary>When the next blow is due after one at now: the due time carried on by the interval, so a late timer costs no blows on
+    /// average; after a break (the blow came more than a tick after it was due: it walked, was stunned, had nobody) afresh from now.</summary>
+    public static long NextBlowAt(long due, long now, int interval)
+        => due > 0 && now >= due && now - due <= BlowBreakMilliseconds ? due + interval : now + interval;
 
     public static int MonsterDodge(CombatRuleSet rules, MonsterDefinition monster)
         => monster.Dodge > 0 ? monster.Dodge : rules.MonsterDodgeBase + rules.MonsterRatingPerTier * monster.Level;
@@ -156,8 +186,36 @@ public static class CombatRules
 
     public static int TurnRate(ShipRules rules, int turning, int hull, int hullMax, int bonusPercent = 0)
     {
-        float damage = hullMax <= 0 ? 1f : Math.Clamp((float)hull / hullMax, 0f, 1f);
-        float factor = rules.WreckedTurnFactor + (1f - rules.WreckedTurnFactor) * damage;
-        return Math.Clamp((int)(turning * rules.TurnRatePerPoint * factor * (100 + bonusPercent) / 100f), 30, 1800);
+        return Math.Clamp((int)(turning * rules.TurnRatePerPoint * TurnFactor(rules, hull, hullMax) * (100 + bonusPercent) / 100f), 10, 1800);
+    }
+
+    /// <summary>Hull damage of a ram: the rammer's speed x her whole hull / 75 (BBO: 102 of 103 of a captain's rams within one
+    /// point, ram power 20, stunt rank 1; the raiders' 29 / 59 / 101 at ranks 1-3 fit it too; docs/bbo-sea-1229.md). No sail
+    /// damage, no casualties and no recoil on the rammer.</summary>
+    public static int RamHull(float speed, int hullMax)
+        => Math.Max(1, (int)Math.Round(Math.Clamp(speed, 0f, RamSpeedMost) * Math.Max(0, hullMax) / 75f));
+
+    /// <summary>The most speed that counts in a ram: the fastest ship measured on BBO, before the wind (13.3). Our own ships sail up to 22, and
+    /// without a limit one blow would sink a ship of their level [our limit].</summary>
+    public const float RamSpeedMost = 13.3f;
+
+    /// <summary>A pirate's ram: the same rule, at most NpcRamHullPerLevel a level of hers, times 1 + speed / 10. Up to rank 5 both are
+    /// alike; no ram of a higher rank was seen on BBO, and by the rule alone their great hulls would strike three times as hard as
+    /// before [our limit].</summary>
+    public static int NpcRamHull(float speed, int hullMax, int level)
+        => Math.Min(RamHull(speed, hullMax), Math.Max(5, (int)Math.Round(NpcRamHullPerLevel * Math.Max(1, level) * (1f + speed / 10f))));
+
+    public const float NpcRamHullPerLevel = 3f;
+
+    /// <summary>What a captain's ship takes of a ram, by a pirate or another captain: at most half her whole hull, so that no single
+    /// blow sinks a whole ship however big the rammer [our limit].</summary>
+    public static int RamOnCaptain(int hull, int targetHullMax) => Math.Min(hull, Math.Max(1, targetHullMax / 2));
+
+    /// <summary>Share of the rate of turn left with this much hull: 1 whole, WreckedTurnFactor at 0 (BBO: 0.7 + 0.3 x hull
+    /// share, 7,606 of 7,627 reports of damaged ships; docs/bbo-sea-1229.md).</summary>
+    public static float TurnFactor(ShipRules rules, int hull, int hullMax)
+    {
+        float left = hullMax <= 0 ? 1f : Math.Clamp((float)hull / hullMax, 0f, 1f);
+        return rules.WreckedTurnFactor + (1f - rules.WreckedTurnFactor) * left;
     }
 }

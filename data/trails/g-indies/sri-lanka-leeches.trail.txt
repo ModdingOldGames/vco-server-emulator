@@ -1,0 +1,112 @@
+# Sri Lanka 3: dense dripping forest, high wet grass, a brook, a flat stone with a man sitting on it with his feet drawn up
+use ../pieces.txt
+use pieces.txt
+trail 1994103 sri-lanka-leeches
+title The Wet Forest
+size 60 60 60 60
+seed 7303
+climate ceylon
+hour 8.4
+haze 0.85
+music 1006_1.ogg
+state fight off|on|won
+state gang there|gone
+sound SE4055 0 4 60
+hills 0.4 9
+hump 0 40 30 7
+hump -34 6 20 5
+hump 34 0 20 5
+far 9
+shadow 0.4
+tint 0.92,1,0.92
+level 0 1 9 soft=5
+hump -9 8 3 -.9
+hump -11 4 3 -.9
+hump -12 0 3 -.9
+hump -13 -4 3 -.9
+hump -15 -8 3 -.9
+hump -7.6 12 3 -.9
+layer meadow SCENE/kxj021.bmp metres=6
+layer lush SCENE/ays001.bmp metres=7 patch=10,0.75
+layer turf SCENE/mahs027.bmp metres=6 patch=9,0.06
+layer earth SCENE/dlbl011.bmp metres=6 patch=8,0.05
+layer path SCENE/di01.bmp metres=4
+spot path 0 2 2.4 share=0.6
+grass 4 3 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path patch=7,0.7 tint=0.85,1.1,0.62
+path 2.8 : 4 -44 | 3 -28 | 1 -14 | 0 -3 | 1 8 | 4 20 | 6 44
+set stone 2.4 3.4 turn=20
+  box SCENE/JQ015.bmp 0 -0.3 0 1.9 1 1.5 rough=0.12 metres=2.4 tint=0.74,0.8,0.7
+  box SCENE/JQ015.bmp 1.1 -0.3 0.5 0.9 0.7 0.8 turn=30 rough=0.1 metres=2 tint=0.66,0.72,0.62
+end
+set trunk -4.6 5.4 turn=64
+  lathe SCENE/br018.bmp 0 -0.18 -2.6 sides=10 lie=yes metres=1.4 rough=0.05 tint=0.56,0.6,0.44 : 0.1 0 | 0.42 0.1 | 0.4 2.6 | 0.34 5 | 0.1 5.2
+end
+set water 0 -4 turn=0
+  box SCENE/water2.bmp -11 -0.5 6 9 0.04 26 metres=6 tint=0.56,0.56,0.46 block=no
+end
+prop tuft 0.652 12.957 scale=3.191 turn=230 block=no tint=0.8,1.05,0.6
+prop tuft -3.477 1.433 scale=2.683 turn=46 block=no tint=0.8,1.05,0.6
+prop tuft 8.906 2.415 scale=2.177 turn=194 block=no tint=0.8,1.05,0.6
+prop tuft 4.274 -5.02 scale=2.677 turn=265 block=no tint=0.8,1.05,0.6
+prop tuft -5.793 2.088 scale=2.139 turn=284 block=no tint=0.8,1.05,0.6
+prop tuft -6.064 7.034 scale=2.04 turn=132 block=no tint=0.8,1.05,0.6
+prop tuft 8.638 8.322 scale=2.642 turn=133 block=no tint=0.8,1.05,0.6
+prop tuft 3.382 0.096 scale=1.954 turn=16 block=no tint=0.8,1.05,0.6
+prop tuft -5.717 -3.41 scale=3.09 turn=29 block=no tint=0.8,1.05,0.6
+prop tuft -4.806 3.007 scale=2.098 turn=223 block=no tint=0.8,1.05,0.6
+prop tuft -6.201 6.611 scale=2.846 turn=106 block=no tint=0.8,1.05,0.6
+prop tuft -4.935 -2.647 scale=2.414 turn=52 block=no tint=0.8,1.05,0.6
+prop tuft -7.51 6.311 scale=2.332 turn=207 block=no tint=0.8,1.05,0.6
+prop tuft -1.796 9.689 scale=2.824 turn=282 block=no tint=0.8,1.05,0.6
+prop tuft 4.996 1.325 scale=2.869 turn=301 block=no tint=0.8,1.05,0.6
+prop tuft 8.658 -2.69 scale=2.594 turn=79 block=no tint=0.8,1.05,0.6
+prop tuft -6.099 7.501 scale=2.879 turn=78 block=no tint=0.8,1.05,0.6
+prop tuft -9.648 3.274 scale=2.808 turn=169 block=no tint=0.8,1.05,0.6
+prop tuft 4.899 5.335 scale=2.852 turn=159 block=no tint=0.8,1.05,0.6
+prop tuft -5.515 -1.699 scale=2.963 turn=192 block=no tint=0.8,1.05,0.6
+prop tuft 3.691 -7.025 scale=3.109 turn=39 block=no tint=0.8,1.05,0.6
+prop tuft 1.917 12.005 scale=3.152 turn=217 block=no tint=0.8,1.05,0.6
+prop tuft -4.759 5.933 scale=2.533 turn=96 block=no tint=0.8,1.05,0.6
+prop tuft 7.4 7.042 scale=2.971 turn=36 block=no tint=0.8,1.05,0.6
+prop tuft 7.648 7.725 scale=2.861 turn=68 block=no tint=0.8,1.05,0.6
+prop tuft 4.82 8.83 scale=2.252 turn=166 block=no tint=0.8,1.05,0.6
+prop tuft -8.025 6.161 scale=2.567 turn=101 block=no tint=0.8,1.05,0.6
+prop tuft 4.194 3.855 scale=1.964 turn=259 block=no tint=0.8,1.05,0.6
+prop tuft 1.077 -0.691 scale=2.259 turn=315 block=no tint=0.8,1.05,0.6
+prop tuft -3.896 1.174 scale=2.185 turn=203 block=no tint=0.8,1.05,0.6
+prop tuft 6.592 1.111 scale=3.106 turn=304 block=no tint=0.8,1.05,0.6
+prop tuft 7.399 -2.587 scale=2.76 turn=220 block=no tint=0.8,1.05,0.6
+prop tuft 9.371 2.526 scale=2.996 turn=284 block=no tint=0.8,1.05,0.6
+prop tuft -9.388 3.237 scale=3.184 turn=210 block=no tint=0.8,1.05,0.6
+prop tuft 5.252 -5.547 scale=2.661 turn=351 block=no tint=0.8,1.05,0.6
+prop tuft -0.166 -1.476 scale=3.146 turn=27 block=no tint=0.8,1.05,0.6
+prop tuft -3.696 4.585 scale=1.948 turn=246 block=no tint=0.8,1.05,0.6
+prop tuft 5.851 -5.562 scale=2.239 turn=324 block=no tint=0.8,1.05,0.6
+prop tuft 4.712 4.502 scale=2.201 turn=253 block=no tint=0.8,1.05,0.6
+prop tuft 4.56 -3.162 scale=2.259 turn=272 block=no tint=0.8,1.05,0.6
+prop tuft 2.775 7.217 scale=1.907 turn=76 block=no tint=0.8,1.05,0.6
+prop tuft -5.344 5.944 scale=2.697 turn=61 block=no tint=0.8,1.05,0.6
+prop tuft -6.333 -0.867 scale=2.919 turn=157 block=no tint=0.8,1.05,0.6
+prop tuft -5.286 -0.39 scale=1.941 turn=223 block=no tint=0.8,1.05,0.6
+prop tuft -3.054 1.857 scale=2.585 turn=216 block=no tint=0.8,1.05,0.6
+prop tuft -7.379 0.53 scale=2.614 turn=270 block=no tint=0.8,1.05,0.6
+prop jungle -8.4 1 scale=0.34 turn=20
+prop jungle 8 7 scale=0.36 turn=70
+prop jungle-low 9.6 -4 scale=0.36 turn=0
+prop jungle-low -7 -8 scale=0.34 turn=0
+prop jungle 3 13 scale=0.34 turn=140
+prop fan-palm -3.6 9 scale=0.9 turn=0
+prop thicket-low 7 2.6 scale=0.6 turn=0
+prop jungle -3 17 scale=0.32 turn=0
+scatter jungle,jungle-low 42 0 0 38 beyond=12 keep=4 apart=5 size=0.256,0.416
+scatter palm,toddy-palm 3 0 0 35 beyond=12 keep=4 apart=8 size=0.42,0.62
+scatter thicket-low,fan-palm,cycad 60 0 0 32 beyond=10 keep=3 apart=2.4 size=0.5,0.95
+scatter tuft 120 0 0 30 beyond=7 keep=1.8 apart=1.2 size=1.2,2.2 block=no
+place entrance 3.4 -18 -6
+place packmaster -1 -7.4 20
+place lookout 4.4 -.4 240
+place chief .8 3.6 190
+place foe1 -2.4 1.4 150
+place foe2 3 1.4 210
+thing grass -1.6 -2 1.1 kind=look
+fight 0 0 8

@@ -1,0 +1,85 @@
+use ../pieces.txt
+use pieces.txt
+trail 1993710 mogadishu-boat
+title The River That Is Late
+size 56 56
+seed 7110
+climate senegal
+hour 16.2
+haze 0.18
+music 1013_1.ogg
+sound SE4058 0 0 40
+# afternoon: the dry bed of a river between banks with tall trees; a dugout lies on the sand, its rope goes high up into a tree
+hills 0.3 14
+far 6
+level 0 0 7 soft=3
+hump -15 -30 8 3.2
+hump 15 -27 8 3.4
+hump -16 -20 8 3.2
+hump 16 -17 8 3.4
+hump -15 -10 8 3.2
+hump 15 -7 8 3.4
+hump -16 0 8 3.2
+hump 16 3 8 3.4
+hump -15 10 8 3.2
+hump 15 13 8 3.4
+hump -16 20 8 3.2
+hump 16 23 8 3.4
+hump -15 30 8 3.2
+hump 15 33 8 3.4
+layer dry SCENE/dlbl011.bmp metres=6
+layer green SCENE/green_bsln.bmp metres=7 patch=9,0.35
+layer bed SCENE/ays004.bmp metres=5
+layer path SCENE/di01.bmp metres=4
+path 11 layer=bed : -2 -44 | 0 -24 | 1 -8 | 0 6 | -1 20 | 1 44
+set boat -1.2 3.6 turn=8
+  box SCENE/br018.bmp -0.4 0 0 0.08 0.5 3.6 metres=2 tint=0.8,0.6,0.42
+  box SCENE/br018.bmp -0.27 0.03 2.5 0.08 0.48 1.7 turn=11 metres=2 tint=0.8,0.6,0.42
+  box SCENE/br018.bmp -0.27 0.03 -2.5 0.08 0.48 1.7 turn=-11 metres=2 tint=0.8,0.6,0.42
+  box SCENE/br018.bmp 0.4 0 0 0.08 0.5 3.6 metres=2 tint=0.8,0.6,0.42
+  box SCENE/br018.bmp 0.27 0.03 2.5 0.08 0.48 1.7 turn=-11 metres=2 tint=0.8,0.6,0.42
+  box SCENE/br018.bmp 0.27 0.03 -2.5 0.08 0.48 1.7 turn=11 metres=2 tint=0.8,0.6,0.42
+  box SCENE/br018.bmp 0 0 0 0.8 0.09 4.8 metres=2 tint=0.65,0.48,0.34 block=no
+  box SCENE/br018.bmp 0 0.12 3.4 0.16 0.5 0.7 lean=-20 metres=1 tint=0.8,0.6,0.42 block=no
+  box SCENE/br018.bmp 0 0.12 -3.4 0.16 0.5 0.7 lean=20 metres=1 tint=0.8,0.6,0.42 block=no
+  lathe SCENE/assd006.bmp 0.1 0.2 -0.3 sides=9 lie=yes metres=0.6 turn=4 tint=1.2,1.05,0.7 block=no : 0 -1 | 0.12 -1 | 0.12 0.9 | 0 0.9
+  lathe SCENE/dd025.bmp -0.08 -0.03 1.35 sides=14 metres=1 tint=0.95,0.62,0.45 : 0.09 0 | 0.19 0.12 | 0.2 0.24 | 0.14 0.36 | 0.08 0.41 | 0.11 0.46 | 0.07 0.46 | 0 0.37
+  box SCENE/br018.bmp 0 0.1 -1.75 0.42 0.05 0.24 tint=1.3,1,0.7 block=no
+  box SCENE/br018.bmp -0.15 0.08 -1.75 0.05 0.12 0.2 tint=1.3,1,0.7 block=no
+  box SCENE/br018.bmp 0.15 0.08 -1.75 0.05 0.12 0.2 tint=1.3,1,0.7 block=no
+  lathe SCENE/assd006.bmp 0.02 0.12 2.05 sides=10 metres=0.4 tint=1.05,0.85,0.55 block=no : 0.12 0 | 0.2 0.12 | 0.18 0.32 | 0.1 0.36
+end
+set tree 4.4 8.4 turn=0
+  lathe SCENE/treepi.bmp 0 -0.3 0 sides=11 metres=1.8 rough=0.05 tint=1.35,1.25,1.2 : 0.85 0 | 0.58 0.8 | 0.5 2.6 | 0.45 4.4 | 0.36 6
+  lathe SCENE/treepi.bmp 0 1.05 0 sides=11 metres=0.8 tint=0.6,0.45,0.36 block=no : 0.58 0 | 0.6 0.04 | 0.58 0.09
+  lathe SCENE/treepi.bmp 0 1.75 0 sides=11 metres=0.8 tint=0.6,0.45,0.36 block=no : 0.55 0 | 0.57 0.04 | 0.55 0.09
+  lathe SCENE/treepi.bmp 0 2.35 0 sides=11 metres=0.8 tint=0.6,0.45,0.36 block=no : 0.53 0 | 0.55 0.04 | 0.53 0.09
+  lathe SCENE/treepi.bmp 0 3.05 0 sides=11 metres=0.8 tint=0.6,0.45,0.36 block=no : 0.5 0 | 0.52 0.04 | 0.5 0.09
+  lathe SCENE/treepi.bmp 0 3.9 0 sides=11 metres=0.8 tint=0.6,0.45,0.36 block=no : 0.48 0 | 0.5 0.04 | 0.48 0.09
+    lathe SCENE/treepi.bmp 0 3.9 0 sides=7 metres=1.6 turn=250 lean=68 tint=1.35,1.25,1.2 block=no : 0.22 0 | 0.17 1.7 | 0.12 3.4
+    lathe SCENE/treepi.bmp 0 5 0 sides=7 metres=1.6 turn=60 lean=48 tint=1.35,1.25,1.2 block=no : 0.24 0 | 0.17 1.5 | 0.1 3
+    lathe SCENE/treepi.bmp 0 5.2 0 sides=7 metres=1.6 turn=320 lean=40 tint=1.35,1.25,1.2 block=no : 0.22 0 | 0.16 1.5 | 0.1 3
+end
+prop crown 5.4 9.2 turn=40 up=5.6 scale=0.55 block=no tint=1,1,0.75
+prop crown 2.6 9.6 turn=190 up=6 scale=0.48 block=no tint=1,1,0.75
+prop crown 5 6.4 turn=290 up=6.3 scale=0.42 block=no tint=1,1,0.75
+set rope 0 0 turn=0
+  lathe SCENE/assd006.bmp 1.5 5.15 7.3 turn=-100.21 lean=153.53 sides=5 metres=0.5 tint=1.2,1.05,0.72 block=no : 0.04 0 | 0.04 5.06
+  lathe SCENE/assd006.bmp 1.5 5 7.3 sides=9 metres=0.3 tint=1.1,0.9,0.6 block=no : 0.14 0 | 0.2 0.05 | 0.2 0.16 | 0.14 0.2
+end
+prop shade-tree -10.6 10 scale=0.5
+prop shade-tree -11 -4 scale=0.44
+prop shade-tree 11.6 -3 scale=0.46
+prop shade-tree -11.4 21 scale=0.5
+prop shade-tree 11.8 19 scale=0.5
+prop shade-tree 11 -15 scale=0.42
+scatter tuft 60 0 0 27 beyond=8 keep=5 apart=1.3 size=1,2 tint=1.3,1.25,0.7 block=no
+scatter tuft 12 -1 4 4.5 beyond=2 keep=0 apart=1 size=0.7,1.2 tint=1.3,1.25,0.7 block=no
+scatter broom,shrub 20 0 0 27 beyond=11 keep=6 apart=2.6 size=0.5,1 tint=1,1,0.75
+rocks SCENE/ays004.bmp 16 0.1 0.35 0 0 24 beyond=6 keep=0.5 metres=1.4 tint=1.05,0.98,0.85
+place entrance 0 -24 0
+place packmaster 1.8 -12 350
+thing boat -3 1.8 1.2 kind=look
+thing inside -0.2 0 0.9 kind=look
+thing knot 1.4 6.2 1 kind=look
+thing trunk 4 6.4 1 kind=look

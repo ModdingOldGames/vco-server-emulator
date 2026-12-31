@@ -1,0 +1,25 @@
+# The New World: cut out of the 0.70 scenes of this coast. Several cities share them.
+# Tortue, Cruz, Salinas
+piece coco        scene/603/002/tree.gm -49.76 42.47 14.38  9.27 21.25 9.53    folders=SCENE/603/002;SCENE trunk=0.4 sink=0.3
+piece coco-low    scene/603/012/tree.gm 7.23 13.83 -5.94    5.59 9.5 5.33      folders=SCENE/603/012;SCENE trunk=0.3 sink=0.2
+piece banana      scene/603/012/tree.gm -15.96 11.37 7.38   4.18 4.7 4.71      folders=SCENE/603/012;SCENE trunk=0.2 sink=0.1
+piece fan-palm    scene/603/012/tree.gm 50.9 10.28 7.27     3.5 2.04 3.77      folders=SCENE/603/012;SCENE trunk=0.05 sink=0.05
+# a wood in one piece, twelve and twenty triangles: only for the far edge
+piece forest      scene/603/003/tree.gm -73.53 34.99 -132.8 22.29 25.14 22.27  folders=SCENE/603/003;SCENE trunk=2 sink=0.6
+piece forest-wide scene/603/003/tree.gm -46.18 33.9 -55.96  32.38 25.14 35.82  folders=SCENE/603/003;SCENE trunk=2 sink=0.6
+piece lowbush     scene/603/003/tree.gm -59.91 24.09 -90.18 2.25 1.52 2.31     folders=SCENE/603/003;SCENE sink=0.1
+# everywhere
+# one tuft of long grass, four triangles: tint= makes it straw
+piece tussock     scene/603/012/tree.gm 10.64 9.69 -2.78    0.76 0.77 0.76     folders=SCENE/603/012;SCENE trunk=0.01 sink=0.02
+piece broad       scene/603/004/tree.gm -32.26 13.03 -4.52   30.86 16.81 30.91  folders=SCENE/603/004;SCENE trunk=0.8 sink=0.4
+piece oak         scene/010/001/tree.gm 60.59 18.62 -16     10.01 13.36 10.39  folders=SCENE/010/001;SCENE trunk=0.4 sink=0.2
+piece oak-broad   scene/010/001/tree.gm 76.03 19.13 57.54   10.03 12.01 10.96  folders=SCENE/010/001;SCENE trunk=0.4 sink=0.2
+# only leaves, for trunks of our own: say up= and block=no
+piece crown-low   scene/012/999/tree.gm 114.4 17.2 169.53     17.37 8.6 17.37    folders=SCENE/012/999;SCENE/012/001;SCENE trunk=0.01 sink=0
+# Magellan
+piece dead-tree   scene/603/004/tree.gm 119.32 11.7 84.11   8.41 13.07 7.31    folders=SCENE/603/004;SCENE trunk=0.35 sink=0.2
+# San Francisco
+piece dark-tree   scene/603/011/tree.gm -49.54 11.21 -25.19 7.17 8.55 6.84     folders=SCENE/603/011;SCENE trunk=0.3 sink=0.2
+# Seward
+piece snow-fir    scene/603/001/tree.gm 97.2 15.52 -99.69   11.14 25.32 11.49  folders=SCENE/603/001;SCENE trunk=0.45 sink=0.3
+piece snow-dead   scene/603/001/tree.gm -28.36 18.26 27.08  25.85 26.94 26.13  folders=SCENE/603/001;SCENE trunk=0.7 sink=0.3

@@ -17,7 +17,7 @@ namespace VoyageCentury.Core.Sessions;
 /// </summary>
 public sealed partial class ClientSession
 {
-    /// <summary>View-10 cell of the fitted net (SHIP_ARMPOS_OTHER1, the "Fishnet" cell of the ship window).</summary>
+    /// <summary>The net's first cell in view 10 (SHIP_ARMPOS_OTHER1); the captain may move it (ClientSession.AuxiliaryCells).</summary>
     public const int NetSlot = 8;
 
     /// <summary>ShipArmType sent for the fitted net [server: 0.70's value for nets is not in the client files].</summary>
@@ -63,7 +63,7 @@ public sealed partial class ClientSession
             return true;
         }
         Character.ShipNet = null;
-        Send(ViewPackets.RemoveItem(SeaPackets.ShipEquipmentView, NetSlot), "(net taken off)");
+        Send(ViewPackets.RemoveItem(SeaPackets.ShipEquipmentView, CellOf(NetSlot)), "(net taken off)");
         ReturnNetToBag(net);
         RefreshLoad();
         SystemMessage($"The {Context.Data.NameOf(net.Name)} was taken off your ship and put on its Equip page.");
@@ -107,7 +107,8 @@ public sealed partial class ClientSession
         var item = new PropertyBag
         {
             ["Name"] = net.Name,
-            ["Index"] = NetSlot,
+            ["Index"] = CellOf(NetSlot),
+            ["FitCells"] = FitCells(net.Name),
             ["Amount"] = 1,
             ["Photo"] = net.Photo != 0 ? net.Photo : Context.Data.PhotoOf(net.Name),
             ["Kind"] = 0,
@@ -123,13 +124,13 @@ public sealed partial class ClientSession
             item["DFGMax"] = max;
             item["DFGAlert"] = 100 * now <= max * Yard.Rules.WearAlertPercent ? 1 : 0;
         }
-        Send(ViewPackets.AddItem(SeaPackets.ShipEquipmentView, NetSlot, SeaPackets.Known(item)), "(ship net)");
+        Send(ViewPackets.AddItem(SeaPackets.ShipEquipmentView, CellOf(NetSlot), SeaPackets.Known(item)), "(ship net)");
     }
 
     /// <summary>Wears the fitted net by a cast (Fishing Net Maintenance spares it as for a carried net).</summary>
     private void WearShipNet(ItemStack net, int points)
     {
-        if (WearDown(NetSlot, net, points, SeaPackets.ShipEquipmentView)) ShowShipNet();
+        if (WearDown(CellOf(NetSlot), net, points, SeaPackets.ShipEquipmentView)) ShowShipNet();
     }
 
     /// <summary>

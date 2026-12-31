@@ -24,6 +24,11 @@ both clients; scenes a client lacks are ignored) and `data/game/generated` (0.70
   one is opened and the entry item is used up. Floors after the first need the party's copy and a dead boss on the floor
   before (the floor's strongest monster [server]); `FloorKeys` floors need a kept key item. GM `/go` into a floor opens
   a personal copy without checks. A character saved inside a floor logs back in at the instance's entry scene.
+* **A quest on the first floor** (`InstanceDefinition.FreeFor`, `InstanceCopy.Visit`; coordinator 2026-12-30,
+  approved by the owner on 30 December 2026): while quest 787 is open its captain gets into the Rain Forest Relic without
+  level 120 and Crystal Stone, into a copy of his own that his team does not share: only the quest's own monsters live in it, and there is no way
+  deeper. From level 120 on, with a stone in the bag, the usual rule holds. The ten Small Wildmen of the quest stand as four
+  within 56 m of the gate and return in the copy. The way out never asks for the quest.
 * **Lifetime and reset**: a copy closes `LifetimeMinutes` after it opened (warning 5 minutes before; players are put out
   at the entry scene) or after `EmptyMinutes` with nobody inside; closing forgets its monster states. Captain Migna
   offers "Reset our party's instance" (only with nobody inside). `LifetimeMinutes` 0 = no time limit (our own dungeons,
@@ -57,11 +62,11 @@ Mausoleum", "Madagascar Cave", "Taj Mahal") stays on the chart as well [high]. T
 
 | Instance | Portal (scene, pin) | First floor | Rule [EB0407xx] | Quest giver |
 |---|---|---|---|---|
-| Mallorca Instance | Mallorca Beach 1508012 (-28.0, -9.9), oldcopy0001 | 1508018 Mallorca Caves | profession 1-81, team | Sandy (oldcopy0030) |
-| Cretan Labyrinth Instance | Crete Inland 1505999 (-104.65, 29.82), oldcopy0002 | 1505005-007 Labyrinth floors | 1-81, team | Samaris (oldcopy0017) |
-| Madagascar Instance | Madagascar 1503001 (57.44, -230.78), oldcopy0004 | 1503018 Madagascar Cave | 50-111, team | Paul (oldcopy0019) |
-| Taj Mahal Instance | Bombay Suburb 1048999 (-318.49, -174.99), oldcopy0005 | 1048020 Inside Taj Mahal | 50-111, team | Larry (NPC04855, same pin) |
-| Imperial Mausoleum | Beijing Suburb 1058999 (-332.03, 189.47), oldcopy0012 | 1058020-021 Mausoleum floors | 80-120, team | Juice (oldcopy0020) |
+| Mallorca Instance | Mallorca Beach 1508012 (-28.0, -9.9), oldcopy0001 | 1508018 Mallorca Caves | profession 1+ (0.70: 1-81), team | Sandy (oldcopy0030) |
+| Cretan Labyrinth Instance | Crete Inland 1505999 (-104.65, 29.82), oldcopy0002 | 1505005-007 Labyrinth floors | 1+ (0.70: 1-81), team | Samaris (oldcopy0017) |
+| Madagascar Instance | Madagascar 1503001 (57.44, -230.78), oldcopy0004 | 1503018 Madagascar Cave | 50+ (0.70: 50-111), team | Paul (oldcopy0019) |
+| Taj Mahal Instance | Bombay Suburb 1048999 (-318.49, -174.99), oldcopy0005 | 1048020 Inside Taj Mahal | 50+ (0.70: 50-111), team | Larry (NPC04855, same pin) |
+| Imperial Mausoleum | Beijing Suburb 1058999 (-332.03, 189.47), oldcopy0012 | 1058020-021 Mausoleum floors | 80+ (0.70: 80-120), team | Juice (oldcopy0020) |
 
 **BBO "Instance Description" screenshots (rc10).** The owner's 252 shots of BBO's instance window are transcribed in
 `data/game/research-070/bbo/instances_bbo_screens.csv`; comparison and sources in docs/research/instances-bbo-screens.md.
@@ -74,8 +79,12 @@ They confirm every 0.70 lower entry level (the e-book's levels stay) and fill th
 * **Instance loot**: no instance has an end chest; the loot comes from the monsters and the bosses (the Hurricane vault
   and the Mayan rescue chests are the only chests). The e-book's first loot item, rare gold, was missing from the old
   copies: the floor boss (`InstanceDirectory.BossOf`) of a **team copy** (a team of 2 or more) now drops Rare Gold
-  (`FloorBossLoot`: Mallorca and Crete 20 %, Madagascar and Taj Mahal 25 %, Mausoleum 30 % [estimate]); a lone player's
-  copy and the shared open-world floors do not. BBO's instance lists are no longer applied to the old copies, and on
+  (`FloorBossLoot`: Mallorca and Crete 20 %, Madagascar and Taj Mahal 25 %, Mausoleum 30 % [estimate]); the shared
+  open-world floors do not. A **lone captain** gets it too since 2026-12-30 (owner), but only one roll for each instance in a copy's
+  lifetime (120 min), at the first floor boss he defeats, whether or not gold falls. The time stands in his save
+  (`CharacterRecord.FloorBossLootAt`), so leaving, logging out, resetting or a new copy bring no second roll; a team's roll starts it
+  too. A team is two or more on the boss's floor who were in the copy for at least half as long as the longest of them
+  (`InstanceDirectory.Companions`); a companion fetched for the last blow does not make one. BBO's instance lists are no longer applied to the old copies, and on
   Hurricane / Mayan ordinary monsters their candidates drop 1 % (was 5 %) and never a prize of 100,000+ silver.
 * **Profession outfits** (data/game/outfit-drops.json, 2026-12-24): the handbook lists them for Mallorca, Taj Mahal, the
   Mausoleum and Maya without rates or monsters. Only pieces with a look and stats drop: Mallorca's Vampire Bat 2 % (ordinary
@@ -87,11 +96,24 @@ They confirm every 0.70 lower entry level (the e-book's levels stay) and fill th
 
 **Solo entry and the Leave button (rc10, owner decision 2026-12-19).** Every land instance can be entered alone: the
 e-book's "team state" (EB040701-EB040706) is not enforced (`TeamRequired` false); a team still shares one copy (owner key =
-team leader) and the level windows, the tickets and the floor keys stay. On every floor of a land instance copy the HUD
+team leader) and the lowest levels, the tickets and the floor keys stay. The highest levels of 0.70 (81, 81, 111, 111, 120) are not
+enforced since 2026-12-29 (owner decision: high captains may come back). On every floor of a land instance copy the HUD
 Leave button (the sea battlefield's: `CanLeaveGroup` / `LeaveGroup`, ClientSession.InstanceLeave.cs) takes the player back
 outside to the instance's portal (`InstanceDirectory.Leave`), which leaves the copy like leaving the team does; it is greyed
 and refused with "You cannot leave during combat." while he was hit within 10 s, auto-attacks or a monster of the floor is
 after him [server]. Playerbots that finish grinding on an instance floor take the same button (GrindBehaviour).
+
+**One monster a lone captain cannot beat (2026-12-30).** In every dungeon a captain ten levels above the floor, or at level 120, must win one by
+one against its ordinary monsters (`MonsterFollowTests.How_many_at_once_a_captain_can_take_in_every_dungeon`, simulated fights). The one exception
+is the Barbarian Champion on Hurricane Island's third floor (1601022): the owner said yes to lowering the HP of seven other kinds there, while the
+Champion keeps his for now (240,000 from a guide of 2009, 120,000 in the copy). He may stay because Hurricane Island is a dungeon for teams, and
+companions count (owner, 30 December 2026). Whoever goes alone has to go round him. The test prints his
+result each time and turns red once he can be beaten alone, so that the exception is taken out again.
+
+Four strong ones of the same floor, one of each, are excepted in the same way (coordinator, 2026-12-30): Cliff valley lion king (101057), Barbarian
+gorilla guardian (101058), Cliff Valley gorilla king (101059) and Cliff valley tyrannosaurus king (101060), 62,000 to 63,000 HP in the copy. They
+were not among the seven kinds the owner lowered, and the floor is for teams. Every other monster there must still be beaten alone, and a party
+of level 120 must beat each of the four (`CliffValleyTests`).
 
 Tests: `InstanceBboScreensTests`, `InstanceSoloLeaveTests`.
 
@@ -182,6 +204,8 @@ ContentGen now writes `buffs.json ItemSkills` (506 articles, titles matched exac
 (`BossBalanceTests`: skills 120, a profession route, the catalogue's best weapon / armour / helmet, no route passives) has
 **9,350 HP** (route passives Haleness/Revenge would add 5,500 more), 520-760 defence, hit 275-295.
 
+(Withdrawn 2026-12-28: these figures came from `BossFightSim` while it still let fighters recover hit points during a fight (the server pauses recovery for `CombatRegenPauseSeconds` after every blow) and at the set monster pace of 2,000 ms instead of the live 2,500 ms. Do not use them; the corrected simulation (`RecoverInFight` off) and real server fights of 28 Dec replace them (fight measurement, branch `fight-measure`, `out/small-proof`).)
+
 **Simulation** (`Sessions/BossFightSim.cs`, seeded; numbers of 2026-12-05, before the HP refit - see "Balance check after the HP refit" for the current ones): the server's hit/damage formulas, the floor's boss and adds and the
 mechanics above; tank (Empery Guardian, axe), two melee (sword, sabre), a gunner who stuns storms (60 s cooldown, hit roll),
 a healer (Instant Heal = Max SP every 5 s, Group Heal a quarter of Max SP every 10 s [amount server]); no potions. Seeds 1-3:
@@ -190,7 +214,29 @@ Dante 9:35, Catalina 0:12, Peter 1:05, Evil Mage Image 23:20 (7-12 of 23 storms 
 (34 storms, 33 sleeps), Mayan King 1:25, Pontifex 1:25). The long Mayan fights come from the 33 % hit floor against level
 120+ dodge ratings [server formula of the 0.70 monster stats].
 
+### Hurricane 2F and 3F bosses, proposal 2026-12-28 (merge after the owner's word)
+
+`instances.json` Hurricane: `BossSummonCount` `hurricane-2f` 6 (Lizard man Lens calls 6 lizards every 30 s below 2/3, was 10 from the
+0.70 research text) and `BossHp` Barbarian chieftain Patty 206,000 (owner 2026-12-29; 200,000 from 2026-12-28, raised because axes strike 15 % harder since then, the table below is the measurement with 200,000; before that 360,727: 721,455 later-era reading x `MonsterHpPercent` 50).
+Both values are ours. Measured with the corrected `BossFightSim` (no recovery in a fight, live monster pace), 50 seeds a cell, a captain
+with 2 or 4 bots of the same level in that level's gear (fight measurement `Hurricane_bosses_mended`, `out/small-proof/bosses50.tsv`):
+
+| Level | Party | Lens today | Lens 6 lizards | Patty today | Patty 200,000 |
+|---|---|---|---|---|---|
+| 105 | 5 | 0 won | 50 won, 1.2 deaths a fight | 0 | 0 |
+| 111 | 5 | 0 | 50 won, 1.0 deaths | 0 | 50 won, 1.4 deaths |
+| 120 | 5 | 50 clean | 50 clean | 8 won, 4.6 deaths | 50 clean |
+| any | 3 | 0 below 120 | 0 below 120 (120: 0) | 0 | 0 below 120 (120: 50 clean) |
+
+So 111 gear wins with losses and 120 wins cleanly (the owner's rule); a party of three never wins below 120.
+`BossBalanceTests.Lens_and_Patty_are_very_hard_in_the_111_gear` turns red with these values: its level-120 characters in 111 gear win
+cleanly. Proposed limit, after the owner's word only: the party of a level-111 captain and four level-111 bots in 111 gear clears each
+boss in at least 8 of 10 seeds with at least one death in at least 6 of them; the 120 set clears cleanly in at least 8 of 10. The alternatives were
+today's values and 4 lizards / 155,000 HP (both bosses clean already at 105 for five).
+
 ### Balance check after the HP refit (2026-12-06)
+
+**Withdrawn 2026-12-28:** these figures came from `BossFightSim` while it still let fighters recover hit points during a fight (the server pauses recovery for `CombatRegenPauseSeconds` after every blow) and at the set monster pace of 2,000 ms instead of the live 2,500 ms. Do not use them; the corrected simulation (`RecoverInFight` off) and real server fights of 28 Dec replace them (fight measurement, branch `fight-measure`, `out/small-proof`).
 
 The land monster HP fit (docs/content-sources.md "Land monster HP fit") lifted the Hurricane / Mayan population to the
 documented scale (normal ~42-60k, elites ~105-156k, undocumented floor bosses 480-600k; Mayan 3F executioners 13k -> 154k).

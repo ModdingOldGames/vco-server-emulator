@@ -1,0 +1,26 @@
+area,location,key,value,client070,period,bbo,class,source,reason,decided
+overland,data/game/overland/articles/san-diego.json,Articles.OVR14701.Set.NeedSkillLevel,112,-,-,-,reborn-addition,docs/design/expeditions.md,"the level of the city in the plan (112)",2026-12-28
+overland,data/game/overland/articles/san-diego.json,Articles.OVR14702.Set.NeedSkillLevel,112,-,-,-,reborn-addition,docs/design/expeditions.md,"the level of the city in the plan (112)",2026-12-28
+overland,data/game/overland/articles/san-diego.json,Articles.OVR14702.Set.LongGun,1,-,-,-,reborn-addition,docs/design/expeditions.md,"a long gun: held in both hands",2026-12-28
+overland,data/game/overland/articles/san-diego.json,Articles.OVR14703.Set.NeedSkillLevel,112,-,-,-,reborn-addition,docs/design/expeditions.md,"the level of the city in the plan (112)",2026-12-28
+overland,data/game/overland/articles/san-diego.json,Articles.OVR14704.Price,3100,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/san-diego.json,Articles.OVR14705.Set.NeedSkillLevel,112,-,-,-,reborn-addition,docs/design/expeditions.md,"the level of the city in the plan (112)",2026-12-28
+overland,data/game/overland/articles/san-diego.json,Articles.OVR14706.Price,3100,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/san-diego.json,Articles.OVR14710.Price,125,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/san-diego.json,Articles.OVR14711.Price,110,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/san-diego.json,Articles.OVR14712.Price,3360,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/san-diego.json,Articles.OVR14712.Sp,672,-,-,-,reborn-addition,docs/design/expeditions.md,"a small help on the road, below the shops' own of this level",2026-12-28
+overland,data/game/overland/articles/san-diego.json,Articles.OVR14713.Price,2240,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/san-diego.json,Articles.OVR14713.Heal,2240,-,-,-,reborn-addition,docs/design/expeditions.md,"a small help on the road, below the shops' own of this level",2026-12-28
+overland,data/game/overland/recipes/san-diego.json,{Name=OVR14712}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"two for one round of work, as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/san-diego.json,{Name=OVR14712}.Seconds,3,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/san-diego.json,{Name=OVR14712}.SkillLevel,36,-,-,-,reborn-addition,docs/design/expeditions.md,"below the level of the city, so that the finder can use it",2026-12-28
+overland,data/game/overland/recipes/san-diego.json,{Name=OVR14712}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/san-diego.json,{Name=OVR14712}.Ingredients{Name=OVR14710}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-28
+overland,data/game/overland/recipes/san-diego.json,{Name=OVR14712}.Ingredients{Name=IDName00003415}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-28
+overland,data/game/overland/recipes/san-diego.json,{Name=OVR14713}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"two for one round of work, as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/san-diego.json,{Name=OVR14713}.Seconds,3,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/san-diego.json,{Name=OVR14713}.SkillLevel,36,-,-,-,reborn-addition,docs/design/expeditions.md,"below the level of the city, so that the finder can use it",2026-12-28
+overland,data/game/overland/recipes/san-diego.json,{Name=OVR14713}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/san-diego.json,{Name=OVR14713}.Ingredients{Name=IDName00003422}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-28
+overland,data/game/overland/recipes/san-diego.json,{Name=OVR14713}.Ingredients{Name=OVR14711}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-28

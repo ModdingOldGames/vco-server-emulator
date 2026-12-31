@@ -1,5 +1,6 @@
 using System.Reflection;
 using OpenVCO.Client;
+using OpenVCO.Protocol;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Sessions;
 using Xunit;
@@ -10,7 +11,7 @@ namespace OpenVCO.Integration.Tests;
 /// rc10 owner decisions (2026-12-19): every land instance can be entered alone (no team needed; a team still shares one copy),
 /// there is no daily entry limit, and a Leave button on every instance floor (the sea battlefield's HUD button, CanLeaveGroup /
 /// LeaveGroup) takes the player back outside to the instance's portal, refused during combat. The floor bosses' Rare Gold
-/// stays a team-copy drop.
+/// falls to a lone captain too since 2026-12-30, once in a copy's lifetime.
 /// </summary>
 [Collection("server")]
 public sealed class InstanceSoloLeaveTests
@@ -152,16 +153,23 @@ public sealed class InstanceSoloLeaveTests
     }
 
     [Client070InstallFact]
-    public async Task A_lone_player_gets_no_floor_boss_rare_gold()
+    public async Task A_lone_player_gets_one_roll_for_rare_gold_in_a_copys_lifetime()
     {
         using GameClient a = await JoinAsync("itsolonogold");
         var instances = InstanceDirectory.Of(Context);
         InstanceDefinition crete = instances.Data.Find("crete")!;
         string gold = Assert.Single(crete.FloorBossLoot).Item;
-        ClientSession player;
+        using GameClient b = await JoinAsync("itsologoldmate");
+        PropertyInfo teamProperty = typeof(ClientSession).GetProperty(nameof(ClientSession.Team))!;
+        PropertyInfo copyProperty = typeof(ClientSession).GetProperty(nameof(ClientSession.Copy))!;
+        PropertyInfo sceneProperty = typeof(ClientSession).GetProperty(nameof(ClientSession.Scene))!;
+        ClientSession player, mate;
+        int home;
         lock (Context.World.Sync)
         {
             player = Session(a);
+            mate = Session(b);
+            home = mate.Scene;
             player.SetVocationLevel(20);
             Assert.True(instances.Admit(player, crete.Floors[0], crete.Key));
             player.Travel(crete.Floors[0]);
@@ -172,12 +180,47 @@ public sealed class InstanceSoloLeaveTests
             lock (Context.World.Sync)
             {
                 MonsterDefinition boss = instances.BossOf(crete.Floors[0])!;
-                Assert.Equal(0, Enumerable.Range(0, 400).Count(_ => player.RollLoot(boss).Any(d => d.Item == gold)));
+                Dictionary<string, DateTime> at = player.Character.FloorBossLootAt;
+                bool Gold(ClientSession who) => who.RollLoot(boss).Any(d => d.Item == gold);
+                // a first floor boss each time: 20 % of 400
+                Assert.InRange(Enumerable.Range(0, 400).Count(_ => { at.Clear(); return Gold(player); }), 30, 160);
+                // the one roll is spent, whatever it gave; the save holds it, so a new copy or a new login changes nothing
+                DateTime spent = at[crete.Key];
+                Assert.Equal(0, Enumerable.Range(0, 400).Count(_ => Gold(player)));
+                Assert.Equal(spent, at[crete.Key]);
+                // another instance has its own time, and after a copy's lifetime the next visit counts
+                Assert.False(at.ContainsKey("mallorca"));
+                Assert.Contains(Enumerable.Range(0, 400), _ => { at[crete.Key] = GameClock.UtcNow.AddMinutes(-crete.LifetimeMinutes); return Gold(player); });
+                // a companion fetched for the last blow makes no team, one who shared the visit does
+                InstanceCopy copy = instances.Copy(player.Copy)!;
+                var team = new Team(995, player);
+                team.Members.Add(mate);
+                teamProperty.SetValue(player, team);
+                teamProperty.SetValue(mate, team);
+                copyProperty.SetValue(mate, copy.Id);
+                sceneProperty.SetValue(mate, player.Scene);
+                copy.Present[player.Name] = 600;
+                copy.Present[mate.Name] = 299;
+                Assert.Single(instances.Companions(player, copy));
+                Assert.Equal(0, Enumerable.Range(0, 400).Count(_ => Gold(player)));
+                copy.Present[mate.Name] = 300;
+                Assert.Equal(2, instances.Companions(player, copy).Count);
+                Assert.InRange(Enumerable.Range(0, 400).Count(_ => Gold(player)), 30, 160);
+                // one who stays outside does not count at all
+                copyProperty.SetValue(mate, 0);
+                Assert.Single(instances.Companions(player, copy));
             }
         }
         finally
         {
-            lock (Context.World.Sync) player.Travel(crete.Entry);
+            lock (Context.World.Sync)
+            {
+                teamProperty.SetValue(player, null);
+                teamProperty.SetValue(mate, null);
+                copyProperty.SetValue(mate, 0);
+                sceneProperty.SetValue(mate, home);
+                player.Travel(crete.Entry);
+            }
         }
     }
 }

@@ -131,6 +131,7 @@ public sealed partial class ClientSession
         {
             // a captain who drops on the boarding deck: the fight is broken off, he comes back in port (SnapshotPosition)
             Boarding.Disconnecting(this);
+            if (InStorm) EndStorm();
             LeaveWorldSocial();
             LeaveWorldGuild();
             SnapshotPosition();

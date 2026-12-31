@@ -15,6 +15,7 @@ public sealed partial class ClientSession
     public void VoyageLog(string[] words)
     {
         if (!InWorld || words.Length < 2) return;
+        LogAsked();
         long now = GameClock.TickCount64;
         if (words[1] == "tasks" || words[1] == "refresh")
         {
@@ -36,6 +37,7 @@ public sealed partial class ClientSession
             SendJournal("Companies", JsonSerializer.Serialize(CompaniesPage()));
             return;
         }
+        if (AchievementsWords(words)) return;
         if (words[1] == "stories")
         {
             // the "Finished stories" page: read again what the chat line of the last turn-in showed once
@@ -49,6 +51,7 @@ public sealed partial class ClientSession
             if (QuestBook.Find(id) is not { } quest || !QuestActive(id)) return;
             if (!CanAbandon(quest)) { SystemMessage("This task must be resolved with its issuer."); return; }
             Character.Quests.RemoveAll(p => p.Id == id);
+            if (VerneLine(quest) > 0) Character.DroppedStories.Add(id);
             if (Properties.Int("SeeRw_ListNum", 0) == id) WatchTask("SeeRw_ListNum", 0);
             Save();
             SendQuestState();
@@ -131,12 +134,22 @@ public sealed partial class ClientSession
 
     // Cache homes, not live positions or the player's choice of route. A respawning
     // creature still has a destination and moving changes which home is nearest.
-    private sealed record JournalSpot(int Scene, float X, float Z, int MinSeaBattle = 0, bool Encounter = false);
-    private sealed record JournalHunt(string Name, int Amount, int Goal, JournalSpot[] Spots, bool Plant = false);
-    private readonly Dictionary<(int Target, string Name), JournalSpot[]> _journalHomes = [];
+    private sealed record JournalSpot(int Scene, float X, float Z, int MinSeaBattle = 0, bool Encounter = false, int Level = 0, [property: System.Text.Json.Serialization.JsonIgnore] int Beside = 0,
+        [property: System.Text.Json.Serialization.JsonIgnore] bool Rare = false, [property: System.Text.Json.Serialization.JsonIgnore] long Might = 0);
+    /// <summary>Board: the ship is to be boarded; Line is the tracker's line for her ("Board: ..."), Key her English name. Errand: something to get first, not a creature.</summary>
+    private sealed record JournalHunt(string Name, int Amount, int Goal, JournalSpot[] Spots, bool Plant = false, bool Board = false, string Line = "", string Key = "", bool Errand = false);
+    private readonly Dictionary<(int Quest, string Name), JournalSpot[]> _journalHomes = [];
     private readonly Dictionary<string, JournalSpot[]> _journalWaters = [];
 
     private JournalHunt[] JournalHunts(QuestDefinition q, QuestProgress p)
+    {
+        if (q.Kind != QuestKind.Board) return PlainHunts(q, p);
+        ObjectivePart line = Objective("Board: {0}", Named(q.TargetName));
+        var ships = PlainHunts(q, p).Select(hunt => hunt with { Board = true, Line = English ? line.English : line.Own, Key = q.TargetName });
+        return p.Count < Math.Max(1, q.Count) ? [.. BoardErrands(), .. ships] : [.. ships];
+    }
+
+    private JournalHunt[] PlainHunts(QuestDefinition q, QuestProgress p)
     {
         // a Dig step: one link, to its cross (the tracker line names the place, the auto-path walks there)
         if (q.Kind == QuestKind.Dig)
@@ -155,7 +168,7 @@ public sealed partial class ClientSession
         if (q.Kind is not (QuestKind.Kill or QuestKind.Board)) return [];
         JournalHunt Hunt(string name, int count, int goal)
         {
-            var key = (q.Targets.Count == 0 ? q.Target : -q.Id, name); // a target's creatures depend on the quest's other targets
+            var key = (q.Id, name); // a target's creatures depend on the quest's other targets, and some count for one quest alone
             if (!_journalHomes.TryGetValue(key, out var spots))
             {
                 spots = JournalSpawns(q, name).Distinct().ToArray();
@@ -166,6 +179,27 @@ public sealed partial class ClientSession
                 int level = SkillLevel("SKILL_SEABATTLE");
                 spots = spots.Where(s => s.MinSeaBattle <= level).ToArray();
             }
+            // The same name stands in several places and at several levels (Tomb Raiders of Cairo and of Lisbon): the link leads to
+            // those he can meet, not past them to stronger ones. All of them count.
+            int able = QuestRewards.WeaponSkills.Max(SkillLevel) + 5;
+            if (spots.Any(s => s.Level > able) && spots.Any(s => s.Level > 0 && s.Level <= able))
+                spots = spots.Where(s => s.Level <= able).ToArray();
+            // all of them are above him: to the weakest
+            else if (spots.Length > 0 && spots.All(s => s.Level > able))
+                spots = spots.Where(s => s.Level == spots.Min(o => o.Level)).ToArray();
+            // not to a strong one of the name that is back after an hour where common ones stand
+            if (spots.Any(s => s.Rare) && spots.Any(s => s.Level > 0 && !s.Rare)) spots = spots.Where(s => !s.Rare).ToArray();
+            // near his own level a group beats him, and so does a strong one of the name: to where one or two of the common ones attack
+            if (spots.Length > 0 && spots.All(s => s.Level > able - 15))
+            {
+                spots = spots.Where(s => s.Might <= 2 * spots.Min(o => o.Might)).ToArray();
+                int fewest = spots.Min(o => o.Beside);
+                // a quest that is hard for its level (838, 840): to where the fewest others see him, if enough of them stand so (coordinator 2026-12-30)
+                JournalSpot[] few = spots.Where(s => s.Beside <= Math.Max(1, fewest)).ToArray(), fewer = few.Where(s => s.Beside == fewest).ToArray();
+                // but not past a nearer scene to another one
+                bool alone = QuestAdvice.For(Context.Settings).TryGetValue(q.Id, out QuestAdvice? hard) && hard.Foe.Length > 0 && fewer.Length >= Math.Max(1, goal) && few.All(s => fewer.Any(o => o.Scene == s.Scene));
+                spots = alone ? fewer : few;
+            }
             // A fixed instance can be level-locked even when encounters are available.
             if (spots.Length == 0 && !_journalWaters.TryGetValue(name, out spots))
                 _journalWaters[name] = spots = EncounterWaters(name).Distinct().ToArray();
@@ -173,6 +207,14 @@ public sealed partial class ClientSession
         }
         if (q.Targets.Count == 0) return [Hunt(q.TargetName, p.Count, q.Count)];
         return q.Targets.Select(t => Hunt(t.Name, p.Counts?.GetValueOrDefault(t.Name) ?? 0, t.Amount)).ToArray();
+    }
+
+    /// <summary>How many others see him who walks up to this one; one five levels above it counts double.</summary>
+    private int Beside(MonsterDefinition m)
+    {
+        float sight = Context.Data.Rules.Combat.AggroRadius + 0.5f; // one exactly at the edge sees him with the next step
+        return Context.Data.Monsters.InScene(m.Scene).Where(o => o.Id != m.Id && o.Aggressive && o.SummonedBy.Length == 0 && o.Hp > 0 && (o.X - m.X) * (o.X - m.X) + (o.Z - m.Z) * (o.Z - m.Z) < sight * sight)
+            .Sum(o => o.Level >= m.Level + 5 ? 2 : 1);
     }
 
     // Random sea encounters have no permanent ship. Use the same port anchors
@@ -191,7 +233,12 @@ public sealed partial class ClientSession
             if (!sea.Combat.Kinds.Any(Possible)) continue;
             foreach (var port in GameplayData.For(Context.Settings).Ports)
                 if (rules.OceanScenes.Contains(port.Map) && region.Ports.Contains(port.Place, StringComparer.OrdinalIgnoreCase))
-                    yield return new(port.Map, port.X, port.Z, Encounter: true);
+                {
+                    // a ship sails faster off the port than on the world map: the same search is over in two thirds of the time
+                    SceneLink? off = Links.Links.FirstOrDefault(l => sea.EncounterScene(l.TargetScene) && !rules.OceanScenes.Contains(l.TargetScene)
+                        && (port.Scenes.Count > 0 ? port.Scenes.Contains(l.TargetScene) : port.Groups.Contains(l.TargetScene / 1000)));
+                    yield return off != null ? new(off.TargetScene, off.TargetX, off.TargetZ, Encounter: true) : new(port.Map, port.X, port.Z, Encounter: true);
+                }
         }
     }
 
@@ -206,25 +253,29 @@ public sealed partial class ClientSession
                 matches[name] = ok = q.Targets.Count == 0 ? QuestHunts(q, 0, name) : QuestNames.CountsFor(q, wanted, name);
             return ok;
         }
-        bool land = false;
-        foreach (var m in Context.Data.Monsters.Values)
-            if (m.Scene > 0 && m.Bounty == null && m.Boss != World.ExecutionerMarker &&
-                ((q.Targets.Count == 0 && q.Target == m.Id) || Match(m.Name)))
-            {
-                land = true;
-                yield return new(m.Scene, m.X, m.Z);
-            }
+        var land = Context.Data.Monsters.Values.Where(m => m.Scene > 0 && m.Bounty == null && m.Boss != World.ExecutionerMarker && m.CountsFor(q.Id)
+            && (q.Targets.Count == 0 && q.Target == m.Id || Match(m.Name))).ToList();
+        // not to one who only comes out when a treasure is dug up or a leader calls, where others of the name stand about
+        if (land.Exists(m => m.SummonedBy.Length == 0)) land.RemoveAll(m => m.SummonedBy.Length > 0);
+        foreach (MonsterDefinition m in land)
+            yield return new(m.Scene, m.X, m.Z, Level: m.Level, Beside: Beside(m), Rare: m.RespawnSeconds >= 600, Might: (long)m.Hp * m.Attack);
         // "Jackal" can also match "Jackal Smuggling Ship" by substring.
-        if (land) yield break;
+        if (land.Count > 0) yield break;
 
         var sea = SeaWorld.Of(Context);
+        // a ship's captain is beaten on her deck (quest 760): the tracker leads to the ships that have him
+        bool captain = wanted.EndsWith(" Ship Captain", StringComparison.OrdinalIgnoreCase);
+        string NameOf(SeaNpcDefinition ship) => captain ? BoardingDirectory.Of(Context).CaptainName(ship) : ship.Name;
+        foreach (var ship in sea.WorldShips())
+            if (Match(NameOf(ship))) yield return new(ship.Scene, ship.X, ship.Z);
+
         foreach (var ship in sea.Data.Ships)
-            if (ship.Scene > 0 && ship.Copy == 0 && Match(ship.Name))
+            if (ship.Scene > 0 && ship.Copy == 0 && Match(NameOf(ship)))
                 yield return new(ship.Scene, ship.X, ship.Z);
 
         foreach (var instance in sea.Instances)
             foreach (int id in instance.Ships)
-                if (sea.Find(id, instance.Definition.Scene) is { } state && Match(state.Definition.Name))
+                if (sea.Find(id, instance.Definition.Scene) is { } state && Match(NameOf(state.Definition)))
                 {
                     var ship = state.Definition;
                     yield return new(ship.Scene, ship.X, ship.Z, instance.Definition.MinSeaBattleLevel);
@@ -248,7 +299,7 @@ public sealed partial class ClientSession
         foreach (var field in sea.Combat.Battlefields)
         {
             var hardest = field.Entrances.MaxBy(e => e.Rank);
-            bool Pirate(int rank) => Match(SeaContent.Pirate(sea.Combat, 0, 0, field.Prefix, rank, field.Kind, 0, 0).Name);
+            bool Pirate(int rank) => Match(NameOf(SeaContent.Pirate(sea.Combat, 0, 0, field.Prefix, rank, field.Kind, 0, 0)));
             for (int i = 0; i < field.Entrances.Count; i++)
             {
                 var e = field.Entrances[i];
@@ -260,8 +311,35 @@ public sealed partial class ClientSession
         }
     }
 
+    /// <summary>What the quest demands and does not say, as long as this captain has not got it: a strong foe, a better ship.</summary>
+    private List<ObjectivePart> AdviceFor(QuestDefinition quest)
+    {
+        List<ObjectivePart> lines = FindsFor(quest).ToList();
+        if (!QuestAdvice.For(Context.Settings).TryGetValue(quest.Id, out QuestAdvice? advice)) return lines;
+        if (advice.Foe.Length > 0 && (advice.Alone == 0 || QuestRewards.WeaponSkills.Max(SkillLevel) < advice.Alone))
+        {
+            ObjectivePart foe = Named(advice.Foe), level = Named(advice.FoeLevel.ToString());
+            // companions help only from there on: no promise that the party is enough (859, coordinator 2026-12-30)
+            lines.Add(QuestRewards.WeaponSkills.Max(SkillLevel) < advice.Party ? Objective("{0} (level {1}) is far too strong for you now, even with four companions. Come back with a weapon skill of about {2} and bring companions.", foe, level, Named(advice.Party.ToString()))
+                : advice.Alone == 0 ? Objective("{0} (level {1}) is too strong for one captain: bring companions.", foe, level)
+                : Objective("{0} is level {1}: alone you need a weapon skill of about {2}, before that bring companions.", foe, level, Named(advice.Alone.ToString())));
+        }
+        if (advice.Article.Length > 0 && SkillLevel(advice.Skill) < advice.SkillLevel)
+            lines.Add(Objective("To gather or make {0} yourself you need {1} Level {2}.", Named(ItemName(advice.Article)), Named(QuestSkillName(advice.Skill)), Named(advice.SkillLevel.ToString())));
+        if (advice.Silver > 0) lines.Add(Objective("You will need about {0} silver for it.", Named(Silver(advice.Silver))));
+        if (advice.Ship < 0) lines.Add(Objective("These ships are too strong for a single ship: sail with a fleet."));
+        else if (advice.Ship > ShipTier) lines.Add(Objective("These ships call for a warship of level {0} or better.", Named(advice.Ship.ToString())));
+        return lines;
+    }
+
+    public string AdviceText(QuestDefinition quest) => string.Join(" ", AdviceFor(quest).Select(line => English ? line.English : line.Own));
+
     private Data.Codex.Guide? JournalGuide(int quest)
         => Data.Codex.CodexQuestLinks.GuideOf(quest) is { } id ? Data.Codex.GuideBook.For(Context.Settings).ById.GetValueOrDefault(id) : null;
+
+    /// <summary>A group's name as the log heads it, in the player's language: the names of the 0.70 guide's groups lie in a table only the
+    /// server has ("Bounty Hunter's Experience" was half English in a Turkish log). The Category beside it stays the key.</summary>
+    internal string TaskHeading(string category) => English ? Regex.Replace(category, "(?<=[a-z])(?=I+$)", " ") : Tr(category);
 
     private object JournalTask(QuestDefinition q, QuestProgress p)
     {
@@ -285,7 +363,8 @@ public sealed partial class ClientSession
         };
         if (q.Kind is QuestKind.Bring or QuestKind.Earn or QuestKind.Deposit) ready &= amount >= q.Count;
         var contacts = new List<NpcDefinition>();
-        foreach (int id in new[] { q.ReturnTo, q.Kind == QuestKind.Sell ? q.Target : 0, q.Giver }.Distinct())
+        // who is still to be heard, or keeps the book to sign, before the one who takes the report
+        foreach (int id in q.Hear.Where(who => !Remembered(who.Word)).Select(who => who.Npc).Concat([q.Kind == QuestKind.Join ? q.Target : 0, q.ReturnTo, q.Kind == QuestKind.Sell ? q.Target : 0, q.Giver]).Distinct())
             if (Context.Data.Npcs.TryGetValue(id, out var n)) contacts.Add(n);
         // in pieces, each said in the player's language (QuestObjective)
         List<ObjectivePart> objective = QuestObjectiveParts(q);
@@ -309,31 +388,33 @@ public sealed partial class ClientSession
         // Prefer a literal target, then a role in the quest's own port, never a random namesake.
         int port = destination?.Scene ?? contacts.FirstOrDefault()?.Scene ?? Scene;
         if (description.Length > 0)
-            foreach (var matches in Context.Data.Npcs.Values.Where(n => n.Name.Length >= 4 &&
-                description.Contains(n.Name, StringComparison.Ordinal) &&
-                Regex.IsMatch(description, @"(?<!\w)" + Regex.Escape(n.Name) + @"(?!\w)")).GroupBy(n => n.Name, StringComparer.OrdinalIgnoreCase))
+            foreach (var matches in Context.Data.Npcs.Values.Where(n => ProseNames.Searchable(n) && ProseNames.Names(description, n)).GroupBy(n => n.Name, StringComparer.OrdinalIgnoreCase))
             {
                 if (contacts.Any(n => n.Name == matches.Key)) continue;
                 var match = matches.FirstOrDefault(n => Gameplay.SamePort(n.Scene, port)) ?? (matches.Count() == 1 ? matches.First() : null);
                 if (match != null) contacts.Add(match);
             }
         // who the prose names, for the tracker's own line about him
-        var named = contacts.Where(n => description.Contains(n.Name, StringComparison.OrdinalIgnoreCase) || description.Contains(n.Called, StringComparison.OrdinalIgnoreCase)).Select(n => n.Id).ToHashSet();
+        var named = contacts.Where(n => description.Contains(n.Name, StringComparison.OrdinalIgnoreCase) || description.Contains(n.Called, StringComparison.OrdinalIgnoreCase)
+            || q.Hear.Any(who => who.Npc == n.Id) || q.Kind == QuestKind.Join && q.Target == n.Id).Select(n => n.Id).ToHashSet();
         // the roles the prose names, as players see them (docs/npc-names.md): matched above by their 0.70 names
-        description = Personal(description, contacts.Concat(QuestNpcs(q))) + Tr(optional);
+        description = Renumbered(q, Personal(description, contacts.Concat(QuestNpcs(q)))) + Tr(optional);
         // a chain step starts by itself, so its tip is read here or nowhere
         if (q.Tip.Length > 0) description += English ? $" Tip: {q.Tip}" : Tr(" Tip: {0}").Replace("{0}", Tr(q.Tip));
+        if (AdviceText(q) is { Length: > 0 } advice) description += " " + advice;
         // what is with the giver already counts too (745 "Warm Cloth" handed in by parts, a player's report of 2026-12-24)
         var articles = q.Requires.Select(i => (Key: i.Name, Name: Tr(TaskArticleName(q, i.Name)), Goal: Math.Max(1, i.Amount), Amount: Math.Min(ArticlesHeld(q, p, i), Math.Max(1, i.Amount)))).ToArray();
         // the silver an order takes besides its goods (75303 "Expanding Navy Base": 3,000,000)
         if (q.Kind == QuestKind.Bring && q.Requires.Count > 0 && q.Fee > 0)
             articles = [.. articles, (Key: "", Name: Tr("Silver coins"), Goal: q.Fee, Amount: Math.Min(Money, q.Fee))];
         var steps = q.Targets.Select(t => $"{DialogueText(t.Name)}  {p.Counts?.GetValueOrDefault(t.Name) ?? 0}/{Math.Max(1, t.Amount)}")
-            .Concat(articles.Select(a => $"{a.Name}  {a.Amount}/{a.Goal}")).ToArray();
+            .Concat(articles.Select(a => $"{a.Name}  {a.Amount}/{a.Goal}"))
+            .Concat(q.Hear.Select(who => $"{Person(who.Npc).Own}  {(Remembered(who.Word) ? 1 : 0)}/1"))
+            .Concat(p.Count < Math.Max(1, q.Count) ? BoardLines(q) : []).ToArray();
         return new
         {
-            q.Id, Title = QuestTitle(q), Category = DialogueText(category), Tab = kind == GuideMain ? 0 : kind == GuideDaily ? 2 : 1,
-            Description = description, Objective = Sentence(said), Short = Sentence(said.Take(1)), Reward = QuestReward(q, own: true), q.MinLevel, p.Date, Steps = steps,
+            q.Id, Title = QuestTitle(q), Category = DialogueText(category), Heading = TaskHeading(category), Tab = kind == GuideMain ? 0 : kind == GuideDaily ? 2 : 1,
+            Description = description, Objective = Sentence(said), Short = Sentence(said.Take(1)), Reward = WholeReward(q), q.MinLevel, p.Date, Steps = steps,
             Amount = amount, Goal = Math.Max(1, q.Count), Ready = ready, Abandon = CanAbandon(q),
             // real seconds until the step can be handed in (QuestDefinition.WaitDays); 0 = no wait, or over
             Wait = QuestWaitLeft(p),

@@ -1,0 +1,59 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1995208 beijing-gates trail
+state fight copy off|on|won
+state carts copy here|gone
+place entrance 1.8 -0.02 -25 -3 0
+place packmaster 3 -0.04 -14.5 -15 0
+place ning 1.7 -0.04 8.2 190 0
+place bo 2.6 -0.04 2.4 215 0
+place lu 0.8 -0.04 4.6 185 0
+place foe1 -0.2 -0.04 8.6 180 0
+place foe2 2.8 -0.04 5.6 210 0
+place foe3 3.4 -0.04 -1.4 240 0
+place foe4 0.8 -0.04 -3.6 330 0
+trigger board use -3.9 -0.04 7.2 1.3 - - keep - - look -
+trigger carts use -1.6 -0.04 -0.6 1.4 - - keep - - look -
+block box -20.5 17.5 13 3 180 -4.54 10.46 -
+block box 20.5 17.5 13 3 180 -4.54 10.46 -
+block box 0 16.6 8 4.2 180 -1.04 11.46 -
+block box -4.6 8.8 0.95 0.045 160 0.01 2.26 -
+block block 3.7 8.4 0.75 0.375 200 -0.54 0.71 -
+block block -3.3 4.2 0.95 1.4 4 -0.54 1.56 carts=here
+block block -3.6 -1.4 0.95 1.4 357 -0.54 1.56 carts=here
+block block -3.3 -7 0.95 1.4 3 -0.54 1.56 carts=here
+block block 8.8 -2.6 0.95 1.4 8 -0.54 1.56 -
+block block 8.6 -8.8 0.95 1.4 356 -0.54 1.56 -
+block block 7.6 -15 0.95 1.4 5 -0.54 1.56 -
+block box 15.4 3 4 2.5 270 -1.04 2.96 -
+block box -15.8 -3 4.5 2.5 90 -1.04 2.96 -
+block willow -10 -12 0.38 0.38 0 -0.54 2.96 -
+block willow 12.5 -9 0.4 0.4 0 -0.54 2.96 -
+block willow -8.194 34.299 0.427 0.427 0 -0.544 2.956 -
+block willow -21.186 32.482 0.312 0.312 0 -0.485 3.015 -
+block willow 31.402 -14.074 0.324 0.324 0 -0.49 3.01 -
+block willow 38.073 6.582 0.4 0.4 0 -0.491 3.009 -
+block willow -24.08 8.123 0.292 0.292 0 -0.54 2.96 -
+block willow 0.544 32.585 0.292 0.292 0 -0.519 2.981 -
+block broadleaf -30.206 24.404 0.221 0.221 0 -0.48 3.02 -
+block broadleaf -30.235 22.405 0.221 0.221 0 -0.48 3.02 -
+block broadleaf -18.695 -26.319 0.226 0.226 0 -0.53 2.97 -
+block broadleaf -16.656 -26.334 0.226 0.226 0 -0.53 2.97 -
+block broadleaf 16.68 42.057 0.219 0.219 0 -0.508 2.992 -
+block broadleaf 17.119 43.983 0.219 0.219 0 -0.508 2.992 -
+block closed 7.5 7.25 0.25 0 0 -1.04 0.56 -
+block closed 8.25 7.75 0.5 0 0 -1.04 0.56 -
+block closed 8 8.25 0.25 0 0 -1.04 0.56 -
+block closed -3.75 -4.75 0 0.5 0 -1.04 0.56 carts=here
+block closed 8.5 7.25 0.25 0 0 -1.04 0.56 -
+block closed 7 8 0.25 0.25 0 -1.04 0.56 -
+block closed 8 8.75 0.25 0 0 -1.04 0.56 -
+block closed 4 9.25 0.25 0 0 -1.04 0.56 -
+block closed -2.25 11 0 0.25 0 -1.04 0.56 -
+block closed 2.25 11 0 0.25 0 -1.04 0.56 -
+block closed -3 -8.75 0.25 0 0 -1.04 0.56 carts=here
+block closed -3.5 -3.25 0.25 0 0 -1.04 0.56 carts=here
+block closed 0 21.5 30.25 0.25 0 -1.04 0.62 -
+block closed 0.5 25.25 29.75 3 0 -1.04 0.64 -
+block closed -30 23.5 0.25 0.25 0 -0.98 0.62 -
+block closed -30 26.75 0.25 1.5 0 -0.98 0.625 -
+ground -32 -30 0.5 129 121 7VsLrtwgDEzynrTH6FV7tB6lR+gBKrVKwPb4Q3bzFkgreaS3DQlhBmPMJ/RjQWw+pW9F2ZZlWeG3ZlEJ+3jlm1sr26YEbPI2XBoNa0sv3l0VfVDjIwOx4996LmCtObDEVZJWgeUHTVxOZa5X2sBShNwF0+ENZ2l5Q9HHTYACbBsGJlBOA43mDOP5+Ba+tgsQfnjW4Nduq2qq2trZShkL5WxVgsm4tiTo2uq6xHldRi+AK3Vkqz8tfqUATSCmWY0TqcpYBSRAWksEUAnoheK6ttxQV5ym+m4iAN6sf5ENqguUP3CX7boAUuEFUDMEArD3WlVvCEAvJNZQAPtx5NtnAs74iwkCA+wCwhejTsuxBAWQB6khwxS1sYLSqLXW5Sd0AowaNgo4V/JjUWSAxQpgRxQx9MJeKaIxQ2FTwBN+CUS7pXZOlhBZwIZcI8DFJ5UdgzAPAioUF1JQ8KIAHFScAr6n7aaGgfrqwY42iO0WBXQrwA5HciVDAtQdWoAN0Oo7ukJoliBA+LmQTAuU7at1lAGasHUio+gxLXoNJzrc+igYDXAOnO0EBoimVIVtbfHX0PcafUQOxbleWm/K/ajXXKRX7EoGlBnw6zT7JYX+K/S6IpbfFGW6Lyhm5uv0SoHrBS4W6cesSMiv02M4wXbwS5iSNeb/evWlXKOBy/LDhdBD13+HHsbUQICftJoY0oO/lC2TWy0AxsUT/rfoS2kHfRQKZZUmbYDTry78RQHP760AzY8dtRs/KYhNgKsZ1U878lcviBSIABOMjpGvGz/N71FBGZGUABo+aeTpyE8TfGsD7mJq8lHpu/KzI/ox3gug6vfkjxVIjLGTv94N0HDEQEC5P4I/ckQrgEbgMfxRPAIfgD5A089BCrSAYE3bNQIZBdYEKEDWqcP4xQQ8KPrNxeayq48CEEBj8bpXXE+Ah/GzCVAArpFgD2iUAiNAU6lWGSRgl/CpnWAmvzKBmR5zFxgsYNk+iwAhNAKG8hcTHG0gAkr/nymAoiEFIRAwugWKgk/oBnxBAkbziwn8+mCmAH0PYtJ4AaCgfGDBNpgngNbJ4I1jhyEjYB+TYSCeLKBI4JRu/wkCahs4AQMnIoGAaNNspgCZl90iAJ3gGAjuEMD7EXcLKCjdYBI/bVqVS1EwzQDVC0nMzQLo3/kCDu+DBel8AeXqbgG8YXGjAOK/rQmUgFmBAL7Ii4C5kTDgv03AsT6/U4AoSQHz5oTRt4N/QsCkNrhbQNsFJjWBFVBWiPPWpt4C6nPqlLUhHIwBmE2rcfxL+yPmLAHRcSO6Gr9Bos9n2F26CXtU5pSmIx6/SWZ7obkavU1YF2aRgGj/eoQAEwWcgKEKvAE03XAFcE43FDC6GQIDyGahMsA6zQCeauCoyCdaIgFqs2jMxIBPibbo5d6Y+amJwsQAyzSJhiMU8DFROw4pGczf//M9svtnCr1PkFQSdby6EtkzXOswBU9PdZqP6t3dgE71xUW6LyidzxGdG6C5TOx5kukVfrtd0lNB0/8jIRCKup1m06d0ngrgUNDrPJ8/Lba+4Id1tdzhRGM9IuIifsAPRxv4HPe7ZzphY7wtQO1dHwKq6Yl/fdv6y8sC9K7lO0Yw9FpCU4DbM/yqEaKGP88sArTziwVe18DtjqeZG1n3h/ABJdg3LokLEsThYDc8Rq0buCg4v8312nyVTG9Lrb/+y739HzdR/NH0bQ2ux5nIA4emsGCdWQKQzagssJ6NKW6AORVgMocCVNWfRfPI9aPAF3St2g2CIcBzwyXQGdM3tAL/jJ3JRCKRSCQSiUQikUgkEolEIpFIJBKJRCKRSCQSiUQikUgkEolEIpFIJBKJRCKRSCQSiUQikTjHn4t46Nd/ZvofSf+w6fVa+m79y+Od9GNZPij961t9eCG9vJ/+NOnHSfr7x/P0YtO/H1KeTS8X0oQr6Ufn9Ff0kD3+g/QeKb+WvhqPE3/+a/wF

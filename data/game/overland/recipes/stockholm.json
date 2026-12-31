@@ -1,0 +1,50 @@
+[
+  {
+    "Name": "OVR11612",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 110509,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 22,
+    "Ingredients": [
+      {
+        "Name": "IDName00003416",
+        "Amount": 2,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003424",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR11605",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): turnips from atlantis of Stockholm"
+  },
+  {
+    "Name": "OVR11613",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 170219,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 22,
+    "Ingredients": [
+      {
+        "Name": "IDName00003448",
+        "Amount": 2,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003440",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR11606",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): dram for the ice of Stockholm"
+  }
+]

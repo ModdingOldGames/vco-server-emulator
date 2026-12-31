@@ -1,0 +1,105 @@
+# Oslo 22: a clearing in deep snow under a rock with a roof of snow hanging over its edge, a felled spruce, a hollow lined with moss beneath its roots
+use ../pieces.txt
+use pieces.txt
+trail 1992522 oslo-winter-bear
+title The Felled Spruce
+size 76 76
+seed 8389
+climate scandinavia
+hour 15.4
+haze 0.3
+music 1001_1.ogg
+state fight off|on|won
+sound SE4058 0 0 60
+hills 0.6 13
+quarry 16 9 2 open=180 wide=190 ledge=3.6 fall=0.02
+hump -36 20 26 9
+hump 38 16 24 8
+level 0 2 14 soft=6
+far 4
+tint 0.76,0.79,0.86
+layer snow SCENE/602/201/hanghai2ayssnow006.bmp metres=6
+layer trodden SCENE/602/201/hanghai2ayssnow008.bmp metres=5 patch=8,0.3
+layer rock SCENE/JQ008.bmp metres=4 slope=0.85,1.5
+layer path SCENE/602/201/hanghai2ayssnow008.bmp metres=7
+path 3 : -4 -50 | -3 -33 | -1 -19 | 0 -7 | 0 1
+set face 0 0 turn=0
+  box SCENE/602/201/hanghai2ayssnow006.bmp -21.47 5.374 4.566 3.12 0.792 2.64 turn=-84.699 lean=7.169 rough=0.32 metres=3 block=no tint=0.78,0.796,0.835
+  box SCENE/602/201/hanghai2ayssnow006.bmp -20.761 8.067 7.127 3.891 0.755 2.091 turn=-72.638 lean=5.109 rough=0.32 metres=3 block=no tint=0.78,0.796,0.835
+  box SCENE/602/201/hanghai2ayssnow006.bmp -18.715 7.338 8.845 3.991 0.856 2.385 turn=-59.898 lean=2.642 rough=0.32 metres=3 block=no tint=0.78,0.796,0.835
+  box SCENE/602/201/hanghai2ayssnow006.bmp -18.063 6.315 10.612 3.94 1.001 2.606 turn=-65.313 lean=4.205 rough=0.32 metres=3 block=no tint=0.78,0.796,0.835
+  box SCENE/602/201/hanghai2ayssnow006.bmp -16.91 8.771 12.368 4.241 1.071 2.662 turn=-46.888 lean=6.864 rough=0.32 metres=3 block=no tint=0.78,0.796,0.835
+  box SCENE/602/201/hanghai2ayssnow006.bmp -14.685 7.164 13.131 3.471 1.13 2.29 turn=-49.512 lean=6.148 rough=0.32 metres=3 block=no tint=0.78,0.796,0.835
+  box SCENE/602/201/hanghai2ayssnow006.bmp -12.999 6.746 14.802 4.382 1.104 2.735 turn=-45.108 lean=3.74 rough=0.32 metres=3 block=no tint=0.78,0.796,0.835
+  box SCENE/602/201/hanghai2ayssnow006.bmp -11.472 7.194 16.626 4.038 1.09 2.691 turn=-31.832 lean=6.508 rough=0.32 metres=3 block=no tint=0.78,0.796,0.835
+  box SCENE/602/201/hanghai2ayssnow006.bmp -9.5 7.653 18.11 3.947 1.164 2.719 turn=-31.29 lean=3.24 rough=0.32 metres=3 block=no tint=0.78,0.796,0.835
+  box SCENE/602/201/hanghai2ayssnow006.bmp -7.757 8.089 19.461 3.545 0.949 2.303 turn=-29.314 lean=3.497 rough=0.32 metres=3 block=no tint=0.78,0.796,0.835
+  box SCENE/602/201/hanghai2ayssnow006.bmp -5.649 7.416 20.174 3.379 0.97 2.517 turn=-8.961 lean=7.679 rough=0.32 metres=3 block=no tint=0.78,0.796,0.835
+  box SCENE/602/201/hanghai2ayssnow006.bmp -3.549 6.873 20.647 3.839 1.108 2.424 turn=-6.805 lean=5.438 rough=0.32 metres=3 block=no tint=0.78,0.796,0.835
+  box SCENE/602/201/hanghai2ayssnow006.bmp -1.385 6.247 20.654 4.018 0.812 2.614 turn=-9.598 lean=5.213 rough=0.32 metres=3 block=no tint=0.78,0.796,0.835
+  box SCENE/602/201/hanghai2ayssnow006.bmp 0.754 6.735 20.936 4.674 1.166 2.36 turn=-4.627 lean=3.257 rough=0.32 metres=3 block=no tint=0.78,0.796,0.835
+  box SCENE/602/201/hanghai2ayssnow006.bmp 2.686 6.728 20.525 4.602 1.033 2.501 turn=7.973 lean=8.371 rough=0.32 metres=3 block=no tint=0.78,0.796,0.835
+  box SCENE/602/201/hanghai2ayssnow006.bmp 5.352 7.897 20.772 3.299 1.078 2.127 turn=16.6 lean=4.32 rough=0.32 metres=3 block=no tint=0.78,0.796,0.835
+  box SCENE/602/201/hanghai2ayssnow006.bmp 7.75 8.232 20.536 4.41 0.987 2.339 turn=24.972 lean=7.414 rough=0.32 metres=3 block=no tint=0.78,0.796,0.835
+  box SCENE/602/201/hanghai2ayssnow006.bmp 9.436 7.675 19.263 4.185 1.002 2.307 turn=19.708 lean=3.73 rough=0.32 metres=3 block=no tint=0.78,0.796,0.835
+  box SCENE/602/201/hanghai2ayssnow006.bmp 11.138 7.494 18.039 4.594 0.943 2.479 turn=35.919 lean=8.348 rough=0.32 metres=3 block=no tint=0.78,0.796,0.835
+  box SCENE/602/201/hanghai2ayssnow006.bmp 12.677 7.868 16.992 4.255 0.989 2.35 turn=44.194 lean=4.994 rough=0.32 metres=3 block=no tint=0.78,0.796,0.835
+  box SCENE/602/201/hanghai2ayssnow006.bmp 14.541 8.407 16.108 4.61 0.936 2.022 turn=46.192 lean=3.851 rough=0.32 metres=3 block=no tint=0.78,0.796,0.835
+  box SCENE/602/201/hanghai2ayssnow006.bmp 16.273 7.494 14.73 3.923 0.78 2.502 turn=54.294 lean=8.297 rough=0.32 metres=3 block=no tint=0.78,0.796,0.835
+  box SCENE/602/201/hanghai2ayssnow006.bmp 18.296 8.484 13.009 3.762 0.766 2.378 turn=54.402 lean=5.386 rough=0.32 metres=3 block=no tint=0.78,0.796,0.835
+  box SCENE/602/201/hanghai2ayssnow006.bmp 18.621 8.436 10.647 3.639 1.005 2.249 turn=62.022 lean=2.432 rough=0.32 metres=3 block=no tint=0.78,0.796,0.835
+  box SCENE/602/201/hanghai2ayssnow006.bmp 18.897 7.03 8.45 4.667 1.039 2.221 turn=58.426 lean=4.015 rough=0.32 metres=3 block=no tint=0.78,0.796,0.835
+  box SCENE/602/201/hanghai2ayssnow006.bmp 19.653 5.683 6.5 3.441 1.025 2.107 turn=77.066 lean=7.639 rough=0.32 metres=3 block=no tint=0.78,0.796,0.835
+end
+set stump -6.4 6.4 turn=30
+  lathe SCENE/br018.bmp 0 -0.1 0 sides=12 metres=1.2 rough=0.04 tint=0.85,0.68,0.52 : 0.7 0 | 0.46 0.3 | 0.42 0.75 | 0 0.77
+  lathe SCENE/br018.bmp 0 0.02 0.2 sides=7 lie=yes turn=0 metres=1.2 tint=0.5,0.4,0.34 block=no : 0 0 | 0.2 0 | 0.07 1.6 | 0 1.8
+  lathe SCENE/br018.bmp 0 0.02 0.2 sides=7 lie=yes turn=55 metres=1.2 tint=0.5,0.4,0.34 block=no : 0 0 | 0.2 0 | 0.07 2 | 0 2.2
+  lathe SCENE/br018.bmp 0 0.02 0.2 sides=7 lie=yes turn=120 metres=1.2 tint=0.5,0.4,0.34 block=no : 0 0 | 0.2 0 | 0.07 2.4 | 0 2.6
+  lathe SCENE/br018.bmp 0 0.02 0.2 sides=7 lie=yes turn=190 metres=1.2 tint=0.5,0.4,0.34 block=no : 0 0 | 0.2 0 | 0.07 1.6 | 0 1.8
+  lathe SCENE/br018.bmp 0 0.02 0.2 sides=7 lie=yes turn=250 metres=1.2 tint=0.5,0.4,0.34 block=no : 0 0 | 0.2 0 | 0.07 2 | 0 2.2
+  lathe SCENE/br018.bmp 0 0.02 0.2 sides=7 lie=yes turn=310 metres=1.2 tint=0.5,0.4,0.34 block=no : 0 0 | 0.2 0 | 0.07 2.4 | 0 2.6
+  box SCENE/JQ004.bmp 0.9 -0.06 -0.9 1.4 0.5 1 turn=40 tint=0.06,0.05,0.05 block=no
+  lathe SCENE/green_wns.bmp 1.3 -0.05 -1.4 sides=9 metres=1 rough=0.1 tint=0.6,0.7,0.45 block=no : 0.8 0 | 0.6 0.1 | 0 0.13
+end
+set trunk -9.4 1.4 turn=-28
+  lathe SCENE/br018.bmp 0 -0.02 -4 sides=11 lie=yes metres=1.6 tint=0.55,0.44,0.38 : 0 0 | 0.42 0 | 0.26 7 | 0 7
+  lathe SCENE/JQ004.bmp 0 0.4 -1.4 sides=5 lean=-35 turn=0 metres=1 tint=0.45,0.36,0.3 block=no : 0.04 0 | 0.02 0.6 | 0 0.65
+  lathe SCENE/JQ004.bmp 0 0.4 -0.9 sides=5 lean=35 turn=77 metres=1 tint=0.45,0.36,0.3 block=no : 0.04 0 | 0.02 0.6 | 0 0.65
+  lathe SCENE/JQ004.bmp 0 0.4 -0.4 sides=5 lean=-35 turn=154 metres=1 tint=0.45,0.36,0.3 block=no : 0.04 0 | 0.02 0.6 | 0 0.65
+  lathe SCENE/JQ004.bmp 0 0.4 0.1 sides=5 lean=35 turn=231 metres=1 tint=0.45,0.36,0.3 block=no : 0.04 0 | 0.02 0.6 | 0 0.65
+  lathe SCENE/JQ004.bmp 0 0.4 0.6 sides=5 lean=-35 turn=308 metres=1 tint=0.45,0.36,0.3 block=no : 0.04 0 | 0.02 0.6 | 0 0.65
+  lathe SCENE/JQ004.bmp 0 0.4 1.1 sides=5 lean=35 turn=385 metres=1 tint=0.45,0.36,0.3 block=no : 0.04 0 | 0.02 0.6 | 0 0.65
+  lathe SCENE/JQ004.bmp 0 0.4 1.6 sides=5 lean=-35 turn=462 metres=1 tint=0.45,0.36,0.3 block=no : 0.04 0 | 0.02 0.6 | 0 0.65
+  lathe SCENE/JQ004.bmp 0 0.4 2.1 sides=5 lean=35 turn=539 metres=1 tint=0.45,0.36,0.3 block=no : 0.04 0 | 0.02 0.6 | 0 0.65
+  lathe SCENE/JQ004.bmp 0 0.4 2.6 sides=5 lean=-35 turn=616 metres=1 tint=0.45,0.36,0.3 block=no : 0.04 0 | 0.02 0.6 | 0 0.65
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp 0 0.6 -1 sides=9 metres=2 block=no tint=0.78,0.796,0.835 : 0.4 0 | 0.3 0.1 | 0 0.16
+end
+set axe -5 4.6 turn=0
+  box SCENE/br018.bmp 0 0 0 0.05 0.9 0.05 tint=0.94,0.92,0.87 lean=24 block=no
+  box SCENE/JQ004.bmp 0 0.72 0.34 0.05 0.16 0.3 metres=1 tint=0.6,0.6,0.64 block=no
+end
+set d1 7.4 10 turn=0
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp 0 -0.1 0 sides=14 metres=3 rough=0.08 block=no tint=0.78,0.796,0.835 : 2.6 0 | 2.08 0.585 | 1.17 1.105 | 0 1.3
+end
+set d2 -12 10 turn=0
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp 0 -0.1 0 sides=14 metres=3 rough=0.08 block=no tint=0.78,0.796,0.835 : 3 0 | 2.4 0.72 | 1.35 1.36 | 0 1.6
+end
+set d3 12 2 turn=0
+  lathe SCENE/602/201/hanghai2ayssnow006.bmp 0 -0.1 0 sides=14 metres=3 rough=0.08 block=no tint=0.78,0.796,0.835 : 2.6 0 | 2.08 0.495 | 1.17 0.935 | 0 1.1
+end
+scatter dark-fir 60 0 0 56 beyond=17 keep=3 apart=3 size=0.3,0.6 tint=1.5,1.62,1.8
+place entrance -3 -33 5
+place packmaster -5 -14.6 30
+place bear .6 7 185
+place torgrim -7.4 -3.4 120
+thing den -4.2 4 1.1 kind=look
+thing slope 5 8.4 1.6 kind=look
+fight 0 1 9
+foe bear .6 7 185
+foe foe1 -5.4 1.4 130
+foe foe2 6 0 240
+danger snow1 -3.4 -1 2.4 snow
+danger snow2 3.6 2 2.4 snow
+danger snow3 -2.6 5 2.4 snow
+danger snow4 3 -4.4 2.4 snow

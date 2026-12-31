@@ -206,10 +206,10 @@ battlefields, open-sea battles), not on the world map.
 - a ram fitted to the ship;
 - the Ramming level at least the ram's level.
 
-The target must be within 18 units. Your ship charges at 160% speed for up to 10 s.
-- Damage = the ram's power (20 for a level-1 ram) x (1 + your speed / 4) x (100% + 10% x Ramming level).
-- The target loses one sailor for every 25 points of damage (at least one).
-- Your own ship takes a tenth of the damage as recoil.
+The target must be within 500 units. Your ship steers for it at her usual speed for up to 60 s. She turns no faster than usual, so point the bow at the enemy first. After 3 s a click on the sea breaks the charge off.
+- Damage = your speed x your ship's largest hull / 75, a little more with a better ram, and 10% more for every Ramming level after the first. At most 13.3 of speed count, so a big ship hits hardest. One ram never takes more than half of a captain's whole hull.
+- Only the hull is hurt: no sails, no sailors.
+- Your own ship takes no harm.
 - The ram wears with each blow.
 
 **Grappling** (boarding) needs:
@@ -249,6 +249,7 @@ The fight ends in one of these ways:
   sail again.
 - **Her steering wheel is smashed.** She drifts helpless and cannot get away. Nobody wins the ship, but a quest that asks
   you to board and take her counts her as taken.
+- A task that asks you to board a ship counts her only when you win on her deck. Its line in the tracker begins with **Board**, and the journal says what you still lack: the stunt Grappling, a hook, or healthy sailors. A ship of that name you sink instead doesn't count.
 - **All hooks are cut.** The ships drift apart and the sea fight goes on.
 
 Otherwise, afterwards you are back aboard your ship, where you were. Sailors who fell on deck come home wounded, or a quarter of
@@ -275,7 +276,7 @@ Captains of merchant ships can lay mines in offshore waters. There are five kind
 Half-submerge and Cross Wave mines, each at levels 1-10.
 
 - A mine of level N needs a merchant ship of level N or higher. The starter ship may lay level-1 mines.
-- Fit mines in port into the mine cell of the ship window, or keep them in the bag.
+- Fit mines in port into one of the three auxiliary slots of the ship window (the round shields), or keep them in the bag.
 - At sea, press the Lay mine action (F10 on the sea bar; it shows how many mines are left), right-click the mine
   cell, or use a mine from the bag. Pressing Lay mine again cancels. The cursor becomes the mine and a green disc shows
   where it will go. The disc only appears within 100 units of your ship. Left-click to lay the mine there; right-click
@@ -399,7 +400,10 @@ A ship whose hull reaches 0 sinks. Her spoils go straight into your bag, or into
 - A **drawing** (a recipe for a weapon, uniform or figurehead) now and then.
 - From smugglers, **1-3 trade goods** of their rank level.
 - From other pirates, a 30% chance of **1-2 cloth** of their rank level (Level 1 Cloth up to Level 10 Cloth).
+- **Pirates** also leave round shot, which goes straight into your magazine. Now and then you find other shot, a cannon, a figurehead, a plate of ship armour or a grappling hook of their rank.
 - A 3% chance of a **treasure map piece** (see [[guide:treasure-maps|Treasure maps]]).
+
+If your bag or your hold is too full for something, you are told, and it is lost.
 
 When someone sinks a boss, the whole server is told.
 

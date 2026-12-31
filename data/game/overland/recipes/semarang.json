@@ -1,0 +1,60 @@
+[
+  {
+    "Name": "OVR13312",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 110509,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 28,
+    "Ingredients": [
+      {
+        "Name": "IDName00003422",
+        "Amount": 2,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003435",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003421",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR13305",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): fish in a teak leaf of Semarang"
+  },
+  {
+    "Name": "OVR13313",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 170213,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 28,
+    "Ingredients": [
+      {
+        "Name": "IDName00003440",
+        "Amount": 2,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003435",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003421",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR13306",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): the small yellow bowl of Semarang"
+  }
+]

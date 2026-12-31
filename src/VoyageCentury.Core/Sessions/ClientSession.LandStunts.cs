@@ -79,7 +79,8 @@ public sealed partial class ClientSession
         return Math.Max(0, taken - sp * ratio);
     }
 
-    private bool HoldingMeleeWeapon => FightingSkill() is not ("SKILL_SHOT" or BareHands);
+    /// <summary>In either hand: a blade beside a pistol does.</summary>
+    private bool HoldingMeleeWeapon => FightingSkill() is not ("SKILL_SHOT" or BareHands) || HoldsOffHandBlade;
 
     private string? TornadoRefusal()
     {
@@ -106,12 +107,17 @@ public sealed partial class ClientSession
     {
         if (HasBuff(UnionSpiritBuff)) level++;
         double percent = WorkStuntCatalog.Find("WORK_USKILL_XFZ")?.ValueAt(level) ?? 70;
-        if (FightingSkill() == "SKILL_FALCHION") percent += RouteValue("WORK_USKILL_CZ");
+        if (BlowSkill == "SKILL_FALCHION") percent += RouteValue("WORK_USKILL_CZ");
         return (int)Math.Round(percent);
     }
 
     private void TornadoSlash(int level)
     {
+        if (!_offHandBlow && FightingSkill() == Shooting && HoldsOffHandBlade)
+        {
+            WithOffHand(() => { TornadoSlash(level); return true; }); // the left hand's blade does it
+            return;
+        }
         int percent = TornadoPercent(level);
         CombatRuleSet combat = Rule.Combat;
         PlayAction(Context.Data.Actions.Attack, "(tornado slash)", attack: true);
@@ -120,7 +126,7 @@ public sealed partial class ClientSession
         {
             MonsterState state = Context.World.Monster(monster, Copy);
             Context.World.Provoke(monster, this);
-            Wound(monster, state, CombatRules.Damage(combat, StrikeAttack, MonsterDefence(monster, state), PairPercent(percent)), 0xff8000);
+            Wound(monster, state, CombatRules.Damage(combat, StrikeAttack, MonsterDefence(monster, state), StuntPercent(percent, player: false)), 0xff8000);
             struck++;
         }
         LastTornadoTargets = struck;
@@ -166,7 +172,7 @@ public sealed partial class ClientSession
 
     /// <summary>The swing interval under the weapon's stance: Launch Stab slows it, Fury Slash quickens it (0.70 texts).</summary>
     public long StanceDelay(long milliseconds)
-        => LaunchStabDelay(StateActive("IsUSFalchion3") ? milliseconds * 100 / (100 + Math.Max(0, Rule.Combat.FurySlashSpeedPercent)) : milliseconds);
+        => LaunchStabDelay(StateActive("IsUSFalchion3") ? milliseconds * 100 / (100 + Math.Max(0, StanceGain("SKILL_FALCHION", Rule.Combat.FurySlashSpeedPercent))) : milliseconds);
 
     /// <summary>Kiss of the Holy Gun stops the gun's Rapid Fire second hit unless Enhanced Kiss of the Holy Gun is learned.</summary>
     private bool HolyGunStopsRapidFire => StateActive("IsUSShot4") && WorkStuntLevel("WORK_USKILL_SQZW") <= 0;

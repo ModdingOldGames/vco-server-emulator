@@ -1,3 +1,4 @@
+using VoyageCentury.Core.Logging;
 using Xunit;
 using Xunit.Abstractions;
 using Xunit.Sdk;
@@ -5,6 +6,7 @@ using Xunit.Sdk;
 namespace OpenVCO.Integration.Tests;
 
 /// <summary>The clean-up of the tests' own scratch folders (TestFolders): after a test without a failure, and only what it made.</summary>
+[Collection("server")] // one test swaps the program-wide log file for a moment
 public sealed class TestFoldersTests
 {
     private sealed class Sink : Xunit.LongLivedMarshalByRefObject, IMessageSink
@@ -81,5 +83,48 @@ public sealed class TestFoldersTests
         Assert.False(Directory.Exists(folder));
         Assert.False(File.Exists(file));
         Assert.True(File.Exists(Path.Combine(other, "sub", "emulator.log")));
+    }
+
+    [Fact]
+    public void The_shared_log_starts_afresh_when_large_and_a_failed_tests_part_is_set_aside()
+    {
+        if (Environment.GetEnvironmentVariable("OPENVCO_KEEP_TEST_FOLDERS") == "1") return;
+        string? previous = Log.FilePath;
+        LogLevel level = Log.FileLevel;
+        string folder = TestFolders.New("folders"), path = Path.Combine(folder, "emulator.log");
+        try
+        {
+            Log.FileLevel = LogLevel.Debug;
+            Log.Open(path);
+            Log.Debug("Test", "first");
+            TestFolders.SharedLogAfter(path, "Class.Passed", failed: false, limit: 1000);
+            Assert.Contains("first", Read(path)); // small: it goes on
+            Log.Debug("Test", new string('x', 2000));
+            TestFolders.SharedLogAfter(path, "Class.Passed", failed: false, limit: 1000);
+            Assert.Equal("", Read(path));
+            Assert.Single(Directory.GetFiles(folder));
+            Log.Debug("Test", "second");
+            TestFolders.SharedLogAfter(path, "Class.Failed(a: 1)", failed: true, limit: 1000);
+            Log.Debug("Test", "third");
+            string kept = Assert.Single(Directory.GetFiles(folder, "emulator-failed-*"));
+            Assert.EndsWith("-Class.Faileda1.log", kept);
+            Assert.Contains("second", Read(kept));
+            Assert.Contains("third", Read(path));
+            Assert.DoesNotContain("second", Read(path));
+            // another server's log is left alone
+            TestFolders.SharedLogAfter(Path.Combine(folder, "other.log"), "Class.Failed", failed: true);
+            Assert.Equal(2, Directory.GetFiles(folder).Length);
+        }
+        finally
+        {
+            Log.Open(previous);
+            Log.FileLevel = level;
+        }
+
+        static string Read(string file)
+        {
+            using var reader = new StreamReader(new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete));
+            return reader.ReadToEnd();
+        }
     }
 }

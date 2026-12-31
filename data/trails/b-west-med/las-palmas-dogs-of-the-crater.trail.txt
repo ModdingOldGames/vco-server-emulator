@@ -1,0 +1,84 @@
+# las-palmas-dogs-of-the-crater
+use ../pieces.txt
+use pieces.txt
+trail 1991905 las-palmas-dogs-of-the-crater
+title The Crater's Edge
+size 68 64
+seed 8905
+climate mediterranean
+hour 8.2
+haze 0.3
+music 1006_1.ogg
+hills 0.4 13
+hump 0 40 30 -26
+hump -30 44 22 6
+hump 32 46 22 7
+hump 0 88 34 6
+far 22
+level 0 2 12 soft=6
+layer turf SCENE/1037002002.bmp metres=5 tint=0.98,0.98,0.8
+layer mud SCENE/JQ005.bmp metres=3 patch=8,0.24 tint=0.85,0.62,0.5
+layer path SCENE/di01.bmp metres=4 tint=0.95,0.82,0.7
+layer cliff SCENE/JQ008.bmp metres=9 slope=0.85,1.5 side=yes tint=0.82,0.66,0.56
+path 3 : 4 -48 | 4 -28 | 0 -10 | 0 6 | -5 13 | 2 19 | -3 25
+bounds : -33 -31 | 33 -31 | 33 12 | 4 15 | -8 15 | -33 12
+set post 3.6 9.4 turn=10
+  box SCENE/wood_c0.bmp 0 -0.4 0 0.12 1.9 0.12 tint=0.75,0.68,0.6
+  box SCENE/wood_c0.bmp 0.2 1.1 0 1 0.24 0.05 block=no
+end
+wall SCENE/br017.bmp 0.6 0.9 metres=1.6 tint=1.15,1.1,1 : 6 10 | 12 9 | 17 6
+wall SCENE/br017.bmp 0.6 0.8 metres=1.6 tint=1.15,1.1,1 : -8 10 | -14 8
+set collar -2.6 3.6 turn=40
+  lathe SCENE/n03S036.bmp 0 0.02 0 sides=12 block=no metres=0.4 tint=0.8,0.5,0.35 : 0.13 0 | 0.14 0.05 | 0.12 0.05 | 0.11 0
+end
+set c1 9 6 turn=0
+  lathe SCENE/n03S041.bmp 0 -0.1 0 sides=5 block=no metres=0.6 tint=0.75,1.05,0.65 : 0.07 0 | 0.09 0.3 | 0.09 1 | 0 1.06
+  lathe SCENE/n03S041.bmp 0.16 -0.1 -0.18 sides=5 block=no metres=0.6 tint=0.75,1.05,0.65 : 0.07 0 | 0.09 0.56 | 0.09 1.88 | 0 1.94
+  lathe SCENE/n03S041.bmp -0.34 -0.1 0.03 sides=5 block=no metres=0.6 tint=0.75,1.05,0.65 : 0.07 0 | 0.09 0.45 | 0.09 1.5 | 0 1.56
+  lathe SCENE/n03S041.bmp 0.33 -0.1 0.25 sides=5 block=no metres=0.6 tint=0.75,1.05,0.65 : 0.07 0 | 0.09 0.34 | 0.09 1.13 | 0 1.19
+  lathe SCENE/n03S041.bmp -0.08 -0.1 -0.47 sides=5 block=no metres=0.6 tint=0.75,1.05,0.65 : 0.07 0 | 0.09 0.6 | 0.09 2 | 0 2.06
+  lathe SCENE/n03S041.bmp -0.29 -0.1 0.45 sides=5 block=no metres=0.6 tint=0.75,1.05,0.65 : 0.07 0 | 0.09 0.49 | 0.09 1.63 | 0 1.69
+  lathe SCENE/n03S041.bmp 0.57 -0.1 -0.15 sides=5 block=no metres=0.6 tint=0.75,1.05,0.65 : 0.07 0 | 0.09 0.38 | 0.09 1.25 | 0 1.31
+  lathe SCENE/n03S041.bmp -0.56 -0.1 -0.29 sides=5 block=no metres=0.6 tint=0.75,1.05,0.65 : 0.07 0 | 0.09 0.64 | 0.09 2.13 | 0 2.19
+  lathe SCENE/n03S041.bmp 0.23 -0.1 0.64 sides=5 block=no metres=0.6 tint=0.75,1.05,0.65 : 0.07 0 | 0.09 0.53 | 0.09 1.75 | 0 1.81
+end
+set c2 -12 3 turn=0
+  lathe SCENE/n03S041.bmp 0 -0.1 0 sides=5 block=no metres=0.6 tint=0.75,1.05,0.65 : 0.08 0 | 0.1 0.33 | 0.09 1.1 | 0 1.16
+  lathe SCENE/n03S041.bmp 0.18 -0.1 -0.19 sides=5 block=no metres=0.6 tint=0.75,1.05,0.65 : 0.08 0 | 0.1 0.62 | 0.09 2.06 | 0 2.12
+  lathe SCENE/n03S041.bmp -0.37 -0.1 0.03 sides=5 block=no metres=0.6 tint=0.75,1.05,0.65 : 0.08 0 | 0.1 0.49 | 0.09 1.65 | 0 1.71
+  lathe SCENE/n03S041.bmp 0.36 -0.1 0.28 sides=5 block=no metres=0.6 tint=0.75,1.05,0.65 : 0.08 0 | 0.1 0.37 | 0.09 1.24 | 0 1.3
+  lathe SCENE/n03S041.bmp -0.09 -0.1 -0.52 sides=5 block=no metres=0.6 tint=0.75,1.05,0.65 : 0.08 0 | 0.1 0.66 | 0.09 2.2 | 0 2.26
+  lathe SCENE/n03S041.bmp -0.32 -0.1 0.5 sides=5 block=no metres=0.6 tint=0.75,1.05,0.65 : 0.08 0 | 0.1 0.54 | 0.09 1.79 | 0 1.85
+  lathe SCENE/n03S041.bmp 0.62 -0.1 -0.17 sides=5 block=no metres=0.6 tint=0.75,1.05,0.65 : 0.08 0 | 0.1 0.41 | 0.09 1.38 | 0 1.44
+  lathe SCENE/n03S041.bmp -0.62 -0.1 -0.32 sides=5 block=no metres=0.6 tint=0.75,1.05,0.65 : 0.08 0 | 0.1 0.7 | 0.09 2.34 | 0 2.4
+end
+set p1 14 1 turn=0
+  box SCENE/1037002002.bmp 0 0.06 0 0.41 0.53 0.08 turn=0 lean=-15 rough=0.03 block=no metres=0.8 tint=0.85,1.15,0.8
+  box SCENE/1037002002.bmp 0.16 0.92 -0.18 0.41 0.53 0.08 turn=61 lean=-2 rough=0.03 block=no metres=0.8 tint=0.85,1.15,0.8
+  box SCENE/1037002002.bmp -0.34 0.35 0.03 0.41 0.53 0.08 turn=122 lean=11 rough=0.03 block=no metres=0.8 tint=0.85,1.15,0.8
+  box SCENE/1037002002.bmp 0.33 1.21 0.25 0.41 0.53 0.08 turn=3 lean=-6 rough=0.03 block=no metres=0.8 tint=0.85,1.15,0.8
+  box SCENE/1037002002.bmp -0.08 0.64 -0.47 0.41 0.53 0.08 turn=64 lean=7 rough=0.03 block=no metres=0.8 tint=0.85,1.15,0.8
+  box SCENE/1037002002.bmp -0.29 0.06 0.45 0.41 0.53 0.08 turn=125 lean=-10 rough=0.03 block=no metres=0.8 tint=0.85,1.15,0.8
+  box SCENE/1037002002.bmp 0.57 0.92 -0.15 0.41 0.53 0.08 turn=6 lean=3 rough=0.03 block=no metres=0.8 tint=0.85,1.15,0.8
+  box SCENE/1037002002.bmp -0.56 0.35 -0.29 0.41 0.53 0.08 turn=67 lean=-14 rough=0.03 block=no metres=0.8 tint=0.85,1.15,0.8
+  box SCENE/1037002002.bmp 0.23 1.21 0.64 0.41 0.53 0.08 turn=128 lean=-1 rough=0.03 block=no metres=0.8 tint=0.85,1.15,0.8
+  box SCENE/1037002002.bmp 0.27 0.64 -0.67 0.41 0.53 0.08 turn=9 lean=12 rough=0.03 block=no metres=0.8 tint=0.85,1.15,0.8
+  box SCENE/1037002002.bmp -0.69 0.06 0.32 0.41 0.53 0.08 turn=70 lean=-5 rough=0.03 block=no metres=0.8 tint=0.85,1.15,0.8
+end
+rocks SCENE/JQ008.bmp 28 0.3 1.1 0 0 34 beyond=14 keep=1 metres=1.6 tint=0.8,0.66,0.58
+scatter shrub,broom 34 0 0 32 beyond=14 keep=2.6 apart=1.8 size=0.35,0.8
+scatter pine-broad 5 0 0 40 beyond=22 keep=4 apart=9 size=0.5,0.8
+grass 4 2 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=mud,path patch=6,0.66
+grass 3 1.4 frames=0,1,8,10,11 bare=path patch=6,0.35 tint=1.1,1.05,0.7
+place entrance 4 -28 -4
+place packmaster 5.4 -16 -15
+place blasa 2.4 5 190
+place goat 4.8 6.4 215
+fight 0 1 9
+foe foe1 -1.4 8.8 180
+foe foe2 -6 5.4 150
+foe foe3 -7.4 0.6 100
+foe foe4 7.6 2 260
+foe foe5 8 -3 290
+thing collar -2.6 3 1.1 kind=look
+thing path 0.6 8 1.2 kind=look

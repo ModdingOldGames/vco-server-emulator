@@ -82,6 +82,8 @@ public sealed class LinkOut
     public string? RequiredItem { get; set; }
     /// <summary>Silver charged to pass (e.g. the Goree Island dungeon).</summary>
     public int? Fee { get; set; }
+    /// <summary>Quests that let their captain pass without the fee while the step is open.</summary>
+    public List<int>? FreeFor { get; set; }
     /// <summary>Land instance this portal opens a team copy of (data/game/instances.json key, 0.70 "old copy" portals).</summary>
     public string? Instance { get; set; }
     public string Evidence { get; set; } = "";
@@ -176,6 +178,8 @@ public sealed class MonsterOut
     public string? Boss { get; set; }
     /// <summary>Dormant add: stays away until the boss of this key summons it (wave or second phase); never respawns.</summary>
     public string? SummonedBy { get; set; }
+    /// <summary>The quests this one counts for (MonsterDefinition.OnlyFor); absent = all.</summary>
+    public List<int>? OnlyFor { get; set; }
     public float X { get; set; }
     public float Y { get; set; }
     public float Z { get; set; }
@@ -198,6 +202,8 @@ public sealed class GoodsOut
     public int Photo { get; set; }
     public int Price { get; set; }
     public int Heal { get; set; }
+    /// <summary>Stamina it gives (articles of our own that give any); null = none.</summary>
+    public int? Sp { get; set; }
     /// <summary>What an NPC shop charges when it differs from Price (gatherables at the BBO live price, Generator.BotEconomy070); null = Price.</summary>
     public int? ShopPrice { get; set; }
 }

@@ -42,10 +42,16 @@ public sealed class BboLandCombatTests
         Assert.Equal(64, CombatRules.HitPercent(combat, 64, 0));
         // a dodge-240 robe against hit 125: 36 of 721 blows still landed
         Assert.Equal(5, CombatRules.HitPercent(combat, 125, 240));
-        // Red Fox, Bellwether and Coyote strike every 1.03 s, the rest every 2.06 s
-        Assert.Equal(1000, CombatRules.MonsterAttackMilliseconds(combat, new MonsterDefinition { Name = "Red Fox" }));
-        Assert.Equal(1000, CombatRules.MonsterAttackMilliseconds(combat, new MonsterDefinition { Name = "Coyote" }));
-        Assert.Equal(2000, CombatRules.MonsterAttackMilliseconds(combat, new MonsterDefinition { Name = "Crab" }));
+        // Red Fox, Bellwether and Coyote strike every 1.03 s, the rest every 2.06 s in BBO (the set intervals 1000 / 2000)
+        Assert.Equal(1000, combat.MonsterAttackMillisecondsByName["Red Fox"]);
+        Assert.Equal(1000, combat.MonsterAttackMillisecondsByName["Coyote"]);
+        Assert.Equal(2000, combat.MonsterAttackMilliseconds);
+        // ours: the live pace players had on a quiet computer (Combat.MonsterLivePace, measured 27/28 Dec): 1000 -> 1400, 2000 -> 2500;
+        // an enemy with its own BlowEveryMs (expeditions) keeps it exactly
+        Assert.Equal(1400, CombatRules.MonsterAttackMilliseconds(combat, new MonsterDefinition { Name = "Red Fox" }));
+        Assert.Equal(1400, CombatRules.MonsterAttackMilliseconds(combat, new MonsterDefinition { Name = "Coyote" }));
+        Assert.Equal(2500, CombatRules.MonsterAttackMilliseconds(combat, new MonsterDefinition { Name = "Crab" }));
+        Assert.Equal(2000, CombatRules.MonsterAttackMilliseconds(combat, new MonsterDefinition { Name = "Crab", BlowEveryMs = 2000 }));
     }
 
     [Fact]

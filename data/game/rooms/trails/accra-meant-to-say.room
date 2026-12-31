@@ -1,0 +1,68 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1993503 accra-meant-to-say trail
+state trunk copy there|cut
+place entrance 3 -0.03 -20 -6 0
+place packmaster 5.2 0.064 -10.4 330 0
+place odoi -2.2 -0.16 1.6 20 0
+place kwaku 0.5 -0.16 1.9 330 0
+place ayi -1.2 -0.16 5.7 190 0
+trigger notch use 2.6 -0.16 2.2 1.3 - - keep - - look -
+block straw-hut -13 17 2.04 2.04 0 -0.28 3.22 -
+block straw-hut -8.4 21 2.16 2.16 0 -0.362 3.138 -
+block straw-hut 13.5 -10 2.04 2.04 0 -0.55 2.95 -
+block straw-hut 15.4 -15.4 1.92 1.92 0 -0.462 3.038 -
+block lathe 3.8 3.8 0.95 3.4 90 0.06 2.46 trunk=there
+block block 0 3.8 7 0.75 0 -0.66 1.34 trunk=there
+block lathe -3.75 3.8 0.95 0.85 90 0.06 2.46 trunk=cut
+block lathe 5.8 3.9 0.78 1 90 0 2.06 trunk=cut
+block lathe -3.514 6.635 0.72 0.25 20 -0.24 1.7 trunk=cut
+block lathe 3.835 6.086 0.72 0.25 70 -0.24 1.7 trunk=cut
+block lathe 4.592 1.639 0.72 0.25 130 -0.24 1.7 trunk=cut
+block lathe -8.4 3.8 1.3 0.3 90 0.06 3.16 -
+block rock -9.9 3.8 0.585 0.585 0 -0.66 0.328 -
+block box -2.9 0.8 0.3 0.17 10 -0.3 0.27 -
+block box -1.4 7.5 0.3 0.17 350 -0.3 0.27 -
+block jungle-low -9.847 -8.142 0.281 0.281 0 -0.325 3.175 -
+block jungle 17.942 24.998 0.393 0.393 0 -0.34 3.16 -
+block jungle 5.113 22.348 0.343 0.343 0 -0.428 3.072 -
+block jungle 11.351 -21.191 0.367 0.367 0 -0.492 3.008 -
+block jungle-low -20.888 -13.206 0.395 0.395 0 -0.603 2.897 -
+block jungle-low 39.806 -3.961 0.382 0.382 0 -0.254 3.246 -
+block jungle-low 29.528 11.252 0.366 0.366 0 -0.663 2.837 -
+block jungle 27.338 -6.771 0.426 0.426 0 -0.457 3.043 -
+block jungle -15.74 -16.935 0.316 0.316 0 -0.418 3.082 -
+block jungle-low -15.11 -26.95 0.401 0.401 0 -0.62 2.88 -
+block jungle 21.186 -13.473 0.468 0.468 0 -0.461 3.039 -
+block jungle-low -17.217 8.705 0.408 0.408 0 -0.444 3.056 -
+block oil-palms 6.611 32.033 0.191 0.191 0 -0.357 3.143 -
+block oil-palms -31.616 -18.639 0.207 0.207 0 -0.691 2.809 -
+block oil-palms 17.399 -25.614 0.199 0.199 0 -0.415 3.085 -
+block oil-palms -14.643 -30.466 0.23 0.23 0 -0.498 3.002 -
+block oil-palms 19.254 4.502 0.199 0.199 0 -0.362 3.138 -
+block fan-palm 20.167 -5.278 0.039 0.039 0 -0.43 3.07 -
+block fan-palm -25.434 -3.634 0.043 0.043 0 -0.59 2.91 -
+block fan-palm -6.712 -13.832 0.043 0.043 0 -0.399 3.101 -
+block fan-palm -12.261 8.044 0.058 0.058 0 -0.619 2.881 -
+block fan-palm -12.775 -11.418 0.053 0.053 0 -0.309 3.191 -
+block fan-palm 16.723 -12.535 0.047 0.047 0 -0.489 3.011 -
+block fan-palm 4.969 17.603 0.058 0.058 0 -0.454 3.046 -
+block fan-palm -3.795 -14.673 0.043 0.043 0 -0.443 3.057 -
+block fan-palm -5.859 14.3 0.049 0.049 0 -0.651 2.849 -
+block fan-palm -8.157 15.726 0.044 0.044 0 -0.488 3.012 -
+block fan-palm -16.546 4.979 0.044 0.044 0 -0.59 2.91 -
+block fan-palm 22.568 16.387 0.043 0.043 0 -0.633 2.867 -
+block fan-palm 14.99 -5.815 0.036 0.036 0 -0.442 3.058 -
+block fan-palm 9.807 25.793 0.054 0.054 0 -0.386 3.114 -
+block fan-palm 19.462 -2.392 0.046 0.046 0 -0.379 3.121 -
+block fan-palm 22.271 5.497 0.051 0.051 0 -0.456 3.044 -
+block closed -6 3.75 0.75 0.5 0 -1.16 0.44 trunk=cut
+block closed 3.75 4 0.5 0.25 0 -1.16 0.44 trunk=cut
+block closed -9.5 2.75 0.25 0 0 -1.16 0.44 -
+block closed -6.75 2.75 0.5 0 0 -1.16 0.44 trunk=cut
+block closed -7.25 4 0 0.75 0 -1.16 0.44 trunk=cut
+block closed 3.75 3.25 0.5 0 0 -1.16 0.44 trunk=cut
+block closed -6 4.75 0.75 0 0 -1.16 0.44 trunk=cut
+block closed 3.75 4.75 0.5 0 0 -1.16 0.44 trunk=cut
+block closed 3.25 5.5 0 0.25 0 -1.16 0.44 trunk=cut
+block closed -3.5 5.75 0.25 0 0 -1.16 0.44 trunk=cut
+ground -26 -26 0.5 105 105 7VxZchy5Ea29Sq35nfPM3Mw6mv98jTmG/+R4WwJFSmK3Y0KWIwBSJLu7qh6QyOVlJkK/T9M0zfjhX8u04HvhX/nCD45lmvk1zXgHb24LvvCt++Z5mjVWfu/ruuKfMaZ3UPziywx9vCzTvK65fNm2Y+Mdy7IBEW8KhFgA2Vf8nnCPZkwUPsur0V0LJr1tfkWgea1J8SNevwGTn07z6uUQAj/3fV5xL+cbEfoJeuSMPw89As+g9PAsy2BZDot5246DoBIbMGppO4FmSrnJjk8pIIjn2A4+jgCac0kbEvPv4zoCBBSuRZLc93PasSJs5R1IwiMQp3psC2/RVYXDXdLVAtqyR0KS6qw30QEJ/ywYykObggVh3oStnQyQ5ri0FWVJFJ2WtK67lMH7DzheJe31JmCTvc1aUqep1kPcum3XsR1SKuGs88rFa6tyBxaP2d3e1QOkTrWim0VQLaXdh5WBb8t6fL1mDgGt/INKTPl6r4B9AAhzsIW8B8IceTMXzulxW2BANTNJmOpBEW1YNcxESFQ4wZTw70DcUi7IU9JGzDCdfW77cEz4iNLE2qFBRLX8CbRs2oYs6B2QVkQZ00vQ+ndoWk1sARClZe0q24mRwEzi6oLTIdGopEfyH/Zg2KR9pS5Yc+XD5AA0IxuRhC3ZZocFQ5dqW4g/tPTKF2OT6BVy7ZFLpWC2KPvi5pAaULx3u0le3MYRSdiFN0+1QbETFuKErWb005Rq7ZkiRLdLFlc88X1uMXx9Os8Ur+dC85THodtad1hDUALWkHB1nh/n5Q8rgpXgvTmZ4nVcND1gr/t+yhoisFqRffxxCcgzSFSUICsCTdO6BKgc23Fdl9YEoPM8saTmEjrXqmkdC3akWbPCr4G8K9N0co8CRNEJ6DDQDqB4x3eSw9X2o233o+9akFd0+uHdHh0HZUe/ta77yV2yM5ExOZBTaxWoAiSpdM834DydBC8g+yxCYdtgdg76BqLPLSC6W4WTElutpgsi07xjt6TQngkNnED0guYwlB5vJeRNubmiTqCmMlihQXEX/6KOxZHY45slgFgQiFFZnvAG1DQ77kIPsYgtOoZXCkAGKtcA1QO2JbVjUX4+yUBzCyIj1COIrsS/KApE+wTqUEIARwQiJyqHADJI3aMibS26nvcL6N2K4nWEw996qfuzSzJbsqam3KGDPQUTkNmf9wjWWiSTX/pLW2Z1VrCUgps1CIoqp4X0wddu3Feam87YFrIFQjh6MaQ70kTFw3KLt8gqooydwVI0dOC9q1sUPxMgNwdvOm6ZOOgfoMw6y2HSz1H63qH6mEtqRN53iA94nziocCSACoA2WghPrMUxYbsANK/UuiQQjoII6b0TX6YOiJomIER36jENAjyj/FBz/vAfZkGmifZOLfkIKU1cpFjNq7RD0zrv0n14hwbUvBz93FGzZgphcXdOqO2RHU/FVWu28wClDsJpO+QHgDU5kdB1jMdt9iHw1MrOlYrw6GcoHCdaO9QTICVEYki41bYdZUk0cjjClK2PoQn6lbAsvxB7vXNHWx9vhp7KiURZirSEtBNMBqQtxKrqYdQDe7q3HNXmJ5YBH2GgKF7iq/RJ5LfxRN1damk96OLeDUrTWg4EdIbJ0Ivk13bTAEIWbYnZDDuFkVOQ2N7B1KoUvg46bIguqWkFOCqURBcNqH2Mp1zf2M97KInuIncICeSS8rFUi+xYOHRbXnXRAzHI7+M4eVXsTxrd3K4nThAmLIxgzQxK54p0/GgoIJN3YSMqMJUCyo6UGdEZcDc8lxuR+yGOkK7juOgjG2XOjXzgtuwkM7ADJxrOUCpj+AiGrAv8VtIrntKyATzxmPbEfqlYLbt055kBxRPBTRpVc2WKO03HspOqMgDRcxbDvhWbPkQCk36ATlp03Tcd3oY9cmCnF2gJwfIKkJg0hVcUT+RIfy0btC7RQHE0tSUHkOeAEDSuR3apqklSW0XXylhTGTCBdn3oWaDJSyKRtlurGgj91F4sJqyKRQr7iqdxuCQC2a2Ubcr1TNseXYzoBOQK3QtjU7pDAiWTKSewLMt67GagzYFyRq8DLc7gXDzhVF3xXKZl3fhk1b3iqVUcS1nnaSCwImUhpjsJ1Jj4fpgmVX7C1/TJr+FAdvQOShiyvVrGNJ8iycIQl1d1g+78RSCoA7yepBHPQIo/n0fiKIFUnjTQU27urd4hMsmaqqZEPTsZRPZ9PzscU//5dSAiyRNxMyRAZgnzESALLqK7lU6fA2KJQp6ogPgY+rZLf5hTkW3aJ80vA3FBNFtxosYMDeQ9SqE6tZv/akUUnYBM51yMhOjmyhY6vnOj2s8D4UslU1a95zUP3+ZbTTdA9xrus0DU7q6grydDFeYZ1pJqeEdFOiL9NBBZly22yt9M4lKlCG2uCqOxXwVyEakDoqd+A5SSEV1dz9ifHSCsFyvATmHtqVOXzvSdNoYruf7zwpAHcskifSRITgkwLNMlGCGEDnfvvRgmuqoyYZQmqO7tgmYSI2X9ry1pC2lINdeVA9Qw93ldkQUEqDIwZv1Bf1Zy14POp+oKAjq5pHmfQZC4YyHk4ehmrk9L7iKQWbEZPL2oU20DYfJOjezrap0vLOhSm4nAFt2pGua6Xk10rnmVT6XreGGH6OTYH423tC54RVaGqnmFc8PYnjVaqNzjuqqGFGIl7aYPUpmEFLXLpSW6qnB+LLjjAZ0jMaiqmCmCDUllEmlyWr1JBz9IK98IDguqul3caZwQqGJ50AJx8dWu9uNt2o7j8bgeKLWnm8bQ49gDIPU+kqcaw/W26gt/tKZtu7ggBXAX4ddVFXP7u809aU0k/ZYQdJWHP0JCFsYFwVCqxystIDeAShio+IFx3H5xkfPHrojZPxekKp+DmktiQMZDFgIlC0/lNWVja0wlgt8YavQC6DjUw+v7/qxScLDCH1/LcgArIWlaN8P+tvhcjb+YVrLFUGcZfMKgpF81NbeU3UgWs1W35Ty/g2S9wcVcUDvK4Fa5avPJHHwkw7THLTHGFua1nwCkiHLjyFIcFZ3I5RpPiLoWUlc/Zv3HQMYh0Lyf5ycgVajvV+Puo0Kr2yodDo6BtNr82o596PACa1UuGkB3gCQnUll263C6wQCu0ICcBckDOblz/8rJunrJACENVEmAm8QucQekKqebnVKdpCpF59iokSZxCtbuBEbuLOkMXQa0Dl81K9kAK0z29eptdZXYOs5g580d0VrUr2DFcLseMIqcBDAMKh0peqnK5Ho5cV0zt2oXK6Q/PQW0od3b2gPY2evx24PrkWuQziXVseQgWPUTZHtqQPngQGJEAa0oBrhWr44VU9eHViRtVcxPVd8lCewjij5JOVKV57O1AzmsA3ngvW0T3ZKpqqAP0THx6Ir4ArJmz+q+Ohy4ypKigveglI/ywBUt5Uon6YIj5iGG1IfeUUmcLmkHllTBZfCXKZaauwnAnjL3qHPcrdKizavmaO+BtmqFxa3I4pPpNEXX/SYhOQgmf0I/pxZS8QYGlVYpdREiPamu7Z6TPsyFqGTUI7g5a1trF6j7n+ZbHYxKQlqLT0uqneoSX2il6NCOYkUFkS6frEKUq86V0TVEyqm1qhmUfLcOmKRvVA2Ybv1ci5HUsZLUbeskNJFdmsmOKcxXcxwlXEpnabr+8JIzMGlZ5thN+jGa5bqeOT9Rp62yogClgl3dr67mhBQ2JEuzS6MvnQNX95MGlOjcfndVrnASdbqAIHGeAKq+E2V23IE0x/k8VarU2ag61Ofmcsvmqx+RqGG7/iQgxgc2Rt23pL06cjQgP0rN7SqcNqC+YVOnAoT3eZmlNKSbTAyzojIbtkj7FalDXt4kri1t5L6+XMWRz7VnPlvQbVFp5bQscOIlmhxTrLQgkuvaYNnOdKc/6WgQObhXpL5iCohqCk89UPY/h2UKCBfWmaq6HW+s81k1SakC4xAPAJSK1Rk5jf4wadcXiE7dSuUVlF8t/Y0xxhhjjDHGGGOMMcYYY4wxxhhjjDHGGGOMMcYYY4wxxhhjjDHGGGOMMcYYY4wxxhhjjDHGrza+Pjfwv8Jl/PV//uLLH3/niwkv2jnlP5+Zwb/Pn/Pify/rX/TFl69fv65+8eVf3YvbJz9pOsuvJp3vvfjnHz/nxfTlHz/nxTPLftJB/gc=

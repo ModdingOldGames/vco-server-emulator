@@ -26,10 +26,12 @@ public sealed partial class ClientSession
         _ => 7
     };
 
-    private int FindingCoast(DiscoveryDefinition d)
+    private int FindingCoast(DiscoveryDefinition d) => FindingCoast(d, Gameplay);
+
+    internal static int FindingCoast(DiscoveryDefinition d, GameplayData gameplay)
     {
         if (d.Scene / 1000 != 1000) return Coast(d.Scene / 1000);
-        var closest = Gameplay.Ports.Where(p => p.Map == d.Scene && p.Groups.Count > 0)
+        var closest = gameplay.Ports.Where(p => p.Map == d.Scene && p.Groups.Count > 0)
             .MinBy(p => (p.X - d.X) * (p.X - d.X) + (p.Z - d.Z) * (p.Z - d.Z));
         return closest == null ? 7 : Coast(closest.Groups[0]);
     }

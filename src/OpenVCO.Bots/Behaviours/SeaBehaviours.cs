@@ -68,6 +68,17 @@ namespace OpenVCO.Bots.Behaviours
 
         public double RetreatBelow { get; set; } = 0.35;
 
+        /// <summary>Why the hunt cannot go on for now (a hull he cannot pay for); empty while it can.</summary>
+        public string CannotHunt { get; private set; } = "";
+
+        /// <summary>Hull left, 0 to 1, from the ship's own sheet: the ratio on the captain is told at sea only.</summary>
+        private static double Hull(BotContext c)
+        {
+            if (c.See.AtSea || c.See.Items(ViewId.Ship).FirstOrDefault(slot => slot.Index == 1) is not { } ship) return c.See.ShipHullRatio;
+            int most = ship.Number("S/MaxHP");
+            return most > 0 ? Math.Min(1.0, (double)ship.Number("S/HP", most) / most) : 1.0;
+        }
+
         /// <summary>Only ships whose name this accepts are prey, and only the waters where they sail are hunted (a quest's sea
         /// targets: QuestBehaviour); null hunts whatever the bot can take.</summary>
         public Func<string, bool>? Wanted { get; set; }
@@ -82,6 +93,7 @@ namespace OpenVCO.Bots.Behaviours
 
         public override void Start(BotContext c)
         {
+            CannotHunt = "";
             if (_stage is Stage.Home or Stage.Repair or Stage.Restock or Stage.Provision) return;
             _stage = c.See.AtSea && c.See.SeaNpcs.Any() ? Stage.Hunt : Stage.ToSea;
             if (_homeScene == 0 && !c.See.AtSea) _homeScene = c.See.SceneId;
@@ -109,6 +121,13 @@ namespace OpenVCO.Bots.Behaviours
                     if (c.See.ShipWrecked && !c.See.AtSea)
                     {
                         c.Log("the ship is a wreck, going to the shipyard first");
+                        _stage = Stage.Home;
+                        return BehaviourResult.Running;
+                    }
+                    // no use in sailing out with a hull that turns back at the first look: the yard here first
+                    if (c.See.OnLand && Hull(c) < RetreatBelow && ShipRepairer(c) != null)
+                    {
+                        c.Log($"hull at {Hull(c):P0}, to the shipyard first");
                         _stage = Stage.Home;
                         return BehaviourResult.Running;
                     }
@@ -201,7 +220,10 @@ namespace OpenVCO.Bots.Behaviours
                     int home = _homeScene != 0 ? _homeScene : c.Atlas.Links.Where(l => l.Sail && l.TargetScene == c.See.SceneId).Select(l => l.Scene).FirstOrDefault();
                     AtlasNpc? yard = c.Atlas.Npcs.FirstOrDefault(n => n.Scene == home && n.Shop.ContainsKey(ViewId.Shipyard))
                         ?? c.Atlas.Npcs.FirstOrDefault(n => WorldAtlas.PortOf(n.Scene) == WorldAtlas.PortOf(home) && n.Shop.ContainsKey(ViewId.Shipyard));
-                    if (yard == null) return BehaviourResult.Failed;
+                    // ashore, wherever the wreck was brought in: the yard of this port. The home port's may lie across the sea, and a
+                    // wreck does not sail (a bot sunk far from home asked the Docker of London for hours, 2026-12-29)
+                    if (c.See.OnLand && ShipRepairer(c) is { } here) yard = here;
+                    if (yard == null) { _stage = Stage.ToSea; return BehaviourResult.Failed; }
                     BeginErrand(yard);
                     _stage = Stage.Repair;
                     _repairAt = 0;
@@ -218,6 +240,12 @@ namespace OpenVCO.Bots.Behaviours
                         CloseDialogue(c, yard.Id);
                         EndErrand();
                         _stage = Stage.ToSea;
+                        if (Hull(c) < RetreatBelow)
+                        {
+                            CannotHunt = $"no silver for the whole repair (hull {Hull(c):P0})";
+                            c.Log(CannotHunt + ": no hunting with this ship yet");
+                            return BehaviourResult.Failed;
+                        }
                         if (Magazine(c) < RestockBelow && c.See.Money >= RestockLots * AmmunitionLot * 3)
                         {
                             BeginErrand(yard);
@@ -226,7 +254,7 @@ namespace OpenVCO.Bots.Behaviours
                         }
                         return ToProvisions(c, yard.Scene);
                     }
-                    BehaviourResult result = Errand(c, visit => visit.OptionContaining("Repair hull"));
+                    BehaviourResult result = Errand(c, RepairOption);
                     if (result == BehaviourResult.Failed) { _stage = Stage.ToSea; return result; }
                     if (result == BehaviourResult.Done)
                     {

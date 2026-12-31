@@ -135,7 +135,7 @@ public sealed class WorldSettings
     /// around land (see ClientSession.Navigation). Off only for debugging.</summary>
     public bool Collision { get; set; } = true;
 
-    /// <summary>Merchants sell the profession outfits for silver, and the population buys them too (docs/outfit-vendors.md). Off, as
+    /// <summary>Merchants sell the profession outfits, and smiths more weapons, for silver, and the population buys them too (docs/outfit-vendors.md). Off, as
     /// in 2007, unless this, --outfit-vendors or the launcher's switch (openvco.json "OutfitVendors", <see cref="EmulatorSettings.FileSwitch"/>)
     /// says otherwise; read once at the start.</summary>
     public bool OutfitVendors { get; set; }
@@ -157,6 +157,10 @@ public sealed class WorldSettings
     /// <summary>Seconds the bow's swing takes to die away once the helm is centred.</summary>
     public float ShipTurnDecelerationSeconds { get; set; } = 0.9f;
 
+    /// <summary>How many times faster a captain's bow swings at walking pace beside land, outside a fight (1 = not): a gate
+    /// behind a starter ship took 40 s (Codex, 2026-12-29, "feels long this close to port").</summary>
+    public float ShipHarbourTurn { get; set; } = 2f;
+
     /// <summary>Cannon balls fly a ballistic arc that land stops: a broadside whose arc meets the collision mesh of the
     /// scene's visible geometry (islands, piers, forts) is not fired (SeaWorld.CannonPathClear).</summary>
     public bool CannonLineOfSight { get; set; } = true;
@@ -170,6 +174,12 @@ public sealed class WorldSettings
 
     /// <summary>A second folder with rooms of our own beside data/game/rooms, for trying one out (docs/models.md section 11); empty = none.</summary>
     public string RoomsFolder { get; set; } = "";
+
+    /// <summary>Another folder than data/game/overland, for tests; empty = that one.</summary>
+    public string OverlandFolder { get; set; } = "";
+
+    /// <summary>Offers countries whose encounters are not complete yet: for building and trying only.</summary>
+    public bool OverlandUnfinished { get; set; }
 
     public float WorldMapCoordinateSpeed(float cruiseSpeed)
         => WorldMapSpeed.ToCoordinateSpeed(cruiseSpeed * MathF.Max(1f, WorldMapPlayerSpeedPercent) / 100f);

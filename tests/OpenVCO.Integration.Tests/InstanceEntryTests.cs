@@ -138,9 +138,9 @@ public sealed class InstanceEntryTests
                 team.Members.Add(mate);
                 teamProperty.SetValue(leader, team);
                 teamProperty.SetValue(mate, team);
-                leader.SetVocationLevel(crete.MaxLevel + 1);
-                Assert.False(instances.Admit(leader, crete.Floors[0], "crete"), "over the level window");
-                leader.SetVocationLevel(20);
+                // no upper level: high captains may come back (owner 2026-12-29)
+                leader.SetVocationLevel(120);
+                Assert.Equal("", instances.Data.Instances.Where(i => i.MaxLevel > 0).Select(i => i.Key).FirstOrDefault() ?? "");
                 Assert.True(instances.Admit(leader, crete.Floors[0], "crete"), "a team was refused");
                 Assert.Equal(1, leader.InstanceEntriesToday(crete.Key));
                 leader.Travel(crete.Floors[0]);

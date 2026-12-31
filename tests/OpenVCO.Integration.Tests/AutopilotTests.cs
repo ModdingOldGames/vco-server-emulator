@@ -344,7 +344,7 @@ public sealed class AutopilotTests
         Say($"quest {q.Id} {q.Name}: {q.Count} x {q.Item} at {npc} (market {market}, route {string.Join(" > ", Atlas.Route(npc.Scene, market.Scene)!.Select(s => s.Scene))})");
         await GoAsync(client, npc.Scene);
         using PlayerAutopilot pilot = Autopilot(client);
-        // round 1: take the quest here, buy 10 at the market; round 2: hand the 10 in here, buy 10 more there
+        // round 1: take the quest here, buy 10 at the market, hand them in here; round 2: 10 more
         var route = new TradeRoute { Name = "quest run", Rounds = 2, SilverReserve = 0, RepairBelow = 0, Bribe = BribePolicy.Pay };
         route.Stops.Add(new RouteStop { Port = WorldAtlas.PortOf(npc.Scene), Name = "quest NPC", Orders =
         {
@@ -365,8 +365,8 @@ public sealed class AutopilotTests
             ClientSession s = Session("itapqroute");
             QuestProgress? p = s.Character.Quests.SingleOrDefault(x => x.Id == q.Id);
             Assert.NotNull(p);
-            Assert.Equal(10, p!.Delivered);
-            Assert.Equal(10, s.Owned(q.Item));
+            Assert.Equal(20, p!.Delivered);
+            Assert.Equal(0, s.Owned(q.Item));
         }
     }
 
@@ -398,6 +398,65 @@ public sealed class AutopilotTests
         Assert.True(pilot.Prices.Get(1026, goods)?.Sell > 0, "no sale price noted in Istanbul");
         Assert.Contains(pilot.Route.Journal, line => line.StartsWith("bought ", StringComparison.Ordinal) && line.Contains("provisions"));
         Assert.True(pilot.Context.See.CountOf(TradeRouteBehaviour.ProvisionItem) > provisionsBefore, "no provisions bought");
+    }
+
+    [Fact]
+    public void Saved_routes_find_the_New_World_port_they_were_made_for()
+    {
+        // as saved before 2026-12-27: the scene group for all six, the chosen port only in the name
+        const string old = "{\"Routes\":[{\"Name\":\"West\",\"Stops\":[{\"Port\":1603,\"Name\":\"Cruz\"},{\"Port\":1603,\"Name\":\"San Diego\"},"
+            + "{\"Port\":1603,\"Name\":\"?\"},{\"Port\":1024,\"Name\":\"Athens\"}]}],\"Prices\":[{\"Port\":1603,\"Goods\":\"IDName1\",\"Buy\":5},{\"Port\":1024,\"Goods\":\"IDName1\",\"Buy\":6}]}";
+        AutopilotProfile profile = SettingsJson.Read<AutopilotProfile>(old);
+        profile.Upgrade();
+        Assert.Equal([1603002, 1603012, 1603002, 1024], profile.Routes.Single().Stops.Select(s => s.Port));
+        Assert.Equal(1024, profile.Prices.Single().Port);
+        AutopilotProfile back = SettingsJson.Read<AutopilotProfile>(SettingsJson.Write(profile));
+        back.Upgrade();
+        Assert.Equal([1603002, 1603012, 1603002, 1024], back.Routes.Single().Stops.Select(s => s.Port));
+    }
+
+    [ClientInstallFact]
+    public void The_autopilot_tells_the_six_New_World_ports_apart()
+    {
+        foreach ((int scene, string place) in new[] { (1603001, "Seward"), (1603002, "Cruz"), (1603003, "Salinas"), (1603004, "Magellan Supply Station"),
+                     (1603011, "San Francisco"), (1603012, "San Diego") })
+        {
+            int port = WorldAtlas.PortOf(scene);
+            Assert.Equal(place, Atlas.MarketOf(port)?.Place);
+            Assert.All(Atlas.Shops(ViewId.TradeGoods, port), n => Assert.Equal(scene, n.Scene));
+            Assert.NotEmpty(Atlas.Shops(ViewId.TradeGoods, port));
+            // a stop made before the update is saved under the name the ports have on the chart
+            OpenVCO.Bots.Navigation.PortDestination chart = OpenVCO.Bots.Navigation.PortDirectory.Build(Atlas).Single(p => p.DockScene == scene);
+            var stop = new RouteStop { Port = WorldAtlas.NewWorldGroup, Name = chart.Name };
+            stop.Upgrade();
+            Assert.Equal(port, stop.Port);
+        }
+        Assert.Equal(1024, WorldAtlas.PortOf(1024002));
+    }
+
+    [ClientInstallFact]
+    public async Task A_trade_route_saved_before_goes_from_Seward_to_San_Francisco()
+    {
+        using GameClient client = await JoinAsync("itapnewworld");
+        client.Say("/money 100000");
+        lock (World.Sync) Session("itapnewworld").Character.UniqueSkills.Add(new UniqueSkillEntry { Key = "US_TRADE", Level = 12 }); // buys goods of any level
+        await GoAsync(client, 1603001);
+        AtlasNpc seward = Atlas.Shops(ViewId.TradeGoods, 1603001).First(), francisco = Atlas.Shops(ViewId.TradeGoods, 1603011).First();
+        string goods = seward.Shop[ViewId.TradeGoods].First(g => !francisco.Shop[ViewId.TradeGoods].Contains(g));
+        using PlayerAutopilot pilot = Autopilot(client);
+        var route = new TradeRoute { Name = "West coast", Rounds = 1, Bribe = BribePolicy.Pay, SilverReserve = 1000 };
+        route.Stops.Add(new RouteStop { Port = 1603, Name = "Seward", Orders = { new RouteOrder { Kind = OrderKind.Buy, Goods = goods, Amount = 5 } } });
+        route.Stops.Add(new RouteStop { Port = 1603, Name = "San Francisco", Orders = { new RouteOrder { Kind = OrderKind.Sell, Goods = goods } } });
+        Assert.True(pilot.StartRoute(route), pilot.LastEnd);
+        bool done;
+        // the voyage alone takes 9 to 13 minutes of the game, by wind and encounters
+        using (ClockGear gear = Cruise(pilot)) done = await DriveAsync(client, pilot, () => pilot.Mode == AutopilotMode.Off, TimeSpan.FromSeconds(1500), gear);
+        foreach (string line in pilot.Route.Journal) Say("journal: " + line);
+        Assert.True(done, $"route still running: {pilot.Status} (scene {client.World.SceneId})");
+        Assert.StartsWith("Route done", pilot.LastEnd);
+        Assert.Contains(pilot.Route.Journal, line => line.StartsWith("sold ", StringComparison.Ordinal) && line.Contains(goods));
+        Assert.NotNull(pilot.Prices.Get(1603001, goods));
+        Assert.True(pilot.Prices.Get(1603011, goods)?.Sell > 0, "not sold in San Francisco");
     }
 
     /// <summary>

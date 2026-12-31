@@ -1,0 +1,22 @@
+{
+ "Note": "Accepted by the owner on 2026-12-29 (round 1229): smaller amounts for tasks that took a captain over three hours. The amounts were 0.70's own (NewTask, task.ini). Rule: about what the work costs (silver, failed crafts, and the hours at EconomyRules.CraftSilverPerHour of the task's level) is what the task pays, as near as whole pieces allow. Applied by Generator.QuestAmounts070.cs after every other quest pass. Items: article and new amount. Numbers: what changes in the 0.70 words of the offer, in every language. Offer, Done: our own words where a number or a plural stood in them. Not in the table because they already pay many times what they cost: 83501, 75002, 100, 65501; and 43, whose name says twenty.",
+ "Amounts": [
+  {"Id":85702,"Items":{"IDName00000379":2,"IDName00000380":2,"IDName00000377":2},"Numbers":{"10":"2"},"Done":"Light, Broad and High-level Kryss, every one of them sound. The young smiths have proved themselves."},
+  {"Id":80103,"Items":{"IDName00000386":1,"IDName00000433":1,"IDName00003576":1}},
+  {"Id":85701,"Items":{"IDName00004006":2},"Done":"Fire Angel Figureheads, as ordered. The Port's shelves will not stand empty."},
+  {"Id":84304,"Items":{"IDName00003831":40},"Done":"The Purple Gold is all here. I must find why the gold ore grows scarce."},
+  {"Id":81204,"Items":{"IDName00003665":120},"Numbers":{"200":"120"},"Done":"The High-level Incitantia, every bottle. Ships calling here will not lack provisions."},
+  {"Id":84901,"Items":{"IDName00004004":2},"Numbers":{"10":"2"},"Done":"The Fire Mermaid Figureheads are ready. The out-of-town merchant's order is filled."},
+  {"Id":85302,"Items":{"IDName00000374":6},"Numbers":{"15":"6"},"Done":"The Light Giant Swords are all here. The army of the Ming is the stronger for them."},
+  {"Id":84902,"Items":{"IDName00003564":10},"Numbers":{"15":"10"},"Done":"The Precise Harquebuses are all here. We can supply the pre-war materials asked of us."},
+  {"Id":76,"Items":{"IDName00003843":50,"IDName00003844":50,"CJ001272":50},"Done":"Superior cloth, all three kinds. As agreed, here is the tough Sailcloth."},
+  {"Id":84702,"Items":{"IDName00004004":1},"Offer":"We are a large port and keep marine goods ready for passing ships. Lately there are more ships than goods, so the guild is making figureheads in a hurry. Make a Fire Mermaid Figurehead for us!","Done":"A Fire Mermaid Figurehead, well made. The passing ships will have goods to buy."},
+  {"Id":75303,"Items":{"IDName00004022":2},"Numbers":{"5":"2"}},
+  {"Id":84402,"Items":{"IDName00004002":1},"Offer":"A good ship deserves a fine figurehead. We are a port of transit, and every guest should find here what he wants. Make a Fire Falcon Figurehead and bring it to me. You will be rewarded.","Done":"A Fire Falcon Figurehead. Every ship here would like such a fine one."},
+  {"Id":80102,"Items":{"IDName00004000":2},"Numbers":{"5":"2"},"Done":"The Beluga Figureheads, as I asked. Now I can give you what I promised."},
+  {"Id":83701,"Items":{"IDName00003996":1},"Offer":"The elders of our guild expect the Fire Sea Horse Figurehead to bring a better profit soon. We want to set its price together with the merchants, and for that we need one to show. Make a Fire Sea Horse Figurehead and give it to me.","Done":"A Fire Sea Horse Figurehead. It will fetch a good price beside the merchants'."},
+  {"Id":240,"Items":{"IDName00004036":1},"Offer":"One Water Sea Horse Figurehead is wanted for a sailboat bound for Coquilhatville. Will you carve it?","Done":"A Water Sea Horse Figurehead. The Coquilhatville sailboat can sail at last."},
+  {"Id":257,"Items":{"IDName00004038":2},"Numbers":{"5":"2"},"Done":"Water Lion Figureheads, well made. The Light Merchant Ships will carry them well."},
+  {"Id":548,"Items":{"IDName00003824":50,"IDName00003827":50,"IDName00003828":50},"Done":"Pure Iron, Copper and Green Silver, all I needed. The sledges can be built again."}
+ ]
+}

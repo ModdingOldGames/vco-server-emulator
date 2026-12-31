@@ -38,16 +38,19 @@ public sealed partial class CodexBook
 
     private ShipLoot RankCloth(string label, int rank) => new(label, rank, [SeaSpoils.ClothOf(rank)], _sea.MaterialPercent, 1, SeaSpoils.ClothMax);
 
+    private IEnumerable<ShipLoot> RankFinds(string label, int rank)
+        => SeaSpoils.FindsOf(_sea, rank).Select(f => new ShipLoot(label, rank, f.Items, f.ChancePercent, f.Min, f.Max));
+
     /// <summary>What every raiding or armed pirate of a rank can give, whatever its name.</summary>
     private IEnumerable<ShipLoot> RankLoot(int rank)
     {
         string label = $"{_sea.RankOf(rank).Name} Raiding or Armed Ship";
-        return SeaDrawings(label, "", rank, byRank: true).Prepend(RankCloth(label, rank));
+        return SeaDrawings(label, "", rank, byRank: true).Prepend(RankCloth(label, rank)).Concat(RankFinds(label, rank));
     }
 
     /// <summary>All a named pirate can give: its own table, its cloth and the drawings of its name and rank.</summary>
     private IEnumerable<ShipLoot> AllOf(string ship, int rank, string table)
-        => NamedLoot(ship, rank, table).Concat(SeaDrawings(ship, ship, rank, byRank: true)).Append(RankCloth(ship, rank));
+        => NamedLoot(ship, rank, table).Concat(SeaDrawings(ship, ship, rank, byRank: true)).Append(RankCloth(ship, rank)).Concat(RankFinds(ship, rank));
 
     /// <summary>The named pirates that sail this world: battlefield flagships, instance ships, lured pirates and sea bosses.</summary>
     private IEnumerable<(string Name, int Rank, string Loot)> NamedPirates()

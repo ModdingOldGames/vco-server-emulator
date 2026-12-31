@@ -1,0 +1,139 @@
+# seville-paid-up-to-michaelmas
+use ../pieces.txt
+use pieces.txt
+trail 1991705 seville-paid-up-to-michaelmas
+title The Company in the Olive Grove
+size 64 64
+seed 7005
+climate mediterranean
+hour 8.6
+haze 0.18
+music 1006_1.ogg
+state fight off|on|won
+state dues shut|read
+hills 0.3 12
+hump 0 48 28 7
+hump -34 26 18 6
+far 10
+level 0 3 13 soft=5
+layer turf SCENE/mahs027.bmp metres=5
+layer mud SCENE/dlbl011.bmp metres=4 patch=9,0.36
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=9 slope=0.7,1.15 side=yes
+path 3.6 : 4 -48 | 3 -28 | 0 -8 | 0 6 | -1 22 | 2 46
+set desk 0 7 turn=184
+  box SCENE/wood_c0.bmp 0 0.69 0 2.2 0.08 0.95 block=no tint=0.5,0.76,1.15
+  box SCENE/wood_c0.bmp -1.02 -0.1 -0.39 0.08 0.79 0.08 block=no tint=0.5,0.76,1.15
+  box SCENE/wood_c0.bmp 1.02 -0.1 -0.39 0.08 0.79 0.08 block=no tint=0.5,0.76,1.15
+  box SCENE/wood_c0.bmp -1.02 -0.1 0.39 0.08 0.79 0.08 block=no tint=0.5,0.76,1.15
+  box SCENE/wood_c0.bmp 1.02 -0.1 0.39 0.08 0.79 0.08 block=no tint=0.5,0.76,1.15
+  block 0 0 2.2 0.95 0.75
+  box SCENE/n03S036.bmp -0.3 0.77 0 0.6 0.07 0.42 turn=4 block=no metres=0.4 tint=0.5,0.35,0.3
+  box SCENE/n03S035.bmp -0.3 0.84 0 0.56 0.02 0.38 turn=4 block=no tint=1.9,1.8,1.55
+  box SCENE/n03S036.bmp -0.3 0.86 0 0.01 0.01 0.38 turn=4 block=no tint=0.6,0.4,0.35
+  box SCENE/n03S036.bmp -0.44 0.86 -0.14 0.18 0 0.01 turn=4 block=no tint=0.4,0.32,0.3
+  box SCENE/n03S036.bmp -0.16 0.86 -0.14 0.18 0 0.01 turn=4 block=no tint=0.4,0.32,0.3
+  box SCENE/n03S036.bmp -0.44 0.86 -0.07 0.18 0 0.01 turn=4 block=no tint=0.4,0.32,0.3
+  box SCENE/n03S036.bmp -0.16 0.86 -0.07 0.18 0 0.01 turn=4 block=no tint=0.4,0.32,0.3
+  box SCENE/n03S036.bmp -0.44 0.86 0 0.18 0 0.01 turn=4 block=no tint=0.4,0.32,0.3
+  box SCENE/n03S036.bmp -0.16 0.86 0 0.18 0 0.01 turn=4 block=no tint=0.4,0.32,0.3
+  box SCENE/n03S036.bmp -0.44 0.86 0.07 0.18 0 0.01 turn=4 block=no tint=0.4,0.32,0.3
+  box SCENE/n03S036.bmp -0.16 0.86 0.07 0.18 0 0.01 turn=4 block=no tint=0.4,0.32,0.3
+  box SCENE/n03S036.bmp -0.44 0.86 0.14 0.18 0 0.01 turn=4 block=no tint=0.4,0.32,0.3
+  box SCENE/n03S036.bmp -0.16 0.86 0.14 0.18 0 0.01 turn=4 block=no tint=0.4,0.32,0.3
+  lathe SCENE/JQ004.bmp 0.55 0.77 0.1 sides=11 block=no tint=1.8,1.45,0.7 : 0.1 0 | 0.09 0.05 | 0.05 0.13 | 0.02 0.15 | 0.03 0.2 | 0 0.22
+  lathe SCENE/ays031.bmp 0.85 0.77 -0.1 sides=11 block=no metres=0.4 tint=1.25,0.92,0.6 : 0.13 0 | 0.16 0.05 | 0.1 0.11 | 0 0.13
+  lathe SCENE/ays031.bmp 0.7 0.77 -0.28 sides=11 block=no metres=0.4 tint=1.25,0.92,0.6 : 0.13 0 | 0.16 0.05 | 0.1 0.11 | 0 0.13
+end
+prop elm -4.6 8.6 scale=0.62 turn=30 tint=0.74,0.5,0.8
+set rules -3.4 7.6 turn=196
+  box SCENE/wood_c0.bmp 0 -0.2 0 0.12 1.3 0.12 block=no metres=0.8 tint=0.5,0.76,1.15
+  box SCENE/wood_c0.bmp 0 0.95 0.04 1.15 0.95 0.06 block=no metres=0.8 tint=0.68,0.85,1.02
+  box SCENE/n03S035.bmp 0 1.02 0.08 0.98 0.8 0.01 block=no tint=1.75,1.65,1.4
+  box SCENE/n03S036.bmp -0.05 1.68 0.09 0.72 0.03 0.01 block=no tint=0.4,0.32,0.28
+  box SCENE/n03S036.bmp 0 1.57 0.09 0.59 0.03 0.01 block=no tint=0.4,0.32,0.28
+  box SCENE/n03S036.bmp -0.05 1.46 0.09 0.46 0.03 0.01 block=no tint=0.4,0.32,0.28
+  box SCENE/n03S036.bmp 0 1.35 0.09 0.72 0.03 0.01 block=no tint=0.4,0.32,0.28
+  box SCENE/n03S036.bmp -0.05 1.24 0.09 0.59 0.03 0.01 block=no tint=0.4,0.32,0.28
+  box SCENE/n03S036.bmp 0 1.13 0.09 0.46 0.03 0.01 block=no tint=0.4,0.32,0.28
+  box SCENE/JQ004.bmp -0.44 1.76 0.1 0.04 0.04 0.02 block=no tint=0.6,0.6,0.6
+  box SCENE/JQ004.bmp 0.44 1.76 0.1 0.04 0.04 0.02 block=no tint=0.6,0.6,0.6
+end
+set tithe0 3.2 8 turn=0
+  lathe SCENE/ays031.bmp 0 0 0 sides=13 block=no metres=0.4 tint=1,0.8,0.55 : 0.3 0 | 0.42 0.45 | 0.38 0.45 | 0.34 0.34 | 0 0.33
+  lathe SCENE/ays031.bmp 0 0.33 0.2 sides=11 block=no metres=0.4 tint=1.25,0.92,0.6 : 0.13 0 | 0.16 0.05 | 0.1 0.11 | 0 0.13
+  lathe SCENE/ays031.bmp 0.19 0.33 0.06 sides=11 block=no metres=0.4 tint=1.25,0.92,0.6 : 0.13 0 | 0.16 0.05 | 0.1 0.11 | 0 0.13
+  lathe SCENE/ays031.bmp 0.12 0.33 -0.16 sides=11 block=no metres=0.4 tint=1.25,0.92,0.6 : 0.13 0 | 0.16 0.05 | 0.1 0.11 | 0 0.13
+  lathe SCENE/ays031.bmp -0.12 0.33 -0.16 sides=11 block=no metres=0.4 tint=1.25,0.92,0.6 : 0.13 0 | 0.16 0.05 | 0.1 0.11 | 0 0.13
+  lathe SCENE/ays031.bmp -0.19 0.33 0.06 sides=11 block=no metres=0.4 tint=1.25,0.92,0.6 : 0.13 0 | 0.16 0.05 | 0.1 0.11 | 0 0.13
+  lathe SCENE/ays031.bmp 0 0.42 0 sides=11 block=no metres=0.4 tint=1.25,0.92,0.6 : 0.13 0 | 0.16 0.05 | 0.1 0.11 | 0 0.13
+end
+set tithe1 4.2 8.6 turn=30
+  lathe SCENE/ays031.bmp 0 0 0 sides=13 block=no metres=0.4 tint=1,0.8,0.55 : 0.3 0 | 0.42 0.45 | 0.38 0.45 | 0.34 0.34 | 0 0.33
+  lathe SCENE/ays031.bmp 0 0.33 0.2 sides=11 block=no metres=0.4 tint=1.25,0.92,0.6 : 0.13 0 | 0.16 0.05 | 0.1 0.11 | 0 0.13
+  lathe SCENE/ays031.bmp 0.19 0.33 0.06 sides=11 block=no metres=0.4 tint=1.25,0.92,0.6 : 0.13 0 | 0.16 0.05 | 0.1 0.11 | 0 0.13
+  lathe SCENE/ays031.bmp 0.12 0.33 -0.16 sides=11 block=no metres=0.4 tint=1.25,0.92,0.6 : 0.13 0 | 0.16 0.05 | 0.1 0.11 | 0 0.13
+  lathe SCENE/ays031.bmp -0.12 0.33 -0.16 sides=11 block=no metres=0.4 tint=1.25,0.92,0.6 : 0.13 0 | 0.16 0.05 | 0.1 0.11 | 0 0.13
+  lathe SCENE/ays031.bmp -0.19 0.33 0.06 sides=11 block=no metres=0.4 tint=1.25,0.92,0.6 : 0.13 0 | 0.16 0.05 | 0.1 0.11 | 0 0.13
+  lathe SCENE/ays031.bmp 0 0.42 0 sides=11 block=no metres=0.4 tint=1.25,0.92,0.6 : 0.13 0 | 0.16 0.05 | 0.1 0.11 | 0 0.13
+end
+set tithe2 3.8 9.6 turn=60
+  lathe SCENE/ays031.bmp 0 0 0 sides=13 block=no metres=0.4 tint=1,0.8,0.55 : 0.3 0 | 0.42 0.45 | 0.38 0.45 | 0.34 0.34 | 0 0.33
+  lathe SCENE/ays031.bmp 0 0.33 0.2 sides=11 block=no metres=0.4 tint=1.25,0.92,0.6 : 0.13 0 | 0.16 0.05 | 0.1 0.11 | 0 0.13
+  lathe SCENE/ays031.bmp 0.19 0.33 0.06 sides=11 block=no metres=0.4 tint=1.25,0.92,0.6 : 0.13 0 | 0.16 0.05 | 0.1 0.11 | 0 0.13
+  lathe SCENE/ays031.bmp 0.12 0.33 -0.16 sides=11 block=no metres=0.4 tint=1.25,0.92,0.6 : 0.13 0 | 0.16 0.05 | 0.1 0.11 | 0 0.13
+  lathe SCENE/ays031.bmp -0.12 0.33 -0.16 sides=11 block=no metres=0.4 tint=1.25,0.92,0.6 : 0.13 0 | 0.16 0.05 | 0.1 0.11 | 0 0.13
+  lathe SCENE/ays031.bmp -0.19 0.33 0.06 sides=11 block=no metres=0.4 tint=1.25,0.92,0.6 : 0.13 0 | 0.16 0.05 | 0.1 0.11 | 0 0.13
+  lathe SCENE/ays031.bmp 0 0.42 0 sides=11 block=no metres=0.4 tint=1.25,0.92,0.6 : 0.13 0 | 0.16 0.05 | 0.1 0.11 | 0 0.13
+end
+set spill 6.4 -1.6 turn=0
+  lathe SCENE/n03S036.bmp 0 -0.03 0 sides=11 rough=0.03 block=no metres=0.6 tint=1.45,1.35,1.15 : 0.24 0 | 0.32 0.25 | 0.24 0.55 | 0.09 0.66 | 0.13 0.76 | 0 0.76
+  lathe SCENE/n03S036.bmp 0.7 -0.03 0.3 sides=11 rough=0.03 block=no metres=0.6 tint=1.45,1.35,1.15 : 0.22 0 | 0.29 0.23 | 0.22 0.5 | 0.08 0.59 | 0.12 0.68 | 0 0.68
+  lathe SCENE/ays031.bmp -0.6 0 0.5 sides=11 block=no metres=0.4 tint=1.25,0.92,0.6 : 0.13 0 | 0.16 0.05 | 0.1 0.11 | 0 0.13
+  lathe SCENE/ays031.bmp -0.4 0 0.9 sides=11 block=no metres=0.4 tint=1.25,0.92,0.6 : 0.13 0 | 0.16 0.05 | 0.1 0.11 | 0 0.13
+end
+prop elm -8 3 scale=0.6 turn=0 tint=0.74,0.5,0.8
+prop elm -9.4 9.6 scale=0.52 turn=47 tint=0.74,0.5,0.8
+prop elm 7.6 13 scale=0.66 turn=94 tint=0.74,0.5,0.8
+prop elm 1.6 14.4 scale=0.6 turn=141 tint=0.74,0.5,0.8
+prop elm -3.8 14.6 scale=0.52 turn=188 tint=0.74,0.5,0.8
+prop elm 10.4 4.6 scale=0.66 turn=235 tint=0.74,0.5,0.8
+prop elm 13 10 scale=0.6 turn=282 tint=0.74,0.5,0.8
+prop elm -13.4 5 scale=0.52 turn=329 tint=0.74,0.5,0.8
+prop elm -13 -3 scale=0.66 turn=376 tint=0.74,0.5,0.8
+prop elm 12.6 -4 scale=0.6 turn=423 tint=0.74,0.5,0.8
+prop elm 8 -9.6 scale=0.52 turn=470 tint=0.74,0.5,0.8
+prop elm -8 -10 scale=0.66 turn=517 tint=0.74,0.5,0.8
+prop elm 13 -13 scale=0.6 turn=564 tint=0.74,0.5,0.8
+prop elm -14 -15 scale=0.52 turn=611 tint=0.74,0.5,0.8
+prop elm -9 19 scale=0.66 turn=658 tint=0.74,0.5,0.8
+prop elm 5 20 scale=0.6 turn=705 tint=0.74,0.5,0.8
+prop elm 13 18 scale=0.52 turn=752 tint=0.74,0.5,0.8
+prop elm -15 14 scale=0.66 turn=799 tint=0.74,0.5,0.8
+prop elm 18 1 scale=0.6 turn=846 tint=0.74,0.5,0.8
+prop elm -19 -9 scale=0.52 turn=893 tint=0.74,0.5,0.8
+prop elm 18 -20 scale=0.66 turn=940 tint=0.74,0.5,0.8
+prop elm -20 3 scale=0.6 turn=987 tint=0.74,0.5,0.8
+prop elm -6 25 scale=0.52 turn=1034 tint=0.74,0.5,0.8
+prop elm 10 26 scale=0.66 turn=1081 tint=0.74,0.5,0.8
+prop elm 19 11 scale=0.6 turn=1128 tint=0.74,0.5,0.8
+scatter shrub,broom 12 0 0 36 beyond=14 keep=2.6 apart=1.8 size=0.3,0.6
+grass 4 2 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=mud,path patch=6,0.66 tint=1.6,1.25,0.62
+grass 3 1.4 frames=0,1,8,10,11 bare=path patch=6,0.35 tint=1.75,1.4,0.7
+rocks SCENE/JQ008.bmp 14 0.3 0.9 0 0 30 beyond=13 keep=1 metres=1.6 tint=0.95,0.9,0.82
+place entrance 3 -28 -4
+place packmaster 4.8 -16 -15
+place corrales 0 8.6 184
+place pascuala 5.2 -2.8 215
+place lazaro -3 3.6 150
+place gil -4.4 2.4 140
+place mule 7 1 240 body=2.2,0.7
+place mule2 8.4 -1.6 250 body=2.2,0.7
+foe foe1 1.6 9 190
+foe foe2 -2 5.6 170
+foe foe3 2.8 5.8 195
+foe foe4 -2.2 9.8 170
+foe foe5 4.4 6.4 210
+fight 0 1 10
+thing register -0.6 5.8 1 kind=look
+thing board -3.6 6.2 1.1 kind=look

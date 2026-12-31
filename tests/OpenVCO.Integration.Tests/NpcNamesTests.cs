@@ -65,7 +65,8 @@ public sealed class NpcNamesTests(ServerFixture fixture)
         GameData data = fixture.Server!.Context.Data;
         var rows = Table.ToDictionary(r => r.Id);
         // the bounty boards are things, not persons; the people of the companies' stories (898...) bring name and title along in companies.json
-        foreach (NpcDefinition npc in data.Npcs.Values.Where(n => n.Board.Length == 0 && n.Id / 1000 != 898))
+        foreach (NpcDefinition npc in data.Npcs.Values.Where(n => n.Board.Length == 0 && n.Id / 1000 != 898
+                     && n.Id is not (>= OverlandBook.FirstPerson and <= OverlandBook.LastFoe))) // the people of the expeditions: their road's file names them
         {
             Assert.True(npc.Name.Length > 0);
             string id = data.Events.NpcIds.TryGetValue(npc.Id, out var e) ? "event:" + e.Npc.Key : npc.Id.ToString(System.Globalization.CultureInfo.InvariantCulture);
@@ -107,6 +108,8 @@ public sealed class NpcNamesTests(ServerFixture fixture)
                     NpcDefinition a = here[i], b = here[j];
                     bool sameName = Key(a.Name) == Key(b.Name) || Key(a.Shown) == Key(b.Shown) && a.Title == b.Title;
                     float distance = MathF.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Z - b.Z) * (a.Z - b.Z));
+                    // on an expedition two mules or two guests may stand side by side, and one man may be there before and after something happens
+                    if (a.Id >= OverlandBook.FirstPerson && a.Id <= OverlandBook.LastFoe && (a.Model != b.Model || distance > 1f || !Together(a.When, b.When))) continue;
                     if (sameName && distance < 3f) twins.Add($"{a.Id} and {b.Id} {a.Label} in {scene.Key}, {distance:0.0} m apart");
                 }
         }
@@ -120,6 +123,10 @@ public sealed class NpcNamesTests(ServerFixture fixture)
             Assert.Contains(ruler.Options, option => option.Action == DialogueAction.Quests);
         }
     }
+
+    /// <summary>Whether both conditions can hold at once: no state is asked for with values that share none.</summary>
+    private static bool Together(OpenVCO.Formats.Scenes.RoomWhen a, OpenVCO.Formats.Scenes.RoomWhen b) =>
+        !a.Terms.Any(x => b.Terms.Any(y => x.State == y.State && !x.Values.Intersect(y.Values).Any()));
 
     [ClientInstallFact]
     public void Quest_texts_name_the_quest_NPCs_as_players_see_them()

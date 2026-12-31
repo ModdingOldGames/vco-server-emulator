@@ -1,3 +1,4 @@
+using OpenVCO.Formats.Scenes;
 using VoyageCentury.Core.Data;
 using VoyageCentury.Core.Protocol;
 
@@ -21,10 +22,20 @@ public sealed partial class ClientSession
         int group = Scene / 1000;
         if (Scene <= 0 || group == 1000) return [];
         return Context.Data.Npcs.Values
-            .Where(npc => Gameplay.SamePort(npc.Scene, Scene) && !(npc.Doorkeeper && OpensRooms) && RoomStates.Finds(this, npc) && !Context.Data.Scenes.IsSea(npc.Scene) && Events.Visible(npc) && !IsHiddenVaultChest(npc))
+            .Where(npc => SamePlace(StreetOf(npc.Scene), StreetOf(Scene)) && !(npc.Doorkeeper && OpensRooms) && RoomStates.Finds(this, npc) && !Context.Data.Scenes.IsSea(npc.Scene) && Events.Visible(npc) && !IsHiddenVaultChest(npc))
             .OrderBy(npc => npc.Scene).ThenBy(npc => npc.Id)
             .ToList();
     }
+
+    /// <summary>One port; a story's room is a place of its own (the rooms' numbers follow each other).</summary>
+    private bool SamePlace(int a, int b) => a == b || !RoomFile.IsRoom(a) && !RoomFile.IsRoom(b) && Gameplay.SamePort(a, b);
+
+    /// <summary>
+    /// The scene a house belongs to: for a company's house the one its door is in, so that the people of East India House are found
+    /// from London's streets (by a client that can go in). The rooms of a story (a copy for each party) are not listed: they are found by the story.
+    /// </summary>
+    private int StreetOf(int scene)
+        => (OpensRooms || IsBot) && RoomCatalog.Load(Context.Settings).Of(scene) is { Door: { } door } && !RoomCatalog.Private(scene) ? door.Scene : scene;
 
     public void SendNpcPlaces()
     {
@@ -36,7 +47,7 @@ public sealed partial class ClientSession
         {
             npc.Id, npc.Scene, npc.X, npc.Z, Clip(npc.Name),
             Clip(string.Join(",", npc.Options.Select(option => option.Action.ToString()).Distinct())),
-            Clip(npc.PersonalName), Clip(npc.Title),
+            Clip(npc.PersonalName), Clip(npc.Title), Clip(Companies.Of(npc.Id)?.Name ?? ""),
         }));
     }
 

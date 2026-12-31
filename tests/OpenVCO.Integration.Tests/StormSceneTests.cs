@@ -1,3 +1,4 @@
+using System.Reflection;
 using OpenVCO.Bots.Knowledge;
 using OpenVCO.Bots.Navigation;
 using OpenVCO.Bots.Perception;
@@ -201,6 +202,47 @@ public sealed class StormSceneTests
             Assert.True(OnServer(() => Sea.BeginEncounter(session) != null && Sea.PendingFor(session) != null), "no pirates");
             Assert.False(OnServer(() => Sea.CatchInStorm(session)));
             Assert.Equal(Atlantic, OnServer(() => session.Scene));
+        }
+    }
+
+    /// <summary>The Sea Mermaid keeps the storm off, and with it what it pays for its danger (owner 2026-12-29). She counts for the whole
+    /// storm: up before it and down at once, or put up only at its end, is all the same.</summary>
+    [ClientInstallTheory]
+    [InlineData("stormbare", false, false)]
+    [InlineData("stormdown", true, false)]
+    [InlineData("stormlate", false, true)]
+    public async Task A_storm_behind_the_Sea_Mermaid_brings_no_extra_experience(string account, bool before, bool late)
+    {
+        (GameClient client, ClientSession session, List<string> log) = await JoinAsync(account);
+        using (client)
+        {
+            await ToSeaAsync(client, session);
+            client.Say("/give DJ006717 1");
+            Assert.True(await client.PumpUntilAsync(() => OnServer(() => session.Items.Values.Any(i => i.Name == "DJ006717")), Wait), "no mermaid");
+            int slot = OnServer(() => session.Items.First(i => i.Value.Name == "DJ006717").Key);
+            async Task Click()
+            {
+                bool up = OnServer(() => session.Character.SeaMermaidUp);
+                client.UseItem(ViewId.BagItems, slot);
+                Assert.True(await client.PumpUntilAsync(() => OnServer(() => session.Character.SeaMermaidUp) != up, Wait), "a click does nothing");
+            }
+            if (before) await Click();
+            Assert.True(OnServer(() => Sea.CatchInStorm(session)));
+            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == Sea.StormHost && client.World.Self.MoveCount > 0, Wait), "not in the storm");
+            if (before) await Click();
+            (float x, float z) = OnServer(() => session.Mover!.Now());
+            client.MoveTo(x + 300f, z);
+            Assert.True(await client.PumpUntilAsync(() => OnServer(() => session.Mover!.SpeedNow > 0f), Wait), "she does not sail");
+            MethodInfo lesson = typeof(ClientSession).GetMethod("GainVoyageExperience", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            OnServer(() => { for (int i = 0; i < 3 * Context.Data.Rules.Skills.VoyageExperienceSeconds; i++) lesson.Invoke(session, null); return 0; });
+            if (late) { await Click(); await Click(); }
+            Assert.True(OnServer(() => Sea.LeaveStorm(session, "out")));
+            await client.PumpUntilAsync(() => client.World.SceneId == Atlantic, Wait);
+            await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(300));
+            bool bare = !before && !late;
+            Assert.Equal(bare, Heard(log, "The storm taught your crew something"));
+            Assert.Equal(bare ? 1 : 0, OnServer(() => session.Character.Deeds?.GetValueOrDefault("storm") ?? 0));
+            Assert.Equal(!bare, Heard(log, "keeps this storm off your ship"));
         }
     }
 

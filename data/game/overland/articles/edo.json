@@ -1,0 +1,136 @@
+{
+  "Articles": {
+    "OVR14001": {
+      "Name": "The Post Runner's Hat",
+      "Like": "OVR472",
+      "Note": "Lacquered paper over bamboo, black outside, and red where only one's own head sees it. Whoever wears it is let through everywhere, as long as he keeps running.",
+      "Set": {
+        "NeedSkillLevel": 92,
+        "Binding": 1,
+        "AddDF": 53,
+        "AddMaxHP": 525
+      }
+    },
+    "OVR14002": {
+      "Name": "The Pass Sword",
+      "Like": "IDName00000487",
+      "Note": "A plain sword for long roads. One shows it at every gate, and hopes that it's enough. The cord on the grip has been wound again by somebody who had time.",
+      "Set": {
+        "NeedSkillLevel": 92,
+        "Binding": 1,
+        "AddAT": 237,
+        "AddHitRatio": 50,
+        "AddMaxHP": 500,
+        "AddDodgeRatio": 1
+      }
+    },
+    "OVR14003": {
+      "Name": "The Fire Watch's Quilted Coat",
+      "Like": "IDName00000739",
+      "Note": "Many layers of blue cotton, sewn together closely. One pours water over it before one goes in. It weighs as much as a second person then, and that's a comfort.",
+      "Set": {
+        "NeedSkillLevel": 92,
+        "Binding": 1,
+        "AddDF": 203,
+        "AddMaxHP": 470,
+        "AddDodgeRatio": 51,
+        "AddAT": 11
+      }
+    },
+    "OVR14004": {
+      "Name": "Recipe: Sweet Rice Drink",
+      "Photo": 190130,
+      "Price": 2600,
+      "Note": "White, sweet, and hot. It takes a night, says the recipe, and one mustn't look under the lid. Somebody's added: I looked. It takes two nights.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14005": {
+      "Name": "Recipe: Bean Paste Dumplings on a Stick",
+      "Photo": 190130,
+      "Price": 2600,
+      "Note": "Four on every stick, and turn them over the coals until they smell. Somebody has written underneath: five, if a lord's coming.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14006": {
+      "Name": "The Gun That Mustn't Go Off",
+      "Like": "IDName00003572",
+      "Note": "It belonged to a village between two hawking grounds. One bang, and all the birds are gone, and so is the owner. It's been oiled every year, and never fired. It's rather curious.",
+      "Set": {
+        "NeedSkillLevel": 92,
+        "Binding": 1,
+        "AddAT": 325,
+        "AddHitRatio": 50,
+        "AddMaxHP": 500,
+        "AddCritical": 2
+      }
+    },
+    "OVR14010": {
+      "Name": "Roll of Indigo Cotton",
+      "Photo": 191676,
+      "Price": 125,
+      "Note": "Dyed eleven times, says the dyer. His hands say more. It's blue for as long as one lives, and for some time after that on one's neck.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14011": {
+      "Name": "Box of Paper Seaweed",
+      "Photo": 191649,
+      "Price": 250,
+      "Note": "Black and thin, dried in sheets like paper. One can't write on it. One can see that somebody's tried.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14012": {
+      "Name": "Sweet Rice Drink",
+      "Photo": 170208,
+      "Price": 2760,
+      "Sp": 552,
+      "Note": "Warm, white, and a little lumpy. After the second bowl it really isn't far any more.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR14013": {
+      "Name": "Bean Paste Dumplings on a Stick",
+      "Photo": 170301,
+      "Price": 1840,
+      "Heal": 1840,
+      "Note": "Four on a stick, brown at the edges. One eats them walking, and the stick shows how far one's got.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

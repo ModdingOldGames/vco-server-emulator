@@ -48,3 +48,47 @@ Feet, measured from the bones frame by frame: a planted foot moves less than abo
 pheasant, robber). Only feet that go back count for a clip's pace: a bear's front paws brush the ground on their way forward.
 Frogs and toads hop: they are drawn still while they sit on the ground and cover their way in the air (StrideSpeed.HopLead);
 the server keeps an even pace. Bees, bats and the scorpion's four-frame scuttle keep the clip's own rate.
+
+# How monsters notice and follow in the dungeons
+
+Server: `World.Follow.cs`, values in `rules.json` under `Combat.Follow` (`FollowRules`), tests `MonsterFollowTests`. Source: BBO
+recordings up to 2026-12-29 (6,787 sightings, 2,747 chases). A chase is counted from the first run towards the player; BBO names the
+player as the monster's target only when it has almost reached him, so that is not the moment it noticed him.
+
+| | BBO recordings | Here | Confidence |
+|---|---|---|---|
+| Attack on their own | Crete Maze, Mallorca Caves, Sicily Caves, Goree, Madagascar Cave, the tigers of Madagascar | the same | high |
+| Peaceful | the bears of Mallorca (58 of them 2 s or more within 10 m of her, 2 of 390 ran at her) | the same | high |
+| Notice from | about 15 m in Crete and Mallorca, 10 m in Goree and Sicily, with a chance of 25 to 35 % a second (Madagascar Cave 8 %) | 10 m, always and at once (ours: at our pace it catches about as many of those who run past, and the spacing of the monsters counts on it) | good for Crete and Mallorca, fair elsewhere |
+| Speed of a chase | 4.3 m/s, the player 5.0 | 3.5 m/s, the player 4.0 | high |
+| What ends it | time: about 30 s without catching up (middle value 27 to 32 s in six places); no distance to the player or to their spot | 30 s without reaching him; a blow from him starts it anew | high for those places |
+| How far from their spot | more than 200 m, up to about 330 m | no limit | good |
+| Neighbours | come only when they notice for themselves (0 of 20 joined when one near them was hurt) | the same | low, few cases |
+| Afterwards | walk (2.2 m/s), about half of them straight home | walk home at 1.8 m/s | good |
+| Recover on the way | never seen, but hardly any hurt one was watched | not before they are home (ours) | low |
+| Round the player | they stand inside one another (middle distance 0.5 m) | side by side, 0.8 m apart, in rows up to 5.4 m from him, all within the area skills (ours) | - |
+| Round the player in the open country | not measured | side by side too, 0.8 m apart (0.6 m when room is short), all within their reach, round captains and bots alike (ours, since 2026-12-30) | - |
+| On the player's own spot | not measured | one nearer than 0.8 m to a player who stands still takes one step back to its usual distance, before its next blow is due; everywhere, not only in the dungeons (ours) | - |
+| The door | not measured; BBO lets nobody out until 10 s after a fight | leaving the floor ends it; a floor everybody has left stands as at the start (ours) | - |
+
+Where it holds: the dungeons in `Combat.Follow.Scenes`. Crete Maze, Mallorca Caves, Sicily Caves, Goree and Madagascar Cave are measured;
+Taj Mahal, the Mausoleum, Shogun's Residence, the Pyramid, the Cave of Flames, Hurricane Island and Maya take the same values (ours).
+In the open, monsters still let go at 14 m (ours; BBO's tigers on Madagascar keep on for 30 s there as well).
+
+Strong ones: the Minotaur follows as in BBO (two clear chases, up to 55 m from its spot). Bosses with a fight of their own, and the kinds in
+`Combat.Follow.Stay`, keep the old 14 m, because nobody recorded them in a clear chase.
+
+Round corners a follower goes for the newest point of the player's own trail it can see; only when it sees none does it search a way.
+
+Falling back: some followers end up to 7.5 m farther behind than their speed explains. Known and left as it is (coordinator, 2026-12-30).
+Three runs of the test, 457 chases of 30 s:
+
+| Legs of the chase that ended early | Chases | Fell back |
+|---|---|---|
+| 0 to 2 | 284 | 0 |
+| 3 | 65 | 1 |
+| 4 or more | 108 | 28 |
+
+Likely cause, from the logs: a monster moves in legs of one second. When a leg ends early, at a corner or behind another monster, the
+rest of that second is lost and made up only slowly. The logs do not tell the two cases apart. To be looked at again when it looks wrong
+in the game, or when a measurement goes above 10 m.

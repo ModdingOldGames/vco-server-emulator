@@ -186,17 +186,18 @@ public sealed class ColonyDirectory
         session.SetMoney(session.Money - silver);
         colony.Fund += silver;
         Save();
-        return $"You pay {silver} silver coins into the fund of {colony.Name} (fund {colony.Fund}).";
+        return $"You pay {silver:N0} silver coins into the fund of {colony.Name} (fund {colony.Fund:N0}).";
     }
 
-    /// <summary>Delivers materials from the bag into the colony store.</summary>
+    /// <summary>Delivers materials from the bag, and beside the ship from its hold, into the colony store.</summary>
     public string Deliver(ClientSession session, string item, int amount)
     {
         if (!Member(session, out ColonyRecord colony, out string refusal)) return refusal;
-        int owned = session.OwnedAnywhereOf(item);
+        // the bag first, then the ship's hold beside the ship (the catch, ClientSession.FishHold)
+        int owned = session.WorkCountOf(item);
         amount = Math.Min(amount, owned);
         if (amount <= 0) return $"You carry no {_context.Data.NameOf(item)}.";
-        session.TakeOwnedAnywhere(item, amount);
+        session.TakeForWorkOf(item, amount);
         if (IndexOfMaterial(item) is { } index)
         {
             long before = colony.Indices.GetValueOrDefault(index);
@@ -243,7 +244,7 @@ public sealed class ColonyDirectory
         string main = StyleOf(colony).Index;
         long wait = colony.LevelledAt + next.CoolingMinutes * 60L - Now;
         yield return $"{colony.Name} ({StyleOf(colony).Name}, level {colony.Level}) -> level {next.Level}:";
-        yield return $"fund {colony.Fund}/{next.Fund}; cooling {(wait > 0 ? $"{wait / 60 + 1} min left" : "done")}";
+        yield return $"fund {colony.Fund:N0}/{next.Fund:N0}; cooling {(wait > 0 ? $"{wait / 60 + 1} min left" : "done")}";
         yield return string.Join(", ", IndexNames.Select(n => $"{n} {colony.Indices.GetValueOrDefault(n)}/{(n == main ? next.MainIndex : next.OtherIndex)}"));
         foreach ((string item, int amount) in next.Materials)
             yield return $"{_context.Data.NameOf(item)} {colony.Store.GetValueOrDefault(item)}/{amount}";
@@ -259,7 +260,7 @@ public sealed class ColonyDirectory
         if (next == null) return $"{colony.Name} has reached the highest level.";
         long wait = colony.LevelledAt + next.CoolingMinutes * 60L - Now;
         if (wait > 0) return $"Residual levelling time: {wait / 60 + 1} minutes.";
-        if (colony.Fund < next.Fund) return $"The fund holds {colony.Fund} of {next.Fund} silver coins.";
+        if (colony.Fund < next.Fund) return $"The fund holds {colony.Fund:N0} of {next.Fund:N0} silver coins.";
         string main = StyleOf(colony).Index;
         foreach (string index in IndexNames)
         {
@@ -369,7 +370,7 @@ public sealed class ColonyDirectory
             return "Only the leader or a vice leader develops the colony's talents.";
         int[] levels = Route(colony, route);
         if (item < 0 || item >= levels.Length) return "There is no such development item.";
-        if (levels[item] >= ItemMax(route, item)) return $"{RouteItems[route][item]} is fully developed.";
+        if (levels[item] >= ItemMax(route, item)) return $"{Research.Talent(route, RouteItems[route][item])?.Name ?? IndexNames[route]} is fully developed.";
         if (PrerequisiteRefusal(colony, route, item) is { Length: > 0 } missing) return missing;
         if (colony.DevelopmentPoints <= 0) return "No development point is free: level the colony up to earn one.";
         colony.DevelopmentPoints--;
@@ -433,7 +434,7 @@ public sealed class ColonyDirectory
     /// scenes (locked or not); the side with more kills wins; attackers who win plunder 20 % of the fund. Fee 1,000,000;
     /// one siege per colony a day; the Military talent counts each defender kill (1 + level / 2) times [server].
     /// </summary>
-    public string DeclareSiege(ClientSession session, string target)
+    public string DeclareSiege(ClientSession session, string target, bool agreed = false)
     {
         Guild? guild = GuildDirectory.Of(_context, session.Name);
         if (guild == null || guild.Member(session.Name)?.Duty != GuildDuty.Leader) return "Only a guild leader can declare a siege.";
@@ -442,7 +443,8 @@ public sealed class ColonyDirectory
         if (GuildDirectory.Same(colony.Guild, guild.Name)) return "You cannot besiege your own colony.";
         if (colony.Besieger.Length > 0) return $"{colony.Name} is already under siege.";
         if (colony.SiegeCooldownUntil > Now) return $"{colony.Name} cannot be besieged again for {(colony.SiegeCooldownUntil - Now) / 60 + 1} minutes.";
-        if (session.Money < SiegeFee) return $"Declaring a siege costs {SiegeFee} silver coins.";
+        if (session.Money < SiegeFee) return $"Declaring a siege costs {SiegeFee:N0} silver coins.";
+        if (!agreed) return session.AskToPay($"Declaring a siege costs {SiegeFee:N0} silver coins. Do you pay?", () => DeclareSiege(session, target, agreed: true));
         session.SetMoney(session.Money - SiegeFee);
         colony.Besieger = guild.Name;
         // Sieges are fought in the weekend window (research secD #5 [high]: "scheduled weekend siege window, typically
@@ -598,7 +600,7 @@ public sealed class ColonyDirectory
                 GuildDirectory.SaveAll();
             }
             string text = won
-                ? $"{besieger} wins the siege of {colony.Name} ({colony.SiegeAttackerKills}:{colony.SiegeDefenderKills}) and plunders {plunder} silver coins."
+                ? $"{besieger} wins the siege of {colony.Name} ({colony.SiegeAttackerKills}:{colony.SiegeDefenderKills}) and plunders {plunder:N0} silver coins."
                 : $"{colony.Guild} holds {colony.Name} against {besieger} ({colony.SiegeDefenderKills}:{colony.SiegeAttackerKills}).";
             Log.Info("Colonies", text);
             foreach (ClientSession other in _context.World.Sessions.Where(s => s.InWorld)) other.SystemMessage(text, SystemMessageKind.System);

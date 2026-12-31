@@ -39,10 +39,14 @@ public sealed partial class Generator
                 (shop.ShopSources ??= new())["Cabinets"] = "0.70 Medicine Cabinet, shop availability estimated";
             }
         }
-        var compass = _itemProps["IDName00004404"];
-        compass["GoodsType"] = "Telescope";
-        compass["ItemType"] = 10;
-        compass["Level"] = 9;
+        // Its properties are written by hand in itemprops.json, with what the ship needs for it.
+        if (!HandHasProps("IDName00004404"))
+        {
+            var compass = _itemProps["IDName00004404"];
+            compass["GoodsType"] = "Telescope";
+            compass["ItemType"] = 10;
+            compass["Level"] = 9;
+        }
         _goodsSources["IDName00004404"] = "52PK 2005 and 2008 treasure guide, Maneuverability 91, discovery chance +50% [slot estimated]";
         foreach (int kit in new[] { 4697, 4699, 4701 })
             EnsureItem($"IDName{kit:D8}", 190101, 1000 * (kit - 4696), "Medicine", 12, 1,

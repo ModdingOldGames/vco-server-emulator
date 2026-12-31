@@ -1,0 +1,85 @@
+# Suez 10: a steep bank of white sand leaning against a black wall of rock beside the sea; a smooth groove runs down it
+use ../pieces.txt
+use pieces.txt
+trail 1993010 suez-hill
+title The Humming Hill
+size 68 68
+seed 8370
+climate north-africa
+hour 12.4
+haze 0.16
+shadow 0.85
+tint tint=0.88,0.76,0.63
+music 1006_1.ogg
+sound SE4038 0 0 60
+hills 0.12 16
+hump 3 28 18 6.5
+hump 11 30 15 7
+hump -7 28 12 2.5
+hump 5 34 9 3
+far 14
+level 0 4 10 soft=6
+layer sand SCENE/assd004.bmp metres=6
+layer gravel SCENE/di01.bmp metres=4 patch=10,0.4
+layer path SCENE/assd004.bmp metres=3
+layer cliff SCENE/assd004.bmp metres=6 slope=0.75,1.15 side=yes
+layer slide SCENE/di01.bmp metres=3
+spot slide 4.499 12.4 0.756 share=0.6
+spot slide 4.895 13.35 0.757 share=0.6
+spot slide 5.195 14.3 0.92 share=0.6
+spot slide 5.196 15.25 0.761 share=0.6
+spot slide 5.229 16.2 1.058 share=0.6
+spot slide 5.009 17.15 0.917 share=0.6
+spot slide 5.13 18.1 1.153 share=0.6
+spot slide 5.478 19.05 1.246 share=0.6
+spot slide 5.376 20 1.137 share=0.6
+spot slide 5.911 20.95 1.07 share=0.6
+spot slide 5.834 21.9 0.86 share=0.6
+spot slide 6.284 22.85 0.818 share=0.6
+path 3.4 : -3 -44 | -2 -24 | -1 -12 | 0 -2
+rock SCENE/JQ005.bmp 1.2 12 0.3 flat=0.2 turn=0 metres=1 tint=0.85,0.68,0.52 block=no
+rock SCENE/JQ005.bmp 1.61 12.66 0.3 flat=0.2 turn=40 metres=1 tint=0.85,0.68,0.52 block=no
+rock SCENE/JQ005.bmp 1.3 13.32 0.3 flat=0.2 turn=80 metres=1 tint=0.85,0.68,0.52 block=no
+rock SCENE/JQ005.bmp 1.71 13.98 0.3 flat=0.2 turn=120 metres=1 tint=0.85,0.68,0.52 block=no
+rock SCENE/JQ005.bmp 1.4 14.64 0.3 flat=0.2 turn=160 metres=1 tint=0.85,0.68,0.52 block=no
+rock SCENE/JQ005.bmp 1.81 15.3 0.3 flat=0.2 turn=200 metres=1 tint=0.85,0.68,0.52 block=no
+rock SCENE/JQ005.bmp 1.5 15.96 0.3 flat=0.2 turn=240 metres=1 tint=0.85,0.68,0.52 block=no
+rock SCENE/JQ005.bmp 1.91 16.62 0.3 flat=0.2 turn=280 metres=1 tint=0.85,0.68,0.52 block=no
+rock SCENE/JQ005.bmp 1.6 17.28 0.3 flat=0.2 turn=320 metres=1 tint=0.85,0.68,0.52 block=no
+rock SCENE/JQ005.bmp 2.01 17.94 0.3 flat=0.2 turn=360 metres=1 tint=0.85,0.68,0.52 block=no
+rock SCENE/JQ005.bmp 1.7 18.6 0.3 flat=0.2 turn=400 metres=1 tint=0.85,0.68,0.52 block=no
+rock SCENE/JQ005.bmp 2.11 19.26 0.3 flat=0.2 turn=440 metres=1 tint=0.85,0.68,0.52 block=no
+rock SCENE/JQ005.bmp 1.8 19.92 0.3 flat=0.2 turn=480 metres=1 tint=0.85,0.68,0.52 block=no
+rock SCENE/JQ005.bmp 2.21 20.58 0.3 flat=0.2 turn=520 metres=1 tint=0.85,0.68,0.52 block=no
+rock SCENE/JQ005.bmp 1.9 21.24 0.3 flat=0.2 turn=560 metres=1 tint=0.85,0.68,0.52 block=no
+rock SCENE/JQ008.bmp -11 24 4 flat=1.2 turn=0 metres=3 tint=0.46,0.42,0.41
+rock SCENE/JQ008.bmp -7.5 26.5 6.5 flat=1.6 turn=50 metres=3 tint=0.46,0.42,0.41
+rock SCENE/JQ008.bmp -3 28.5 8 flat=1.7 turn=100 metres=3 tint=0.46,0.42,0.41
+rock SCENE/JQ008.bmp 2 31 9.5 flat=1.6 turn=150 metres=3 tint=0.46,0.42,0.41
+rock SCENE/JQ008.bmp 7.5 32.5 10 flat=1.6 turn=200 metres=3 tint=0.46,0.42,0.41
+rock SCENE/JQ008.bmp 13 32 10 flat=1.5 turn=250 metres=3 tint=0.46,0.42,0.41
+rock SCENE/JQ008.bmp 18 29.5 9 flat=1.3 turn=300 metres=3 tint=0.46,0.42,0.41
+rock SCENE/JQ008.bmp 21.5 25.5 6 flat=1 turn=350 metres=3 tint=0.46,0.42,0.41
+rock SCENE/JQ008.bmp 16 34 9 flat=1.8 turn=400 metres=3 tint=0.46,0.42,0.41
+rock SCENE/JQ008.bmp -1 32 8 flat=1.9 turn=450 metres=3 tint=0.46,0.42,0.41
+set shelf -7.4 8.2 turn=20
+  box SCENE/JQ008.bmp 0 -0.1 0 2.4 0.7 1.1 rough=0.06 metres=1.4 tint=0.62,0.57,0.55
+  box SCENE/JQ008.bmp 0 2.1 0.4 3 0.5 1.9 rough=0.1 metres=1.6 tint=0.5,0.46,0.46 block=no
+  box SCENE/JQ008.bmp -1.3 -0.1 0.9 0.8 2.4 0.8 rough=0.1 metres=1.6 tint=0.5,0.46,0.46
+  box SCENE/JQ008.bmp 1.3 -0.1 0.9 0.8 2.4 0.8 rough=0.1 metres=1.6 tint=0.5,0.46,0.46
+  lathe SCENE/assd004.bmp -0.6 0.6 -0.1 sides=10 metres=0.3 tint=0.95,0.66,0.46 block=no : 0.07 0 | 0.11 0.13 | 0.09 0.13 | 0.05 0.02 | 0 0.02
+  lathe SCENE/JQ009.bmp -0.1 0.6 -0.2 sides=6 rough=0.2 metres=0.3 tint=0.4,1.0,1.3 block=no : 0.06 0 | 0.084 0.036 | 0.048 0.09 | 0 0.096
+  box SCENE/026/001/y002.bmp 0.35 0.6 -0.1 0.1 0.035 0.24 turn=20 metres=0.3 tint=0.6,0.42,0.3 block=no
+  lathe SCENE/ays030.bmp 0.75 0.6 -0.15 sides=7 metres=0.3 block=no : 0.03 0 | 0.07 0.05 | 0.05 0.09 | 0 0.08
+end
+set sea -39 8 turn=0
+  box SCENE/water2.bmp 0 -0.5 0 36 0.62 90 metres=8 tint=0.75,0.95,1.05 block=no
+end
+rocks SCENE/JQ008.bmp 40 0.2 1.1 0 0 30 keep=1.2 metres=1.6 tint=1.0,0.8,0.62
+scatter broom,4000553 12 0 0 32 beyond=12 keep=2.5 apart=2.2 size=0.4,0.8 tint=0.95,0.95,0.75
+scatter acacia 0 0 0 44 beyond=21 keep=5 apart=9 size=0.22,0.34
+place entrance -2 -23 5
+place packmaster -4.6 -11 35
+thing slope 0 4.8 1.1 kind=look
+thing groove 4 4.8 1 kind=look
+thing shelf -6.4 5.8 1 kind=look

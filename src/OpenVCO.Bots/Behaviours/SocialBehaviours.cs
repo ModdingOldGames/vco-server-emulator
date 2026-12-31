@@ -27,6 +27,7 @@ namespace OpenVCO.Bots.Behaviours
         public static readonly string[] Commands = { "help", "follow", "stop", "come", "party", "leave", "trade", "duel", "status", "where", "assist" };
 
         private readonly Conversation _conversation = new Conversation();
+        private readonly List<(string To, string Text, double AskedAt)> _answers = new List<(string, string, double)>();
         private string _tradePartner = "";
         private int _tradeTheirs, _tradeMine;
 
@@ -107,6 +108,14 @@ namespace OpenVCO.Bots.Behaviours
                 else _conversation.OnSaid(c, line);
             }
             _conversation.Tick(c);
+            for (int i = _answers.Count - 1; i >= 0; i--)
+            {
+                (string to, string text, double askedAt) = _answers[i];
+                string? refusal = Conversation.Refusal(c, to, askedAt);
+                if (refusal == null && c.Time - askedAt < Conversation.AnswerSeconds) continue;
+                _answers.RemoveAt(i);
+                Reply(c, to, refusal ?? text);
+            }
         }
 
         /// <summary>
@@ -256,7 +265,7 @@ namespace OpenVCO.Bots.Behaviours
                 case "group":
                     c.Client.Command("TeamInvite " + who);
                     c.Stats.InvitesSent++;
-                    Reply(c, who, "Sent you a team invitation - accept it and we sail together.");
+                    _answers.Add((who, "Sent you a team invitation - accept it and we sail together.", c.Time));
                     c.Stats.CommandsObeyed++;
                     break;
                 case "leave":
@@ -274,7 +283,7 @@ namespace OpenVCO.Bots.Behaviours
                     {
                         c.Client.Command("Exchange " + who);
                         StartTrade(c);
-                        Reply(c, who, "Opening a trade - put in what you like and confirm.");
+                        _answers.Add((who, "Opening a trade - put in what you like and confirm.", c.Time));
                     }
                     c.Stats.CommandsObeyed++;
                     break;
@@ -313,15 +322,20 @@ namespace OpenVCO.Bots.Behaviours
                     c.Stats.CommandsObeyed++;
                     break;
                 default:
-                    Reply(c, who, Voice.Style(c, _conversation.Whispered(c, line)));
+                    string answer = Voice.Style(c, _conversation.Whispered(c, line, out Action? then));
+                    if (then == null) Reply(c, who, answer);
+                    else
+                    {
+                        then();
+                        _answers.Add((who, answer, c.Time));
+                    }
                     break;
             }
         }
 
         public static string Status(BotContext c)
         {
-            string doing = c.Stats.Behaviour.Length > 0 ? c.Stats.Behaviour.ToLowerInvariant() : "looking around";
-            return $"Total skill level {c.See.TotalLevel}, {c.See.Money} silver, {c.Stats.Kills} kills, {c.Stats.TradeLoops} trade runs. Right now: {doing}.";
+            return $"Total skill level {c.See.TotalLevel}, {c.See.Money} silver, {c.Stats.Kills} kills, {c.Stats.TradeLoops} trade runs. Right now: {BotDoings.Phrase(c.Stats.Behaviour)}.";
         }
     }
 
@@ -492,7 +506,7 @@ namespace OpenVCO.Bots.Behaviours
             string place = Place(c);
             if (IsGreeting(line.Text)) return Pick(c, $"Ahoy, {line.Speaker}!", $"Hello {line.Speaker}, good to see a friendly face in {place}.", $"Hey {line.Speaker}! Fair winds.");
             if (text.Contains("how are you") || text.Contains("how's it going")) return Pick(c, "Can't complain - the sea's been kind.", "Busy as a dock rat, but well. You?");
-            if (text.Contains("what are you doing") || text.Contains("what's up") || text.Contains("doing")) return "Right now: " + (c.Stats.Behaviour.Length > 0 ? c.Stats.Behaviour.ToLowerInvariant() : "taking in the view") + $" in {place}.";
+            if (text.Contains("what are you doing") || text.Contains("what's up") || text.Contains("doing")) return $"Right now: {BotDoings.Phrase(c.Stats.Behaviour)} in {place}.";
             if (text.Contains("where")) return $"I'm in {place}. Whisper me 'come' and I'll find you.";
             if (text.Contains("money") || text.Contains("silver") || text.Contains("gold")) return $"I've got {c.See.Money} silver to my name. Trade goods pay best between ports.";
             if (text.Contains("thank")) return Pick(c, "Anytime!", "Glad to help.", "You'd do the same for me.");

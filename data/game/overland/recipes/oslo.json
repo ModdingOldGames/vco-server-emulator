@@ -1,0 +1,50 @@
+[
+  {
+    "Name": "OVR11512",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 170211,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 21,
+    "Ingredients": [
+      {
+        "Name": "IDName00003413",
+        "Amount": 2,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003440",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR11505",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): porridge for six of Oslo"
+  },
+  {
+    "Name": "OVR11513",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 170213,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 21,
+    "Ingredients": [
+      {
+        "Name": "IDName00003443",
+        "Amount": 2,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003440",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR11506",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): tar burner's beer of Oslo"
+  }
+]

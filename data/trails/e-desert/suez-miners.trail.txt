@@ -1,0 +1,93 @@
+# Suez 9: an overhang of red rock before an old mine; at eye level on the back wall a row of scratched signs, and opposite a worn stone to sit on
+use ../pieces.txt
+use pieces.txt
+trail 1993009 suez-miners
+title The Old Mine
+size 56 56
+seed 8363
+climate north-africa
+hour 16.4
+haze 0.16
+shadow 0.85
+tint tint=1.06,0.85,0.7
+music 1006_1.ogg
+sound SE4055 0 0 40
+hills 0.28 14
+hump 0 22 15 13
+hump -9 18 9 8
+hump 9 18 9 8.5
+hump -18 20 11 8
+hump 20 22 12 9
+far 24
+level 0 4.4 10 soft=6
+layer sand SCENE/assd004.bmp metres=6
+layer gravel SCENE/di01.bmp metres=4 patch=10,0.4
+layer path SCENE/assd004.bmp metres=3
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.75,1.15 side=yes
+path 3.4 : -3 -44 | -2 -24 | -1 -12 | 0 -2
+set rock 0 13 turn=0
+  box SCENE/JQ008.bmp 0 -1 1.4 17 7 3.4 rough=0.14 metres=3 tint=1.4,0.95,0.7
+  box SCENE/JQ008.bmp -7.6 -1 -1.8 3.2 6.4 4.4 rough=0.14 metres=3 tint=1.35,0.9,0.66
+  box SCENE/JQ008.bmp 7.6 -1 -1.8 3.2 6.6 4.4 rough=0.14 metres=3 tint=1.35,0.9,0.66
+  box SCENE/JQ008.bmp 0 4.4 -1.2 17.6 1.5 4.6 rough=0.12 metres=3 tint=1.4,0.95,0.7 block=no
+  arch SCENE/JQ008.bmp SCENE/JQ005.bmp 3.8 -0.05 -0.5 1.9 2.3 0.3 stones=0.3
+  box SCENE/JQ008.bmp -1.7 0.2 -0.42 5.6 2.6 0.16 rough=0.01 metres=2.4 tint=1.75,1.3,1.0 block=no
+end
+set signs -1.7 12.48 turn=0
+  box SCENE/JQ005.bmp -2.27 1.58 0 0.03 0.06 0.349 turn=90 lean=66.371 tint=0.2,0.13,0.1 block=no
+  box SCENE/JQ005.bmp -1.73 1.58 0 0.03 0.06 0.349 turn=-90 lean=66.371 tint=0.2,0.13,0.1 block=no
+  box SCENE/JQ005.bmp -2.16 1.21 0 0.03 0.06 0.428 turn=90 lean=79.216 tint=0.2,0.13,0.1 block=no
+  box SCENE/JQ005.bmp -1.84 1.21 0 0.03 0.06 0.428 turn=-90 lean=79.216 tint=0.2,0.13,0.1 block=no
+  box SCENE/JQ005.bmp -2 1 0 0.03 0.06 0.24 turn=90 lean=0 tint=0.2,0.13,0.1 block=no
+  box SCENE/JQ005.bmp -2 1.42 0 0.03 0.06 0.4 turn=90 lean=0 tint=0.2,0.13,0.1 block=no
+  box SCENE/JQ005.bmp -1.22 1.395 0 0.03 0.05 0.198 turn=90 lean=-45 tint=0.2,0.13,0.1 block=no
+  box SCENE/JQ005.bmp -1.08 1.395 0 0.03 0.05 0.198 turn=90 lean=45 tint=0.2,0.13,0.1 block=no
+  box SCENE/JQ005.bmp -0.94 1.395 0 0.03 0.05 0.198 turn=90 lean=-45 tint=0.2,0.13,0.1 block=no
+  box SCENE/JQ005.bmp -0.8 1.395 0 0.03 0.05 0.198 turn=90 lean=45 tint=0.2,0.13,0.1 block=no
+  box SCENE/JQ005.bmp -0.66 1.395 0 0.03 0.05 0.198 turn=90 lean=-45 tint=0.2,0.13,0.1 block=no
+  box SCENE/JQ005.bmp -0.1 1.46 0 0.03 0.05 0.345 turn=90 lean=-29.539 tint=0.2,0.13,0.1 block=no
+  box SCENE/JQ005.bmp 0.2 1.46 0 0.03 0.05 0.345 turn=90 lean=29.539 tint=0.2,0.13,0.1 block=no
+  box SCENE/JQ005.bmp 0.2 1.29 0 0.03 0.05 0.345 turn=-90 lean=29.539 tint=0.2,0.13,0.1 block=no
+  box SCENE/JQ005.bmp -0.1 1.29 0 0.03 0.05 0.345 turn=-90 lean=-29.539 tint=0.2,0.13,0.1 block=no
+  box SCENE/JQ005.bmp 0.05 1.375 0 0.03 0.05 0.1 turn=90 lean=0 tint=0.2,0.13,0.1 block=no
+  box SCENE/JQ005.bmp 1.05 1.275 0 0.03 0.05 0.6 turn=0 lean=-90 tint=0.2,0.13,0.1 block=no
+  box SCENE/JQ005.bmp 1.15 1.62 0 0.03 0.05 0.219 turn=90 lean=-24.228 tint=0.2,0.13,0.1 block=no
+  box SCENE/JQ005.bmp 1.29 1.575 0 0.03 0.05 0.197 turn=90 lean=66.038 tint=0.2,0.13,0.1 block=no
+  box SCENE/JQ005.bmp 1.68 1.395 0 0.03 0.05 0.198 turn=90 lean=-45 tint=0.2,0.13,0.1 block=no
+  box SCENE/JQ005.bmp 1.82 1.395 0 0.03 0.05 0.198 turn=90 lean=45 tint=0.2,0.13,0.1 block=no
+  box SCENE/JQ005.bmp 1.96 1.395 0 0.03 0.05 0.198 turn=90 lean=-45 tint=0.2,0.13,0.1 block=no
+  box SCENE/JQ005.bmp 2.1 1.395 0 0.03 0.05 0.198 turn=90 lean=45 tint=0.2,0.13,0.1 block=no
+  box SCENE/JQ005.bmp 2.24 1.395 0 0.03 0.05 0.198 turn=90 lean=-45 tint=0.2,0.13,0.1 block=no
+end
+set bench -2.6 7.6 turn=6
+  box SCENE/JQ008.bmp 0 -0.1 0 1.7 0.58 0.7 rough=0.03 metres=1.2 tint=1.6,1.2,0.92
+  disc SCENE/JQ008.bmp -0.1 0.49 0 0.3 metres=1 tint=1.9,1.5,1.2
+end
+set tools 4.6 9.6 turn=30
+  lathe SCENE/JQ008.bmp 0 -0.05 0 sides=8 rough=0.16 metres=1 tint=1.3,0.9,0.68 : 0.7 0 | 0.5 0.3 | 0 0.45
+  lathe SCENE/JQ009.bmp -0.359 0.32 0.069 sides=6 rough=0.2 metres=0.3 tint=0.6,1.25,1.2 block=no : 0.06 0 | 0.084 0.036 | 0.048 0.09 | 0 0.096
+  lathe SCENE/JQ009.bmp 0.035 0.32 -0.099 sides=6 rough=0.2 metres=0.3 tint=0.6,1.25,1.2 block=no : 0.06 0 | 0.084 0.036 | 0.048 0.09 | 0 0.096
+  lathe SCENE/JQ009.bmp 0.293 0.32 0.184 sides=6 rough=0.2 metres=0.3 tint=0.6,1.25,1.2 block=no : 0.06 0 | 0.084 0.036 | 0.048 0.09 | 0 0.096
+  lathe SCENE/JQ009.bmp 0.123 0.32 0.295 sides=6 rough=0.2 metres=0.3 tint=0.6,1.25,1.2 block=no : 0.06 0 | 0.084 0.036 | 0.048 0.09 | 0 0.096
+  lathe SCENE/JQ009.bmp -0.001 0.32 0.164 sides=6 rough=0.2 metres=0.3 tint=0.6,1.25,1.2 block=no : 0.06 0 | 0.084 0.036 | 0.048 0.09 | 0 0.096
+end
+set rough 0 13 turn=0
+  rock SCENE/JQ008.bmp -9.4 -0.8 4.8 flat=1.55 turn=24 metres=2.6 tint=1.35,0.92,0.68
+  rock SCENE/JQ008.bmp 9.6 -0.6 4.95 flat=1.6 turn=150 metres=2.6 tint=1.35,0.92,0.68
+  rock SCENE/JQ008.bmp -7.6 -3.8 2.85 flat=1.2 turn=80 metres=2.6 tint=1.35,0.92,0.68
+  rock SCENE/JQ008.bmp 7.8 -3.8 3 flat=1.3 turn=220 metres=2.6 tint=1.35,0.92,0.68
+  rock SCENE/JQ008.bmp -12.4 1 3.9 flat=0.9 turn=10 metres=2.6 tint=1.35,0.92,0.68
+  rock SCENE/JQ008.bmp 12.6 1.4 3.9 flat=0.9 turn=60 metres=2.6 tint=1.35,0.92,0.68
+  rock SCENE/JQ008.bmp 6.2 -4.9 1.5 flat=0.7 turn=60 metres=2.6 tint=1.35,0.92,0.68
+end
+set light 0 0 turn=0
+  lamp fire -1.6 2.6 9.6 8 0.9
+end
+rocks SCENE/JQ008.bmp 40 0.2 1.1 0 0 30 keep=1.2 metres=1.6 tint=1.0,0.8,0.62
+scatter broom,4000553 18 0 0 32 beyond=12 keep=2.5 apart=2.2 size=0.4,0.8 tint=0.95,0.95,0.75
+scatter acacia 2 0 0 44 beyond=21 keep=5 apart=9 size=0.22,0.34
+place entrance -2 -22 5
+place packmaster -4.6 -10.5 35
+thing ox -3.8 11 .9 kind=look
+thing signs -1 11 1 kind=look
+thing bench -2.4 6.4 .9 kind=look

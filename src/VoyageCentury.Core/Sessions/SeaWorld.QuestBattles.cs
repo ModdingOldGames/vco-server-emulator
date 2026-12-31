@@ -314,6 +314,9 @@ public sealed partial class SeaWorld
 
     private static bool Fallen(SeaNpcState ship) => ship.Dead || ship.Gone;
 
+    /// <summary>A named ship to board: no step of her captain waits for her any more.</summary>
+    private static bool Taken(QuestBattleRun run) => !run.Captain.OpenBattleTargets().Any(name => QuestNames.Matches(name, run.Definition.Name));
+
     private void TickQuestBattle(QuestBattleRun run, long now)
     {
         ClientSession captain = run.Captain;
@@ -321,7 +324,9 @@ public sealed partial class SeaWorld
         bool present = captain.InWorld && !captain.SeaSunk && (away || (captain.Copy == run.Sea.Copy.Id && captain.Scene == run.Sea.Scene));
         if (!present)
         {
-            EndQuestBattle(run, won: false);
+            // taken on her deck and off home before she went down, or with her wheel smashed: the task has its credit, nobody got away
+            run.Won = run.Definition.Board && Taken(run);
+            EndQuestBattle(run, run.Won);
             return;
         }
         if (away) return;
@@ -345,7 +350,7 @@ public sealed partial class SeaWorld
         {
             if (run.MustFall.Count > 0 && run.MustFall.All(Fallen))
             {
-                bool taken = !captain.OpenBattleTargets().Any(name => QuestNames.Matches(name, definition.Name));
+                bool taken = Taken(run);
                 if (!taken && definition.Sunk.Length > 0) Tell(run, definition.Sunk);
                 run.Won = taken;
                 EndQuestBattle(run, won: taken);

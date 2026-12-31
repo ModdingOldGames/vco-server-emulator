@@ -30,7 +30,12 @@ public sealed partial class Generator
             return;
         }
         var counts = new SortedDictionary<string, int>(StringComparer.Ordinal);
-        foreach (ItemCsv.Row row in ItemCsv.Read(path))
+        // The 76 better kinds of the plain weapons (Broad, Light, High-Level, Rapid-fire, Accurate), copies of the plain ones until
+        // 2026-12-29: attack and needed skill, five of them BBO's, the others known only from a later version (low trust).
+        string variants = Path.Combine(_gameFolder, "research-070", "items", "made_weapon_variants_070.csv");
+        IEnumerable<ItemCsv.Row> rows = ItemCsv.Read(path);
+        if (File.Exists(variants)) rows = rows.Concat(ItemCsv.Read(variants));
+        foreach (ItemCsv.Row row in rows)
         {
             string key = row["key"], property = row["property"];
             string tag = $"{row["source"]} [{row["confidence"]}] ({row["decision"]}; was {(row["old"].Length > 0 ? row["old"] : "none")})";

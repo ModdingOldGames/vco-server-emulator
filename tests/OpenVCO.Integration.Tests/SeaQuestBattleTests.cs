@@ -25,7 +25,7 @@ public sealed class SeaQuestBattleTests(ServerFixture fixture, ITestOutputHelper
     public static readonly (int Quest, int SeaBattle, int Navigate)[] Steps =
     [
         (9630501, 40, 20), (9630701, 50, 25), (9631001, 72, 36), (9631121, 82, 41), (9631401, 100, 50),
-        (9610601, 2, 20), (9611401, 2, 50), (9611603, 2, 25), (9621703, 2, 25), (9630801, 60, 30), (9631603, 50, 25), (9631703, 72, 36),
+        (9610601, 2, 20), (9611401, 2, 50), (9611603, 2, 25), (9621703, 2, 25), (9630801, 60, 30), (9631603, 50, 25), (9631703, 72, 36), (868, 80, 40),
     ];
 
     private ServerContext Context => fixture.Server!.Context;
@@ -506,6 +506,62 @@ public sealed class SeaQuestBattleTests(ServerFixture fixture, ITestOutputHelper
             Assert.True(deck.Outcome is BoardingOutcome.CaptainDefeated or BoardingOutcome.WheelDestroyed, $"not taken: {deck.Outcome}");
             Assert.True(deck.Winner == deck.Sides.First(s => s.Player == session).Index, "the captain lost the deck fight");
             Assert.True(await client.PumpUntilAsync(() => Counted(session, id), TimeSpan.FromSeconds(20)), "the boarding was not counted");
+        }
+        finally
+        {
+            On(() => Context.Data.Rules.Boarding.ExitSeconds = exit);
+        }
+    }
+
+    /// <summary>Whoever goes home right after the victory, or leaves her adrift with her wheel smashed, is not told that she got
+    /// away (Codex 2026-12-30); whoever leaves without boarding her still is.</summary>
+    [ClientInstallTheory]
+    [InlineData("captain")]
+    [InlineData("wheel")]
+    [InlineData("none")]
+    public async Task Whoever_took_the_ship_and_goes_home_at_once_hears_nothing_of_an_escape(string end)
+    {
+        const int Id = 868;
+        SeaBattleDefinition battle = SeaBattleBook.For(Context.Settings).Find(Quest(Id).TargetName)!;
+        (GameClient client, ClientSession session, List<string> scripts) = await CaptainAsync("itlaces" + end, Id, 80, 40);
+        using GameClient _ = client;
+        var heard = new List<string>();
+        client.SystemMessageReceived += m => { lock (heard) heard.Add(m.Text); };
+        int exit = On(() => { int e = Context.Data.Rules.Boarding.ExitSeconds; Context.Data.Rules.Boarding.ExitSeconds = 2; return e; });
+        try
+        {
+            QuestBattleRun run = await BeginAsync(client, session, scripts, battle);
+            if (end != "none")
+            {
+                DeckEncounter? deck = On(() =>
+                {
+                    BoardingDirectory decks = BoardingDirectory.Of(Context);
+                    DeckEncounter? started = decks.Start(session, run.MustFall.Single(), playerAttacks: true);
+                    if (started == null) return null;
+                    int mine = started.Sides.First(s => s.Player == session).Index;
+                    decks.End(started, end == "wheel" ? BoardingOutcome.WheelDestroyed : BoardingOutcome.CaptainDefeated, mine, 1 - mine, "She is taken.");
+                    return started;
+                });
+                Assert.True(deck != null, "no deck fight: " + string.Join(" | ", heard.TakeLast(3)));
+                Assert.True(Counted(session, Id), "the boarding was not counted");
+                // with her wheel smashed she stays afloat: he comes back to sea and the battle goes on until he leaves
+                if (end == "wheel")
+                {
+                    Assert.True(await client.PumpUntilAsync(() => On(() => session.InWorld && session.AtSea && session.Copy == run.Sea.Copy.Id), Wait), "not back at sea");
+                    await Pump(client, 2500);
+                    Assert.Same(run, On(() => Sea.QuestBattleOf(session)));
+                }
+            }
+            On(() => session.ReturnHome());
+            Assert.True(await client.PumpUntilAsync(() => On(() => session.InWorld && !session.AtSea && Sea.QuestBattleOf(session) == null), TimeSpan.FromSeconds(20)), "the battle did not end");
+            await Pump(client, 800);
+            Assert.Equal(end != "none", Counted(session, Id));
+            Assert.Equal(end != "none", On(() => run.Won));
+            lock (heard)
+            {
+                if (end == "none") Assert.Contains(heard, m => m.Contains("got away"));
+                else Assert.DoesNotContain(heard, m => m.Contains("got away") || m.Contains("Your task stands"));
+            }
         }
         finally
         {

@@ -40,7 +40,8 @@ namespace OpenVCO.Bots.Perception
     public sealed class Sighting
     {
         public const string Action = "action", LevelUp = "levelup", KnockedOut = "knockedout", Sank = "sank", Stall = "stall",
-            Treasure = "treasure", Received = "received", SelfLevelUp = "selflevel", Arrived = "arrived", MonsterDown = "monsterdown";
+            Treasure = "treasure", Received = "received", SelfLevelUp = "selflevel", Arrived = "arrived", MonsterDown = "monsterdown",
+            Achieved = "achieved";
 
         public Sighting(string kind, string who, string detail, double time, int number = 0, int objectId = 0)
         {
@@ -57,7 +58,7 @@ namespace OpenVCO.Bots.Perception
         public string Who { get; }
         /// <summary>Action: the wire action index; Received: the amount; SelfLevelUp: the level; Arrived: seconds at sea.</summary>
         public int Number { get; }
-        /// <summary>Sank: "player" or "npc"; Treasure / Received: the item name; Arrived: the place sailed from.</summary>
+        /// <summary>Sank: "player" or "npc"; Treasure / Received: the item name; Arrived: the place sailed from; Achieved: the achievement.</summary>
         public string Detail { get; }
         public int ObjectId { get; }
         public double Time { get; }
@@ -199,7 +200,9 @@ namespace OpenVCO.Bots.Perception
         }
 
         /// <summary>Visible living monsters (a corpse keeps Dead = 1 until the server removes it).</summary>
-        public IEnumerable<Entity> Monsters => World.Monsters.Where(m => m.Visible && m.Int("Dead") == 0);
+        /// <summary>Every living monster in sight, also those that look like people (Entity.IsFoe). What a bot hunts of its own accord is
+        /// narrower: BotContext.Hunts.</summary>
+        public IEnumerable<Entity> Monsters => World.Foes.Where(m => m.Visible && m.Int("Dead") == 0);
         public IEnumerable<Entity> Npcs => World.Npcs.Where(n => n.Visible);
         public IEnumerable<Entity> Players => World.Players.Where(p => p.Visible);
         /// <summary>Sea NPC ships (pirates and merchants) in this sea scene.</summary>
@@ -253,6 +256,21 @@ namespace OpenVCO.Bots.Perception
             : BagFree > 0 || Bag.Any(stack => stack.Name == drop.Name);
 
         public int ArticleFree => Math.Max(0, (World.View(ViewId.BagArticle)?.Capacity ?? ViewId.BagBaseSlots) - Items(ViewId.BagArticle).Count());
+
+        /// <summary>The ship's Article page, where the catch goes (server ClientSession.FishHold), and its free slots.</summary>
+        public IEnumerable<ItemSlot> ShipArticle => Items(ViewId.ShipArticle);
+        public int ShipArticleFree => Math.Max(0, (World.View(ViewId.ShipArticle)?.Capacity ?? ViewId.ShipArticleBaseSlots) - ShipArticle.Count());
+
+        /// <summary>The ship's load as a share of its Loading Capacity (Ship view, flagship row: S/Load, S/LoadMax); 0 when unknown.</summary>
+        public float HoldShare
+        {
+            get
+            {
+                ItemSlot? flagship = Items(ViewId.Ship).FirstOrDefault(slot => slot.Index == 1);
+                int max = flagship?.Number("S/LoadMax") ?? 0;
+                return max > 0 ? flagship!.Number("S/Load") / (float)max : 0f;
+            }
+        }
         public IEnumerable<ItemSlot> GearBag => Items(ViewId.BagEquip);
         public IEnumerable<ItemSlot> Worn => Items(ViewId.Equipped);
         public IEnumerable<ItemSlot> Cargo => Items(ViewId.Cargo);
@@ -311,11 +329,19 @@ namespace OpenVCO.Bots.Perception
         /// <summary>Unhandled whispers and lines said to the bot, oldest first. Behaviours take them with <see cref="TakeHeard"/>.</summary>
         public List<HeardLine> Heard { get; } = new List<HeardLine>();
         public PendingQuestion? Question { get; set; }
+
+        /// <summary>The last question whether the player pays a price (server ClientSession.PayAnswerCommand).</summary>
+        public PendingQuestion? PriceAsked { get; private set; }
         /// <summary>Name of the player who asked to trade most recently.</summary>
         public string? TradeRequestFrom { get; set; }
         /// <summary>The server refused to sail because the own ship is a wreck (cleared by a repair).</summary>
         public bool ShipWrecked { get; set; }
         public double TradeRequestAt { get; private set; } = double.NegativeInfinity;
+        private readonly Dictionary<string, (bool Trade, double At)> _refusals = new Dictionary<string, (bool, double)>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>What a player's settings refused this bot since <paramref name="since"/>: true a trade request, false a team invitation, null
+        /// nothing ("X refuses team invitations." / "X refuses trade requests.").</summary>
+        public bool? RefusedBy(string player, double since) => _refusals.TryGetValue(player, out var said) && said.At >= since ? said.Trade : (bool?)null;
         public double LastDialogueAt { get; private set; } = double.NegativeInfinity;
         public double SceneEnteredAt { get; private set; }
         public int ScenesEntered { get; private set; }
@@ -386,14 +412,14 @@ namespace OpenVCO.Bots.Perception
                 {
                     if (now - swing.Value > AttackMemorySeconds || swing.Value <= newest) continue;
                     Entity? monster = World.Find(swing.Key);
-                    if (monster == null || !monster.Visible || monster.Category != EntityCategory.Monster || monster.Int("Dead") != 0) continue;
+                    if (monster == null || !monster.Visible || !monster.IsFoe || monster.Int("Dead") != 0) continue;
                     if (DistanceTo(monster) > 12f) continue;
                     best = monster;
                     newest = swing.Value;
                 }
                 // a blow nothing showed (the server only says the scene is locked for being attacked): the nearest monster
                 if (best == null && now - _sceneLockedAt <= AttackMemorySeconds)
-                    best = World.Monsters.Where(m => m.Visible && m.Int("Dead") == 0 && DistanceTo(m) <= 40f).OrderBy(DistanceTo).FirstOrDefault();
+                    best = Monsters.Where(m => DistanceTo(m) <= 40f).OrderBy(DistanceTo).FirstOrDefault();
                 return best;
             }
         }
@@ -532,7 +558,7 @@ namespace OpenVCO.Bots.Perception
                     Notice(new Sighting(Sighting.Sank, entity.Name, "player", now, 0, entity.Id));
                 else if (entity.Kind == ObjectKind.SeaNpc || entity.Kind == ObjectKind.OceanNpc)
                     Notice(new Sighting(Sighting.Sank, entity.Name, "npc", now, 0, entity.Id));
-                else if (entity.Category == EntityCategory.Monster)
+                else if (entity.IsFoe)
                     Notice(new Sighting(Sighting.MonsterDown, entity.Name, "", now, 0, entity.Id));
             }
         }
@@ -560,7 +586,7 @@ namespace OpenVCO.Bots.Perception
 
         private void OnSystemMessage(SystemTextMessage message)
         {
-            string text = message.Text;
+            string text = _client.English(message.Text);
             RecentSystemText.Add(text);
             if (RecentSystemText.Count > 30) RecentSystemText.RemoveAt(0);
             double now = _clock();
@@ -582,6 +608,11 @@ namespace OpenVCO.Bots.Perception
             {
                 TradeRequestFrom = text.Substring(0, text.IndexOf(" wants to trade with you", StringComparison.Ordinal));
                 TradeRequestAt = now;
+            }
+            else if (text.EndsWith(" refuses team invitations.", StringComparison.Ordinal) || text.EndsWith(" refuses trade requests.", StringComparison.Ordinal))
+            {
+                if (_refusals.Count > 50) _refusals.Clear();
+                _refusals[text.Substring(0, text.IndexOf(" refuses ", StringComparison.Ordinal))] = (text.EndsWith("requests.", StringComparison.Ordinal), now);
             }
             else if (text.StartsWith("You defeated the ", StringComparison.Ordinal))
             {
@@ -713,7 +744,12 @@ namespace OpenVCO.Bots.Perception
         {
             string text = message.Text;
             double now = _clock();
-            if (text.StartsWith("PartyFocus ", StringComparison.Ordinal) && int.TryParse(text.Substring(11), out int focus))
+            if (text.StartsWith("BigDeed ", StringComparison.Ordinal))
+            {
+                string[] words = text.Split(' ');
+                if (words.Length > 2) Notice(new Sighting(Sighting.Achieved, ScriptText.Untoken(words[1]), ScriptText.Untoken(words[2]), now));
+            }
+            else if (text.StartsWith("PartyFocus ", StringComparison.Ordinal) && int.TryParse(text.Substring(11), out int focus))
                 PartyFocus = focus;
             else if (text.StartsWith("PartyStatus ", StringComparison.Ordinal))
                 FreeSailing = text.Split(' ').ElementAtOrDefault(3) == "1";
@@ -721,6 +757,7 @@ namespace OpenVCO.Bots.Perception
             {
                 string[] parts = text.Substring(9).Split(ScriptText.FieldSeparator);
                 Question = new PendingQuestion(parts[0], parts.Length > 1 ? parts[1] : "", parts.Length > 2 ? parts[2] : "", now);
+                if (Question.YesCommand.StartsWith("PayAnswer ", StringComparison.Ordinal)) PriceAsked = Question;
             }
             else if (text.StartsWith("ShowRequest ", StringComparison.Ordinal))
             {
@@ -817,7 +854,7 @@ namespace OpenVCO.Bots.Perception
             if (actor != null && actor.Category == EntityCategory.Player && action.Kind == ServerMsg.PlayAction && action.ObjectId != ProtocolConstants.SelfObjectId
                 && !string.Equals(actor.Name, Name, StringComparison.OrdinalIgnoreCase))
                 Notice(new Sighting(Sighting.Action, actor.Name, "", _clock(), action.Action, actor.Id));
-            if (actor == null || actor.Category != EntityCategory.Monster) return;
+            if (actor == null || !actor.IsFoe) return;
             if (action.Kind != ServerMsg.AttackAction && action.Kind != ServerMsg.TimedAttackAction && action.Kind != ServerMsg.PlayAction) return;
             if (DistanceTo(actor) > 8f) return;
             _monsterSwings[action.ObjectId] = _clock();

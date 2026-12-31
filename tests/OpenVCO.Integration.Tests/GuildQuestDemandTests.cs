@@ -68,7 +68,7 @@ public sealed class GuildQuestDemandTests(ServerFixture fixture, ITestOutputHelp
         {
             string key = quest.OfferKey.StartsWith("task:", StringComparison.Ordinal) ? quest.OfferKey : $"task:{quest.Id}01";
             if (text.Resolve(key) is not { Length: > 0 } said) { wrong.Add($"{quest.Id}: no text {key}"); continue; }
-            said = Regex.Replace(said.Replace((char)3, ' '), @"\s+", " ");
+            said = Regex.Replace(ClientSession.Renumbered(quest, said).Replace((char)3, ' '), @"\s+", " ");   // as the player reads it, with our shorter amounts
             compared++;
             var numbers = Regex.Matches(said, @"(?<![\w.])\d[\d,]*").Select(m => int.Parse(m.Value.Replace(",", ""))).ToList();
             List<QuestItem> asked = Asked(quest);
@@ -194,10 +194,11 @@ public sealed class GuildQuestDemandTests(ServerFixture fixture, ITestOutputHelp
         {
             QuestDefinition quest = Book.Find(NavyBase)!;
             Assert.Equal((4, 3_000_000), (quest.Requires.Count, quest.Fee));
-            string figurehead = quest.Requires.Single(item => item.Amount == 5).Name;
+            const string figurehead = "IDName00004022";   // Wind Falcon Figurehead
+            Assert.Contains(quest.Requires, item => item.Name == figurehead && item.Amount > 1);
             s.StartQuest(quest);
             s.Character.ShipFigurehead = new ItemStack { Name = figurehead, Amount = 1 };
-            foreach (QuestItem item in quest.Requires) Assert.True(s.GiveItem(item.Name, item.Name == figurehead ? 4 : item.Amount), "no room for " + item.Name);
+            foreach (QuestItem item in quest.Requires) Assert.True(s.GiveItem(item.Name, item.Name == figurehead ? item.Amount - 1 : item.Amount), "no room for " + item.Name);
             s.SetMoney(quest.Fee + 7);
             s.OnNpcTalked(quest.ReturnTo);
             Assert.False(s.QuestCompleted(quest.Id), "the figurehead in use was counted as handed over");
@@ -205,8 +206,9 @@ public sealed class GuildQuestDemandTests(ServerFixture fixture, ITestOutputHelp
             s.SetMoney(quest.Fee - 1);
             s.OnNpcTalked(quest.ReturnTo);
             Assert.False(s.QuestCompleted(quest.Id), "handed in without its silver");
+            Assert.Equal((quest.Fee - 1, quest.Requires.Single(item => item.Name == figurehead).Amount), (s.Money, s.Owned(figurehead)));   // short of silver, the last goods stay his too
             s.SetMoney(quest.Fee + 7);
-            s.OnNpcTalked(quest.ReturnTo);
+            s.HandInAndPay(quest);
             Assert.True(s.QuestCompleted(quest.Id));
             Assert.Equal(7 + quest.Gold, s.Money);
         });

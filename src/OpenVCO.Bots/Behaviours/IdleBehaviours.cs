@@ -483,6 +483,24 @@ namespace OpenVCO.Bots.Behaviours
         private int _slot;
         private int _joinedGathering;
 
+        // ---- a real seat (OutdoorSeats): Ask the server for the seats, Walk there, Confirm that it let the bot sit, Seated, Risen
+        private enum Bench { None, Ask, Walk, Confirm, Seated, Risen }
+        private Bench _bench;
+        private OutdoorSeats.Place? _seat;
+        private List<OutdoorSeats.Place> _seats = new List<OutdoorSeats.Place>();
+        private readonly HashSet<int> _refused = new HashSet<int>();
+        private GameClient? _hooked;
+        private string _seatText = "", _outdoorText = "";
+        private double _benchAt, _nextLook, _nextLine, _riseAt, _waitedFor;
+        private bool _yielded;
+
+        /// <summary>Memory key: bot time (s) when a player last said something to the bot from close by.</summary>
+        public const string SpokenToKey = "Loiter.SpokenTo";
+        /// <summary>How often a bot sits down on the ground though there may be a seat.</summary>
+        public static double GroundShare { get; set; } = 0.17;
+        /// <summary>The seat out of doors the bot sits on, or -1 (diagnostics, tests).</summary>
+        public int Seat => _bench == Bench.Seated && _seat != null ? _seat.Index : -1;
+
         public Mode Current => _mode;
         public int Spells { get; private set; }
         public double IdleSeconds { get; private set; }
@@ -519,6 +537,9 @@ namespace OpenVCO.Bots.Behaviours
             _stage = 0;
             _nextStep = c.Time;
             _shops.Clear();
+            _bench = Bench.None;
+            _seat = null;
+            _yielded = false;
             (float x, float z) = c.See.Position;
             SocialBoard.Gathering? open = (c.Persona?.Chattiness ?? 0) >= 0.3 ? SocialBoard.OpenGathering(c.See.SceneId, x, z, 35f) : null;
             if (ForceMode != null) _mode = ForceMode.Value;
@@ -554,7 +575,9 @@ namespace OpenVCO.Bots.Behaviours
         {
             Persona? p = c.Persona;
             string key = p?.Key ?? "";
-            double evening = IdleBudget.Clock().Hour >= 18 ? 1.5 : 1.0;
+            // the town's own evening, when its people sit outside more as well (docs/city-life.md "Seats out of doors")
+            int hour = TavernBehaviour.HourOf(c.Client);
+            double evening = hour >= 17 && hour < 21 ? 1.5 : 1.0;
             var options = new List<(Mode, double)>
             {
                 (Mode.Afk, key == "grinder" || key == "pirate" ? 1.3 : 1.0),
@@ -600,7 +623,195 @@ namespace OpenVCO.Bots.Behaviours
             _nextFidget = c.Time + 60 + c.Random.NextDouble() * 180;
         }
 
+        private static bool Raining(BotContext c) => c.World.WeatherNow.Rain > OpenVCO.Protocol.WeatherSpells.RainsFrom;
+
+        /// <summary>By day and in dry weather, and not when rain is near: the townsfolk's rule for quays and low walls.</summary>
+        private static bool EdgeWeather(BotContext c)
+        {
+            int hour = TavernBehaviour.HourOf(c.Client);
+            float rainIn = c.World.WeatherNow.RainIn;
+            return hour >= 5 && hour < 21 && !Raining(c) && (rainIn < 0 || rainIn > 30);
+        }
+
         private bool StartSit(BotContext c)
+        {
+            if (Raining(c)) return false;
+            if (c.Random.NextDouble() < GroundShare) return StartGround(c);
+            _refused.Clear();
+            AskSeats(c);
+            return true;
+        }
+
+        /// <summary>Asks the server once which seats there are and who has them.</summary>
+        private void AskSeats(BotContext c)
+        {
+            if (_hooked != c.Client)
+            {
+                _hooked = c.Client;
+                c.Client.ScriptReceived += m =>
+                {
+                    if (m.Text == null) return;
+                    if (m.Command == "TownOutdoor") _outdoorText = m.Text;
+                    else if (m.Command == "TownSeats") _seatText = m.Text;
+                };
+            }
+            _seatText = _outdoorText = "";
+            _bench = Bench.Ask;
+            _benchAt = c.Time;
+            c.Client.Command("TownLife Outdoor");
+            c.Client.Command("TownLife Seats");
+        }
+
+        private BehaviourResult TickBench(BotContext c)
+        {
+            switch (_bench)
+            {
+                case Bench.Ask:
+                {
+                    bool here = _seatText.Length > 0 && _outdoorText.Length > 0;
+                    if (!here && c.Time - _benchAt < 5) return BehaviourResult.Running;
+                    _seats = here ? OutdoorSeats.Read(_seatText, _outdoorText, c.See.SceneId) : new List<OutdoorSeats.Place>();
+                    (float x, float z) = Centre(c, out _);
+                    _seat = _refused.Count > 2 ? null : OutdoorSeats.Take(c.See.Name, c.See.SceneId, _seats, OutdoorSeats.People(c), x, z, EdgeWeather(c), c.Persona?.Chattiness ?? 0.3,
+                        c.Random, Math.Max(0, _until - c.Time) + 150, _refused);
+                    if (_seat == null) return Fallback(c);
+                    (_spotX, _spotZ, _facing) = (_seat.StandX, _seat.StandZ, _seat.Heading);
+                    SocialBoard.ClaimSpot(c.See.Name, c.See.SceneId, _seat.X, _seat.Z);
+                    c.Nav.GoTo(_spotX, _spotZ, 0.6f);
+                    c.Log($"idle: to seat {_seat.Index} ({_seat.Kind}) at ({_seat.X:F1}, {_seat.Z:F1})");
+                    _bench = Bench.Walk;
+                    _benchAt = c.Time;
+                    return BehaviourResult.Running;
+                }
+                case Bench.Walk:
+                {
+                    NavStatus status = c.Nav.Update();
+                    if (status == NavStatus.Moving && c.Time - _benchAt < 90) return BehaviourResult.Running;
+                    // somebody was quicker, or stands there about to sit down
+                    if (c.See.DistanceTo(_spotX, _spotZ) > 2.2f || Raining(c) || OutdoorSeats.People(c).Any(p => OutdoorSeats.Sits(p, _seat!) || p.Who == OutdoorSeats.Who.Player && OutdoorSeats.Wants(p, _seat!)))
+                        return Refused(c);
+                    c.Nav.Stop();
+                    c.Client.Command("TownLife Sit " + _seat!.Index.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                    _bench = Bench.Confirm;
+                    _benchAt = c.Time;
+                    return BehaviourResult.Running;
+                }
+                case Bench.Confirm:
+                    if (!OnSeat(c)) return c.Time - _benchAt < 3 ? BehaviourResult.Running : Refused(c);
+                    c.Memory[SeatedKey] = true;
+                    c.Stats.Note("sat down");
+                    _smokeAt = c.Random.NextDouble() < 1 / 12.0 ? c.Time + 8 + c.Random.NextDouble() * 25 : double.PositiveInfinity;
+                    _nextLine = c.Time + 8 + c.Random.NextDouble() * 15;
+                    _nextLook = _waitedFor = 0;
+                    _riseAt = double.PositiveInfinity;
+                    _bench = Bench.Seated;
+                    return BehaviourResult.Running;
+                case Bench.Seated:
+                    return TickSeated(c);
+                case Bench.Risen:
+                    // on his feet and out of the way: a nod to the one who waited
+                    if (c.Time - _benchAt < 2.5) return BehaviourResult.Running;
+                    if (_yielded) Emote(c, c.Random.NextDouble() < 0.5 ? Emotes070.Bow : Emotes070.Nod);
+                    return BehaviourResult.Done;
+                default:
+                    return BehaviourResult.Done;
+            }
+        }
+
+        private BehaviourResult TickSeated(BotContext c)
+        {
+            // something else moved it off the seat (a summons, an attack)
+            if (!OnSeat(c)) return BehaviourResult.Done;
+            if (c.Time >= _until || c.Time >= _riseAt)
+            {
+                Rise(c);
+                _bench = Bench.Risen;
+                _benchAt = c.Time;
+                return BehaviourResult.Running;
+            }
+            if (c.Time < _nextLook) return BehaviourResult.Running;
+            _nextLook = c.Time + 1;
+            // rain: up within a quarter of a minute, not all at once
+            if (double.IsPositiveInfinity(_riseAt) && (Raining(c) || _seat!.Edge && !EdgeWeather(c))) _riseAt = c.Time + 2 + c.Random.NextDouble() * 11;
+            List<OutdoorSeats.Person> people = OutdoorSeats.People(c);
+            // a player stands before the bench for some seconds, and it is not to talk: it is his
+            bool spoken = c.Memory.TryGetValue(SpokenToKey, out object? value) && value is double at && c.Time - at < 25;
+            if (spoken || !people.Any(p => p.Who == OutdoorSeats.Who.Player && OutdoorSeats.StandsBefore(p, _seat!) && !_seats.Any(s => OutdoorSeats.Sits(p, s)))) _waitedFor = 0;
+            else if (_waitedFor == 0) _waitedFor = c.Time + 5 + c.Random.NextDouble() * 4;
+            else if (c.Time >= _waitedFor)
+            {
+                _yielded = true;
+                _riseAt = c.Time;
+                c.Log("idle: leaves the seat to a player");
+                return BehaviourResult.Running;
+            }
+            if (c.Time >= _smokeAt)
+            {
+                _smokeAt = double.PositiveInfinity;
+                if (SocialBoard.TryEmote(c.See.Name, c.See.SceneId))
+                {
+                    c.Client.DoAction(Emotes070.Smoke);
+                    c.Stats.Emotes++;
+                    _nextLine = Math.Max(_nextLine, c.Time + 90 + c.Random.NextDouble() * 120);
+                }
+                return BehaviourResult.Running;
+            }
+            // two bots side by side: the talk of the gatherings and tavern tables
+            OutdoorSeats.Place? beside = _seats.Where(s => s != _seat && Math.Abs(s.X - _seat!.X) + Math.Abs(s.Z - _seat.Z) < 2 * OutdoorSeats.SideBySide
+                    && (s.X - _seat.X) * (s.X - _seat.X) + (s.Z - _seat.Z) * (s.Z - _seat.Z) < OutdoorSeats.SideBySide * OutdoorSeats.SideBySide)
+                .FirstOrDefault(s => people.Any(p => p.Who == OutdoorSeats.Who.Bot && OutdoorSeats.Sits(p, s)));
+            if (beside == null) return BehaviourResult.Running;
+            int bench = HashCode.Combine(c.See.SceneId, Math.Min(_seat!.Index, beside.Index), Math.Max(_seat.Index, beside.Index));
+            if (GroupTalk.Answer(c, bench) is string answer) { c.Say(Voice.Style(c, answer)); return BehaviourResult.Running; }
+            if (c.Time < _nextLine) return BehaviourResult.Running;
+            _nextLine = c.Time + 25 + c.Random.NextDouble() * 35;
+            if (c.Random.NextDouble() < 0.6 && GreetingEtiquette.MayChatter(c.See.SceneId)) c.Say(Voice.Style(c, GroupTalk.Tell(c, bench)));
+            else if (SocialBoard.TryEmote(c.See.Name, c.See.SceneId))
+            {
+                c.Client.DoAction(Emotes070.Nod);
+                c.Stats.Emotes++;
+            }
+            return BehaviourResult.Running;
+        }
+
+        private bool OnSeat(BotContext c) => _seat != null && c.See.DistanceTo(_seat.X, _seat.Z) < 0.4f;
+
+        /// <summary>The seat was not to be had: another one, after three the ground.</summary>
+        private BehaviourResult Refused(BotContext c)
+        {
+            c.Nav.Stop();
+            if (_seat != null) _refused.Add(_seat.Index);
+            _seat = null;
+            OutdoorSeats.Release(c.See.Name);
+            if (_refused.Count > 2 || Raining(c)) return Fallback(c);
+            AskSeats(c);
+            return BehaviourResult.Running;
+        }
+
+        private BehaviourResult Fallback(BotContext c)
+        {
+            _bench = Bench.None;
+            _stage = 0;
+            if (Raining(c) || !StartGround(c))
+            {
+                _mode = Mode.Afk;
+                c.Memory[ModeKey] = _mode.ToString();
+                StartAfk(c);
+            }
+            return BehaviourResult.Running;
+        }
+
+        /// <summary>Gets up: a move, on which the server frees the seat and puts the bot on the ground before it. (Not AskSit, which
+        /// would sit down one who stands already.)</summary>
+        private void Rise(BotContext c)
+        {
+            if (OnSeat(c)) c.Client.MoveTo(_seat!.StandX, _seat.StandZ);
+            c.Memory.Remove(SeatedKey);
+            OutdoorSeats.Release(c.See.Name);
+        }
+
+        /// <summary>On the ground, beside a wall or step when there is one.</summary>
+        private bool StartGround(BotContext c)
         {
             (float cx, float cz) = Centre(c, out float radius);
             if (!(IdleSpots.Seat(c, cx, cz, radius) is { } seat)) return false;
@@ -674,6 +885,7 @@ namespace OpenVCO.Bots.Behaviours
         {
             if (!InTown(c) || Busy(c)) return BehaviourResult.Done;
             IdleSeconds += c.DeltaTime;
+            if (_bench != Bench.None) return TickBench(c);
             // stage 0: walk to the spot; 1: turn to face; 2: settle (sit); 3: idle
             if (_stage == 0)
             {
@@ -771,7 +983,13 @@ namespace OpenVCO.Bots.Behaviours
                 _gathering = null;
             }
             SocialBoard.ReleaseSpot(c.See.Name);
-            if (c.Memory.TryGetValue(SeatedKey, out object? seated) && seated is true)
+            if (_bench != Bench.None)
+            {
+                c.Nav.Stop();
+                Rise(c);
+                _bench = Bench.None;
+            }
+            else if (c.Memory.TryGetValue(SeatedKey, out object? seated) && seated is true)
             {
                 c.Memory.Remove(SeatedKey);
                 // stand up: a step (the server stands a resting player up on a move, ActGroup 402 standup)

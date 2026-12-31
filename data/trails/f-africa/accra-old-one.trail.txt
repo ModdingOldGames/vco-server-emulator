@@ -1,0 +1,115 @@
+use ../pieces.txt
+use pieces.txt
+trail 1993522 accra-old-one
+title The Grove
+size 80 80
+seed 5122
+climate senegal
+hour 16.8
+haze 0.34
+music 1013_1.ogg
+sound SE4055 0 10 70
+state fight off|on|won
+# late afternoon in a ring of very old trees: one of them forks low, a bell and some bright things hang in the fork; between its roots a stool with a bowl of clean water; the ground before it is swept
+hills 0.5 14
+far 12
+level 0 6 17 soft=6
+layer dry SCENE/sea/sqz013.bmp metres=9
+layer leaf SCENE/kxj021.bmp metres=8 patch=12,0.45
+layer earth SCENE/dlbl011.bmp metres=6 patch=10,0.12
+layer path SCENE/di01.bmp metres=4
+spot earth 0 5 8 share=1
+path 3.2 : -5 -48 | -4 -32 | -2 -16 | 0 -4 | 0 2
+set old 0 15.2 turn=0
+  lathe SCENE/treepi.bmp 0 -0.4 0 sides=20 metres=3 tint=1.35,1.3,1.2 : 2.5 0 | 1.7 1.56 | 1.44 5.2 | 1.24 9.75 | 0.6 13 | 0 13.2
+  lathe SCENE/treepi.bmp 0.23 1.3 0.87 sides=7 metres=1.6 turn=15 lean=122 tint=1.35,1.25,1.2 block=no : 0.6 0 | 0.38 1.93 | 0.14 3.85
+  lathe SCENE/treepi.bmp 0.79 1.53 0.42 sides=7 metres=1.6 turn=68 lean=126 tint=1.35,1.25,1.2 block=no : 0.6 0 | 0.38 2.17 | 0.14 4.35
+  lathe SCENE/treepi.bmp 0.85 1.77 -0.31 sides=7 metres=1.6 turn=110 lean=130 tint=1.35,1.25,1.2 block=no : 0.6 0 | 0.38 1.93 | 0.14 3.85
+  lathe SCENE/treepi.bmp 0.38 1.3 -0.82 sides=7 metres=1.6 turn=161 lean=122 tint=1.35,1.25,1.2 block=no : 0.6 0 | 0.38 2.17 | 0.14 4.35
+  lathe SCENE/treepi.bmp -0.38 1.53 -0.82 sides=7 metres=1.6 turn=205 lean=126 tint=1.35,1.25,1.2 block=no : 0.6 0 | 0.38 1.93 | 0.14 3.85
+  lathe SCENE/treepi.bmp -0.85 1.77 -0.31 sides=7 metres=1.6 turn=256 lean=130 tint=1.35,1.25,1.2 block=no : 0.6 0 | 0.38 2.17 | 0.14 4.35
+  lathe SCENE/treepi.bmp -0.79 1.3 0.42 sides=7 metres=1.6 turn=298 lean=122 tint=1.35,1.25,1.2 block=no : 0.6 0 | 0.38 1.93 | 0.14 3.85
+  lathe SCENE/treepi.bmp -0.31 1.53 0.85 sides=7 metres=1.6 turn=346 lean=126 tint=1.35,1.25,1.2 block=no : 0.6 0 | 0.38 2.17 | 0.14 4.35
+    lathe SCENE/treepi.bmp 0 9.36 0 sides=7 metres=1.6 turn=30 lean=58 tint=1.35,1.25,1.2 block=no : 0.68 0 | 0.47 3.58 | 0.24 7.15
+    lathe SCENE/treepi.bmp 0 9.36 0 sides=7 metres=1.6 turn=100 lean=58 tint=1.35,1.25,1.2 block=no : 0.68 0 | 0.47 3.58 | 0.24 7.15
+    lathe SCENE/treepi.bmp 0 9.36 0 sides=7 metres=1.6 turn=165 lean=58 tint=1.35,1.25,1.2 block=no : 0.68 0 | 0.47 3.58 | 0.24 7.15
+    lathe SCENE/treepi.bmp 0 9.36 0 sides=7 metres=1.6 turn=235 lean=58 tint=1.35,1.25,1.2 block=no : 0.68 0 | 0.47 3.58 | 0.24 7.15
+    lathe SCENE/treepi.bmp 0 9.36 0 sides=7 metres=1.6 turn=300 lean=58 tint=1.35,1.25,1.2 block=no : 0.68 0 | 0.47 3.58 | 0.24 7.15
+  prop crown 0 4.94 turn=0 up=10.66 scale=0.72 block=no tint=0.85,0.95,0.65
+  prop crown 4.7 1.53 turn=144 up=11.57 scale=0.72 block=no tint=0.85,0.95,0.65
+  prop crown 2.9 -4 turn=288 up=10.66 scale=0.72 block=no tint=0.85,0.95,0.65
+  prop crown -2.9 -4 turn=432 up=11.57 scale=0.72 block=no tint=0.85,0.95,0.65
+  prop crown -4.7 1.53 turn=576 up=10.66 scale=0.72 block=no tint=0.85,0.95,0.65
+  prop crown 0 0 turn=33 up=13.26 scale=0.86 block=no tint=0.85,0.95,0.65
+end
+set fork 0 12.6 turn=0
+  lathe SCENE/treepi.bmp -0.5 2.3 0.9 sides=7 metres=1.6 turn=215 lean=50 tint=1.35,1.25,1.2 block=no : 0.5 0 | 0.34 3.1 | 0.16 6.2
+  lathe SCENE/treepi.bmp 0.5 2.1 0.9 sides=7 metres=1.6 turn=145 lean=52 tint=1.35,1.25,1.2 block=no : 0.52 0 | 0.35 3.2 | 0.16 6.4
+  lathe SCENE/treepi.bmp -3 5.4 -2.2 sides=7 metres=1.6 turn=250 lean=40 tint=1.35,1.25,1.2 block=no : 0.2 0 | 0.14 1.3 | 0.07 2.6
+  lathe SCENE/treepi.bmp 3.2 5.2 -2.6 sides=7 metres=1.6 turn=110 lean=42 tint=1.35,1.25,1.2 block=no : 0.2 0 | 0.14 1.3 | 0.07 2.6
+prop crown -3.6 -3 turn=40 up=6.2 scale=0.42 block=no tint=0.85,0.95,0.65
+prop crown 3.8 -3.4 turn=160 up=6 scale=0.42 block=no tint=0.85,0.95,0.65
+  box SCENE/br018.bmp 0 3.9 -1.2 3.4 0.13 0.13 tint=0.9,0.75,0.55 block=no
+  box SCENE/assd006.bmp -0.95 3.35 -1.2 0.02 0.58 0.02 tint=1.1,0.95,0.7 block=no
+  lathe SCENE/di03.bmp -0.95 2.85 -1.2 sides=14 metres=1 tint=2.4,1.75,0.65 block=no : 0.26 0 | 0.2 0.1 | 0.16 0.34 | 0.09 0.46 | 0 0.48
+  box SCENE/assd006.bmp -0.2 3.35 -1.2 0.02 0.58 0.02 tint=1.1,0.95,0.7 block=no
+  disc SCENE/di03.bmp -0.2 3.2 -1.21 0.2 metres=1 lean=90 tint=3,2.3,0.9
+  lathe SCENE/di03.bmp -0.2 3.2 -1.2 sides=14 lie=yes metres=1 tint=2.8,2.1,0.8 block=no : 0 -0.03 | 0.21 -0.03 | 0.21 0.03 | 0 0.03
+  box SCENE/assd006.bmp 0.5 3.35 -1.2 0.02 0.58 0.02 tint=1.1,0.95,0.7 block=no
+  box SCENE/di03.bmp 0.5 3.02 -1.2 0.03 0.32 0.02 tint=2.6,2.6,2.7 block=no
+  box SCENE/di03.bmp 0.5 2.92 -1.2 0.09 0.13 0.03 tint=2.6,2.6,2.7 block=no
+  box SCENE/assd006.bmp 1.1 3.35 -1.2 0.02 0.58 0.02 tint=1.1,0.95,0.7 block=no
+  box SCENE/di03.bmp 1.1 3.2 -1.2 0.16 0.15 0.02 tint=2.6,2.6,2.7 block=no
+end
+set stool 3.2 9.6 turn=0
+  box SCENE/br018.bmp 0 0.36 0 0.6 0.07 0.34 turn=10 tint=1.1,0.85,0.6
+  box SCENE/br018.bmp 0 -0.02 0 0.42 0.06 0.28 turn=10 tint=1,0.75,0.5 block=no
+  box SCENE/br018.bmp 0 0 0 0.16 0.4 0.16 turn=10 tint=1,0.75,0.5 block=no
+  lathe SCENE/dd025.bmp 0 0.42 0 sides=16 metres=0.8 tint=1.3,1.25,1.15 block=no : 0.09 0 | 0.2 0.1 | 0.22 0.15 | 0.18 0.13
+  disc SCENE/water.bmp 0 0.55 0 0.19 metres=1 tint=1.3,1.5,1.6
+end
+set root -1 9.6 turn=0
+    lathe SCENE/treepi.bmp -1.6 0.12 0.6 sides=7 metres=1.6 turn=95 lean=86 tint=1.35,1.25,1.2 block=no : 0.3 0 | 0.23 1.5 | 0.16 3
+  lathe SCENE/treepi.bmp 0 0.1 0 sides=10 lie=yes turn=80 metres=2 tint=1.3,1.25,1.15 : 0 -1.3 | 0.26 -1.2 | 0.3 0 | 0.2 1.3 | 0 1.4
+  rock SCENE/JQ015.bmp 1.7 -0.05 0.08 flat=1.1 tint=1.3,0.35,0.12 block=no
+  rock SCENE/JQ015.bmp 1.9 -0.48 0.08 flat=1.1 tint=1.3,0.35,0.12 block=no
+  rock SCENE/JQ015.bmp 1.4 -0.28 0.08 flat=1.1 tint=1.3,0.35,0.12 block=no
+  rock SCENE/JQ015.bmp 1.94 -0.15 0.08 flat=1.1 tint=1.3,0.35,0.12 block=no
+  rock SCENE/JQ015.bmp 1.65 -0.55 0.08 flat=1.1 tint=1.3,0.35,0.12 block=no
+  rock SCENE/JQ015.bmp 1.54 -0.09 0.08 flat=1.1 tint=1.3,0.35,0.12 block=no
+  rock SCENE/JQ015.bmp 1.99 -0.36 0.08 flat=1.1 tint=1.3,0.35,0.12 block=no
+  rock SCENE/JQ015.bmp 1.43 -0.42 0.08 flat=1.1 tint=1.3,0.35,0.12 block=no
+  rock SCENE/JQ015.bmp 1.8 -0.07 0.08 flat=1.1 tint=1.3,0.35,0.12 block=no
+end
+prop 4000822 -3.2 13 turn=150 scale=0.9
+danger fall1 -3.6 5.6 2.6 none
+danger fall2 3.6 5.4 2.6 none
+danger fall3 0 2.6 2.6 none
+danger fall4 -3.4 0 2.6 none
+danger fall5 3.4 -0.2 2.6 none
+prop jungle -12 10 scale=0.55 turn=20 tint=0.62,0.74,0.58
+prop jungle -15 2 scale=0.5 turn=80 tint=0.62,0.74,0.58
+prop jungle 13 10 scale=0.55 turn=130 tint=0.62,0.74,0.58
+prop jungle 15 1 scale=0.52 turn=190 tint=0.62,0.74,0.58
+prop jungle -9 20 scale=0.58 turn=240 tint=0.62,0.74,0.58
+prop jungle 9.4 21 scale=0.6 turn=300 tint=0.62,0.74,0.58
+prop jungle -13 -8 scale=0.48 turn=10 tint=0.62,0.74,0.58
+prop jungle 13.6 -8 scale=0.5 turn=60 tint=0.62,0.74,0.58
+scatter fan-palm 26 0 8 19 beyond=11 keep=2.4 apart=1.8 size=0.8,1.4
+scatter thicket-low 26 0 8 24 beyond=14 keep=3 apart=2.6 size=0.5,0.9
+scatter jungle,jungle-low 24 0 0 50 beyond=22 keep=4 apart=6 size=0.34,0.52 tint=0.75,0.85,0.7
+scatter oil-palms 4 0 0 48 beyond=22 keep=4 apart=9 size=0.3,0.42
+scatter thicket-low 40 0 0 44 beyond=20 keep=2.6 apart=2.4 size=0.45,0.9
+scatter fan-palm 24 0 0 43 beyond=19 keep=2.2 apart=2 size=0.7,1.2
+scatter 4002484 10 0 0 42 beyond=20 keep=2.5 apart=3 size=0.9,1.4 block=no
+scatter tuft 40 0 0 42 beyond=18 keep=1.8 apart=1.4 size=1.2,2 tint=1,1,0.8 block=no
+place entrance -4 -34 4
+place packmaster -6.6 -19 30
+place oyo 3 5.8 215
+place old -0.6 7.8 180
+place again -0.6 8.2 180
+foe foe1 -5 9 140
+foe foe2 5.4 8.6 215
+thing fork -3.4 9 1.2 kind=look
+thing bowl 3.2 8.4 1 kind=look
+fight 0 2.4 9

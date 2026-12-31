@@ -341,6 +341,7 @@ public sealed partial class SeaWorld
             {
                 lock (_context.World.Sync)
                 {
+                    using WorldHealth.Hold hold = _context.World.Health.Enter("sea tick");
                     try
                     {
                         Tick();

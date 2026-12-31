@@ -1,0 +1,167 @@
+{
+  "Note": "Articles of the expeditions from Beirut, all our own (reborn additions, docs/design/expeditions.md 6). The form is that of data/game/overland-articles.json.",
+  "Articles": {
+    "OVR1201": {
+      "Name": "Mulberry Knife",
+      "Like": "IDName00000398",
+      "Note": "A pruning knife that has grown up. The hook is for branches. It has no opinion about what else it catches.",
+      "Set": {
+        "Level": 2,
+        "NeedSkillLevel": 14,
+        "Binding": 1,
+        "AddAT": 18,
+        "AddHitRatio": 10,
+        "AddMaxHP": 100,
+        "AddCritical": 5
+      }
+    },
+    "OVR1202": {
+      "Name": "Sawyer's Sword",
+      "Like": "IDName00000351",
+      "Note": "Ground from a saw that a cedar didn't give back in one piece. One edge has been smoothed. The other still remembers.",
+      "Set": {
+        "Level": 2,
+        "NeedSkillLevel": 14,
+        "Binding": 1,
+        "AddAT": 18,
+        "AddHitRatio": 10,
+        "AddMaxHP": 100,
+        "AddCritical": 5
+      }
+    },
+    "OVR1204": {
+      "Name": "Silk-Reeler's Vest",
+      "Like": "IDName00000669",
+      "Note": "Raw silk, cream yellow, and wound rather than sewn. It's warm, as three men have found out.",
+      "Set": {
+        "Level": 2,
+        "NeedSkillLevel": 14,
+        "Binding": 1,
+        "AddMaxHP": 55,
+        "AddDF": 15,
+        "AddDodgeRatio": 11,
+        "AddAT": 11,
+        "AddStallSellMax": 0,
+        "AddStallBuyMax": 0
+      }
+    },
+    "OVR1205": {
+      "Name": "White Felt Cap",
+      "Like": "OVR472",
+      "Note": "Tall, stiff and white, as they wear it on the mountain. Rain runs off it, and so does most advice.",
+      "Set": {
+        "Binding": 1,
+        "AddDF": 9,
+        "AddMaxHP": 55
+      }
+    },
+    "OVR1206": {
+      "Name": "Recipe: Carob Bread",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Scratched into the lid of a seed box. All the weights are given in seeds, and it doesn't say whose.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1207": {
+      "Name": "Recipe: Mulberry Syrup",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Black mulberries, sugar, a lemon. \"Do not wear white\" is underlined twice, by two different people.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1210": {
+      "Name": "Carob Pods",
+      "Photo": 170205,
+      "Price": 60,
+      "Note": "Brown, hard and sweet. The seeds rattle. Two families have been arguing about them.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1211": {
+      "Name": "Basket of Black Mulberries",
+      "Photo": 170205,
+      "Price": 60,
+      "Note": "They stain everything: the basket, the hand, and whoever says that they haven't been eating any.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1212": {
+      "Name": "Carob Bread",
+      "Photo": 191702,
+      "Price": 200,
+      "Heal": 200,
+      "Note": "Flour, oil, and carob instead of honey. The poor invented it, and the rich ask for the recipe.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR1213": {
+      "Name": "Mulberry Syrup",
+      "Photo": 140201,
+      "Price": 300,
+      "Sp": 60,
+      "Note": "Dark red, cold, and very sweet. One spoonful in a cup of water, and the afternoon goes on.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR1214": {
+      "Name": "Skein of Raw Silk",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "Yellow, a little sticky, and as strong as a promise. It still smells of leaves.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1215": {
+      "Name": "One Purple Thread",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "As long as a finger. The people who made it are gone, and so are the people who were allowed to wear it.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    }
+  }
+}

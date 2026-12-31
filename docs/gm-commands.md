@@ -185,6 +185,7 @@ GM / QA (need `Admin` or the cheats switch):
 | `/roman open\|close` | Opens or closes the Roman Arena. | `/roman open` |
 | `/fleetbattle start\|stop\|status` | Starts or ends the Oslo Fleet Contention. | `/fleetbattle start` |
 | `/growcrops [seconds]` | Makes your plants grow. | `/growcrops 600` |
+| `/overland start <trip> <stops> [encounter]` | Sets out on an overland expedition, if wanted at a given encounter. | `/overland start athens 5` |
 | `/roomstate`<br>`/roomstate <name> <value>` | Shows or sets the state of a room the project built itself. | `/roomstate` |
 
 **Bots and tests** (`/help bots`)

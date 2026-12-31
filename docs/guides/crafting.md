@@ -20,9 +20,9 @@ Crafting turns gathered materials into things captains need. There are four maki
 <!-- gen:crafting-skills -->
 | Skill | Recipes | Recipe levels | Base success | Need a drawing | Needs a tool |
 |---|---|---|---|---|---|
-| Foundry | 233 | 1-100 | 60% / 70% | 178 | yes |
-| Sewing | 273 | 1-100 | 60% / 70% | 136 | yes |
-| Alchemy | 15 | 1-85 | 60% | 13 | yes |
+| Foundry | 240 | 1-100 | 60% / 70% | 185 | yes |
+| Sewing | 285 | 1-100 | 60% / 70% | 139 | yes |
+| Alchemy | 111 | 1-85 | 60% | 109 | yes |
 | Ship-building | 101 | 1-91 | 60% | 42 | yes |
 | Mining | 10 | 1-91 | always | 0 | no |
 | Timber-felling | 10 | 1-91 | always | 0 | no |
@@ -50,8 +50,8 @@ hammer), if you own none, and the drawing of its lowest recipe, if you do not kn
    there beside a badge or an amulet.
    New: Ship-building needs a hammer too, as in 2008. Smelting, sawing and weaving cloth need no tool.
 2. Open the **Command window** (Ctrl+A), go to the **On Land** tab and click the **Workshop** icon, or drag it to the
-   shortcut bar. A right-click on a craft's own icon opens the Workshop on that craft. Pick an article and press
-   **Make**.
+   shortcut bar. The Skills window has a **Skills Workshop** button too, and a click on a craft there opens the Workshop on
+   that craft. Pick an article and press **Make**.
 3. Composing takes 3 to 8 seconds depending on the recipe and costs 5 SP *(est.)*.
 
 You can work anywhere, no building is needed. Tick **Use better materials when these run out** to let a higher-level
@@ -68,9 +68,11 @@ A missing material says where to get it. Click the merchant, the place or the mo
 material's own recipe, and **Back to** returns. Materials in your storage do not count: fetch them first.
 
 Choose how many: 1, 10, a number you type, or **Most**, which is what your bag allows. The needs are then shown for all
-of them. **Stop** ends the work after the piece in hand. You may close the window, walk or fight meanwhile: the work goes
-on, and the window shows how far it is when you open it again. It ends early when a material, SP, the tool or room in
-your bag is missing, or when you die, and the reason is shown.
+of them. **Stop** ends the work after the piece in hand. You may close the window meanwhile, and at sea the ship may sail
+on: the work continues, and the window shows how far it is when you open it again. It ends early when a material, SP, the
+tool or room in your bag is missing, when you die, or when you begin something else: walking off on land, fighting,
+gathering or trading. The piece in hand is then put aside and no material is lost. The reason is shown.
+If you are gathering, beginning to make something ends the gathering.
 
 Keys: arrows choose the article and the number, Enter makes it, Tab goes to the next craft, F to the search, Esc closes.
 The small **Compose** window of the original game is still there: Control Panel, **Classic talk and shop windows**.
@@ -87,7 +89,7 @@ The small **Compose** window of the original game is still there: Control Panel,
 | Tool wear per compose | 1 durability |
 | Crafts that need a tool | Foundry, Ship-building, Sewing, Alchemy |
 | Skill levels per product level | 10 |
-| Fine work bonus | up to 1 point per 3 skill levels above the recipe, at most +20 |
+| Fine work bonus | at least +1 on every weapon, outfit and hat; more by chance, see Fine work |
 | Success stunts | Optimizing and Refining (Alchemy) +1% per level, Optimize manufacturing (Ship-building) +1% per level |
 <!-- /gen -->
 
@@ -350,16 +352,24 @@ drawing to find. How they work: [[guide:banking|Bank, warehouse and mail]], unde
 |---|---|---|---|---|---|
 | [[item:IDName00003637\|Low-level Healing Potion]] | 1 | 2 Sage (Affine Cudweed) | Low-level Healing Potion Recipe | 60% | 3 |
 | [[item:IDName00003643\|Low-level Poison]] | 4 | 5 Langdu | Low-level Poison Recipe | 60% | 3 |
-| [[item:IDName00003649\|Low-Level Recovery Potion]] | 8 | 20 Mystic Fruit | Low-level Recovery Potion Recipe | 60% | 3 |
+| [[item:OVR1312\|Beans from the Embers]] | 8 | 1 Bag of Canal Beans, 1 Olive Oil, 1 Lemon | Recipe: Beans from the Embers | 60% | 3 |
+| [[item:OVR1411\|Flask of Clear Water]] | 12 | 1 White Pebbles, 2 Level 2 Timber | Recipe: Clear Glass | 60% | 3 |
 | [[item:IDName00003655\|Low-level Antidote]] | 12 | 4 Catnip | Low-level Antidote Recipe | 60% | 3 |
-| [[item:IDName00003661\|Low-level Incitantia]] | 16 | 3 Rosemary | Low-level Incitantia Recipe | 60% | 3 |
-| [[item:IDName00003639\|Secondary Healing Potion]] | 32 | 4 Thymus vulgaris | Secondary Healing Potion Recipe | 60% | 4 |
-| [[item:IDName00003645\|Secondary Poison]] | 36 | 10 Graceful Jessamine Herb, 3 Scorpion Tail | Secondary Poison Recipe | 60% | 4 |
-| [[item:IDName00003651\|Secondary Recovery Potion]] | 40 | 20 Recovery Leaf | Secondary Recovery Potion Recipe | 60% | 5 |
+| [[item:OVR1412\|Sardines in Vinegar]] | 12 | 3 Sardine, 1 Anchovy | Recipe: Sardines in Vinegar | 60% | 3 |
+| [[item:OVR11512\|Porridge for Six]] | 21 | 2 Wheat, 1 Honey | Recipe: Porridge for Six | 60% | 3 |
+| [[item:OVR11513\|Tar Burner's Beer]] | 21 | 2 Beer, 1 Honey | Recipe: Tar Burner's Beer | 60% | 3 |
+| [[item:OVR11613\|Dram for the Ice]] | 22 | 2 Vodka, 1 Honey | Recipe: Dram for the Ice | 60% | 3 |
+| [[item:OVR14814\|Bark Dye]] | 32 | 5 Strip of Redwood Bark, 1 Hairy Root | Recipe: Bark Dye | 60% | 3 |
+| [[item:OVR14114\|Colours for New Year]] | 32 | 3 Cake of Canal Blue, 2 Sheet of Print Paper | Recipe: Colours for New Year | 60% | 3 |
+| [[item:OVR14815\|Creek Salmon]] | 32 | 1 Fresh Salmon, 2 Alder Chips | Recipe: Creek Salmon | 60% | 3 |
+| [[item:OVR12514\|Palm Nut Soup]] | 44 | 2 Palm Nuts, 2 Yam | Recipe: Palm Nut Soup | 60% | 3 |
 | [[item:IDName00003657\|Secondary Antidote recipe]] | 44 | 8 Notoginseng | Secondary Antidote Recipe | 60% | 5 |
-| [[item:IDName00003663\|Secondary Incitantia]] | 48 | 6 Coffee | Secondary Incitantia Recipe | 60% | 5 |
+| [[item:OVR12614\|Dried Meat]] | 48 | 4 Meat, 3 Pan Salt | Recipe: Dried Meat | 60% | 3 |
+| [[item:OVR12714\|Covered Dish]] | 52 | 1 Rice, 1 Jar of Clear Butter | Recipe: The Covered Dish | 60% | 3 |
+| [[item:OVR12715\|Evening Incense]] | 52 | 2 Grain of Sweet Resin, 1 Ambergris | Recipe: Evening Incense | 60% | 3 |
+| [[item:OVR12814\|Fish in Palm Oil]] | 62 | 3 Fish, 1 Gourd of Palm Oil, 1 Chip of Rock Salt | Recipe: Fish in Palm Oil | 60% | 3 |
+| [[item:OVR12815\|Red Camwood Powder]] | 62 | 3 Billet of Camwood, 1 Gourd of Palm Oil | Recipe: Red Camwood Powder | 60% | 3 |
 | [[item:IDName00003641\|High-Level Healing Potion]] | 65 | 8 Ginseng | High-level Healing Potion Recipe | 60% | 6 |
-| [[item:IDName00003647\|High-Level Poison]] | 70 | 15 Crinum Lily, 3 Bee Sting | High-level Poison Recipe | 60% | 6 |
 | [[item:IDName00003653\|High-level Recovery Potion]] | 75 | 20 Reishi | High-level Recovery Potion Recipe | 60% | 6 |
 | [[item:IDName00003659\|High-Level Antidote]] | 80 | 12 Pure White Lotus | none | 60% | 7 |
 | [[item:IDName00003665\|High-Level Incitantia]] | 85 | 10 Bloodthirsty Flower | none | 60% | 7 |
@@ -420,9 +430,27 @@ soon as your Ship-building is high enough.
 
 ## Fine work
 
-Weapons, clothes and hats you make can come out better than the shop's: a random bonus of 0 up to
-(your skill - recipe level) / 3 points, at most +20, on attack (weapons) or defence (clothes and hats) *(est.)*. The game tells
-you "Fine work: attack +N". The bonus stays with the article through trades, mail, the auction house and the warehouse.
+Every weapon, outfit and hat you make is better than the shop's: at least +1 on attack (weapons) or defence (clothes and
+hats). With luck it is more. The chance grows with your lead, that is your skill above the recipe's level. So does the most
+possible, up to 15% of the piece's own attack or defence and never less than +2. On a high recipe the same lead counts for
+less. Small bonuses are common, the largest are rare. The Workshop shows the chance and the most possible before you start.
+The bonus stays with the article through trades, mail, the auction house and the warehouse.
+
+The chance of more than +1 and the most possible, for a weapon of middle strength:
+
+<!-- gen:crafting-fine-work -->
+| Recipe level | Attack of the piece | Your skill the same | 5 above | 10 above | 20 above | 40 above |
+|---|---|---|---|---|---|---|
+| 1 | 8 | 5%, +2 | 27%, +2 | 49%, +2 | 93%, +2 | 95%, +2 |
+| 10 | 11 | 5%, +2 | 23%, +2 | 41%, +2 | 77%, +2 | 95%, +2 |
+| 30 | 35 | 5%, +2 | 18%, +2 | 31%, +2 | 56%, +3 | 95%, +5 |
+| 50 | 75 | 5%, +2 | 15%, +2 | 25%, +3 | 45%, +5 | 85%, +9 |
+| 70 | 138 | 5%, +2 | 13%, +2 | 21%, +4 | 38%, +8 | 70%, +15 |
+| 100 | 293 | 5%, +2 | 11%, +4 | 18%, +7 | 31%, +13 | - |
+<!-- /gen -->
+
+Broad, Light, High-Level, Rapid-fire and Accurate weapons hit harder than the plain weapon of their line. To put one on you
+need about the skill its recipe asks for.
 
 ## Crafting stunts
 

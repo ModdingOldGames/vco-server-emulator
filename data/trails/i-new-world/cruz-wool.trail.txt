@@ -1,0 +1,1054 @@
+# A grey giant with roots like walls lets go of its wool; a pillow half full, and a hollow that is still warm
+use ../pieces.txt
+use pieces.txt
+trail 1995410 cruz-wool
+title Great Tree in a Clearing
+size 48 48
+seed 5410
+climate ceylon
+hour 12.6
+haze 0.2
+shadow 0.82
+music 1006_1.ogg
+sound SE4055 0 6 40
+state pillow there|gone
+hills 0.28 12
+far 10
+level 0 5 12 soft=5
+layer turf SCENE/603/011/sd017.bmp metres=5
+layer olive SCENE/603/003/qingma004.bmp metres=5 patch=10,0.4
+layer earth SCENE/di01.bmp metres=3 patch=8,0.15
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.75,1.15 side=yes
+spot earth 1 6 5 share=0.6
+path 3.2 : -3 -44 | -2 -24 | -1 -12 | 0 -2
+set tree 1.6 9.5 turn=0
+  lathe SCENE/603/004/treepi.bmp 0 -0.5 0 sides=18 rough=0.05 metres=3 tint=1.05,1.02,0.96 : 1.6 0 | 1.3 1.4 | 1.1 3.4 | 1 6.5 | 1.02 9 | 0.75 11.5 | 0.3 13.5 | 0 13.7
+  box SCENE/603/004/treepi.bmp 1.132 2.589 0.054 0.3 0.26 0.465 turn=83.661 lean=54.963 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 1.132 -0.3 0.045 0.386 2.749 0.19 turn=-2.26 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 1.397 2.22 0.088 0.3 0.26 0.446 turn=81.946 lean=53.2 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 1.398 -0.3 0.076 0.386 2.391 0.19 turn=-3.119 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 1.661 1.875 0.129 0.3 0.26 0.427 turn=80.234 lean=51.221 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 1.662 -0.3 0.116 0.386 2.058 0.19 turn=-3.978 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 1.924 1.554 0.178 0.3 0.26 0.408 turn=78.523 lean=48.983 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 1.926 -0.3 0.163 0.386 1.75 0.19 turn=-4.838 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 2.186 1.259 0.236 0.3 0.26 0.39 turn=76.816 lean=46.435 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 2.188 -0.3 0.218 0.386 1.468 0.19 turn=-5.697 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 2.447 0.99 0.301 0.3 0.26 0.371 turn=75.112 lean=43.51 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 2.449 -0.3 0.282 0.386 1.212 0.19 turn=-6.557 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 2.706 0.749 0.374 0.3 0.26 0.353 turn=73.411 lean=40.119 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 2.709 -0.3 0.353 0.386 0.985 0.19 turn=-7.416 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 2.964 0.537 0.455 0.3 0.26 0.335 turn=71.714 lean=36.144 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 2.967 -0.3 0.432 0.386 0.788 0.19 turn=-8.276 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 3.219 0.355 0.544 0.3 0.26 0.317 turn=70.021 lean=31.417 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 3.224 -0.3 0.518 0.386 0.622 0.19 turn=-9.135 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 3.473 0.207 0.64 0.3 0.26 0.301 turn=68.332 lean=25.686 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 3.478 -0.3 0.613 0.386 0.492 0.19 turn=-9.995 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 3.724 0.096 0.744 0.3 0.26 0.287 turn=66.648 lean=18.496 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 3.73 -0.3 0.715 0.386 0.401 0.19 turn=-10.854 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 3.973 0.03 0.856 0.3 0.26 0.276 turn=64.97 lean=8.434 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 3.98 -0.3 0.825 0.386 0.36 0.19 turn=-11.713 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 0.682 2.446 0.94 0.3 0.26 0.483 turn=32.914 lean=48.057 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 0.69 -0.3 0.934 0.443 2.616 0.19 turn=-53.566 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 0.853 2.097 1.214 0.3 0.26 0.467 turn=31.198 lean=46.211 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 0.863 -0.3 1.207 0.443 2.278 0.19 turn=-54.426 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 1.017 1.771 1.493 0.3 0.26 0.451 turn=29.484 lean=44.172 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 1.029 -0.3 1.485 0.443 1.964 0.19 turn=-55.285 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 1.172 1.468 1.778 0.3 0.26 0.436 turn=27.772 lean=41.907 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 1.186 -0.3 1.768 0.443 1.673 0.19 turn=-56.145 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 1.319 1.189 2.067 0.3 0.26 0.42 turn=26.063 lean=39.381 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 1.335 -0.3 2.057 0.443 1.406 0.19 turn=-57.004 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 1.457 0.936 2.361 0.3 0.26 0.405 turn=24.357 lean=36.548 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 1.476 -0.3 2.35 0.443 1.165 0.19 turn=-57.864 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 1.587 0.708 2.66 0.3 0.26 0.39 turn=22.654 lean=33.348 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 1.608 -0.3 2.647 0.443 0.95 0.19 turn=-58.723 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 1.708 0.507 2.963 0.3 0.26 0.376 turn=20.954 lean=29.704 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 1.732 -0.3 2.949 0.443 0.764 0.19 turn=-59.583 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 1.821 0.336 3.27 0.3 0.26 0.363 turn=19.258 lean=25.509 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 1.846 -0.3 3.256 0.443 0.608 0.19 turn=-60.442 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 1.924 0.196 3.581 0.3 0.26 0.351 turn=17.567 lean=20.595 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 1.952 -0.3 3.566 0.443 0.484 0.19 turn=-61.301 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 2.019 0.091 3.896 0.3 0.26 0.34 turn=15.88 lean=14.649 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 2.049 -0.3 3.88 0.443 0.398 0.19 turn=-62.161 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 2.105 0.029 4.215 0.3 0.26 0.333 turn=14.198 lean=6.61 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 2.137 -0.3 4.198 0.443 0.36 0.19 turn=-63.02 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -0.256 2.805 1.096 0.3 0.26 0.484 turn=-16.961 lean=58.577 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -0.247 -0.3 1.098 0.372 2.949 0.19 turn=-102.692 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -0.334 2.405 1.336 0.3 0.26 0.462 turn=-18.675 lean=56.901 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -0.323 -0.3 1.339 0.372 2.562 0.19 turn=-103.551 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -0.418 2.031 1.574 0.3 0.26 0.441 turn=-20.387 lean=55.004 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -0.405 -0.3 1.578 0.372 2.201 0.19 turn=-104.41 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -0.51 1.684 1.81 0.3 0.26 0.419 turn=-22.097 lean=52.838 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -0.495 -0.3 1.814 0.372 1.867 0.19 turn=-105.27 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -0.609 1.364 2.043 0.3 0.26 0.397 turn=-23.804 lean=50.345 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -0.592 -0.3 2.048 0.372 1.561 0.19 turn=-106.129 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -0.714 1.072 2.274 0.3 0.26 0.376 turn=-25.507 lean=47.445 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -0.696 -0.3 2.28 0.372 1.284 0.19 turn=-106.989 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -0.827 0.811 2.502 0.3 0.26 0.354 turn=-27.207 lean=44.033 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -0.808 -0.3 2.509 0.372 1.038 0.19 turn=-107.848 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -0.947 0.581 2.727 0.3 0.26 0.333 turn=-28.904 lean=39.962 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -0.926 -0.3 2.734 0.372 0.824 0.19 turn=-108.708 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -1.074 0.384 2.949 0.3 0.26 0.313 turn=-30.596 lean=35.021 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -1.051 -0.3 2.957 0.372 0.644 0.19 turn=-109.567 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -1.208 0.224 3.168 0.3 0.26 0.293 turn=-32.283 lean=28.889 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -1.183 -0.3 3.177 0.372 0.503 0.19 turn=-110.426 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -1.348 0.103 3.383 0.3 0.26 0.276 turn=-33.966 lean=20.994 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -1.322 -0.3 3.393 0.372 0.404 0.19 turn=-111.286 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -1.495 0.032 3.595 0.3 0.26 0.262 turn=-35.643 lean=9.653 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -1.468 -0.3 3.606 0.372 0.36 0.19 turn=-112.145 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -0.956 2.677 0.658 0.3 0.26 0.509 turn=-58.497 lean=50.705 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -0.951 -0.3 0.666 0.442 2.83 0.19 turn=-144.969 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -1.234 2.295 0.823 0.3 0.26 0.49 turn=-60.212 lean=48.88 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -1.227 -0.3 0.833 0.442 2.461 0.19 turn=-145.829 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -1.516 1.938 0.979 0.3 0.26 0.472 turn=-61.926 lean=46.85 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -1.508 -0.3 0.991 0.442 2.116 0.19 turn=-146.688 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -1.803 1.607 1.126 0.3 0.26 0.454 turn=-63.638 lean=44.581 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -1.794 -0.3 1.141 0.442 1.798 0.19 turn=-147.548 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -2.095 1.302 1.266 0.3 0.26 0.436 turn=-65.347 lean=42.03 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -2.085 -0.3 1.283 0.442 1.506 0.19 turn=-148.407 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -2.392 1.024 1.397 0.3 0.26 0.418 turn=-67.053 lean=39.143 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -2.381 -0.3 1.416 0.442 1.242 0.19 turn=-149.267 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -2.693 0.774 1.519 0.3 0.26 0.401 turn=-68.756 lean=35.852 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -2.681 -0.3 1.54 0.442 1.007 0.19 turn=-150.126 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -2.998 0.555 1.632 0.3 0.26 0.385 turn=-70.456 lean=32.064 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -2.985 -0.3 1.656 0.442 0.802 0.19 turn=-150.986 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -3.307 0.367 1.737 0.3 0.26 0.369 turn=-72.152 lean=27.652 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -3.293 -0.3 1.763 0.442 0.631 0.19 turn=-151.845 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -3.62 0.214 1.832 0.3 0.26 0.354 turn=-73.843 lean=22.422 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -3.605 -0.3 1.861 0.442 0.496 0.19 turn=-152.704 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -3.936 0.099 1.919 0.3 0.26 0.342 turn=-75.53 lean=16.015 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -3.921 -0.3 1.95 0.442 0.402 0.19 turn=-153.564 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -4.256 0.031 1.996 0.3 0.26 0.332 turn=-77.212 lean=7.251 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -4.24 -0.3 2.029 0.442 0.36 0.19 turn=-154.423 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -1.17 3.526 -0.174 0.3 0.26 0.635 turn=-101.183 lean=54.803 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -1.171 -0.3 -0.164 0.486 3.616 0.19 turn=-187.976 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -1.528 3.023 -0.251 0.3 0.26 0.61 turn=-102.899 lean=53.044 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -1.53 -0.3 -0.238 0.486 3.129 0.19 turn=-188.835 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -1.884 2.552 -0.338 0.3 0.26 0.584 turn=-104.614 lean=51.068 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -1.887 -0.3 -0.322 0.486 2.675 0.19 turn=-189.695 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -2.238 2.115 -0.436 0.3 0.26 0.558 turn=-106.326 lean=48.835 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -2.242 -0.3 -0.418 0.486 2.255 0.19 turn=-190.554 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -2.589 1.713 -0.544 0.3 0.26 0.532 turn=-108.037 lean=46.292 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -2.594 -0.3 -0.524 0.486 1.87 0.19 turn=-191.414 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -2.938 1.346 -0.664 0.3 0.26 0.507 turn=-109.744 lean=43.373 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -2.943 -0.3 -0.64 0.486 1.522 0.19 turn=-192.273 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -3.283 1.017 -0.793 0.3 0.26 0.482 turn=-111.448 lean=39.99 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -3.289 -0.3 -0.767 0.486 1.212 0.19 turn=-193.133 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -3.625 0.728 -0.934 0.3 0.26 0.458 turn=-113.149 lean=36.025 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -3.632 -0.3 -0.905 0.486 0.943 0.19 turn=-193.992 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -3.963 0.48 -1.084 0.3 0.26 0.434 turn=-114.847 lean=31.312 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -3.972 -0.3 -1.053 0.486 0.718 0.19 turn=-194.852 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -4.298 0.279 -1.245 0.3 0.26 0.412 turn=-116.54 lean=25.598 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -4.307 -0.3 -1.212 0.486 0.54 0.19 turn=-195.711 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -4.628 0.127 -1.416 0.3 0.26 0.393 turn=-118.228 lean=18.432 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -4.639 -0.3 -1.38 0.486 0.415 0.19 turn=-196.57 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -4.955 0.038 -1.598 0.3 0.26 0.378 turn=-119.912 lean=8.405 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -4.967 -0.3 -1.559 0.486 0.36 0.19 turn=-197.43 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -0.795 3.349 -0.814 0.3 0.26 0.565 turn=-139.178 lean=60.738 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -0.802 -0.3 -0.807 0.396 3.452 0.19 turn=-225.205 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -0.972 2.871 -1.026 0.3 0.26 0.539 turn=-140.893 lean=59.131 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -0.981 -0.3 -1.018 0.396 2.99 0.19 turn=-226.065 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -1.144 2.424 -1.243 0.3 0.26 0.512 turn=-142.606 lean=57.301 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -1.154 -0.3 -1.234 0.396 2.558 0.19 turn=-226.924 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -1.308 2.009 -1.466 0.3 0.26 0.486 turn=-144.316 lean=55.202 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -1.32 -0.3 -1.455 0.396 2.159 0.19 turn=-227.784 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -1.467 1.627 -1.693 0.3 0.26 0.459 turn=-146.024 lean=52.768 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -1.48 -0.3 -1.682 0.396 1.794 0.19 turn=-228.643 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -1.619 1.279 -1.926 0.3 0.26 0.432 turn=-147.729 lean=49.915 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -1.634 -0.3 -1.913 0.396 1.463 0.19 turn=-229.503 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -1.764 0.966 -2.164 0.3 0.26 0.405 turn=-149.43 lean=46.525 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -1.781 -0.3 -2.15 0.396 1.169 0.19 turn=-230.362 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -1.902 0.692 -2.406 0.3 0.26 0.379 turn=-151.127 lean=42.434 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -1.921 -0.3 -2.391 0.396 0.914 0.19 turn=-231.222 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp -2.034 0.457 -2.653 0.3 0.26 0.353 turn=-152.821 lean=37.401 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -2.055 -0.3 -2.637 0.396 0.7 0.19 turn=-232.081 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -2.158 0.265 -2.905 0.3 0.26 0.328 turn=-154.51 lean=31.051 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -2.181 -0.3 -2.888 0.396 0.53 0.19 turn=-232.94 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -2.276 0.121 -3.16 0.3 0.26 0.305 turn=-156.194 lean=22.722 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -2.3 -0.3 -3.143 0.396 0.412 0.19 turn=-233.8 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -2.386 0.036 -3.42 0.3 0.26 0.287 turn=-157.874 lean=10.515 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -2.412 -0.3 -3.402 0.396 0.36 0.19 turn=-234.659 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 0.014 3.016 -1.168 0.3 0.26 0.558 turn=176.376 lean=52.747 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 0.004 -0.3 -1.169 0.457 3.144 0.19 turn=-270.218 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 0.041 2.586 -1.505 0.3 0.26 0.536 turn=174.66 lean=50.95 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 0.028 -0.3 -1.505 0.457 2.728 0.19 turn=-271.078 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 0.077 2.184 -1.841 0.3 0.26 0.515 turn=172.946 lean=48.941 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 0.062 -0.3 -1.842 0.457 2.339 0.19 turn=-271.937 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 0.124 1.81 -2.176 0.3 0.26 0.494 turn=171.234 lean=46.683 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 0.106 -0.3 -2.177 0.457 1.98 0.19 turn=-272.796 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 0.181 1.466 -2.51 0.3 0.26 0.473 turn=169.524 lean=44.129 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 0.16 -0.3 -2.512 0.457 1.651 0.19 turn=-273.656 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 0.247 1.152 -2.843 0.3 0.26 0.452 turn=167.817 lean=41.218 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 0.225 -0.3 -2.845 0.457 1.354 0.19 turn=-274.515 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 0.324 0.871 -3.175 0.3 0.26 0.431 turn=166.114 lean=37.872 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 0.299 -0.3 -3.177 0.457 1.089 0.19 turn=-275.375 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 0.411 0.624 -3.504 0.3 0.26 0.412 turn=164.414 lean=33.988 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 0.383 -0.3 -3.507 0.457 0.859 0.19 turn=-276.234 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 0.507 0.412 -3.832 0.3 0.26 0.393 turn=162.717 lean=29.42 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 0.477 -0.3 -3.836 0.457 0.666 0.19 turn=-277.094 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 0.614 0.24 -4.157 0.3 0.26 0.375 turn=161.025 lean=23.947 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 0.581 -0.3 -4.162 0.457 0.513 0.19 turn=-277.953 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 0.73 0.11 -4.48 0.3 0.26 0.36 turn=159.338 lean=17.168 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 0.695 -0.3 -4.486 0.457 0.407 0.19 turn=-278.812 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 0.857 0.034 -4.801 0.3 0.26 0.348 turn=157.655 lean=7.799 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 0.819 -0.3 -4.807 0.457 0.36 0.19 turn=-279.672 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 0.875 2.632 -0.711 0.3 0.26 0.464 turn=125.33 lean=56.654 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 0.869 -0.3 -0.718 0.374 2.789 0.19 turn=-320.436 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 1.085 2.257 -0.855 0.3 0.26 0.444 turn=123.616 lean=54.928 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 1.078 -0.3 -0.864 0.374 2.426 0.19 turn=-321.295 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 1.3 1.906 -0.993 0.3 0.26 0.424 turn=121.904 lean=52.982 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 1.292 -0.3 -1.003 0.374 2.087 0.19 turn=-322.155 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 1.519 1.58 -1.125 0.3 0.26 0.405 turn=120.194 lean=50.773 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 1.51 -0.3 -1.137 0.374 1.773 0.19 turn=-323.014 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 1.742 1.28 -1.25 0.3 0.26 0.385 turn=118.487 lean=48.244 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 1.732 -0.3 -1.264 0.374 1.486 0.19 turn=-323.874 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 1.969 1.007 -1.369 0.3 0.26 0.365 turn=116.783 lean=45.323 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 1.958 -0.3 -1.385 0.374 1.227 0.19 turn=-324.733 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 2.2 0.761 -1.482 0.3 0.26 0.346 turn=115.083 lean=41.914 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 2.188 -0.3 -1.499 0.374 0.996 0.19 turn=-325.592 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 2.435 0.545 -1.587 0.3 0.26 0.327 turn=113.387 lean=37.886 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 2.423 -0.3 -1.606 0.374 0.795 0.19 turn=-326.452 metres=2.4 tint=1.05,1.02,0.96
+  box SCENE/603/004/treepi.bmp 2.674 0.361 -1.686 0.3 0.26 0.309 turn=111.695 lean=33.051 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 2.66 -0.3 -1.707 0.374 0.627 0.19 turn=-327.311 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 2.916 0.21 -1.779 0.3 0.26 0.291 turn=110.007 lean=27.128 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 2.902 -0.3 -1.801 0.374 0.494 0.19 turn=-328.171 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 3.161 0.098 -1.864 0.3 0.26 0.276 turn=108.324 lean=19.612 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 3.146 -0.3 -1.888 0.374 0.401 0.19 turn=-329.03 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 3.409 0.031 -1.942 0.3 0.26 0.264 turn=106.646 lean=8.975 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 3.394 -0.3 -1.968 0.374 0.36 0.19 turn=-329.89 metres=2.4 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 1.329 8.914 0.066 0.42 0.42 2.843 turn=87.175 lean=-20.593 metres=2 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 3.746 10.094 0.185 0.26 0.26 2.486 turn=87.175 lean=-28.858 metres=2 tint=1.05,1.02,0.96 block=no
+  lathe SCENE/603/001/qingice003.bmp 4.259 10.253 -0.336 sides=7 rough=0.05 metres=0.4 tint=1,1,0.97 block=no : 0 0 | 0.2 0.12 | 0.24 0.3 | 0.14 0.46 | 0 0.52
+  lathe SCENE/603/001/qingice003.bmp 4.89 10.056 0.295 sides=7 rough=0.05 metres=0.4 tint=1,1,0.97 block=no : 0 0 | 0.2 0.12 | 0.24 0.3 | 0.14 0.46 | 0 0.52
+  lathe SCENE/603/001/qingice003.bmp 5.302 9.927 0.708 sides=7 rough=0.05 metres=0.4 tint=1,1,0.97 block=no : 0 0 | 0.2 0.12 | 0.24 0.3 | 0.14 0.46 | 0 0.52
+  box SCENE/603/004/treepi.bmp 1.129 10.096 1.202 0.42 0.42 3.446 turn=43.205 lean=-16.871 metres=2 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 3.181 11.276 3.387 0.26 0.26 2.953 turn=43.205 lean=-23.979 metres=2 tint=1.05,1.02,0.96 block=no
+  lathe SCENE/603/001/qingice003.bmp 4.161 11.195 4.839 sides=7 rough=0.05 metres=0.4 tint=1,1,0.97 block=no : 0 0 | 0.2 0.12 | 0.24 0.3 | 0.14 0.46 | 0 0.52
+  lathe SCENE/603/001/qingice003.bmp 4.574 11.257 4.567 sides=7 rough=0.05 metres=0.4 tint=1,1,0.97 block=no : 0 0 | 0.2 0.12 | 0.24 0.3 | 0.14 0.46 | 0 0.52
+  lathe SCENE/603/001/qingice003.bmp 4.301 11.5 4.368 sides=7 rough=0.05 metres=0.4 tint=1,1,0.97 block=no : 0 0 | 0.2 0.12 | 0.24 0.3 | 0.14 0.46 | 0 0.52
+  box SCENE/603/004/treepi.bmp -0.061 10.87 1.245 0.42 0.42 2.686 turn=-2.79 lean=-21.857 metres=2 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -0.171 12.05 3.509 0.26 0.26 2.367 turn=-2.79 lean=-30.469 metres=2 tint=1.05,1.02,0.96 block=no
+  lathe SCENE/603/001/qingice003.bmp 0.248 12.273 4.525 sides=7 rough=0.05 metres=0.4 tint=1,1,0.97 block=no : 0 0 | 0.2 0.12 | 0.24 0.3 | 0.14 0.46 | 0 0.52
+  lathe SCENE/603/001/qingice003.bmp -0.024 12.11 3.748 sides=7 rough=0.05 metres=0.4 tint=1,1,0.97 block=no : 0 0 | 0.2 0.12 | 0.24 0.3 | 0.14 0.46 | 0 0.52
+  lathe SCENE/603/001/qingice003.bmp -0.223 12.268 3.749 sides=7 rough=0.05 metres=0.4 tint=1,1,0.97 block=no : 0 0 | 0.2 0.12 | 0.24 0.3 | 0.14 0.46 | 0 0.52
+  box SCENE/603/004/treepi.bmp -0.84 10.359 1.413 0.42 0.42 3.436 turn=-30.727 lean=-16.919 metres=2 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -2.367 11.539 3.982 0.26 0.26 2.945 turn=-30.727 lean=-24.044 metres=2 tint=1.05,1.02,0.96 block=no
+  lathe SCENE/603/001/qingice003.bmp -2.857 11.462 4.36 sides=7 rough=0.05 metres=0.4 tint=1,1,0.97 block=no : 0 0 | 0.2 0.12 | 0.24 0.3 | 0.14 0.46 | 0 0.52
+  lathe SCENE/603/001/qingice003.bmp -3.056 11.602 4.882 sides=7 rough=0.05 metres=0.4 tint=1,1,0.97 block=no : 0 0 | 0.2 0.12 | 0.24 0.3 | 0.14 0.46 | 0 0.52
+  lathe SCENE/603/001/qingice003.bmp -3.834 11.366 4.375 sides=7 rough=0.05 metres=0.4 tint=1,1,0.97 block=no : 0 0 | 0.2 0.12 | 0.24 0.3 | 0.14 0.46 | 0 0.52
+  box SCENE/603/004/treepi.bmp -1.781 9.986 0.64 0.42 0.42 3.915 turn=-70.241 lean=-14.801 metres=2 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -5.019 11.166 1.803 0.26 0.26 3.321 turn=-70.241 lean=-21.183 metres=2 tint=1.05,1.02,0.96 block=no
+  lathe SCENE/603/001/qingice003.bmp -6.478 10.899 1.563 sides=7 rough=0.05 metres=0.4 tint=1,1,0.97 block=no : 0 0 | 0.2 0.12 | 0.24 0.3 | 0.14 0.46 | 0 0.52
+  lathe SCENE/603/001/qingice003.bmp -7.256 11.009 2.511 sides=7 rough=0.05 metres=0.4 tint=1,1,0.97 block=no : 0 0 | 0.2 0.12 | 0.24 0.3 | 0.14 0.46 | 0 0.52
+  lathe SCENE/603/001/qingice003.bmp -7.254 11.076 2.062 sides=7 rough=0.05 metres=0.4 tint=1,1,0.97 block=no : 0 0 | 0.2 0.12 | 0.24 0.3 | 0.14 0.46 | 0 0.52
+  box SCENE/603/004/treepi.bmp -1.267 8.529 -0.554 0.42 0.42 2.941 turn=-113.602 lean=-19.88 metres=2 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -3.571 9.709 -1.56 0.26 0.26 2.561 turn=-113.602 lean=-27.94 metres=2 tint=1.05,1.02,0.96 block=no
+  lathe SCENE/603/001/qingice003.bmp -5.387 9.829 -2.278 sides=7 rough=0.05 metres=0.4 tint=1,1,0.97 block=no : 0 0 | 0.2 0.12 | 0.24 0.3 | 0.14 0.46 | 0 0.52
+  lathe SCENE/603/001/qingice003.bmp -5.386 9.87 -1.523 sides=7 rough=0.05 metres=0.4 tint=1,1,0.97 block=no : 0 0 | 0.2 0.12 | 0.24 0.3 | 0.14 0.46 | 0 0.52
+  lathe SCENE/603/001/qingice003.bmp -4.864 9.676 -1.226 sides=7 rough=0.05 metres=0.4 tint=1,1,0.97 block=no : 0 0 | 0.2 0.12 | 0.24 0.3 | 0.14 0.46 | 0 0.52
+  box SCENE/603/004/treepi.bmp -0.633 8.531 -1.61 0.42 0.42 3.602 turn=-158.546 lean=-16.118 metres=2 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp -1.783 9.711 -4.538 0.26 0.26 3.075 turn=-158.546 lean=-22.969 metres=2 tint=1.05,1.02,0.96 block=no
+  lathe SCENE/603/001/qingice003.bmp -3.079 9.568 -5.068 sides=7 rough=0.05 metres=0.4 tint=1,1,0.97 block=no : 0 0 | 0.2 0.12 | 0.24 0.3 | 0.14 0.46 | 0 0.52
+  lathe SCENE/603/001/qingice003.bmp -2.558 9.487 -5.418 sides=7 rough=0.05 metres=0.4 tint=1,1,0.97 block=no : 0 0 | 0.2 0.12 | 0.24 0.3 | 0.14 0.46 | 0 0.52
+  lathe SCENE/603/001/qingice003.bmp -3.065 9.451 -5.633 sides=7 rough=0.05 metres=0.4 tint=1,1,0.97 block=no : 0 0 | 0.2 0.12 | 0.24 0.3 | 0.14 0.46 | 0 0.52
+  box SCENE/603/004/treepi.bmp 0.365 9.509 -1.208 0.42 0.42 2.714 turn=163.189 lean=-21.621 metres=2 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 1.028 10.689 -3.403 0.26 0.26 2.388 turn=163.189 lean=-30.17 metres=2 tint=1.05,1.02,0.96 block=no
+  lathe SCENE/603/001/qingice003.bmp 1.07 10.901 -4.168 sides=7 rough=0.05 metres=0.4 tint=1,1,0.97 block=no : 0 0 | 0.2 0.12 | 0.24 0.3 | 0.14 0.46 | 0 0.52
+  lathe SCENE/603/001/qingice003.bmp 0.563 10.621 -4.839 sides=7 rough=0.05 metres=0.4 tint=1,1,0.97 block=no : 0 0 | 0.2 0.12 | 0.24 0.3 | 0.14 0.46 | 0 0.52
+  lathe SCENE/603/001/qingice003.bmp 1.511 10.689 -4.973 sides=7 rough=0.05 metres=0.4 tint=1,1,0.97 block=no : 0 0 | 0.2 0.12 | 0.24 0.3 | 0.14 0.46 | 0 0.52
+  box SCENE/603/004/treepi.bmp 1.217 8.559 -0.788 0.42 0.42 3.068 turn=122.936 lean=-19.025 metres=2 tint=1.05,1.02,0.96 block=no
+  box SCENE/603/004/treepi.bmp 3.43 9.739 -2.222 0.26 0.26 2.659 turn=122.936 lean=-26.827 metres=2 tint=1.05,1.02,0.96 block=no
+  lathe SCENE/603/001/qingice003.bmp 3.662 9.808 -3.449 sides=7 rough=0.05 metres=0.4 tint=1,1,0.97 block=no : 0 0 | 0.2 0.12 | 0.24 0.3 | 0.14 0.46 | 0 0.52
+  lathe SCENE/603/001/qingice003.bmp 4.61 9.558 -2.827 sides=7 rough=0.05 metres=0.4 tint=1,1,0.97 block=no : 0 0 | 0.2 0.12 | 0.24 0.3 | 0.14 0.46 | 0 0.52
+  lathe SCENE/603/001/qingice003.bmp 4.161 9.642 -2.472 sides=7 rough=0.05 metres=0.4 tint=1,1,0.97 block=no : 0 0 | 0.2 0.12 | 0.24 0.3 | 0.14 0.46 | 0 0.52
+end
+set air 1.6 8 turn=0
+  lathe SCENE/603/001/qingice003.bmp 2.17 1.589 2.664 sides=7 rough=0.014 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.046 0.017 | 0.057 0.046 | 0.034 0.074 | 0 0.086
+  lathe SCENE/603/001/qingice003.bmp -9.461 2.978 -2.139 sides=7 rough=0.013 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.041 0.015 | 0.051 0.041 | 0.03 0.066 | 0 0.076
+  lathe SCENE/603/001/qingice003.bmp 0.476 5.077 -1.712 sides=7 rough=0.017 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.053 0.02 | 0.067 0.053 | 0.04 0.087 | 0 0.1
+  lathe SCENE/603/001/qingice003.bmp -6.871 0.854 -6.707 sides=7 rough=0.015 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.049 0.018 | 0.061 0.049 | 0.037 0.079 | 0 0.092
+  lathe SCENE/603/001/qingice003.bmp -14.498 0.684 0.138 sides=7 rough=0.025 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.079 0.03 | 0.099 0.079 | 0.059 0.129 | 0 0.148
+  lathe SCENE/603/001/qingice003.bmp 4.446 1.861 0.359 sides=7 rough=0.023 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.073 0.027 | 0.091 0.073 | 0.055 0.118 | 0 0.137
+  lathe SCENE/603/001/qingice003.bmp 11.264 3.591 0.967 sides=7 rough=0.019 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.061 0.023 | 0.076 0.061 | 0.046 0.099 | 0 0.114
+  lathe SCENE/603/001/qingice003.bmp -1.108 2.984 1.752 sides=7 rough=0.015 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.047 0.018 | 0.059 0.047 | 0.035 0.077 | 0 0.089
+  lathe SCENE/603/001/qingice003.bmp 5.727 3.072 0.828 sides=7 rough=0.02 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.063 0.024 | 0.079 0.063 | 0.048 0.103 | 0 0.119
+  lathe SCENE/603/001/qingice003.bmp -9.735 5.761 -8.635 sides=7 rough=0.014 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.044 0.017 | 0.055 0.044 | 0.033 0.072 | 0 0.083
+  lathe SCENE/603/001/qingice003.bmp -4.26 5.904 7.243 sides=7 rough=0.013 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.04 0.015 | 0.05 0.04 | 0.03 0.065 | 0 0.075
+  lathe SCENE/603/001/qingice003.bmp 1.138 4.639 -3.097 sides=7 rough=0.017 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.053 0.02 | 0.067 0.053 | 0.04 0.087 | 0 0.1
+  lathe SCENE/603/001/qingice003.bmp 7.246 0.734 -0.358 sides=7 rough=0.022 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.071 0.027 | 0.089 0.071 | 0.053 0.115 | 0 0.133
+  lathe SCENE/603/001/qingice003.bmp 0.998 0.79 -6.755 sides=7 rough=0.024 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.076 0.028 | 0.095 0.076 | 0.057 0.123 | 0 0.142
+  lathe SCENE/603/001/qingice003.bmp -4.578 4.269 -5.499 sides=7 rough=0.022 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.07 0.026 | 0.088 0.07 | 0.053 0.114 | 0 0.132
+  lathe SCENE/603/001/qingice003.bmp 0.566 6.749 2.968 sides=7 rough=0.015 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.047 0.017 | 0.058 0.047 | 0.035 0.076 | 0 0.087
+  lathe SCENE/603/001/qingice003.bmp 8.324 6.109 9.595 sides=7 rough=0.02 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.064 0.024 | 0.08 0.064 | 0.048 0.104 | 0 0.12
+  lathe SCENE/603/001/qingice003.bmp -7.106 5.32 -1.123 sides=7 rough=0.021 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.067 0.025 | 0.084 0.067 | 0.05 0.109 | 0 0.125
+  lathe SCENE/603/001/qingice003.bmp -0.163 1.034 -7.522 sides=7 rough=0.023 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.073 0.027 | 0.091 0.073 | 0.055 0.119 | 0 0.137
+  lathe SCENE/603/001/qingice003.bmp 10.966 3.177 -7.11 sides=7 rough=0.022 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.071 0.027 | 0.088 0.071 | 0.053 0.115 | 0 0.133
+  lathe SCENE/603/001/qingice003.bmp 11.516 4.422 -1.479 sides=7 rough=0.024 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.078 0.029 | 0.097 0.078 | 0.058 0.126 | 0 0.145
+  lathe SCENE/603/001/qingice003.bmp 10.893 0.989 2.532 sides=7 rough=0.023 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.075 0.028 | 0.094 0.075 | 0.056 0.122 | 0 0.141
+  lathe SCENE/603/001/qingice003.bmp -3.83 2.732 -2.673 sides=7 rough=0.022 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.07 0.026 | 0.087 0.07 | 0.052 0.113 | 0 0.131
+  lathe SCENE/603/001/qingice003.bmp -6.364 3.831 1.619 sides=7 rough=0.022 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.072 0.027 | 0.089 0.072 | 0.054 0.116 | 0 0.134
+  lathe SCENE/603/001/qingice003.bmp -0.898 2.449 1.846 sides=7 rough=0.015 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.049 0.018 | 0.061 0.049 | 0.037 0.079 | 0 0.091
+  lathe SCENE/603/001/qingice003.bmp 1.609 5.954 -3.373 sides=7 rough=0.018 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.058 0.022 | 0.073 0.058 | 0.044 0.095 | 0 0.11
+  lathe SCENE/603/001/qingice003.bmp -6.797 3.267 -9.663 sides=7 rough=0.023 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.073 0.027 | 0.091 0.073 | 0.055 0.118 | 0 0.136
+  lathe SCENE/603/001/qingice003.bmp 3.566 6.961 -3.439 sides=7 rough=0.021 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.066 0.025 | 0.083 0.066 | 0.05 0.108 | 0 0.124
+  lathe SCENE/603/001/qingice003.bmp 1.844 2.207 0.14 sides=7 rough=0.019 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.062 0.023 | 0.077 0.062 | 0.046 0.1 | 0 0.116
+  lathe SCENE/603/001/qingice003.bmp -1.109 2.052 2.741 sides=7 rough=0.017 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.053 0.02 | 0.067 0.053 | 0.04 0.087 | 0 0.1
+  lathe SCENE/603/001/qingice003.bmp -12.217 4.371 -1.801 sides=7 rough=0.021 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.067 0.025 | 0.084 0.067 | 0.051 0.11 | 0 0.126
+  lathe SCENE/603/001/qingice003.bmp 7.521 5.931 -6.974 sides=7 rough=0.02 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.066 0.025 | 0.082 0.066 | 0.049 0.106 | 0 0.123
+  lathe SCENE/603/001/qingice003.bmp 6.392 3.999 -1.826 sides=7 rough=0.015 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.049 0.019 | 0.062 0.049 | 0.037 0.08 | 0 0.093
+  lathe SCENE/603/001/qingice003.bmp 1.696 3.188 1.823 sides=7 rough=0.024 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.077 0.029 | 0.096 0.077 | 0.058 0.125 | 0 0.144
+  lathe SCENE/603/001/qingice003.bmp 0.376 1.952 -1.775 sides=7 rough=0.013 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.042 0.016 | 0.053 0.042 | 0.032 0.069 | 0 0.08
+  lathe SCENE/603/001/qingice003.bmp 5.538 6.702 11.783 sides=7 rough=0.022 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.071 0.026 | 0.088 0.071 | 0.053 0.115 | 0 0.132
+  lathe SCENE/603/001/qingice003.bmp -11.873 1.969 5.139 sides=7 rough=0.024 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.077 0.029 | 0.096 0.077 | 0.058 0.125 | 0 0.144
+  lathe SCENE/603/001/qingice003.bmp 3.669 0.836 1.462 sides=7 rough=0.016 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.051 0.019 | 0.064 0.051 | 0.039 0.083 | 0 0.096
+  lathe SCENE/603/001/qingice003.bmp -2.917 6.801 -9.426 sides=7 rough=0.024 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.077 0.029 | 0.096 0.077 | 0.058 0.125 | 0 0.144
+  lathe SCENE/603/001/qingice003.bmp -5.927 2.115 4.185 sides=7 rough=0.014 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.046 0.017 | 0.057 0.046 | 0.034 0.074 | 0 0.086
+  lathe SCENE/603/001/qingice003.bmp -3.801 5.976 -2.311 sides=7 rough=0.013 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.043 0.016 | 0.054 0.043 | 0.032 0.07 | 0 0.081
+  lathe SCENE/603/001/qingice003.bmp 5.059 5.369 -9.591 sides=7 rough=0.014 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.046 0.017 | 0.058 0.046 | 0.035 0.075 | 0 0.086
+  lathe SCENE/603/001/qingice003.bmp -2.16 4.463 1.061 sides=7 rough=0.019 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.062 0.023 | 0.077 0.062 | 0.046 0.1 | 0 0.115
+  lathe SCENE/603/001/qingice003.bmp 6.752 6.073 9.525 sides=7 rough=0.019 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.061 0.023 | 0.076 0.061 | 0.045 0.099 | 0 0.114
+  lathe SCENE/603/001/qingice003.bmp -8.282 2.508 0.893 sides=7 rough=0.02 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.063 0.024 | 0.079 0.063 | 0.047 0.103 | 0 0.119
+  lathe SCENE/603/001/qingice003.bmp 7.862 2.22 6.449 sides=7 rough=0.013 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.043 0.016 | 0.054 0.043 | 0.032 0.07 | 0 0.081
+  lathe SCENE/603/001/qingice003.bmp 2.261 2.12 -3.604 sides=7 rough=0.015 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.047 0.018 | 0.059 0.047 | 0.036 0.077 | 0 0.089
+  lathe SCENE/603/001/qingice003.bmp 9.789 0.871 0.916 sides=7 rough=0.016 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.052 0.019 | 0.064 0.052 | 0.039 0.084 | 0 0.097
+  lathe SCENE/603/001/qingice003.bmp 3.227 1.031 -4.212 sides=7 rough=0.024 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.077 0.029 | 0.097 0.077 | 0.058 0.126 | 0 0.145
+  lathe SCENE/603/001/qingice003.bmp -1.251 3.096 1.957 sides=7 rough=0.023 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.075 0.028 | 0.094 0.075 | 0.056 0.122 | 0 0.14
+  lathe SCENE/603/001/qingice003.bmp 10.515 2.463 0.348 sides=7 rough=0.014 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.045 0.017 | 0.056 0.045 | 0.034 0.073 | 0 0.084
+  lathe SCENE/603/001/qingice003.bmp -6.052 6.211 2.833 sides=7 rough=0.02 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.063 0.024 | 0.078 0.063 | 0.047 0.102 | 0 0.118
+  lathe SCENE/603/001/qingice003.bmp 3.84 4.049 -3.123 sides=7 rough=0.014 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.043 0.016 | 0.054 0.043 | 0.033 0.071 | 0 0.081
+  lathe SCENE/603/001/qingice003.bmp 0.904 5.701 -8.799 sides=7 rough=0.017 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.054 0.02 | 0.068 0.054 | 0.041 0.088 | 0 0.102
+  lathe SCENE/603/001/qingice003.bmp -12.301 3.845 3.516 sides=7 rough=0.019 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.062 0.023 | 0.078 0.062 | 0.047 0.101 | 0 0.117
+  lathe SCENE/603/001/qingice003.bmp -6.671 6.732 11.802 sides=7 rough=0.018 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.056 0.021 | 0.07 0.056 | 0.042 0.092 | 0 0.106
+  lathe SCENE/603/001/qingice003.bmp -3.039 3.629 4.012 sides=7 rough=0.022 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.071 0.027 | 0.088 0.071 | 0.053 0.115 | 0 0.133
+  lathe SCENE/603/001/qingice003.bmp 8.126 6.989 -7.419 sides=7 rough=0.022 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.069 0.026 | 0.086 0.069 | 0.052 0.112 | 0 0.129
+  lathe SCENE/603/001/qingice003.bmp -5.297 6.111 -7.277 sides=7 rough=0.016 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.05 0.019 | 0.062 0.05 | 0.037 0.081 | 0 0.094
+  lathe SCENE/603/001/qingice003.bmp -0.476 4.722 3.597 sides=7 rough=0.024 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.078 0.029 | 0.097 0.078 | 0.058 0.127 | 0 0.146
+  lathe SCENE/603/001/qingice003.bmp 1.702 1.056 -13.464 sides=7 rough=0.021 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.066 0.025 | 0.083 0.066 | 0.05 0.108 | 0 0.124
+  lathe SCENE/603/001/qingice003.bmp 9.912 1.365 -5.756 sides=7 rough=0.024 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.075 0.028 | 0.094 0.075 | 0.057 0.123 | 0 0.142
+  lathe SCENE/603/001/qingice003.bmp 0.103 2.68 -11.866 sides=7 rough=0.02 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.063 0.024 | 0.079 0.063 | 0.048 0.103 | 0 0.119
+  lathe SCENE/603/001/qingice003.bmp -1.077 2.287 -13.37 sides=7 rough=0.015 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.049 0.018 | 0.062 0.049 | 0.037 0.08 | 0 0.092
+  lathe SCENE/603/001/qingice003.bmp -5.148 5.692 -11.859 sides=7 rough=0.017 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.053 0.02 | 0.067 0.053 | 0.04 0.087 | 0 0.1
+  lathe SCENE/603/001/qingice003.bmp 2.726 6.462 -2.133 sides=7 rough=0.02 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.065 0.024 | 0.081 0.065 | 0.048 0.105 | 0 0.121
+  lathe SCENE/603/001/qingice003.bmp 0.868 6.407 9.948 sides=7 rough=0.021 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.066 0.025 | 0.083 0.066 | 0.05 0.108 | 0 0.125
+  lathe SCENE/603/001/qingice003.bmp 0.873 5.113 2.773 sides=7 rough=0.013 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.043 0.016 | 0.054 0.043 | 0.032 0.07 | 0 0.081
+  lathe SCENE/603/001/qingice003.bmp 0.348 1.258 5.104 sides=7 rough=0.016 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.051 0.019 | 0.064 0.051 | 0.038 0.083 | 0 0.096
+  lathe SCENE/603/001/qingice003.bmp -9.205 6.722 8.427 sides=7 rough=0.018 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.059 0.022 | 0.073 0.059 | 0.044 0.095 | 0 0.11
+  lathe SCENE/603/001/qingice003.bmp 0.419 1.977 -8.592 sides=7 rough=0.016 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.051 0.019 | 0.063 0.051 | 0.038 0.082 | 0 0.095
+  lathe SCENE/603/001/qingice003.bmp -0.06 4.744 3.782 sides=7 rough=0.024 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.078 0.029 | 0.098 0.078 | 0.059 0.127 | 0 0.147
+  lathe SCENE/603/001/qingice003.bmp 7.345 7.277 1.634 sides=7 rough=0.021 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.067 0.025 | 0.083 0.067 | 0.05 0.108 | 0 0.125
+  lathe SCENE/603/001/qingice003.bmp 3.054 3.049 -13.669 sides=7 rough=0.015 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.049 0.018 | 0.061 0.049 | 0.037 0.079 | 0 0.091
+  lathe SCENE/603/001/qingice003.bmp -1.029 0.777 1.838 sides=7 rough=0.02 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.065 0.024 | 0.081 0.065 | 0.049 0.106 | 0 0.122
+  lathe SCENE/603/001/qingice003.bmp 1.327 1.63 2.223 sides=7 rough=0.022 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.069 0.026 | 0.087 0.069 | 0.052 0.113 | 0 0.13
+  lathe SCENE/603/001/qingice003.bmp 5.198 3.366 -4.61 sides=7 rough=0.013 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.042 0.016 | 0.053 0.042 | 0.032 0.069 | 0 0.079
+  lathe SCENE/603/001/qingice003.bmp -5.671 2.161 -2.979 sides=7 rough=0.023 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.075 0.028 | 0.094 0.075 | 0.056 0.122 | 0 0.141
+  lathe SCENE/603/001/qingice003.bmp 3.196 0.689 -14.014 sides=7 rough=0.02 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.063 0.024 | 0.079 0.063 | 0.048 0.103 | 0 0.119
+  lathe SCENE/603/001/qingice003.bmp 2.42 1.824 3.582 sides=7 rough=0.017 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.056 0.021 | 0.07 0.056 | 0.042 0.09 | 0 0.104
+  lathe SCENE/603/001/qingice003.bmp -11.337 5.447 -7.717 sides=7 rough=0.02 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.065 0.024 | 0.081 0.065 | 0.048 0.105 | 0 0.121
+  lathe SCENE/603/001/qingice003.bmp -0.389 2.262 7.753 sides=7 rough=0.016 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.052 0.019 | 0.065 0.052 | 0.039 0.084 | 0 0.097
+  lathe SCENE/603/001/qingice003.bmp 1.098 3.755 1.771 sides=7 rough=0.016 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.05 0.019 | 0.062 0.05 | 0.037 0.081 | 0 0.094
+  lathe SCENE/603/001/qingice003.bmp -3.322 1.206 7.781 sides=7 rough=0.017 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.055 0.02 | 0.068 0.055 | 0.041 0.089 | 0 0.102
+  lathe SCENE/603/001/qingice003.bmp 4.112 2.83 0.498 sides=7 rough=0.013 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.043 0.016 | 0.053 0.043 | 0.032 0.069 | 0 0.08
+  lathe SCENE/603/001/qingice003.bmp -4.176 6.457 -7.972 sides=7 rough=0.015 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.049 0.018 | 0.061 0.049 | 0.037 0.079 | 0 0.091
+  lathe SCENE/603/001/qingice003.bmp -1.652 1.422 -7.451 sides=7 rough=0.022 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.072 0.027 | 0.09 0.072 | 0.054 0.117 | 0 0.135
+  lathe SCENE/603/001/qingice003.bmp 1.288 5.049 0.991 sides=7 rough=0.023 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.074 0.028 | 0.092 0.074 | 0.055 0.12 | 0 0.138
+  lathe SCENE/603/001/qingice003.bmp 0.124 4.626 -4.923 sides=7 rough=0.013 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.043 0.016 | 0.054 0.043 | 0.032 0.07 | 0 0.081
+  lathe SCENE/603/001/qingice003.bmp -2.486 3.759 1.452 sides=7 rough=0.023 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.073 0.028 | 0.092 0.073 | 0.055 0.119 | 0 0.138
+  lathe SCENE/603/001/qingice003.bmp 4.11 4.685 -7.842 sides=7 rough=0.017 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.055 0.021 | 0.069 0.055 | 0.042 0.09 | 0 0.104
+  lathe SCENE/603/001/qingice003.bmp 4.35 0.836 0.75 sides=7 rough=0.023 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.073 0.028 | 0.092 0.073 | 0.055 0.119 | 0 0.138
+  lathe SCENE/603/001/qingice003.bmp 3.983 6.031 -5.318 sides=7 rough=0.023 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.074 0.028 | 0.093 0.074 | 0.056 0.121 | 0 0.139
+  lathe SCENE/603/001/qingice003.bmp -6.769 3.977 -11.59 sides=7 rough=0.023 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.075 0.028 | 0.094 0.075 | 0.056 0.122 | 0 0.14
+  lathe SCENE/603/001/qingice003.bmp 0.328 4.578 -7.791 sides=7 rough=0.024 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.076 0.029 | 0.095 0.076 | 0.057 0.124 | 0 0.143
+  lathe SCENE/603/001/qingice003.bmp 1.274 7.161 -10.935 sides=7 rough=0.025 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.079 0.03 | 0.099 0.079 | 0.059 0.129 | 0 0.149
+  lathe SCENE/603/001/qingice003.bmp -5.469 7.494 4.626 sides=7 rough=0.019 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.06 0.022 | 0.074 0.06 | 0.045 0.097 | 0 0.112
+  lathe SCENE/603/001/qingice003.bmp -6.855 6.691 -7.433 sides=7 rough=0.014 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.045 0.017 | 0.057 0.045 | 0.034 0.074 | 0 0.085
+  lathe SCENE/603/001/qingice003.bmp -8.673 6.288 -1.327 sides=7 rough=0.015 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.048 0.018 | 0.06 0.048 | 0.036 0.078 | 0 0.09
+  lathe SCENE/603/001/qingice003.bmp 6.545 5.253 3.005 sides=7 rough=0.019 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.06 0.023 | 0.075 0.06 | 0.045 0.098 | 0 0.113
+  lathe SCENE/603/001/qingice003.bmp 9.346 6.91 -3.834 sides=7 rough=0.02 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.065 0.024 | 0.081 0.065 | 0.049 0.105 | 0 0.121
+  lathe SCENE/603/001/qingice003.bmp -14.083 7.386 0.577 sides=7 rough=0.022 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.072 0.027 | 0.09 0.072 | 0.054 0.116 | 0 0.134
+  lathe SCENE/603/001/qingice003.bmp 12.668 7.017 1.316 sides=7 rough=0.025 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.08 0.03 | 0.1 0.08 | 0.06 0.13 | 0 0.15
+  lathe SCENE/603/001/qingice003.bmp -6.934 4.585 -4.91 sides=7 rough=0.015 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.048 0.018 | 0.061 0.048 | 0.036 0.079 | 0 0.091
+  lathe SCENE/603/001/qingice003.bmp 2.421 5.75 9.561 sides=7 rough=0.02 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.064 0.024 | 0.081 0.064 | 0.048 0.105 | 0 0.121
+  lathe SCENE/603/001/qingice003.bmp 3.327 3.959 -3.189 sides=7 rough=0.014 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.046 0.017 | 0.057 0.046 | 0.034 0.075 | 0 0.086
+  lathe SCENE/603/001/qingice003.bmp 8.501 7.502 -0.755 sides=7 rough=0.015 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.047 0.018 | 0.058 0.047 | 0.035 0.076 | 0 0.088
+  lathe SCENE/603/001/qingice003.bmp -2.564 6.998 -10.537 sides=7 rough=0.013 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.041 0.015 | 0.051 0.041 | 0.031 0.067 | 0 0.077
+  lathe SCENE/603/001/qingice003.bmp 6.956 5.898 -7.214 sides=7 rough=0.019 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.06 0.022 | 0.075 0.06 | 0.045 0.097 | 0 0.112
+  lathe SCENE/603/001/qingice003.bmp -3.263 6.035 12.504 sides=7 rough=0.014 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.045 0.017 | 0.056 0.045 | 0.034 0.073 | 0 0.084
+  lathe SCENE/603/001/qingice003.bmp -0.292 5.336 -10.191 sides=7 rough=0.013 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.04 0.015 | 0.05 0.04 | 0.03 0.065 | 0 0.076
+  lathe SCENE/603/001/qingice003.bmp 5.509 0.833 11.853 sides=7 rough=0.023 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.073 0.027 | 0.091 0.073 | 0.055 0.118 | 0 0.136
+  lathe SCENE/603/001/qingice003.bmp 0.553 6.623 -2.335 sides=7 rough=0.021 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.068 0.025 | 0.085 0.068 | 0.051 0.11 | 0 0.127
+  lathe SCENE/603/001/qingice003.bmp 11.158 3.254 -5.371 sides=7 rough=0.023 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.073 0.028 | 0.092 0.073 | 0.055 0.119 | 0 0.138
+  lathe SCENE/603/001/qingice003.bmp -9.092 6.075 -10.433 sides=7 rough=0.014 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.044 0.017 | 0.055 0.044 | 0.033 0.072 | 0 0.083
+  lathe SCENE/603/001/qingice003.bmp 1.838 4.067 -7.436 sides=7 rough=0.013 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.041 0.015 | 0.051 0.041 | 0.031 0.066 | 0 0.077
+  lathe SCENE/603/001/qingice003.bmp 11.854 1.369 4.568 sides=7 rough=0.017 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.054 0.02 | 0.068 0.054 | 0.041 0.088 | 0 0.102
+  lathe SCENE/603/001/qingice003.bmp -8.511 5.88 3.682 sides=7 rough=0.023 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.075 0.028 | 0.094 0.075 | 0.056 0.122 | 0 0.141
+  lathe SCENE/603/001/qingice003.bmp 2.717 3.681 4.185 sides=7 rough=0.022 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.071 0.026 | 0.088 0.071 | 0.053 0.115 | 0 0.132
+  lathe SCENE/603/001/qingice003.bmp -5.507 5.835 -10.684 sides=7 rough=0.023 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.073 0.028 | 0.092 0.073 | 0.055 0.119 | 0 0.138
+  lathe SCENE/603/001/qingice003.bmp 1.973 7.179 10.034 sides=7 rough=0.019 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.06 0.023 | 0.075 0.06 | 0.045 0.098 | 0 0.113
+  lathe SCENE/603/001/qingice003.bmp 4.106 2.102 -0.231 sides=7 rough=0.023 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.073 0.027 | 0.091 0.073 | 0.055 0.119 | 0 0.137
+  lathe SCENE/603/001/qingice003.bmp 4.99 4.757 8.927 sides=7 rough=0.017 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.054 0.02 | 0.068 0.054 | 0.041 0.088 | 0 0.102
+  lathe SCENE/603/001/qingice003.bmp -1.744 7.207 -6.98 sides=7 rough=0.021 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.068 0.026 | 0.085 0.068 | 0.051 0.111 | 0 0.128
+  lathe SCENE/603/001/qingice003.bmp 2.273 5.282 -10.304 sides=7 rough=0.023 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.073 0.027 | 0.091 0.073 | 0.055 0.119 | 0 0.137
+  lathe SCENE/603/001/qingice003.bmp -10.792 0.698 2.622 sides=7 rough=0.018 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.058 0.022 | 0.073 0.058 | 0.044 0.095 | 0 0.109
+  lathe SCENE/603/001/qingice003.bmp 7.054 3.022 2.898 sides=7 rough=0.02 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.063 0.024 | 0.079 0.063 | 0.048 0.103 | 0 0.119
+  lathe SCENE/603/001/qingice003.bmp -5.308 3.243 -0.358 sides=7 rough=0.015 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.048 0.018 | 0.06 0.048 | 0.036 0.078 | 0 0.089
+  lathe SCENE/603/001/qingice003.bmp -7.952 6.861 -0.281 sides=7 rough=0.015 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.049 0.018 | 0.061 0.049 | 0.036 0.079 | 0 0.091
+  lathe SCENE/603/001/qingice003.bmp 2.029 4.381 -12.788 sides=7 rough=0.019 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.06 0.022 | 0.075 0.06 | 0.045 0.097 | 0 0.112
+  lathe SCENE/603/001/qingice003.bmp 3.798 5.651 -8.366 sides=7 rough=0.014 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.046 0.017 | 0.057 0.046 | 0.034 0.075 | 0 0.086
+  lathe SCENE/603/001/qingice003.bmp 12.028 4.12 5.955 sides=7 rough=0.023 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.074 0.028 | 0.092 0.074 | 0.055 0.12 | 0 0.139
+  lathe SCENE/603/001/qingice003.bmp -11.298 1.325 -1.26 sides=7 rough=0.024 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.076 0.028 | 0.095 0.076 | 0.057 0.123 | 0 0.142
+  lathe SCENE/603/001/qingice003.bmp -9.099 2.672 9.926 sides=7 rough=0.024 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.077 0.029 | 0.097 0.077 | 0.058 0.126 | 0 0.145
+  lathe SCENE/603/001/qingice003.bmp -13.07 3.099 3.246 sides=7 rough=0.024 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.075 0.028 | 0.094 0.075 | 0.057 0.123 | 0 0.141
+  lathe SCENE/603/001/qingice003.bmp -2.927 1.064 -4.553 sides=7 rough=0.016 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.05 0.019 | 0.062 0.05 | 0.037 0.081 | 0 0.094
+  lathe SCENE/603/001/qingice003.bmp -4.811 5.387 -7.095 sides=7 rough=0.018 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.057 0.021 | 0.072 0.057 | 0.043 0.093 | 0 0.107
+  lathe SCENE/603/001/qingice003.bmp -9.392 5.991 7.124 sides=7 rough=0.021 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.068 0.025 | 0.085 0.068 | 0.051 0.11 | 0 0.127
+  lathe SCENE/603/001/qingice003.bmp 3.502 1.667 11.839 sides=7 rough=0.024 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.078 0.029 | 0.098 0.078 | 0.059 0.127 | 0 0.146
+  lathe SCENE/603/001/qingice003.bmp -0.759 1.402 5.482 sides=7 rough=0.013 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.043 0.016 | 0.054 0.043 | 0.032 0.07 | 0 0.081
+  lathe SCENE/603/001/qingice003.bmp -2.345 0.964 -0.698 sides=7 rough=0.024 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.076 0.029 | 0.095 0.076 | 0.057 0.124 | 0 0.143
+  lathe SCENE/603/001/qingice003.bmp -9.724 6.816 -10.776 sides=7 rough=0.02 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.063 0.024 | 0.079 0.063 | 0.048 0.103 | 0 0.119
+  lathe SCENE/603/001/qingice003.bmp 10.45 3.228 6.385 sides=7 rough=0.024 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.077 0.029 | 0.096 0.077 | 0.058 0.125 | 0 0.145
+  lathe SCENE/603/001/qingice003.bmp 11.6 3.876 -2.639 sides=7 rough=0.015 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.047 0.018 | 0.059 0.047 | 0.035 0.076 | 0 0.088
+  lathe SCENE/603/001/qingice003.bmp -3.194 6.256 14.239 sides=7 rough=0.017 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.054 0.02 | 0.067 0.054 | 0.04 0.087 | 0 0.101
+  lathe SCENE/603/001/qingice003.bmp -6.119 5.376 10.998 sides=7 rough=0.014 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.046 0.017 | 0.057 0.046 | 0.034 0.074 | 0 0.085
+  lathe SCENE/603/001/qingice003.bmp -0.881 1.397 -3.536 sides=7 rough=0.013 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.041 0.015 | 0.051 0.041 | 0.031 0.066 | 0 0.077
+  lathe SCENE/603/001/qingice003.bmp 4.447 7.025 1.62 sides=7 rough=0.018 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.059 0.022 | 0.074 0.059 | 0.044 0.096 | 0 0.111
+  lathe SCENE/603/001/qingice003.bmp -3.632 2.327 -2.143 sides=7 rough=0.016 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.052 0.019 | 0.065 0.052 | 0.039 0.084 | 0 0.097
+  lathe SCENE/603/001/qingice003.bmp 9.603 3.627 -4.719 sides=7 rough=0.016 metres=0.4 glow=0.45 tint=1.0,1.0,0.97 block=no : 0 0 | 0.05 0.019 | 0.063 0.05 | 0.038 0.081 | 0 0.094
+end
+set drifts 1.6 8.4 turn=0
+  lathe SCENE/603/001/qingice003.bmp -4.198 -0.03 -0.852 sides=8 rough=0.021 metres=1.6 turn=0 tint=0.92,0.92,0.89 block=no : 0.062 0 | 0.043 0.035 | 0.019 0.067 | 0 0.069
+  lathe SCENE/603/001/qingice003.bmp -4.586 -0.03 -0.65 sides=8 rough=0.023 metres=1.6 turn=73 tint=0.92,0.92,0.89 block=no : 0.068 0 | 0.048 0.021 | 0.02 0.036 | 0 0.038
+  lathe SCENE/603/001/qingice003.bmp -4.594 -0.03 -1.235 sides=8 rough=0.013 metres=1.6 turn=146 tint=0.92,0.92,0.89 block=no : 0.038 0 | 0.027 0.024 | 0.011 0.044 | 0 0.046
+  lathe SCENE/603/001/qingice003.bmp -4.136 -0.03 -0.943 sides=8 rough=0.035 metres=1.6 turn=219 tint=0.92,0.92,0.89 block=no : 0.103 0 | 0.072 0.035 | 0.031 0.068 | 0 0.07
+  lathe SCENE/603/001/qingice003.bmp -3.952 -0.03 -0.955 sides=8 rough=0.036 metres=1.6 turn=292 tint=0.92,0.92,0.89 block=no : 0.107 0 | 0.075 0.027 | 0.032 0.048 | 0 0.05
+  lathe SCENE/603/001/qingice003.bmp -4.194 -0.03 -0.753 sides=8 rough=0.02 metres=1.6 turn=365 tint=0.92,0.92,0.89 block=no : 0.06 0 | 0.042 0.03 | 0.018 0.055 | 0 0.057
+  lathe SCENE/603/001/qingice003.bmp -4.563 -0.03 -0.885 sides=8 rough=0.036 metres=1.6 turn=438 tint=0.92,0.92,0.89 block=no : 0.105 0 | 0.074 0.032 | 0.032 0.06 | 0 0.062
+  lathe SCENE/603/001/qingice003.bmp -4.548 -0.03 -0.701 sides=8 rough=0.014 metres=1.6 turn=511 tint=0.92,0.92,0.89 block=no : 0.04 0 | 0.028 0.025 | 0.012 0.045 | 0 0.047
+  lathe SCENE/603/001/qingice003.bmp -4.61 -0.03 -0.679 sides=8 rough=0.018 metres=1.6 turn=584 tint=0.92,0.92,0.89 block=no : 0.053 0 | 0.037 0.022 | 0.016 0.038 | 0 0.04
+  lathe SCENE/603/001/qingice003.bmp -7.009 -0.03 0.03 sides=8 rough=0.029 metres=1.6 turn=40 tint=0.92,0.92,0.89 block=no : 0.085 0 | 0.06 0.056 | 0.026 0.114 | 0 0.116
+  lathe SCENE/603/001/qingice003.bmp -6.865 -0.03 0.051 sides=8 rough=0.024 metres=1.6 turn=113 tint=0.92,0.92,0.89 block=no : 0.071 0 | 0.05 0.046 | 0.021 0.092 | 0 0.094
+  lathe SCENE/603/001/qingice003.bmp -6.738 -0.03 -0.148 sides=8 rough=0.013 metres=1.6 turn=186 tint=0.92,0.92,0.89 block=no : 0.038 0 | 0.027 0.024 | 0.011 0.043 | 0 0.045
+  lathe SCENE/603/001/qingice003.bmp -6.945 -0.03 -0.204 sides=8 rough=0.014 metres=1.6 turn=259 tint=0.92,0.92,0.89 block=no : 0.042 0 | 0.029 0.028 | 0.013 0.052 | 0 0.054
+  lathe SCENE/603/001/qingice003.bmp -6.904 -0.03 -0.104 sides=8 rough=0.026 metres=1.6 turn=332 tint=0.92,0.92,0.89 block=no : 0.076 0 | 0.054 0.038 | 0.023 0.074 | 0 0.076
+  lathe SCENE/603/001/qingice003.bmp -6.796 -0.03 -0.163 sides=8 rough=0.011 metres=1.6 turn=405 tint=0.92,0.92,0.89 block=no : 0.032 0 | 0.022 0.027 | 0.01 0.048 | 0 0.05
+  lathe SCENE/603/001/qingice003.bmp -7.118 -0.03 0.211 sides=8 rough=0.03 metres=1.6 turn=478 tint=0.92,0.92,0.89 block=no : 0.089 0 | 0.062 0.041 | 0.027 0.081 | 0 0.083
+  lathe SCENE/603/001/qingice003.bmp -7.015 -0.03 -0.066 sides=8 rough=0.026 metres=1.6 turn=551 tint=0.92,0.92,0.89 block=no : 0.076 0 | 0.053 0.045 | 0.023 0.089 | 0 0.091
+  lathe SCENE/603/001/qingice003.bmp -6.077 -0.03 8.947 sides=8 rough=0.047 metres=1.6 turn=80 tint=0.92,0.92,0.89 block=no : 0.139 0 | 0.097 0.044 | 0.042 0.087 | 0 0.089
+  lathe SCENE/603/001/qingice003.bmp -5.737 -0.03 9.307 sides=8 rough=0.026 metres=1.6 turn=153 tint=0.92,0.92,0.89 block=no : 0.078 0 | 0.054 0.062 | 0.023 0.127 | 0 0.129
+  lathe SCENE/603/001/qingice003.bmp -6.446 -0.03 8.926 sides=8 rough=0.015 metres=1.6 turn=226 tint=0.92,0.92,0.89 block=no : 0.043 0 | 0.03 0.025 | 0.013 0.045 | 0 0.047
+  lathe SCENE/603/001/qingice003.bmp -5.547 -0.03 9.246 sides=8 rough=0.054 metres=1.6 turn=299 tint=0.92,0.92,0.89 block=no : 0.16 0 | 0.112 0.053 | 0.048 0.106 | 0 0.108
+  lathe SCENE/603/001/qingice003.bmp -6.309 -0.03 9.334 sides=8 rough=0.039 metres=1.6 turn=372 tint=0.92,0.92,0.89 block=no : 0.114 0 | 0.08 0.039 | 0.034 0.076 | 0 0.078
+  lathe SCENE/603/001/qingice003.bmp -5.231 -0.03 8.946 sides=8 rough=0.028 metres=1.6 turn=445 tint=0.92,0.92,0.89 block=no : 0.081 0 | 0.057 0.026 | 0.024 0.048 | 0 0.05
+  lathe SCENE/603/001/qingice003.bmp -5.785 -0.03 9.776 sides=8 rough=0.038 metres=1.6 turn=518 tint=0.92,0.92,0.89 block=no : 0.111 0 | 0.078 0.027 | 0.033 0.049 | 0 0.051
+  lathe SCENE/603/001/qingice003.bmp -5.71 -0.03 9.388 sides=8 rough=0.043 metres=1.6 turn=591 tint=0.92,0.92,0.89 block=no : 0.125 0 | 0.088 0.056 | 0.038 0.113 | 0 0.115
+  lathe SCENE/603/001/qingice003.bmp -5.552 -0.03 9.586 sides=8 rough=0.038 metres=1.6 turn=664 tint=0.92,0.92,0.89 block=no : 0.111 0 | 0.078 0.037 | 0.033 0.071 | 0 0.073
+  lathe SCENE/603/001/qingice003.bmp -6.174 -0.03 9.385 sides=8 rough=0.032 metres=1.6 turn=737 tint=0.92,0.92,0.89 block=no : 0.093 0 | 0.065 0.046 | 0.028 0.091 | 0 0.093
+  lathe SCENE/603/001/qingice003.bmp -1.795 -0.03 2.783 sides=8 rough=0.038 metres=1.6 turn=120 tint=0.92,0.92,0.89 block=no : 0.111 0 | 0.078 0.045 | 0.033 0.089 | 0 0.091
+  lathe SCENE/603/001/qingice003.bmp -1.292 -0.03 2.309 sides=8 rough=0.014 metres=1.6 turn=193 tint=0.92,0.92,0.89 block=no : 0.042 0 | 0.03 0.03 | 0.013 0.057 | 0 0.059
+  lathe SCENE/603/001/qingice003.bmp -1.542 -0.03 2.527 sides=8 rough=0.043 metres=1.6 turn=266 tint=0.92,0.92,0.89 block=no : 0.127 0 | 0.089 0.054 | 0.038 0.109 | 0 0.111
+  lathe SCENE/603/001/qingice003.bmp -1.486 -0.03 2.194 sides=8 rough=0.034 metres=1.6 turn=339 tint=0.92,0.92,0.89 block=no : 0.099 0 | 0.069 0.026 | 0.03 0.046 | 0 0.048
+  lathe SCENE/603/001/qingice003.bmp -1.461 -0.03 2.895 sides=8 rough=0.024 metres=1.6 turn=412 tint=0.92,0.92,0.89 block=no : 0.071 0 | 0.05 0.042 | 0.021 0.084 | 0 0.086
+  lathe SCENE/603/001/qingice003.bmp -1.822 -0.03 3.025 sides=8 rough=0.03 metres=1.6 turn=485 tint=0.92,0.92,0.89 block=no : 0.088 0 | 0.062 0.028 | 0.026 0.051 | 0 0.053
+  lathe SCENE/603/001/qingice003.bmp -1.574 -0.03 2.9 sides=8 rough=0.019 metres=1.6 turn=558 tint=0.92,0.92,0.89 block=no : 0.056 0 | 0.039 0.043 | 0.017 0.085 | 0 0.087
+  lathe SCENE/603/001/qingice003.bmp -1.543 -0.03 2.191 sides=8 rough=0.019 metres=1.6 turn=631 tint=0.92,0.92,0.89 block=no : 0.057 0 | 0.04 0.026 | 0.017 0.046 | 0 0.048
+  lathe SCENE/603/001/qingice003.bmp -1.502 -0.03 2.267 sides=8 rough=0.036 metres=1.6 turn=704 tint=0.92,0.92,0.89 block=no : 0.106 0 | 0.074 0.032 | 0.032 0.06 | 0 0.062
+  lathe SCENE/603/001/qingice003.bmp 1.463 -0.03 -3.417 sides=8 rough=0.036 metres=1.6 turn=160 tint=0.92,0.92,0.89 block=no : 0.106 0 | 0.074 0.022 | 0.032 0.038 | 0 0.04
+  lathe SCENE/603/001/qingice003.bmp 0.233 -0.03 -1.7 sides=8 rough=0.038 metres=1.6 turn=233 tint=0.92,0.92,0.89 block=no : 0.111 0 | 0.078 0.024 | 0.033 0.042 | 0 0.044
+  lathe SCENE/603/001/qingice003.bmp 0.482 -0.03 -2.008 sides=8 rough=0.049 metres=1.6 turn=306 tint=0.92,0.92,0.89 block=no : 0.144 0 | 0.101 0.035 | 0.043 0.066 | 0 0.068
+  lathe SCENE/603/001/qingice003.bmp 0.666 -0.03 -3.67 sides=8 rough=0.04 metres=1.6 turn=379 tint=0.92,0.92,0.89 block=no : 0.119 0 | 0.083 0.026 | 0.036 0.047 | 0 0.049
+  lathe SCENE/603/001/qingice003.bmp -0.541 -0.03 -3.241 sides=8 rough=0.038 metres=1.6 turn=452 tint=0.92,0.92,0.89 block=no : 0.111 0 | 0.078 0.028 | 0.033 0.051 | 0 0.053
+  lathe SCENE/603/001/qingice003.bmp 0.846 -0.03 -2.454 sides=8 rough=0.059 metres=1.6 turn=525 tint=0.92,0.92,0.89 block=no : 0.172 0 | 0.121 0.044 | 0.052 0.087 | 0 0.089
+  lathe SCENE/603/001/qingice003.bmp 0.452 -0.03 -3.66 sides=8 rough=0.042 metres=1.6 turn=598 tint=0.92,0.92,0.89 block=no : 0.122 0 | 0.085 0.027 | 0.037 0.05 | 0 0.052
+  lathe SCENE/603/001/qingice003.bmp -0.692 -0.03 -2.691 sides=8 rough=0.043 metres=1.6 turn=671 tint=0.92,0.92,0.89 block=no : 0.128 0 | 0.09 0.029 | 0.038 0.054 | 0 0.056
+  lathe SCENE/603/001/qingice003.bmp 1.298 -0.03 -3.469 sides=8 rough=0.028 metres=1.6 turn=744 tint=0.92,0.92,0.89 block=no : 0.083 0 | 0.058 0.024 | 0.025 0.043 | 0 0.045
+  lathe SCENE/603/001/qingice003.bmp 0.675 -0.03 -3.607 sides=8 rough=0.042 metres=1.6 turn=817 tint=0.92,0.92,0.89 block=no : 0.125 0 | 0.087 0.028 | 0.037 0.052 | 0 0.054
+  lathe SCENE/603/001/qingice003.bmp 1.012 -0.03 -1.856 sides=8 rough=0.039 metres=1.6 turn=890 tint=0.92,0.92,0.89 block=no : 0.115 0 | 0.081 0.025 | 0.035 0.045 | 0 0.047
+  lathe SCENE/603/001/qingice003.bmp 0.575 -0.03 -3.595 sides=8 rough=0.035 metres=1.6 turn=963 tint=0.92,0.92,0.89 block=no : 0.102 0 | 0.072 0.029 | 0.031 0.054 | 0 0.056
+  lathe SCENE/603/001/qingice003.bmp -0.305 -0.03 -3.563 sides=8 rough=0.039 metres=1.6 turn=1036 tint=0.92,0.92,0.89 block=no : 0.114 0 | 0.08 0.025 | 0.034 0.044 | 0 0.046
+  lathe SCENE/603/001/qingice003.bmp 0.952 -0.03 -2.827 sides=8 rough=0.053 metres=1.6 turn=1109 tint=0.92,0.92,0.89 block=no : 0.157 0 | 0.11 0.044 | 0.047 0.087 | 0 0.089
+  lathe SCENE/603/001/qingice003.bmp -0.003 -0.03 -3.494 sides=8 rough=0.045 metres=1.6 turn=1182 tint=0.92,0.92,0.89 block=no : 0.132 0 | 0.093 0.031 | 0.04 0.058 | 0 0.06
+  lathe SCENE/603/001/qingice003.bmp 4.109 -0.03 3.187 sides=8 rough=0.026 metres=1.6 turn=200 tint=0.92,0.92,0.89 block=no : 0.076 0 | 0.053 0.02 | 0.023 0.033 | 0 0.035
+  lathe SCENE/603/001/qingice003.bmp 4.024 -0.03 3.872 sides=8 rough=0.033 metres=1.6 turn=273 tint=0.92,0.92,0.89 block=no : 0.096 0 | 0.067 0.025 | 0.029 0.045 | 0 0.047
+  lathe SCENE/603/001/qingice003.bmp 3.321 -0.03 3.831 sides=8 rough=0.07 metres=1.6 turn=346 tint=0.92,0.92,0.89 block=no : 0.205 0 | 0.143 0.037 | 0.061 0.071 | 0 0.073
+  lathe SCENE/603/001/qingice003.bmp 3.025 -0.03 2.964 sides=8 rough=0.043 metres=1.6 turn=419 tint=0.92,0.92,0.89 block=no : 0.127 0 | 0.089 0.022 | 0.038 0.038 | 0 0.04
+  lathe SCENE/603/001/qingice003.bmp 2.857 -0.03 3.211 sides=8 rough=0.05 metres=1.6 turn=492 tint=0.92,0.92,0.89 block=no : 0.148 0 | 0.104 0.026 | 0.044 0.047 | 0 0.049
+  lathe SCENE/603/001/qingice003.bmp 4.109 -0.03 3.446 sides=8 rough=0.044 metres=1.6 turn=565 tint=0.92,0.92,0.89 block=no : 0.131 0 | 0.091 0.023 | 0.039 0.039 | 0 0.041
+  lathe SCENE/603/001/qingice003.bmp 3.19 -0.03 3.576 sides=8 rough=0.068 metres=1.6 turn=638 tint=0.92,0.92,0.89 block=no : 0.2 0 | 0.14 0.036 | 0.06 0.069 | 0 0.071
+  lathe SCENE/603/001/qingice003.bmp 3.135 -0.03 3.638 sides=8 rough=0.069 metres=1.6 turn=711 tint=0.92,0.92,0.89 block=no : 0.204 0 | 0.143 0.037 | 0.061 0.071 | 0 0.073
+  lathe SCENE/603/001/qingice003.bmp 4.412 -0.03 3.68 sides=8 rough=0.036 metres=1.6 turn=784 tint=0.92,0.92,0.89 block=no : 0.107 0 | 0.075 0.018 | 0.032 0.03 | 0 0.032
+  lathe SCENE/603/001/qingice003.bmp 2.157 -0.03 3.702 sides=8 rough=0.04 metres=1.6 turn=857 tint=0.92,0.92,0.89 block=no : 0.118 0 | 0.082 0.02 | 0.035 0.034 | 0 0.036
+  lathe SCENE/603/001/qingice003.bmp 2.702 -0.03 3.065 sides=8 rough=0.036 metres=1.6 turn=930 tint=0.92,0.92,0.89 block=no : 0.106 0 | 0.074 0.022 | 0.032 0.037 | 0 0.039
+  lathe SCENE/603/001/qingice003.bmp 4.116 -0.03 4.162 sides=8 rough=0.042 metres=1.6 turn=1003 tint=0.92,0.92,0.89 block=no : 0.122 0 | 0.086 0.021 | 0.037 0.036 | 0 0.038
+  lathe SCENE/603/001/qingice003.bmp 3.566 -0.03 3.603 sides=8 rough=0.063 metres=1.6 turn=1076 tint=0.92,0.92,0.89 block=no : 0.184 0 | 0.129 0.033 | 0.055 0.063 | 0 0.065
+  lathe SCENE/603/001/qingice003.bmp 3.208 -0.03 4.234 sides=8 rough=0.054 metres=1.6 turn=1149 tint=0.92,0.92,0.89 block=no : 0.16 0 | 0.112 0.028 | 0.048 0.052 | 0 0.054
+  lathe SCENE/603/001/qingice003.bmp 6.991 -0.03 -4.957 sides=8 rough=0.023 metres=1.6 turn=240 tint=0.92,0.92,0.89 block=no : 0.068 0 | 0.047 0.024 | 0.02 0.042 | 0 0.044
+  lathe SCENE/603/001/qingice003.bmp 6.453 -0.03 -5.031 sides=8 rough=0.039 metres=1.6 turn=313 tint=0.92,0.92,0.89 block=no : 0.114 0 | 0.08 0.02 | 0.034 0.033 | 0 0.035
+  lathe SCENE/603/001/qingice003.bmp 7.365 -0.03 -4.995 sides=8 rough=0.038 metres=1.6 turn=386 tint=0.92,0.92,0.89 block=no : 0.111 0 | 0.078 0.019 | 0.033 0.031 | 0 0.033
+  lathe SCENE/603/001/qingice003.bmp 7.563 -0.03 -4.172 sides=8 rough=0.027 metres=1.6 turn=459 tint=0.92,0.92,0.89 block=no : 0.081 0 | 0.056 0.021 | 0.024 0.035 | 0 0.037
+  lathe SCENE/603/001/qingice003.bmp 7.372 -0.03 -4.474 sides=8 rough=0.052 metres=1.6 turn=532 tint=0.92,0.92,0.89 block=no : 0.153 0 | 0.107 0.027 | 0.046 0.049 | 0 0.051
+  lathe SCENE/603/001/qingice003.bmp 7.525 -0.03 -4.699 sides=8 rough=0.022 metres=1.6 turn=605 tint=0.92,0.92,0.89 block=no : 0.064 0 | 0.045 0.021 | 0.019 0.037 | 0 0.039
+  lathe SCENE/603/001/qingice003.bmp 6.954 -0.03 -3.985 sides=8 rough=0.038 metres=1.6 turn=678 tint=0.92,0.92,0.89 block=no : 0.111 0 | 0.078 0.026 | 0.033 0.047 | 0 0.049
+  lathe SCENE/603/001/qingice003.bmp 6.066 -0.03 -4.478 sides=8 rough=0.042 metres=1.6 turn=751 tint=0.92,0.92,0.89 block=no : 0.122 0 | 0.086 0.021 | 0.037 0.036 | 0 0.038
+  lathe SCENE/603/001/qingice003.bmp 6.486 -0.03 -4.365 sides=8 rough=0.054 metres=1.6 turn=824 tint=0.92,0.92,0.89 block=no : 0.159 0 | 0.111 0.031 | 0.048 0.058 | 0 0.06
+  lathe SCENE/603/001/qingice003.bmp 6.298 -0.03 -4.919 sides=8 rough=0.024 metres=1.6 turn=897 tint=0.92,0.92,0.89 block=no : 0.07 0 | 0.049 0.02 | 0.021 0.034 | 0 0.036
+  lathe SCENE/603/001/qingice003.bmp 6.255 -0.03 -4.714 sides=8 rough=0.039 metres=1.6 turn=970 tint=0.92,0.92,0.89 block=no : 0.113 0 | 0.079 0.023 | 0.034 0.041 | 0 0.043
+  lathe SCENE/603/001/qingice003.bmp -5.52 -0.03 -3.988 sides=8 rough=0.028 metres=1.6 turn=280 tint=0.92,0.92,0.89 block=no : 0.082 0 | 0.057 0.039 | 0.025 0.076 | 0 0.078
+  lathe SCENE/603/001/qingice003.bmp -6.288 -0.03 -4.086 sides=8 rough=0.019 metres=1.6 turn=353 tint=0.92,0.92,0.89 block=no : 0.055 0 | 0.038 0.023 | 0.016 0.04 | 0 0.042
+  lathe SCENE/603/001/qingice003.bmp -5.369 -0.03 -4.323 sides=8 rough=0.027 metres=1.6 turn=426 tint=0.92,0.92,0.89 block=no : 0.079 0 | 0.055 0.022 | 0.024 0.039 | 0 0.041
+  lathe SCENE/603/001/qingice003.bmp -5.697 -0.03 -4.243 sides=8 rough=0.021 metres=1.6 turn=499 tint=0.92,0.92,0.89 block=no : 0.061 0 | 0.043 0.037 | 0.018 0.071 | 0 0.073
+  lathe SCENE/603/001/qingice003.bmp -5.867 -0.03 -4.184 sides=8 rough=0.046 metres=1.6 turn=572 tint=0.92,0.92,0.89 block=no : 0.135 0 | 0.094 0.04 | 0.04 0.078 | 0 0.08
+  lathe SCENE/603/001/qingice003.bmp -5.274 -0.03 -3.861 sides=8 rough=0.024 metres=1.6 turn=645 tint=0.92,0.92,0.89 block=no : 0.071 0 | 0.049 0.023 | 0.021 0.041 | 0 0.043
+  lathe SCENE/603/001/qingice003.bmp -6.038 -0.03 -3.781 sides=8 rough=0.034 metres=1.6 turn=718 tint=0.92,0.92,0.89 block=no : 0.101 0 | 0.071 0.03 | 0.03 0.056 | 0 0.058
+  lathe SCENE/603/001/qingice003.bmp -6.256 -0.03 -4.139 sides=8 rough=0.012 metres=1.6 turn=791 tint=0.92,0.92,0.89 block=no : 0.037 0 | 0.026 0.024 | 0.011 0.042 | 0 0.044
+  lathe SCENE/603/001/qingice003.bmp -5.303 -0.03 -3.888 sides=8 rough=0.032 metres=1.6 turn=864 tint=0.92,0.92,0.89 block=no : 0.093 0 | 0.065 0.025 | 0.028 0.045 | 0 0.047
+  lathe SCENE/603/001/qingice003.bmp 3.282 -0.03 -5.904 sides=8 rough=0.024 metres=1.6 turn=320 tint=0.92,0.92,0.89 block=no : 0.071 0 | 0.05 0.023 | 0.021 0.04 | 0 0.042
+  lathe SCENE/603/001/qingice003.bmp 3.369 -0.03 -6.021 sides=8 rough=0.049 metres=1.6 turn=393 tint=0.92,0.92,0.89 block=no : 0.144 0 | 0.101 0.025 | 0.043 0.045 | 0 0.047
+  lathe SCENE/603/001/qingice003.bmp 3.562 -0.03 -5.917 sides=8 rough=0.041 metres=1.6 turn=466 tint=0.92,0.92,0.89 block=no : 0.12 0 | 0.084 0.021 | 0.036 0.035 | 0 0.037
+  lathe SCENE/603/001/qingice003.bmp 2.246 -0.03 -6.326 sides=8 rough=0.039 metres=1.6 turn=539 tint=0.92,0.92,0.89 block=no : 0.116 0 | 0.081 0.02 | 0.035 0.034 | 0 0.036
+  lathe SCENE/603/001/qingice003.bmp 2.96 -0.03 -6.503 sides=8 rough=0.069 metres=1.6 turn=612 tint=0.92,0.92,0.89 block=no : 0.203 0 | 0.142 0.037 | 0.061 0.071 | 0 0.073
+  lathe SCENE/603/001/qingice003.bmp 2.977 -0.03 -5.805 sides=8 rough=0.037 metres=1.6 turn=685 tint=0.92,0.92,0.89 block=no : 0.11 0 | 0.077 0.02 | 0.033 0.035 | 0 0.037
+  lathe SCENE/603/001/qingice003.bmp 2.859 -0.03 -7.252 sides=8 rough=0.036 metres=1.6 turn=758 tint=0.92,0.92,0.89 block=no : 0.105 0 | 0.074 0.018 | 0.032 0.029 | 0 0.031
+  lathe SCENE/603/001/qingice003.bmp 2.592 -0.03 -6.161 sides=8 rough=0.039 metres=1.6 turn=831 tint=0.92,0.92,0.89 block=no : 0.114 0 | 0.08 0.025 | 0.034 0.045 | 0 0.047
+  lathe SCENE/603/001/qingice003.bmp 3.162 -0.03 -5.932 sides=8 rough=0.047 metres=1.6 turn=904 tint=0.92,0.92,0.89 block=no : 0.137 0 | 0.096 0.024 | 0.041 0.043 | 0 0.045
+  lathe SCENE/603/001/qingice003.bmp 2.662 -0.03 -6.27 sides=8 rough=0.037 metres=1.6 turn=977 tint=0.92,0.92,0.89 block=no : 0.108 0 | 0.076 0.028 | 0.032 0.052 | 0 0.054
+  lathe SCENE/603/001/qingice003.bmp 2.355 -0.03 -6.767 sides=8 rough=0.042 metres=1.6 turn=1050 tint=0.92,0.92,0.89 block=no : 0.124 0 | 0.087 0.021 | 0.037 0.037 | 0 0.039
+  lathe SCENE/603/001/qingice003.bmp 2.437 -0.03 -6.394 sides=8 rough=0.048 metres=1.6 turn=1123 tint=0.92,0.92,0.89 block=no : 0.141 0 | 0.099 0.025 | 0.042 0.044 | 0 0.046
+  lathe SCENE/603/001/qingice003.bmp 11.994 -0.03 0.977 sides=8 rough=0.034 metres=1.6 turn=360 tint=0.92,0.92,0.89 block=no : 0.099 0 | 0.069 0.05 | 0.03 0.101 | 0 0.103
+  lathe SCENE/603/001/qingice003.bmp 12.214 -0.03 0.687 sides=8 rough=0.037 metres=1.6 turn=433 tint=0.92,0.92,0.89 block=no : 0.109 0 | 0.076 0.039 | 0.033 0.077 | 0 0.079
+  lathe SCENE/603/001/qingice003.bmp 12.354 -0.03 1.004 sides=8 rough=0.021 metres=1.6 turn=506 tint=0.92,0.92,0.89 block=no : 0.062 0 | 0.043 0.045 | 0.018 0.09 | 0 0.092
+  lathe SCENE/603/001/qingice003.bmp 12.277 -0.03 1.269 sides=8 rough=0.024 metres=1.6 turn=579 tint=0.92,0.92,0.89 block=no : 0.071 0 | 0.05 0.027 | 0.021 0.05 | 0 0.052
+  lathe SCENE/603/001/qingice003.bmp 11.989 -0.03 1.153 sides=8 rough=0.014 metres=1.6 turn=652 tint=0.92,0.92,0.89 block=no : 0.041 0 | 0.029 0.037 | 0.012 0.072 | 0 0.074
+  lathe SCENE/603/001/qingice003.bmp 12.406 -0.03 0.586 sides=8 rough=0.015 metres=1.6 turn=725 tint=0.92,0.92,0.89 block=no : 0.045 0 | 0.031 0.024 | 0.013 0.042 | 0 0.044
+  lathe SCENE/603/001/qingice003.bmp 11.946 -0.03 0.862 sides=8 rough=0.039 metres=1.6 turn=798 tint=0.92,0.92,0.89 block=no : 0.114 0 | 0.08 0.046 | 0.034 0.092 | 0 0.094
+  lathe SCENE/603/001/qingice003.bmp 12.356 -0.03 0.898 sides=8 rough=0.03 metres=1.6 turn=871 tint=0.92,0.92,0.89 block=no : 0.087 0 | 0.061 0.047 | 0.026 0.093 | 0 0.095
+  lathe SCENE/603/001/qingice003.bmp 12.44 -0.03 1.006 sides=8 rough=0.017 metres=1.6 turn=944 tint=0.92,0.92,0.89 block=no : 0.049 0 | 0.034 0.039 | 0.015 0.075 | 0 0.077
+  lathe SCENE/603/001/qingice003.bmp 9.142 -0.03 -8.488 sides=8 rough=0.024 metres=1.6 turn=400 tint=0.92,0.92,0.89 block=no : 0.07 0 | 0.049 0.05 | 0.021 0.101 | 0 0.103
+  lathe SCENE/603/001/qingice003.bmp 8.821 -0.03 -8.279 sides=8 rough=0.018 metres=1.6 turn=473 tint=0.92,0.92,0.89 block=no : 0.054 0 | 0.038 0.021 | 0.016 0.037 | 0 0.039
+  lathe SCENE/603/001/qingice003.bmp 9.113 -0.03 -8.407 sides=8 rough=0.018 metres=1.6 turn=546 tint=0.92,0.92,0.89 block=no : 0.052 0 | 0.036 0.046 | 0.016 0.093 | 0 0.095
+  lathe SCENE/603/001/qingice003.bmp 9.148 -0.03 -8.285 sides=8 rough=0.029 metres=1.6 turn=619 tint=0.92,0.92,0.89 block=no : 0.084 0 | 0.059 0.034 | 0.025 0.066 | 0 0.068
+  lathe SCENE/603/001/qingice003.bmp 8.903 -0.03 -8.682 sides=8 rough=0.017 metres=1.6 turn=692 tint=0.92,0.92,0.89 block=no : 0.051 0 | 0.036 0.024 | 0.015 0.043 | 0 0.045
+  lathe SCENE/603/001/qingice003.bmp 9.462 -0.03 -8.613 sides=8 rough=0.019 metres=1.6 turn=765 tint=0.92,0.92,0.89 block=no : 0.057 0 | 0.04 0.022 | 0.017 0.039 | 0 0.041
+  lathe SCENE/603/001/qingice003.bmp 9.078 -0.03 -8.4 sides=8 rough=0.014 metres=1.6 turn=838 tint=0.92,0.92,0.89 block=no : 0.042 0 | 0.029 0.045 | 0.012 0.089 | 0 0.091
+  lathe SCENE/603/001/qingice003.bmp 9.007 -0.03 -8.256 sides=8 rough=0.025 metres=1.6 turn=911 tint=0.92,0.92,0.89 block=no : 0.073 0 | 0.051 0.029 | 0.022 0.055 | 0 0.057
+  lathe SCENE/603/001/qingice003.bmp 2.504 -0.03 -9.957 sides=8 rough=0.047 metres=1.6 turn=440 tint=0.92,0.92,0.89 block=no : 0.14 0 | 0.098 0.044 | 0.042 0.087 | 0 0.089
+  lathe SCENE/603/001/qingice003.bmp 1.954 -0.03 -10.144 sides=8 rough=0.045 metres=1.6 turn=513 tint=0.92,0.92,0.89 block=no : 0.131 0 | 0.092 0.048 | 0.039 0.097 | 0 0.099
+  lathe SCENE/603/001/qingice003.bmp 2.563 -0.03 -9.644 sides=8 rough=0.033 metres=1.6 turn=586 tint=0.92,0.92,0.89 block=no : 0.096 0 | 0.067 0.035 | 0.029 0.068 | 0 0.07
+  lathe SCENE/603/001/qingice003.bmp 1.817 -0.03 -9.424 sides=8 rough=0.041 metres=1.6 turn=659 tint=0.92,0.92,0.89 block=no : 0.12 0 | 0.084 0.03 | 0.036 0.056 | 0 0.058
+  lathe SCENE/603/001/qingice003.bmp 2.061 -0.03 -10.033 sides=8 rough=0.044 metres=1.6 turn=732 tint=0.92,0.92,0.89 block=no : 0.13 0 | 0.091 0.059 | 0.039 0.121 | 0 0.123
+  lathe SCENE/603/001/qingice003.bmp 2.677 -0.03 -9.688 sides=8 rough=0.033 metres=1.6 turn=805 tint=0.92,0.92,0.89 block=no : 0.098 0 | 0.068 0.03 | 0.029 0.057 | 0 0.059
+  lathe SCENE/603/001/qingice003.bmp 1.937 -0.03 -9.312 sides=8 rough=0.021 metres=1.6 turn=878 tint=0.92,0.92,0.89 block=no : 0.062 0 | 0.043 0.024 | 0.019 0.043 | 0 0.045
+  lathe SCENE/603/001/qingice003.bmp 2.457 -0.03 -10.186 sides=8 rough=0.046 metres=1.6 turn=951 tint=0.92,0.92,0.89 block=no : 0.136 0 | 0.096 0.037 | 0.041 0.072 | 0 0.074
+  lathe SCENE/603/001/qingice003.bmp 1.533 -0.03 -9.522 sides=8 rough=0.018 metres=1.6 turn=1024 tint=0.92,0.92,0.89 block=no : 0.054 0 | 0.038 0.025 | 0.016 0.044 | 0 0.046
+  lathe SCENE/603/001/qingice003.bmp 1.969 -0.03 -10.189 sides=8 rough=0.045 metres=1.6 turn=1097 tint=0.92,0.92,0.89 block=no : 0.131 0 | 0.092 0.045 | 0.039 0.09 | 0 0.092
+  lathe SCENE/603/001/qingice003.bmp 2.598 -0.03 1.875 sides=8 rough=0.04 metres=1.6 turn=480 tint=0.92,0.92,0.89 block=no : 0.118 0 | 0.083 0.032 | 0.036 0.06 | 0 0.062
+  lathe SCENE/603/001/qingice003.bmp 2.942 -0.03 1.462 sides=8 rough=0.046 metres=1.6 turn=553 tint=0.92,0.92,0.89 block=no : 0.136 0 | 0.095 0.052 | 0.041 0.105 | 0 0.107
+  lathe SCENE/603/001/qingice003.bmp 3.082 -0.03 1.198 sides=8 rough=0.059 metres=1.6 turn=626 tint=0.92,0.92,0.89 block=no : 0.173 0 | 0.121 0.058 | 0.052 0.117 | 0 0.119
+  lathe SCENE/603/001/qingice003.bmp 3.179 -0.03 1.689 sides=8 rough=0.028 metres=1.6 turn=699 tint=0.92,0.92,0.89 block=no : 0.082 0 | 0.057 0.035 | 0.025 0.068 | 0 0.07
+  lathe SCENE/603/001/qingice003.bmp 3.173 -0.03 1.142 sides=8 rough=0.054 metres=1.6 turn=772 tint=0.92,0.92,0.89 block=no : 0.158 0 | 0.111 0.055 | 0.048 0.11 | 0 0.112
+  lathe SCENE/603/001/qingice003.bmp 1.613 -0.03 0.977 sides=8 rough=0.04 metres=1.6 turn=845 tint=0.92,0.92,0.89 block=no : 0.117 0 | 0.082 0.031 | 0.035 0.059 | 0 0.061
+  lathe SCENE/603/001/qingice003.bmp 2.468 -0.03 0.871 sides=8 rough=0.065 metres=1.6 turn=918 tint=0.92,0.92,0.89 block=no : 0.19 0 | 0.133 0.066 | 0.057 0.136 | 0 0.138
+  lathe SCENE/603/001/qingice003.bmp 3.075 -0.03 1.535 sides=8 rough=0.038 metres=1.6 turn=991 tint=0.92,0.92,0.89 block=no : 0.11 0 | 0.077 0.045 | 0.033 0.09 | 0 0.092
+  lathe SCENE/603/001/qingice003.bmp 3.413 -0.03 0.685 sides=8 rough=0.045 metres=1.6 turn=1064 tint=0.92,0.92,0.89 block=no : 0.131 0 | 0.092 0.038 | 0.039 0.074 | 0 0.076
+  lathe SCENE/603/001/qingice003.bmp 3.485 -0.03 0.857 sides=8 rough=0.045 metres=1.6 turn=1137 tint=0.92,0.92,0.89 block=no : 0.133 0 | 0.093 0.039 | 0.04 0.076 | 0 0.078
+  lathe SCENE/603/001/qingice003.bmp 2.671 -0.03 0.823 sides=8 rough=0.065 metres=1.6 turn=1210 tint=0.92,0.92,0.89 block=no : 0.19 0 | 0.133 0.066 | 0.057 0.136 | 0 0.138
+  lathe SCENE/603/001/qingice003.bmp 3.392 -0.03 0.815 sides=8 rough=0.035 metres=1.6 turn=1283 tint=0.92,0.92,0.89 block=no : 0.102 0 | 0.072 0.042 | 0.031 0.083 | 0 0.085
+  lathe SCENE/603/001/qingice003.bmp 3.641 -0.03 0.692 sides=8 rough=0.038 metres=1.6 turn=1356 tint=0.92,0.92,0.89 block=no : 0.112 0 | 0.078 0.029 | 0.034 0.054 | 0 0.056
+  lathe SCENE/603/001/qingice003.bmp -1.73 -0.03 -2.28 sides=8 rough=0.038 metres=1.6 turn=520 tint=0.92,0.92,0.89 block=no : 0.111 0 | 0.077 0.026 | 0.033 0.048 | 0 0.05
+  lathe SCENE/603/001/qingice003.bmp -2.091 -0.03 -0.624 sides=8 rough=0.032 metres=1.6 turn=593 tint=0.92,0.92,0.89 block=no : 0.093 0 | 0.065 0.026 | 0.028 0.048 | 0 0.05
+  lathe SCENE/603/001/qingice003.bmp -2.501 -0.03 -1.869 sides=8 rough=0.062 metres=1.6 turn=666 tint=0.92,0.92,0.89 block=no : 0.182 0 | 0.127 0.055 | 0.054 0.112 | 0 0.114
+  lathe SCENE/603/001/qingice003.bmp -1.687 -0.03 -1.874 sides=8 rough=0.046 metres=1.6 turn=739 tint=0.92,0.92,0.89 block=no : 0.136 0 | 0.095 0.037 | 0.041 0.071 | 0 0.073
+  lathe SCENE/603/001/qingice003.bmp -1.942 -0.03 -1.843 sides=8 rough=0.053 metres=1.6 turn=812 tint=0.92,0.92,0.89 block=no : 0.157 0 | 0.11 0.045 | 0.047 0.09 | 0 0.092
+  lathe SCENE/603/001/qingice003.bmp -2.601 -0.03 -1.054 sides=8 rough=0.039 metres=1.6 turn=885 tint=0.92,0.92,0.89 block=no : 0.115 0 | 0.08 0.048 | 0.034 0.097 | 0 0.099
+  lathe SCENE/603/001/qingice003.bmp -2.709 -0.03 -1.772 sides=8 rough=0.064 metres=1.6 turn=958 tint=0.92,0.92,0.89 block=no : 0.188 0 | 0.131 0.058 | 0.056 0.118 | 0 0.12
+  lathe SCENE/603/001/qingice003.bmp -2.89 -0.03 -1.448 sides=8 rough=0.063 metres=1.6 turn=1031 tint=0.92,0.92,0.89 block=no : 0.185 0 | 0.129 0.057 | 0.055 0.115 | 0 0.117
+  lathe SCENE/603/001/qingice003.bmp -1.805 -0.03 -1.237 sides=8 rough=0.038 metres=1.6 turn=1104 tint=0.92,0.92,0.89 block=no : 0.111 0 | 0.077 0.041 | 0.033 0.081 | 0 0.083
+  lathe SCENE/603/001/qingice003.bmp -2.95 -0.03 -2.013 sides=8 rough=0.052 metres=1.6 turn=1177 tint=0.92,0.92,0.89 block=no : 0.154 0 | 0.108 0.044 | 0.046 0.087 | 0 0.089
+  lathe SCENE/603/001/qingice003.bmp -2.972 -0.03 -2.366 sides=8 rough=0.035 metres=1.6 turn=1250 tint=0.92,0.92,0.89 block=no : 0.102 0 | 0.071 0.03 | 0.031 0.055 | 0 0.057
+  lathe SCENE/603/001/qingice003.bmp -1.404 -0.03 -1.321 sides=8 rough=0.04 metres=1.6 turn=1323 tint=0.92,0.92,0.89 block=no : 0.117 0 | 0.082 0.029 | 0.035 0.053 | 0 0.055
+  lathe SCENE/603/001/qingice003.bmp -3.077 -0.03 -2.415 sides=8 rough=0.037 metres=1.6 turn=1396 tint=0.92,0.92,0.89 block=no : 0.11 0 | 0.077 0.026 | 0.033 0.047 | 0 0.049
+  lathe SCENE/603/001/qingice003.bmp -2.099 -0.03 -1.332 sides=8 rough=0.06 metres=1.6 turn=1469 tint=0.92,0.92,0.89 block=no : 0.175 0 | 0.123 0.053 | 0.053 0.106 | 0 0.108
+  lathe SCENE/603/001/qingice003.bmp 4.705 -0.03 8.228 sides=8 rough=0.041 metres=1.6 turn=560 tint=0.92,0.92,0.89 block=no : 0.119 0 | 0.083 0.028 | 0.036 0.052 | 0 0.054
+  lathe SCENE/603/001/qingice003.bmp 5.938 -0.03 7.425 sides=8 rough=0.055 metres=1.6 turn=633 tint=0.92,0.92,0.89 block=no : 0.161 0 | 0.112 0.043 | 0.048 0.086 | 0 0.088
+  lathe SCENE/603/001/qingice003.bmp 5.582 -0.03 8.528 sides=8 rough=0.039 metres=1.6 turn=706 tint=0.92,0.92,0.89 block=no : 0.113 0 | 0.079 0.026 | 0.034 0.047 | 0 0.049
+  lathe SCENE/603/001/qingice003.bmp 5.681 -0.03 8.371 sides=8 rough=0.044 metres=1.6 turn=779 tint=0.92,0.92,0.89 block=no : 0.13 0 | 0.091 0.032 | 0.039 0.061 | 0 0.063
+  lathe SCENE/603/001/qingice003.bmp 4.548 -0.03 7.503 sides=8 rough=0.043 metres=1.6 turn=852 tint=0.92,0.92,0.89 block=no : 0.128 0 | 0.089 0.031 | 0.038 0.059 | 0 0.061
+  lathe SCENE/603/001/qingice003.bmp 5.502 -0.03 7.052 sides=8 rough=0.045 metres=1.6 turn=925 tint=0.92,0.92,0.89 block=no : 0.131 0 | 0.092 0.036 | 0.039 0.07 | 0 0.072
+  lathe SCENE/603/001/qingice003.bmp 4.511 -0.03 7.748 sides=8 rough=0.043 metres=1.6 turn=998 tint=0.92,0.92,0.89 block=no : 0.126 0 | 0.088 0.031 | 0.038 0.057 | 0 0.059
+  lathe SCENE/603/001/qingice003.bmp 5.258 -0.03 7.84 sides=8 rough=0.052 metres=1.6 turn=1071 tint=0.92,0.92,0.89 block=no : 0.153 0 | 0.107 0.055 | 0.046 0.111 | 0 0.113
+  lathe SCENE/603/001/qingice003.bmp 5.768 -0.03 8.374 sides=8 rough=0.043 metres=1.6 turn=1144 tint=0.92,0.92,0.89 block=no : 0.127 0 | 0.089 0.031 | 0.038 0.058 | 0 0.06
+  lathe SCENE/603/001/qingice003.bmp 6.189 -0.03 7.06 sides=8 rough=0.038 metres=1.6 turn=1217 tint=0.92,0.92,0.89 block=no : 0.113 0 | 0.079 0.026 | 0.034 0.046 | 0 0.048
+  lathe SCENE/603/001/qingice003.bmp 5.817 -0.03 8.518 sides=8 rough=0.037 metres=1.6 turn=1290 tint=0.92,0.92,0.89 block=no : 0.109 0 | 0.076 0.024 | 0.033 0.043 | 0 0.045
+  lathe SCENE/603/001/qingice003.bmp 6.257 -0.03 7.82 sides=8 rough=0.029 metres=1.6 turn=1363 tint=0.92,0.92,0.89 block=no : 0.085 0 | 0.06 0.035 | 0.026 0.066 | 0 0.068
+  lathe SCENE/603/001/qingice003.bmp 5.928 -0.03 7.343 sides=8 rough=0.032 metres=1.6 turn=1436 tint=0.92,0.92,0.89 block=no : 0.095 0 | 0.067 0.041 | 0.029 0.081 | 0 0.083
+  lathe SCENE/603/001/qingice003.bmp 7.594 -0.03 -11.732 sides=8 rough=0.024 metres=1.6 turn=600 tint=0.92,0.92,0.89 block=no : 0.07 0 | 0.049 0.036 | 0.021 0.07 | 0 0.072
+  lathe SCENE/603/001/qingice003.bmp 7.284 -0.03 -11.518 sides=8 rough=0.028 metres=1.6 turn=673 tint=0.92,0.92,0.89 block=no : 0.082 0 | 0.058 0.024 | 0.025 0.042 | 0 0.044
+  lathe SCENE/603/001/qingice003.bmp 7.804 -0.03 -11.654 sides=8 rough=0.014 metres=1.6 turn=746 tint=0.92,0.92,0.89 block=no : 0.04 0 | 0.028 0.025 | 0.012 0.045 | 0 0.047
+  lathe SCENE/603/001/qingice003.bmp 6.944 -0.03 -11.76 sides=8 rough=0.018 metres=1.6 turn=819 tint=0.92,0.92,0.89 block=no : 0.051 0 | 0.036 0.021 | 0.015 0.036 | 0 0.038
+  lathe SCENE/603/001/qingice003.bmp 7.901 -0.03 -11.785 sides=8 rough=0.031 metres=1.6 turn=892 tint=0.92,0.92,0.89 block=no : 0.092 0 | 0.065 0.024 | 0.028 0.043 | 0 0.045
+  lathe SCENE/603/001/qingice003.bmp 7.657 -0.03 -11.502 sides=8 rough=0.022 metres=1.6 turn=965 tint=0.92,0.92,0.89 block=no : 0.065 0 | 0.045 0.022 | 0.019 0.038 | 0 0.04
+  lathe SCENE/603/001/qingice003.bmp 7.564 -0.03 -11.528 sides=8 rough=0.016 metres=1.6 turn=1038 tint=0.92,0.92,0.89 block=no : 0.046 0 | 0.032 0.025 | 0.014 0.045 | 0 0.047
+  lathe SCENE/603/001/qingice003.bmp 7.838 -0.03 -12.149 sides=8 rough=0.02 metres=1.6 turn=1111 tint=0.92,0.92,0.89 block=no : 0.059 0 | 0.041 0.022 | 0.018 0.037 | 0 0.039
+  lathe SCENE/603/001/qingice003.bmp 7.328 -0.03 -12.031 sides=8 rough=0.029 metres=1.6 turn=1184 tint=0.92,0.92,0.89 block=no : 0.086 0 | 0.06 0.036 | 0.026 0.07 | 0 0.072
+  lathe SCENE/603/001/qingice003.bmp -6.442 -0.03 11.297 sides=8 rough=0.029 metres=1.6 turn=640 tint=0.92,0.92,0.89 block=no : 0.084 0 | 0.059 0.024 | 0.025 0.044 | 0 0.046
+  lathe SCENE/603/001/qingice003.bmp -7.075 -0.03 10.798 sides=8 rough=0.068 metres=1.6 turn=713 tint=0.92,0.92,0.89 block=no : 0.2 0 | 0.14 0.04 | 0.06 0.079 | 0 0.081
+  lathe SCENE/603/001/qingice003.bmp -6.788 -0.03 10.836 sides=8 rough=0.069 metres=1.6 turn=786 tint=0.92,0.92,0.89 block=no : 0.204 0 | 0.143 0.041 | 0.061 0.081 | 0 0.083
+  lathe SCENE/603/001/qingice003.bmp -7.193 -0.03 11.544 sides=8 rough=0.037 metres=1.6 turn=859 tint=0.92,0.92,0.89 block=no : 0.109 0 | 0.076 0.019 | 0.033 0.033 | 0 0.035
+  lathe SCENE/603/001/qingice003.bmp -7.754 -0.03 11.018 sides=8 rough=0.021 metres=1.6 turn=932 tint=0.92,0.92,0.89 block=no : 0.063 0 | 0.044 0.021 | 0.019 0.037 | 0 0.039
+  lathe SCENE/603/001/qingice003.bmp -7.709 -0.03 10.916 sides=8 rough=0.043 metres=1.6 turn=1005 tint=0.92,0.92,0.89 block=no : 0.126 0 | 0.088 0.023 | 0.038 0.041 | 0 0.043
+  lathe SCENE/603/001/qingice003.bmp -6.289 -0.03 11.261 sides=8 rough=0.042 metres=1.6 turn=1078 tint=0.92,0.92,0.89 block=no : 0.122 0 | 0.086 0.023 | 0.037 0.04 | 0 0.042
+  lathe SCENE/603/001/qingice003.bmp -6.747 -0.03 10.612 sides=8 rough=0.036 metres=1.6 turn=1151 tint=0.92,0.92,0.89 block=no : 0.106 0 | 0.075 0.037 | 0.032 0.071 | 0 0.073
+  lathe SCENE/603/001/qingice003.bmp -6.93 -0.03 11.22 sides=8 rough=0.054 metres=1.6 turn=1224 tint=0.92,0.92,0.89 block=no : 0.16 0 | 0.112 0.031 | 0.048 0.059 | 0 0.061
+  lathe SCENE/603/001/qingice003.bmp -6.363 -0.03 10.913 sides=8 rough=0.035 metres=1.6 turn=1297 tint=0.92,0.92,0.89 block=no : 0.102 0 | 0.071 0.03 | 0.03 0.056 | 0 0.058
+  lathe SCENE/603/001/qingice003.bmp -5.98 -0.03 10.988 sides=8 rough=0.037 metres=1.6 turn=1370 tint=0.92,0.92,0.89 block=no : 0.109 0 | 0.076 0.019 | 0.033 0.033 | 0 0.035
+  lathe SCENE/603/001/qingice003.bmp -6.963 -0.03 10.562 sides=8 rough=0.051 metres=1.6 turn=1443 tint=0.92,0.92,0.89 block=no : 0.151 0 | 0.106 0.036 | 0.045 0.07 | 0 0.072
+  lathe SCENE/603/001/qingice003.bmp 8.613 -0.03 -7.857 sides=8 rough=0.042 metres=1.6 turn=680 tint=0.92,0.92,0.89 block=no : 0.125 0 | 0.087 0.029 | 0.037 0.053 | 0 0.055
+  lathe SCENE/603/001/qingice003.bmp 8.25 -0.03 -6.888 sides=8 rough=0.05 metres=1.6 turn=753 tint=0.92,0.92,0.89 block=no : 0.147 0 | 0.103 0.036 | 0.044 0.07 | 0 0.072
+  lathe SCENE/603/001/qingice003.bmp 8.602 -0.03 -6.468 sides=8 rough=0.042 metres=1.6 turn=826 tint=0.92,0.92,0.89 block=no : 0.122 0 | 0.086 0.028 | 0.037 0.051 | 0 0.053
+  lathe SCENE/603/001/qingice003.bmp 9.144 -0.03 -7.391 sides=8 rough=0.059 metres=1.6 turn=899 tint=0.92,0.92,0.89 block=no : 0.173 0 | 0.121 0.045 | 0.052 0.089 | 0 0.091
+  lathe SCENE/603/001/qingice003.bmp 7.887 -0.03 -7.302 sides=8 rough=0.035 metres=1.6 turn=972 tint=0.92,0.92,0.89 block=no : 0.102 0 | 0.071 0.026 | 0.031 0.048 | 0 0.05
+  lathe SCENE/603/001/qingice003.bmp 9.61 -0.03 -7.162 sides=8 rough=0.046 metres=1.6 turn=1045 tint=0.92,0.92,0.89 block=no : 0.134 0 | 0.094 0.032 | 0.04 0.06 | 0 0.062
+  lathe SCENE/603/001/qingice003.bmp 8.789 -0.03 -6.754 sides=8 rough=0.041 metres=1.6 turn=1118 tint=0.92,0.92,0.89 block=no : 0.12 0 | 0.084 0.041 | 0.036 0.081 | 0 0.083
+  lathe SCENE/603/001/qingice003.bmp 7.887 -0.03 -7.455 sides=8 rough=0.038 metres=1.6 turn=1191 tint=0.92,0.92,0.89 block=no : 0.113 0 | 0.079 0.024 | 0.034 0.044 | 0 0.046
+  lathe SCENE/603/001/qingice003.bmp 8.568 -0.03 -7.158 sides=8 rough=0.065 metres=1.6 turn=1264 tint=0.92,0.92,0.89 block=no : 0.192 0 | 0.134 0.051 | 0.058 0.103 | 0 0.105
+  lathe SCENE/603/001/qingice003.bmp 8.771 -0.03 -7.322 sides=8 rough=0.067 metres=1.6 turn=1337 tint=0.92,0.92,0.89 block=no : 0.198 0 | 0.139 0.053 | 0.059 0.108 | 0 0.11
+  lathe SCENE/603/001/qingice003.bmp 8.589 -0.03 -7.44 sides=8 rough=0.035 metres=1.6 turn=1410 tint=0.92,0.92,0.89 block=no : 0.102 0 | 0.071 0.046 | 0.03 0.091 | 0 0.093
+  lathe SCENE/603/001/qingice003.bmp 9.599 -0.03 -6.817 sides=8 rough=0.024 metres=1.6 turn=1483 tint=0.92,0.92,0.89 block=no : 0.07 0 | 0.049 0.028 | 0.021 0.051 | 0 0.053
+  lathe SCENE/603/001/qingice003.bmp 9.529 -0.03 -7.659 sides=8 rough=0.04 metres=1.6 turn=1556 tint=0.92,0.92,0.89 block=no : 0.119 0 | 0.083 0.027 | 0.036 0.048 | 0 0.05
+  lathe SCENE/603/001/qingice003.bmp -0.567 -0.03 2.868 sides=8 rough=0.039 metres=1.6 turn=720 tint=0.92,0.92,0.89 block=no : 0.115 0 | 0.08 0.028 | 0.034 0.051 | 0 0.053
+  lathe SCENE/603/001/qingice003.bmp -2.411 -0.03 2.605 sides=8 rough=0.032 metres=1.6 turn=793 tint=0.92,0.92,0.89 block=no : 0.095 0 | 0.066 0.037 | 0.028 0.072 | 0 0.074
+  lathe SCENE/603/001/qingice003.bmp -1.885 -0.03 3.82 sides=8 rough=0.04 metres=1.6 turn=866 tint=0.92,0.92,0.89 block=no : 0.117 0 | 0.082 0.029 | 0.035 0.053 | 0 0.055
+  lathe SCENE/603/001/qingice003.bmp -2.614 -0.03 2.617 sides=8 rough=0.042 metres=1.6 turn=939 tint=0.92,0.92,0.89 block=no : 0.122 0 | 0.086 0.031 | 0.037 0.057 | 0 0.059
+  lathe SCENE/603/001/qingice003.bmp -0.866 -0.03 3.12 sides=8 rough=0.048 metres=1.6 turn=1012 tint=0.92,0.92,0.89 block=no : 0.141 0 | 0.099 0.038 | 0.042 0.074 | 0 0.076
+  lathe SCENE/603/001/qingice003.bmp -1.077 -0.03 3.263 sides=8 rough=0.041 metres=1.6 turn=1085 tint=0.92,0.92,0.89 block=no : 0.121 0 | 0.084 0.043 | 0.036 0.085 | 0 0.087
+  lathe SCENE/603/001/qingice003.bmp -2.151 -0.03 3.288 sides=8 rough=0.055 metres=1.6 turn=1158 tint=0.92,0.92,0.89 block=no : 0.161 0 | 0.112 0.046 | 0.048 0.092 | 0 0.094
+  lathe SCENE/603/001/qingice003.bmp -2.318 -0.03 3.327 sides=8 rough=0.049 metres=1.6 turn=1231 tint=0.92,0.92,0.89 block=no : 0.146 0 | 0.102 0.04 | 0.044 0.078 | 0 0.08
+  lathe SCENE/603/001/qingice003.bmp -1.673 -0.03 3.211 sides=8 rough=0.065 metres=1.6 turn=1304 tint=0.92,0.92,0.89 block=no : 0.19 0 | 0.133 0.058 | 0.057 0.118 | 0 0.12
+  lathe SCENE/603/001/qingice003.bmp -2.737 -0.03 3.359 sides=8 rough=0.029 metres=1.6 turn=1377 tint=0.92,0.92,0.89 block=no : 0.084 0 | 0.059 0.026 | 0.025 0.046 | 0 0.048
+  lathe SCENE/603/001/qingice003.bmp -1.77 -0.03 2.706 sides=8 rough=0.064 metres=1.6 turn=1450 tint=0.92,0.92,0.89 block=no : 0.187 0 | 0.131 0.057 | 0.056 0.115 | 0 0.117
+  lathe SCENE/603/001/qingice003.bmp -0.881 -0.03 3.447 sides=8 rough=0.043 metres=1.6 turn=1523 tint=0.92,0.92,0.89 block=no : 0.126 0 | 0.088 0.032 | 0.038 0.06 | 0 0.062
+  lathe SCENE/603/001/qingice003.bmp -1.913 -0.03 2.925 sides=8 rough=0.067 metres=1.6 turn=1596 tint=0.92,0.92,0.89 block=no : 0.196 0 | 0.137 0.06 | 0.059 0.123 | 0 0.125
+  lathe SCENE/603/001/qingice003.bmp -2.57 -0.03 2.339 sides=8 rough=0.037 metres=1.6 turn=1669 tint=0.92,0.92,0.89 block=no : 0.108 0 | 0.076 0.025 | 0.032 0.045 | 0 0.047
+  lathe SCENE/603/001/qingice003.bmp -4.976 -0.03 -5.324 sides=8 rough=0.04 metres=1.6 turn=760 tint=0.92,0.92,0.89 block=no : 0.119 0 | 0.083 0.031 | 0.036 0.058 | 0 0.06
+  lathe SCENE/603/001/qingice003.bmp -4.736 -0.03 -6.845 sides=8 rough=0.036 metres=1.6 turn=833 tint=0.92,0.92,0.89 block=no : 0.105 0 | 0.074 0.025 | 0.032 0.045 | 0 0.047
+  lathe SCENE/603/001/qingice003.bmp -3.576 -0.03 -5.963 sides=8 rough=0.049 metres=1.6 turn=906 tint=0.92,0.92,0.89 block=no : 0.143 0 | 0.1 0.042 | 0.043 0.083 | 0 0.085
+  lathe SCENE/603/001/qingice003.bmp -3.549 -0.03 -5.784 sides=8 rough=0.029 metres=1.6 turn=979 tint=0.92,0.92,0.89 block=no : 0.086 0 | 0.06 0.04 | 0.026 0.077 | 0 0.079
+  lathe SCENE/603/001/qingice003.bmp -4.857 -0.03 -5.704 sides=8 rough=0.054 metres=1.6 turn=1052 tint=0.92,0.92,0.89 block=no : 0.159 0 | 0.111 0.049 | 0.048 0.099 | 0 0.101
+  lathe SCENE/603/001/qingice003.bmp -5.304 -0.03 -5.858 sides=8 rough=0.042 metres=1.6 turn=1125 tint=0.92,0.92,0.89 block=no : 0.124 0 | 0.087 0.034 | 0.037 0.064 | 0 0.066
+  lathe SCENE/603/001/qingice003.bmp -4.392 -0.03 -5.337 sides=8 rough=0.033 metres=1.6 turn=1198 tint=0.92,0.92,0.89 block=no : 0.096 0 | 0.067 0.041 | 0.029 0.081 | 0 0.083
+  lathe SCENE/603/001/qingice003.bmp -4.268 -0.03 -5.431 sides=8 rough=0.052 metres=1.6 turn=1271 tint=0.92,0.92,0.89 block=no : 0.152 0 | 0.107 0.046 | 0.046 0.092 | 0 0.094
+  lathe SCENE/603/001/qingice003.bmp -3.359 -0.03 -6.168 sides=8 rough=0.031 metres=1.6 turn=1344 tint=0.92,0.92,0.89 block=no : 0.092 0 | 0.065 0.031 | 0.028 0.059 | 0 0.061
+  lathe SCENE/603/001/qingice003.bmp -5.207 -0.03 -6.375 sides=8 rough=0.041 metres=1.6 turn=1417 tint=0.92,0.92,0.89 block=no : 0.121 0 | 0.085 0.032 | 0.036 0.061 | 0 0.063
+  lathe SCENE/603/001/qingice003.bmp -4.413 -0.03 -5.611 sides=8 rough=0.057 metres=1.6 turn=1490 tint=0.92,0.92,0.89 block=no : 0.169 0 | 0.118 0.056 | 0.051 0.114 | 0 0.116
+  lathe SCENE/603/001/qingice003.bmp -4.819 -0.03 -6.476 sides=8 rough=0.048 metres=1.6 turn=1563 tint=0.92,0.92,0.89 block=no : 0.142 0 | 0.099 0.041 | 0.042 0.081 | 0 0.083
+  lathe SCENE/603/001/qingice003.bmp -5.151 -0.03 -5.771 sides=8 rough=0.045 metres=1.6 turn=1636 tint=0.92,0.92,0.89 block=no : 0.131 0 | 0.092 0.039 | 0.039 0.076 | 0 0.078
+  lathe SCENE/603/001/qingice003.bmp 9.501 -0.03 -4.34 sides=8 rough=0.037 metres=1.6 turn=800 tint=0.92,0.92,0.89 block=no : 0.108 0 | 0.076 0.027 | 0.032 0.049 | 0 0.051
+  lathe SCENE/603/001/qingice003.bmp 8.851 -0.03 -4.607 sides=8 rough=0.058 metres=1.6 turn=873 tint=0.92,0.92,0.89 block=no : 0.17 0 | 0.119 0.056 | 0.051 0.114 | 0 0.116
+  lathe SCENE/603/001/qingice003.bmp 8.821 -0.03 -4.6 sides=8 rough=0.058 metres=1.6 turn=946 tint=0.92,0.92,0.89 block=no : 0.172 0 | 0.12 0.057 | 0.051 0.115 | 0 0.117
+  lathe SCENE/603/001/qingice003.bmp 8.046 -0.03 -4.281 sides=8 rough=0.051 metres=1.6 turn=1019 tint=0.92,0.92,0.89 block=no : 0.149 0 | 0.105 0.046 | 0.045 0.092 | 0 0.094
+  lathe SCENE/603/001/qingice003.bmp 7.745 -0.03 -4.62 sides=8 rough=0.054 metres=1.6 turn=1092 tint=0.92,0.92,0.89 block=no : 0.158 0 | 0.11 0.05 | 0.047 0.101 | 0 0.103
+  lathe SCENE/603/001/qingice003.bmp 9.401 -0.03 -5.141 sides=8 rough=0.04 metres=1.6 turn=1165 tint=0.92,0.92,0.89 block=no : 0.117 0 | 0.082 0.036 | 0.035 0.069 | 0 0.071
+  lathe SCENE/603/001/qingice003.bmp 8.376 -0.03 -3.813 sides=8 rough=0.036 metres=1.6 turn=1238 tint=0.92,0.92,0.89 block=no : 0.106 0 | 0.074 0.026 | 0.032 0.047 | 0 0.049
+  lathe SCENE/603/001/qingice003.bmp 7.868 -0.03 -4.951 sides=8 rough=0.059 metres=1.6 turn=1311 tint=0.92,0.92,0.89 block=no : 0.173 0 | 0.121 0.058 | 0.052 0.117 | 0 0.119
+  lathe SCENE/603/001/qingice003.bmp 8.216 -0.03 -4.874 sides=8 rough=0.069 metres=1.6 turn=1384 tint=0.92,0.92,0.89 block=no : 0.204 0 | 0.143 0.072 | 0.061 0.149 | 0 0.151
+  lathe SCENE/603/001/qingice003.bmp 8.202 -0.03 -5.525 sides=8 rough=0.036 metres=1.6 turn=1457 tint=0.92,0.92,0.89 block=no : 0.106 0 | 0.074 0.045 | 0.032 0.09 | 0 0.092
+  lathe SCENE/603/001/qingice003.bmp 7.867 -0.03 -5.537 sides=8 rough=0.033 metres=1.6 turn=1530 tint=0.92,0.92,0.89 block=no : 0.096 0 | 0.067 0.04 | 0.029 0.077 | 0 0.079
+  lathe SCENE/603/001/qingice003.bmp 9.241 -0.03 -4.279 sides=8 rough=0.042 metres=1.6 turn=1603 tint=0.92,0.92,0.89 block=no : 0.122 0 | 0.086 0.034 | 0.037 0.064 | 0 0.066
+  lathe SCENE/603/001/qingice003.bmp 9.432 -0.03 -5.088 sides=8 rough=0.043 metres=1.6 turn=1676 tint=0.92,0.92,0.89 block=no : 0.126 0 | 0.089 0.036 | 0.038 0.069 | 0 0.071
+  lathe SCENE/603/001/qingice003.bmp 7.61 -0.03 -5.266 sides=8 rough=0.048 metres=1.6 turn=1749 tint=0.92,0.92,0.89 block=no : 0.14 0 | 0.098 0.042 | 0.042 0.083 | 0 0.085
+  lathe SCENE/603/001/qingice003.bmp -1.073 -0.03 -2.111 sides=8 rough=0.027 metres=1.6 turn=840 tint=0.92,0.92,0.89 block=no : 0.08 0 | 0.056 0.019 | 0.024 0.032 | 0 0.034
+  lathe SCENE/603/001/qingice003.bmp -1.289 -0.03 -3.294 sides=8 rough=0.065 metres=1.6 turn=913 tint=0.92,0.92,0.89 block=no : 0.191 0 | 0.134 0.035 | 0.057 0.067 | 0 0.069
+  lathe SCENE/603/001/qingice003.bmp -1.706 -0.03 -3.712 sides=8 rough=0.047 metres=1.6 turn=986 tint=0.92,0.92,0.89 block=no : 0.137 0 | 0.096 0.024 | 0.041 0.043 | 0 0.045
+  lathe SCENE/603/001/qingice003.bmp -1.871 -0.03 -3.196 sides=8 rough=0.057 metres=1.6 turn=1059 tint=0.92,0.92,0.89 block=no : 0.167 0 | 0.117 0.03 | 0.05 0.056 | 0 0.058
+  lathe SCENE/603/001/qingice003.bmp -1.079 -0.03 -4.013 sides=8 rough=0.03 metres=1.6 turn=1132 tint=0.92,0.92,0.89 block=no : 0.089 0 | 0.063 0.019 | 0.027 0.031 | 0 0.033
+  lathe SCENE/603/001/qingice003.bmp -1.411 -0.03 -2.557 sides=8 rough=0.055 metres=1.6 turn=1205 tint=0.92,0.92,0.89 block=no : 0.163 0 | 0.114 0.029 | 0.049 0.055 | 0 0.057
+  lathe SCENE/603/001/qingice003.bmp -1.197 -0.03 -2.184 sides=8 rough=0.041 metres=1.6 turn=1278 tint=0.92,0.92,0.89 block=no : 0.122 0 | 0.085 0.021 | 0.036 0.036 | 0 0.038
+  lathe SCENE/603/001/qingice003.bmp -1.162 -0.03 -2.43 sides=8 rough=0.05 metres=1.6 turn=1351 tint=0.92,0.92,0.89 block=no : 0.148 0 | 0.104 0.026 | 0.044 0.048 | 0 0.05
+  lathe SCENE/603/001/qingice003.bmp -0.413 -0.03 -2.868 sides=8 rough=0.037 metres=1.6 turn=1424 tint=0.92,0.92,0.89 block=no : 0.108 0 | 0.075 0.024 | 0.032 0.042 | 0 0.044
+  lathe SCENE/603/001/qingice003.bmp -0.707 -0.03 -2.848 sides=8 rough=0.054 metres=1.6 turn=1497 tint=0.92,0.92,0.89 block=no : 0.159 0 | 0.111 0.029 | 0.048 0.053 | 0 0.055
+  lathe SCENE/603/001/qingice003.bmp -1.893 -0.03 -2.472 sides=8 rough=0.046 metres=1.6 turn=1570 tint=0.92,0.92,0.89 block=no : 0.137 0 | 0.096 0.024 | 0.041 0.043 | 0 0.045
+  lathe SCENE/603/001/qingice003.bmp -1.436 -0.03 -2.159 sides=8 rough=0.04 metres=1.6 turn=1643 tint=0.92,0.92,0.89 block=no : 0.119 0 | 0.083 0.021 | 0.036 0.035 | 0 0.037
+  lathe SCENE/603/001/qingice003.bmp -1.137 -0.03 -3.492 sides=8 rough=0.057 metres=1.6 turn=1716 tint=0.92,0.92,0.89 block=no : 0.166 0 | 0.116 0.03 | 0.05 0.056 | 0 0.058
+  lathe SCENE/603/001/qingice003.bmp -2 -0.03 -3.023 sides=8 rough=0.054 metres=1.6 turn=1789 tint=0.92,0.92,0.89 block=no : 0.158 0 | 0.111 0.028 | 0.047 0.052 | 0 0.054
+  lathe SCENE/603/001/qingice003.bmp 2.834 -0.03 6.64 sides=8 rough=0.041 metres=1.6 turn=880 tint=0.92,0.92,0.89 block=no : 0.12 0 | 0.084 0.028 | 0.036 0.051 | 0 0.053
+  lathe SCENE/603/001/qingice003.bmp 1.651 -0.03 7.133 sides=8 rough=0.036 metres=1.6 turn=953 tint=0.92,0.92,0.89 block=no : 0.105 0 | 0.074 0.022 | 0.032 0.039 | 0 0.041
+  lathe SCENE/603/001/qingice003.bmp 1.501 -0.03 5.713 sides=8 rough=0.029 metres=1.6 turn=1026 tint=0.92,0.92,0.89 block=no : 0.084 0 | 0.059 0.034 | 0.025 0.064 | 0 0.066
+  lathe SCENE/603/001/qingice003.bmp 3.077 -0.03 6.409 sides=8 rough=0.036 metres=1.6 turn=1099 tint=0.92,0.92,0.89 block=no : 0.107 0 | 0.075 0.023 | 0.032 0.04 | 0 0.042
+  lathe SCENE/603/001/qingice003.bmp 2.228 -0.03 6.718 sides=8 rough=0.053 metres=1.6 turn=1172 tint=0.92,0.92,0.89 block=no : 0.156 0 | 0.109 0.041 | 0.047 0.08 | 0 0.082
+  lathe SCENE/603/001/qingice003.bmp 1.703 -0.03 5.404 sides=8 rough=0.025 metres=1.6 turn=1245 tint=0.92,0.92,0.89 block=no : 0.073 0 | 0.051 0.024 | 0.022 0.042 | 0 0.044
+  lathe SCENE/603/001/qingice003.bmp 1.48 -0.03 6.165 sides=8 rough=0.057 metres=1.6 turn=1318 tint=0.92,0.92,0.89 block=no : 0.169 0 | 0.118 0.045 | 0.051 0.09 | 0 0.092
+  lathe SCENE/603/001/qingice003.bmp 2.584 -0.03 6.52 sides=8 rough=0.038 metres=1.6 turn=1391 tint=0.92,0.92,0.89 block=no : 0.113 0 | 0.079 0.038 | 0.034 0.074 | 0 0.076
+  lathe SCENE/603/001/qingice003.bmp 2.827 -0.03 5.992 sides=8 rough=0.043 metres=1.6 turn=1464 tint=0.92,0.92,0.89 block=no : 0.127 0 | 0.089 0.03 | 0.038 0.057 | 0 0.059
+  lathe SCENE/603/001/qingice003.bmp 1.872 -0.03 5.968 sides=8 rough=0.059 metres=1.6 turn=1537 tint=0.92,0.92,0.89 block=no : 0.173 0 | 0.121 0.05 | 0.052 0.1 | 0 0.102
+  lathe SCENE/603/001/qingice003.bmp 1.135 -0.03 6.051 sides=8 rough=0.045 metres=1.6 turn=1610 tint=0.92,0.92,0.89 block=no : 0.132 0 | 0.092 0.032 | 0.04 0.06 | 0 0.062
+  lathe SCENE/603/001/qingice003.bmp 2.212 -0.03 6.779 sides=8 rough=0.048 metres=1.6 turn=1683 tint=0.92,0.92,0.89 block=no : 0.141 0 | 0.098 0.038 | 0.042 0.074 | 0 0.076
+  lathe SCENE/603/001/qingice003.bmp 1.208 -0.03 5.644 sides=8 rough=0.038 metres=1.6 turn=1756 tint=0.92,0.92,0.89 block=no : 0.111 0 | 0.078 0.025 | 0.033 0.044 | 0 0.046
+  lathe SCENE/603/001/qingice003.bmp -0.433 -0.03 -9.088 sides=8 rough=0.04 metres=1.6 turn=920 tint=0.92,0.92,0.89 block=no : 0.117 0 | 0.082 0.025 | 0.035 0.045 | 0 0.047
+  lathe SCENE/603/001/qingice003.bmp 0.603 -0.03 -8.776 sides=8 rough=0.065 metres=1.6 turn=993 tint=0.92,0.92,0.89 block=no : 0.19 0 | 0.133 0.049 | 0.057 0.097 | 0 0.099
+  lathe SCENE/603/001/qingice003.bmp 0.786 -0.03 -9.112 sides=8 rough=0.048 metres=1.6 turn=1066 tint=0.92,0.92,0.89 block=no : 0.14 0 | 0.098 0.035 | 0.042 0.066 | 0 0.068
+  lathe SCENE/603/001/qingice003.bmp -0.053 -0.03 -7.969 sides=8 rough=0.045 metres=1.6 turn=1139 tint=0.92,0.92,0.89 block=no : 0.131 0 | 0.092 0.03 | 0.039 0.055 | 0 0.057
+  lathe SCENE/603/001/qingice003.bmp 1.03 -0.03 -9.105 sides=8 rough=0.037 metres=1.6 turn=1212 tint=0.92,0.92,0.89 block=no : 0.109 0 | 0.076 0.03 | 0.033 0.057 | 0 0.059
+  lathe SCENE/603/001/qingice003.bmp 0.282 -0.03 -8.38 sides=8 rough=0.065 metres=1.6 turn=1285 tint=0.92,0.92,0.89 block=no : 0.19 0 | 0.133 0.049 | 0.057 0.097 | 0 0.099
+  lathe SCENE/603/001/qingice003.bmp 1.129 -0.03 -8.911 sides=8 rough=0.048 metres=1.6 turn=1358 tint=0.92,0.92,0.89 block=no : 0.14 0 | 0.098 0.033 | 0.042 0.062 | 0 0.064
+  lathe SCENE/603/001/qingice003.bmp 1.094 -0.03 -9.294 sides=8 rough=0.038 metres=1.6 turn=1431 tint=0.92,0.92,0.89 block=no : 0.112 0 | 0.078 0.024 | 0.034 0.042 | 0 0.044
+  lathe SCENE/603/001/qingice003.bmp 0.941 -0.03 -8.706 sides=8 rough=0.036 metres=1.6 turn=1504 tint=0.92,0.92,0.89 block=no : 0.107 0 | 0.075 0.041 | 0.032 0.08 | 0 0.082
+  lathe SCENE/603/001/qingice003.bmp 1.027 -0.03 -8.238 sides=8 rough=0.031 metres=1.6 turn=1577 tint=0.92,0.92,0.89 block=no : 0.092 0 | 0.065 0.035 | 0.028 0.066 | 0 0.068
+  lathe SCENE/603/001/qingice003.bmp 0.122 -0.03 -8.479 sides=8 rough=0.064 metres=1.6 turn=1650 tint=0.92,0.92,0.89 block=no : 0.187 0 | 0.131 0.048 | 0.056 0.095 | 0 0.097
+  lathe SCENE/603/001/qingice003.bmp 0.541 -0.03 -7.958 sides=8 rough=0.048 metres=1.6 turn=1723 tint=0.92,0.92,0.89 block=no : 0.142 0 | 0.099 0.033 | 0.043 0.063 | 0 0.065
+  lathe SCENE/603/001/qingice003.bmp 0.988 -0.03 -8.252 sides=8 rough=0.047 metres=1.6 turn=1796 tint=0.92,0.92,0.89 block=no : 0.138 0 | 0.096 0.036 | 0.041 0.069 | 0 0.071
+  lathe SCENE/603/001/qingice003.bmp 1.125 -0.03 -6.063 sides=8 rough=0.028 metres=1.6 turn=960 tint=0.92,0.92,0.89 block=no : 0.083 0 | 0.058 0.037 | 0.025 0.072 | 0 0.074
+  lathe SCENE/603/001/qingice003.bmp 1.476 -0.03 -5.927 sides=8 rough=0.052 metres=1.6 turn=1033 tint=0.92,0.92,0.89 block=no : 0.152 0 | 0.107 0.043 | 0.046 0.086 | 0 0.088
+  lathe SCENE/603/001/qingice003.bmp 1.224 -0.03 -6.015 sides=8 rough=0.039 metres=1.6 turn=1106 tint=0.92,0.92,0.89 block=no : 0.114 0 | 0.08 0.043 | 0.034 0.084 | 0 0.086
+  lathe SCENE/603/001/qingice003.bmp 1.602 -0.03 -6.097 sides=8 rough=0.02 metres=1.6 turn=1179 tint=0.92,0.92,0.89 block=no : 0.059 0 | 0.041 0.032 | 0.018 0.06 | 0 0.062
+  lathe SCENE/603/001/qingice003.bmp 1.255 -0.03 -5.612 sides=8 rough=0.03 metres=1.6 turn=1252 tint=0.92,0.92,0.89 block=no : 0.087 0 | 0.061 0.034 | 0.026 0.065 | 0 0.067
+  lathe SCENE/603/001/qingice003.bmp 1.077 -0.03 -5.499 sides=8 rough=0.022 metres=1.6 turn=1325 tint=0.92,0.92,0.89 block=no : 0.065 0 | 0.046 0.024 | 0.02 0.043 | 0 0.045
+  lathe SCENE/603/001/qingice003.bmp 1.278 -0.03 -5.449 sides=8 rough=0.022 metres=1.6 turn=1398 tint=0.92,0.92,0.89 block=no : 0.066 0 | 0.046 0.024 | 0.02 0.042 | 0 0.044
+  lathe SCENE/603/001/qingice003.bmp 1.892 -0.03 -5.791 sides=8 rough=0.014 metres=1.6 turn=1471 tint=0.92,0.92,0.89 block=no : 0.042 0 | 0.03 0.022 | 0.013 0.037 | 0 0.039
+  lathe SCENE/603/001/qingice003.bmp 1.19 -0.03 -6.048 sides=8 rough=0.048 metres=1.6 turn=1544 tint=0.92,0.92,0.89 block=no : 0.14 0 | 0.098 0.04 | 0.042 0.078 | 0 0.08
+  lathe SCENE/603/001/qingice003.bmp 8.943 -0.03 -8.631 sides=8 rough=0.048 metres=1.6 turn=1000 tint=0.92,0.92,0.89 block=no : 0.141 0 | 0.099 0.039 | 0.042 0.077 | 0 0.079
+  lathe SCENE/603/001/qingice003.bmp 9.188 -0.03 -8.858 sides=8 rough=0.02 metres=1.6 turn=1073 tint=0.92,0.92,0.89 block=no : 0.058 0 | 0.041 0.033 | 0.018 0.063 | 0 0.065
+  lathe SCENE/603/001/qingice003.bmp 9.481 -0.03 -8.465 sides=8 rough=0.065 metres=1.6 turn=1146 tint=0.92,0.92,0.89 block=no : 0.192 0 | 0.134 0.061 | 0.057 0.125 | 0 0.127
+  lathe SCENE/603/001/qingice003.bmp 9.32 -0.03 -8.871 sides=8 rough=0.043 metres=1.6 turn=1219 tint=0.92,0.92,0.89 block=no : 0.127 0 | 0.089 0.034 | 0.038 0.064 | 0 0.066
+  lathe SCENE/603/001/qingice003.bmp 9.02 -0.03 -8.893 sides=8 rough=0.019 metres=1.6 turn=1292 tint=0.92,0.92,0.89 block=no : 0.056 0 | 0.039 0.027 | 0.017 0.05 | 0 0.052
+  lathe SCENE/603/001/qingice003.bmp 8.956 -0.03 -8.889 sides=8 rough=0.034 metres=1.6 turn=1365 tint=0.92,0.92,0.89 block=no : 0.099 0 | 0.069 0.026 | 0.03 0.047 | 0 0.049
+  lathe SCENE/603/001/qingice003.bmp 9.789 -0.03 -8.696 sides=8 rough=0.027 metres=1.6 turn=1438 tint=0.92,0.92,0.89 block=no : 0.078 0 | 0.055 0.038 | 0.023 0.073 | 0 0.075
+  lathe SCENE/603/001/qingice003.bmp 8.924 -0.03 -8.219 sides=8 rough=0.053 metres=1.6 turn=1511 tint=0.92,0.92,0.89 block=no : 0.155 0 | 0.109 0.046 | 0.047 0.091 | 0 0.093
+  lathe SCENE/603/001/qingice003.bmp 9.304 -0.03 -8.047 sides=8 rough=0.042 metres=1.6 turn=1584 tint=0.92,0.92,0.89 block=no : 0.123 0 | 0.086 0.052 | 0.037 0.106 | 0 0.108
+  lathe SCENE/603/001/qingice003.bmp 9.666 -0.03 -8.746 sides=8 rough=0.047 metres=1.6 turn=1657 tint=0.92,0.92,0.89 block=no : 0.139 0 | 0.097 0.039 | 0.042 0.075 | 0 0.077
+  lathe SCENE/603/001/qingice003.bmp 9.023 -0.03 -8.09 sides=8 rough=0.038 metres=1.6 turn=1730 tint=0.92,0.92,0.89 block=no : 0.112 0 | 0.078 0.046 | 0.033 0.092 | 0 0.094
+  lathe SCENE/603/001/qingice003.bmp 3.782 -0.03 5.453 sides=8 rough=0.039 metres=1.6 turn=1040 tint=0.92,0.92,0.89 block=no : 0.115 0 | 0.081 0.027 | 0.035 0.049 | 0 0.051
+  lathe SCENE/603/001/qingice003.bmp 3.282 -0.03 6.422 sides=8 rough=0.043 metres=1.6 turn=1113 tint=0.92,0.92,0.89 block=no : 0.125 0 | 0.088 0.031 | 0.038 0.059 | 0 0.061
+  lathe SCENE/603/001/qingice003.bmp 4.16 -0.03 5.369 sides=8 rough=0.039 metres=1.6 turn=1186 tint=0.92,0.92,0.89 block=no : 0.114 0 | 0.08 0.026 | 0.034 0.048 | 0 0.05
+  lathe SCENE/603/001/qingice003.bmp 4.556 -0.03 5.959 sides=8 rough=0.049 metres=1.6 turn=1259 tint=0.92,0.92,0.89 block=no : 0.144 0 | 0.101 0.048 | 0.043 0.096 | 0 0.098
+  lathe SCENE/603/001/qingice003.bmp 3.754 -0.03 5.629 sides=8 rough=0.045 metres=1.6 turn=1332 tint=0.92,0.92,0.89 block=no : 0.132 0 | 0.093 0.033 | 0.04 0.063 | 0 0.065
+  lathe SCENE/603/001/qingice003.bmp 4.392 -0.03 6.762 sides=8 rough=0.054 metres=1.6 turn=1405 tint=0.92,0.92,0.89 block=no : 0.158 0 | 0.11 0.043 | 0.047 0.084 | 0 0.086
+  lathe SCENE/603/001/qingice003.bmp 4.775 -0.03 6.423 sides=8 rough=0.056 metres=1.6 turn=1478 tint=0.92,0.92,0.89 block=no : 0.164 0 | 0.115 0.045 | 0.049 0.089 | 0 0.091
+  lathe SCENE/603/001/qingice003.bmp 5.006 -0.03 5.62 sides=8 rough=0.026 metres=1.6 turn=1551 tint=0.92,0.92,0.89 block=no : 0.075 0 | 0.053 0.026 | 0.023 0.048 | 0 0.05
+  lathe SCENE/603/001/qingice003.bmp 4.926 -0.03 5.912 sides=8 rough=0.031 metres=1.6 turn=1624 tint=0.92,0.92,0.89 block=no : 0.092 0 | 0.064 0.037 | 0.027 0.071 | 0 0.073
+  lathe SCENE/603/001/qingice003.bmp 4.672 -0.03 5.863 sides=8 rough=0.053 metres=1.6 turn=1697 tint=0.92,0.92,0.89 block=no : 0.156 0 | 0.109 0.042 | 0.047 0.083 | 0 0.085
+  lathe SCENE/603/001/qingice003.bmp 3.084 -0.03 6.046 sides=8 rough=0.037 metres=1.6 turn=1770 tint=0.92,0.92,0.89 block=no : 0.108 0 | 0.076 0.024 | 0.033 0.043 | 0 0.045
+  lathe SCENE/603/001/qingice003.bmp 3.586 -0.03 6.86 sides=8 rough=0.04 metres=1.6 turn=1843 tint=0.92,0.92,0.89 block=no : 0.118 0 | 0.082 0.031 | 0.035 0.058 | 0 0.06
+  lathe SCENE/603/001/qingice003.bmp 4.112 -0.03 6.096 sides=8 rough=0.067 metres=1.6 turn=1916 tint=0.92,0.92,0.89 block=no : 0.197 0 | 0.138 0.057 | 0.059 0.116 | 0 0.118
+  lathe SCENE/603/001/qingice003.bmp 4.377 -0.03 5.821 sides=8 rough=0.056 metres=1.6 turn=1989 tint=0.92,0.92,0.89 block=no : 0.165 0 | 0.116 0.046 | 0.05 0.091 | 0 0.093
+  lathe SCENE/603/001/qingice003.bmp 6.871 -0.03 11.88 sides=8 rough=0.043 metres=1.6 turn=1080 tint=0.92,0.92,0.89 block=no : 0.126 0 | 0.088 0.034 | 0.038 0.065 | 0 0.067
+  lathe SCENE/603/001/qingice003.bmp 6.731 -0.03 12.07 sides=8 rough=0.042 metres=1.6 turn=1153 tint=0.92,0.92,0.89 block=no : 0.122 0 | 0.086 0.032 | 0.037 0.061 | 0 0.063
+  lathe SCENE/603/001/qingice003.bmp 7.66 -0.03 12.498 sides=8 rough=0.043 metres=1.6 turn=1226 tint=0.92,0.92,0.89 block=no : 0.126 0 | 0.088 0.06 | 0.038 0.122 | 0 0.124
+  lathe SCENE/603/001/qingice003.bmp 7.391 -0.03 11.846 sides=8 rough=0.053 metres=1.6 turn=1299 tint=0.92,0.92,0.89 block=no : 0.155 0 | 0.109 0.049 | 0.047 0.098 | 0 0.1
+  lathe SCENE/603/001/qingice003.bmp 7.13 -0.03 12.55 sides=8 rough=0.049 metres=1.6 turn=1372 tint=0.92,0.92,0.89 block=no : 0.145 0 | 0.101 0.046 | 0.043 0.092 | 0 0.094
+  lathe SCENE/603/001/qingice003.bmp 6.689 -0.03 11.877 sides=8 rough=0.036 metres=1.6 turn=1445 tint=0.92,0.92,0.89 block=no : 0.105 0 | 0.073 0.026 | 0.031 0.048 | 0 0.05
+  lathe SCENE/603/001/qingice003.bmp 7.879 -0.03 12.104 sides=8 rough=0.041 metres=1.6 turn=1518 tint=0.92,0.92,0.89 block=no : 0.121 0 | 0.084 0.059 | 0.036 0.12 | 0 0.122
+  lathe SCENE/603/001/qingice003.bmp 6.833 -0.03 11.717 sides=8 rough=0.037 metres=1.6 turn=1591 tint=0.92,0.92,0.89 block=no : 0.11 0 | 0.077 0.027 | 0.033 0.049 | 0 0.051
+  lathe SCENE/603/001/qingice003.bmp 7.804 -0.03 12.228 sides=8 rough=0.064 metres=1.6 turn=1664 tint=0.92,0.92,0.89 block=no : 0.189 0 | 0.132 0.065 | 0.057 0.133 | 0 0.135
+  lathe SCENE/603/001/qingice003.bmp 8.082 -0.03 11.504 sides=8 rough=0.035 metres=1.6 turn=1737 tint=0.92,0.92,0.89 block=no : 0.104 0 | 0.073 0.025 | 0.031 0.045 | 0 0.047
+  lathe SCENE/603/001/qingice003.bmp 6.643 -0.03 12.459 sides=8 rough=0.038 metres=1.6 turn=1810 tint=0.92,0.92,0.89 block=no : 0.112 0 | 0.078 0.028 | 0.034 0.051 | 0 0.053
+  lathe SCENE/603/001/qingice003.bmp 7.62 -0.03 12.213 sides=8 rough=0.072 metres=1.6 turn=1883 tint=0.92,0.92,0.89 block=no : 0.213 0 | 0.149 0.072 | 0.064 0.15 | 0 0.152
+  lathe SCENE/603/001/qingice003.bmp -3.289 -0.03 -4.921 sides=8 rough=0.023 metres=1.6 turn=1120 tint=0.92,0.92,0.89 block=no : 0.068 0 | 0.048 0.023 | 0.02 0.041 | 0 0.043
+  lathe SCENE/603/001/qingice003.bmp -2.652 -0.03 -5.311 sides=8 rough=0.055 metres=1.6 turn=1193 tint=0.92,0.92,0.89 block=no : 0.163 0 | 0.114 0.029 | 0.049 0.053 | 0 0.055
+  lathe SCENE/603/001/qingice003.bmp -3.446 -0.03 -4.787 sides=8 rough=0.038 metres=1.6 turn=1266 tint=0.92,0.92,0.89 block=no : 0.113 0 | 0.079 0.019 | 0.034 0.032 | 0 0.034
+  lathe SCENE/603/001/qingice003.bmp -2.434 -0.03 -5.07 sides=8 rough=0.036 metres=1.6 turn=1339 tint=0.92,0.92,0.89 block=no : 0.105 0 | 0.074 0.034 | 0.032 0.066 | 0 0.068
+  lathe SCENE/603/001/qingice003.bmp -2.746 -0.03 -4.89 sides=8 rough=0.067 metres=1.6 turn=1412 tint=0.92,0.92,0.89 block=no : 0.197 0 | 0.138 0.036 | 0.059 0.068 | 0 0.07
+  lathe SCENE/603/001/qingice003.bmp -2.285 -0.03 -5.095 sides=8 rough=0.037 metres=1.6 turn=1485 tint=0.92,0.92,0.89 block=no : 0.11 0 | 0.077 0.031 | 0.033 0.059 | 0 0.061
+  lathe SCENE/603/001/qingice003.bmp -2.407 -0.03 -5.562 sides=8 rough=0.042 metres=1.6 turn=1558 tint=0.92,0.92,0.89 block=no : 0.123 0 | 0.086 0.021 | 0.037 0.036 | 0 0.038
+  lathe SCENE/603/001/qingice003.bmp -3.291 -0.03 -5.296 sides=8 rough=0.032 metres=1.6 turn=1631 tint=0.92,0.92,0.89 block=no : 0.094 0 | 0.065 0.02 | 0.028 0.034 | 0 0.036
+  lathe SCENE/603/001/qingice003.bmp -2.034 -0.03 -4.753 sides=8 rough=0.049 metres=1.6 turn=1704 tint=0.92,0.92,0.89 block=no : 0.145 0 | 0.102 0.025 | 0.044 0.046 | 0 0.048
+  lathe SCENE/603/001/qingice003.bmp -1.985 -0.03 -4.549 sides=8 rough=0.033 metres=1.6 turn=1777 tint=0.92,0.92,0.89 block=no : 0.097 0 | 0.068 0.021 | 0.029 0.037 | 0 0.039
+  lathe SCENE/603/001/qingice003.bmp -2.685 -0.03 -4.699 sides=8 rough=0.061 metres=1.6 turn=1850 tint=0.92,0.92,0.89 block=no : 0.18 0 | 0.126 0.032 | 0.054 0.06 | 0 0.062
+  lathe SCENE/603/001/qingice003.bmp -2.588 -0.03 -4.913 sides=8 rough=0.073 metres=1.6 turn=1923 tint=0.92,0.92,0.89 block=no : 0.213 0 | 0.149 0.039 | 0.064 0.075 | 0 0.077
+  lathe SCENE/603/001/qingice003.bmp 0.398 -0.03 -5.556 sides=8 rough=0.031 metres=1.6 turn=1160 tint=0.92,0.92,0.89 block=no : 0.09 0 | 0.063 0.033 | 0.027 0.064 | 0 0.066
+  lathe SCENE/603/001/qingice003.bmp -0.237 -0.03 -5.274 sides=8 rough=0.055 metres=1.6 turn=1233 tint=0.92,0.92,0.89 block=no : 0.161 0 | 0.112 0.036 | 0.048 0.068 | 0 0.07
+  lathe SCENE/603/001/qingice003.bmp -0.269 -0.03 -5.485 sides=8 rough=0.025 metres=1.6 turn=1306 tint=0.92,0.92,0.89 block=no : 0.073 0 | 0.051 0.031 | 0.022 0.059 | 0 0.061
+  lathe SCENE/603/001/qingice003.bmp 0.111 -0.03 -5.149 sides=8 rough=0.054 metres=1.6 turn=1379 tint=0.92,0.92,0.89 block=no : 0.16 0 | 0.112 0.044 | 0.048 0.086 | 0 0.088
+  lathe SCENE/603/001/qingice003.bmp -0.054 -0.03 -4.758 sides=8 rough=0.035 metres=1.6 turn=1452 tint=0.92,0.92,0.89 block=no : 0.102 0 | 0.071 0.021 | 0.03 0.037 | 0 0.039
+  lathe SCENE/603/001/qingice003.bmp 0.169 -0.03 -5.453 sides=8 rough=0.045 metres=1.6 turn=1525 tint=0.92,0.92,0.89 block=no : 0.131 0 | 0.092 0.043 | 0.039 0.085 | 0 0.087
+  lathe SCENE/603/001/qingice003.bmp -0.452 -0.03 -5.379 sides=8 rough=0.017 metres=1.6 turn=1598 tint=0.92,0.92,0.89 block=no : 0.05 0 | 0.035 0.026 | 0.015 0.047 | 0 0.049
+  lathe SCENE/603/001/qingice003.bmp 0.194 -0.03 -5.4 sides=8 rough=0.026 metres=1.6 turn=1671 tint=0.92,0.92,0.89 block=no : 0.076 0 | 0.053 0.045 | 0.023 0.09 | 0 0.092
+  lathe SCENE/603/001/qingice003.bmp 0.221 -0.03 -5.857 sides=8 rough=0.033 metres=1.6 turn=1744 tint=0.92,0.92,0.89 block=no : 0.096 0 | 0.067 0.021 | 0.029 0.036 | 0 0.038
+  lathe SCENE/603/001/qingice003.bmp 0.737 -0.03 -5.032 sides=8 rough=0.023 metres=1.6 turn=1817 tint=0.92,0.92,0.89 block=no : 0.068 0 | 0.048 0.022 | 0.021 0.038 | 0 0.04
+  lathe SCENE/603/001/qingice003.bmp 8.685 -0.03 1.27 sides=8 rough=0.042 metres=1.6 turn=1200 tint=0.92,0.92,0.89 block=no : 0.124 0 | 0.087 0.028 | 0.037 0.052 | 0 0.054
+  lathe SCENE/603/001/qingice003.bmp 8.734 -0.03 1.724 sides=8 rough=0.034 metres=1.6 turn=1273 tint=0.92,0.92,0.89 block=no : 0.099 0 | 0.069 0.034 | 0.03 0.065 | 0 0.067
+  lathe SCENE/603/001/qingice003.bmp 9.989 -0.03 1.351 sides=8 rough=0.051 metres=1.6 turn=1346 tint=0.92,0.92,0.89 block=no : 0.151 0 | 0.106 0.038 | 0.045 0.073 | 0 0.075
+  lathe SCENE/603/001/qingice003.bmp 9.662 -0.03 0.891 sides=8 rough=0.039 metres=1.6 turn=1419 tint=0.92,0.92,0.89 block=no : 0.115 0 | 0.08 0.027 | 0.034 0.048 | 0 0.05
+  lathe SCENE/603/001/qingice003.bmp 8.627 -0.03 1.309 sides=8 rough=0.041 metres=1.6 turn=1492 tint=0.92,0.92,0.89 block=no : 0.12 0 | 0.084 0.027 | 0.036 0.05 | 0 0.052
+  lathe SCENE/603/001/qingice003.bmp 9.548 -0.03 1.962 sides=8 rough=0.04 metres=1.6 turn=1565 tint=0.92,0.92,0.89 block=no : 0.118 0 | 0.083 0.045 | 0.035 0.09 | 0 0.092
+  lathe SCENE/603/001/qingice003.bmp 10.196 -0.03 1.629 sides=8 rough=0.048 metres=1.6 turn=1638 tint=0.92,0.92,0.89 block=no : 0.142 0 | 0.099 0.034 | 0.042 0.065 | 0 0.067
+  lathe SCENE/603/001/qingice003.bmp 9.47 -0.03 1.005 sides=8 rough=0.046 metres=1.6 turn=1711 tint=0.92,0.92,0.89 block=no : 0.135 0 | 0.094 0.032 | 0.04 0.061 | 0 0.063
+  lathe SCENE/603/001/qingice003.bmp 9.072 -0.03 1.412 sides=8 rough=0.057 metres=1.6 turn=1784 tint=0.92,0.92,0.89 block=no : 0.168 0 | 0.118 0.043 | 0.051 0.085 | 0 0.087
+  lathe SCENE/603/001/qingice003.bmp 9.414 -0.03 2.261 sides=8 rough=0.046 metres=1.6 turn=1857 tint=0.92,0.92,0.89 block=no : 0.136 0 | 0.095 0.032 | 0.041 0.061 | 0 0.063
+  lathe SCENE/603/001/qingice003.bmp 9.665 -0.03 1.435 sides=8 rough=0.063 metres=1.6 turn=1930 tint=0.92,0.92,0.89 block=no : 0.185 0 | 0.13 0.049 | 0.056 0.098 | 0 0.1
+  lathe SCENE/603/001/qingice003.bmp 9.37 -0.03 1.483 sides=8 rough=0.067 metres=1.6 turn=2003 tint=0.92,0.92,0.89 block=no : 0.197 0 | 0.138 0.053 | 0.059 0.107 | 0 0.109
+  lathe SCENE/603/001/qingice003.bmp 10.189 -0.03 1.481 sides=8 rough=0.038 metres=1.6 turn=2076 tint=0.92,0.92,0.89 block=no : 0.112 0 | 0.078 0.034 | 0.034 0.064 | 0 0.066
+  lathe SCENE/603/001/qingice003.bmp -0.197 -0.03 -12.165 sides=8 rough=0.043 metres=1.6 turn=1240 tint=0.92,0.92,0.89 block=no : 0.127 0 | 0.089 0.035 | 0.038 0.066 | 0 0.068
+  lathe SCENE/603/001/qingice003.bmp 0.53 -0.03 -11.669 sides=8 rough=0.036 metres=1.6 turn=1313 tint=0.92,0.92,0.89 block=no : 0.106 0 | 0.074 0.025 | 0.032 0.045 | 0 0.047
+  lathe SCENE/603/001/qingice003.bmp 0.393 -0.03 -12.179 sides=8 rough=0.036 metres=1.6 turn=1386 tint=0.92,0.92,0.89 block=no : 0.105 0 | 0.073 0.055 | 0.031 0.111 | 0 0.113
+  lathe SCENE/603/001/qingice003.bmp 0.64 -0.03 -12.435 sides=8 rough=0.069 metres=1.6 turn=1459 tint=0.92,0.92,0.89 block=no : 0.204 0 | 0.143 0.068 | 0.061 0.141 | 0 0.143
+  lathe SCENE/603/001/qingice003.bmp 0.794 -0.03 -12.964 sides=8 rough=0.034 metres=1.6 turn=1532 tint=0.92,0.92,0.89 block=no : 0.101 0 | 0.071 0.043 | 0.03 0.085 | 0 0.087
+  lathe SCENE/603/001/qingice003.bmp 0.946 -0.03 -11.981 sides=8 rough=0.046 metres=1.6 turn=1605 tint=0.92,0.92,0.89 block=no : 0.135 0 | 0.094 0.038 | 0.04 0.074 | 0 0.076
+  lathe SCENE/603/001/qingice003.bmp 0.969 -0.03 -13.095 sides=8 rough=0.036 metres=1.6 turn=1678 tint=0.92,0.92,0.89 block=no : 0.105 0 | 0.074 0.032 | 0.032 0.061 | 0 0.063
+  lathe SCENE/603/001/qingice003.bmp -0.188 -0.03 -12.84 sides=8 rough=0.043 metres=1.6 turn=1751 tint=0.92,0.92,0.89 block=no : 0.126 0 | 0.089 0.034 | 0.038 0.065 | 0 0.067
+  lathe SCENE/603/001/qingice003.bmp -0.011 -0.03 -12.867 sides=8 rough=0.041 metres=1.6 turn=1824 tint=0.92,0.92,0.89 block=no : 0.12 0 | 0.084 0.04 | 0.036 0.079 | 0 0.081
+  lathe SCENE/603/001/qingice003.bmp 0.645 -0.03 -11.804 sides=8 rough=0.042 metres=1.6 turn=1897 tint=0.92,0.92,0.89 block=no : 0.123 0 | 0.086 0.033 | 0.037 0.062 | 0 0.064
+  lathe SCENE/603/001/qingice003.bmp 0.97 -0.03 -12.834 sides=8 rough=0.051 metres=1.6 turn=1970 tint=0.92,0.92,0.89 block=no : 0.151 0 | 0.105 0.045 | 0.045 0.089 | 0 0.091
+  lathe SCENE/603/001/qingice003.bmp -0.118 -0.03 -12.45 sides=8 rough=0.05 metres=1.6 turn=2043 tint=0.92,0.92,0.89 block=no : 0.147 0 | 0.103 0.043 | 0.044 0.086 | 0 0.088
+  lathe SCENE/603/001/qingice003.bmp -6.026 -0.03 -6.797 sides=8 rough=0.049 metres=1.6 turn=1280 tint=0.92,0.92,0.89 block=no : 0.143 0 | 0.1 0.052 | 0.043 0.105 | 0 0.107
+  lathe SCENE/603/001/qingice003.bmp -5.502 -0.03 -6.569 sides=8 rough=0.018 metres=1.6 turn=1353 tint=0.92,0.92,0.89 block=no : 0.053 0 | 0.037 0.033 | 0.016 0.063 | 0 0.065
+  lathe SCENE/603/001/qingice003.bmp -5.929 -0.03 -6.852 sides=8 rough=0.037 metres=1.6 turn=1426 tint=0.92,0.92,0.89 block=no : 0.109 0 | 0.076 0.045 | 0.033 0.09 | 0 0.092
+  lathe SCENE/603/001/qingice003.bmp -5.753 -0.03 -6.844 sides=8 rough=0.037 metres=1.6 turn=1499 tint=0.92,0.92,0.89 block=no : 0.108 0 | 0.076 0.039 | 0.033 0.076 | 0 0.078
+  lathe SCENE/603/001/qingice003.bmp -5.942 -0.03 -6.299 sides=8 rough=0.033 metres=1.6 turn=1572 tint=0.92,0.92,0.89 block=no : 0.097 0 | 0.068 0.05 | 0.029 0.101 | 0 0.103
+  lathe SCENE/603/001/qingice003.bmp -5.78 -0.03 -6.252 sides=8 rough=0.016 metres=1.6 turn=1645 tint=0.92,0.92,0.89 block=no : 0.047 0 | 0.033 0.04 | 0.014 0.078 | 0 0.08
+  lathe SCENE/603/001/qingice003.bmp -5.782 -0.03 -6.159 sides=8 rough=0.014 metres=1.6 turn=1718 tint=0.92,0.92,0.89 block=no : 0.04 0 | 0.028 0.032 | 0.012 0.06 | 0 0.062
+  lathe SCENE/603/001/qingice003.bmp -5.839 -0.03 -6.718 sides=8 rough=0.044 metres=1.6 turn=1791 tint=0.92,0.92,0.89 block=no : 0.128 0 | 0.09 0.054 | 0.038 0.109 | 0 0.111
+  lathe SCENE/603/001/qingice003.bmp -6.146 -0.03 -6.807 sides=8 rough=0.029 metres=1.6 turn=1864 tint=0.92,0.92,0.89 block=no : 0.085 0 | 0.059 0.05 | 0.025 0.1 | 0 0.102
+  lathe SCENE/603/001/qingice003.bmp 7.182 -0.03 -3.788 sides=8 rough=0.032 metres=1.6 turn=1320 tint=0.92,0.92,0.89 block=no : 0.093 0 | 0.065 0.02 | 0.028 0.033 | 0 0.035
+  lathe SCENE/603/001/qingice003.bmp 7.39 -0.03 -2.641 sides=8 rough=0.057 metres=1.6 turn=1393 tint=0.92,0.92,0.89 block=no : 0.169 0 | 0.118 0.033 | 0.051 0.063 | 0 0.065
+  lathe SCENE/603/001/qingice003.bmp 6.424 -0.03 -3.356 sides=8 rough=0.051 metres=1.6 turn=1466 tint=0.92,0.92,0.89 block=no : 0.149 0 | 0.104 0.029 | 0.045 0.053 | 0 0.055
+  lathe SCENE/603/001/qingice003.bmp 6.048 -0.03 -2.258 sides=8 rough=0.043 metres=1.6 turn=1539 tint=0.92,0.92,0.89 block=no : 0.127 0 | 0.089 0.024 | 0.038 0.042 | 0 0.044
+  lathe SCENE/603/001/qingice003.bmp 7.169 -0.03 -2.579 sides=8 rough=0.051 metres=1.6 turn=1612 tint=0.92,0.92,0.89 block=no : 0.149 0 | 0.105 0.036 | 0.045 0.069 | 0 0.071
+  lathe SCENE/603/001/qingice003.bmp 5.848 -0.03 -2.855 sides=8 rough=0.045 metres=1.6 turn=1685 tint=0.92,0.92,0.89 block=no : 0.132 0 | 0.092 0.025 | 0.04 0.044 | 0 0.046
+  lathe SCENE/603/001/qingice003.bmp 6.877 -0.03 -2.169 sides=8 rough=0.051 metres=1.6 turn=1758 tint=0.92,0.92,0.89 block=no : 0.149 0 | 0.104 0.029 | 0.045 0.053 | 0 0.055
+  lathe SCENE/603/001/qingice003.bmp 5.762 -0.03 -3.291 sides=8 rough=0.038 metres=1.6 turn=1831 tint=0.92,0.92,0.89 block=no : 0.111 0 | 0.078 0.02 | 0.033 0.034 | 0 0.036
+  lathe SCENE/603/001/qingice003.bmp 7.57 -0.03 -2.16 sides=8 rough=0.042 metres=1.6 turn=1904 tint=0.92,0.92,0.89 block=no : 0.125 0 | 0.087 0.023 | 0.037 0.041 | 0 0.043
+  lathe SCENE/603/001/qingice003.bmp 6.973 -0.03 -2.286 sides=8 rough=0.055 metres=1.6 turn=1977 tint=0.92,0.92,0.89 block=no : 0.161 0 | 0.113 0.031 | 0.048 0.059 | 0 0.061
+  lathe SCENE/603/001/qingice003.bmp 7.627 -0.03 -2.546 sides=8 rough=0.05 metres=1.6 turn=2050 tint=0.92,0.92,0.89 block=no : 0.146 0 | 0.102 0.028 | 0.044 0.051 | 0 0.053
+  lathe SCENE/603/001/qingice003.bmp 6.522 -0.03 -2.669 sides=8 rough=0.062 metres=1.6 turn=2123 tint=0.92,0.92,0.89 block=no : 0.181 0 | 0.127 0.037 | 0.054 0.071 | 0 0.073
+  lathe SCENE/603/001/qingice003.bmp 6.63 -0.03 -2.141 sides=8 rough=0.049 metres=1.6 turn=2196 tint=0.92,0.92,0.89 block=no : 0.144 0 | 0.101 0.027 | 0.043 0.05 | 0 0.052
+  lathe SCENE/603/001/qingice003.bmp 6.323 -0.03 -3.164 sides=8 rough=0.04 metres=1.6 turn=2269 tint=0.92,0.92,0.89 block=no : 0.117 0 | 0.082 0.031 | 0.035 0.058 | 0 0.06
+  lathe SCENE/603/001/qingice003.bmp -4.056 -0.03 -2.959 sides=8 rough=0.037 metres=1.6 turn=1360 tint=0.92,0.92,0.89 block=no : 0.108 0 | 0.075 0.059 | 0.032 0.121 | 0 0.123
+  lathe SCENE/603/001/qingice003.bmp -4.197 -0.03 -2.701 sides=8 rough=0.013 metres=1.6 turn=1433 tint=0.92,0.92,0.89 block=no : 0.038 0 | 0.026 0.038 | 0.011 0.075 | 0 0.077
+  lathe SCENE/603/001/qingice003.bmp -4.127 -0.03 -2.61 sides=8 rough=0.019 metres=1.6 turn=1506 tint=0.92,0.92,0.89 block=no : 0.054 0 | 0.038 0.027 | 0.016 0.049 | 0 0.051
+  lathe SCENE/603/001/qingice003.bmp -4.229 -0.03 -2.792 sides=8 rough=0.017 metres=1.6 turn=1579 tint=0.92,0.92,0.89 block=no : 0.051 0 | 0.036 0.049 | 0.015 0.099 | 0 0.101
+  lathe SCENE/603/001/qingice003.bmp -3.929 -0.03 -3.084 sides=8 rough=0.029 metres=1.6 turn=1652 tint=0.92,0.92,0.89 block=no : 0.086 0 | 0.061 0.041 | 0.026 0.081 | 0 0.083
+  lathe SCENE/603/001/qingice003.bmp -4.192 -0.03 -3.054 sides=8 rough=0.024 metres=1.6 turn=1725 tint=0.92,0.92,0.89 block=no : 0.072 0 | 0.05 0.058 | 0.022 0.118 | 0 0.12
+  lathe SCENE/603/001/qingice003.bmp -4.266 -0.03 -3.19 sides=8 rough=0.029 metres=1.6 turn=1798 tint=0.92,0.92,0.89 block=no : 0.087 0 | 0.061 0.039 | 0.026 0.076 | 0 0.078
+  lathe SCENE/603/001/qingice003.bmp -3.946 -0.03 -3.081 sides=8 rough=0.019 metres=1.6 turn=1871 tint=0.92,0.92,0.89 block=no : 0.057 0 | 0.04 0.043 | 0.017 0.084 | 0 0.086
+  lathe SCENE/603/001/qingice003.bmp 14.409 -0.03 -1.928 sides=8 rough=0.032 metres=1.6 turn=1400 tint=0.92,0.92,0.89 block=no : 0.095 0 | 0.067 0.022 | 0.029 0.039 | 0 0.041
+  lathe SCENE/603/001/qingice003.bmp 14.373 -0.03 -1.96 sides=8 rough=0.04 metres=1.6 turn=1473 tint=0.92,0.92,0.89 block=no : 0.117 0 | 0.082 0.022 | 0.035 0.038 | 0 0.04
+  lathe SCENE/603/001/qingice003.bmp 13.196 -0.03 -1.933 sides=8 rough=0.037 metres=1.6 turn=1546 tint=0.92,0.92,0.89 block=no : 0.11 0 | 0.077 0.02 | 0.033 0.034 | 0 0.036
+  lathe SCENE/603/001/qingice003.bmp 14.247 -0.03 -1.035 sides=8 rough=0.06 metres=1.6 turn=1619 tint=0.92,0.92,0.89 block=no : 0.175 0 | 0.123 0.036 | 0.053 0.069 | 0 0.071
+  lathe SCENE/603/001/qingice003.bmp 14.68 -0.03 -1.879 sides=8 rough=0.023 metres=1.6 turn=1692 tint=0.92,0.92,0.89 block=no : 0.067 0 | 0.047 0.019 | 0.02 0.033 | 0 0.035
+  lathe SCENE/603/001/qingice003.bmp 14.042 -0.03 -0.855 sides=8 rough=0.036 metres=1.6 turn=1765 tint=0.92,0.92,0.89 block=no : 0.105 0 | 0.073 0.035 | 0.031 0.066 | 0 0.068
+  lathe SCENE/603/001/qingice003.bmp 13.129 -0.03 -1.623 sides=8 rough=0.045 metres=1.6 turn=1838 tint=0.92,0.92,0.89 block=no : 0.131 0 | 0.092 0.025 | 0.039 0.045 | 0 0.047
+  lathe SCENE/603/001/qingice003.bmp 14.371 -0.03 -1.351 sides=8 rough=0.056 metres=1.6 turn=1911 tint=0.92,0.92,0.89 block=no : 0.165 0 | 0.115 0.034 | 0.049 0.065 | 0 0.067
+  lathe SCENE/603/001/qingice003.bmp 13.53 -0.03 -0.849 sides=8 rough=0.049 metres=1.6 turn=1984 tint=0.92,0.92,0.89 block=no : 0.144 0 | 0.101 0.032 | 0.043 0.061 | 0 0.063
+  lathe SCENE/603/001/qingice003.bmp 14.251 -0.03 -1.185 sides=8 rough=0.062 metres=1.6 turn=2057 tint=0.92,0.92,0.89 block=no : 0.181 0 | 0.127 0.037 | 0.054 0.072 | 0 0.074
+  lathe SCENE/603/001/qingice003.bmp 14.474 -0.03 -0.6 sides=8 rough=0.041 metres=1.6 turn=2130 tint=0.92,0.92,0.89 block=no : 0.122 0 | 0.085 0.023 | 0.036 0.04 | 0 0.042
+  lathe SCENE/603/001/qingice003.bmp 13.434 -0.03 -0.958 sides=8 rough=0.048 metres=1.6 turn=2203 tint=0.92,0.92,0.89 block=no : 0.141 0 | 0.099 0.033 | 0.042 0.063 | 0 0.065
+  lathe SCENE/603/001/qingice003.bmp 13.91 -0.03 -1.082 sides=8 rough=0.06 metres=1.6 turn=2276 tint=0.92,0.92,0.89 block=no : 0.175 0 | 0.123 0.042 | 0.053 0.082 | 0 0.084
+  lathe SCENE/603/001/qingice003.bmp -1.703 -0.03 4.015 sides=8 rough=0.037 metres=1.6 turn=1440 tint=0.92,0.92,0.89 block=no : 0.109 0 | 0.076 0.022 | 0.033 0.039 | 0 0.041
+  lathe SCENE/603/001/qingice003.bmp -0.357 -0.03 4.886 sides=8 rough=0.046 metres=1.6 turn=1513 tint=0.92,0.92,0.89 block=no : 0.137 0 | 0.096 0.031 | 0.041 0.058 | 0 0.06
+  lathe SCENE/603/001/qingice003.bmp -1.823 -0.03 4.568 sides=8 rough=0.053 metres=1.6 turn=1586 tint=0.92,0.92,0.89 block=no : 0.155 0 | 0.109 0.037 | 0.047 0.071 | 0 0.073
+  lathe SCENE/603/001/qingice003.bmp -1.729 -0.03 5.239 sides=8 rough=0.048 metres=1.6 turn=1659 tint=0.92,0.92,0.89 block=no : 0.142 0 | 0.099 0.042 | 0.042 0.083 | 0 0.085
+  lathe SCENE/603/001/qingice003.bmp -0.727 -0.03 4.399 sides=8 rough=0.047 metres=1.6 turn=1732 tint=0.92,0.92,0.89 block=no : 0.139 0 | 0.097 0.032 | 0.042 0.06 | 0 0.062
+  lathe SCENE/603/001/qingice003.bmp -0.639 -0.03 5.184 sides=8 rough=0.053 metres=1.6 turn=1805 tint=0.92,0.92,0.89 block=no : 0.157 0 | 0.11 0.037 | 0.047 0.073 | 0 0.075
+  lathe SCENE/603/001/qingice003.bmp -1.043 -0.03 4.972 sides=8 rough=0.067 metres=1.6 turn=1878 tint=0.92,0.92,0.89 block=no : 0.196 0 | 0.138 0.05 | 0.059 0.1 | 0 0.102
+  lathe SCENE/603/001/qingice003.bmp -2.461 -0.03 4.698 sides=8 rough=0.039 metres=1.6 turn=1951 tint=0.92,0.92,0.89 block=no : 0.114 0 | 0.08 0.024 | 0.034 0.042 | 0 0.044
+  lathe SCENE/603/001/qingice003.bmp -1.266 -0.03 5.199 sides=8 rough=0.066 metres=1.6 turn=2024 tint=0.92,0.92,0.89 block=no : 0.194 0 | 0.136 0.049 | 0.058 0.098 | 0 0.1
+  lathe SCENE/603/001/qingice003.bmp -2.033 -0.03 4.157 sides=8 rough=0.037 metres=1.6 turn=2097 tint=0.92,0.92,0.89 block=no : 0.11 0 | 0.077 0.023 | 0.033 0.04 | 0 0.042
+  lathe SCENE/603/001/qingice003.bmp -0.885 -0.03 4.566 sides=8 rough=0.054 metres=1.6 turn=2170 tint=0.92,0.92,0.89 block=no : 0.158 0 | 0.11 0.039 | 0.047 0.076 | 0 0.078
+  lathe SCENE/603/001/qingice003.bmp -0.463 -0.03 5.629 sides=8 rough=0.04 metres=1.6 turn=2243 tint=0.92,0.92,0.89 block=no : 0.118 0 | 0.082 0.025 | 0.035 0.045 | 0 0.047
+  lathe SCENE/603/001/qingice003.bmp -2.332 -0.03 5.136 sides=8 rough=0.032 metres=1.6 turn=2316 tint=0.92,0.92,0.89 block=no : 0.094 0 | 0.066 0.028 | 0.028 0.052 | 0 0.054
+  lathe SCENE/603/001/qingice003.bmp -1.887 -0.03 5.735 sides=8 rough=0.037 metres=1.6 turn=2389 tint=0.92,0.92,0.89 block=no : 0.109 0 | 0.076 0.026 | 0.033 0.048 | 0 0.05
+  lathe SCENE/603/001/qingice003.bmp 0.525 -0.03 -3.212 sides=8 rough=0.021 metres=1.6 turn=1480 tint=0.92,0.92,0.89 block=no : 0.063 0 | 0.044 0.029 | 0.019 0.054 | 0 0.056
+  lathe SCENE/603/001/qingice003.bmp 0.868 -0.03 -2.731 sides=8 rough=0.04 metres=1.6 turn=1553 tint=0.92,0.92,0.89 block=no : 0.118 0 | 0.083 0.03 | 0.035 0.056 | 0 0.058
+  lathe SCENE/603/001/qingice003.bmp 0.075 -0.03 -2.987 sides=8 rough=0.018 metres=1.6 turn=1626 tint=0.92,0.92,0.89 block=no : 0.052 0 | 0.036 0.02 | 0.016 0.034 | 0 0.036
+  lathe SCENE/603/001/qingice003.bmp 0.239 -0.03 -2.971 sides=8 rough=0.042 metres=1.6 turn=1699 tint=0.92,0.92,0.89 block=no : 0.124 0 | 0.087 0.026 | 0.037 0.046 | 0 0.048
+  lathe SCENE/603/001/qingice003.bmp 0.332 -0.03 -3.007 sides=8 rough=0.03 metres=1.6 turn=1772 tint=0.92,0.92,0.89 block=no : 0.089 0 | 0.062 0.029 | 0.027 0.053 | 0 0.055
+  lathe SCENE/603/001/qingice003.bmp 1.36 -0.03 -2.927 sides=8 rough=0.033 metres=1.6 turn=1845 tint=0.92,0.92,0.89 block=no : 0.098 0 | 0.069 0.019 | 0.029 0.031 | 0 0.033
+  lathe SCENE/603/001/qingice003.bmp 0.59 -0.03 -2.52 sides=8 rough=0.024 metres=1.6 turn=1918 tint=0.92,0.92,0.89 block=no : 0.071 0 | 0.05 0.022 | 0.021 0.039 | 0 0.041
+  lathe SCENE/603/001/qingice003.bmp 0.765 -0.03 -2.864 sides=8 rough=0.051 metres=1.6 turn=1991 tint=0.92,0.92,0.89 block=no : 0.149 0 | 0.104 0.037 | 0.045 0.071 | 0 0.073
+  lathe SCENE/603/001/qingice003.bmp 0.382 -0.03 -2.947 sides=8 rough=0.052 metres=1.6 turn=2064 tint=0.92,0.92,0.89 block=no : 0.152 0 | 0.107 0.03 | 0.046 0.057 | 0 0.059
+  lathe SCENE/603/001/qingice003.bmp 0.151 -0.03 -2.813 sides=8 rough=0.032 metres=1.6 turn=2137 tint=0.92,0.92,0.89 block=no : 0.095 0 | 0.067 0.022 | 0.029 0.037 | 0 0.039
+  lathe SCENE/603/001/qingice003.bmp 3.573 -0.03 -12.695 sides=8 rough=0.037 metres=1.6 turn=1520 tint=0.92,0.92,0.89 block=no : 0.109 0 | 0.076 0.025 | 0.033 0.044 | 0 0.046
+  lathe SCENE/603/001/qingice003.bmp 3.803 -0.03 -13.748 sides=8 rough=0.062 metres=1.6 turn=1593 tint=0.92,0.92,0.89 block=no : 0.182 0 | 0.128 0.053 | 0.055 0.108 | 0 0.11
+  lathe SCENE/603/001/qingice003.bmp 2.278 -0.03 -14.194 sides=8 rough=0.037 metres=1.6 turn=1666 tint=0.92,0.92,0.89 block=no : 0.11 0 | 0.077 0.025 | 0.033 0.045 | 0 0.047
+  lathe SCENE/603/001/qingice003.bmp 3.449 -0.03 -13.5 sides=8 rough=0.048 metres=1.6 turn=1739 tint=0.92,0.92,0.89 block=no : 0.14 0 | 0.098 0.059 | 0.042 0.12 | 0 0.122
+  lathe SCENE/603/001/qingice003.bmp 3.196 -0.03 -14.744 sides=8 rough=0.025 metres=1.6 turn=1812 tint=0.92,0.92,0.89 block=no : 0.074 0 | 0.052 0.023 | 0.022 0.041 | 0 0.043
+  lathe SCENE/603/001/qingice003.bmp 4.495 -0.03 -14.143 sides=8 rough=0.038 metres=1.6 turn=1885 tint=0.92,0.92,0.89 block=no : 0.112 0 | 0.078 0.026 | 0.034 0.047 | 0 0.049
+  lathe SCENE/603/001/qingice003.bmp 3.445 -0.03 -13.683 sides=8 rough=0.072 metres=1.6 turn=1958 tint=0.92,0.92,0.89 block=no : 0.213 0 | 0.149 0.065 | 0.064 0.134 | 0 0.136
+  lathe SCENE/603/001/qingice003.bmp 3.341 -0.03 -13.373 sides=8 rough=0.062 metres=1.6 turn=2031 tint=0.92,0.92,0.89 block=no : 0.183 0 | 0.128 0.054 | 0.055 0.108 | 0 0.11
+  lathe SCENE/603/001/qingice003.bmp 3.641 -0.03 -13.694 sides=8 rough=0.067 metres=1.6 turn=2104 tint=0.92,0.92,0.89 block=no : 0.197 0 | 0.138 0.059 | 0.059 0.12 | 0 0.122
+  lathe SCENE/603/001/qingice003.bmp 2.781 -0.03 -13.942 sides=8 rough=0.055 metres=1.6 turn=2177 tint=0.92,0.92,0.89 block=no : 0.16 0 | 0.112 0.045 | 0.048 0.089 | 0 0.091
+  lathe SCENE/603/001/qingice003.bmp 3.187 -0.03 -14.546 sides=8 rough=0.042 metres=1.6 turn=2250 tint=0.92,0.92,0.89 block=no : 0.124 0 | 0.087 0.032 | 0.037 0.059 | 0 0.061
+  lathe SCENE/603/001/qingice003.bmp 2.962 -0.03 -13.678 sides=8 rough=0.062 metres=1.6 turn=2323 tint=0.92,0.92,0.89 block=no : 0.181 0 | 0.127 0.053 | 0.054 0.108 | 0 0.11
+  lathe SCENE/603/001/qingice003.bmp 3.959 -0.03 -13.888 sides=8 rough=0.056 metres=1.6 turn=2396 tint=0.92,0.92,0.89 block=no : 0.165 0 | 0.116 0.047 | 0.05 0.093 | 0 0.095
+  lathe SCENE/603/001/qingice003.bmp 4.282 -0.03 -14.396 sides=8 rough=0.038 metres=1.6 turn=2469 tint=0.92,0.92,0.89 block=no : 0.111 0 | 0.078 0.026 | 0.033 0.047 | 0 0.049
+  lathe SCENE/603/001/qingice003.bmp 2.754 -0.03 4.595 sides=8 rough=0.029 metres=1.6 turn=1560 tint=0.92,0.92,0.89 block=no : 0.084 0 | 0.059 0.042 | 0.025 0.083 | 0 0.085
+  lathe SCENE/603/001/qingice003.bmp 3.327 -0.03 4.341 sides=8 rough=0.021 metres=1.6 turn=1633 tint=0.92,0.92,0.89 block=no : 0.061 0 | 0.043 0.026 | 0.018 0.048 | 0 0.05
+  lathe SCENE/603/001/qingice003.bmp 2.855 -0.03 4.169 sides=8 rough=0.014 metres=1.6 turn=1706 tint=0.92,0.92,0.89 block=no : 0.04 0 | 0.028 0.025 | 0.012 0.045 | 0 0.047
+  lathe SCENE/603/001/qingice003.bmp 2.637 -0.03 4.415 sides=8 rough=0.035 metres=1.6 turn=1779 tint=0.92,0.92,0.89 block=no : 0.102 0 | 0.071 0.033 | 0.031 0.063 | 0 0.065
+  lathe SCENE/603/001/qingice003.bmp 3.39 -0.03 4.606 sides=8 rough=0.021 metres=1.6 turn=1852 tint=0.92,0.92,0.89 block=no : 0.061 0 | 0.043 0.027 | 0.018 0.048 | 0 0.05
+  lathe SCENE/603/001/qingice003.bmp 3.095 -0.03 4.632 sides=8 rough=0.031 metres=1.6 turn=1925 tint=0.92,0.92,0.89 block=no : 0.091 0 | 0.064 0.043 | 0.027 0.086 | 0 0.088
+  lathe SCENE/603/001/qingice003.bmp 2.972 -0.03 4.54 sides=8 rough=0.052 metres=1.6 turn=1998 tint=0.92,0.92,0.89 block=no : 0.153 0 | 0.107 0.054 | 0.046 0.109 | 0 0.111
+  lathe SCENE/603/001/qingice003.bmp 3.093 -0.03 4.449 sides=8 rough=0.04 metres=1.6 turn=2071 tint=0.92,0.92,0.89 block=no : 0.119 0 | 0.083 0.043 | 0.036 0.086 | 0 0.088
+  lathe SCENE/603/001/qingice003.bmp 3.055 -0.03 4.279 sides=8 rough=0.032 metres=1.6 turn=2144 tint=0.92,0.92,0.89 block=no : 0.094 0 | 0.066 0.033 | 0.028 0.063 | 0 0.065
+  lathe SCENE/603/001/qingice003.bmp 12.463 -0.03 -0.774 sides=8 rough=0.032 metres=1.6 turn=1600 tint=0.92,0.92,0.89 block=no : 0.094 0 | 0.066 0.052 | 0.028 0.104 | 0 0.106
+  lathe SCENE/603/001/qingice003.bmp 12.944 -0.03 -0.762 sides=8 rough=0.013 metres=1.6 turn=1673 tint=0.92,0.92,0.89 block=no : 0.04 0 | 0.028 0.03 | 0.012 0.055 | 0 0.057
+  lathe SCENE/603/001/qingice003.bmp 12.472 -0.03 -0.688 sides=8 rough=0.041 metres=1.6 turn=1746 tint=0.92,0.92,0.89 block=no : 0.119 0 | 0.083 0.055 | 0.036 0.111 | 0 0.113
+  lathe SCENE/603/001/qingice003.bmp 12.174 -0.03 -0.904 sides=8 rough=0.015 metres=1.6 turn=1819 tint=0.92,0.92,0.89 block=no : 0.043 0 | 0.03 0.023 | 0.013 0.041 | 0 0.043
+  lathe SCENE/603/001/qingice003.bmp 12.678 -0.03 -1.053 sides=8 rough=0.024 metres=1.6 turn=1892 tint=0.92,0.92,0.89 block=no : 0.07 0 | 0.049 0.025 | 0.021 0.044 | 0 0.046
+  lathe SCENE/603/001/qingice003.bmp 12.716 -0.03 -0.967 sides=8 rough=0.018 metres=1.6 turn=1965 tint=0.92,0.92,0.89 block=no : 0.052 0 | 0.036 0.032 | 0.016 0.061 | 0 0.063
+  lathe SCENE/603/001/qingice003.bmp 12.267 -0.03 -0.438 sides=8 rough=0.02 metres=1.6 turn=2038 tint=0.92,0.92,0.89 block=no : 0.059 0 | 0.041 0.025 | 0.018 0.044 | 0 0.046
+  lathe SCENE/603/001/qingice003.bmp 12.465 -0.03 -0.961 sides=8 rough=0.03 metres=1.6 turn=2111 tint=0.92,0.92,0.89 block=no : 0.089 0 | 0.062 0.034 | 0.027 0.066 | 0 0.068
+  lathe SCENE/603/001/qingice003.bmp 2.646 -0.03 -11.285 sides=8 rough=0.041 metres=1.6 turn=1640 tint=0.92,0.92,0.89 block=no : 0.122 0 | 0.085 0.054 | 0.036 0.109 | 0 0.111
+  lathe SCENE/603/001/qingice003.bmp 2.096 -0.03 -11.185 sides=8 rough=0.025 metres=1.6 turn=1713 tint=0.92,0.92,0.89 block=no : 0.075 0 | 0.052 0.04 | 0.022 0.078 | 0 0.08
+  lathe SCENE/603/001/qingice003.bmp 2.188 -0.03 -10.963 sides=8 rough=0.014 metres=1.6 turn=1786 tint=0.92,0.92,0.89 block=no : 0.041 0 | 0.028 0.038 | 0.012 0.073 | 0 0.075
+  lathe SCENE/603/001/qingice003.bmp 2.253 -0.03 -11.277 sides=8 rough=0.017 metres=1.6 turn=1859 tint=0.92,0.92,0.89 block=no : 0.049 0 | 0.035 0.051 | 0.015 0.103 | 0 0.105
+  lathe SCENE/603/001/qingice003.bmp 2.802 -0.03 -11.365 sides=8 rough=0.031 metres=1.6 turn=1932 tint=0.92,0.92,0.89 block=no : 0.091 0 | 0.063 0.037 | 0.027 0.072 | 0 0.074
+  lathe SCENE/603/001/qingice003.bmp 2.62 -0.03 -11.144 sides=8 rough=0.029 metres=1.6 turn=2005 tint=0.92,0.92,0.89 block=no : 0.086 0 | 0.06 0.058 | 0.026 0.119 | 0 0.121
+  lathe SCENE/603/001/qingice003.bmp 2.572 -0.03 -11.177 sides=8 rough=0.028 metres=1.6 turn=2078 tint=0.92,0.92,0.89 block=no : 0.083 0 | 0.058 0.063 | 0.025 0.13 | 0 0.132
+  lathe SCENE/603/001/qingice003.bmp 2.357 -0.03 -10.897 sides=8 rough=0.031 metres=1.6 turn=2151 tint=0.92,0.92,0.89 block=no : 0.092 0 | 0.065 0.039 | 0.028 0.076 | 0 0.078
+  lathe SCENE/603/001/qingice003.bmp 2.767 -0.03 -11.169 sides=8 rough=0.039 metres=1.6 turn=2224 tint=0.92,0.92,0.89 block=no : 0.115 0 | 0.08 0.046 | 0.034 0.092 | 0 0.094
+  lathe SCENE/603/001/qingice003.bmp -9.065 -0.03 -0.614 sides=8 rough=0.039 metres=1.6 turn=1680 tint=0.92,0.92,0.89 block=no : 0.115 0 | 0.08 0.03 | 0.034 0.057 | 0 0.059
+  lathe SCENE/603/001/qingice003.bmp -9.391 -0.03 -0.093 sides=8 rough=0.024 metres=1.6 turn=1753 tint=0.92,0.92,0.89 block=no : 0.072 0 | 0.05 0.026 | 0.021 0.048 | 0 0.05
+  lathe SCENE/603/001/qingice003.bmp -10.02 -0.03 -1.225 sides=8 rough=0.043 metres=1.6 turn=1826 tint=0.92,0.92,0.89 block=no : 0.126 0 | 0.089 0.028 | 0.038 0.051 | 0 0.053
+  lathe SCENE/603/001/qingice003.bmp -9.7 -0.03 -0.143 sides=8 rough=0.041 metres=1.6 turn=1899 tint=0.92,0.92,0.89 block=no : 0.12 0 | 0.084 0.032 | 0.036 0.06 | 0 0.062
+  lathe SCENE/603/001/qingice003.bmp -10.497 -0.03 -0.467 sides=8 rough=0.037 metres=1.6 turn=1972 tint=0.92,0.92,0.89 block=no : 0.108 0 | 0.076 0.027 | 0.032 0.049 | 0 0.051
+  lathe SCENE/603/001/qingice003.bmp -9.273 -0.03 -0.427 sides=8 rough=0.051 metres=1.6 turn=2045 tint=0.92,0.92,0.89 block=no : 0.151 0 | 0.105 0.035 | 0.045 0.068 | 0 0.07
+  lathe SCENE/603/001/qingice003.bmp -9.996 -0.03 -0.233 sides=8 rough=0.05 metres=1.6 turn=2118 tint=0.92,0.92,0.89 block=no : 0.147 0 | 0.103 0.034 | 0.044 0.065 | 0 0.067
+  lathe SCENE/603/001/qingice003.bmp -9.35 -0.03 -1.188 sides=8 rough=0.042 metres=1.6 turn=2191 tint=0.92,0.92,0.89 block=no : 0.124 0 | 0.087 0.027 | 0.037 0.049 | 0 0.051
+  lathe SCENE/603/001/qingice003.bmp -9.553 -0.03 -0.513 sides=8 rough=0.044 metres=1.6 turn=2264 tint=0.92,0.92,0.89 block=no : 0.129 0 | 0.09 0.046 | 0.039 0.092 | 0 0.094
+  lathe SCENE/603/001/qingice003.bmp -10.202 -0.03 -1.07 sides=8 rough=0.038 metres=1.6 turn=2337 tint=0.92,0.92,0.89 block=no : 0.11 0 | 0.077 0.03 | 0.033 0.057 | 0 0.059
+  lathe SCENE/603/001/qingice003.bmp -10.237 -0.03 -0.856 sides=8 rough=0.027 metres=1.6 turn=2410 tint=0.92,0.92,0.89 block=no : 0.08 0 | 0.056 0.036 | 0.024 0.069 | 0 0.071
+  lathe SCENE/603/001/qingice003.bmp -10.353 -0.03 -0.506 sides=8 rough=0.03 metres=1.6 turn=2483 tint=0.92,0.92,0.89 block=no : 0.09 0 | 0.063 0.032 | 0.027 0.061 | 0 0.063
+  lathe SCENE/603/001/qingice003.bmp 4.929 -0.03 -11.175 sides=8 rough=0.028 metres=1.6 turn=1720 tint=0.92,0.92,0.89 block=no : 0.083 0 | 0.058 0.026 | 0.025 0.047 | 0 0.049
+  lathe SCENE/603/001/qingice003.bmp 4.701 -0.03 -12.068 sides=8 rough=0.04 metres=1.6 turn=1793 tint=0.92,0.92,0.89 block=no : 0.119 0 | 0.083 0.022 | 0.036 0.038 | 0 0.04
+  lathe SCENE/603/001/qingice003.bmp 5.619 -0.03 -11.429 sides=8 rough=0.043 metres=1.6 turn=1866 tint=0.92,0.92,0.89 block=no : 0.127 0 | 0.089 0.033 | 0.038 0.063 | 0 0.065
+  lathe SCENE/603/001/qingice003.bmp 4.97 -0.03 -11.321 sides=8 rough=0.054 metres=1.6 turn=1939 tint=0.92,0.92,0.89 block=no : 0.158 0 | 0.111 0.031 | 0.047 0.058 | 0 0.06
+  lathe SCENE/603/001/qingice003.bmp 5.145 -0.03 -11.538 sides=8 rough=0.051 metres=1.6 turn=2012 tint=0.92,0.92,0.89 block=no : 0.149 0 | 0.104 0.04 | 0.045 0.079 | 0 0.081
+  lathe SCENE/603/001/qingice003.bmp 5.151 -0.03 -12.161 sides=8 rough=0.045 metres=1.6 turn=2085 tint=0.92,0.92,0.89 block=no : 0.133 0 | 0.093 0.025 | 0.04 0.046 | 0 0.048
+  lathe SCENE/603/001/qingice003.bmp 5.33 -0.03 -12.034 sides=8 rough=0.052 metres=1.6 turn=2158 tint=0.92,0.92,0.89 block=no : 0.154 0 | 0.108 0.03 | 0.046 0.056 | 0 0.058
+  lathe SCENE/603/001/qingice003.bmp 5.445 -0.03 -12.258 sides=8 rough=0.04 metres=1.6 turn=2231 tint=0.92,0.92,0.89 block=no : 0.117 0 | 0.082 0.022 | 0.035 0.037 | 0 0.039
+  lathe SCENE/603/001/qingice003.bmp 5.004 -0.03 -12.307 sides=8 rough=0.023 metres=1.6 turn=2304 tint=0.92,0.92,0.89 block=no : 0.069 0 | 0.048 0.019 | 0.021 0.032 | 0 0.034
+  lathe SCENE/603/001/qingice003.bmp 5.124 -0.03 -11.334 sides=8 rough=0.058 metres=1.6 turn=2377 tint=0.92,0.92,0.89 block=no : 0.17 0 | 0.119 0.034 | 0.051 0.064 | 0 0.066
+  lathe SCENE/603/001/qingice003.bmp 4.748 -0.03 -11.233 sides=8 rough=0.044 metres=1.6 turn=2450 tint=0.92,0.92,0.89 block=no : 0.129 0 | 0.09 0.024 | 0.039 0.043 | 0 0.045
+  lathe SCENE/603/001/qingice003.bmp -4.618 -0.03 4.063 sides=8 rough=0.042 metres=1.6 turn=1760 tint=0.92,0.92,0.89 block=no : 0.124 0 | 0.087 0.03 | 0.037 0.056 | 0 0.058
+  lathe SCENE/603/001/qingice003.bmp -4.254 -0.03 4.059 sides=8 rough=0.027 metres=1.6 turn=1833 tint=0.92,0.92,0.89 block=no : 0.079 0 | 0.055 0.036 | 0.024 0.069 | 0 0.071
+  lathe SCENE/603/001/qingice003.bmp -5.075 -0.03 4.539 sides=8 rough=0.02 metres=1.6 turn=1906 tint=0.92,0.92,0.89 block=no : 0.058 0 | 0.04 0.023 | 0.017 0.041 | 0 0.043
+  lathe SCENE/603/001/qingice003.bmp -3.646 -0.03 5.031 sides=8 rough=0.042 metres=1.6 turn=1979 tint=0.92,0.92,0.89 block=no : 0.125 0 | 0.087 0.028 | 0.037 0.051 | 0 0.053
+  lathe SCENE/603/001/qingice003.bmp -4.646 -0.03 4.506 sides=8 rough=0.045 metres=1.6 turn=2052 tint=0.92,0.92,0.89 block=no : 0.133 0 | 0.093 0.04 | 0.04 0.078 | 0 0.08
+  lathe SCENE/603/001/qingice003.bmp -3.552 -0.03 4.382 sides=8 rough=0.037 metres=1.6 turn=2125 tint=0.92,0.92,0.89 block=no : 0.11 0 | 0.077 0.035 | 0.033 0.067 | 0 0.069
+  lathe SCENE/603/001/qingice003.bmp -4.301 -0.03 4.716 sides=8 rough=0.063 metres=1.6 turn=2198 tint=0.92,0.92,0.89 block=no : 0.186 0 | 0.13 0.048 | 0.056 0.096 | 0 0.098
+  lathe SCENE/603/001/qingice003.bmp -4.503 -0.03 4.098 sides=8 rough=0.049 metres=1.6 turn=2271 tint=0.92,0.92,0.89 block=no : 0.144 0 | 0.101 0.034 | 0.043 0.065 | 0 0.067
+  lathe SCENE/603/001/qingice003.bmp -3.779 -0.03 4.248 sides=8 rough=0.039 metres=1.6 turn=2344 tint=0.92,0.92,0.89 block=no : 0.115 0 | 0.081 0.039 | 0.035 0.076 | 0 0.078
+  lathe SCENE/603/001/qingice003.bmp -3.813 -0.03 5.245 sides=8 rough=0.027 metres=1.6 turn=2417 tint=0.92,0.92,0.89 block=no : 0.079 0 | 0.055 0.022 | 0.024 0.039 | 0 0.041
+  lathe SCENE/603/001/qingice003.bmp -4.868 -0.03 4.806 sides=8 rough=0.034 metres=1.6 turn=2490 tint=0.92,0.92,0.89 block=no : 0.101 0 | 0.071 0.028 | 0.03 0.052 | 0 0.054
+  lathe SCENE/603/001/qingice003.bmp -4.439 -0.03 5.244 sides=8 rough=0.037 metres=1.6 turn=2563 tint=0.92,0.92,0.89 block=no : 0.109 0 | 0.076 0.023 | 0.033 0.04 | 0 0.042
+  lathe SCENE/603/001/qingice003.bmp -3.053 -0.03 -4.715 sides=8 rough=0.019 metres=1.6 turn=1800 tint=0.92,0.92,0.89 block=no : 0.056 0 | 0.039 0.036 | 0.017 0.07 | 0 0.072
+  lathe SCENE/603/001/qingice003.bmp -2.857 -0.03 -4.75 sides=8 rough=0.03 metres=1.6 turn=1873 tint=0.92,0.92,0.89 block=no : 0.087 0 | 0.061 0.027 | 0.026 0.048 | 0 0.05
+  lathe SCENE/603/001/qingice003.bmp -3.364 -0.03 -4.788 sides=8 rough=0.022 metres=1.6 turn=1946 tint=0.92,0.92,0.89 block=no : 0.065 0 | 0.046 0.028 | 0.02 0.053 | 0 0.055
+  lathe SCENE/603/001/qingice003.bmp -3.125 -0.03 -4.383 sides=8 rough=0.021 metres=1.6 turn=2019 tint=0.92,0.92,0.89 block=no : 0.063 0 | 0.044 0.026 | 0.019 0.048 | 0 0.05
+  lathe SCENE/603/001/qingice003.bmp -3.264 -0.03 -4.707 sides=8 rough=0.039 metres=1.6 turn=2092 tint=0.92,0.92,0.89 block=no : 0.116 0 | 0.081 0.036 | 0.035 0.069 | 0 0.071
+  lathe SCENE/603/001/qingice003.bmp -2.96 -0.03 -4.94 sides=8 rough=0.023 metres=1.6 turn=2165 tint=0.92,0.92,0.89 block=no : 0.069 0 | 0.048 0.021 | 0.021 0.037 | 0 0.039
+  lathe SCENE/603/001/qingice003.bmp -3.037 -0.03 -4.937 sides=8 rough=0.024 metres=1.6 turn=2238 tint=0.92,0.92,0.89 block=no : 0.071 0 | 0.05 0.023 | 0.021 0.041 | 0 0.043
+  lathe SCENE/603/001/qingice003.bmp -3.336 -0.03 -4.76 sides=8 rough=0.019 metres=1.6 turn=2311 tint=0.92,0.92,0.89 block=no : 0.057 0 | 0.04 0.031 | 0.017 0.058 | 0 0.06
+end
+set hollow 4.2 4.9 turn=-30
+  lathe SCENE/603/001/qingice003.bmp 0.825 -0.03 0.03 sides=7 rough=0.058 metres=1.2 turn=0 tint=0.92,0.92,0.89 block=no : 0.194 0 | 0.165 0.122 | 0.087 0.211 | 0 0.222
+  lathe SCENE/603/001/qingice003.bmp 0.648 -0.03 0.619 sides=7 rough=0.083 metres=1.2 turn=47 tint=0.84,0.84,0.8 block=no : 0.276 0 | 0.235 0.097 | 0.124 0.168 | 0 0.177
+  lathe SCENE/603/001/qingice003.bmp -0.04 -0.03 1.019 sides=7 rough=0.052 metres=1.2 turn=94 tint=0.92,0.92,0.89 block=no : 0.172 0 | 0.146 0.08 | 0.078 0.138 | 0 0.146
+  lathe SCENE/603/001/qingice003.bmp -0.461 -0.03 0.5 sides=7 rough=0.082 metres=1.2 turn=141 tint=0.84,0.84,0.8 block=no : 0.275 0 | 0.233 0.135 | 0.124 0.234 | 0 0.246
+  lathe SCENE/603/001/qingice003.bmp -0.705 -0.03 0.159 sides=7 rough=0.102 metres=1.2 turn=188 tint=0.92,0.92,0.89 block=no : 0.339 0 | 0.288 0.167 | 0.152 0.288 | 0 0.304
+  lathe SCENE/603/001/qingice003.bmp -0.822 -0.03 -0.199 sides=7 rough=0.062 metres=1.2 turn=235 tint=0.84,0.84,0.8 block=no : 0.207 0 | 0.176 0.144 | 0.093 0.249 | 0 0.262
+  lathe SCENE/603/001/qingice003.bmp -0.596 -0.03 -0.725 sides=7 rough=0.089 metres=1.2 turn=282 tint=0.92,0.92,0.89 block=no : 0.297 0 | 0.252 0.108 | 0.134 0.187 | 0 0.197
+  lathe SCENE/603/001/qingice003.bmp 0.166 -0.03 -0.817 sides=7 rough=0.053 metres=1.2 turn=329 tint=0.84,0.84,0.8 block=no : 0.176 0 | 0.15 0.104 | 0.079 0.179 | 0 0.189
+  lathe SCENE/603/001/qingice003.bmp 0.677 -0.03 -0.608 sides=7 rough=0.067 metres=1.2 turn=376 tint=0.92,0.92,0.89 block=no : 0.225 0 | 0.191 0.118 | 0.101 0.204 | 0 0.215
+  lathe SCENE/603/001/qingice003.bmp 1.271 -0.03 0.052 sides=7 rough=0.096 metres=1.2 turn=423 tint=0.84,0.84,0.8 block=no : 0.319 0 | 0.271 0.062 | 0.144 0.107 | 0 0.112
+  lathe SCENE/603/001/qingice003.bmp 1.028 -0.03 0.66 sides=7 rough=0.078 metres=1.2 turn=470 tint=0.92,0.92,0.89 block=no : 0.259 0 | 0.22 0.056 | 0.117 0.096 | 0 0.101
+  lathe SCENE/603/001/qingice003.bmp 0.114 -0.03 0.975 sides=7 rough=0.058 metres=1.2 turn=517 tint=0.84,0.84,0.8 block=no : 0.192 0 | 0.163 0.086 | 0.087 0.149 | 0 0.157
+  lathe SCENE/603/001/qingice003.bmp -0.438 -0.03 0.501 sides=7 rough=0.073 metres=1.2 turn=564 tint=0.92,0.92,0.89 block=no : 0.244 0 | 0.207 0.158 | 0.11 0.273 | 0 0.288
+  lathe SCENE/603/001/qingice003.bmp -0.704 -0.03 0.194 sides=7 rough=0.072 metres=1.2 turn=611 tint=0.84,0.84,0.8 block=no : 0.238 0 | 0.203 0.162 | 0.107 0.28 | 0 0.295
+  lathe SCENE/603/001/qingice003.bmp -1.053 -0.03 -0.306 sides=7 rough=0.073 metres=1.2 turn=658 tint=0.92,0.92,0.89 block=no : 0.243 0 | 0.206 0.108 | 0.109 0.186 | 0 0.196
+  lathe SCENE/603/001/qingice003.bmp -0.872 -0.03 -0.908 sides=7 rough=0.057 metres=1.2 turn=705 tint=0.84,0.84,0.8 block=no : 0.189 0 | 0.16 0.05 | 0.085 0.086 | 0 0.091
+  lathe SCENE/603/001/qingice003.bmp -0.035 -0.03 -1.113 sides=7 rough=0.095 metres=1.2 turn=752 tint=0.92,0.92,0.89 block=no : 0.315 0 | 0.268 0.075 | 0.142 0.13 | 0 0.137
+  lathe SCENE/603/001/qingice003.bmp 0.856 -0.03 -0.746 sides=7 rough=0.073 metres=1.2 turn=799 tint=0.84,0.84,0.8 block=no : 0.243 0 | 0.207 0.09 | 0.109 0.155 | 0 0.163
+  lathe SCENE/603/001/qingice003.bmp 0.766 -0.03 -0.032 sides=7 rough=0.074 metres=1.2 turn=846 tint=0.92,0.92,0.89 block=no : 0.247 0 | 0.21 0.156 | 0.111 0.27 | 0 0.284
+  lathe SCENE/603/001/qingice003.bmp 0.773 -0.03 0.534 sides=7 rough=0.096 metres=1.2 turn=893 tint=0.84,0.84,0.8 block=no : 0.32 0 | 0.272 0.124 | 0.144 0.214 | 0 0.225
+  lathe SCENE/603/001/qingice003.bmp 0.206 -0.03 0.944 sides=7 rough=0.09 metres=1.2 turn=940 tint=0.92,0.92,0.89 block=no : 0.301 0 | 0.256 0.113 | 0.135 0.194 | 0 0.205
+  lathe SCENE/603/001/qingice003.bmp -0.164 -0.03 0.632 sides=7 rough=0.089 metres=1.2 turn=987 tint=0.84,0.84,0.8 block=no : 0.295 0 | 0.251 0.159 | 0.133 0.274 | 0 0.289
+  lathe SCENE/603/001/qingice003.bmp -0.831 -0.03 0.389 sides=7 rough=0.063 metres=1.2 turn=1034 tint=0.92,0.92,0.89 block=no : 0.21 0 | 0.179 0.129 | 0.095 0.223 | 0 0.235
+  lathe SCENE/603/001/qingice003.bmp -1.056 -0.03 -0.126 sides=7 rough=0.07 metres=1.2 turn=1081 tint=0.84,0.84,0.8 block=no : 0.235 0 | 0.2 0.115 | 0.106 0.199 | 0 0.209
+  lathe SCENE/603/001/qingice003.bmp -0.652 -0.03 -0.549 sides=7 rough=0.053 metres=1.2 turn=1128 tint=0.92,0.92,0.89 block=no : 0.176 0 | 0.15 0.113 | 0.079 0.195 | 0 0.205
+  lathe SCENE/603/001/qingice003.bmp 0.055 -0.03 -1.099 sides=7 rough=0.059 metres=1.2 turn=1175 tint=0.84,0.84,0.8 block=no : 0.198 0 | 0.168 0.073 | 0.089 0.125 | 0 0.132
+  lathe SCENE/603/001/qingice003.bmp 0.628 -0.03 -0.667 sides=7 rough=0.091 metres=1.2 turn=1222 tint=0.92,0.92,0.89 block=no : 0.304 0 | 0.258 0.124 | 0.137 0.215 | 0 0.226
+  lathe SCENE/603/001/qingice003.bmp 1.387 -0.03 -0.172 sides=7 rough=0.064 metres=1.2 turn=1269 tint=0.84,0.84,0.8 block=no : 0.214 0 | 0.182 0.066 | 0.096 0.114 | 0 0.12
+  lathe SCENE/603/001/qingice003.bmp 0.858 -0.03 0.208 sides=7 rough=0.052 metres=1.2 turn=1316 tint=0.92,0.92,0.89 block=no : 0.173 0 | 0.147 0.129 | 0.078 0.222 | 0 0.234
+  lathe SCENE/603/001/qingice003.bmp 0.435 -0.03 0.646 sides=7 rough=0.056 metres=1.2 turn=1363 tint=0.84,0.84,0.8 block=no : 0.188 0 | 0.16 0.123 | 0.084 0.212 | 0 0.223
+  lathe SCENE/603/001/qingice003.bmp -0.253 -0.03 0.931 sides=7 rough=0.093 metres=1.2 turn=1410 tint=0.92,0.92,0.89 block=no : 0.311 0 | 0.264 0.104 | 0.14 0.179 | 0 0.188
+  lathe SCENE/603/001/qingice003.bmp -1.098 -0.03 0.577 sides=7 rough=0.085 metres=1.2 turn=1457 tint=0.84,0.84,0.8 block=no : 0.283 0 | 0.241 0.08 | 0.127 0.138 | 0 0.145
+  lathe SCENE/603/001/qingice003.bmp -1.072 -0.03 -0.139 sides=7 rough=0.071 metres=1.2 turn=1504 tint=0.92,0.92,0.89 block=no : 0.236 0 | 0.201 0.091 | 0.106 0.158 | 0 0.166
+  lathe SCENE/603/001/qingice003.bmp -0.83 -0.03 -0.47 sides=7 rough=0.054 metres=1.2 turn=1551 tint=0.84,0.84,0.8 block=no : 0.182 0 | 0.154 0.129 | 0.082 0.223 | 0 0.235
+  lathe SCENE/603/001/qingice003.bmp -0.091 -0.03 -0.731 sides=7 rough=0.052 metres=1.2 turn=1598 tint=0.92,0.92,0.89 block=no : 0.173 0 | 0.147 0.114 | 0.078 0.196 | 0 0.207
+  lathe SCENE/603/001/qingice003.bmp 0.531 -0.03 -1.077 sides=7 rough=0.096 metres=1.2 turn=1645 tint=0.84,0.84,0.8 block=no : 0.319 0 | 0.271 0.074 | 0.144 0.127 | 0 0.134
+  lathe SCENE/603/001/qingice003.bmp 0.793 -0.03 -0.297 sides=7 rough=0.095 metres=1.2 turn=1692 tint=0.92,0.92,0.89 block=no : 0.318 0 | 0.271 0.147 | 0.143 0.253 | 0 0.266
+  lathe SCENE/603/001/qingice003.bmp 0.736 -0.03 0.099 sides=7 rough=0.06 metres=1.2 turn=1739 tint=0.84,0.84,0.8 block=no : 0.201 0 | 0.171 0.138 | 0.09 0.239 | 0 0.251
+  lathe SCENE/603/001/qingice003.bmp 0.71 -0.03 1.01 sides=7 rough=0.083 metres=1.2 turn=1786 tint=0.92,0.92,0.89 block=no : 0.278 0 | 0.236 0.078 | 0.125 0.135 | 0 0.143
+  lathe SCENE/603/001/qingice003.bmp -0.048 -0.03 0.749 sides=7 rough=0.073 metres=1.2 turn=1833 tint=0.84,0.84,0.8 block=no : 0.244 0 | 0.207 0.115 | 0.11 0.198 | 0 0.208
+  lathe SCENE/603/001/qingice003.bmp -0.923 -0.03 0.773 sides=7 rough=0.062 metres=1.2 turn=1880 tint=0.92,0.92,0.89 block=no : 0.207 0 | 0.176 0.057 | 0.093 0.099 | 0 0.104
+  lathe SCENE/603/001/qingice003.bmp -1.231 -0.03 0.024 sides=7 rough=0.087 metres=1.2 turn=1927 tint=0.84,0.84,0.8 block=no : 0.291 0 | 0.247 0.069 | 0.131 0.119 | 0 0.125
+  lathe SCENE/603/001/qingice003.bmp -0.973 -0.03 -0.495 sides=7 rough=0.054 metres=1.2 turn=1974 tint=0.92,0.92,0.89 block=no : 0.181 0 | 0.153 0.097 | 0.081 0.167 | 0 0.176
+  lathe SCENE/603/001/qingice003.bmp -0.545 -0.03 -1.009 sides=7 rough=0.091 metres=1.2 turn=2021 tint=0.84,0.84,0.8 block=no : 0.302 0 | 0.256 0.073 | 0.136 0.126 | 0 0.133
+  lathe SCENE/603/001/qingice003.bmp 0.318 -0.03 -0.738 sides=7 rough=0.077 metres=1.2 turn=2068 tint=0.92,0.92,0.89 block=no : 0.258 0 | 0.219 0.126 | 0.116 0.217 | 0 0.229
+  lathe SCENE/603/001/qingice003.bmp 0.712 -0.03 -0.459 sides=7 rough=0.085 metres=1.2 turn=2115 tint=0.84,0.84,0.8 block=no : 0.282 0 | 0.24 0.11 | 0.127 0.191 | 0 0.201
+  lathe SCENE/603/001/qingice003.bmp 0 -0.03 0 sides=14 rough=0.12 metres=1.6 tint=0.8,0.8,0.76 block=no : 0.85 0 | 0.7 0.05 | 0 0.05
+  lathe SCENE/603/001/qingice003.bmp 0.82 0.3 0.02 sides=13 rough=0.014 metres=1.4 tint=0.8,0.8,0.8 block=no : 0.17 0 | 0.153 0.012 | 0 0.014
+  lathe SCENE/603/001/qingice003.bmp 0.4 0.3 0 sides=13 rough=0.025 metres=1.4 tint=0.8,0.8,0.8 block=no : 0.31 0 | 0.279 0.012 | 0 0.014
+  lathe SCENE/603/001/qingice003.bmp 0.1 0.3 0.02 sides=13 rough=0.022 metres=1.4 tint=0.8,0.8,0.8 block=no : 0.27 0 | 0.243 0.012 | 0 0.014
+  lathe SCENE/603/001/qingice003.bmp -0.18 0.3 0.02 sides=13 rough=0.023 metres=1.4 tint=0.8,0.8,0.8 block=no : 0.29 0 | 0.261 0.012 | 0 0.014
+  lathe SCENE/603/001/qingice003.bmp -0.46 0.3 0.16 sides=13 rough=0.01 metres=1.4 tint=0.8,0.8,0.8 block=no : 0.13 0 | 0.117 0.012 | 0 0.014
+  lathe SCENE/603/001/qingice003.bmp -0.46 0.3 -0.14 sides=13 rough=0.01 metres=1.4 tint=0.8,0.8,0.8 block=no : 0.13 0 | 0.117 0.012 | 0 0.014
+  lathe SCENE/603/001/qingice003.bmp -0.61 0.3 0.18 sides=13 rough=0.01 metres=1.4 tint=0.8,0.8,0.8 block=no : 0.13 0 | 0.117 0.012 | 0 0.014
+  lathe SCENE/603/001/qingice003.bmp -0.61 0.3 -0.165 sides=13 rough=0.01 metres=1.4 tint=0.8,0.8,0.8 block=no : 0.13 0 | 0.117 0.012 | 0 0.014
+  lathe SCENE/603/001/qingice003.bmp -0.76 0.3 0.2 sides=13 rough=0.01 metres=1.4 tint=0.8,0.8,0.8 block=no : 0.13 0 | 0.117 0.012 | 0 0.014
+  lathe SCENE/603/001/qingice003.bmp -0.76 0.3 -0.19 sides=13 rough=0.01 metres=1.4 tint=0.8,0.8,0.8 block=no : 0.13 0 | 0.117 0.012 | 0 0.014
+  lathe SCENE/603/001/qingice003.bmp -0.91 0.3 0.22 sides=13 rough=0.01 metres=1.4 tint=0.8,0.8,0.8 block=no : 0.13 0 | 0.117 0.012 | 0 0.014
+  lathe SCENE/603/001/qingice003.bmp -0.91 0.3 -0.215 sides=13 rough=0.01 metres=1.4 tint=0.8,0.8,0.8 block=no : 0.13 0 | 0.117 0.012 | 0 0.014
+  lathe SCENE/603/001/qingice003.bmp -1.06 0.3 0.24 sides=13 rough=0.01 metres=1.4 tint=0.8,0.8,0.8 block=no : 0.13 0 | 0.117 0.012 | 0 0.014
+  lathe SCENE/603/001/qingice003.bmp -1.06 0.3 -0.24 sides=13 rough=0.01 metres=1.4 tint=0.8,0.8,0.8 block=no : 0.13 0 | 0.117 0.012 | 0 0.014
+end
+set pillow -2.2 4.2 turn=18
+  box SCENE/603/004/cloth001.bmp 0 0.05 0 0.7 0.13 0.46 rough=0.02 metres=0.6 tint=0.92,0.72,0.6 block=no when=pillow=there
+  box SCENE/603/004/cloth001.bmp 0 0.02 0 0.8 0.12 0.54 metres=0.6 tint=1.0,0.84,0.7 block=no when=pillow=there
+  lathe SCENE/603/004/cloth001.bmp 0.42 0.06 0 sides=8 rough=0.03 tint=1.45,1.45,1.42 block=no when=pillow=there : 0 0 | 0.14 0.04 | 0.12 0.12 | 0 0.17
+  box SCENE/603/012/qz009.bmp -0.28 0.185 -0.06 0.035 0.01 0.07 tint=1.6,0.4,0.3 block=no when=pillow=there
+  box SCENE/603/012/qz009.bmp -0.22 0.185 -0.06 0.035 0.01 0.07 tint=1.6,0.4,0.3 block=no when=pillow=there
+  box SCENE/603/012/qz009.bmp -0.16 0.185 -0.06 0.035 0.01 0.07 tint=1.6,0.4,0.3 block=no when=pillow=there
+  box SCENE/603/012/qz009.bmp -0.1 0.185 -0.06 0.035 0.01 0.07 tint=1.6,0.4,0.3 block=no when=pillow=there
+  box SCENE/603/012/qz009.bmp -0.04 0.185 -0.06 0.035 0.01 0.07 tint=1.6,0.4,0.3 block=no when=pillow=there
+  box SCENE/603/012/qz009.bmp 0.02 0.185 -0.06 0.035 0.01 0.07 tint=1.6,0.4,0.3 block=no when=pillow=there
+  box SCENE/603/012/qz009.bmp 0.08 0.185 -0.06 0.035 0.01 0.07 tint=1.6,0.4,0.3 block=no when=pillow=there
+  box SCENE/603/012/qz009.bmp 0.14 0.185 -0.06 0.035 0.01 0.07 tint=1.6,0.4,0.3 block=no when=pillow=there
+  box SCENE/603/012/qz009.bmp -0.2 0.185 0.08 0.035 0.01 0.07 tint=0.4,0.5,1.4 block=no when=pillow=there
+  box SCENE/603/012/qz009.bmp -0.14 0.185 0.08 0.035 0.01 0.07 tint=0.4,0.5,1.4 block=no when=pillow=there
+  box SCENE/603/012/qz009.bmp -0.08 0.185 0.08 0.035 0.01 0.07 tint=0.4,0.5,1.4 block=no when=pillow=there
+  lathe SCENE/br016.bmp 1 0 0.2 sides=13 metres=0.35 tint=1.25,1.0,0.66 block=no block=no when=pillow=there : 0.245 0 | 0.34 0.216 | 0.354 0.36 | 0.306 0.36 | 0.292 0.288 | 0 0.281
+  lathe SCENE/026/001/n03S045.bmp 1 0.252 0.2 sides=13 rough=0.015 metres=0.4 tint=1.45,1.45,1.42 block=no block=no when=pillow=there : 0.299 0 | 0.204 0.072 | 0 0.101
+end
+prop crown-low 4.751 10.056 scale=0.578 up=9.339 turn=0 block=no tint=0.8,0.86,0.62
+prop crown-low 4.697 13.923 scale=0.657 up=10.495 turn=50 block=no tint=0.8,0.86,0.62
+prop crown-low 1.044 12.651 scale=0.709 up=9.033 turn=100 block=no tint=0.8,0.86,0.62
+prop crown-low -2.823 12.597 scale=0.675 up=10.477 turn=150 block=no tint=0.8,0.86,0.62
+prop crown-low -1.551 8.944 scale=0.65 up=11.381 turn=200 block=no tint=0.8,0.86,0.62
+prop crown-low -1.497 5.077 scale=0.553 up=9.528 turn=250 block=no tint=0.8,0.86,0.62
+prop crown-low 2.156 6.349 scale=0.553 up=10.792 turn=300 block=no tint=0.8,0.86,0.62
+prop crown-low 6.023 6.403 scale=0.618 up=9.087 turn=350 block=no tint=0.8,0.86,0.62
+prop oak-broad 8.135 -14.465 scale=0.617 turn=310
+prop fan-palm -8.11 -13.363 scale=0.577 turn=377
+prop leafy 11.187 -6.182 scale=0.843 turn=444
+prop oak-broad -8.763 -3.546 scale=0.787 turn=511
+prop fan-palm 12.423 2.355 scale=0.683 turn=578
+prop leafy -11.648 3.913 scale=0.563 turn=645
+prop shrub 4.901 -16.699 scale=0.701 turn=0
+prop lowbush 6.272 -11.967 scale=0.776 turn=97
+prop lowbush -6.71 -16.54 scale=0.761 turn=194
+prop shrub 5.593 -7.863 scale=0.704 turn=291
+prop lowbush -7.568 -7.99 scale=0.951 turn=388
+prop lowbush 5.698 -2.595 scale=0.599 turn=485
+prop shrub -5.798 -2.204 scale=0.952 turn=582
+prop lowbush 7.844 -10.306 scale=0.796 turn=679
+rocks SCENE/JQ008.bmp 30 0.25 1.3 0 0 30 keep=1.2 metres=1.6 tint=0.98,0.86,0.72
+scatter leafy,oak-broad 12 0 0 50 beyond=17 keep=4 apart=6 size=0.45,0.8 tint=0.95,0.95,0.75
+scatter fan-palm,shrub,lowbush 34 0 0 32 beyond=10 keep=2.4 apart=2 size=0.5,1
+scatter forest 10 0 0 62 beyond=33 keep=13 apart=9 size=0.4,0.6
+grass 4 1.8 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,earth,cliff patch=6,0.6 tint=1.1,1.05,0.7
+place entrance -2 -21 5
+place packmaster -4.6 -10.5 35
+thing tree -.4 7.2 1.2 kind=look
+thing pillow -2 4.2 1 kind=look
+thing hollow 4.2 4.9 1.2 kind=look

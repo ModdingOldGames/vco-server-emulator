@@ -50,6 +50,7 @@ public static class DropSources
             // RecipeBook.RollSeaDrawing: the lists of the ship's name and of its rank, a drawing some recipe needs
             foreach (DrawingDrop drop in recipes.DrawingDrops.Where(d => d.ChancePercent > 0 && (name.Length > 0 && d.Target == "ship:" + name || rank > 0 && d.Target == "rank:" + rank)))
                 foreach (string drawing in drop.Drawings.Where(recipes.IsDrawing)) yield return (drawing, "sunk ship " + ship);
+            foreach (string item in SeaSpoils.FindsOf(sea, rank).SelectMany(f => f.Items)) yield return (item, "sunk ship " + ship);
             if (rank > 0 && sea.MaterialPercent > 0) yield return (SeaSpoils.ClothOf(rank), "sunk ship " + ship);
         }
         if (!sea.Traffic.Enabled || sea.Traffic.DrawingPercent <= 0) yield break;
@@ -83,9 +84,14 @@ public static class DropSources
                 foreach (LootDrop drop in (gameplay.LootTables.GetValueOrDefault(table) ?? []).Where(d => d.ChancePercent > 0)) yield return (drop.Item, "chest " + table);
         foreach (RoomEntry room in RoomCatalog.Load(settings).Entries)
             foreach (LootDrop find in room.Finds.Values.SelectMany(f => f.Items)) yield return (find.Item, "found in " + room.Name);
+        PackAnimalCatalog packs = PackAnimalCatalog.For(settings);
         foreach (MonsterDefinition monster in data.Monsters.Values.Where(m => m.Hp > 0 && data.Scenes.Exists(m.Scene)))
+        {
+            if (packs.DropOf(monster) is { ChancePercent: > 0 } old)
+                foreach (string piece in old.Items) yield return (piece, "loot " + monster.Name);
             if (gameplay.OutfitsOf(monster) is { ChancePercent: > 0 } outfits)
                 foreach (string piece in outfits.Items) yield return (piece, "loot " + monster.Name);
+        }
     }
 
     private static IEnumerable<(string Item, string How)> Festivals(GameData data)

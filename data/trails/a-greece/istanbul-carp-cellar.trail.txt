@@ -1,0 +1,130 @@
+# Istanbul 9, The Cellar That Catches Carp: a cellar at night, steps behind a barrel, and below them columns standing in water
+use ../pieces.txt
+use pieces.txt
+trail 1991109 istanbul-carp-cellar
+title Under the Carp-Seller's House
+size 48 48
+seed 7927
+climate mediterranean
+hour 22.2
+haze 0.3
+music 1006_1.ogg
+sound SE4055 0 8 40
+state lamp lit|out
+shadow 0.7
+hills 0.08 9
+hump -8.5 8 6.5 -0.9
+hump 7.6 9 7 -1.0
+hump 0.4 17.5 5 -0.8
+hump 8 1.5 4 -0.7
+hump 3.0 8.4 3.4 -0.45
+far 4
+level 0 -21 11.5 soft=9 up=3.2
+layer floor SCENE/floor_tile_stoneIrregular.bmp metres=3 tint=0.85,0.82,0.78
+layer earth SCENE/JQ005.bmp metres=2.6 patch=6,0.35 tint=0.7,0.68,0.65
+layer path SCENE/di01.bmp metres=4 tint=0.75,0.72,0.7
+bounds : -7.6 -22 | 7.6 -22 | 7.6 -7.6 | 3 -7 | 3 -3 | 15.4 -3 | 15.4 18.6 | -15.4 18.6 | -15.4 -3 | -3 -3 | -3 -7 | -7.6 -7.6
+path 3.4 : 0 -21 | 0 -14 | 0 -8 | 0 -2 | 0 4 | -0.4 11
+set hall 0 0
+  box SCENE/kxj08.bmp 0 -2 19.6 34 12.5 1 metres=3 tint=0.85,0.82,0.78
+  box SCENE/kxj08.bmp -16.4 -2 8 1 12.5 24 metres=3 tint=0.85,0.82,0.78
+  box SCENE/kxj08.bmp 16.4 -2 8 1 12.5 24 metres=3 tint=0.85,0.82,0.78
+  box SCENE/kxj08.bmp -9.7 -2 -3.9 13 12.5 1 metres=3 tint=0.85,0.82,0.78
+  box SCENE/kxj08.bmp 9.7 -2 -3.9 13 12.5 1 metres=3 tint=0.85,0.82,0.78
+  box SCENE/kxj08.bmp -8.4 -2 -19 1 14 30 metres=3 tint=0.85,0.82,0.78
+  box SCENE/kxj08.bmp 8.4 -2 -19 1 14 30 metres=3 tint=0.85,0.82,0.78
+  box SCENE/kxj08.bmp 0 -2 -33.6 18 14 1 metres=3 tint=0.85,0.82,0.78
+  box SCENE/water.bmp 0 -0.42 8 32 0.12 22 metres=3 tint=0.75,0.95,0.95 glow=0.1 block=no
+  lathe SCENE/JQ009.bmp -10.5 -0.6 1.6 sides=12 metres=2 tint=0.85,0.85,0.8 : 0.62 0 | 0.62 0.75 | 0.45 0.95 | 0.4 7.700000000000001 | 0.7 8.3 | 0.7 8.9
+  lathe SCENE/JQ009.bmp -10.5 -0.6 8.2 sides=12 metres=2 tint=0.85,0.85,0.8 : 0.62 0 | 0.62 0.75 | 0.45 0.95 | 0.4 7.700000000000001 | 0.7 8.3 | 0.7 8.9
+  lathe SCENE/JQ009.bmp -10.5 -0.6 14.8 sides=12 metres=2 tint=0.85,0.85,0.8 : 0.62 0 | 0.62 0.75 | 0.45 0.95 | 0.4 7.700000000000001 | 0.7 8.3 | 0.7 8.9
+  lathe SCENE/JQ009.bmp -4.2 -0.6 1.6 sides=12 metres=2 tint=0.85,0.85,0.8 : 0.62 0 | 0.62 0.75 | 0.45 0.95 | 0.4 7.700000000000001 | 0.7 8.3 | 0.7 8.9
+  lathe SCENE/JQ009.bmp -4.2 -0.6 8.2 sides=12 metres=2 tint=0.85,0.85,0.8 : 0.62 0 | 0.62 0.75 | 0.45 0.95 | 0.4 7.700000000000001 | 0.7 8.3 | 0.7 8.9
+  lathe SCENE/JQ009.bmp -4.2 -0.6 14.8 sides=12 metres=2 tint=0.85,0.85,0.8 : 0.62 0 | 0.62 0.75 | 0.45 0.95 | 0.4 7.700000000000001 | 0.7 8.3 | 0.7 8.9
+  lathe SCENE/JQ009.bmp 4.2 -0.6 1.6 sides=12 metres=2 tint=0.85,0.85,0.8 : 0.62 0 | 0.62 0.75 | 0.45 0.95 | 0.4 7.700000000000001 | 0.7 8.3 | 0.7 8.9
+  lathe SCENE/JQ009.bmp 4.2 -0.6 14.8 sides=12 metres=2 tint=0.85,0.85,0.8 : 0.62 0 | 0.62 0.75 | 0.45 0.95 | 0.4 7.700000000000001 | 0.7 8.3 | 0.7 8.9
+  lathe SCENE/JQ009.bmp 12.5 -0.6 1.6 sides=12 metres=2 tint=0.85,0.85,0.8 : 0.62 0 | 0.62 0.75 | 0.45 0.95 | 0.4 7.700000000000001 | 0.7 8.3 | 0.7 8.9
+  lathe SCENE/JQ009.bmp 12.5 -0.6 8.2 sides=12 metres=2 tint=0.85,0.85,0.8 : 0.62 0 | 0.62 0.75 | 0.45 0.95 | 0.4 7.700000000000001 | 0.7 8.3 | 0.7 8.9
+  lathe SCENE/JQ009.bmp 12.5 -0.6 14.8 sides=12 metres=2 tint=0.85,0.85,0.8 : 0.62 0 | 0.62 0.75 | 0.45 0.95 | 0.4 7.700000000000001 | 0.7 8.3 | 0.7 8.9
+  box SCENE/026/001/y002.bmp -10.5 8.4 8.200000000000001 0.8 0.9 22.200000000000003 metres=2 tint=0.7,0.62,0.55 block=no
+  box SCENE/026/001/y002.bmp -4.2 8.4 8.200000000000001 0.8 0.9 22.200000000000003 metres=2 tint=0.7,0.62,0.55 block=no
+  box SCENE/026/001/y002.bmp 4.2 8.4 8.200000000000001 0.8 0.9 22.200000000000003 metres=2 tint=0.7,0.62,0.55 block=no
+  box SCENE/026/001/y002.bmp 12.5 8.4 8.200000000000001 0.8 0.9 22.200000000000003 metres=2 tint=0.7,0.62,0.55 block=no
+  box SCENE/026/001/y002.bmp 0 8.450000000000001 1.6 30 0.8 0.8 metres=2 tint=0.7,0.62,0.55 block=no
+  box SCENE/026/001/y002.bmp 0 8.450000000000001 8.2 30 0.8 0.8 metres=2 tint=0.7,0.62,0.55 block=no
+  box SCENE/026/001/y002.bmp 0 8.450000000000001 14.8 30 0.8 0.8 metres=2 tint=0.7,0.62,0.55 block=no
+  box SCENE/026/001/y002.bmp 0 9.2 8 34 0.5 24 metres=3 tint=0.45,0.42,0.4 block=no
+  box SCENE/wood_c0.bmp 0 9.6 -19 18 0.4 30 metres=2 tint=0.4,0.45,0.5 block=no
+  box SCENE/wood_c0.bmp 0 8.5 -26 17 0.4 0.4 metres=2 tint=0.5,0.58,0.62 block=no
+  box SCENE/wood_c0.bmp 0 8.5 -19 17 0.4 0.4 metres=2 tint=0.5,0.58,0.62 block=no
+  box SCENE/wood_c0.bmp 0 8.5 -14 17 0.4 0.4 metres=2 tint=0.5,0.58,0.62 block=no
+  box SCENE/wood_c0.bmp 0 8.5 -9 17 0.4 0.4 metres=2 tint=0.5,0.58,0.62 block=no
+end
+set step0 0 -9.20
+  box SCENE/JQ004.bmp 0 -0.5 0 3.4 0.56 0.6 rough=0.02 metres=1.6 tint=1.0,0.97,0.9 block=no
+end
+set step1 0 -8.35
+  box SCENE/JQ004.bmp 0 -0.5 0 3.4 0.56 0.6 rough=0.02 metres=1.6 tint=1.0,0.97,0.9 block=no
+end
+set step2 0 -7.50
+  box SCENE/JQ004.bmp 0 -0.5 0 3.4 0.56 0.6 rough=0.02 metres=1.6 tint=1.0,0.97,0.9 block=no
+end
+set step3 0 -6.65
+  box SCENE/JQ004.bmp 0 -0.5 0 3.4 0.56 0.6 rough=0.02 metres=1.6 tint=1.0,0.97,0.9 block=no
+end
+set step4 0 -5.80
+  box SCENE/JQ004.bmp 0 -0.5 0 3.4 0.56 0.6 rough=0.02 metres=1.6 tint=1.0,0.97,0.9 block=no
+end
+set step5 0 -4.95
+  box SCENE/JQ004.bmp 0 -0.5 0 3.4 0.56 0.6 rough=0.02 metres=1.6 tint=1.0,0.97,0.9 block=no
+end
+set step6 0 -4.10
+  box SCENE/JQ004.bmp 0 -0.5 0 3.4 0.56 0.6 rough=0.02 metres=1.6 tint=1.0,0.97,0.9 block=no
+end
+set step7 0 -3.25
+  box SCENE/JQ004.bmp 0 -0.5 0 3.4 0.56 0.6 rough=0.02 metres=1.6 tint=1.0,0.97,0.9 block=no
+end
+set step8 0 -2.40
+  box SCENE/JQ004.bmp 0 -0.5 0 3.4 0.56 0.6 rough=0.02 metres=1.6 tint=1.0,0.97,0.9 block=no
+end
+set step9 0 -1.55
+  box SCENE/JQ004.bmp 0 -0.5 0 3.4 0.56 0.6 rough=0.02 metres=1.6 tint=1.0,0.97,0.9 block=no
+end
+set medusa 4.2 8.2 turn=275
+  box SCENE/JQ009.bmp 0 -0.6 0 1.5 2.5 1.5 rough=0.04 metres=2 tint=0.95,0.95,0.88
+  lathe SCENE/JQ009.bmp 0 1.88 0 sides=12 metres=2 tint=0.85,0.85,0.8 : 0.62 0 | 0.45 0.2 | 0.4 6.0 | 0.7 6.6 | 0.7 7.2
+  relief SCENE/JQ009.bmp 0 0.32 0.78 1.4 1.5 fine=1.6 thick=0.16 metres=2 tint=1.7,1.65,1.5 : -0.3 0.62 0.05 -0.12 0.62 0.05 -5 | 0.12 0.62 0.05 0.3 0.62 0.05 -5 | -0.34 0.52 0.03 -0.08 0.5 0.03 8 | 0.08 0.5 0.03 0.34 0.52 0.03 8 | 0 0.55 0.05 0 0.92 0.07 8 | -0.18 1.1 0.04 0.18 1.1 0.04 -5 | -0.42 0.5 0.04 -0.4 0.95 0.04 8 | 0.42 0.5 0.04 0.4 0.95 0.04 8 | -0.4 0.95 0.04 0 1.3 0.04 8 | 0.4 0.95 0.04 0 1.3 0.04 8 | -0.42 0.5 0.05 -0.62 0.2 0.04 8 | 0.42 0.5 0.05 0.62 0.2 0.04 8 | -0.2 0.4 0.05 -0.3 0.12 0.04 8 | 0.2 0.4 0.05 0.3 0.12 0.04 8 | -0.62 0.8 0.04 -0.5 1.2 0.05 8 | 0.62 0.8 0.04 0.5 1.2 0.05 8
+end
+set hole -4.4 -14.6
+  lathe SCENE/JQ004.bmp 0 -0.2 0 sides=14 metres=1.4 : 0.85 0 | 0.8 0.75 | 0.55 0.75 | 0.52 0.5
+  disc SCENE/night.bmp 0 0.4 0 0.53
+  box SCENE/wood_c0.bmp 0.2 0.7 -0.5 0.04 0.04 1.6 lean=-25 tint=0.6,0.76,0.82 block=no
+end
+set barrel 3.4 -9.6
+  prop 4000223 0 0
+end
+prop 4000118 5.8 -11 turn=20
+prop 4000796 5.6 -14.6
+prop 4000224 -6 -10.4 turn=40
+set lampup -2.6 -16.6
+  lathe SCENE/JQ004.bmp 0 0 0 sides=8 metres=0.6 : 0.18 0 | 0.12 0.9 | 0.2 1.0
+  lamp flames 0 1.02 0 0.14 0.6
+  lamp fire 0 1.9 0 15 2
+end
+set corner -2 12.4 turn=165
+  box SCENE/026/001/y002.bmp 0 -0.4 0 3.4 0.5 2.0 metres=1.2 tint=1.2,1.0,0.85 block=no
+  prop 4000796 -1.2 -0.3
+  prop 4000796 -0.6 -0.6 turn=60
+  prop 4000796 -1.3 -0.8 turn=110
+  lathe SCENE/wood_c0.bmp 0.9 0.1 0.4 sides=10 metres=0.5 block=no : 0.12 0 | 0.13 0.3 | 0.08 0.34
+  lathe SCENE/br017.bmp 0.45 0.1 0.6 sides=10 metres=0.5 tint=1.6,1.2,0.5 block=no : 0.07 0 | 0.05 0.07 | 0.07 0.12
+  lathe SCENE/ays022.bmp 1.3 0.1 -0.4 sides=8 metres=0.4 block=no : 0.1 0 | 0.13 0.1 | 0.05 0.5
+  lamp flames 1.3 0.62 -0.4 0.14 0.6 when=lamp=lit
+  lamp fire 1.3 1.4 -0.2 14 2.2 when=lamp=lit
+end
+place entrance 0.4 -21 0
+place packmaster 2.2 -17.4 330
+place zehra -3 -13.4 150
+place yakub -1.4 11 180
+thing column 2.8 8.4 1.2 kind=look
+thing sacks -3.4 11.6 1.2 kind=look

@@ -1,0 +1,140 @@
+use ../pieces.txt
+use pieces.txt
+trail 1993505 accra-hammock
+title The Forest Road
+size 60 60
+seed 5105
+climate senegal
+hour 13.6
+haze 0.3
+music 1013_1.ogg
+sound SE4055 0 8 60
+state fight off|on|won
+state hammock up|down
+# early afternoon under high trees: a hammock with its curtains drawn between two bearers, in the middle of the road, bushes close on both sides
+hills 0.5 13
+far 11
+level 0 3 10 soft=5
+layer dry SCENE/sea/sqz013.bmp metres=9
+layer leaf SCENE/kxj021.bmp metres=8 patch=10,0.5
+layer earth SCENE/dlbl011.bmp metres=6 patch=9,0.14
+layer path SCENE/di01.bmp metres=4
+path 4 : 2 -38 | 2 -24 | -1 -12 | 0 -2 | 1 8 | 5 18 | 6 38
+set hammock 0 4.4 turn=0
+  box SCENE/br018.bmp 0 1.52 0 4.6 0.09 0.09 tint=1.2,0.95,0.7 block=no when=hammock=up
+  box SCENE/assd004.bmp -1.44 1.37 0 0.23 0.05 0.37 turn=90 lean=49.58 tint=0.95,0.7,0.35 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp -1.22 1.13 0 0.35 0.05 0.34 turn=90 lean=44.81 tint=0.95,0.7,0.35 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp -1 0.93 0 0.45 0.05 0.32 turn=90 lean=39.11 tint=0.95,0.7,0.35 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp -0.77 0.77 0 0.54 0.05 0.29 turn=90 lean=32.3 tint=0.95,0.7,0.35 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp -0.55 0.65 0 0.6 0.05 0.27 turn=90 lean=24.3 tint=0.95,0.7,0.35 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp -0.33 0.57 0 0.64 0.05 0.26 turn=90 lean=15.16 tint=0.95,0.7,0.35 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp -0.11 0.53 0 0.66 0.05 0.25 turn=90 lean=5.16 tint=0.95,0.7,0.35 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp 0.11 0.53 0 0.66 0.05 0.25 turn=90 lean=-5.16 tint=0.95,0.7,0.35 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp 0.33 0.57 0 0.64 0.05 0.26 turn=90 lean=-15.16 tint=0.95,0.7,0.35 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp 0.55 0.65 0 0.6 0.05 0.27 turn=90 lean=-24.3 tint=0.95,0.7,0.35 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp 0.78 0.77 0 0.53 0.05 0.29 turn=90 lean=-32.3 tint=0.95,0.7,0.35 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp 1 0.93 0 0.45 0.05 0.32 turn=90 lean=-39.11 tint=0.95,0.7,0.35 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp 1.22 1.13 0 0.35 0.05 0.34 turn=90 lean=-44.81 tint=0.95,0.7,0.35 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp 1.44 1.37 0 0.23 0.05 0.37 turn=90 lean=-49.58 tint=0.95,0.7,0.35 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp -1.4 1.29 -0.11 0.205 0.29 0.02 turn=0 lean=21.45 tint=0.35,0.5,0.8 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp -1.4 1.29 0.11 0.205 0.29 0.02 turn=180 lean=21.45 tint=0.35,0.5,0.8 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp -1.2 1.09 -0.17 0.205 0.5 0.02 turn=0 lean=20.1 tint=1.1,1.08,1.0 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp -1.2 1.09 0.17 0.205 0.5 0.02 turn=180 lean=20.1 tint=1.1,1.08,1.0 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp -1 0.93 -0.23 0.205 0.67 0.02 turn=0 lean=19.61 tint=0.35,0.5,0.8 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp -1 0.93 0.23 0.205 0.67 0.02 turn=180 lean=19.61 tint=0.35,0.5,0.8 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp -0.8 0.79 -0.27 0.205 0.81 0.02 turn=0 lean=19.36 tint=1.1,1.08,1.0 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp -0.8 0.79 0.27 0.205 0.81 0.02 turn=180 lean=19.36 tint=1.1,1.08,1.0 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp -0.6 0.69 -0.31 0.205 0.93 0.02 turn=0 lean=19.22 tint=0.35,0.5,0.8 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp -0.6 0.69 0.31 0.205 0.93 0.02 turn=180 lean=19.22 tint=0.35,0.5,0.8 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp -0.4 0.61 -0.33 0.205 1.01 0.02 turn=0 lean=19.14 tint=1.1,1.08,1.0 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp -0.4 0.61 0.33 0.205 1.01 0.02 turn=180 lean=19.14 tint=1.1,1.08,1.0 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp -0.2 0.56 -0.35 0.205 1.05 0.02 turn=0 lean=19.1 tint=0.35,0.5,0.8 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp -0.2 0.56 0.35 0.205 1.05 0.02 turn=180 lean=19.1 tint=0.35,0.5,0.8 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp 0 0.55 -0.35 0.205 1.07 0.02 turn=0 lean=19.09 tint=1.1,1.08,1.0 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp 0 0.55 0.35 0.205 1.07 0.02 turn=180 lean=19.09 tint=1.1,1.08,1.0 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp 0.2 0.56 -0.35 0.205 1.05 0.02 turn=0 lean=19.1 tint=0.35,0.5,0.8 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp 0.2 0.56 0.35 0.205 1.05 0.02 turn=180 lean=19.1 tint=0.35,0.5,0.8 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp 0.4 0.61 -0.33 0.205 1.01 0.02 turn=0 lean=19.14 tint=1.1,1.08,1.0 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp 0.4 0.61 0.33 0.205 1.01 0.02 turn=180 lean=19.14 tint=1.1,1.08,1.0 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp 0.6 0.69 -0.31 0.205 0.93 0.02 turn=0 lean=19.22 tint=0.35,0.5,0.8 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp 0.6 0.69 0.31 0.205 0.93 0.02 turn=180 lean=19.22 tint=0.35,0.5,0.8 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp 0.8 0.79 -0.27 0.205 0.81 0.02 turn=0 lean=19.36 tint=1.1,1.08,1.0 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp 0.8 0.79 0.27 0.205 0.81 0.02 turn=180 lean=19.36 tint=1.1,1.08,1.0 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp 1 0.93 -0.23 0.205 0.67 0.02 turn=0 lean=19.61 tint=0.35,0.5,0.8 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp 1 0.93 0.23 0.205 0.67 0.02 turn=180 lean=19.61 tint=0.35,0.5,0.8 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp 1.2 1.09 -0.17 0.205 0.5 0.02 turn=0 lean=20.1 tint=1.1,1.08,1.0 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp 1.2 1.09 0.17 0.205 0.5 0.02 turn=180 lean=20.1 tint=1.1,1.08,1.0 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp 1.4 1.29 -0.11 0.205 0.29 0.02 turn=0 lean=21.45 tint=0.35,0.5,0.8 metres=1 block=no when=hammock=up
+  box SCENE/assd004.bmp 1.4 1.29 0.11 0.205 0.29 0.02 turn=180 lean=21.45 tint=0.35,0.5,0.8 metres=1 block=no when=hammock=up
+  box SCENE/br018.bmp 0 0.42 0 4.6 0.09 0.09 turn=9 tint=1.2,0.95,0.7 block=no when=hammock=down
+  box SCENE/assd004.bmp -1.2 0.04 0 0.32 0.2 0.49 tint=0.95,0.7,0.35 metres=1 block=no when=hammock=down
+  box SCENE/assd004.bmp -0.9 0.04 0 0.32 0.2 0.6 tint=0.95,0.7,0.35 metres=1 block=no when=hammock=down
+  box SCENE/assd004.bmp -0.6 0.04 0 0.32 0.2 0.68 tint=0.95,0.7,0.35 metres=1 block=no when=hammock=down
+  box SCENE/assd004.bmp -0.3 0.04 0 0.32 0.2 0.72 tint=0.95,0.7,0.35 metres=1 block=no when=hammock=down
+  box SCENE/assd004.bmp 0 0.04 0 0.32 0.2 0.74 tint=0.95,0.7,0.35 metres=1 block=no when=hammock=down
+  box SCENE/assd004.bmp 0.3 0.04 0 0.32 0.2 0.72 tint=0.95,0.7,0.35 metres=1 block=no when=hammock=down
+  box SCENE/assd004.bmp 0.6 0.04 0 0.32 0.2 0.68 tint=0.95,0.7,0.35 metres=1 block=no when=hammock=down
+  box SCENE/assd004.bmp 0.9 0.04 0 0.32 0.2 0.6 tint=0.95,0.7,0.35 metres=1 block=no when=hammock=down
+  box SCENE/assd004.bmp 1.2 0.04 0 0.32 0.2 0.49 tint=0.95,0.7,0.35 metres=1 block=no when=hammock=down
+  box SCENE/assd004.bmp -1.05 0.06 -0.5 0.32 0.05 0.3 turn=-6 tint=0.7,0.82,1.0 metres=1 block=no when=hammock=down
+  box SCENE/assd004.bmp -0.75 0.06 -0.5 0.32 0.05 0.3 turn=6 tint=1.1,1.08,1.0 metres=1 block=no when=hammock=down
+  box SCENE/assd004.bmp -0.45 0.06 -0.5 0.32 0.05 0.3 turn=-6 tint=0.7,0.82,1.0 metres=1 block=no when=hammock=down
+  box SCENE/assd004.bmp -0.15 0.06 -0.5 0.32 0.05 0.3 turn=6 tint=1.1,1.08,1.0 metres=1 block=no when=hammock=down
+  box SCENE/assd004.bmp 0.15 0.06 -0.5 0.32 0.05 0.3 turn=-6 tint=0.7,0.82,1.0 metres=1 block=no when=hammock=down
+  box SCENE/assd004.bmp 0.45 0.06 -0.5 0.32 0.05 0.3 turn=6 tint=1.1,1.08,1.0 metres=1 block=no when=hammock=down
+  box SCENE/assd004.bmp 0.75 0.06 -0.5 0.32 0.05 0.3 turn=-6 tint=0.7,0.82,1.0 metres=1 block=no when=hammock=down
+  box SCENE/assd004.bmp 1.05 0.06 -0.5 0.32 0.05 0.3 turn=6 tint=1.1,1.08,1.0 metres=1 block=no when=hammock=down
+  box SCENE/assd004.bmp -1.05 0.06 0.5 0.32 0.05 0.3 turn=-6 tint=0.7,0.82,1.0 metres=1 block=no when=hammock=down
+  box SCENE/assd004.bmp -0.75 0.06 0.5 0.32 0.05 0.3 turn=6 tint=1.1,1.08,1.0 metres=1 block=no when=hammock=down
+  box SCENE/assd004.bmp -0.45 0.06 0.5 0.32 0.05 0.3 turn=-6 tint=0.7,0.82,1.0 metres=1 block=no when=hammock=down
+  box SCENE/assd004.bmp -0.15 0.06 0.5 0.32 0.05 0.3 turn=6 tint=1.1,1.08,1.0 metres=1 block=no when=hammock=down
+  box SCENE/assd004.bmp 0.15 0.06 0.5 0.32 0.05 0.3 turn=-6 tint=0.7,0.82,1.0 metres=1 block=no when=hammock=down
+  box SCENE/assd004.bmp 0.45 0.06 0.5 0.32 0.05 0.3 turn=6 tint=1.1,1.08,1.0 metres=1 block=no when=hammock=down
+  box SCENE/assd004.bmp 0.75 0.06 0.5 0.32 0.05 0.3 turn=-6 tint=0.7,0.82,1.0 metres=1 block=no when=hammock=down
+  box SCENE/assd004.bmp 1.05 0.06 0.5 0.32 0.05 0.3 turn=6 tint=1.1,1.08,1.0 metres=1 block=no when=hammock=down
+  rock SCENE/JQ015.bmp -1.4 -0.7 0.22 flat=0.8 turn=0 tint=1.2,1.1,1 block=no when=hammock=down
+  rock SCENE/JQ015.bmp -0.69 -0.33 0.29 flat=0.8 turn=40 tint=1.2,1.1,1 block=no when=hammock=down
+  rock SCENE/JQ015.bmp 0.02 0.04 0.36 flat=0.8 turn=80 tint=1.2,1.1,1 block=no when=hammock=down
+  rock SCENE/JQ015.bmp 0.73 0.41 0.43 flat=0.8 turn=120 tint=1.2,1.1,1 block=no when=hammock=down
+  rock SCENE/JQ015.bmp -1.36 0.78 0.22 flat=0.8 turn=160 tint=1.2,1.1,1 block=no when=hammock=down
+  rock SCENE/JQ015.bmp -0.65 -0.35 0.29 flat=0.8 turn=200 tint=1.2,1.1,1 block=no when=hammock=down
+  rock SCENE/JQ015.bmp 0.06 0.02 0.36 flat=0.8 turn=240 tint=1.2,1.1,1 block=no when=hammock=down
+  rock SCENE/JQ015.bmp 0.77 0.39 0.43 flat=0.8 turn=280 tint=1.2,1.1,1 block=no when=hammock=down
+  rock SCENE/JQ015.bmp -1.32 0.76 0.22 flat=0.8 turn=320 tint=1.2,1.1,1 block=no when=hammock=down
+  rock SCENE/JQ015.bmp -0.61 -0.37 0.29 flat=0.8 turn=360 tint=1.2,1.1,1 block=no when=hammock=down
+  rock SCENE/JQ015.bmp 0.1 0 0.36 flat=0.8 turn=400 tint=1.2,1.1,1 block=no when=hammock=down
+  rock SCENE/JQ015.bmp 0.81 0.37 0.43 flat=0.8 turn=440 tint=1.2,1.1,1 block=no when=hammock=down
+  rock SCENE/JQ015.bmp -1.28 0.74 0.22 flat=0.8 turn=480 tint=1.2,1.1,1 block=no when=hammock=down
+  rock SCENE/JQ015.bmp -0.57 -0.39 0.29 flat=0.8 turn=520 tint=1.2,1.1,1 block=no when=hammock=down
+  rock SCENE/JQ015.bmp 0.14 -0.02 0.36 flat=0.8 turn=560 tint=1.2,1.1,1 block=no when=hammock=down
+  rock SCENE/JQ015.bmp 0.85 0.35 0.43 flat=0.8 turn=600 tint=1.2,1.1,1 block=no when=hammock=down
+end
+set pads 2 4.4 turn=0
+  lathe SCENE/assd006.bmp 0 1.36 0 sides=10 metres=0.6 tint=0.75,0.9,0.4 block=no when=hammock=up : 0.12 0 | 0.24 0.03 | 0.26 0.09 | 0.2 0.14 | 0 0.14
+end
+prop greenbush -6.6 0.6 turn=20 scale=1.1
+prop greenbush -6.4 4.6 turn=80 scale=1.2
+prop greenbush 5.4 2.2 turn=140 scale=1.15
+prop greenbush 6.8 5.4 turn=200 scale=1
+prop thicket-low -8.6 1.6 scale=0.7
+prop thicket-low 8.8 3.6 scale=0.75
+prop jungle -7.6 9.4 scale=0.5 turn=40 tint=0.75,0.85,0.7
+prop jungle 8.2 -3.4 scale=0.46 turn=160 tint=0.75,0.85,0.7
+scatter jungle,jungle-low 26 0 0 40 beyond=11 keep=4 apart=6 size=0.34,0.52 tint=0.75,0.85,0.7
+scatter oil-palms 5 0 0 38 beyond=11 keep=4 apart=9 size=0.3,0.42
+scatter thicket-low 46 0 0 34 beyond=9 keep=2.6 apart=2.4 size=0.45,0.9
+scatter fan-palm 28 0 0 33 beyond=8 keep=2.2 apart=2 size=0.7,1.2
+scatter 4002484 12 0 0 32 beyond=9 keep=2.5 apart=3 size=0.9,1.4 block=no
+scatter tuft 46 0 0 32 beyond=7 keep=1.8 apart=1.4 size=1.2,2 tint=1,1,0.8 block=no
+place entrance 2.2 -25 -6
+place packmaster 4 -14 330
+place leader 0 1.7 0
+place tetteh -2.3 4.4 175
+place ashong 2.3 4.4 185
+foe foe1 -4 -1 90
+foe foe2 4.4 -1.4 270
+foe foe3 -3 7 150
+foe foe4 4 7.6 200
+thing curtain 0.6 3.3 1 kind=look
+thing pads 3.4 4.2 1 kind=look
+fight 0 0.5 6

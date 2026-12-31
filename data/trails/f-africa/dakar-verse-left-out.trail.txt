@@ -1,0 +1,101 @@
+use ../pieces.txt
+use pieces.txt
+trail 1993402 dakar-verse-left-out
+title Lat Birane's Door
+size 48 48
+seed 4102
+climate senegal
+hour 17.6
+haze 0.2
+music 1013_1.ogg
+sound SE4055 -10 8 60
+# late sun: a compound behind a reed fence, one large house, a mat before the door, people's stools along the fence
+hills 0.35 11
+far 9
+level 0 5 10 soft=4
+layer dry SCENE/003/001/ssaqqq112.bmp metres=7
+layer earth SCENE/dlbl011.bmp metres=6 patch=8,0.4
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ015.bmp metres=6 slope=0.8,1.2 side=yes
+spot earth 0 5 9
+path 3.2 : 4 -32 | 3 -20 | 1 -10 | 0 -2 | 0 4
+set house 0 9.6 turn=180
+  box SCENE/dd025.bmp 0 -0.4 0 8 2.8 4.6 metres=3 rough=0.03 tint=1.05,0.95,0.85
+  box SCENE/ays031.bmp 0 2.75 1.38 9 0.22 3.96 lean=28 metres=2.4 tint=1.2,1.05,0.8 block=no
+  box SCENE/ays031.bmp 0 2.75 -1.38 9 0.22 3.96 lean=-28 metres=2.4 tint=1.2,1.05,0.8 block=no
+  box SCENE/dd025.bmp 0 2.3 0 8 0.75 2.53 metres=3 tint=0.9,0.8,0.7 block=no
+  arch SCENE/dd025.bmp SCENE/night.bmp -1.36 -0.05 2.32 1.05 1.8 0.14 stones=0.14
+  arch SCENE/dd025.bmp SCENE/night.bmp 2.16 0.95 2.32 0.55 0.65 0.1 stones=0.1
+  box SCENE/br018.bmp -4.1 -0.2 3.3 0.13 2.5 0.13 tint=0.9,0.8,0.65
+  box SCENE/br018.bmp 4.1 -0.2 3.3 0.13 2.5 0.13 tint=0.9,0.8,0.65
+end
+set hut1 -9.4 8.6 turn=120
+  prop straw-hut 0 0 scale=0.8 tint=1.15,1.05,0.85
+  arch SCENE/assd006.bmp SCENE/night.bmp 0 -0.05 1.88 0.95 1.45 0.25 stones=0.12
+end
+set hut2 9.6 8.4 turn=235
+  prop straw-hut 0 0 scale=0.75 tint=1.15,1.05,0.85
+  arch SCENE/assd006.bmp SCENE/night.bmp 0 -0.05 1.76 0.95 1.45 0.25 stones=0.12
+end
+set hut3 -14.5 -9 turn=60
+  prop straw-hut 0 0 scale=0.9 tint=1.15,1.05,0.85
+  arch SCENE/assd006.bmp SCENE/night.bmp 0 -0.05 2.12 0.95 1.45 0.25 stones=0.12
+end
+set hut4 15.5 -6 turn=300
+  prop straw-hut 0 0 scale=0.85 tint=1.15,1.05,0.85
+  arch SCENE/assd006.bmp SCENE/night.bmp 0 -0.05 2 0.95 1.45 0.25 stones=0.12
+end
+wall SCENE/assd006.bmp 0.1 1.75 metres=1.8 tint=1.2,1.1,0.85 : -2.6 -2.6 | -7 -2 | -11.4 1 | -13 6 | -12.4 12 | -6 14.6 | 6 14.6 | 12.6 12 | 13 6 | 11.2 1 | 7 -2 | 2.6 -2.6
+set gate 0 -2.6 turn=0
+  box SCENE/br018.bmp -2.4 -0.3 0 0.16 2.6 0.16 tint=0.9,0.8,0.65
+  box SCENE/br018.bmp 2.4 -0.3 0 0.16 2.6 0.16 tint=0.9,0.8,0.65
+end
+set singersmat -0.4 3.6 turn=10
+  box SCENE/assd006.bmp 0 0.02 0 1.8 0.03 1.3 turn=0 metres=1.2 tint=0.9,0.5,0.35 block=no
+  lathe SCENE/dd025.bmp 0.75 0.02 0.4 sides=14 metres=0.8 tint=0.9,0.6,0.45 block=no : 0.1 0 | 0.24 0.12 | 0.26 0.2 | 0.2 0.22 | 0.05 0.27 | 0 0.27
+end
+set stools -6 -0.2 turn=35
+  lathe SCENE/br018.bmp -2.2 -0.05 0 sides=10 metres=0.8 tint=0.9,0.8,0.65 : 0.2 0 | 0.13 0.18 | 0.22 0.4 | 0 0.4
+  lathe SCENE/br018.bmp -1 -0.05 0.5 sides=10 metres=0.8 tint=0.9,0.8,0.65 : 0.2 0 | 0.13 0.18 | 0.22 0.4 | 0 0.4
+  lathe SCENE/br018.bmp 0.2 -0.05 0 sides=10 metres=0.8 tint=0.9,0.8,0.65 : 0.2 0 | 0.13 0.18 | 0.22 0.4 | 0 0.4
+  lathe SCENE/br018.bmp 1.4 -0.05 0.5 sides=10 metres=0.8 tint=0.9,0.8,0.65 : 0.2 0 | 0.13 0.18 | 0.22 0.4 | 0 0.4
+end
+set stools2 6.2 0 turn=-35
+  lathe SCENE/br018.bmp -1.8 -0.05 0 sides=10 metres=0.8 tint=0.9,0.8,0.65 : 0.2 0 | 0.13 0.18 | 0.22 0.4 | 0 0.4
+  lathe SCENE/br018.bmp -0.5 -0.05 0.6 sides=10 metres=0.8 tint=0.9,0.8,0.65 : 0.2 0 | 0.13 0.18 | 0.22 0.4 | 0 0.4
+  lathe SCENE/br018.bmp 0.9 -0.05 0 sides=10 metres=0.8 tint=0.9,0.8,0.65 : 0.2 0 | 0.13 0.18 | 0.22 0.4 | 0 0.4
+end
+set mats -4.6 1.4 turn=30
+  box SCENE/assd006.bmp 0 0.02 0 1.8 0.03 1.1 turn=0 metres=1.2 tint=1.1,1.0,0.75 block=no
+  end
+prop jar 4.6 6.4
+prop jar 5.4 6 scale=0.8
+prop 4000604 -4.4 6.6
+set baobab 15 18
+  lathe SCENE/treepi.bmp 0 -0.4 0 sides=20 metres=3 tint=1.35,1.25,1.2 : 2.7 0 | 2.16 1.13 | 2 3.38 | 2.08 5.25 | 1.64 6.75 | 0.8 7.88 | 0 8.25
+  lathe SCENE/treepi.bmp -0.17 5.85 0.68 sides=7 metres=1.6 turn=-14 lean=59 tint=1.35,1.25,1.2 block=no : 0.68 0 | 0.52 2.1 | 0.34 4.19
+  lathe SCENE/treepi.bmp 0.57 5.85 0.4 sides=7 metres=1.6 turn=55 lean=42 tint=1.35,1.25,1.2 block=no : 0.68 0 | 0.52 1.92 | 0.34 3.84
+  lathe SCENE/treepi.bmp 0.63 5.85 -0.31 sides=7 metres=1.6 turn=117 lean=44 tint=1.35,1.25,1.2 block=no : 0.68 0 | 0.52 1.7 | 0.34 3.39
+  lathe SCENE/treepi.bmp 0.26 5.85 -0.65 sides=7 metres=1.6 turn=158 lean=38 tint=1.35,1.25,1.2 block=no : 0.68 0 | 0.52 2.12 | 0.34 4.25
+  lathe SCENE/treepi.bmp -0.29 5.85 -0.64 sides=7 metres=1.6 turn=204 lean=58 tint=1.35,1.25,1.2 block=no : 0.68 0 | 0.52 1.6 | 0.34 3.2
+  lathe SCENE/treepi.bmp -0.64 5.85 -0.28 sides=7 metres=1.6 turn=247 lean=39 tint=1.35,1.25,1.2 block=no : 0.68 0 | 0.52 1.63 | 0.34 3.26
+  lathe SCENE/treepi.bmp -0.63 5.85 0.31 sides=7 metres=1.6 turn=296 lean=48 tint=1.35,1.25,1.2 block=no : 0.68 0 | 0.52 2.03 | 0.34 4.06
+  prop crown 0 0 turn=133 up=7.88 scale=0.55 block=no tint=0.9,0.95,0.7
+  prop crown 2.72 0.85 turn=277 up=6.45 scale=0.5 block=no tint=0.9,0.95,0.7
+  prop crown 1.97 -2.06 turn=335 up=6.45 scale=0.5 block=no tint=0.9,0.95,0.7
+  prop crown -1.84 -2.18 turn=265 up=6.45 scale=0.5 block=no tint=0.9,0.95,0.7
+  prop crown -2.64 1.07 turn=42 up=6.45 scale=0.5 block=no tint=0.9,0.95,0.7
+end
+scatter acacia 9 0 0 34 beyond=17 keep=4 apart=7 size=0.32,0.5 tint=0.85,0.85,0.62
+scatter 4000553,4000548,4000552 40 0 -4 24 beyond=14 keep=2 apart=1.2 size=0.6,1.1 tint=1.35,1.1,0.65 block=no
+rocks SCENE/JQ015.bmp 18 0.15 0.6 0 -6 24 beyond=13 keep=1 metres=1.4 tint=1.4,1.1,0.9
+grass 4 1.4 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=earth,path,cliff patch=6,0.55 tint=1.45,1.2,0.62
+place entrance 3 -20 -6
+place packmaster 3.6 -9.6 320
+place folk1 -6.9 0.3 60
+place folk2 -5 0.9 40
+place folk3 6 0.8 320
+place mbaye 0 4 180
+place birane 1.6 6.4 200
+thing fence -5.4 0.4 1.7 kind=look
+thing bowl -0.9 5 1 kind=look

@@ -82,7 +82,6 @@ public sealed partial class ClientSession
         Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, $"-{taken}", 0xff0000, "wound", x, GroundAt(x, z, Height), z), "(boss area damage)");
         ToOthers(ChatPackets.Effect(ObjectId, "wound", x, GroundAt(x, z, Height), z), "(boss area wound)");
         if (taken > 0) MarkInCombat();
-        if (taken > 0) WorkGoesOn();
         if (Hp - taken > 0)
         {
             SetHp(Hp - taken);
@@ -101,7 +100,7 @@ public sealed partial class ClientSession
     private void KnockedOutBy(MonsterDefinition monster)
     {
         if (Fallen) return;
-        LoseReputation(Rule.Character.DeathReputationLossPercent);
+        if (Overland.At(this)?.Trip.Free != true) LoseReputation(Rule.Character.DeathReputationLossPercent);
         FallInPlace(monster.Name, byPlayer: false);
     }
 
@@ -122,6 +121,14 @@ public sealed partial class ClientSession
     private void FallInPlace(string opponent, bool byPlayer)
     {
         FallDown();
+        if (Overland.At(this) != null)
+        {
+            // his companions may still win and help him up; when all lie there the expedition is over (OverlandDirectory.Tick)
+            SystemMessage($"You were knocked out by {opponent}.");
+            Log.Info(Tag, $"{Name} fell to {opponent} on an expedition");
+            Save();
+            return;
+        }
         bool help = !byPlayer && Team?.Members.Any(m => m != this && InPartyRange(m, 25) && m.Hp > 0 && m.WorkStuntLevel("WORK_USKILL_FH") > 0) == true;
         _reviveDeadline = help ? GameClock.TickCount64 + 20000 : 0;
         string defeat = byPlayer ? $"You were killed by {opponent}." : $"You were knocked out by {opponent}.";
@@ -144,11 +151,12 @@ public sealed partial class ClientSession
         TeleportTo(x, z);
     }
 
-    private void StandUp(int hp)
+    internal void StandUp(int hp)
     {
         Fallen = false;
         _guardArrest = false;
         _reviveDeadline = 0;
+        CalmUntil = GameClock.TickCount64 + 1000L * Rule.Combat.Follow.CalmSeconds;
         SetHp(hp);
         SetProperty("Dead", 0, visibleToOthers: true);
     }
@@ -156,6 +164,11 @@ public sealed partial class ClientSession
     public bool TeleportBackAfterDefeat()
     {
         if (!InWorld || !Fallen) return false;
+        if (Overland.Of(this) is { } expedition)
+        {
+            OverlandLost(expedition);
+            return true;
+        }
         // overpowered by the guards: the only way from here is the prison
         if (Imprisoned)
         {

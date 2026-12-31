@@ -1,0 +1,661 @@
+[
+  {
+    "Key": "d-too-bright",
+    "Name": "As Soon as It Gets Dark",
+    "Kind": "fight",
+    "Twist": "robbers wait for the dark in a night that never gets dark; the longer they wait the sleepier they are, and whoever tells them the month sends them home",
+    "Map": 1996311,
+    "Landform": "hill farm on a northern summer night",
+    "Hearsay": "People have been lying behind a wall up there since the day before yesterday. They say they're waiting for something.",
+    "Arrive": "Midnight. - It's as bright as on a cloudy morning. - Somebody's lying behind that wall. They've blacked their faces. It doesn't help much.",
+    "People": [
+      {
+        "Id": "asta",
+        "Name": "Asta",
+        "Title": "Farmer",
+        "Model": 3201075,
+        "Page": "asta"
+      },
+      {
+        "Id": "ulf",
+        "Name": "Ulf",
+        "Model": 3205067,
+        "Page": "ulf",
+        "When": "gang=there"
+      },
+      {
+        "Id": "second",
+        "Name": "Man with a Black Face",
+        "Model": 3205069,
+        "Page": "second",
+        "When": "gang=there",
+        "Pose": "sit"
+      }
+    ],
+    "Things": {
+      "lantern": "lantern",
+      "bench": "bench"
+    },
+    "Talk": [
+      {
+        "Id": "asta",
+        "Who": "asta",
+        "Says": "They said they'd come as soon as it's dark. That was on Tuesday. - She's sitting on the doorstep, spinning, so that they shan't feel watched. - They're from the south. I haven't said anything. One doesn't like to get mixed up in other people's work.",
+        "Instead": [
+          {
+            "When": "bright-over",
+            "Says": "In autumn I'll have to buy a dog, says Asta. - In autumn it gets dark."
+          }
+        ],
+        "Do": {
+          "Learn": "bright-tuesday"
+        }
+      },
+      {
+        "Id": "lantern",
+        "Says": "A lantern painted black all over, soft shoes, a sack, and a rope with knots in it. Everything lies in a row, in the order in which it'll be needed. It's lovely work."
+      },
+      {
+        "Id": "bench",
+        "Says": "From the bench one can see a long way. There's a bright strip on the edge of the hills, where the sun went down. It doesn't go out. It only moves, very slowly, a little to the right."
+      },
+      {
+        "Id": "second",
+        "Who": "second",
+        "Says": "- He's got his chin on his chest. - Is it dark? he says, without opening his eyes."
+      },
+      {
+        "Id": "ulf",
+        "Who": "ulf",
+        "Says": "Get down! - He's whispering. - You haven't seen us. We begin as soon as it's dark. - He looks up at the sky, and so do you. - Any moment now, he says.",
+        "Answers": [
+          {
+            "Text": "When was it last dark?",
+            "To": "august",
+            "When": "bright-tuesday"
+          },
+          {
+            "Text": "You could do it now.",
+            "To": "now"
+          },
+          {
+            "Text": "- Lie down beside them, and wait too. -",
+            "To": "wait"
+          },
+          {
+            "Text": "- Go on, bent double. -",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "august",
+        "Who": "ulf",
+        "Says": "On Monday. - He thinks. - At home. - At home it gets dark every day. - It does here, too, you say. - In August. - He counts on his fingers, and it isn't Tuesday that he's counting from. - We can't lie here until August, he says at last. - We've got hay to bring in.",
+        "Do": {
+          "Learn": "bright-over",
+          "Set": {
+            "gang": "gone"
+          },
+          "End": "august"
+        }
+      },
+      {
+        "Id": "wait",
+        "Who": "ulf",
+        "Says": "- You wait. A bird sings, then all of them do. One of the men has laid his head on the sack. Another is snoring, softly, as they've practised. At three o'clock only Ulf is still awake, and one more, who's got toothache.",
+        "Answers": [
+          {
+            "Text": "- Get up, and draw. -",
+            "To": "tired"
+          }
+        ]
+      },
+      {
+        "Id": "now",
+        "Who": "ulf",
+        "Says": "Now? - He's quite taken aback. - But then everybody can see us. - They talk it over. You can hear that it goes against the grain with them. Then they get up, all of them, and hold their hands in front of their faces.",
+        "Do": {
+          "Set": {
+            "gang": "gone"
+          },
+          "Fight": "all"
+        }
+      },
+      {
+        "Id": "tired",
+        "Who": "ulf",
+        "Says": "- He's on his feet at once. The one with the toothache is as well. The others are looking for their shoes, and they've got the wrong ones.",
+        "Do": {
+          "Set": {
+            "gang": "gone"
+          },
+          "Fight": "two"
+        }
+      },
+      {
+        "Id": "won",
+        "Who": "asta",
+        "Says": "- She's brought a bucket of water and a towel. - For your faces, she says to them. - You can't go home like that. - They wash, one after another. Underneath they look quite ordinary.",
+        "Do": {
+          "Learn": "bright-over",
+          "End": "won"
+        }
+      }
+    ],
+    "Fights": {
+      "all": {
+        "Won": "won",
+        "Foes": [
+          {
+            "Name": "Ulf",
+            "Kin": "Thief",
+            "Model": 3205067,
+            "Place": "ulf"
+          },
+          {
+            "Name": "Man with a Black Face",
+            "Kin": "Thief",
+            "Model": 3205068,
+            "Place": "foe1",
+            "Level": -1
+          }
+        ],
+        "More": [
+          {
+            "Name": "Man with a Black Face",
+            "Kin": "Thief",
+            "Model": 3205069,
+            "Place": "foe2",
+            "Level": -1
+          },
+          {
+            "Name": "Man with a Black Face",
+            "Kin": "Thief",
+            "Model": 3205066,
+            "Place": "foe3",
+            "Level": -1
+          }
+        ]
+      },
+      "two": {
+        "Won": "won",
+        "Foes": [
+          {
+            "Name": "Ulf",
+            "Kin": "Thief",
+            "Model": 3205067,
+            "Place": "ulf",
+            "Hp": 90
+          },
+          {
+            "Name": "Man with Toothache",
+            "Kin": "Thief",
+            "Model": 3205068,
+            "Place": "foe1",
+            "Level": -1,
+            "Hp": 90
+          }
+        ],
+        "More": [
+          {
+            "Name": "Man without Shoes",
+            "Kin": "Thief",
+            "Model": 3205069,
+            "Place": "foe2",
+            "Level": -1
+          }
+        ]
+      }
+    },
+    "Ends": {
+      "august": {
+        "Pay": 100,
+        "Say": "They went home for the hay. In August nobody came. They'd had a good harvest, people say, and it had been a great deal of lying about."
+      },
+      "won": {
+        "Pay": 100,
+        "Say": "They left the black lantern behind. Asta has scraped a star into the paint. In winter it hangs by the gate."
+      }
+    }
+  },
+  {
+    "Key": "d-one-lamp",
+    "Name": "One Lamp",
+    "Kind": "people",
+    "Map": 1996312,
+    "Landform": "farm room on a winter evening",
+    "Hearsay": "There's a light on at the farm. Just one. They all sit round it, and they aren't speaking to each other.",
+    "Arrive": "Go in, it's cold. - One room, one lamp, three people. - They only light the one. Fish oil doesn't grow on trees, they say here. Nothing does.",
+    "People": [
+      {
+        "Id": "ingrid",
+        "Name": "Ingrid",
+        "Model": 3201076,
+        "Page": "ingrid",
+        "Pose": "sit"
+      },
+      {
+        "Id": "tor",
+        "Name": "Tor",
+        "Title": "Fisherman",
+        "Model": 3201064,
+        "Page": "tor"
+      },
+      {
+        "Id": "liv",
+        "Name": "Liv",
+        "Model": 3201026,
+        "Page": "liv"
+      }
+    ],
+    "Things": {
+      "lamp": "lamp",
+      "bottle": "bottle"
+    },
+    "Talk": [
+      {
+        "Id": "ingrid",
+        "Who": "ingrid",
+        "Says": "- She's sitting closest to the lamp, knitting a stocking, very fast and very evenly. - Come into the light, she says. - But not in front of it. Tor grumbles.",
+        "Instead": [
+          {
+            "When": "lamp-over",
+            "Says": "- She's knitting. - It's got brighter in here, she says. - Hasn't it?"
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "You aren't looking at your knitting.",
+            "To": "blind",
+            "When": "!lamp-blind&!lamp-over"
+          },
+          {
+            "Text": "I don't want to disturb you.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "blind",
+        "Who": "ingrid",
+        "Says": "- The needles don't stop. - Not for six years, she says, very quietly. - But if I sit back there in the dark, they forget to talk to me. You won't say anything.",
+        "Do": {
+          "Learn": "lamp-blind"
+        }
+      },
+      {
+        "Id": "tor",
+        "Who": "tor",
+        "Says": "I'm mending a net that I can't see. - He's sitting by the wall. - The herring will find the holes, they're good at it. - He nods towards the lamp. - One can't say anything. She's eighty-one.",
+        "Instead": [
+          {
+            "When": "lamp-over",
+            "Says": "- He's holding the net up to the light, and he doesn't like what he sees. - All that is from this winter, he says. - Good Lord."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "She doesn't need the light.",
+            "To": "known",
+            "When": "lamp-blind&!lamp-known&!lamp-over"
+          },
+          {
+            "Text": "Good catch.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "known",
+        "Who": "tor",
+        "Says": "- He looks at you as if you'd spoken aloud in church. - We know that, he says, almost without moving his lips. - We've known it for five years. Liv noticed when the stockings got better. - He pulls a knot tight. - She doesn't know that we know. So hush.",
+        "Do": {
+          "Learn": "lamp-known"
+        }
+      },
+      {
+        "Id": "liv",
+        "Who": "liv",
+        "Says": "I'm reading aloud. From here I only get every other line. - She's holding the book slantwise. - It's a sad story, I think. Somebody dies, and in the next line he's having breakfast.",
+        "Instead": [
+          {
+            "When": "lamp-over",
+            "Says": "He doesn't die at all! says Liv. - It was his uncle!"
+          }
+        ]
+      },
+      {
+        "Id": "bottle",
+        "Says": "A round bottle stands on the shelf, full of water. When you go past it, a bright spot runs along the wall and over Tor's face. All of them look after it, except for Ingrid.",
+        "Do": {
+          "Learn": "lamp-bottle"
+        }
+      },
+      {
+        "Id": "lamp",
+        "Says": "A small iron dish of oil with a wick in it. The flame is as large as a thumbnail, and it smells of fish.",
+        "Instead": [
+          {
+            "When": "lamp-over",
+            "Says": "The small flame. There seems to be more of it than there was."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "- Put the bottle of water in front of the flame. -",
+            "To": "spread",
+            "When": "lamp-bottle&!lamp-over"
+          },
+          {
+            "Text": "- Trim the wick. -",
+            "To": "trim",
+            "When": "!lamp-over"
+          },
+          {
+            "Text": "- Leave it. -",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "spread",
+        "Who": "liv",
+        "Says": "- The light goes through the water and comes out on the other side three times as large. It falls on the net, and on the book. - Oh, says Liv. - Tor moves his stool, right up beside Ingrid. - Is there still room? he asks. - There's always been room, she says.",
+        "Do": {
+          "Learn": "lamp-over",
+          "Feel": [
+            {
+              "Effect": "ROAD_WARM",
+              "Why": "from an evening with three people round one small flame"
+            }
+          ],
+          "End": "bottle",
+          "Set": {
+            "light": "wide"
+          }
+        }
+      },
+      {
+        "Id": "trim",
+        "Who": "tor",
+        "Says": "- You take off the burnt piece, and the flame stands up straight. - Better, says Tor. - Now I can see that I can't see anything.",
+        "Do": {
+          "Learn": "lamp-over",
+          "End": "trim"
+        }
+      }
+    ],
+    "Ends": {
+      "bottle": {
+        "Pay": 100,
+        "Say": "Before we left she turned her head to the bottle, as if she'd heard it. \"Who has moved closer?\" she asked. Both of them had."
+      },
+      "trim": {
+        "Pay": 80,
+        "Say": "She finished the stocking that evening. It's got a pattern on it, with stars. Nobody has told her that they're stars. She must have counted."
+      }
+    }
+  },
+  {
+    "Key": "d-snow-patch",
+    "Name": "What the Snow Keeps",
+    "Kind": "find",
+    "Map": 1996313,
+    "Landform": "old snow under a cliff",
+    "Hearsay": "There's a patch of snow up there which never melts. This year it's almost gone. It's got to give back what it's been keeping.",
+    "Arrive": "That's it. I've only ever known it large. - A strip of old snow, grey, under the north side of the rocks. - It drips. It's never dripped before.",
+    "People": [],
+    "Things": {
+      "stones": "stones",
+      "leg": "leg",
+      "snow": "snow"
+    },
+    "Talk": [
+      {
+        "Id": "stones",
+        "Says": "Whoever comes past lays what he finds on the flat stones: a hat, half a ski, a spoon, a mitten with a thumb on each side, so that one could turn it round. It has all come out of the snow. Nobody has taken anything. It's as if everyone expected the owners back."
+      },
+      {
+        "Id": "leg",
+        "Says": "A small stone lies apart from the others, with a leg under it. It's a horse's leg, carved out of wood, as long as your finger. It's older than the hat, and quite grey. It didn't come out of the snow. Somebody has brought it here, and put a stone on it, because of the wind.",
+        "Instead": [
+          {
+            "When": "snow-over&snow-fits",
+            "Says": "The small stone. There's nothing under it any more."
+          }
+        ],
+        "Do": {
+          "Learn": "snow-leg"
+        }
+      },
+      {
+        "Id": "snow",
+        "Says": "The edge of the snow is as thin as glass. Something brown is sticking out from under it, no longer than a thumb: two ears.",
+        "Instead": [
+          {
+            "When": "snow-over",
+            "Says": "It drips. In a week there'll be a meadow here."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "- Scrape it free, with your hands. -",
+            "To": "horse",
+            "When": "!snow-over"
+          },
+          {
+            "Text": "- Leave it to the sun. -",
+            "To": "sun",
+            "When": "!snow-over"
+          }
+        ]
+      },
+      {
+        "Id": "horse",
+        "Says": "A wooden horse, as large as your hand. It's got a mane and a saddle, and the red paint is as fresh as if it had been put on yesterday. It has only three legs.",
+        "Answers": [
+          {
+            "Text": "- Fetch the leg from under the stone. -",
+            "To": "fits",
+            "When": "snow-leg"
+          },
+          {
+            "Text": "- Stand it on the flat stones, leaning against the hat. -",
+            "To": "lean"
+          }
+        ]
+      },
+      {
+        "Id": "fits",
+        "Says": "It fits. It must have been carved from memory, and the memory was good, right down to the hoof. Somebody lost a horse here once, and went home and made the leg that had been broken off before that, and brought it up. And then waited for the snow.",
+        "Answers": [
+          {
+            "Text": "- Stand it on the stone, on all four legs. -",
+            "To": "stand"
+          },
+          {
+            "Text": "- Take it down into the valley. -",
+            "To": "valley"
+          }
+        ],
+        "Do": {
+          "Learn": "snow-fits"
+        }
+      },
+      {
+        "Id": "stand",
+        "Says": "It stands. It looks down into the valley, from where somebody would have to come.",
+        "Do": {
+          "Learn": "snow-over",
+          "End": "stand",
+          "Set": {
+            "horse": "out",
+            "leg": "gone"
+          }
+        }
+      },
+      {
+        "Id": "valley",
+        "Says": "You wrap it in your scarf. It weighs nothing at all.",
+        "Do": {
+          "Learn": "snow-over",
+          "End": "valley",
+          "Set": {
+            "horse": "gone",
+            "leg": "gone"
+          }
+        }
+      },
+      {
+        "Id": "lean",
+        "Says": "It leans well. If one doesn't know about it, one doesn't see that anything's missing.",
+        "Do": {
+          "Learn": "snow-over",
+          "End": "stand",
+          "Set": {
+            "horse": "out"
+          }
+        }
+      },
+      {
+        "Id": "sun",
+        "Says": "You sit down on a stone and wait. The ears turn into a head. Towards noon a horse is standing in the meadow, up to its knees in snow, and looking round.",
+        "Do": {
+          "Learn": "snow-over",
+          "End": "stand"
+        }
+      }
+    ],
+    "Ends": {
+      "stand": {
+        "Pay": 100,
+        "Say": "When we came past there a good while later, the snow was gone, and so was the horse. The hat was still there."
+      },
+      "valley": {
+        "Pay": 100,
+        "Say": "At the first farm a very old man was sitting in the sun. I put it down beside him. He looked at it for a long time. \"It took its time,\" he said then. I don't know whether he meant the snow."
+      }
+    }
+  },
+  {
+    "Key": "d-one-bed",
+    "Name": "Now",
+    "Kind": "rest",
+    "Map": 1996314,
+    "Landform": "lodging house by the road",
+    "Hearsay": "They'll put you up there. It isn't dear. They've got a bed.",
+    "Arrive": "I'll sleep beside the load. I've slept in there once. - It's a fine bed. One gets to know people.",
+    "People": [
+      {
+        "Id": "thora",
+        "Name": "Thora",
+        "Title": "Landlady",
+        "Model": 3201067,
+        "Page": "thora"
+      }
+    ],
+    "Things": {
+      "bed": "bed",
+      "rules": "rules",
+      "bench": "bench"
+    },
+    "Talk": [
+      {
+        "Id": "thora",
+        "Who": "thora",
+        "Says": "One bed. - She's holding a candle. - It takes seven. There are six in it, so you're in luck. The one next to the wall is a tailor, he hardly counts. On your other side you'll have the herring man. He's washed. He says so himself.",
+        "Instead": [
+          {
+            "When": "bed-over",
+            "Says": "Slept well? asks Thora. - All of them have. I counted. You turned over four times."
+          }
+        ]
+      },
+      {
+        "Id": "rules",
+        "Says": "On a board by the door: \"Boots off. Spurs off. No fish. Whoever wakes up first says it, and nobody says it twice in an hour.\" What it is that one says isn't written there. Somebody has added underneath: \"You'll see.\""
+      },
+      {
+        "Id": "bed",
+        "Says": "It's as wide as a barn door. Six backs are lying in it, all turned the same way, like spoons in a drawer. Between the fifth and the sixth there's a gap, as wide as a person who's holding his breath.",
+        "Instead": [
+          {
+            "When": "bed-over",
+            "Says": "The bed is empty, and quite flat. It has a hollow in the middle, the shape of nobody in particular."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "- Boots off, and into the gap. -",
+            "To": "lie",
+            "When": "!bed-over"
+          },
+          {
+            "Text": "- Not yet. -",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "lie",
+        "Says": "It's warm, and you can't move. Nobody can. You lie there and think that you'll never get to sleep like this. Then somebody says, softly, in the dark: Now. - And all seven of you turn over, at once, like one large animal, and sigh.",
+        "Do": {
+          "Learn": "bed-over",
+          "Feel": [
+            {
+              "Effect": "ROAD_RESTED",
+              "Why": "from a seventh of a bed, and turning over in good company"
+            }
+          ],
+          "End": "bed"
+        }
+      },
+      {
+        "Id": "bench",
+        "Says": "There's a bench by the stove. It's narrow, and hard, and it belongs to nobody.",
+        "Answers": [
+          {
+            "Text": "- Take the bench. -",
+            "To": "alone",
+            "When": "!bed-over"
+          },
+          {
+            "Text": "- Leave it. -",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "alone",
+        "Says": "You've got the bench all to yourself. Towards two the stove goes out. In the next room somebody says, softly: Now. - You turn over as well. You don't know why. It simply seemed the thing to do.",
+        "Do": {
+          "Learn": "bed-over",
+          "End": "bench"
+        }
+      }
+    ],
+    "Ends": {
+      "bed": {
+        "Pay": 100,
+        "Say": "In the morning everybody shook hands. They'd never seen each other's faces before. The tailor said it had been a pleasure, and that he could let out the captain's coat a little at the back."
+      },
+      "bench": {
+        "Pay": 80,
+        "Say": "In the morning there was a blanket on the captain. Nobody knew anything about it. There'd been one too few in the bed all night, said Thora, it had been draughty."
+      }
+    }
+  },
+  {
+    "Key": "d-cross-walls",
+    "Name": "The Cross of Walls",
+    "Kind": "camp",
+    "Map": 1996315,
+    "Landform": "bare upland",
+    "Hearsay": "Two walls in the middle of nowhere, built crosswise. They belong to nobody. They're for the sheep, but one can ask.",
+    "Arrive": "We'll stop here. - A pat on the stones. - Two walls, crosswise. That makes four corners, and the wind can only ever be in three of them. One walks round until it's quiet. The sheep worked that out. Or somebody watched them.",
+    "People": [],
+    "Things": {},
+    "Talk": []
+  }
+]

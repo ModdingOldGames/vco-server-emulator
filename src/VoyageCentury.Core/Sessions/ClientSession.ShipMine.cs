@@ -94,7 +94,7 @@ public sealed partial class ClientSession
     /// more than the hold could take back. The other ship equipment has to come off first.</summary>
     private bool SellFromShipCell(int slot, int quantity)
     {
-        if (slot != MineSlot)
+        if (AuxiliaryKindIn(slot) != MineSlot)
         {
             SystemMessage("Take the article off before you sell it.", SystemMessageKind.Prompt);
             return true;
@@ -131,11 +131,11 @@ public sealed partial class ClientSession
         mines.Amount -= count;
         if (mines.Amount > 0)
         {
-            Send(ViewPackets.UpdateItem(SeaPackets.ShipEquipmentView, MineSlot, new PropertyBag { ["Amount"] = mines.Amount }), "(mine laid)");
+            Send(ViewPackets.UpdateItem(SeaPackets.ShipEquipmentView, CellOf(MineSlot), new PropertyBag { ["Amount"] = mines.Amount }), "(mine laid)");
             return;
         }
         Character.ShipMine = null;
-        Send(ViewPackets.RemoveItem(SeaPackets.ShipEquipmentView, MineSlot), "(last mine laid)");
+        Send(ViewPackets.RemoveItem(SeaPackets.ShipEquipmentView, CellOf(MineSlot)), "(last mine laid)");
     }
 
     private void ShowShipMine()
@@ -144,14 +144,15 @@ public sealed partial class ClientSession
         var item = new PropertyBag
         {
             ["Name"] = mines.Name,
-            ["Index"] = MineSlot,
+            ["Index"] = CellOf(MineSlot),
+            ["FitCells"] = FitCells(mines.Name),
             ["Amount"] = mines.Amount,
             ["Photo"] = mines.Photo != 0 ? mines.Photo : Context.Data.PhotoOf(mines.Name),
             ["Kind"] = 0,
             ["ItemType"] = SeaPackets.ItemTypeShipEquipment,
         };
         ItemCatalog.Extend(item, mines.Name);
-        Send(ViewPackets.AddItem(SeaPackets.ShipEquipmentView, MineSlot, SeaPackets.Known(item)), "(ship mines)");
+        Send(ViewPackets.AddItem(SeaPackets.ShipEquipmentView, CellOf(MineSlot), SeaPackets.Known(item)), "(ship mines)");
         // mines loaded: the sea bar gets its Lay mine action once (ClientSession.Hotbar), after the login's bar set-up
         if (Character.HotbarVersion >= 1 && mines.Amount > 0) OfferLayMineShortcut();
     }

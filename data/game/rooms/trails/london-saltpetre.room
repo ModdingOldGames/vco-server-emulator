@@ -1,0 +1,48 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1992305 london-saltpetre trail
+state gran copy in|out
+place entrance -3 -0.02 -20 8 0
+place packmaster -5 0 -8 30 0
+place pask -0.6 -0.04 4 190 0
+place mary 2.2 -0.04 3.6 215 0
+place gran 0.4 -0.04 10.2 180 0
+place granout 5.3 -0.04 0.4 200 0
+trigger dovecote use 8.4 -0.04 6.8 1.3 - - keep - - look -
+block box 3.2 8.6 0.12 2.7 180 -0.94 2.56 -
+block box -3.2 8.6 0.12 2.7 180 -0.94 2.56 -
+block box 0 11.2 3.2 0.12 180 -0.94 2.56 -
+block box 2.35 6 0.8 0.12 180 -0.94 2.56 -
+block box -2.35 6 0.8 0.12 180 -0.94 2.56 -
+block box 2.5 10.2 0.5 0.7 180 -0.74 2.76 -
+block box -9.6 8.4 2.5 2 150 -1.04 2.16 -
+block box 2.6 2.4 0.35 0.55 60 -0.16 0.42 -
+block box -5.4 2.6 0.35 0.55 130 -0.16 0.42 -
+block lathe 9.6 9.6 1.925 1.925 210 -0.94 3.76 -
+block lathe 9.6 9.6 1.925 1.925 240 -0.94 3.76 -
+block lathe 9.6 9.6 1.925 1.925 270 -0.94 3.76 -
+block box -3.2 -8.6 0.06 0.06 0 -0.796 2.004 -
+block oak 3.046 -40.988 0.236 0.236 0 -0.519 2.981 -
+block leafy -2.938 -55.775 0.328 0.328 0 0.519 4.019 -
+block leafy -26.494 -35.936 0.28 0.28 0 -0.576 2.924 -
+block oak-broad -12.259 53.981 0.29 0.29 0 0.488 3.988 -
+block oak -47.824 -18.499 0.285 0.285 0 -0.401 3.099 -
+block oak 34.94 44.718 0.34 0.34 0 -0.419 3.081 -
+block oak -23.801 51.023 0.276 0.276 0 0.23 3.73 -
+block oak -48.282 -32.513 0.21 0.21 0 -0.388 3.112 -
+block oak-broad 2.557 33.175 0.33 0.33 0 -0.554 2.946 -
+block oak 46.217 16.454 0.274 0.274 0 -0.238 3.262 -
+block oak-broad 6.398 51.057 0.246 0.246 0 0.211 3.711 -
+block leafy -35.137 -37.236 0.319 0.319 0 -0.588 2.912 -
+block oak -18.19 38.945 0.261 0.261 0 -0.538 2.962 -
+block leafy -49.224 -26.754 0.408 0.408 0 -0.316 3.184 -
+block leafy 9.704 29.172 0.391 0.391 0 -0.549 2.951 -
+block leafy 33.14 30.789 0.316 0.316 0 -0.532 2.968 -
+block closed 0.5 10 0.25 0.75 0 -1.04 0.56 gran=in
+block closed 5.5 0 0.25 0.25 0 -1.04 0.56 gran=out
+block closed 4.75 0.75 0 0.5 0 -1.04 0.56 gran=out
+block closed 6.25 0.25 0 0 0 -1.04 0.56 gran=out
+block closed 5.25 0.75 0 0 0 -1.04 0.56 gran=out
+block closed -0.25 9.5 0 0.25 0 -1.04 0.56 gran=in
+block closed -0.25 10.75 0 0 0 -1.04 0.56 gran=in
+block closed 4.25 0.5 0 0.25 0 -1.04 0.56 gran=out
+ground -26 -26 0.5 105 105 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

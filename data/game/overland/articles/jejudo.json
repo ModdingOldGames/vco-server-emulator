@@ -1,0 +1,136 @@
+{
+  "Articles": {
+    "OVR13901": {
+      "Name": "The Clothes of the Diving Shore",
+      "Like": "IDName00000739",
+      "Note": "Dyed with green persimmons, and dried in the sun until the cloth's as red as rust. It doesn't stick to one when it's wet. The net and the gourd belong to it. So does the breath, but one has to bring that oneself.",
+      "Set": {
+        "NeedSkillLevel": 90,
+        "Binding": 1,
+        "AddDF": 202,
+        "AddMaxHP": 470,
+        "AddDodgeRatio": 51,
+        "AddAT": 11
+      }
+    },
+    "OVR13902": {
+      "Name": "The Abalone Knife",
+      "Like": "IDName00000492",
+      "Note": "Short, broad, and without a point. It's made for getting between a shell and a rock in one go. The second go is never as easy, and that's true for everybody.",
+      "Set": {
+        "NeedSkillLevel": 90,
+        "Binding": 1,
+        "AddAT": 215,
+        "AddHitRatio": 45,
+        "AddMaxHP": 450,
+        "AddCritical": 2
+      }
+    },
+    "OVR13903": {
+      "Name": "The Herder's Vine Hat",
+      "Like": "OVR472",
+      "Note": "Woven out of wild vine, and so tightly that the rain has given up. It keeps off thorns, sun and hail. There's a notch in the brim for each horse that came back.",
+      "Set": {
+        "NeedSkillLevel": 90,
+        "Binding": 1,
+        "AddDF": 50,
+        "AddMaxHP": 500
+      }
+    },
+    "OVR13904": {
+      "Name": "Recipe: Tangerine Peel Tea",
+      "Photo": 190130,
+      "Price": 2550,
+      "Note": "One doesn't throw the peel away. It takes three years to dry, says the recipe. On the back there's another one, for people who are thirsty today.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13905": {
+      "Name": "Recipe: Diver's Porridge",
+      "Photo": 190130,
+      "Price": 2550,
+      "Note": "Half rice, and half what there was. It's eaten standing up, with one's back to the wind. Somebody has written at the bottom: Don't talk so much, it's getting cold.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13906": {
+      "Name": "The Gate Mason's Spade",
+      "Like": "IDName00000471",
+      "Note": "A stone old man stands only as well as the hole he's standing in. Long and narrow, with black earth in the grain of the handle. Whoever carries it is asked by every stone whether it's still straight.",
+      "Set": {
+        "NeedSkillLevel": 90,
+        "Binding": 1,
+        "AddAT": 240,
+        "AddDamagePercent": 3,
+        "AddHitRatio": 45,
+        "AddMaxHP": 450
+      }
+    },
+    "OVR13910": {
+      "Name": "Bundle of Horsehair",
+      "Photo": 191676,
+      "Price": 120,
+      "Note": "Long, black, and washed. The hats of the whole mainland are woven from it. The horses don't know.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13911": {
+      "Name": "String of Dried Abalone",
+      "Photo": 191649,
+      "Price": 245,
+      "Note": "Pressed flat, dried, and as hard as a sole. There are ten on a string. At court they count nine, and then they ask.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13912": {
+      "Name": "Tangerine Peel Tea",
+      "Photo": 170208,
+      "Price": 2700,
+      "Sp": 540,
+      "Note": "It smells of a whole orchard, and tastes of the part that nobody counted.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR13913": {
+      "Name": "Diver's Porridge",
+      "Photo": 170301,
+      "Price": 1800,
+      "Heal": 1800,
+      "Note": "Hot, thick, and grey-green. It warms one from the inside outwards, and then one can feel one's toes again.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

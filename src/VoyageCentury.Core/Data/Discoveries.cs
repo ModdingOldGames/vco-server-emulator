@@ -65,6 +65,19 @@ public sealed class DiscoveryBook
         Creatures = creatures;
     }
 
+    /// <summary>The discoveries an article is the proof of, their name keys joined by '|' ("" for none, and for art, which an
+    /// identifier takes again and again). The client's "Already authenticated" line follows it. Set by <see cref="Publish"/>.</summary>
+    public static string KeysOf(string item) => _keys.GetValueOrDefault(item, "");
+
+    private static Dictionary<string, string> _keys = [];
+
+    internal static void Publish(EmulatorSettings settings)
+    {
+        TreasureBook treasures = TreasureBook.For(settings);
+        _keys = For(settings).Proofs.Where(proof => treasures.Art(proof.Key) == null)
+            .ToDictionary(proof => proof.Key, proof => string.Join('|', proof.Select(d => d.Key).Distinct()));
+    }
+
     public ILookup<string, DiscoveryDefinition> Proofs { get; }
     public IReadOnlyDictionary<string, DiscoveryDefinition> Cities { get; }
     public IReadOnlyList<DiscoveryDefinition> Spots { get; }

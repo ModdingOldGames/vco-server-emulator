@@ -1,0 +1,672 @@
+# London 2: a hop garden at picking time, tall green poles in rows, a picking frame, and a row of poles that one line holds up
+use ../pieces.txt
+use pieces.txt
+trail 1992302 london-press
+title The Hop Garden
+size 64 64
+seed 8111
+climate north-sea
+hour 16
+haze 0.18
+music 1007_1.ogg
+state fight off|on|won
+state gang there|gone
+state poles up|cut
+sound SE4055 6 0 40
+hills 0.18 13
+level 0 4 9 soft=5
+far 5
+layer meadow SCENE/green_wns.bmp metres=6
+layer turf SCENE/mahs027.bmp metres=5 patch=9,0.22
+layer path SCENE/di01.bmp metres=4
+layer soil SCENE/JQ005.bmp metres=3
+spot soil 0 4 8 share=0.45
+spot soil -10.5 1 7 share=0.7
+spot soil 11.6 1 7 share=0.7
+path 3 : 3 -46 | 2 -28 | 1 -15 | 0 -6 | 0 4
+set row0 -13.5 -7 turn=0
+  box SCENE/br018.bmp 0 -0.3 0 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom -0.06 0 turn=0 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 0 turn=77 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 0 turn=154 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 0 turn=231 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 0 turn=308 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 0 turn=25 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 1.9 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom 0.06 1.9 turn=93 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 1.9 turn=170 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 1.9 turn=247 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 1.9 turn=324 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 1.9 turn=41 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 1.9 turn=118 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 3.8 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom -0.06 3.8 turn=186 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 3.8 turn=263 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 3.8 turn=340 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 3.8 turn=57 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 3.8 turn=134 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 3.8 turn=211 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 5.7 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub -0.06 5.7 turn=62 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 5.7 turn=139 scale=0.55 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 5.7 turn=216 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 5.7 turn=293 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 5.7 turn=10 scale=0.6 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 5.7 turn=87 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 7.6 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub 0.06 7.6 turn=155 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 7.6 turn=232 scale=0.55 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 7.6 turn=309 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 7.6 turn=26 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 7.6 turn=103 scale=0.6 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 7.6 turn=180 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 9.5 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub 0.06 9.5 turn=31 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 9.5 turn=108 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 9.5 turn=185 scale=0.55 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 9.5 turn=262 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 9.5 turn=339 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 9.5 turn=56 scale=0.6 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 11.4 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub -0.06 11.4 turn=124 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 11.4 turn=201 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 11.4 turn=278 scale=0.55 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 11.4 turn=355 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 11.4 turn=72 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 11.4 turn=149 scale=0.6 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 13.3 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom -0.06 13.3 turn=0 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 13.3 turn=77 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 13.3 turn=154 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 13.3 turn=231 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 13.3 turn=308 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 13.3 turn=25 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/assd004.bmp 0 4.55 6.65 0.03 0.03 15.2 metres=1 tint=0.7,0.6,0.45 block=no
+  block 0 6.65 0.5 15.2 3
+end
+set row1 -10.5 -6 turn=0
+  box SCENE/br018.bmp 0 -0.3 0 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom -0.06 0 turn=0 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 0 turn=77 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 0 turn=154 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 0 turn=231 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 0 turn=308 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 0 turn=25 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 1.9 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom 0.06 1.9 turn=93 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 1.9 turn=170 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 1.9 turn=247 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 1.9 turn=324 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 1.9 turn=41 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 1.9 turn=118 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 3.8 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom -0.06 3.8 turn=186 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 3.8 turn=263 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 3.8 turn=340 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 3.8 turn=57 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 3.8 turn=134 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 3.8 turn=211 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 5.7 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub -0.06 5.7 turn=62 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 5.7 turn=139 scale=0.55 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 5.7 turn=216 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 5.7 turn=293 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 5.7 turn=10 scale=0.6 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 5.7 turn=87 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 7.6 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub 0.06 7.6 turn=155 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 7.6 turn=232 scale=0.55 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 7.6 turn=309 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 7.6 turn=26 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 7.6 turn=103 scale=0.6 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 7.6 turn=180 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 9.5 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub 0.06 9.5 turn=31 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 9.5 turn=108 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 9.5 turn=185 scale=0.55 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 9.5 turn=262 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 9.5 turn=339 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 9.5 turn=56 scale=0.6 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 11.4 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub -0.06 11.4 turn=124 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 11.4 turn=201 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 11.4 turn=278 scale=0.55 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 11.4 turn=355 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 11.4 turn=72 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 11.4 turn=149 scale=0.6 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 13.3 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom -0.06 13.3 turn=0 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 13.3 turn=77 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 13.3 turn=154 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 13.3 turn=231 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 13.3 turn=308 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 13.3 turn=25 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 15.2 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom 0.06 15.2 turn=93 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 15.2 turn=170 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 15.2 turn=247 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 15.2 turn=324 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 15.2 turn=41 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 15.2 turn=118 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/assd004.bmp 0 4.55 7.6 0.03 0.03 17.1 metres=1 tint=0.7,0.6,0.45 block=no
+  block 0 7.6 0.5 17.1 3
+end
+set row2 -7.5 -7 turn=0
+  box SCENE/br018.bmp 0 -0.3 0 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom -0.06 0 turn=0 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 0 turn=77 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 0 turn=154 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 0 turn=231 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 0 turn=308 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 0 turn=25 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 1.9 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom 0.06 1.9 turn=93 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 1.9 turn=170 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 1.9 turn=247 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 1.9 turn=324 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 1.9 turn=41 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 1.9 turn=118 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 3.8 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom -0.06 3.8 turn=186 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 3.8 turn=263 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 3.8 turn=340 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 3.8 turn=57 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 3.8 turn=134 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 3.8 turn=211 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 5.7 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub -0.06 5.7 turn=62 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 5.7 turn=139 scale=0.55 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 5.7 turn=216 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 5.7 turn=293 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 5.7 turn=10 scale=0.6 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 5.7 turn=87 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 7.6 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub 0.06 7.6 turn=155 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 7.6 turn=232 scale=0.55 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 7.6 turn=309 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 7.6 turn=26 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 7.6 turn=103 scale=0.6 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 7.6 turn=180 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 9.5 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub 0.06 9.5 turn=31 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 9.5 turn=108 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 9.5 turn=185 scale=0.55 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 9.5 turn=262 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 9.5 turn=339 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 9.5 turn=56 scale=0.6 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 11.4 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub -0.06 11.4 turn=124 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 11.4 turn=201 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 11.4 turn=278 scale=0.55 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 11.4 turn=355 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 11.4 turn=72 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 11.4 turn=149 scale=0.6 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 13.3 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom -0.06 13.3 turn=0 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 13.3 turn=77 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 13.3 turn=154 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 13.3 turn=231 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 13.3 turn=308 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 13.3 turn=25 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 15.2 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom 0.06 15.2 turn=93 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 15.2 turn=170 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 15.2 turn=247 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 15.2 turn=324 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 15.2 turn=41 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 15.2 turn=118 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/assd004.bmp 0 4.55 7.6 0.03 0.03 17.1 metres=1 tint=0.7,0.6,0.45 block=no
+  block 0 7.6 0.5 17.1 3
+end
+set row3 8.6 -6 turn=0
+  box SCENE/br018.bmp 0 -0.3 0 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom -0.06 0 turn=0 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 0 turn=77 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 0 turn=154 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 0 turn=231 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 0 turn=308 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 0 turn=25 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 1.9 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom 0.06 1.9 turn=93 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 1.9 turn=170 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 1.9 turn=247 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 1.9 turn=324 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 1.9 turn=41 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 1.9 turn=118 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 3.8 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom -0.06 3.8 turn=186 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 3.8 turn=263 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 3.8 turn=340 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 3.8 turn=57 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 3.8 turn=134 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 3.8 turn=211 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 5.7 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub -0.06 5.7 turn=62 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 5.7 turn=139 scale=0.55 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 5.7 turn=216 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 5.7 turn=293 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 5.7 turn=10 scale=0.6 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 5.7 turn=87 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 7.6 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub 0.06 7.6 turn=155 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 7.6 turn=232 scale=0.55 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 7.6 turn=309 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 7.6 turn=26 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 7.6 turn=103 scale=0.6 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 7.6 turn=180 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 9.5 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub 0.06 9.5 turn=31 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 9.5 turn=108 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 9.5 turn=185 scale=0.55 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 9.5 turn=262 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 9.5 turn=339 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 9.5 turn=56 scale=0.6 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 11.4 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub -0.06 11.4 turn=124 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 11.4 turn=201 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 11.4 turn=278 scale=0.55 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 11.4 turn=355 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 11.4 turn=72 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 11.4 turn=149 scale=0.6 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 13.3 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom -0.06 13.3 turn=0 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 13.3 turn=77 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 13.3 turn=154 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 13.3 turn=231 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 13.3 turn=308 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 13.3 turn=25 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 15.2 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom 0.06 15.2 turn=93 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 15.2 turn=170 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 15.2 turn=247 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 15.2 turn=324 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 15.2 turn=41 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 15.2 turn=118 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/assd004.bmp 0 4.55 7.6 0.03 0.03 17.1 metres=1 tint=0.7,0.6,0.45 block=no
+  block 0 7.6 0.5 17.1 3
+end
+set row4 11.6 -7 turn=0
+  box SCENE/br018.bmp 0 -0.3 0 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom -0.06 0 turn=0 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 0 turn=77 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 0 turn=154 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 0 turn=231 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 0 turn=308 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 0 turn=25 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 1.9 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom 0.06 1.9 turn=93 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 1.9 turn=170 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 1.9 turn=247 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 1.9 turn=324 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 1.9 turn=41 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 1.9 turn=118 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 3.8 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom -0.06 3.8 turn=186 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 3.8 turn=263 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 3.8 turn=340 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 3.8 turn=57 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 3.8 turn=134 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 3.8 turn=211 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 5.7 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub -0.06 5.7 turn=62 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 5.7 turn=139 scale=0.55 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 5.7 turn=216 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 5.7 turn=293 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 5.7 turn=10 scale=0.6 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 5.7 turn=87 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 7.6 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub 0.06 7.6 turn=155 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 7.6 turn=232 scale=0.55 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 7.6 turn=309 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 7.6 turn=26 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 7.6 turn=103 scale=0.6 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 7.6 turn=180 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 9.5 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub 0.06 9.5 turn=31 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 9.5 turn=108 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 9.5 turn=185 scale=0.55 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 9.5 turn=262 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 9.5 turn=339 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 9.5 turn=56 scale=0.6 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 11.4 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub -0.06 11.4 turn=124 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 11.4 turn=201 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 11.4 turn=278 scale=0.55 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 11.4 turn=355 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 11.4 turn=72 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 11.4 turn=149 scale=0.6 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 13.3 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom -0.06 13.3 turn=0 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 13.3 turn=77 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 13.3 turn=154 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 13.3 turn=231 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 13.3 turn=308 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 13.3 turn=25 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 15.2 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom 0.06 15.2 turn=93 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 15.2 turn=170 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 15.2 turn=247 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 15.2 turn=324 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 15.2 turn=41 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 15.2 turn=118 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/assd004.bmp 0 4.55 7.6 0.03 0.03 17.1 metres=1 tint=0.7,0.6,0.45 block=no
+  block 0 7.6 0.5 17.1 3
+end
+set row5 14.6 -6 turn=0
+  box SCENE/br018.bmp 0 -0.3 0 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom -0.06 0 turn=0 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 0 turn=77 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 0 turn=154 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 0 turn=231 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 0 turn=308 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 0 turn=25 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 1.9 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom 0.06 1.9 turn=93 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 1.9 turn=170 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 1.9 turn=247 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 1.9 turn=324 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 1.9 turn=41 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 1.9 turn=118 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 3.8 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom -0.06 3.8 turn=186 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 3.8 turn=263 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 3.8 turn=340 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 3.8 turn=57 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 3.8 turn=134 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 3.8 turn=211 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 5.7 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub -0.06 5.7 turn=62 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 5.7 turn=139 scale=0.55 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 5.7 turn=216 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 5.7 turn=293 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 5.7 turn=10 scale=0.6 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 5.7 turn=87 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 7.6 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub 0.06 7.6 turn=155 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 7.6 turn=232 scale=0.55 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 7.6 turn=309 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 7.6 turn=26 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 7.6 turn=103 scale=0.6 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 7.6 turn=180 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 9.5 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub 0.06 9.5 turn=31 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 9.5 turn=108 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 9.5 turn=185 scale=0.55 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 9.5 turn=262 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 9.5 turn=339 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 9.5 turn=56 scale=0.6 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 11.4 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub -0.06 11.4 turn=124 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 11.4 turn=201 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 11.4 turn=278 scale=0.55 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 11.4 turn=355 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 11.4 turn=72 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 11.4 turn=149 scale=0.6 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 13.3 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom -0.06 13.3 turn=0 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 13.3 turn=77 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 13.3 turn=154 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 13.3 turn=231 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 13.3 turn=308 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 13.3 turn=25 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/assd004.bmp 0 4.55 6.65 0.03 0.03 15.2 metres=1 tint=0.7,0.6,0.45 block=no
+  block 0 6.65 0.5 15.2 3
+end
+set rowup 4.7 7.6 turn=90 when=poles=up
+  box SCENE/br018.bmp 0 -0.3 0 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom -0.06 0 turn=0 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 0 turn=77 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 0 turn=154 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 0 turn=231 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 0 turn=308 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 0 turn=25 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 1.9 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom 0.06 1.9 turn=93 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 1.9 turn=170 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 1.9 turn=247 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 1.9 turn=324 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 1.9 turn=41 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 1.9 turn=118 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 3.8 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom -0.06 3.8 turn=186 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 3.8 turn=263 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 3.8 turn=340 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 3.8 turn=57 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 3.8 turn=134 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 3.8 turn=211 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 5.7 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub -0.06 5.7 turn=62 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 5.7 turn=139 scale=0.55 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 5.7 turn=216 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 5.7 turn=293 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 5.7 turn=10 scale=0.6 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 5.7 turn=87 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 7.6 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub 0.06 7.6 turn=155 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 7.6 turn=232 scale=0.55 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 7.6 turn=309 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 7.6 turn=26 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 7.6 turn=103 scale=0.6 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 7.6 turn=180 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/assd004.bmp 0 4.55 3.8 0.03 0.03 9.5 metres=1 tint=0.7,0.6,0.45 block=no
+  box SCENE/br018.bmp 0 -0.2 -1.2 0.1 0.6 0.1 tint=0.94,0.92,0.87 block=no
+  box SCENE/assd004.bmp 0 0.2 -0.6 0.03 4.4 0.03 lean=-14 metres=1 tint=0.75,0.65,0.45 block=no
+end
+set rowcut 4.7 7.6 turn=90 when=poles=cut
+  box SCENE/br018.bmp 0 -0.3 0 0.09 5.1 0.09 lean=-12 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom -0.06 -0.425 turn=0 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 -0.272 turn=77 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 -0.119 turn=154 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 0.034 turn=231 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 0.187 turn=308 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 0.34 turn=25 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 1.9 0.09 5.1 0.09 lean=-12 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom 0.06 1.475 turn=93 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 1.628 turn=170 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 1.781 turn=247 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 1.934 turn=324 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 2.087 turn=41 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 2.24 turn=118 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 3.8 0.09 5.1 0.09 lean=-12 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom -0.06 3.375 turn=186 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 3.528 turn=263 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 3.681 turn=340 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 3.834 turn=57 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 3.987 turn=134 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 4.14 turn=211 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 5.7 0.09 5.1 0.09 lean=-12 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub -0.06 5.275 turn=62 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 5.428 turn=139 scale=0.55 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 5.581 turn=216 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 5.734 turn=293 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 5.887 turn=10 scale=0.6 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 6.04 turn=87 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 7.6 0.09 5.1 0.09 lean=-12 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub 0.06 7.175 turn=155 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 7.328 turn=232 scale=0.55 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 7.481 turn=309 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 7.634 turn=26 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 7.787 turn=103 scale=0.6 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 7.94 turn=180 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.2 -1.2 0.1 0.6 0.1 tint=0.94,0.92,0.87 block=no
+  box SCENE/assd004.bmp 0.1 0.03 -1.1 0.9 0.03 0.04 turn=20 metres=1 tint=0.75,0.65,0.45 block=no
+end
+set rowback -6 15 turn=90
+  box SCENE/br018.bmp 0 -0.3 0 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom -0.06 0 turn=0 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 0 turn=77 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 0 turn=154 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 0 turn=231 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 0 turn=308 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 0 turn=25 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 1.9 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom 0.06 1.9 turn=93 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 1.9 turn=170 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 1.9 turn=247 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 1.9 turn=324 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 1.9 turn=41 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 1.9 turn=118 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 3.8 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom -0.06 3.8 turn=186 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 3.8 turn=263 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 3.8 turn=340 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 3.8 turn=57 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 3.8 turn=134 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 3.8 turn=211 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 5.7 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub -0.06 5.7 turn=62 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 5.7 turn=139 scale=0.55 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 5.7 turn=216 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 5.7 turn=293 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 5.7 turn=10 scale=0.6 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 5.7 turn=87 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 7.6 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub 0.06 7.6 turn=155 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 7.6 turn=232 scale=0.55 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 7.6 turn=309 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 7.6 turn=26 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 7.6 turn=103 scale=0.6 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 7.6 turn=180 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 9.5 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub 0.06 9.5 turn=31 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 9.5 turn=108 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 9.5 turn=185 scale=0.55 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 9.5 turn=262 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 9.5 turn=339 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 9.5 turn=56 scale=0.6 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 11.4 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop shrub -0.06 11.4 turn=124 scale=0.24 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 11.4 turn=201 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 11.4 turn=278 scale=0.55 up=1.69 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 11.4 turn=355 scale=0.24 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 11.4 turn=72 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 11.4 turn=149 scale=0.6 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 13.3 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom -0.06 13.3 turn=0 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 13.3 turn=77 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 13.3 turn=154 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 13.3 turn=231 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 13.3 turn=308 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 13.3 turn=25 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 15.2 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom 0.06 15.2 turn=93 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 15.2 turn=170 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 15.2 turn=247 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom -0.06 15.2 turn=324 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 15.2 turn=41 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 15.2 turn=118 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/br018.bmp 0 -0.3 17.1 0.09 5.1 0.09 metres=2 tint=0.7,0.64,0.55 block=no
+  prop broom -0.06 17.1 turn=186 scale=0.55 up=0.25 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 17.1 turn=263 scale=0.24 up=0.97 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 17.1 turn=340 scale=0.24 up=1.69 block=no tint=0.8,1.05,0.6
+  prop broom 0.06 17.1 turn=57 scale=0.55 up=2.41 block=no tint=0.8,1.05,0.6
+  prop shrub -0.06 17.1 turn=134 scale=0.29 up=3.13 block=no tint=0.8,1.05,0.6
+  prop shrub 0.06 17.1 turn=211 scale=0.29 up=3.85 block=no tint=0.8,1.05,0.6
+  box SCENE/assd004.bmp 0 4.55 8.55 0.03 0.03 19 metres=1 tint=0.7,0.6,0.45 block=no
+  block 0 8.5 0.5 19 3
+end
+set frame -4.4 3.6 turn=14
+  box SCENE/br018.bmp -0.9 0 -0.5 0.08 1 0.08 tint=0.94,0.92,0.87 block=no
+  box SCENE/br018.bmp 0.9 0 -0.5 0.08 1 0.08 tint=0.94,0.92,0.87 block=no
+  box SCENE/br018.bmp -0.9 0 0.5 0.08 1 0.08 tint=0.94,0.92,0.87 block=no
+  box SCENE/br018.bmp 0.9 0 0.5 0.08 1 0.08 tint=0.94,0.92,0.87 block=no
+  box SCENE/br018.bmp 0 0.95 -0.5 2.1 0.07 0.07 tint=0.94,0.92,0.87 block=no
+  box SCENE/br018.bmp 0 0.95 0.5 2.1 0.07 0.07 tint=0.94,0.92,0.87 block=no
+  box SCENE/assd004.bmp 0 0.35 0 1.8 0.5 0.9 metres=2 tint=0.95,0.88,0.7
+  box SCENE/green_wns.bmp 0 0.78 0 1.7 0.1 0.85 metres=0.6 tint=1,1.15,0.6 block=no
+end
+set sacks -6 0.6 turn=0
+  lathe SCENE/assd004.bmp 0 -0.02 0 sides=10 metres=1.4 tint=0.86,0.76,0.56 : 0.36 0 | 0.48 0.3 | 0.46 0.9 | 0.3 1.2 | 0.12 1.3 | 0 1.34
+  lathe SCENE/assd004.bmp 1 -0.02 0.3 sides=10 metres=1.4 tint=0.86,0.76,0.56 : 0.36 0 | 0.48 0.3 | 0.46 0.9 | 0.3 1.2 | 0.12 1.3 | 0 1.34
+  lathe SCENE/assd004.bmp -0.3 -0.02 1 sides=10 metres=1.4 tint=0.86,0.76,0.56 : 0.36 0 | 0.48 0.3 | 0.46 0.9 | 0.3 1.2 | 0.12 1.3 | 0 1.34
+end
+set post 2.6 2.4 turn=195
+  box SCENE/br018.bmp 0 -0.3 0 0.14 2 0.14 tint=0.94,0.92,0.87
+  box SCENE/assd004.bmp 0 0.95 0.09 0.5 0.62 0.02 metres=4 tint=1.35,1.28,1.05 block=no
+  box SCENE/assd004.bmp 0.16 0.88 0.12 0.3 0.5 0.06 metres=2 tint=0.22,0.26,0.42 block=no
+end
+set barn -20 16 turn=130
+  box SCENE/JQ009.bmp 0 -0.5 0 10 3.5 6 metres=3 tint=1.5,1.46,1.34
+  box SCENE/JQ009.bmp 0 3 0 9.96 0.445 5.625 metres=3 tint=1.5,1.46,1.34 block=no
+  box SCENE/JQ009.bmp 0 3.425 0 9.96 0.445 4.875 metres=3 tint=1.5,1.46,1.34 block=no
+  box SCENE/JQ009.bmp 0 3.85 0 9.96 0.445 4.125 metres=3 tint=1.5,1.46,1.34 block=no
+  box SCENE/JQ009.bmp 0 4.275 0 9.96 0.445 3.375 metres=3 tint=1.5,1.46,1.34 block=no
+  box SCENE/JQ009.bmp 0 4.7 0 9.96 0.445 2.625 metres=3 tint=1.5,1.46,1.34 block=no
+  box SCENE/JQ009.bmp 0 5.125 0 9.96 0.445 1.875 metres=3 tint=1.5,1.46,1.34 block=no
+  box SCENE/JQ009.bmp 0 5.55 0 9.96 0.445 1.125 metres=3 tint=1.5,1.46,1.34 block=no
+  box SCENE/JQ009.bmp 0 5.975 0 9.96 0.445 0.375 metres=3 tint=1.5,1.46,1.34 block=no
+  box SCENE/ays031.bmp 0 4.72 1.62 10.6 0.14 4.984 lean=48.576 metres=2 block=no tint=0.95,0.92,0.8
+  box SCENE/ays031.bmp 0 4.72 -1.62 10.6 0.14 4.984 lean=-48.576 metres=2 block=no tint=0.95,0.92,0.8
+  box SCENE/wood3.bmp -2 -0.05 3.02 0.95 1.9 0.08 metres=2 block=no tint=0.4,0.36,0.32
+  box SCENE/br018.bmp -2 1.85 3.03 1.2 0.14 0.12 tint=0.94,0.92,0.87 block=no
+  box SCENE/JQ004.bmp 2.4 1 3.02 0.75 0.8 0.06 block=no tint=0.07,0.07,0.08
+  box SCENE/br018.bmp 2.4 0.92 3.04 0.95 0.08 0.14 tint=0.94,0.92,0.87 block=no
+  box SCENE/br018.bmp 2.4 1.8 3.04 0.95 0.07 0.12 tint=0.94,0.92,0.87 block=no
+  box SCENE/br018.bmp 2.4 1 3.06 0.05 0.8 0.03 tint=0.94,0.92,0.87 block=no
+  box SCENE/br018.bmp 0 2.88 3.03 10.02 0.2 0.1 metres=2 tint=0.3,0.27,0.24 block=no
+  box SCENE/br018.bmp 0 0 3.03 10.02 0.18 0.1 metres=2 tint=0.3,0.27,0.24 block=no
+  box SCENE/br018.bmp -4.91 0 3.03 0.17 3 0.1 metres=2 tint=0.3,0.27,0.24 block=no
+  box SCENE/br018.bmp -0.2 0 3.03 0.17 3 0.1 metres=2 tint=0.3,0.27,0.24 block=no
+  box SCENE/br018.bmp 4.91 0 3.03 0.17 3 0.1 metres=2 tint=0.3,0.27,0.24 block=no
+  box SCENE/br018.bmp -5.03 0 -2.9 0.1 3 0.17 metres=2 tint=0.3,0.27,0.24 block=no
+  box SCENE/br018.bmp -5.03 0 0 0.1 6.15 0.17 metres=2 tint=0.3,0.27,0.24 block=no
+  box SCENE/br018.bmp -5.03 0 2.9 0.1 3 0.17 metres=2 tint=0.3,0.27,0.24 block=no
+  box SCENE/br018.bmp 5.03 0 -2.9 0.1 3 0.17 metres=2 tint=0.3,0.27,0.24 block=no
+  box SCENE/br018.bmp 5.03 0 0 0.1 6.15 0.17 metres=2 tint=0.3,0.27,0.24 block=no
+  box SCENE/br018.bmp 5.03 0 2.9 0.1 3 0.17 metres=2 tint=0.3,0.27,0.24 block=no
+  box SCENE/br018.bmp -5.03 2.88 0 0.1 0.2 6 metres=2 tint=0.3,0.27,0.24 block=no
+  box SCENE/br018.bmp 5.03 2.88 0 0.1 0.2 6 metres=2 tint=0.3,0.27,0.24 block=no
+end
+set h1 21 18 turn=-140
+  box SCENE/JQ009.bmp 0 -0.5 0 7.4 3 5 metres=3 tint=1.5,1.46,1.34
+  box SCENE/JQ009.bmp 0 2.5 0 7.36 0.383 4.688 metres=3 tint=1.5,1.46,1.34 block=no
+  box SCENE/JQ009.bmp 0 2.862 0 7.36 0.383 4.063 metres=3 tint=1.5,1.46,1.34 block=no
+  box SCENE/JQ009.bmp 0 3.225 0 7.36 0.383 3.438 metres=3 tint=1.5,1.46,1.34 block=no
+  box SCENE/JQ009.bmp 0 3.587 0 7.36 0.383 2.813 metres=3 tint=1.5,1.46,1.34 block=no
+  box SCENE/JQ009.bmp 0 3.95 0 7.36 0.383 2.188 metres=3 tint=1.5,1.46,1.34 block=no
+  box SCENE/JQ009.bmp 0 4.313 0 7.36 0.383 1.563 metres=3 tint=1.5,1.46,1.34 block=no
+  box SCENE/JQ009.bmp 0 4.675 0 7.36 0.383 0.938 metres=3 tint=1.5,1.46,1.34 block=no
+  box SCENE/JQ009.bmp 0 5.037 0 7.36 0.383 0.313 metres=3 tint=1.5,1.46,1.34 block=no
+  box SCENE/ays031.bmp 0 3.97 1.37 8 0.14 4.279 lean=49.236 metres=2 block=no tint=0.95,0.92,0.8
+  box SCENE/ays031.bmp 0 3.97 -1.37 8 0.14 4.279 lean=-49.236 metres=2 block=no tint=0.95,0.92,0.8
+  box SCENE/wood3.bmp -1.48 -0.05 2.52 0.95 1.9 0.08 metres=2 block=no tint=0.4,0.36,0.32
+  box SCENE/br018.bmp -1.48 1.85 2.53 1.2 0.14 0.12 tint=0.94,0.92,0.87 block=no
+  box SCENE/JQ004.bmp 1.8 1 2.52 0.75 0.8 0.06 block=no tint=0.07,0.07,0.08
+  box SCENE/br018.bmp 1.8 0.92 2.54 0.95 0.08 0.14 tint=0.94,0.92,0.87 block=no
+  box SCENE/br018.bmp 1.8 1.8 2.54 0.95 0.07 0.12 tint=0.94,0.92,0.87 block=no
+  box SCENE/br018.bmp 1.8 1 2.56 0.05 0.8 0.03 tint=0.94,0.92,0.87 block=no
+  box SCENE/JQ004.bmp -3 1 2.52 0.75 0.8 0.06 block=no tint=0.07,0.07,0.08
+  box SCENE/br018.bmp -3 0.92 2.54 0.95 0.08 0.14 tint=0.94,0.92,0.87 block=no
+  box SCENE/br018.bmp -3 1.8 2.54 0.95 0.07 0.12 tint=0.94,0.92,0.87 block=no
+  box SCENE/br018.bmp -3 1 2.56 0.05 0.8 0.03 tint=0.94,0.92,0.87 block=no
+  box SCENE/018/004/bricks_m01tex2.bmp 2.8 4.095 0 0.7 2.205 0.7 metres=2 block=no
+  box SCENE/br018.bmp 0 2.38 2.53 7.42 0.2 0.1 metres=2 tint=0.3,0.27,0.24 block=no
+  box SCENE/br018.bmp 0 0 2.53 7.42 0.18 0.1 metres=2 tint=0.3,0.27,0.24 block=no
+  box SCENE/br018.bmp -3.61 0 2.53 0.17 2.5 0.1 metres=2 tint=0.3,0.27,0.24 block=no
+  box SCENE/br018.bmp -0.148 0 2.53 0.17 2.5 0.1 metres=2 tint=0.3,0.27,0.24 block=no
+  box SCENE/br018.bmp 3.61 0 2.53 0.17 2.5 0.1 metres=2 tint=0.3,0.27,0.24 block=no
+  box SCENE/br018.bmp -3.73 0 -2.4 0.1 2.5 0.17 metres=2 tint=0.3,0.27,0.24 block=no
+  box SCENE/br018.bmp -3.73 0 0 0.1 5.15 0.17 metres=2 tint=0.3,0.27,0.24 block=no
+  box SCENE/br018.bmp -3.73 0 2.4 0.1 2.5 0.17 metres=2 tint=0.3,0.27,0.24 block=no
+  box SCENE/br018.bmp 3.73 0 -2.4 0.1 2.5 0.17 metres=2 tint=0.3,0.27,0.24 block=no
+  box SCENE/br018.bmp 3.73 0 0 0.1 5.15 0.17 metres=2 tint=0.3,0.27,0.24 block=no
+  box SCENE/br018.bmp 3.73 0 2.4 0.1 2.5 0.17 metres=2 tint=0.3,0.27,0.24 block=no
+  box SCENE/br018.bmp -3.73 2.38 0 0.1 0.2 5 metres=2 tint=0.3,0.27,0.24 block=no
+  box SCENE/br018.bmp 3.73 2.38 0 0.1 0.2 5 metres=2 tint=0.3,0.27,0.24 block=no
+end
+scatter oak,oak-broad,leafy 16 0 0 60 beyond=30 keep=5 apart=7 steep=0.9 size=0.5,0.85
+scatter 4000758,4000759,4000553 30 0 0 28 keep=1.8 apart=1 size=0.4,0.75 block=no
+grass 4 2 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,soil patch=7,0.7 tint=0.95,1.08,0.78
+place entrance 2 -28 -4
+place packmaster -3 -13 30
+place nan -3 1.4 150
+place cobb 0 6 185
+place sam 2.4 5.2 215
+thing warrant 2.4 1.4 1.2 kind=look
+thing pole 3.6 7.4 1.3 kind=look
+fight 0 2.5 8
+foe cobb 0 6 185
+foe foe1 4.8 3.4 230
+foe foe2 -2.6 5.6 160
+foe foe3 -4.6 -1 120
+foe foe4 5 .4 240

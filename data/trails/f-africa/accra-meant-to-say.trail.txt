@@ -1,0 +1,96 @@
+use ../pieces.txt
+use pieces.txt
+trail 1993503 accra-meant-to-say
+title The Tree on the Boundary
+size 52 52
+seed 5103
+climate senegal
+hour 16.6
+haze 0.22
+music 1013_1.ogg
+sound SE4055 0 8 60
+state trunk there|cut
+# late afternoon: a road between two villages, a great trunk lying right across it, a trodden path round its end, stools on both sides
+hills 0.45 13
+far 11
+level 0 3.5 11 soft=5
+layer dry SCENE/sea/sqz013.bmp metres=9
+layer leaf SCENE/kxj021.bmp metres=8 patch=11,0.4
+layer earth SCENE/dlbl011.bmp metres=6 patch=9,0.16
+layer path SCENE/di01.bmp metres=4
+path 3.6 : 3 -34 | 3 -20 | 0.5 -9 | 0 0 | 0 9 | -2 18 | -4 34
+path 2.6 layer=earth : 0.5 -2 | 7 0 | 9.4 4 | 6 8.6 | 0 10
+set trunk 0 3.8 turn=0
+  lathe SCENE/treepi.bmp 0.4 0.72 0 sides=16 lie=yes turn=90 metres=3 tint=1.35,1.25,1.2 when=trunk=there : 0.95 -7.4 | 0.82 -4 | 0.78 0 | 0.7 5 | 0.5 6.6 | 0 6.8
+  block 0 0 14 1.5 1.5 when=trunk=there
+  lathe SCENE/treepi.bmp -4.6 0.72 0 sides=16 lie=yes turn=90 metres=3 tint=1.35,1.25,1.2 when=trunk=cut : 0 -2.6 | 0.95 -2.6 | 0.84 1.7 | 0 1.7
+  lathe SCENE/treepi.bmp 4.8 0.66 0.1 sides=16 lie=yes turn=90 metres=3 tint=1.35,1.25,1.2 when=trunk=cut : 0 -1.8 | 0.78 -1.8 | 0.55 1.9 | 0 2
+  lathe SCENE/treepi.bmp -3.6 0.42 2.6 sides=14 lie=yes turn=20 metres=3 tint=1.35,1.25,1.2 when=trunk=cut : 0 -0.5 | 0.72 -0.5 | 0.72 0.5 | 0 0.5
+  lathe SCENE/treepi.bmp 3.6 0.42 2.2 sides=14 lie=yes turn=70 metres=3 tint=1.35,1.25,1.2 when=trunk=cut : 0 -0.5 | 0.72 -0.5 | 0.72 0.5 | 0 0.5
+  lathe SCENE/treepi.bmp 4.4 0.42 -2 sides=14 lie=yes turn=130 metres=3 tint=1.35,1.25,1.2 when=trunk=cut : 0 -0.5 | 0.72 -0.5 | 0.72 0.5 | 0 0.5
+  box SCENE/br018.bmp 0.9 1.12 -0.64 0.44 0.2 0.16 lean=-35 metres=1.2 tint=1.7,1.35,0.95 block=no when=trunk=there
+  box SCENE/br018.bmp 2.1 1.12 0.64 0.44 0.2 0.16 lean=35 metres=1.2 tint=1.7,1.35,0.95 block=no when=trunk=there
+  box SCENE/di03.bmp 0.9 1.2 -0.75 0.2 0.05 0.2 lean=-40 tint=0.5,0.5,0.52 block=no when=trunk=there
+  box SCENE/ays004.bmp 0.9 0.01 -1 0.14 0.03 0.08 turn=0 tint=1.2,1,0.7 block=no
+  box SCENE/ays004.bmp 1.42 0.01 -1.4 0.14 0.03 0.08 turn=50 tint=1.2,1,0.7 block=no
+  box SCENE/ays004.bmp 0.38 0.01 -1.69 0.14 0.03 0.08 turn=100 tint=1.2,1,0.7 block=no
+  box SCENE/ays004.bmp 0.91 0.01 -1.22 0.14 0.03 0.08 turn=150 tint=1.2,1,0.7 block=no
+  box SCENE/ays004.bmp 1.41 0.01 -1.05 0.14 0.03 0.08 turn=200 tint=1.2,1,0.7 block=no
+  box SCENE/ays004.bmp 0.37 0.01 -1.56 0.14 0.03 0.08 turn=250 tint=1.2,1,0.7 block=no
+  box SCENE/ays004.bmp 0.92 0.01 -1.6 0.14 0.03 0.08 turn=300 tint=1.2,1,0.7 block=no
+  box SCENE/ays004.bmp 1.41 0.01 -1.07 0.14 0.03 0.08 turn=350 tint=1.2,1,0.7 block=no
+  box SCENE/ays004.bmp 0.37 0.01 -1.17 0.14 0.03 0.08 turn=400 tint=1.2,1,0.7 block=no
+end
+set roots -9.3 3.8 turn=0
+    lathe SCENE/treepi.bmp 0 0.8 0 sides=7 metres=1.6 turn=0 lean=70 tint=1.35,1.25,1.2 block=no : 0.2 0 | 0.13 0.85 | 0.05 1.7
+    lathe SCENE/treepi.bmp 0 0.8 0 sides=7 metres=1.6 turn=50 lean=70 tint=1.35,1.25,1.2 block=no : 0.2 0 | 0.13 1.05 | 0.05 2.1
+    lathe SCENE/treepi.bmp 0 0.8 0 sides=7 metres=1.6 turn=100 lean=70 tint=1.35,1.25,1.2 block=no : 0.2 0 | 0.13 1.25 | 0.05 2.5
+    lathe SCENE/treepi.bmp 0 0.8 0 sides=7 metres=1.6 turn=150 lean=70 tint=1.35,1.25,1.2 block=no : 0.2 0 | 0.13 0.85 | 0.05 1.7
+    lathe SCENE/treepi.bmp 0 0.8 0 sides=7 metres=1.6 turn=200 lean=70 tint=1.35,1.25,1.2 block=no : 0.2 0 | 0.13 1.05 | 0.05 2.1
+    lathe SCENE/treepi.bmp 0 0.8 0 sides=7 metres=1.6 turn=250 lean=70 tint=1.35,1.25,1.2 block=no : 0.2 0 | 0.13 1.25 | 0.05 2.5
+    lathe SCENE/treepi.bmp 0 0.8 0 sides=7 metres=1.6 turn=300 lean=70 tint=1.35,1.25,1.2 block=no : 0.2 0 | 0.13 0.85 | 0.05 1.7
+  lathe SCENE/treepi.bmp 0.6 0.72 0 sides=14 lie=yes turn=90 metres=3 tint=1.35,1.25,1.2 : 1.1 -0.7 | 1.3 -0.4 | 1.0 0.6
+  rock SCENE/JQ015.bmp -0.6 0 1.3 flat=0.5 tint=0.8,0.6,0.45
+end
+set crownd 9.6 3.8 turn=0
+  prop greenbush 0 0.4 scale=1.1 tint=0.9,0.75,0.45
+  prop greenbush 1.7 -0.5 scale=0.9 turn=80 tint=0.9,0.75,0.45
+end
+set south -2.4 1 turn=0
+  box SCENE/br018.bmp -0.5 0.36 -0.2 0.6 0.07 0.34 turn=10 tint=1.1,0.85,0.6
+  box SCENE/br018.bmp -0.5 -0.02 -0.2 0.42 0.06 0.28 turn=10 tint=1,0.75,0.5 block=no
+  box SCENE/br018.bmp -0.5 0 -0.2 0.16 0.4 0.16 turn=10 tint=1,0.75,0.5 block=no
+end
+set north -1.4 6.9 turn=0
+  box SCENE/br018.bmp 0 0.36 0.6 0.6 0.07 0.34 turn=-10 tint=1.1,0.85,0.6
+  box SCENE/br018.bmp 0 -0.02 0.6 0.42 0.06 0.28 turn=-10 tint=1,0.75,0.5 block=no
+  box SCENE/br018.bmp 0 0 0.6 0.16 0.4 0.16 turn=-10 tint=1,0.75,0.5 block=no
+end
+set hut1 -13 17 turn=140
+  prop straw-hut 0 0 scale=0.85 tint=1.15,1.05,0.85
+  arch SCENE/assd006.bmp SCENE/night.bmp 0 -0.05 2 0.95 1.45 0.25 stones=0.12
+end
+set hut2 -8.4 21 turn=160
+  prop straw-hut 0 0 scale=0.9 tint=1.15,1.05,0.85
+  arch SCENE/assd006.bmp SCENE/night.bmp 0 -0.05 2.12 0.95 1.45 0.25 stones=0.12
+end
+set hut3 13.5 -10 turn=290
+  prop straw-hut 0 0 scale=0.85 tint=1.15,1.05,0.85
+  arch SCENE/assd006.bmp SCENE/night.bmp 0 -0.05 2 0.95 1.45 0.25 stones=0.12
+end
+set hut4 15.4 -15.4 turn=280
+  prop straw-hut 0 0 scale=0.8 tint=1.15,1.05,0.85
+  arch SCENE/assd006.bmp SCENE/night.bmp 0 -0.05 1.88 0.95 1.45 0.25 stones=0.12
+end
+scatter jungle,jungle-low 12 0 0 36 beyond=15 keep=4 apart=6 size=0.34,0.52 tint=0.75,0.85,0.7
+scatter oil-palms 5 0 0 34 beyond=15 keep=4 apart=9 size=0.3,0.42
+scatter thicket-low 26 0 0 30 beyond=13 keep=2.6 apart=2.4 size=0.45,0.9
+scatter fan-palm 16 0 0 29 beyond=12 keep=2.2 apart=2 size=0.7,1.2
+scatter 4002484 7 0 0 28 beyond=13 keep=2.5 apart=3 size=0.9,1.4 block=no
+scatter tuft 26 0 0 28 beyond=11 keep=1.8 apart=1.4 size=1.2,2 tint=1,1,0.8 block=no
+place entrance 3 -20 -6
+place packmaster 5.2 -10.4 330
+place odoi -2.2 1.6 20
+place kwaku 0.5 1.9 330
+place ayi -1.2 5.7 190
+thing notch 2.6 2.2 1.3 kind=look

@@ -184,6 +184,9 @@ public sealed class StormAndSailingAuditTests
                 Assert.Equal(before, Exp());
                 session.Mover.MoveTo(session.Mover.DestinationX + 500, session.Mover.DestinationZ);
                 Tick(seconds);
+                // what a storm teaches is paid when the ship is out of it: it depends on the Sea Mermaid (owner 2026-12-29)
+                Assert.Equal(before, Exp());
+                Assert.True(session.EndStorm());
                 int factor = session.StormRule.VoyageExperienceFactor;
                 Assert.Equal(before + factor * rules.VoyageExperience, Exp());
                 Assert.Equal(factor * rules.ManeuverExperience, ship.ExpMove);

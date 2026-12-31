@@ -1,0 +1,165 @@
+{
+  "Note": "Articles of the overland expeditions, all our own (reborn additions, docs/design/expeditions.md 6). OVR1xyy: x = the city's place in chapter 7 of the design, 0 = Athens; yy below 10 a piece of the city's set, from 10 on goods. Like: the 0.70 article whose values it takes; Set lays ours over them. The generator makes game articles of them (Generator.OverlandArticles.cs); the look is item-looks.json.",
+  "Articles": {
+    "OVR1001": {
+      "Name": "Philto's Hammer",
+      "Like": "IDName00000437",
+      "Note": "A quarryman's hammer with an edge: one side breaks the stone, the other dresses it. On the handle somebody has scratched a hare, with four strokes.",
+      "Set": {
+        "Level": 1,
+        "NeedSkillLevel": 10,
+        "Binding": 1,
+        "AddAT": 13,
+        "AddDamagePercent": 2,
+        "AddMaxHP": 50
+      }
+    },
+    "OVR1002": {
+      "Name": "Boatman's Gun",
+      "Like": "ZZB005184",
+      "Note": "A short gun with a wide mouth, oiled with olive oil and kept under a thwart. It has frightened many people and hit few.",
+      "Set": {
+        "Level": 1,
+        "NeedSkillLevel": 10,
+        "Binding": 1,
+        "AddAT": 20,
+        "AddHitRatio": 5,
+        "AddMaxHP": 50,
+        "AddCritical": 4,
+        "LongGun": 1
+      }
+    },
+    "OVR1003": {
+      "Name": "Straw Mask",
+      "Like": "OVR471",
+      "Note": "A beekeeper's mask of plaited straw. The bees know who is inside.",
+      "Set": {
+        "AddDF": 9,
+        "NeedSkill": null,
+        "NeedSkillLevel": null,
+        "AddMaxHP": null,
+        "AddMaxSP": null,
+        "Binding": 1
+      }
+    },
+    "OVR1004": {
+      "Name": "Kapa of Parnes",
+      "Like": "IDName00000667",
+      "Note": "A shepherd's cloak of goat hair. Rain runs off it; so do opinions about its smell.",
+      "Set": {
+        "Level": 1,
+        "NeedSkillLevel": 10,
+        "AddMaxHP": 55,
+        "Binding": 1,
+        "AddDF": 13,
+        "AddAT": 11,
+        "AddDodgeRatio": 11
+      }
+    },
+    "OVR1005": {
+      "Name": "Resin Tapper's Hat",
+      "Like": "OVR472",
+      "Note": "Felt, once brown. It sticks to the hand that takes it off.",
+      "Set": {
+        "Binding": 1,
+        "AddDF": 9,
+        "AddMaxHP": 55
+      }
+    },
+    "OVR1006": {
+      "Name": "Recipe: Olive Soap",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Ash, lime, oil, and forty days on a shelf. The monk who wrote it down underlined the forty days.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1007": {
+      "Name": "Recipe: Honey Cake",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Written on the back of a bill for candles. The amounts are given in handfuls, and it does not say whose hand.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1010": {
+      "Name": "Sack of Lime",
+      "Photo": 192326,
+      "Price": 60,
+      "Note": "Burnt lime, still warm in the middle. Keep it dry.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 2,
+        "Level": 1
+      }
+    },
+    "OVR1011": {
+      "Name": "Jar of Hymettus Honey",
+      "Photo": 170210,
+      "Price": 30,
+      "Note": "Thyme honey. It leaves the spoon when it wants to.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1012": {
+      "Name": "Seed Pot of Archedemos",
+      "Photo": 170210,
+      "Price": 120,
+      "Note": "A small clay pot from the cave of the nymphs. The seeds in it have been waiting for two thousand years and are in no hurry.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1013": {
+      "Name": "Olive Soap",
+      "Photo": 140201,
+      "Price": 300,
+      "Sp": 60,
+      "Note": "It smells of a clean monastery. A wash with it takes the road out of one's bones.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR1014": {
+      "Name": "Honey Cake",
+      "Photo": 191702,
+      "Price": 200,
+      "Heal": 200,
+      "Note": "Wheat, honey, one egg, no hurry.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

@@ -44,7 +44,7 @@ public sealed partial class ClientSession
             SystemMessage("Ship equipment can only be fitted in port.");
             return true;
         }
-        if (ShipArmRefusal(item.Name, "fit") is { } refusal)
+        if (ShipArmRefusal(item.Name) is { } refusal)
         {
             SystemMessage(refusal);
             return true;
@@ -83,6 +83,7 @@ public sealed partial class ClientSession
     /// </summary>
     public bool UnfitShipArm(int slot)
     {
+        slot = AuxiliaryKindIn(slot);
         if (slot == NetSlot) return UnfitShipNet();
         if (slot == MineSlot) return UseShipMineCell();
         if (slot is ArmourSlot or FigureheadSlot) return UnfitShipFitting(slot);
@@ -110,7 +111,7 @@ public sealed partial class ClientSession
         int wear = ArmWear(slot);
         SetArmName(slot, "");
         SetArmWear(slot, 0);
-        Send(ViewPackets.RemoveItem(SeaPackets.ShipEquipmentView, slot), "(ship arm taken off)");
+        Send(ViewPackets.RemoveItem(SeaPackets.ShipEquipmentView, CellOf(slot)), "(ship arm taken off)");
         ReturnArmToBag(fitted, wear);
         RefreshLoad();
         SystemMessage($"The {Context.Data.NameOf(fitted)} was taken off your ship and put on its Equip page.");
@@ -126,14 +127,14 @@ public sealed partial class ClientSession
     /// ramming"): it used to ask only for Sea Battle. Sources: 52pk "levels 1-10 need Ramming 1-10"; the BBO tooltips give rams,
     /// hooks and throwers "Usage Requirements Ramming / Grappling N", the same line as the cannons' "Cannon Fight N" [bbo].
     /// </summary>
-    private string? ShipArmRefusal(string name, string verb)
+    private string? ShipArmRefusal(string name)
     {
         bool ram = ItemCatalog.Text(name, "GoodsType") == RamGoodsType;
         string stunt = ram ? "US_BUMP" : "US_HOOK";
         int needed = Math.Max(1, ItemCatalog.Number(name, "Level", 1));
         int have = UniqueSkillLevel(stunt);
         if (have >= needed) return null;
-        return $"You need the {(ram ? "Ramming" : "Grappling")} stunt at level {needed} to {verb} the {Context.Data.NameOf(name)} (yours is {(have > 0 ? "level " + have : "not learned")}).";
+        return $"You need the {(ram ? "Ramming" : "Grappling")} stunt at level {needed} to fit the {Context.Data.NameOf(name)} (yours is {(have > 0 ? "level " + have : "not learned")}).";
     }
 
     /// <summary>
@@ -269,7 +270,7 @@ public sealed partial class ClientSession
     /// <summary>The shipyard sells and fits a ram or hook in one go (the old one goes back to the bag).</summary>
     private void BuyShipArm(string name)
     {
-        if (ShipArmRefusal(name, "fit") is { } refusal)
+        if (ShipArmRefusal(name) is { } refusal)
         {
             SystemMessage(refusal);
             return;
@@ -299,9 +300,10 @@ public sealed partial class ClientSession
         var item = new PropertyBag
         {
             ["Name"] = name,
-            ["Index"] = slot,
+            ["Index"] = CellOf(slot),
             ["Amount"] = 1,
             ["Photo"] = Context.Data.PhotoOf(name),
+            ["FitCells"] = FitCells(name),
             ["Kind"] = 0,
             ["ItemType"] = SeaPackets.ItemTypeShipEquipment,
             ["ShipArmType"] = armType,
@@ -315,7 +317,7 @@ public sealed partial class ClientSession
             item["DFGMax"] = max;
             item["DFGAlert"] = 100 * now <= max * Yard.Rules.WearAlertPercent ? 1 : 0;
         }
-        Send(ViewPackets.AddItem(SeaPackets.ShipEquipmentView, slot, SeaPackets.Known(item)), "(ship arm)");
+        Send(ViewPackets.AddItem(SeaPackets.ShipEquipmentView, CellOf(slot), SeaPackets.Known(item)), "(ship arm)");
     }
 
     private void SendShipArms()
@@ -346,6 +348,7 @@ public sealed partial class ClientSession
     {
         // idempotent, as on NPC ships: the client's own auto fire clicks the target again and again
         if (_seaAutoFirePlayer == target) return;
+        BreakOffCraft("fight");
         _seaAutoFire = 0;
         _seaAutoFirePlayer = target;
         SeaTarget = target.ObjectId;

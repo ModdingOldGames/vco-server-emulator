@@ -51,9 +51,12 @@ public sealed class WeaponModelTests
     [Theory]
     [InlineData("IDName00000342", 4000039)] // Old Cutlass: 短剑, broad blade (icon 210001)
     [InlineData("ZZB005085", 4003032)]      // Novice Cutlass (Old), "The Birth of New Hero": tier 1 of the quest sword row object/xinwuqi 4003032 (icon 191797; item-model audit)
-    [InlineData("IDName00000347", 4000039)] // Cutlass: 短剑, the broad straight blade its icon 210001 draws (4000041, the copied 短剑 label, is the curved blade of the Espandon Sword)
-    [InlineData("IDName00000367", 4000041)] // Espandon Sword: icon 210009 draws the long red grip, knobbed cross guard and broad blade of 4000041
-    [InlineData("IDName00000423", 4000047)] // Damascus Scimitar: icon 210015 draws the slim straight blade, short red grip and cross guard of 4000047
+    [InlineData("IDName00000347", 4000039)] // Cutlass: 短剑, the broad straight blade its icon 210001 draws (4000041, the copied 短剑 label, is the curved blade of the Damascus Scimitar)
+    [InlineData("IDName00000367", 4000047)] // Espandon Sword: the BBO server's model
+    [InlineData("IDName00000410", 4001430)] // Bayonet: the BBO server's model
+    [InlineData("IDName00000423", 4000041)] // Damascus Scimitar: the curved blade left when 4000047 is the Espandon Sword [inferred]
+    [InlineData("IDName00000376", 4000819)] // Giant Sword: the long broad blade left when 4001430 is the Bayonet [inferred]
+    [InlineData("IDName00000435", 4002409)] // Dragon Edge: the ring-pommel sabre, not the bone gun 4002540 (Soldier96)
     [InlineData("IDName00000351", 4000043)] // Knight Cutlass: 骑士短剑
     [InlineData("IDName00000394", 4000048)] // Infantry Falchion: 步兵刀
     [InlineData("IDName00000398", 4001320)] // Kukri: 反曲刀
@@ -73,6 +76,41 @@ public sealed class WeaponModelTests
     {
         Assert.Equal(model, ItemCatalog.Number(item, "WearModel"));
         Assert.Equal(model, ItemCatalog.Number(item, "WearModelF"));
+    }
+
+    /// <summary>Every weapon wears a model of the kind its skill trains, and a picture of that kind: the Dragon Edge was a gun in
+    /// a falchion hand (Soldier96, 2026-12-27). weapon_kinds.csv lists each model and picture once with its kind: what the BBO
+    /// server sends for it, else what the picture shows. A model that is not in the list fails: look at it and add it.
+    /// Our own models bring their own picture; the 0.70 model an original client gets instead has to fit as well.</summary>
+    [ClientInstallFact]
+    public void Every_weapon_wears_a_model_and_a_picture_of_its_own_kind()
+    {
+        string[] lines = File.ReadAllLines(Path.Combine(TestEnvironment.RepositoryRoot, "data", "game", "research-070", "items", "weapon_kinds.csv"));
+        Dictionary<string, string> kinds = lines.Skip(1).Where(l => l.Length > 0).Select(l => l.Split(',')).ToDictionary(c => c[0] + c[1], c => c[2]);
+        var skills = new Dictionary<string, string> { ["SKILL_SWORD"] = "sword", ["SKILL_FALCHION"] = "falchion", ["SKILL_AXE"] = "axe", ["SKILL_SHOT"] = "gun" };
+        ItemModelFallbacks fallbacks = _fixture.Server!.Context.ItemModels;
+        var data = _fixture.Server!.Context.Data;
+        var wrong = new List<string>();
+        int weapons = 0;
+        // Pieces of the expeditions that share one of our three broad blades, which suit a sword hand and a falchion hand alike: the
+        // curved Wokou Dao, the Gatherer's Blade and the Glacier Sword. Only between these two kinds, never an axe or a gun.
+        HashSet<string> sharedBlade = ["OVR13401", "OVR13402", "OVR13602", "OVR13806", "OVR14002", "OVR14801", "OVR14901", "OVR1401"];
+        string KindFor(string item, string? shown, string kind) => sharedBlade.Contains(item) && shown is ("sword" or "falchion") ? shown : kind;
+        foreach (string item in ItemCatalog.Names)
+        {
+            if (!skills.TryGetValue(ItemCatalog.Text(item, "NeedSkill"), out string? kind) || ItemCatalog.Number(item, "WearModel") == 0) continue;
+            weapons++;
+            foreach (int model in new[] { ItemCatalog.Number(item, "WearModel"), ItemCatalog.Number(item, "WearModelF") }.Distinct())
+            {
+                int look = model >= 4900000 ? ItemModelFallbacks.ModelOf(model) : model;
+                foreach (int shown in new[] { look, fallbacks.For(model) }.Distinct())
+                    if (kinds.GetValueOrDefault("model" + shown) is var is1 && is1 != KindFor(item, is1, kind)) wrong.Add($"{data.NameOf(item)} ({item}, {kind}): model {shown} is {is1 ?? "not in the list"}");
+                if (model < 4900000 && kinds.GetValueOrDefault("icon" + data.PhotoOf(item)) is var is2 && is2 != kind)
+                    wrong.Add($"{data.NameOf(item)} ({item}, {kind}): icon {data.PhotoOf(item)} is {is2 ?? "not in the list"}");
+            }
+        }
+        Assert.True(weapons > 290, "only " + weapons + " weapons");
+        Assert.True(wrong.Count == 0, string.Join("\n", wrong));
     }
 
     /// <summary>The quest "Spear" guns of line 5169 are pistols (icons 191837.., models 4003072..: 0.30-0.52 m); Hunter's

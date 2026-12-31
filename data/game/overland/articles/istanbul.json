@@ -1,0 +1,139 @@
+{
+  "Note": "Articles of the expeditions from Istanbul, all our own (reborn additions, docs/design/expeditions.md 6). The form is that of data/game/overland-articles.json.",
+  "Articles": {
+    "OVR1101": {
+      "Name": "Cistern Knife",
+      "Like": "IDName00000398",
+      "Note": "A fishmonger's curved knife. It has never been in the sun, and it shows neither rust nor gratitude.",
+      "Set": {
+        "Level": 2,
+        "NeedSkillLevel": 12,
+        "Binding": 1,
+        "AddAT": 18,
+        "AddDodgeRatio": 2,
+        "AddHitRatio": 10,
+        "AddMaxHP": 100
+      }
+    },
+    "OVR1102": {
+      "Name": "Fire Hook",
+      "Like": "IDName00000445",
+      "Note": "An axe on one side, a hook on the other. Made for pulling down a house before the fire gets to it. The order matters.",
+      "Set": {
+        "Level": 2,
+        "NeedSkillLevel": 12,
+        "Binding": 1,
+        "AddAT": 18,
+        "AddHitRatio": 10,
+        "AddMaxHP": 100,
+        "AddReduction": 3
+      }
+    },
+    "OVR1104": {
+      "Name": "Wrestler's Sash Coat",
+      "Like": "IDName00000665",
+      "Note": "Red wool, with a broad belt cloth wound over it. The oil never came out. Nobody gets a good grip on it.",
+      "Set": {
+        "Level": 2,
+        "NeedSkillLevel": 12,
+        "Binding": 1,
+        "AddMaxHP": 55,
+        "AddDF": 14,
+        "AddAT": 11,
+        "AddDodgeRatio": 11
+      }
+    },
+    "OVR1105": {
+      "Name": "Courier's Fur Cap",
+      "Like": "OVR472",
+      "Note": "Fox fur, flattened on one side, from sleeping in the saddle. Whoever wears it is given the better horse.",
+      "Set": {
+        "Binding": 1,
+        "AddDF": 9,
+        "AddMaxHP": 55
+      }
+    },
+    "OVR1106": {
+      "Name": "Recipe: Coffee with Cardamom",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Written small, on the inside of a fish wrapper. The first line says: Close the door.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1107": {
+      "Name": "Recipe: Iced Sherbet",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Lemons, sugar, and ice from a mountain. In the margin a cook has noted what the Sultan said. It is always the same thing.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1110": {
+      "Name": "Bag of Coffee Beans",
+      "Photo": 170205,
+      "Price": 60,
+      "Note": "Green beans, sewn up in a net. If anybody asks, it is bait.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1111": {
+      "Name": "Mountain Ice in Felt",
+      "Photo": 192326,
+      "Price": 60,
+      "Note": "A clear lump with half a leaf in it, wrapped in felt and packed in straw. Don't unwrap it to look.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 2,
+        "Level": 1
+      }
+    },
+    "OVR1112": {
+      "Name": "Coffee with Cardamom",
+      "Photo": 140201,
+      "Price": 300,
+      "Sp": 60,
+      "Note": "Black, hot, and gone in three sips. The rest of the cup is for reading, if one believes in that.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR1113": {
+      "Name": "Iced Sherbet",
+      "Photo": 191702,
+      "Price": 200,
+      "Heal": 200,
+      "Note": "Lemon, sugar and mountain. Too cold, says everybody, and holds out the cup again.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

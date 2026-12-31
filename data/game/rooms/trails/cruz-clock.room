@@ -1,0 +1,89 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1995407 cruz-clock trail
+state mule copy waiting|loaded
+place entrance -2 0.03 -21 5 0
+place packmaster -4.6 -0.072 -10.5 35 0
+place mule -0.4 -0.12 3.9 90 0
+place anselmo -2.8 -0.12 3.6 150 0
+place remedios 2.2 -0.12 2.4 215 0
+trigger clock use -0.4 -0.12 2.9 0.8 - - keep - - look -
+trigger bundle use 3 -0.12 4.6 1 - - keep - - look -
+block box 4.48 13.278 4 0.09 352 -0.82 2.38 -
+block box 0.839 10.443 0.09 2.3 352 -0.82 2.38 -
+block box 8.761 11.557 0.09 2.3 352 -0.82 2.38 -
+block box 2.892 8.409 1.75 0.09 352 -0.82 2.38 -
+block box 7.348 9.036 1.75 0.09 352 -0.82 2.38 -
+block block 4.8 11 4 2.3 352 -0.62 2.38 -
+block lathe -9.078 10.225 0.079 0.079 20 -0.82 1.98 -
+block lathe -9.078 10.225 0.079 0.079 50 -0.82 1.98 -
+block lathe -9.078 10.225 0.079 0.079 80 -0.82 1.98 -
+block lathe -8.257 12.48 0.079 0.079 20 -0.82 1.98 -
+block lathe -8.257 12.48 0.079 0.079 50 -0.82 1.98 -
+block lathe -8.257 12.48 0.079 0.079 80 -0.82 1.98 -
+block lathe -7.01 9.472 0.079 0.079 20 -0.82 1.98 -
+block lathe -7.01 9.472 0.079 0.079 50 -0.82 1.98 -
+block lathe -7.01 9.472 0.079 0.079 80 -0.82 1.98 -
+block lathe -6.19 11.728 0.079 0.079 20 -0.82 1.98 -
+block lathe -6.19 11.728 0.079 0.079 50 -0.82 1.98 -
+block lathe -6.19 11.728 0.079 0.079 80 -0.82 1.98 -
+block lathe -4.943 8.72 0.079 0.079 20 -0.82 1.98 -
+block lathe -4.943 8.72 0.079 0.079 50 -0.82 1.98 -
+block lathe -4.943 8.72 0.079 0.079 80 -0.82 1.98 -
+block lathe -4.122 10.975 0.079 0.079 20 -0.82 1.98 -
+block lathe -4.122 10.975 0.079 0.079 50 -0.82 1.98 -
+block lathe -4.122 10.975 0.079 0.079 80 -0.82 1.98 -
+block block 3.4 5 1.8 0.3 340 -0.62 0.88 -
+block rock -16.878 -8.098 0.375 0.375 0 -0.534 0.403 -
+block rock 21.672 16.41 0.45 0.45 0 -0.612 0.414 -
+block rock 2.192 -24.615 0.429 0.429 0 -0.456 0.544 -
+block rock -12.878 19.47 0.458 0.458 0 -0.439 0.595 -
+block rock 15.747 -13.878 0.52 0.52 0 -0.438 0.67 -
+block oak-broad 8.144 -14.456 0.248 0.248 0 -0.468 3.032 -
+block fan-palm -9.363 -14.065 0.042 0.042 0 -0.626 2.874 -
+block leafy 9.196 -4.253 0.342 0.342 0 -0.57 2.93 -
+block oak-broad -9.465 -4.782 0.284 0.284 0 -0.614 2.886 -
+block fan-palm 12.69 2.854 0.04 0.04 0 -0.616 2.884 -
+block leafy -9.228 1.91 0.418 0.418 0 -0.62 2.88 -
+block oak-broad 23.453 34.877 0.227 0.227 0 -0.664 2.836 -
+block oak-broad -8.81 -36.54 0.206 0.206 0 -0.424 3.076 -
+block leafy -14.996 -23.591 0.358 0.358 0 -0.415 3.085 -
+block leafy -45.302 8.588 0.359 0.359 0 -0.406 3.094 -
+block leafy -33.15 -27.463 0.354 0.354 0 -0.634 2.866 -
+block leafy 27.343 -3.793 0.256 0.256 0 -0.611 2.889 -
+block oak-broad 29.078 -11.102 0.316 0.316 0 -0.579 2.921 -
+block leafy 37.307 17.257 0.254 0.254 0 -0.534 2.966 -
+block oak-broad -18.42 -31.475 0.22 0.22 0 -0.538 2.962 -
+block leafy 31.023 30.233 0.318 0.318 0 -0.521 2.979 -
+block oak-broad -33.648 -8.681 0.313 0.313 0 -0.43 3.07 -
+block leafy -43.921 -26.555 0.38 0.38 0 -0.331 3.169 -
+block fan-palm -26.865 -6.201 0.044 0.044 0 -0.567 2.933 -
+block fan-palm -22.29 5.066 0.03 0.03 0 -0.426 3.074 -
+block fan-palm -5.959 13.322 0.031 0.031 0 -0.62 2.88 -
+block fan-palm -13.612 23.376 0.043 0.043 0 -0.495 3.005 -
+block fan-palm 13.597 -7.729 0.043 0.043 0 -0.426 3.074 -
+block fan-palm 11.688 0.589 0.049 0.049 0 -0.62 2.88 -
+block fan-palm 24.052 -10.23 0.046 0.046 0 -0.549 2.951 -
+block fan-palm 13.956 26.085 0.048 0.048 0 -0.564 2.936 -
+block fan-palm -19.791 -9.894 0.034 0.034 0 -0.558 2.942 -
+block fan-palm -26.629 13.053 0.027 0.027 0 -0.442 3.058 -
+block forest -47.317 39.925 0.849 0.849 0 0.263 3.763 -
+block forest -45.012 -18.056 0.994 0.994 0 -0.231 3.269 -
+block forest 50.523 -32.525 1.123 1.123 0 1.293 4.793 -
+block forest 24.746 -51.391 1.146 1.146 0 1.102 4.602 -
+block forest -20.092 -46.099 1.004 1.004 0 0.286 3.786 -
+block forest -8.003 56.961 1.193 1.193 0 0.75 4.25 -
+block forest 30.066 -35.52 0.928 0.928 0 -0.458 3.042 -
+block forest -7.569 -57.939 0.847 0.847 0 1.738 5.238 -
+block forest 50.107 7.763 0.991 0.991 0 -0.062 3.438 -
+block forest 47.121 29.742 1.178 1.178 0 -0.122 3.378 -
+block animal -0.4 3.9 0.35 1.1 90 -0.62 1.28 -
+block closed -5.75 11.25 0.5 0 0 -1.12 0.48 -
+block closed -7.25 11.75 0.5 0 0 -1.12 0.48 -
+block closed -4.25 1.25 0 0.5 0 -1.12 0.48 -
+block closed -4.75 1.5 0 0.25 0 -1.12 0.48 -
+block closed -0.5 2.75 0.25 0 0 -1.12 0.48 -
+block closed -5 10.75 0.25 0 0 -1.12 0.48 -
+block closed -4.75 11.25 0 0 0 -1.12 0.48 -
+block closed -7.5 12.25 0.25 0 0 -1.12 0.48 -
+block closed -0.5 4.75 0.25 0 0 -1.12 0.48 mule=loaded
+ground -24 -24 0.5 97 97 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

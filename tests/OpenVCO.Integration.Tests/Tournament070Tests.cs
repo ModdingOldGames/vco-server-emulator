@@ -115,11 +115,11 @@ public sealed class Tournament070Tests
                 Session(player).SetMoney(Session(player).Money + 5_000_000);
             }
         }
-        c.Command("Arena cup land");
+        await c.PayAsync(() => c.Command("Arena cup land"));
         Assert.True(await HearAsync(c, "is entered for the land arena cup"), "no sign-up");
-        b.Command("Arena cup land");
+        await b.PayAsync(() => b.Command("Arena cup land"));
         Assert.True(await HearAsync(b, "2 entrants"), "second sign-up");
-        a.Command("Arena cup land");
+        await a.PayAsync(() => a.Command("Arena cup land"));
         Assert.True(await HearAsync(a, "3 entrants"), "third sign-up");
         a.Command("Arena cup land");
         Assert.True(await HearAsync(a, "already entered"), "signed up twice");
@@ -163,7 +163,7 @@ public sealed class Tournament070Tests
         Assert.True(await a.PumpUntilAsync(() => client39(a), Wait), "no hero rows");
         // A new sign-up (an undrawn cup) must not hide the finished bracket (AUDIT 72: "No such arena match").
         OnServer(b, s => { s.SetMoney(s.Money + 5_000_000); return 0; });
-        b.Command("Arena cup land");
+        await b.PayAsync(() => b.Command("Arena cup land"));
         Assert.True(await HearAsync(b, "is entered for the land arena cup"), "no new sign-up");
         Forget(a);
         a.Command("csQueryMatchLay 0");
@@ -314,7 +314,7 @@ public sealed class Tournament070Tests
         Assert.Equal("0", Row(a, 20, "3")!.Cell(1));
 
         a.Command("csGuessWinShip 3 40");
-        Assert.True(await HearAsync(a, "with 40 points (40000 silver"), "bet not taken");
+        Assert.True(await HearAsync(a, "with 40 points (40,000 silver"), "bet not taken");
         Assert.True(await a.PumpUntilAsync(() => Row(a, 21, "3")?.Cell(1) == "40" && Row(a, 20, "3")?.Cell(1) == "40", Wait), "funds not shown");
         a.Command("csGuessWinShip 3 30");
         Assert.True(await HearAsync(a, "multiple of 20"), "odd stake taken");
@@ -324,9 +324,9 @@ public sealed class Tournament070Tests
         // The 0.70 window counts the "Treasures from the Heaven" articles as support points; they are staked first.
         bool chips = OnServer(b, s => s.GiveItem(BoatRaceDirectory.ChipItem, 20));
         b.Command("csGuessWinShip 5 20");
-        Assert.True(await HearAsync(b, chips ? "with 20 points." : "with 20 points (20000 silver"), "bet not taken");
-        Assert.Equal((0, chips ? 1_000_000L : 980_000L), OnServer(b, s => (s.OwnedAnywhereOf(BoatRaceDirectory.ChipItem), s.Money)));
-        Assert.Equal(1_000_000L - 40_000, OnServer(a, s => s.Money));
+        Assert.True(await HearAsync(b, chips ? "with 20 points." : "with 20 points (20,000 silver"), "bet not taken");
+        Assert.Equal((0, chips ? 1_000_000L : 980_000L), OnServer(b, s => (s.OwnedAnywhereOf(BoatRaceDirectory.ChipItem), s.MoneyWithoutAchievements())));
+        Assert.Equal(1_000_000L - 40_000, OnServer(a, s => s.MoneyWithoutAchievements()));
 
         Forget(a);
         int winner;
@@ -351,7 +351,7 @@ public sealed class Tournament070Tests
         Assert.True(await a.PumpUntilAsync(() => a.World.TextTables.Rows(24, 0).Count == BoatRaceDirectory.Lanes && a.World.TextTables.Rows(24, 0).All(r => r.Cell(2) == "-1"), Wait), "positions not final");
         Assert.Equal("1", Row(a, 24, winner.ToString())!.Cell(1));
         long expected = winner == 3 ? (long)Math.Round(40 * odds * BoatRaceDirectory.SilverPerPoint) : 0;
-        Assert.Equal(1_000_000L - 40_000 + expected, OnServer(a, s => s.Money));
+        Assert.Equal(1_000_000L - 40_000 + expected, OnServer(a, s => s.MoneyWithoutAchievements()));
         if (winner == 3)
         {
             Assert.True(await HearAsync(a, "return"), "winner not told");

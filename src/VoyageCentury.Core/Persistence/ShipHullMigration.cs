@@ -77,6 +77,9 @@ public sealed partial class CharacterRecord : IJsonOnDeserializing
     {
         ShipHullsVersion = 0;
         FullPriceVersion = 0;
+        MadePiecesVersion = 0;
         DrawingRefundVersion = 0;
+        AchievementsVersion = 0;
+        ShipsKeepGearTold = false;
     }
 }

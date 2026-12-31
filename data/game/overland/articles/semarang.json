@@ -1,0 +1,112 @@
+{
+  "Note": "Articles of the country behind Semarang, all our own (reborn additions, docs/design/expeditions.md 6). Like: the 0.70 article whose values it takes; Set lays ours over them.",
+  "Articles": {
+    "OVR13301": {
+      "Name": "Teak Axe",
+      "Like": "IDName00000467",
+      "Note": "Teak keeps salt water out for a hundred years, and axes for nearly as long. This one has been sharpened so often that it's only half the axe it was.",
+      "Set": {
+        "NeedSkill": "SKILL_AXE",
+        "NeedSkillLevel": 78,
+        "Binding": 1,
+        "AddAT": 188,
+        "AddDamagePercent": 2,
+        "AddHitRatio": 40,
+        "AddMaxHP": 400
+      }
+    },
+    "OVR13302": {
+      "Name": "The Fifty-First Sickle",
+      "Like": "IDName00000420",
+      "Note": "There were fifty in the box, says the bill. This one was lying under the straw. It's never met any rice.",
+      "Set": {
+        "NeedSkillLevel": 78,
+        "Binding": 1,
+        "AddAT": 173,
+        "AddCritical": 2,
+        "AddHitRatio": 40,
+        "AddMaxHP": 400
+      }
+    },
+    "OVR13303": {
+      "Name": "Shadow Player's Coat",
+      "Like": "IDName00000727",
+      "Note": "Dark cotton, singed on the left sleeve, where the lamp hangs. From the front nobody has ever seen it.",
+      "Set": {
+        "NeedSkillLevel": 78,
+        "Binding": 1,
+        "AddDF": 171,
+        "AddDodgeRatio": 46,
+        "AddMaxHP": 420,
+        "AddAT": 11
+      }
+    },
+    "OVR13304": {
+      "Name": "Night Watchman's Hat",
+      "Like": "IDName00000562",
+      "Note": "Plaited palm leaf. It's kept off rain, moonlight and one coconut. Everything's all right, it says, if one tips it back.",
+      "Set": {
+        "NeedSkillLevel": 78,
+        "Binding": 1,
+        "AddDF": 44,
+        "AddMaxHP": 420
+      }
+    },
+    "OVR13305": {
+      "Name": "Recipe: Fish in a Teak Leaf",
+      "Photo": 190130,
+      "Price": 2250,
+      "Note": "River fish with pepper and lemon, wrapped in a teak leaf and laid in the ashes. The leaf turns red, and so do one's fingers.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13306": {
+      "Name": "Recipe: The Small Yellow Bowl",
+      "Photo": 190130,
+      "Price": 2250,
+      "Note": "Pepper, boiled for a long time, then honey and lemon. One drinks something bitter first. Otherwise it only tastes as if it did something.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13312": {
+      "Name": "Fish in a Teak Leaf",
+      "Photo": 110509,
+      "Price": 1560,
+      "Heal": 1560,
+      "Note": "Baked fish out of a leaf. It's shared out until everybody has got some.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR13313": {
+      "Name": "The Small Yellow Bowl",
+      "Photo": 170213,
+      "Price": 2340,
+      "Sp": 468,
+      "Note": "Hot, yellow and sweet. The brown one that came before it has already been forgotten.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

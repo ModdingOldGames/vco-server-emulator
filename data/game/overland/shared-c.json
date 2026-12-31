@@ -1,0 +1,696 @@
+[
+  {
+    "Key": "c-fog-bell",
+    "Name": "The Bell in the Fog",
+    "Kind": "fight",
+    "Twist": "robbers make an old man ring the fog bell, so that everybody lost on the marsh walks to them; if he lets go of the rope, one of their own does not find the way back",
+    "Map": 1996211,
+    "Landform": "marsh in fog",
+    "Hearsay": "There's a bell out on the marsh for nights like this. One walks towards it. It has brought everybody home so far.",
+    "Arrive": "Fog. Stay on the causeway, and walk towards the bell. - One stroke, and another, and another. - He usually leaves a pause.",
+    "People": [
+      {
+        "Id": "simon",
+        "Name": "Simon",
+        "Title": "Bell Ringer",
+        "Model": 3201019,
+        "Page": "simon"
+      },
+      {
+        "Id": "caspar",
+        "Name": "Caspar",
+        "Model": 3205067,
+        "Page": "caspar",
+        "When": "fight=off"
+      },
+      {
+        "Id": "bound",
+        "Name": "Woman with Bound Hands",
+        "Model": 3201030,
+        "Page": "bound",
+        "When": "fight=off",
+        "Pose": "sit"
+      }
+    ],
+    "Things": {
+      "bundles": "bundles"
+    },
+    "Talk": [
+      {
+        "Id": "simon",
+        "Who": "simon",
+        "Says": "- He pulls the rope and doesn't turn round. - Good evening. You'll want to go on. It isn't far now, and there's nothing here.",
+        "Instead": [
+          {
+            "When": "fog-over",
+            "Says": "Three strokes, and a pause. That's how it ought to sound. Now you know."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Where's the pause?",
+            "To": "sign",
+            "When": "!fog-sign&!fog-over"
+          },
+          {
+            "Text": "Let go of the rope.",
+            "To": "silence",
+            "When": "fog-sign&!fog-silent&!fog-over"
+          },
+          {
+            "Text": "Good night, then.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "sign",
+        "Who": "simon",
+        "Says": "Three strokes and a pause, that's the custom. I haven't been given a pause since it got dark. - He looks at the rope, not at you. - There's a man behind me, in the door.",
+        "Do": {
+          "Learn": "fog-sign"
+        }
+      },
+      {
+        "Id": "silence",
+        "Who": "simon",
+        "Says": "There are people out there, he says. - Then he understands who else is out there, and opens his hands. The bell swings twice more by itself. In the fog somebody calls. The second time he's further off.",
+        "Do": {
+          "Learn": "fog-silent"
+        }
+      },
+      {
+        "Id": "bundles",
+        "Says": "Seven bundles, each tied in its own way. A pedlar's pack, a basket with two live hens, a cradle with the blanket still in it. Nobody has thrown them down. They've been put there, one beside the other."
+      },
+      {
+        "Id": "bound",
+        "Who": "bound",
+        "Says": "- She shakes her head, very slightly. She's looking past you, at the door."
+      },
+      {
+        "Id": "caspar",
+        "Who": "caspar",
+        "Says": "- He's sitting in the doorway with a knife across his knee. - You've followed the bell. That's what it's for. Put your things with the others, and sit down with the others.",
+        "Answers": [
+          {
+            "Text": "And the old man rings for you?",
+            "To": "rings"
+          },
+          {
+            "Text": "No.",
+            "To": "fight",
+            "When": "!fog-silent"
+          },
+          {
+            "Text": "Nobody else is coming. Listen.",
+            "To": "quiet",
+            "When": "fog-silent"
+          },
+          {
+            "Text": "- Step back into the fog. -",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "rings",
+        "Who": "caspar",
+        "Says": "He rings because there are people out there who'd drown if he stopped. I haven't had to threaten him. - He says it without any pleasure. It's simply how the thing works.",
+        "Answers": [
+          {
+            "Text": "Not tonight.",
+            "To": "fight",
+            "When": "!fog-silent"
+          },
+          {
+            "Text": "He's stopped. Listen.",
+            "To": "quiet",
+            "When": "fog-silent"
+          },
+          {
+            "Text": "- Step back into the fog. -",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "fight",
+        "Who": "caspar",
+        "Says": "- He gets up. He's in no hurry. Somebody comes out of the fog behind you, and he's in no hurry either.",
+        "Do": {
+          "Fight": "door"
+        }
+      },
+      {
+        "Id": "quiet",
+        "Who": "caspar",
+        "Says": "- He listens. - Veit? he says, not very loudly. Nobody answers from the place where somebody ought to be. - Then he gets up.",
+        "Do": {
+          "Fight": "less"
+        }
+      },
+      {
+        "Id": "won",
+        "Who": "simon",
+        "Says": "- He has the rope in his hands again before he's looked who won. - There are still some out there, he says. Three strokes. And a pause.",
+        "Do": {
+          "Learn": "fog-over",
+          "End": "won"
+        }
+      },
+      {
+        "Id": "wonless",
+        "Who": "simon",
+        "Says": "There's one of theirs out there as well, he says. - He takes the rope. - I can't ring for some and not for others. It's only a bell.",
+        "Do": {
+          "Learn": "fog-over",
+          "End": "less"
+        }
+      }
+    ],
+    "Fights": {
+      "door": {
+        "Won": "won",
+        "Foes": [
+          {
+            "Name": "Caspar",
+            "Kin": "Thief",
+            "Model": 3205067,
+            "Place": "caspar"
+          },
+          {
+            "Name": "Veit",
+            "Kin": "Thief",
+            "Model": 3205066,
+            "Place": "foe1",
+            "Level": -1
+          },
+          {
+            "Name": "Man with a Rope",
+            "Kin": "Thief",
+            "Model": 3205068,
+            "Place": "foe2",
+            "Level": -1,
+            "Hp": 90
+          }
+        ],
+        "More": [
+          {
+            "Name": "Man with a Rope",
+            "Kin": "Thief",
+            "Model": 3205068,
+            "Place": "foe3",
+            "Level": -1
+          },
+          {
+            "Name": "Man in the Fog",
+            "Kin": "Thief",
+            "Model": 3205069,
+            "Place": "foe4",
+            "Level": -1
+          }
+        ]
+      },
+      "less": {
+        "Won": "wonless",
+        "Foes": [
+          {
+            "Name": "Caspar",
+            "Kin": "Thief",
+            "Model": 3205067,
+            "Place": "caspar"
+          },
+          {
+            "Name": "Man with a Rope",
+            "Kin": "Thief",
+            "Model": 3205068,
+            "Place": "foe2",
+            "Level": -1,
+            "Hp": 90
+          }
+        ],
+        "More": [
+          {
+            "Name": "Man with a Rope",
+            "Kin": "Thief",
+            "Model": 3205068,
+            "Place": "foe3",
+            "Level": -1
+          },
+          {
+            "Name": "Man in the Fog",
+            "Kin": "Thief",
+            "Model": 3205069,
+            "Place": "foe4",
+            "Level": -1
+          }
+        ]
+      }
+    },
+    "Ends": {
+      "won": {
+        "Pay": 100,
+        "Say": "They go on coming in until midnight, one by one, each out of another corner of the fog. Everybody finds his bundle. The cradle is fetched last, by a man who can't say anything for a while."
+      },
+      "less": {
+        "Pay": 100,
+        "Say": "Towards morning somebody comes in from the marsh, wet to the chest. He has followed the bell. He sees who's sitting there, and sits down with them without being told."
+      }
+    }
+  },
+  {
+    "Key": "c-letter",
+    "Name": "What the Letter Says",
+    "Kind": "people",
+    "Map": 1996212,
+    "Landform": "village green",
+    "Hearsay": "There's a village where only one woman can read. So she's read out everybody's letters, all these years. She does it beautifully.",
+    "Arrive": "A stranger with ink on the sleeve. That gets about. Somebody will want something of you before you've sat down.",
+    "People": [
+      {
+        "Id": "marie",
+        "Name": "Marie",
+        "Title": "Widow",
+        "Model": 3201076,
+        "Page": "marie"
+      },
+      {
+        "Id": "anna",
+        "Name": "Anna",
+        "Title": "Reads the Letters",
+        "Model": 3201041,
+        "Page": "anna"
+      }
+    ],
+    "Things": {
+      "box": "box"
+    },
+    "Talk": [
+      {
+        "Id": "marie",
+        "Who": "marie",
+        "Says": "My son writes to me every spring. Anna has read it out to me. But I'd like to hear it once from somebody who doesn't know me. - She holds a letter out to you. It has gone as soft as cloth.",
+        "Instead": [
+          {
+            "When": "letter-true",
+            "Says": "It's raining there. Did you know?"
+          },
+          {
+            "When": "letter-kind",
+            "Says": "We're just writing back. It's always a lot of work, until he's been asked everything."
+          },
+          {
+            "When": "letter-blot",
+            "Says": "It'll have been the rain."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Give it to me.",
+            "To": "read",
+            "When": "!letter-true&!letter-kind&!letter-blot"
+          },
+          {
+            "Text": "In a moment.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "read",
+        "Says": "Dear Mother, I am well. It rains here. I have sold the coat. I shall not come this year either. We have a child now, a girl. Your son, Peter. - That's all.",
+        "Do": {
+          "Learn": "letter-seen"
+        },
+        "Answers": [
+          {
+            "Text": "Read out what it says.",
+            "To": "true"
+          },
+          {
+            "Text": "Read it as Anna would.",
+            "To": "kind",
+            "When": "letter-anna"
+          },
+          {
+            "Text": "Say that one can't make out the writing.",
+            "To": "blot"
+          },
+          {
+            "Text": "Give it back for now.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "anna",
+        "Who": "anna",
+        "Says": "Has she given it to you? - She wipes her hands on her apron. - He writes four lines. He never asks how she is. So I've asked for him. After her knee, and the apple tree, and the dog. It only takes a little longer.",
+        "Instead": [
+          {
+            "When": "letter-true",
+            "Says": "She came by to say she's not angry with me. Then she asked whether I'd do it again next spring."
+          }
+        ],
+        "Do": {
+          "Learn": "letter-anna"
+        },
+        "Answers": [
+          {
+            "Text": "Did you tell her about the child?",
+            "To": "child",
+            "When": "letter-seen"
+          },
+          {
+            "Text": "I see.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "child",
+        "Who": "anna",
+        "Says": "Of course I did. I only gave it a name. He'd forgotten to. - She thinks for a moment. - It's called Marie."
+      },
+      {
+        "Id": "box",
+        "Says": "Nine letters, one for every spring. Somebody who can't write has drawn a little picture in the margin of each: a knee, an apple tree, a dog. Behind the dog, each time, there's a small cross.",
+        "Do": {
+          "Learn": "letter-box"
+        }
+      },
+      {
+        "Id": "true",
+        "Who": "marie",
+        "Says": "- She listens to the end. - It rains, she says. - Yes. That's how he talks. Four words, and then he goes out. I'd begun to think they'd turned him into somebody else over there.",
+        "Do": {
+          "Learn": "letter-true",
+          "End": "true"
+        }
+      },
+      {
+        "Id": "kind",
+        "Who": "marie",
+        "Says": "- She nods at each sentence, the knee, the tree. - And the dog, you say. - He's been dead since Peter was twelve, says Marie quietly. - Anna can't know that. Don't tell her. She takes such trouble.",
+        "Do": {
+          "Learn": "letter-kind",
+          "End": "kind"
+        }
+      },
+      {
+        "Id": "blot",
+        "Who": "marie",
+        "Says": "No, she says. - She isn't surprised. She folds it along the old creases. - It must have rained on it. It rains a good deal there, I believe. One can feel it in the paper.",
+        "Do": {
+          "Learn": "letter-blot",
+          "End": "blot"
+        }
+      }
+    ],
+    "Ends": {
+      "true": {
+        "Pay": 100,
+        "Say": "At the well she tells everybody that it's raining where Peter is. She tells them twice. It's the first thing in nine years that she knows for certain."
+      },
+      "kind": {
+        "Pay": 100,
+        "Say": "In the evening Anna sits at the table with a clean sheet, and Marie tells her what to write. The dog, she says, is very well."
+      },
+      "blot": {
+        "Pay": 80,
+        "Say": "On your way out you hear Anna reading it again from the beginning. It takes her quite a while. There's no rain in it."
+      }
+    }
+  },
+  {
+    "Key": "c-one-of-each",
+    "Name": "Only One of Each",
+    "Kind": "find",
+    "Map": 1996213,
+    "Landform": "ruined house",
+    "Hearsay": "There's a chimney standing in a field without a house. It has been like that since my grandfather's time.",
+    "Arrive": "People fetch their stone here. They've taken the walls, the steps and half the well. Nobody has touched the chimney. Ask them why, and they talk about the weather.",
+    "People": [],
+    "Things": {
+      "ledge": "ledge",
+      "beam": "beam",
+      "threshold": "threshold"
+    },
+    "Talk": [
+      {
+        "Id": "ledge",
+        "Says": "One stone is loose. Behind it, on a ledge, stand four shoes. A child's, worn through at the toe. A child's, a little bigger. A woman's, with a mended strap. A clog. One of each. Four times somebody went home on the other one.",
+        "Instead": [
+          {
+            "When": "shoes-walled",
+            "Says": "The stone is in its place. One would have to know."
+          },
+          {
+            "When": "shoes-own",
+            "Says": "Five shoes. The newest is standing a little apart, as new people do."
+          },
+          {
+            "When": "shoes-took",
+            "Says": "Three shoes, and a clean spot in the dust, very small."
+          },
+          {
+            "When": "shoes-soot",
+            "Says": "Four shoes, and they're black now."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Wall the stone in again.",
+            "To": "wall",
+            "When": "!shoes-walled&!shoes-own&!shoes-took&!shoes-soot",
+            "Check": {
+              "Skills": [
+                "SKILL_MINING"
+              ],
+              "Help": [
+                {
+                  "When": "shoes-mortar",
+                  "Add": 10,
+                  "Say": "You have seen how the others mixed it"
+                }
+              ]
+            },
+            "Else": "soot"
+          },
+          {
+            "Text": "Put one of yours with them.",
+            "To": "own",
+            "When": "!shoes-walled&!shoes-own&!shoes-took&!shoes-soot"
+          },
+          {
+            "Text": "Take the smallest one.",
+            "To": "took",
+            "When": "!shoes-walled&!shoes-own&!shoes-took&!shoes-soot"
+          },
+          {
+            "Text": "Leave them alone.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "beam",
+        "Says": "The mortar round the loose stone is of four colours: grey, yellow, nearly white, and one with chopped straw in it. Four times somebody opened it, and four times somebody closed it properly.",
+        "Do": {
+          "Learn": "shoes-mortar"
+        }
+      },
+      {
+        "Id": "threshold",
+        "Says": "The threshold is worn as hollow as a spoon. There are no two steps left behind it. Beside it, low down, the stone is polished by something that lay there every evening and was let in last."
+      },
+      {
+        "Id": "wall",
+        "Says": "Clay, ash, a handful of chopped grass, and patience. The stone goes in and sits as if it had never been anywhere else. Now there are five colours.",
+        "Do": {
+          "Learn": "shoes-walled",
+          "Feel": [
+            {
+              "Effect": "ROAD_STEADY",
+              "Why": "from closing up a chimney properly"
+            }
+          ],
+          "End": "walled"
+        }
+      },
+      {
+        "Id": "soot",
+        "Says": "The stone goes in. The one beside it comes out, and after that about thirty winters' worth of soot. When you can see again, the stone's back on the ground, and the shoes are looking at you.",
+        "Do": {
+          "Learn": "shoes-soot",
+          "End": "soot"
+        }
+      },
+      {
+        "Id": "own",
+        "Says": "It stands beside the clog and looks far too clean. You push the stone in front of it. Then you look down at yourself. One foot is ready to go on.",
+        "Do": {
+          "Learn": "shoes-own",
+          "Feel": [
+            {
+              "Effect": "ROAD_FOOTSORE",
+              "Why": "from the shoe you left in the chimney"
+            }
+          ],
+          "End": "own"
+        }
+      },
+      {
+        "Id": "took",
+        "Says": "It's as light as a dry leaf. The sole is worn on the outside, at the heel. Somebody learned to walk in it, and leaned a little to the left.",
+        "Do": {
+          "Learn": "shoes-took",
+          "End": "took"
+        }
+      }
+    ],
+    "Ends": {
+      "walled": {
+        "Pay": 100,
+        "Say": "From the road it's a chimney in a field. You could say a good deal about it. You talk about the weather."
+      },
+      "soot": {
+        "Pay": 80,
+        "Say": "At the next brook you need rather a long time. The water goes on being black for a while after you've gone."
+      },
+      "own": {
+        "Pay": 100,
+        "Say": "Every second step reminds you of it. That's probably how the others kept from forgetting it, too."
+      },
+      "took": {
+        "Pay": 60,
+        "Say": "Two miles further on you take it out of your pocket. Nobody buys one shoe. You stand it on a milestone, where it can be seen from both sides, and go on."
+      }
+    }
+  },
+  {
+    "Key": "c-loaf",
+    "Name": "The Loaf without a Mark",
+    "Kind": "rest",
+    "Map": 1996214,
+    "Landform": "village oven in the rain",
+    "Hearsay": "The village oven's lit today. They all bake in it, and they all talk while they wait. Nobody's ever stayed wet there for long.",
+    "Arrive": "Sit with your back against that wall. The oven's on the other side of it. I know people who've proposed to that wall.",
+    "People": [
+      {
+        "Id": "lisa",
+        "Name": "Lisa",
+        "Title": "Baker",
+        "Model": 3201039,
+        "Page": "lisa"
+      },
+      {
+        "Id": "barbara",
+        "Name": "Barbara",
+        "Title": "Waits for Her Bread",
+        "Model": 3201075,
+        "Page": "barbara"
+      }
+    ],
+    "Things": {},
+    "Talk": [
+      {
+        "Id": "lisa",
+        "Who": "lisa",
+        "Says": "Twenty-three loaves, and every house has its mark. A cross, a fork, three holes for the sexton. Without that they'd be at each other's throats. - She points with the long shovel. - Only that one has nothing on it.",
+        "Instead": [
+          {
+            "When": "loaf-over",
+            "Says": "Next time in a fortnight. If it's raining, that is. If it isn't, too."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Whose is it?",
+            "To": "whose",
+            "When": "!loaf-over"
+          },
+          {
+            "Text": "May I dry off here?",
+            "To": "dry",
+            "When": "!loaf-over"
+          },
+          {
+            "Text": "Can I do something?",
+            "To": "help",
+            "When": "!loaf-over"
+          },
+          {
+            "Text": "I'm not stopping.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "whose",
+        "Who": "lisa",
+        "Says": "Barbara's. All the others have got one, she says, so it's quite clear whose it is."
+      },
+      {
+        "Id": "barbara",
+        "Who": "barbara",
+        "Says": "I've never had a mark. Now they want to give me one, so that everything's in order. - She pulls her shawl tighter. - I asked them: and who'll be the one without a mark then? They hadn't thought of that."
+      },
+      {
+        "Id": "dry",
+        "Who": "lisa",
+        "Says": "- She hangs your coat on two poles in front of the oven door, and pushes the bench up to the wall. After a while the coat begins to steam. A little later, so do you.",
+        "Do": {
+          "Learn": "loaf-over",
+          "Heal": 70,
+          "Feel": [
+            {
+              "Effect": "ROAD_WARM",
+              "Why": "from the wall of Lisa's oven"
+            }
+          ],
+          "End": "dry"
+        }
+      },
+      {
+        "Id": "help",
+        "Who": "lisa",
+        "Says": "One has to get in under the loaf quickly, as if one didn't mean to. - You mean to, and one can see it on the loaf. - That's yours now, says Lisa. - They're better with a dent. The butter stays in.",
+        "Do": {
+          "Learn": "loaf-over",
+          "Heal": 50,
+          "Feel": [
+            {
+              "Effect": "ROAD_FED",
+              "Why": "from the loaf you dented yourself"
+            }
+          ],
+          "End": "dent"
+        }
+      }
+    ],
+    "Ends": {
+      "dry": {
+        "Pay": 100,
+        "Say": "The loaves go home under twenty-three arms. Barbara goes last. Under the lamp she turns hers over and looks, to make sure that nobody has put anything on it."
+      },
+      "dent": {
+        "Pay": 100,
+        "Say": "Now there's a loaf with a dent in it, too. Lisa looks at it for some time. \"Next time somebody will want to have that as his mark,\" she says."
+      }
+    }
+  },
+  {
+    "Key": "c-boat",
+    "Name": "The Boat Upside Down",
+    "Kind": "camp",
+    "Map": 1996215,
+    "Landform": "hill above the shore",
+    "Hearsay": "There's a boat lying on a hill, keel upwards. She went to sea for thirty years. Now people sleep in her.",
+    "Arrive": "We'll stop here. Mind your head, she was built for the other way up. - A knock on the planks. - Thirty years at sea, and she always let water in. Since she's been lying like this, not a drop.",
+    "People": [],
+    "Things": {},
+    "Talk": []
+  }
+]

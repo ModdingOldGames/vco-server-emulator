@@ -63,14 +63,38 @@ namespace OpenVCO.Client.World
             }
         }
 
-        /// <summary>A city guard of the server (vco-server-emulator CityGuards: object ids 890000-899999). It wears a people model
+        /// <summary>SelectState of whoever may be fought (the server's word: ClientSession.HostileSelectState). An own sailor on a boarding deck has 28,
+        /// the people of the towns 23.</summary>
+        public const int HostileSelectState = 1;
+
+        /// <summary>
+        /// A monster to fight, by the server's word (SelectState 1) and not by its look: many monsters wear people's models (the tigers and
+        /// cavemen of Madagascar, the skeletons of Crete, Vikings, pirates ashore), so <see cref="Category"/>, which goes by the model and tells how a
+        /// figure is drawn, calls them people. Never a city guard, a pet or one of the own sailors. It says nothing about who begins the fight.
+        /// </summary>
+        public bool IsFoe
+        {
+            get
+            {
+                if (Kind != ObjectKind.Npc || Id == ProtocolConstants.SelfObjectId || IsGuardPost(Id) || Properties.ContainsKey("PetLevel")) return false;
+                // an older server without the sign: by the model
+                return Properties.ContainsKey("SelectState") ? Int("SelectState") == HostileSelectState : Category == EntityCategory.Monster;
+            }
+        }
+
+        /// <summary>The guards' own numbers: from 895000 on come the enemies of our rooms (RoomCatalog.FirstEnemy), who are fought.</summary>
+        private static bool IsGuardPost(int id) => id >= 890_000 && id < 895_000;
+
+        /// <summary>A city guard of the server (vco-server-emulator CityGuards: object ids 890000 up; from 897000 on they are the
+        /// people of our own rooms and of the companies, RoomCatalog.FirstPerson). It wears a people model
         /// and so counts as an NPC here; an honest captain talks to it, a marked one fights it.</summary>
         public bool IsCityGuard => IsCityGuardId(Id);
 
-        public static bool IsCityGuardId(int id) => id >= 890_000 && id < 900_000;
+        public static bool IsCityGuardId(int id) => id >= 890_000 && id < 897_000;
 
-        /// <summary>Heuristic: creature models are numbered 33xxxxx (people 32xxxxx, player roles 30xxxxx).</summary>
-        public static bool IsMonsterModel(int model) => model / 100000 == 33;
+        /// <summary>Heuristic: creature models are numbered 33xxxxx (people 32xxxxx, player roles 30xxxxx); our own wild ones
+        /// 4998901 to 4998999 (VoyageCentury.Core OwnAnimals), without 4998903, the macaque, who is only looked at: no target for anybody.</summary>
+        public static bool IsMonsterModel(int model) => model / 100000 == 33 || (model >= 4998901 && model <= 4998999 && model != 4998903);
 
         /// <summary>Position at <see cref="MoveStartTime"/>.</summary>
         public float X { get; internal set; }
@@ -100,6 +124,9 @@ namespace OpenVCO.Client.World
         public int Action { get; internal set; }
 
         public double MoveStartTime { get; internal set; }
+
+        /// <summary>A full-size ship's movement as one unbroken track (null for everything else and on the world map).</summary>
+        public ShipTrack? Track { get; internal set; }
 
         /// <summary>Number of placement updates received (spawn included).</summary>
         public int MoveCount { get; internal set; }

@@ -1,0 +1,2401 @@
+{
+  "Key": "sri-lanka",
+  "Name": "The Country behind Sri Lanka",
+  "Region": "g",
+  "Level": 74,
+  "Waymaster": {
+    "Name": "Lamahamy",
+    "Model": 3205005,
+    "Scene": 1049002,
+    "X": 37,
+    "Y": 6.97,
+    "Z": -380,
+    "Facing": 0,
+    "Greeting": "I kept a rest house for twenty years. I've seen the country, one pair of feet at a time. For a fee I'll tell you which pair came from where.",
+    "Rules": [
+      "Punchirala goes with the oxen. After every stop he'll ask you: on, or home? What you've earned by then is paid out, whichever you say.",
+      "Where the way forks, he'll tell you what's said about both sides. Listen to him. He's been wrong twice, and he tells that himself.",
+      "If there's a number beside an answer, that's how often it comes off. The rest is up to your hands.",
+      "If nobody's left standing, he brings you back, and that road is over. He won't say a word about it until you do.",
+      "And the same first mile again teaches you a quarter of what it did, until you've been to the end of a road. After that it all counts again."
+    ]
+  },
+  "Packmaster": {
+    "Name": "Punchirala",
+    "Model": 3205011,
+    "Greeting": "The oxen are loaded, and every one of them has got his bell on. We count in calls here. One call is as far as one can hear a man shouting. It's forty to the hills, if nobody's hoarse."
+  },
+  "Pieces": [
+    {
+      "Item": "OVR13101",
+      "Kind": "weapon",
+      "From": "the thorn gates of the hills"
+    },
+    {
+      "Item": "OVR13102",
+      "Kind": "weapon",
+      "From": "the gem fields"
+    },
+    {
+      "Item": "OVR13103",
+      "Kind": "clothes",
+      "From": "the old gardens and ruins"
+    },
+    {
+      "Item": "OVR13104",
+      "Kind": "hat",
+      "From": "the paths of the pedlars"
+    },
+    {
+      "Item": "OVR13105",
+      "Kind": "recipe",
+      "From": "the villages under the tanks"
+    },
+    {
+      "Item": "OVR13106",
+      "Kind": "recipe",
+      "From": "the mountain of the pilgrims"
+    }
+  ],
+  "Goods": [],
+  "Stops": [
+    {
+      "Key": "sri-lanka-bail",
+      "NotWith": [
+        "sri-lanka-pit-boss"
+      ],
+      "Name": "Keep Bailing",
+      "Kind": "fight",
+      "Twist": "the diggers have found their stone and go on bailing so that the robbers don't notice; the captain can take a bucket and let the stone walk away, or flood the pit under the robbers, and then the fight is easier or doesn't come",
+      "Map": 1994101,
+      "Landform": "gem pit in the rice fields",
+      "Hearsay": "Five men have been bailing out a hole over there for three days. Day and night. Either they've found nothing, or they've found something.",
+      "Piece": "OVR13102",
+      "Arrive": "That's how one looks for gems: a hole, water in it, and five men who get the water out. - And the ones up on the bank? - They aren't bailing.",
+      "People": [
+        {
+          "Id": "ukku",
+          "Name": "Ukku",
+          "Title": "Digs with Four Others",
+          "Model": 3205009,
+          "Page": "ukku",
+          "When": "fight=off"
+        },
+        {
+          "Id": "kira",
+          "Name": "Kira",
+          "Title": "Is Bailing",
+          "Model": 3205010,
+          "Page": "kira"
+        },
+        {
+          "Id": "watcher",
+          "Name": "The One with the Straw",
+          "Title": "Is Watching",
+          "Model": 3205067,
+          "Page": "watcher",
+          "When": "gang=there"
+        },
+        {
+          "Id": "second",
+          "Name": "The One Beside Him",
+          "Title": "Is Watching Too",
+          "Model": 3205069,
+          "Page": "watcher",
+          "When": "gang=there"
+        },
+        {
+          "Id": "ukku2",
+          "Name": "Ukku",
+          "Title": "Digs with Four Others",
+          "Model": 3205009,
+          "Page": "ukku",
+          "When": "fight=won"
+        }
+      ],
+      "Things": {
+        "pit": "pit"
+      },
+      "Talk": [
+        {
+          "Id": "ukku",
+          "Who": "ukku",
+          "Says": "Keep bailing, keep bailing. - He's saying it without moving his lips. - We found it the day before yesterday. A blue one. And those up there are waiting for us to stop. One only stops when one's found something.",
+          "Instead": [
+            {
+              "When": "gem-over",
+              "Says": "- He's sitting on the edge of the pit, and his arms are still moving, a little. -"
+            }
+          ],
+          "Do": {
+            "Learn": "gem-found"
+          },
+          "Answers": [
+            {
+              "Text": "Give me the bucket.",
+              "To": "bail",
+              "When": "!gem-over"
+            },
+            {
+              "Text": "And if you did stop?",
+              "To": "stop",
+              "When": "!gem-over"
+            },
+            {
+              "Text": "More strength to your arms.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "kira",
+          "Who": "kira",
+          "Says": "Four hundred and twelve, says Kira. - Since breakfast. - He tips out another one.",
+          "Instead": [
+            {
+              "When": "gem-over",
+              "Says": "Nought, says Kira. - It's a beautiful number."
+            }
+          ]
+        },
+        {
+          "Id": "pit",
+          "Says": "A square hole, held open with trunks and ferns, three men deep. The water they tip out runs across the field, and round a corner, and slowly back into the pit."
+        },
+        {
+          "Id": "watcher",
+          "Who": "watcher",
+          "Says": "We're only looking. - He's got a sword across his knees, and a straw in his mouth. - It's restful, other people working. And when they stop, we'll help them carry.",
+          "Answers": [
+            {
+              "Text": "There's nothing in that hole. Anybody can see that.",
+              "To": "nothing",
+              "Check": {
+                "Skills": [
+                  "SKILL_MINING"
+                ],
+                "Help": [
+                  {
+                    "When": "gem-found",
+                    "Add": 10,
+                    "Say": "you know what they're afraid of"
+                  }
+                ]
+              },
+              "Else": "draw"
+            },
+            {
+              "Text": "- Draw. -",
+              "To": "draw"
+            },
+            {
+              "Text": "- Let them watch. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "nothing",
+          "Who": "watcher",
+          "Says": "The gravel's too pale, you say, and it's the wrong kind of clay. - He takes the straw out of his mouth. - That's what I said, he says. - On the first day. But no, my brother had a feeling.",
+          "Do": {
+            "Learn": "gem-over",
+            "Set": {
+              "gang": "gone"
+            },
+            "End": "gone"
+          }
+        },
+        {
+          "Id": "bail",
+          "Who": "ukku",
+          "Says": "- You take the bucket. It always comes back full. Ukku holds his stomach and goes off into the bushes, like a man who has to. He doesn't come back. Towards noon one of them up there yawns. - Nothing in that one, he says. - Then they go.",
+          "Do": {
+            "Learn": "gem-over",
+            "Set": {
+              "gang": "gone"
+            },
+            "Feel": [
+              {
+                "Effect": "ROAD_SMARTING",
+                "Why": "from half a day with a wet rope"
+              }
+            ],
+            "End": "bail"
+          }
+        },
+        {
+          "Id": "stop",
+          "Who": "ukku",
+          "Says": "Then they'd come down into the pit. - He thinks it over. - And the water would come up. It comes up fast. - He looks at the ladder, and then at you.",
+          "Answers": [
+            {
+              "Text": "- Stand beside the ladder, and nod. -",
+              "To": "ladder"
+            },
+            {
+              "Text": "Let me think.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "ladder",
+          "Who": "kira",
+          "Says": "Four hundred and thirteen, says Kira, and lets go of the bucket. - It's suddenly very quiet. Up on the bank somebody shouts: They've got it! Then they're running, and jumping, and there's more water in the pit than there was.",
+          "Do": {
+            "Set": {
+              "gang": "gone"
+            },
+            "Fight": "wet"
+          }
+        },
+        {
+          "Id": "draw",
+          "Who": "watcher",
+          "Says": "- He spits out the straw. - And why, he asks slowly, is the thin one smiling?",
+          "Do": {
+            "Set": {
+              "gang": "gone"
+            },
+            "Fight": "dry"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "ukku",
+          "Says": "- He opens his hand. The stone is as big as a pea, and so blue that one looks up to see where it's got it from. - Five shares, he says. - And one for the lamp oil.",
+          "Do": {
+            "Learn": "gem-over",
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "dry": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "The One with the Straw",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "watcher"
+            },
+            {
+              "Name": "The One Beside Him",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "second",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "His Brother",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Robber",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        },
+        "wet": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "The One without a Straw",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "watcher",
+              "Hp": 70
+            },
+            {
+              "Name": "The One Beside Him",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "second",
+              "Level": -1,
+              "Hp": 80
+            }
+          ],
+          "More": [
+            {
+              "Name": "His Brother",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "foe1",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "gone": {
+          "Pay": 100,
+          "Say": "They went on until the robbers were out of sight. Then they couldn't stop. Kira said his arms wouldn't have it."
+        },
+        "bail": {
+          "Pay": 100,
+          "Say": "That evening five people sat in a kitchen and looked into a saucer. Nobody said anything. Then all five of them looked at their hands."
+        },
+        "won": {
+          "Pay": 100,
+          "Say": "Next morning they were bailing again. They'd still got a bit of hole left, said Ukku."
+        }
+      }
+    },
+    {
+      "Key": "sri-lanka-clay",
+      "Name": "A Pass Made of Clay",
+      "Kind": "fight",
+      "Twist": "the robbers' pass is a copied seal in clay and shows the bird the wrong way round; whoever notices has a fight, whoever talks about the weather until it rains has none",
+      "Map": 1994102,
+      "Landform": "thorn gate on a forest path",
+      "Hearsay": "There's a thorn gate over the path, and a guard. Whoever wants to go through needs the king's seal. It's pressed in clay.",
+      "Piece": "OVR13101",
+      "Arrive": "We've got a pass. - He unwraps a leaf. In it lies a flat piece of clay with a bird on it. - Dried, not fired. Nobody's thought of anything better yet. - He looks up at the clouds, and wraps it up again, very carefully.",
+      "People": [
+        {
+          "Id": "guard",
+          "Name": "Dingiri Banda",
+          "Title": "Guards the Thorn Gate",
+          "Model": 3205014,
+          "Page": "guard"
+        },
+        {
+          "Id": "leader",
+          "Name": "The One with the Pass",
+          "Title": "In a Hurry",
+          "Model": 3205070,
+          "Page": "leader",
+          "When": "gang=there"
+        },
+        {
+          "Id": "second",
+          "Name": "His Companion",
+          "Title": "Is Carrying Nothing",
+          "Model": 3205068,
+          "Page": "second",
+          "When": "gang=there"
+        }
+      ],
+      "Things": {
+        "prints": "prints"
+      },
+      "Talk": [
+        {
+          "Id": "guard",
+          "Who": "guard",
+          "Says": "Your pass is in order. Theirs is in order. - He's got two pieces of clay on his stool. - Only, I've been standing here since the last rains, and nobody's ever been in a hurry to get in. - He scratches his neck. - They are.",
+          "Instead": [
+            {
+              "When": "clay-over",
+              "Says": "It'll be good clay again, he says. - It only had to be reminded."
+            }
+          ]
+        },
+        {
+          "Id": "prints",
+          "Says": "Two prints are lying side by side on the stool. On yours there's a bird, and it's looking to the left. On the other one there's the same bird, feather for feather, and it's looking to the right. Whoever cut that seal copied it very carefully, and from a print.",
+          "Instead": [
+            {
+              "When": "clay-over",
+              "Says": "One print, with a bird, looking to the left."
+            }
+          ],
+          "Do": {
+            "Learn": "clay-bird"
+          }
+        },
+        {
+          "Id": "second",
+          "Who": "second",
+          "Says": "We're merchants, he says. - In what? - He looks at the leader. - In a hurry, he says."
+        },
+        {
+          "Id": "leader",
+          "Who": "leader",
+          "Says": "On the court's business! - He's looking at the sky. - And we'd like to be on the other side before it rains, if nobody minds.",
+          "Answers": [
+            {
+              "Text": "Your bird is looking the wrong way.",
+              "To": "bird",
+              "When": "clay-bird"
+            },
+            {
+              "Text": "It does look like rain. It did yesterday, too.",
+              "To": "rain"
+            },
+            {
+              "Text": "After you.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "bird",
+          "Who": "leader",
+          "Says": "It's looking... - He holds out both hands in front of him, first the left one, then the right, as if it were written there. The guard has begun to count on his fingers, too. - Cut them down, says the leader. - It's quicker.",
+          "Do": {
+            "Set": {
+              "gang": "gone"
+            },
+            "Fight": "gate"
+          }
+        },
+        {
+          "Id": "rain",
+          "Who": "guard",
+          "Says": "- You talk about the weather. You talk about last year's as well. The guard has got a palm leaf over his head, and so have you. At the first drops the bird loses its beak. Then its feet. - That was a pass just now, says the leader. It's running down his sleeve.",
+          "Answers": [
+            {
+              "Text": "And without a pass?",
+              "To": "shut"
+            }
+          ]
+        },
+        {
+          "Id": "shut",
+          "Who": "guard",
+          "Says": "Without a pass nobody goes in. - He pulls the thorns across the path, in front of them. - Then he thinks about it. - And nobody goes out, he says, and pulls the other ones across, behind them.",
+          "Do": {
+            "Learn": "clay-over",
+            "Set": {
+              "gang": "gone"
+            },
+            "End": "rain"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "guard",
+          "Says": "- He's put the thorns back where they were. Then he picks up the bird that looks to the right, and kneads it into a ball. - It'll do for my stove, he says.",
+          "Do": {
+            "Learn": "clay-over",
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "gate": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "The One with the Pass",
+              "Kin": "Thief",
+              "Model": 3205070,
+              "Place": "leader"
+            },
+            {
+              "Name": "His Companion",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "second",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Man from the Bushes",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Man from the Bushes",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "rain": {
+          "Pay": 100,
+          "Say": "They sat between the two gates for three days, until somebody came from the court. It rained on all three. Dingiri Banda took them rice, and told them about last year's weather."
+        },
+        "won": {
+          "Pay": 100,
+          "Say": "I'd noticed the bird, too. - Punchirala has wrapped up our pass again. - But he was talking so nicely. I didn't like to interrupt."
+        }
+      }
+    },
+    {
+      "Key": "sri-lanka-leeches",
+      "Name": "The Leeches Were Here First",
+      "Kind": "fight",
+      "Twist": "the robbers have been lying in wait for hours in grass full of leeches; they can be beaten while they scratch, disarmed for five little bags of lemon and salt, or simply shown the way out",
+      "Map": 1994103,
+      "Landform": "wet forest after the rain",
+      "Hearsay": "It's rained in the forest. So the leeches are awake. If somebody's lying in wait in there, I'm sorry for him.",
+      "Piece": "OVR13104",
+      "Arrive": "Tie this round your ankle. - It's a little bag, with lemon and salt in it. - And then walk. Don't stand still. Whoever stands still in here belongs to them. - He listens. In the bushes somebody slaps his leg. - He's standing still, says Punchirala.",
+      "People": [
+        {
+          "Id": "lookout",
+          "Name": "Man in the Bushes",
+          "Model": 3205066,
+          "Page": "lookout",
+          "When": "gang=there"
+        },
+        {
+          "Id": "chief",
+          "Name": "The Chief",
+          "Title": "Has Drawn Up His Feet",
+          "Model": 3205068,
+          "Page": "chief",
+          "When": "gang=there"
+        }
+      ],
+      "Things": {
+        "grass": "grass"
+      },
+      "Talk": [
+        {
+          "Id": "lookout",
+          "Who": "lookout",
+          "Says": "Don't move! - He slaps his calf. - Your money! - He slaps the other one. - I said, don't move! - It's hard to say which of you he means."
+        },
+        {
+          "Id": "grass",
+          "Says": "There's something on the tip of every blade, as thin as a thread. It's standing upright, and feeling about in the air. When you breathe out, all of them turn towards you."
+        },
+        {
+          "Id": "chief",
+          "Who": "chief",
+          "Says": "Seven hours! - He's squatting on a stone, and he's tucked his cloth in all round. - They told us that a merchant would come at sunrise. They didn't tell us about this. - He looks at your ankles. - Why aren't they on you?",
+          "Answers": [
+            {
+              "Text": "- Show him the little bag. -",
+              "To": "bag"
+            },
+            {
+              "Text": "- Keep quiet, and wait. They'll go on being bitten. -",
+              "To": "wait"
+            },
+            {
+              "Text": "- Draw. -",
+              "To": "draw"
+            },
+            {
+              "Text": "- Walk on, quickly. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "bag",
+          "Who": "chief",
+          "Says": "Lemon and salt, you say. - For a while one hears nothing but slapping. - What does it cost? asks the chief.",
+          "Answers": [
+            {
+              "Text": "Your swords.",
+              "To": "swords"
+            },
+            {
+              "Text": "Nothing. Hang it on the gate when you're out.",
+              "To": "gift"
+            }
+          ]
+        },
+        {
+          "Id": "swords",
+          "Who": "chief",
+          "Says": "- They're lying in the grass before you've finished speaking. Punchirala has got five bags left. There are four men, so there are eight ankles. They tie them on, and hop.",
+          "Do": {
+            "Learn": "leech-over",
+            "Set": {
+              "gang": "gone"
+            },
+            "End": "swords"
+          }
+        },
+        {
+          "Id": "gift",
+          "Who": "chief",
+          "Says": "Nothing? - He turns the bag over, and looks for the catch in it. There's only lemon. - We'd have robbed you, he says. - You were busy, you say. - You show them where the path comes out. They go in single file, very fast, and one of them says thank you.",
+          "Do": {
+            "Learn": "leech-over",
+            "Set": {
+              "gang": "gone"
+            },
+            "End": "gift"
+          }
+        },
+        {
+          "Id": "wait",
+          "Who": "chief",
+          "Says": "- You walk up and down in front of him, slowly, and he watches your feet go past. - After a quarter of an hour he's got tears in his eyes. - Now, he shouts, just to have it over with. - They come out of the bushes hopping, and each of them has only got one hand free.",
+          "Do": {
+            "Set": {
+              "gang": "gone"
+            },
+            "Fight": "tired"
+          }
+        },
+        {
+          "Id": "draw",
+          "Who": "chief",
+          "Says": "At last, he says, and jumps down from his stone.",
+          "Do": {
+            "Set": {
+              "gang": "gone"
+            },
+            "Fight": "all"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "pack",
+          "Says": "- The chief is lying in the grass. Then he isn't any more. - Not here! he shouts. - I'll lie down anywhere you like, but not here! - Let him get up, says Punchirala. - They'll see to the rest.",
+          "Do": {
+            "Learn": "leech-over",
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "all": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "The Chief",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "chief"
+            },
+            {
+              "Name": "Man in the Bushes",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "lookout",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Man Who Is Scratching",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Man Who Is Scratching",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        },
+        "tired": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "The Chief",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "chief",
+              "Attack": 80,
+              "Hp": 85
+            },
+            {
+              "Name": "Man in the Bushes",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "lookout",
+              "Level": -1,
+              "Attack": 80
+            }
+          ],
+          "More": [
+            {
+              "Name": "Man Who Is Scratching",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe1",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "swords": {
+          "Pay": 100,
+          "Say": "In the next village we sold four swords. Punchirala bought lemons with some of it, a whole basket. One never knows, he said, how many there'll be next time."
+        },
+        "gift": {
+          "Pay": 100,
+          "Say": "A little bag was hanging on the gate, where the forest stops. Somebody had put a fresh lemon in it."
+        },
+        "won": {
+          "Pay": 100,
+          "Say": "They left the forest before us, and faster. At the stream one of them was still standing on one leg and picking. We wished him a good day."
+        }
+      }
+    },
+    {
+      "Key": "sri-lanka-bridge",
+      "Name": "The Rope Bridge",
+      "Kind": "fight",
+      "Map": 1994104,
+      "Landform": "gorge with a cane bridge",
+      "Hearsay": "There's a bridge of cane rope over the gorge. One pays at this end. One pays at the other end as well, I'm told.",
+      "Piece": "OVR13101",
+      "Arrive": "I don't mind the height. - He's holding on to the ox. - It's the middle that I mind. At both ends it's a bridge. In the middle it's an opinion.",
+      "People": [
+        {
+          "Id": "menike",
+          "Name": "Kiri Menike",
+          "Title": "With Seven Eggs",
+          "Model": 3206005,
+          "Page": "menike"
+        },
+        {
+          "Id": "near",
+          "Name": "The One at This End",
+          "Title": "Takes the Toll",
+          "Model": 3205069,
+          "Page": "near",
+          "When": "fight=off"
+        }
+      ],
+      "Things": {
+        "bridge": "bridge"
+      },
+      "Talk": [
+        {
+          "Id": "menike",
+          "Who": "menike",
+          "Says": "I paid here on the way over, and I paid over there. Now I'm to pay again, first over there and then here. - She's holding a basket against her chest. - I set out with nine eggs. I was going to sell them.",
+          "Instead": [
+            {
+              "When": "bridge-over",
+              "Says": "Seven, says Kiri Menike. - It could've been worse. It could've been a longer bridge."
+            }
+          ]
+        },
+        {
+          "Id": "bridge",
+          "Says": "Two cane ropes, as thick as an arm, and slats between them. It hangs down in the middle like the back of an old horse. One can see the stream through it, and in some places one can see it better, where a slat is missing."
+        },
+        {
+          "Id": "near",
+          "Who": "near",
+          "Says": "This end is mine. The other end is his. - He waves. On the far side somebody waves back. - We've divided it fairly. Nobody wanted the middle. - He holds out his hand. - One pays before one goes. Afterwards most people are in no mood for it.",
+          "Answers": [
+            {
+              "Text": "- Pay. -",
+              "To": "paid",
+              "Silver": 60
+            },
+            {
+              "Text": "That rope's worn through, just there.",
+              "To": "rope",
+              "Check": {
+                "Skills": [
+                  "SKILL_SHIPBUILDING"
+                ]
+              },
+              "Else": "holds"
+            },
+            {
+              "Text": "Give her back her eggs.",
+              "To": "draw"
+            },
+            {
+              "Text": "- Go back a little way. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "rope",
+          "Who": "near",
+          "Says": "- He looks. He'd never looked. - Since when? he asks. - Since somebody's been taking money for it, you say, and hasn't bought any rope. - He waves both arms. On the far side the other one stops waving, and has a look as well.",
+          "Do": {
+            "Learn": "bridge-over",
+            "End": "rope"
+          }
+        },
+        {
+          "Id": "holds",
+          "Who": "near",
+          "Says": "- He pulls at it with both hands. It hums. - That one, he says, will be here when we aren't. - He holds out his hand again.",
+          "Answers": [
+            {
+              "Text": "- Pay. -",
+              "To": "paid",
+              "Silver": 60
+            },
+            {
+              "Text": "- Draw. -",
+              "To": "draw"
+            },
+            {
+              "Text": "- Go back a little way. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "paid",
+          "Who": "near",
+          "Says": "- He counts it, and he counts it once more, because the wind is blowing. - Walk in the middle, he says. - And don't stop. He'll want something as well.",
+          "Do": {
+            "Learn": "bridge-over",
+            "End": "paid"
+          }
+        },
+        {
+          "Id": "draw",
+          "Who": "near",
+          "Says": "Which ones? he says. - I've had them for breakfast. - Then he puts two fingers in his mouth and whistles, and the other end sets out.",
+          "Do": {
+            "Fight": "end"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "menike",
+          "Says": "- The one from the far side has got as far as the middle. He looks at you, and at the man on the ground, and then he looks down, which was a mistake. After that he turns round. It takes him a long time. - That one had two of mine, says Kiri Menike.",
+          "Do": {
+            "Learn": "bridge-over",
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "end": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "The One at This End",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "near"
+            },
+            {
+              "Name": "Man Who Was Asleep",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe1",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Man from the Rocks",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe2",
+              "Level": -1
+            },
+            {
+              "Name": "Man from the Rocks",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "foe3",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "rope": {
+          "Pay": 100,
+          "Say": "When we went across, both of them were sitting there with cane between their toes, mending, one at each end. It's the first time, said Kiri Menike, that the toll has gone into the bridge."
+        },
+        "won": {
+          "Pay": 100,
+          "Say": "Kiri Menike went across first. In the middle she stopped, and looked down. She was humming. The ox and I looked straight ahead."
+        },
+        "paid": {
+          "Pay": 60,
+          "Say": "On the other side you paid again. That one gave you an egg in return. It was one of hers. She marks them, with a little cross."
+        }
+      }
+    },
+    {
+      "Key": "sri-lanka-caps",
+      "Name": "The Man Who Knits Caps",
+      "Kind": "people",
+      "OnlyHere": "Foreign sailors were held in the inland kingdom for many years; they could live and trade where they liked in it, but not leave. One of them lived by knitting caps and hawking them, and learned the paths that way. Robert Knox, An Historical Relation of the Island Ceylon, 1681; Encyclopaedia pages on Knox",
+      "Map": 1994105,
+      "Landform": "village path in the hills",
+      "Hearsay": "There's a foreigner in the next village who knits caps. He's been here for many years. He may go wherever he likes, only not home.",
+      "Piece": "OVR13104",
+      "Arrive": "His ship put in for water. The king kept him, him and a few others. Nobody ill-treats him. - From his belt he pulls a woollen cap, red and blue. - Everybody's got one of his. It's much too warm for caps. He knows that as well.",
+      "People": [
+        {
+          "Id": "knitter",
+          "Name": "The Knitter",
+          "Title": "Sells Caps",
+          "Model": 3201064,
+          "Page": "knitter"
+        },
+        {
+          "Id": "menika",
+          "Name": "Ran Menika",
+          "Title": "Has Bought Three",
+          "Model": 3205012,
+          "Page": "menika"
+        }
+      ],
+      "Things": {
+        "cap": "cap"
+      },
+      "Talk": [
+        {
+          "Id": "knitter",
+          "Who": "knitter",
+          "Says": "A red one? A blue one? - The needles don't stop while he's talking. - I only came for one winter, he says. - They haven't got a winter here. So nobody could tell me when it was over.",
+          "Instead": [
+            {
+              "When": "caps-over",
+              "Says": "- He's knitting. - It'll be a dry month, he says, to the wool. - A dry month."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "How far do you go with your caps?",
+              "To": "far",
+              "When": "!caps-over"
+            },
+            {
+              "Text": "I came up from the coast. Shall I tell you about the way?",
+              "To": "way",
+              "When": "caps-map&!caps-over"
+            },
+            {
+              "Text": "- Wish him a good day. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "far",
+          "Who": "knitter",
+          "Says": "To the next village. - He's come to the end of a row, and he turns the work round. - Last year it was the one before that. People get used to a man with caps. And then they get used to him a little further on. One has to walk badly, and be seen often."
+        },
+        {
+          "Id": "menika",
+          "Who": "menika",
+          "Says": "I've got three. One of them is on the water jar. - She lowers her voice. - The headman has asked me whether he's been staying away longer lately. I said he's got bad feet. - She looks at his feet. - They're perfectly good feet, she says.",
+          "Instead": [
+            {
+              "When": "caps-over",
+              "Says": "- She's weighing a ball of wool in her hand. - I'll take a fourth one, she says. - Then he's got to go and fetch more wool. From further away."
+            }
+          ]
+        },
+        {
+          "Id": "cap",
+          "Says": "A cap is lying on the wall, half finished and inside out. On the inside there's a pattern that one can't see from the outside: a line that bends, little knots beside it, a row of crosses. They could be mistakes. They could also be a river, five villages and a thorn gate. After the thorn gate the wool stops.",
+          "Instead": [
+            {
+              "When": "caps-over",
+              "Says": "The cap is lying the right way out."
+            }
+          ],
+          "Do": {
+            "Learn": "caps-map"
+          },
+          "Answers": [
+            {
+              "Text": "- Turn it the right way out again, and put it back. -",
+              "To": "hush",
+              "When": "!caps-over"
+            },
+            {
+              "Text": "- Put it down. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "way",
+          "Who": "knitter",
+          "Says": "- You tell him about the weather on the way up. You tell him where the ford is dry in summer, where the guard sleeps at noon, and which village has got no dogs. He asks nothing. He only says: Slower. - And he knits. Nobody has mentioned going home.",
+          "Do": {
+            "Learn": "caps-over",
+            "End": "way"
+          }
+        },
+        {
+          "Id": "hush",
+          "Who": "knitter",
+          "Says": "- He's seen it. He doesn't say anything. He nods, as one does to somebody who's shut a door quietly.",
+          "Do": {
+            "Learn": "caps-over",
+            "End": "hush"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "way": {
+          "Pay": 100,
+          "Say": "The next time I came through, nobody had any caps to sell. The headman had asked everywhere. Everybody had told him about the bad feet."
+        },
+        "hush": {
+          "Pay": 80,
+          "Say": "I've had a look at my own cap. There's a line in it, too. It's an old cap. It only goes as far as the next village."
+        }
+      }
+    },
+    {
+      "Key": "sri-lanka-kitchen",
+      "Name": "A Tree in the Kitchen",
+      "Kind": "people",
+      "Map": 1994106,
+      "Landform": "yard with a house built round a tree",
+      "Hearsay": "There's a house there with a tree growing out of the kitchen. It wasn't meant like that.",
+      "Piece": "OVR13106",
+      "Arrive": "That's cinnamon. Down here every cinnamon tree belongs to the company on the coast, whoever's garden it's in. Whoever cuts one down is punished, and nobody makes jokes about that. - He looks at the roof. - She didn't cut it down.",
+      "People": [
+        {
+          "Id": "baba",
+          "Name": "Babahamy",
+          "Title": "Lives Round It",
+          "Model": 3205005,
+          "Page": "baba"
+        },
+        {
+          "Id": "clerk",
+          "Name": "The Tree Clerk",
+          "Title": "Is Counting",
+          "Model": 3201047,
+          "Page": "clerk"
+        }
+      ],
+      "Things": {
+        "roof": "roof",
+        "tree": "tree"
+      },
+      "Talk": [
+        {
+          "Id": "baba",
+          "Who": "baba",
+          "Says": "When I married, it was as thick as my finger. And one isn't allowed to pull it out. So my husband moved the wall a little. Then the door. Then the hearth. - She's stirring a pot in the yard. - He's been dead for four years. It's still growing.",
+          "Instead": [
+            {
+              "When": "tree-over",
+              "Says": "- She's moved the hearth back in. - Now I'll have to get used to the smoke again, she says."
+            }
+          ]
+        },
+        {
+          "Id": "tree",
+          "Says": "A tree as thick as a leg, straight through the floor and out through the roof. Somebody has hung three ladles on it."
+        },
+        {
+          "Id": "roof",
+          "Says": "The roof has been cut open round the trunk, and tied up again, and cut open again. It rains in. A jar is standing under the hole.",
+          "Do": {
+            "Learn": "tree-roof"
+          }
+        },
+        {
+          "Id": "clerk",
+          "Who": "clerk",
+          "Says": "One thousand, one hundred and six. - He's standing outside, with a book. - I've got to write down how thick every one of them is. But that one's in there. And a lady lives in there. - He's blushing. - I've been here since eight o'clock.",
+          "Instead": [
+            {
+              "When": "tree-over",
+              "Says": "One thousand, one hundred and five, says the clerk. - He's very red. - I must have counted one of them twice."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "It's your tree? Then the hole in the roof is yours, too.",
+              "To": "rent",
+              "When": "tree-roof&!tree-over"
+            },
+            {
+              "Text": "Is that really cinnamon? Look at the leaves.",
+              "To": "leaves",
+              "When": "!tree-over",
+              "Check": {
+                "Skills": [
+                  "SKILL_PLANTING"
+                ]
+              },
+              "Else": "really"
+            },
+            {
+              "Text": "She'll make room for you. Come in, and hold the thatch.",
+              "To": "hold",
+              "When": "!tree-over"
+            },
+            {
+              "Text": "- Leave him to count. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "rent",
+          "Who": "clerk",
+          "Says": "- He looks at the roof. Then he looks into his book, but there isn't a column for it. - If it's ours, he says slowly, then we've been living in her kitchen for... - Nineteen years, says Babahamy, from the yard. - With no rent. - He turns back two pages, and crosses something out.",
+          "Do": {
+            "Learn": "tree-over",
+            "End": "rent"
+          }
+        },
+        {
+          "Id": "leaves",
+          "Who": "clerk",
+          "Says": "- You hold it beside a leaf from the mango at the gate. You explain it to him, at length. - It could be either, he says, without looking. - I'm really not a gardener. - And he writes: One mango.",
+          "Do": {
+            "Learn": "tree-over",
+            "End": "rent"
+          }
+        },
+        {
+          "Id": "really",
+          "Who": "clerk",
+          "Says": "- He crushes the leaf. One can smell it as far as the road. - I'm sorry, he says, and he is.",
+          "Answers": [
+            {
+              "Text": "Then at least hold the thatch for her.",
+              "To": "hold"
+            },
+            {
+              "Text": "- Leave him to count. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "hold",
+          "Who": "clerk",
+          "Says": "- He puts down his book. For an hour he holds up straw, and Babahamy ties it. When he comes down, he's got ash in his hair. - It's grown, he says. - She gives him a bowl of rice. - It does that, she says.",
+          "Do": {
+            "Learn": "tree-over",
+            "Feel": [
+              {
+                "Effect": "ROAD_FED",
+                "Why": "from rice out of a kitchen with a tree in it"
+              }
+            ],
+            "End": "hold"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "rent": {
+          "Pay": 100,
+          "Say": "There's a mango in his book now, in Babahamy's kitchen. She hasn't cut it down, all the same. Where would she hang the ladles?"
+        },
+        "hold": {
+          "Pay": 80,
+          "Say": "The tree is in the book, and the roof is tight. He comes every year now, to measure it. It takes him all day, for one tree."
+        }
+      }
+    },
+    {
+      "Key": "sri-lanka-fields",
+      "Name": "This Year Nobody Has a Field",
+      "Kind": "people",
+      "Map": 1994107,
+      "Landform": "village tank in a dry year",
+      "Hearsay": "There's a village up there without any fields this year. They've put them all together. It's because of the water.",
+      "Piece": "OVR13105",
+      "Arrive": "That's the tank. Normally the water comes up to that tree. - It's a long way to the tree. - It'll do for a third of the fields. So everybody gives up his own, and they share out the wet third, in equal pieces, until it rains. It's always been done like that.",
+      "People": [
+        {
+          "Id": "banda",
+          "Name": "Banda",
+          "Title": "Looks After the Water",
+          "Model": 3205007,
+          "Page": "banda"
+        },
+        {
+          "Id": "muda",
+          "Name": "Mudalihamy",
+          "Title": "Is Looking for a Stone",
+          "Model": 3205006,
+          "Page": "muda"
+        },
+        {
+          "Id": "wom",
+          "Name": "Dingiri",
+          "Title": "Is Washing",
+          "Model": 3205012,
+          "Page": "dingiri"
+        }
+      ],
+      "Things": {
+        "stone": "stone",
+        "sticks": "sticks"
+      },
+      "Talk": [
+        {
+          "Id": "banda",
+          "Who": "banda",
+          "Says": "Twenty-two families, twenty-two pieces. Now somebody has to draw the lots, and it can't be anybody who's got a field here. Or a cousin. - He looks round. Everybody here is somebody's cousin. - Have you got a cousin here?",
+          "Instead": [
+            {
+              "When": "field-over",
+              "Says": "Twenty-two pieces, and nobody's satisfied, says Banda. - So it was fair."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "No.",
+              "To": "draw",
+              "When": "!field-over"
+            },
+            {
+              "Text": "I'd rather not get mixed up in it.",
+              "To": "leave",
+              "When": "!field-over"
+            },
+            {
+              "Text": "Good rain to you.",
+              "To": "leave",
+              "When": "field-over"
+            }
+          ]
+        },
+        {
+          "Id": "muda",
+          "Who": "muda",
+          "Says": "I'm not against it. My father gave up his, and my grandfather did. - He's walking along the ditch, bent double. - But afterwards everybody gets his own field back, and then my grandfather's stone was two paces further to the left. I only want to know where it is. Before.",
+          "Instead": [
+            {
+              "When": "field-over&field-stone",
+              "Says": "- He's sitting on his stone. - Only until it rains, he says."
+            },
+            {
+              "When": "field-over",
+              "Says": "- It's a good piece, he says. - That's a pity. Now I can't complain."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "What does it look like?",
+              "To": "looks",
+              "When": "!field-over"
+            },
+            {
+              "Text": "It's under the washing, over there.",
+              "To": "found",
+              "When": "field-stone&!field-over"
+            },
+            {
+              "Text": "Good luck with it.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "looks",
+          "Who": "muda",
+          "Says": "Flat, and as long as an arm. There's a notch in it, from a plough. - He straightens up, and holds his back. - He was very proud of that notch. It was his plough."
+        },
+        {
+          "Id": "dingiri",
+          "Who": "wom",
+          "Says": "- She's beating a cloth on a flat stone. - It's the best one for washing that we've ever had, she says. - It simply lay there, in the ditch. Since the field boundaries were taken out."
+        },
+        {
+          "Id": "stone",
+          "Says": "A flat stone with wet cloths on it, as long as an arm. On the side towards the hill there's a notch, and it's quite full of soap.",
+          "Do": {
+            "Learn": "field-stone"
+          }
+        },
+        {
+          "Id": "sticks",
+          "Says": "Twenty-two little sticks in a pot, each with a different notch. They've been used so often that they shine."
+        },
+        {
+          "Id": "draw",
+          "Who": "banda",
+          "Says": "- He holds out the pot to you. Twenty-two families are looking at your hand. You take out one stick, and then another. The headman gets the furthest piece. Mudalihamy gets the one beside the sluice, and turns pale. The last stick is Dingiri's, and there's a sigh.",
+          "Do": {
+            "Learn": "field-over",
+            "End": "lots"
+          }
+        },
+        {
+          "Id": "found",
+          "Who": "muda",
+          "Says": "- He kneels down, and feels for the notch with his thumb. For a while he says nothing. - Let her finish washing, he says then. - I'll wait. - And he sits down beside it, so that it can't go anywhere.",
+          "Do": {
+            "Learn": "field-over",
+            "End": "stone"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "lots": {
+          "Pay": 100,
+          "Say": "They grew enough. Not plenty, but enough, and all of them the same. After the rains everybody got his own field back. It took two days, and there was shouting. That's always been done, too."
+        },
+        "stone": {
+          "Pay": 100,
+          "Say": "She still washes on it. He comes by in the evening, to have a look at it. She's got soap in the notch again, he says. But he knows where it is."
+        }
+      }
+    },
+    {
+      "Key": "sri-lanka-foot",
+      "Name": "Whose Foot It Is",
+      "Kind": "people",
+      "Map": 1994108,
+      "Landform": "steps on the pilgrims' mountain",
+      "Hearsay": "There's a footprint at the top of that mountain. People have been climbing up to it for longer than anybody can remember. There are several opinions about whose it is.",
+      "Piece": "OVR13106",
+      "Arrive": "One goes up at night, so as to be at the top when the sun rises. - There's an old woman halfway with a pot on the fire. Everybody stops there, whoever they are. It's the steps. After a thousand of them people are very polite.",
+      "People": [
+        {
+          "Id": "achchi",
+          "Name": "Grandmother",
+          "Title": "Has the Pot",
+          "Model": 3205012,
+          "Page": "achchi"
+        },
+        {
+          "Id": "captain",
+          "Name": "Captain Veer",
+          "Title": "Wants It Settled",
+          "Model": 3201043,
+          "Page": "captain"
+        },
+        {
+          "Id": "man",
+          "Name": "Old Man with a Stick",
+          "Title": "From the Hills",
+          "Model": 3205001,
+          "Page": "man"
+        },
+        {
+          "Id": "woman",
+          "Name": "Woman in White",
+          "Title": "From the North",
+          "Model": 3205013,
+          "Page": "woman"
+        },
+        {
+          "Id": "trader",
+          "Name": "Trader",
+          "Title": "From across the Sea",
+          "Model": 3205004,
+          "Page": "trader"
+        }
+      ],
+      "Things": {
+        "chain": "chain"
+      },
+      "Talk": [
+        {
+          "Id": "achchi",
+          "Who": "achchi",
+          "Says": "Ginger and coriander. Drink it hot, it's cold up there. - She's got one ladle and a great many cups. - He's been asking everybody whose foot it is. I asked him whether his own feet hurt. - She fills a cup. - They do.",
+          "Instead": [
+            {
+              "When": "foot-over",
+              "Says": "Go carefully, says Grandmother. - And on the way down as well."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "- Take the cup, and sit down with the others. -",
+              "To": "sit",
+              "When": "!foot-over"
+            },
+            {
+              "Text": "- Drink it standing, and go on. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "captain",
+          "Who": "captain",
+          "Says": "I've asked four people, and I've got four answers! - He's sitting on the steps, with a notebook, and one boot off. - Somebody's got to go up there with a ruler.",
+          "Instead": [
+            {
+              "When": "foot-over&foot-chain",
+              "Says": "- He's shut his notebook, and he's carrying somebody's bundle. -"
+            },
+            {
+              "When": "foot-over",
+              "Says": "- He's got a cup in his hand, and he's looking at the steps above him. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Ask them who put the chain there.",
+              "To": "chain2",
+              "When": "foot-chain&!foot-over"
+            },
+            {
+              "Text": "And which of them is angry about it?",
+              "To": "angry",
+              "When": "!foot-over"
+            },
+            {
+              "Text": "- Leave him to his boot. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "angry",
+          "Who": "captain",
+          "Says": "- He looks at his notes. - Nobody, he says. - The old man told me what he believes. The lady told me what she believes. And then he held her lamp for her."
+        },
+        {
+          "Id": "man",
+          "Who": "man",
+          "Says": "He asked me. I told him. - He drinks. - Then he asked her, and she told him something else. She's right to. Her mother climbed up here as well."
+        },
+        {
+          "Id": "woman",
+          "Who": "woman",
+          "Says": "- She's rubbing the trader's ankle with oil. - It's very big, for a foot, she says. - There's room."
+        },
+        {
+          "Id": "trader",
+          "Who": "trader",
+          "Says": "In my country they know about it, too. I've brought my father's stick. He never got as far as this."
+        },
+        {
+          "Id": "chain",
+          "Says": "An old iron chain runs beside the steps, where it's steepest. It's been mended over and over, in different iron. Where the hands go, it's bright.",
+          "Do": {
+            "Learn": "foot-chain"
+          }
+        },
+        {
+          "Id": "chain2",
+          "Who": "captain",
+          "Says": "- He asks them. - Everybody who was afraid here, says the old man. - A king, says the woman, and then a smith, and then another smith. - My people as well, says the trader, it's written down. - The captain puts his boot on, and takes hold of the chain, and goes on up.",
+          "Do": {
+            "Learn": "foot-over",
+            "End": "chain"
+          }
+        },
+        {
+          "Id": "sit",
+          "Who": "achchi",
+          "Says": "- You sit on the step, between a stick and a lamp. The cup is hot. Somebody asks how your knees are. Nobody asks you what you believe.",
+          "Do": {
+            "Learn": "foot-over",
+            "Feel": [
+              {
+                "Effect": "ROAD_BOLD",
+                "Why": "from ginger and coriander, halfway up a mountain"
+              }
+            ],
+            "End": "sit"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "chain": {
+          "Pay": 100,
+          "Say": "At the top we stood in a row until the sun came, all of us. The mountain threw a shadow as far as the sea. The captain didn't write anything down."
+        },
+        "sit": {
+          "Pay": 80,
+          "Say": "When it got light, one could see who'd been sitting beside whom. They looked at each other for a moment. Then somebody said that it was still a long way, and they went on."
+        }
+      }
+    },
+    {
+      "Key": "sri-lanka-verses",
+      "Name": "They All Wrote to Her",
+      "Kind": "find",
+      "Map": 1994109,
+      "Landform": "polished wall under a painted rock",
+      "Hearsay": "There are women painted on a rock there, high up. Nobody can reach them. So people have written to them.",
+      "Piece": "OVR13103",
+      "Arrive": "The wall's as smooth as an egg. In the old days one could see oneself in it. - He puts down his load. - They're older than anybody's name. And up there are the ones they wrote to.",
+      "People": [],
+      "Things": {
+        "ladies": "ladies",
+        "soldier": "soldier",
+        "wife": "wife",
+        "last": "last"
+      },
+      "Talk": [
+        {
+          "Id": "ladies",
+          "Says": "High up on the rock, where no ladder reaches, there are women with flowers in their hands. That is, there were. The rock has let go of most of them. A hand is left, with a flower in it, and a shoulder with a cloth, and one cheek with an earring. One can still see that she's smiling at somebody."
+        },
+        {
+          "Id": "soldier",
+          "Says": "Scratched into the polish, letters as fine as hair. Punchirala follows them with his finger. - A guard from the gate, he reads. - He has walked for four days. He said something to her, and she didn't answer. He doesn't hold it against her. She's never answered his officer either."
+        },
+        {
+          "Id": "wife",
+          "Says": "This one is in a different hand, very straight, and a little higher than the rest. - I am the wife of the man who wrote the one below, reads Punchirala. - She has been standing in the sun since noon. She'd like to know what the lady up there has got that one can take home."
+        },
+        {
+          "Id": "last",
+          "Says": "At the end of the wall is a place that nobody's written on. Below it there's only one line, quite small. - I too came here, and looked, reads Punchirala, and wrote nothing. And then a name.",
+          "Instead": [
+            {
+              "When": "verse-over",
+              "Says": "The empty place. It's still empty, or nearly."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "- Read all of them out loud, up to the rock. -",
+              "To": "aloud",
+              "When": "!verse-over"
+            },
+            {
+              "Text": "- Breathe on the wall, and write with a finger. -",
+              "To": "breath",
+              "When": "!verse-over"
+            },
+            {
+              "Text": "- Not yet. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "aloud",
+          "Says": "It takes until evening. Punchirala reads, and you say it after him: the guard, the wife, a doctor, two brothers, somebody who couldn't spell. The rock gives every line back, a little later. When it gets dark, one could think that there's somebody up there after all, and that she's learning it by heart.",
+          "Do": {
+            "Learn": "verse-over",
+            "Feel": [
+              {
+                "Effect": "ROAD_CLEAR",
+                "Why": "from an evening of other people's letters"
+              }
+            ],
+            "End": "aloud"
+          }
+        },
+        {
+          "Id": "breath",
+          "Says": "The wall mists over. You write something in it. It stays for as long as it takes to read it, and then the wall is smooth again.",
+          "Do": {
+            "Learn": "verse-over",
+            "End": "breath"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "aloud": {
+          "Pay": 100,
+          "Say": "I'd always thought they were love letters, said Punchirala that night. - But most of it's about how far they'd walked."
+        },
+        "breath": {
+          "Pay": 100,
+          "Say": "I saw what you wrote. I can read, you know. I won't tell anybody."
+        }
+      }
+    },
+    {
+      "Key": "sri-lanka-trough",
+      "Name": "A Bed for One",
+      "Kind": "find",
+      "Map": 1994110,
+      "Landform": "ruined house of the sick",
+      "Hearsay": "There's a stone in those ruins with the shape of a person cut into it. People go round it.",
+      "Piece": "OVR13103",
+      "Arrive": "I don't like it. - He's stopped the oxen. - It's a coffin, some people say. For somebody my size. - He stays where he is. - You go and look. You're a different size.",
+      "People": [],
+      "Things": {
+        "trough": "trough",
+        "mill": "mill",
+        "rooms": "rooms"
+      },
+      "Talk": [
+        {
+          "Id": "trough",
+          "Says": "A block of stone, as long as a bed. The shape of a person has been hollowed out of it, a round place for the head, a narrower one for the neck, then shoulders, then legs. It's worn quite smooth inside. At the head there's a hollow where water could stand, and at the feet there's a hole.",
+          "Instead": [
+            {
+              "When": "trough-over",
+              "Says": "The stone bed. It's warm, where the sun has reached it."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "- Lie down in it. -",
+              "To": "lie",
+              "When": "!trough-over"
+            },
+            {
+              "Text": "What does a dead man want with a drain?",
+              "To": "drain",
+              "When": "trough-mill&trough-rooms&!trough-over"
+            },
+            {
+              "Text": "- Go round it. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "mill",
+          "Says": "In the next room there's a flat stone with a stone roller, as one uses for grinding spices. But the stone is green, right down into the pores. It smells of nothing any more. Beside it there's a row of little jars, broken, and all of them the same size.",
+          "Do": {
+            "Learn": "trough-mill"
+          }
+        },
+        {
+          "Id": "rooms",
+          "Says": "Small rooms round a courtyard, a window and a door in each. In every room there's a stone bench, and beside the door a niche for a lamp. The windows look out on the courtyard, and there's a place for a tree in the middle of it. Somebody thought about what a person looks at when he has to lie still.",
+          "Do": {
+            "Learn": "trough-rooms"
+          }
+        },
+        {
+          "Id": "drain",
+          "Who": "pack",
+          "Says": "- Punchirala has come closer, one step at a time. - Warm oil, he says slowly. - Herbs. And in he goes, and lies there until his back's all right again. - He puts his hand in the hollow for the head. - It isn't a coffin, he says. - They wanted him to get up.",
+          "Do": {
+            "Learn": "trough-over",
+            "Feel": [
+              {
+                "Effect": "ROAD_RESTED",
+                "Why": "from a quarter of an hour in a stone bed, made for getting well in"
+              }
+            ],
+            "End": "drain"
+          }
+        },
+        {
+          "Id": "lie",
+          "Says": "It fits. The stone takes your weight in all the places where it hurts. One lies there and sees the sky, and the crown of a tree, and Punchirala's face, very pale, looking over the edge. - Are you getting up again? he asks.",
+          "Do": {
+            "Learn": "trough-over",
+            "End": "lie"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "drain": {
+          "Pay": 100,
+          "Say": "He lay down in it himself before we left. Only for a moment, he said. I had to wake him. On the way he told both the next villages what it was."
+        },
+        "lie": {
+          "Pay": 80,
+          "Say": "In the next village they asked him whether he'd seen the coffin. He had, said Punchirala. The captain had been in it. He'd seen no harm come of it so far."
+        }
+      }
+    },
+    {
+      "Key": "sri-lanka-red",
+      "Name": "Three Red Stones",
+      "Kind": "riddle",
+      "Map": 1994111,
+      "Landform": "gem trader's yard",
+      "Hearsay": "A gem trader over there had three red stones to look after, for three people. His grandson has been playing with them.",
+      "Piece": "OVR13102",
+      "Arrive": "Three stones, three owners, and three little boxes. - He lowers his voice. - And a boy of four who's put everything very neatly into one bowl. They're all sitting there, and nobody's saying anything.",
+      "People": [
+        {
+          "Id": "lebbe",
+          "Name": "Sinna Lebbe",
+          "Title": "Trades in Stones",
+          "Model": 3205004,
+          "Page": "lebbe"
+        },
+        {
+          "Id": "grandson",
+          "Name": "His Daughter",
+          "Title": "Mother of the Boy",
+          "Model": 3205012,
+          "Page": "mother"
+        }
+      ],
+      "Things": {
+        "cheek": "cheek",
+        "drop": "drop",
+        "scratch": "scratch"
+      },
+      "Talk": [
+        {
+          "Id": "lebbe",
+          "Who": "lebbe",
+          "Says": "One of them is worth a village, one is worth an ox, and one is worth nothing, it's glass. The man who brought the glass doesn't know it. - He's wiping his forehead. - My eyes aren't what they were. If I ask anybody here, tomorrow the whole street will know. Which one is worth the village?",
+          "Instead": [
+            {
+              "When": "red-right",
+              "Says": "- He's got three little boxes in front of him, and all three of them are shut. - I'm having a lock made, he says. - For the boy."
+            },
+            {
+              "When": "red-over",
+              "Says": "- He's looking at three little boxes, and he isn't happy. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "The one on the left.",
+              "To": "left",
+              "When": "!red-over&!red-right"
+            },
+            {
+              "Text": "The one in the middle.",
+              "To": "middle",
+              "When": "!red-over&!red-right"
+            },
+            {
+              "Text": "The one on the right.",
+              "To": "right",
+              "When": "!red-over&!red-right"
+            },
+            {
+              "Text": "I'll have a look at them first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "mother",
+          "Who": "grandson",
+          "Says": "He sorted them by colour, says his daughter. - I'd only just taught him that. - She's holding the boy by his shirt. - And the worst of it is that he did it right. They're all red.",
+          "Instead": [
+            {
+              "When": "red-over",
+              "Says": "Now we're practising numbers, she says."
+            },
+            {
+              "When": "red-right",
+              "Says": "Now we're practising numbers, she says."
+            }
+          ]
+        },
+        {
+          "Id": "cheek",
+          "Says": "You hold them against your cheek, one after the other. The one on the left is cold, and stays cold. The one in the middle is cold as well. The one on the right is warm after a moment, like a button."
+        },
+        {
+          "Id": "drop",
+          "Says": "There's a magnifying glass on the table. In the left one there are fine threads, like silk, crossing each other. The one in the middle is quite clear. In the right one there are three little bubbles, and they're perfectly round."
+        },
+        {
+          "Id": "scratch",
+          "Says": "There's a piece of broken red stone there, of the kind that's worth an ox. It's for trying things out on. You draw the left one across it: a white line. You draw the middle one across it: nothing, the two of them only squeak. The right one leaves a little red dust, and it's its own."
+        },
+        {
+          "Id": "left",
+          "Who": "lebbe",
+          "Says": "- He puts it into the first box, and he puts his hand on top. - It's the harder one, he says. - And silk inside. I thought so. But thinking isn't enough, for a village.",
+          "Do": {
+            "Learn": "red-right",
+            "End": "right"
+          },
+          "Answers": [
+            {
+              "Text": "And the man with the glass?",
+              "To": "glass"
+            }
+          ]
+        },
+        {
+          "Id": "glass",
+          "Who": "lebbe",
+          "Says": "I'll tell him this evening, says Sinna Lebbe. - By himself, and after the meal."
+        },
+        {
+          "Id": "middle",
+          "Who": "lebbe",
+          "Says": "- He puts it into the first box. Then he takes it out again, and draws it across the broken piece, and it squeaks. - You were nearly right, he says. - It cost a friend of mine a house, being nearly right.",
+          "Do": {
+            "Learn": "red-over",
+            "End": "wrong"
+          }
+        },
+        {
+          "Id": "right",
+          "Who": "lebbe",
+          "Says": "- He takes it, and holds it in his hand for a moment, and it gets warm. - That's a very beautiful piece of glass, he says kindly.",
+          "Do": {
+            "Learn": "red-over",
+            "End": "wrong"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "right": {
+          "Pay": 100,
+          "Say": "The one with the glass took it well. He'd been afraid of being robbed for twelve years, he said. That evening he left his door open."
+        },
+        "wrong": {
+          "Pay": 60,
+          "Say": "He found out by himself, late that night. He'd done everything twice. The boy had watched him, and learnt how to do it."
+        }
+      }
+    },
+    {
+      "Key": "sri-lanka-leaf",
+      "Name": "Under One Leaf",
+      "Kind": "rest",
+      "Map": 1994112,
+      "Landform": "open country in a cloudburst",
+      "Hearsay": "There's no house for a long way there, and there's a cloud. But there are people with a leaf.",
+      "Piece": "OVR13105",
+      "Arrive": "Run! - The first drops are as big as grapes. - Under there! It's a palm leaf. One leaf. - He's counting legs. - There's still room, he says. - There are only eight.",
+      "People": [
+        {
+          "Id": "owner",
+          "Name": "Kalu Appu",
+          "Title": "It Is His Leaf",
+          "Model": 3205009,
+          "Page": "owner"
+        },
+        {
+          "Id": "aunt",
+          "Name": "Lady with a Pot",
+          "Title": "Is Standing on Your Foot",
+          "Model": 3205005,
+          "Page": "aunt"
+        },
+        {
+          "Id": "drummer",
+          "Name": "Drummer",
+          "Title": "Is Holding His Drum",
+          "Model": 3205014,
+          "Page": "drummer"
+        },
+        {
+          "Id": "soldier",
+          "Name": "Soldier",
+          "Title": "Has No Leaf with Him",
+          "Model": 3205010,
+          "Page": "soldier"
+        },
+        {
+          "Id": "g1",
+          "Name": "Traveller",
+          "Title": "Is Getting Wet Behind",
+          "Model": 3205007,
+          "Page": "guest"
+        },
+        {
+          "Id": "g2",
+          "Name": "Traveller",
+          "Title": "Is Getting Wet Behind",
+          "Model": 3205012,
+          "Page": "guest"
+        },
+        {
+          "Id": "g3",
+          "Name": "Traveller",
+          "Title": "Is Getting Wet Behind",
+          "Model": 3205013,
+          "Page": "guest"
+        },
+        {
+          "Id": "g4",
+          "Name": "Traveller",
+          "Title": "Is Getting Wet Behind",
+          "Model": 3205011,
+          "Page": "guest"
+        }
+      ],
+      "Things": {
+        "leaf": "leaf"
+      },
+      "Talk": [
+        {
+          "Id": "owner",
+          "Who": "owner",
+          "Says": "I'm sorry about this, he says. - You're standing nose to nose. - I'd only like to mention it, because nobody's asked me yet. I've got to go to Medagama. My sister's getting married. And now it's raining, and here you all are, and I'm holding the leaf.",
+          "Instead": [
+            {
+              "When": "leaf-over",
+              "Says": "- He's beaming. - It's usually so quiet at our weddings, he says."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Then we'll all go to Medagama.",
+              "To": "walk",
+              "When": "!leaf-over"
+            },
+            {
+              "Text": "Could you wait until it stops?",
+              "To": "wait",
+              "When": "!leaf-over"
+            },
+            {
+              "Text": "- Breathe in, and make room. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "aunt",
+          "Who": "aunt",
+          "Says": "Is that your foot? - She doesn't take hers away, there's nowhere to put it. - I've got a pot of milk rice here, she says. - It's for somebody else. I'm only telling you so that nobody leans on it.",
+          "Instead": [
+            {
+              "When": "leaf-over",
+              "Says": "The pot's empty, she says. - I'll tell them that it rained in."
+            }
+          ]
+        },
+        {
+          "Id": "drummer",
+          "Who": "drummer",
+          "Says": "The drum mustn't get wet. - He's got it in his arms like a child. - That's why I'm in the middle. It isn't rudeness."
+        },
+        {
+          "Id": "soldier",
+          "Who": "soldier",
+          "Says": "Every soldier has to carry one of these, against the rain. - He's looking up at the leaf. - Mine's at home. I took it out this morning, and looked at the sky, and put it back."
+        },
+        {
+          "Id": "guest",
+          "Who": "pack",
+          "Says": "One can't get through to them, says Punchirala. - Wave."
+        },
+        {
+          "Id": "leaf",
+          "Says": "One leaf, folded like a fan, and as wide as a small room when it's open. The rain runs off it all round, like a curtain. Ten people are standing inside, and outside there are twenty heels, getting wet."
+        },
+        {
+          "Id": "walk",
+          "Who": "owner",
+          "Says": "Left foot! says the soldier, he knows about such things. - And the leaf sets off, with twenty legs. The lady calls out the puddles, the drummer gives the time, very softly, with one finger. Somebody asks whose wedding it is. Nobody knows anybody. By the third field everybody knows everybody.",
+          "Do": {
+            "Learn": "leaf-over",
+            "Feel": [
+              {
+                "Effect": "ROAD_LIGHT",
+                "Why": "from marching to a wedding under one leaf"
+              }
+            ],
+            "End": "wedding"
+          }
+        },
+        {
+          "Id": "wait",
+          "Who": "owner",
+          "Says": "Of course, he says. He's a polite man. - One hears the rain, and ten people breathing, and a drum that hums when somebody coughs. After an hour the lady with the pot sighs. - It won't keep, she says. - Has anybody got a spoon?",
+          "Do": {
+            "Learn": "leaf-over",
+            "End": "wait"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "wedding": {
+          "Pay": 100,
+          "Say": "The bride's mother had cooked for twelve. She saw the leaf coming over the field, and counted the legs, and put more rice on."
+        },
+        "wait": {
+          "Pay": 80,
+          "Say": "There was one spoon. It went round nine times. When the rain stopped, nobody left at once. One had to find out first which legs were one's own."
+        }
+      }
+    },
+    {
+      "Key": "sri-lanka-pit-boss",
+      "Name": "The Gem Pit Boss",
+      "Kind": "last",
+      "Twist": "his pits fill up as soon as nobody bails; whoever has talked to the bailers fights a man who has to keep looking over his shoulder at the water",
+      "Map": 1994121,
+      "Landform": "five gem pits below a bank",
+      "Hearsay": "",
+      "Piece": "OVR13101",
+      "Arrive": "Five pits, and one man they belong to. The people down there owe him money. He lends it to them himself, and he charges for the rope. - Punchirala speaks very quietly. - One of them told me he'd paid it all back twice. The boss had written it down somewhere else.",
+      "People": [
+        {
+          "Id": "boss",
+          "Name": "The Gem Pit Boss",
+          "Title": "Keeps the Book",
+          "Model": 3205054,
+          "Page": "boss",
+          "When": "fight=off"
+        },
+        {
+          "Id": "velan",
+          "Name": "Velan",
+          "Title": "Has Been Bailing for Six Years",
+          "Model": 3205010,
+          "Page": "velan"
+        },
+        {
+          "Id": "sira",
+          "Name": "Sira",
+          "Title": "Is Bailing for Her Father",
+          "Model": 3205012,
+          "Page": "sira"
+        }
+      ],
+      "Things": {
+        "book": "book"
+      },
+      "Talk": [
+        {
+          "Id": "velan",
+          "Who": "velan",
+          "Says": "If we stop, the pits are full by evening. Then he's got nothing. - He goes on bailing while he says it. - We've known that for six years. But he's standing up there, and each of us thinks: What if I'm the only one who stops?",
+          "Instead": [
+            {
+              "When": "boss-over",
+              "Says": "- He's sitting down. It looks as if he were learning how. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Today you won't be the only one.",
+              "To": "stop",
+              "When": "!boss-stop&!boss-over"
+            },
+            {
+              "Text": "- Leave him. He's being watched. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "stop",
+          "Who": "velan",
+          "Says": "- He looks at Sira, over in the next pit. She looks at the next one. It goes along the row like that, without a word, and comes back. - When you say so, he says. - And for the first time he spills some.",
+          "Do": {
+            "Learn": "boss-stop"
+          }
+        },
+        {
+          "Id": "sira",
+          "Who": "sira",
+          "Says": "It's my father's debt, she says. - He died in spring. The debt didn't.",
+          "Instead": [
+            {
+              "When": "boss-over",
+              "Says": "- She's got the page out of the book. She folds it up small. - I'll take it to him, she says."
+            }
+          ]
+        },
+        {
+          "Id": "book",
+          "Says": "The book is lying on a box, under a stone. One column is headed Borrowed, one is headed Paid. The second one has been written, and scraped out again, so often that there's a hole in the paper.",
+          "Do": {
+            "Learn": "boss-book"
+          }
+        },
+        {
+          "Id": "boss",
+          "Who": "boss",
+          "Says": "They're free to go whenever they like. - He's got rings on eight fingers. - They only have to pay first. I'm not a hard man, I give them credit. - He looks down at the pits. - Why's it so quiet there?",
+          "Answers": [
+            {
+              "Text": "- Raise your hand. Now. -",
+              "To": "quiet",
+              "When": "boss-stop"
+            },
+            {
+              "Text": "The page with the payments has got a hole in it.",
+              "To": "hole",
+              "When": "boss-book"
+            },
+            {
+              "Text": "- Draw. -",
+              "To": "fight"
+            },
+            {
+              "Text": "- Go down to the pits again. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "hole",
+          "Who": "boss",
+          "Says": "You can read? - He takes the stone off the book, and weighs it in his hand. - That's a pity, he says. - It's such an expensive habit.",
+          "Do": {
+            "Fight": "pits"
+          }
+        },
+        {
+          "Id": "quiet",
+          "Who": "boss",
+          "Says": "- Five buckets fall at the same moment. One doesn't hear a splash until afterwards. - Bail! he shouts. - Nobody moves. Down in the first pit the water has begun to talk.",
+          "Do": {
+            "Fight": "full"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "boss",
+          "Says": "- He whistles. From behind the washing baskets come people who don't owe him anything, because he pays them. -",
+          "Do": {
+            "Fight": "pits"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "velan",
+          "Says": "- The pits are filling up. Nobody's doing anything about it. The bailers stand along the edge, and watch the water come up to the ladder, and over it. - It's quite clear, says Velan, when one leaves it alone.",
+          "Do": {
+            "Learn": "boss-over",
+            "Set": {
+              "pits": "full"
+            },
+            "End": "treasure"
+          }
+        }
+      ],
+      "Fights": {
+        "pits": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "flood1",
+              "flood2",
+              "flood3",
+              "flood4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "The wall's giving way! Get away from the pit!",
+            "Says": "He kicks a prop out of the side of the pit, and the water comes through."
+          },
+          "Foes": [
+            {
+              "Name": "The Gem Pit Boss",
+              "Kin": "Thief",
+              "Model": 3205054,
+              "Place": "boss",
+              "Boss": true
+            }
+          ],
+          "More": [
+            {
+              "Name": "Paid Man",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Paid Man",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        },
+        "full": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              60,
+              30
+            ],
+            "Spots": [
+              "flood1",
+              "flood2"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "The wall's giving way! Get away from the pit!",
+            "Says": "He kicks a prop out of the side of the pit, and the water comes through."
+          },
+          "Foes": [
+            {
+              "Name": "The Gem Pit Boss",
+              "Kin": "Thief",
+              "Model": 3205054,
+              "Place": "boss",
+              "Boss": true,
+              "Hp": 90
+            }
+          ],
+          "More": [
+            {
+              "Name": "Paid Man",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Paid Man",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "There are five ponds there now. They've put fish in them. Velan says that it's the first thing he's ever done there that got better by leaving it alone."
+        }
+      }
+    },
+    {
+      "Key": "sri-lanka-serpent",
+      "Name": "The Tank Serpent",
+      "Kind": "last",
+      "Map": 1994122,
+      "Landform": "great old tank with a stone sluice",
+      "Hearsay": "",
+      "Piece": "OVR13103",
+      "Arrive": "Some king built that, so long ago that it's got its own weather. - The dam runs from one hill to the other. - The sluice is shut. Below it four villages are waiting for the water. The man who opens it won't go down any more. There's something lying in the shaft, he says, and it isn't a tree.",
+      "People": [
+        {
+          "Id": "keeper",
+          "Name": "Ranhamy",
+          "Title": "Opens the Sluice",
+          "Model": 3205001,
+          "Page": "keeper"
+        },
+        {
+          "Id": "snake",
+          "Name": "The Tank Serpent",
+          "Model": 3205061,
+          "Page": "snake",
+          "When": "fight=off"
+        }
+      ],
+      "Things": {
+        "stone": "stone",
+        "sluice": "sluice"
+      },
+      "Talk": [
+        {
+          "Id": "keeper",
+          "Who": "keeper",
+          "Says": "My father opened it, and his father. One goes down, one lifts the beam, one comes up again. - He's holding a wooden hammer. - Eight days ago I went down, and the beam was breathing.",
+          "Instead": [
+            {
+              "When": "snake-over",
+              "Says": "- He's listening. Under the dam it's begun to run. - It'll be in the first village by noon, he says. - They'll hear it before they see it."
+            }
+          ]
+        },
+        {
+          "Id": "stone",
+          "Says": "Beside the sluice stands an old stone with a cobra on it, seven heads spread like a fan. They put it there when they built the tank, to look after the water. There are fresh flowers in front of it. It's got nothing to do with the one down there, says Punchirala. That one doesn't look after anything."
+        },
+        {
+          "Id": "sluice",
+          "Says": "A square shaft, lined with stone, as deep as a house. Down below there's a beam across the mouth. Something is wound round it three times, as thick as a man, and wet, and it goes on a long way into the dark.",
+          "Answers": [
+            {
+              "Text": "- Strike the beam with the hammer. -",
+              "To": "fight",
+              "When": "!snake-over"
+            },
+            {
+              "Text": "- Step back, quietly. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "snake",
+          "Who": "snake",
+          "Says": "- A head as long as an arm is lying on the edge of the shaft, in the sun. Its eyes are open. They always are. -",
+          "Answers": [
+            {
+              "Text": "- Draw. -",
+              "To": "fight"
+            },
+            {
+              "Text": "- Go back, one step at a time. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Who": "snake",
+          "Says": "- First the water in the shaft goes down, as if somebody had drawn a breath. Then it comes up, and it isn't only water.",
+          "Do": {
+            "Fight": "tank"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "keeper",
+          "Says": "- He climbs down with his hammer. One hears a blow, and then a second one. Then, far below, there's a sound like a very large animal drinking. - There, says Ranhamy, when he comes up. He's wet through, and he's sixty years younger.",
+          "Do": {
+            "Learn": "snake-over",
+            "Set": {
+              "sluice": "open"
+            },
+            "End": "treasure"
+          }
+        }
+      ],
+      "Fights": {
+        "tank": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              70,
+              40
+            ],
+            "Spots": [
+              "flood1",
+              "flood2",
+              "flood3",
+              "flood4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "The water's coming over! Get off the stones!",
+            "Says": "It strikes the water with its tail, and a wave comes over the dam."
+          },
+          "Foes": [
+            {
+              "Name": "The Tank Serpent",
+              "Model": 3205061,
+              "Place": "snake",
+              "Boss": true
+            }
+          ],
+          "More": []
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "We walked beside the water, down to the first village. It was exactly as fast as we were. Children came running to meet it."
+        }
+      }
+    }
+  ]
+}

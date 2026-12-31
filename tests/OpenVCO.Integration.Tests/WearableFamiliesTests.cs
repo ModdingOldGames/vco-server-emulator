@@ -127,6 +127,9 @@ public sealed class WearableFamiliesTests
                 if (ProfessionOutfits.RouteOf(article.Name) is > 0 and var route) session.Character.WorkRoute = route; // a profession outfit is worn by its profession
                 // Golden Compasses need ship Maneuverability 91 (33e5c08, ClientSession.MayWear)
                 if (article.Name == ExpeditionRules.Compass) session.ActiveShip.LevelMove = Math.Max(session.ActiveShip.LevelMove, 91);
+                // a telescope asks for a ship of its level (97d4c5f5)
+                if (article.Family.StartsWith("Telescope", StringComparison.Ordinal))
+                    session.ActiveShip.Model = ShipCatalog.Load(_fixture.Server!.Settings).Ships.OrderByDescending(ship => ship.Tier).First().Model;
                 if (!session.GiveItem(article.Name, 1)) return (0, 0);
                 foreach (int v in new[] { ViewId.BagEquip, ViewId.BagItems, ViewId.BagArticle })
                 {

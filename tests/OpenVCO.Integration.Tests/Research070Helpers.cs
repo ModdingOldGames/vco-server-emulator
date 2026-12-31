@@ -18,7 +18,7 @@ internal static class Research070Helpers
             Name = s.Name, Role = role, MaxHp = s.MaxHp, MaxSp = s.MaxSp, Attack = s.Properties.Int("AT"), Defence = s.Properties.Int("DF"),
             Hit = s.Properties.Int("HitRatio"), Dodge = s.Properties.Int("DodgeRatio"),
             AttackMilliseconds = attackMs ?? context.Data.Rules.Combat.AttackMilliseconds.GetValueOrDefault(s.FightingSkill(), 700),
-            DamageReducePercent = s.BuffEffect("DamageReducePercent") - s.BuffEffect("DamageTakenPercent"), Stunner = role == "ranged",
+            DamageReducePercent = s.BuffEffect("DamageReducePercent") - s.BuffEffect("DamageTakenPercent"), BlowPercent = s.OwnBlowPercent, Stunner = role == "ranged",
             Potions = potions ? PotionSupply(context.Data) : [], PotionPulse = PotionPulse(context.Data, s),
             Skills = SimFighter.SkillsOf(s),
             AreaPercent = tornado == null ? 0 : s.TornadoPercent(tornado.MaxLevel), AreaSp = tornado?.SpCost ?? 0,

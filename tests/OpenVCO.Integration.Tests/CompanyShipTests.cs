@@ -63,6 +63,7 @@ public sealed class CompanyShipTests(ServerFixture fixture)
         await client.JoinAsync(account);
         Assert.True(await client.PumpUntilAsync(() => client.World.Self.MoveCount > 0 && client.World.Views.Count > 0, Wait), "not in the world");
         lock (World.Sync) player.Session = World.Sessions.Last(s => s.InWorld && s.Name.Equals(account, StringComparison.OrdinalIgnoreCase));
+        Do(() => player.Session.Character.HasEveryAchievement(Context));
         return player;
     }
 
@@ -468,7 +469,7 @@ public sealed class CompanyShipTests(ServerFixture fixture)
         Do(() => { Research070Helpers.SetSkill(Context, p.Session, CompanyBook.For(Context.Settings).Find("eic")!.MainSkill, 20); Research070Helpers.SetSkill(Context, p.Session, "SKILL_NAVIGATE", 10); });
         await Refused(1, "missing", "voyage", 10, 11, "level 11 for this ship");
         Do(() => { Research070Helpers.SetSkill(Context, p.Session, "SKILL_NAVIGATE", 11); p.Session.SetMoney(39_999); });
-        await Refused(1, "missing", "silver", 39_999, 40_000, "You need 40000 silver coins");
+        await Refused(1, "missing", "silver", 39_999, 40_000, "You need 40,000 silver coins");
         ItemStack timber = On(() => { p.Session.SetMoney(40_000); return Context.Accounts.SharedStorage(p.Session.Account).Values.First(s => s.Name == ShipRebuildRules.MaterialKey(Yard.Rules.Timber, 2)); });
         Do(() => timber.Amount = 19);
         await Refused(1, "missing", "timber", 19, 20, "You need 20 x");
@@ -592,7 +593,7 @@ public sealed class CompanyShipTests(ServerFixture fixture)
         Assert.Equal((6, 2, "0;33"), (head.Length, head[4].Split(';').Length, head[5])); // masts and helms, then companies
         Do(() => { p.Session.SetMoney(0); (Ship(p, "blackpennant")!.CannonsLeft, Ship(p, "blackpennant")!.CannonsRight) = (0, 0); });
         p.Client.Command($"SellShip {head[0]} 2");
-        Assert.True(await p.Client.PumpUntilAsync(() => p.Heard.Any(text => text.Contains("was sold for 2028000 silver", StringComparison.Ordinal)), Wait), "not sold; heard: " + string.Join(" | ", p.Heard.TakeLast(4)));
+        Assert.True(await p.Client.PumpUntilAsync(() => p.Heard.Any(text => text.Contains("was sold for 2,028,000 silver", StringComparison.Ordinal)), Wait), "not sold; heard: " + string.Join(" | ", p.Heard.TakeLast(4)));
         Assert.Null(On(() => Ship(p, "blackpennant")));
         Assert.Equal(2_028_000, On(() => p.Session.Money));
         // and then she begins again with the first

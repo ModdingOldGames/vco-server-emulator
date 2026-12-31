@@ -1,0 +1,174 @@
+use ../pieces.txt
+use pieces.txt
+trail 1993809 luanda-house
+title The Painted House
+size 52 52
+seed 8109
+climate senegal
+hour 10.6
+haze 0.2
+music 1013_1.ogg
+sound SE4055 0 6 60
+state house there|gone
+# forenoon: a garden run wild by a slow river; a garden house, its front wide open, red and gold chairs round a set table, a glass of water on it; a blue door in a white frame
+hills 0.25 11
+far 8
+level 0 6 9 soft=4
+layer dry SCENE/sea/sqz013.bmp metres=9
+layer leaf SCENE/003/001/ssaqqq112.bmp metres=8 patch=9,0.45
+layer earth SCENE/dlbl011.bmp metres=6 patch=8,0.2
+layer path SCENE/di01.bmp metres=4
+path 2.8 : -6 -34 | -5 -20 | -2 -9 | 0 -1
+set house 0 7.4 turn=0
+  box SCENE/assd004.bmp 0 -0.3 0 7.4 0.42 5 metres=3 tint=1.15,1.1,1.0 block=no
+  box SCENE/assd004.bmp 0 0 2.4 7.4 3.1 0.22 metres=4 tint=1.25,1.2,1.08 when=house=there
+  box SCENE/assd004.bmp -3.6 0 0 0.22 3.1 5 metres=4 tint=1.25,1.2,1.08 when=house=there
+  box SCENE/assd004.bmp -3.1 0 -2.4 1.2 3.1 0.22 metres=4 tint=1.25,1.2,1.08 when=house=there
+  box SCENE/assd004.bmp -0.72 0 -2.4 0.2 2.5 0.24 metres=4 tint=1.6,1.57,1.5
+  box SCENE/assd004.bmp 3.6 0 0 0.22 3.1 5 metres=4 tint=1.25,1.2,1.08 when=house=there
+  box SCENE/assd004.bmp 3.1 0 -2.4 1.2 3.1 0.22 metres=4 tint=1.25,1.2,1.08 when=house=there
+  box SCENE/assd004.bmp 0.72 0 -2.4 0.2 2.5 0.24 metres=4 tint=1.6,1.57,1.5
+  box SCENE/assd004.bmp 0 2.4 -2.4 7.4 0.7 0.24 metres=4 tint=1.25,1.2,1.08 when=house=there
+  box SCENE/assd004.bmp 0 2.4 -2.41 1.64 0.2 0.25 metres=4 tint=1.6,1.57,1.5 block=no
+  box SCENE/dd025.bmp 0 3.55 1.35 8 0.14 3.1 lean=20 metres=1.4 tint=0.9,0.5,0.38 block=no when=house=there
+  box SCENE/dd025.bmp 0 3.55 -1.35 8 0.14 3.1 lean=-20 metres=1.4 tint=0.9,0.5,0.38 block=no when=house=there
+  box SCENE/dd025.bmp 0 1.05 2.28 7.1 0.09 0.02 tint=1.6,0.45,0.3 block=no when=house=there
+  box SCENE/dd025.bmp 0 0.12 2.28 7.1 0.92 0.02 metres=2 tint=0.45,0.75,1.0 block=no when=house=there
+  arch SCENE/assd004.bmp SCENE/di03.bmp -2.1 1.35 2.27 0.7 1 0.08 stones=0.1 turn=180 tint=1.3,1.3,1.4 when=house=there
+  arch SCENE/assd004.bmp SCENE/di03.bmp 2.1 1.35 2.27 0.7 1 0.08 stones=0.1 turn=180 tint=1.3,1.3,1.4 when=house=there
+  box SCENE/br018.bmp 0 0.86 0.3 2.5 0.05 1.15 metres=1 tint=0.5,0.75,0.55 when=house=there
+  box SCENE/br018.bmp -1.1 0.1 -0.15 0.07 0.78 0.07 tint=0.5,0.75,0.55 block=no when=house=there
+  box SCENE/br018.bmp 1.1 0.1 -0.15 0.07 0.78 0.07 tint=0.5,0.75,0.55 block=no when=house=there
+  box SCENE/br018.bmp -1.1 0.1 0.75 0.07 0.78 0.07 tint=0.5,0.75,0.55 block=no when=house=there
+  box SCENE/br018.bmp 1.1 0.1 0.75 0.07 0.78 0.07 tint=0.5,0.75,0.55 block=no when=house=there
+  box SCENE/assd004.bmp -0.75 0.52 -0.75 0.46 0.05 0.46 turn=0 tint=1.2,0.24,0.17 block=no when=house=there
+  box SCENE/assd004.bmp -0.75 0.55 -0.97 0.46 0.62 0.04 turn=0 tint=1.2,0.24,0.17 block=no when=house=there
+  box SCENE/assd004.bmp -0.95 0.1 -0.95 0.05 0.44 0.05 turn=0 tint=1.2,0.24,0.17 block=no when=house=there
+  box SCENE/assd004.bmp -0.55 0.1 -0.95 0.05 0.44 0.05 turn=0 tint=1.2,0.24,0.17 block=no when=house=there
+  box SCENE/assd004.bmp -0.95 0.1 -0.55 0.05 0.44 0.05 turn=0 tint=1.2,0.24,0.17 block=no when=house=there
+  box SCENE/assd004.bmp -0.55 0.1 -0.55 0.05 0.44 0.05 turn=0 tint=1.2,0.24,0.17 block=no when=house=there
+  box SCENE/assd004.bmp -0.87 0.91 -1 0.07 0.07 0.02 turn=45 tint=2.2,1.6,0.4 block=no when=house=there
+  box SCENE/assd004.bmp -0.75 0.85 -1 0.07 0.07 0.02 turn=45 tint=2.2,1.6,0.4 block=no when=house=there
+  box SCENE/assd004.bmp -0.63 0.91 -1 0.07 0.07 0.02 turn=45 tint=2.2,1.6,0.4 block=no when=house=there
+  box SCENE/assd004.bmp 0.75 0.52 -0.75 0.46 0.05 0.46 turn=0 tint=1.3,0.28,0.2 block=no when=house=there
+  box SCENE/assd004.bmp 0.75 0.55 -0.97 0.46 0.62 0.04 turn=0 tint=1.3,0.28,0.2 block=no when=house=there
+  box SCENE/assd004.bmp 0.55 0.1 -0.95 0.05 0.44 0.05 turn=0 tint=1.3,0.28,0.2 block=no when=house=there
+  box SCENE/assd004.bmp 0.95 0.1 -0.95 0.05 0.44 0.05 turn=0 tint=1.3,0.28,0.2 block=no when=house=there
+  box SCENE/assd004.bmp 0.55 0.1 -0.55 0.05 0.44 0.05 turn=0 tint=1.3,0.28,0.2 block=no when=house=there
+  box SCENE/assd004.bmp 0.95 0.1 -0.55 0.05 0.44 0.05 turn=0 tint=1.3,0.28,0.2 block=no when=house=there
+  box SCENE/assd004.bmp 0.63 0.91 -1 0.07 0.07 0.02 turn=45 tint=2.2,1.6,0.4 block=no when=house=there
+  box SCENE/assd004.bmp 0.75 0.85 -1 0.07 0.07 0.02 turn=45 tint=2.2,1.6,0.4 block=no when=house=there
+  box SCENE/assd004.bmp 0.87 0.91 -1 0.07 0.07 0.02 turn=45 tint=2.2,1.6,0.4 block=no when=house=there
+  box SCENE/assd004.bmp -0.75 0.52 1.35 0.46 0.05 0.46 turn=180 tint=1.2,0.24,0.17 block=no when=house=there
+  box SCENE/assd004.bmp -0.75 0.55 1.57 0.46 0.62 0.04 turn=180 tint=1.2,0.24,0.17 block=no when=house=there
+  box SCENE/assd004.bmp -0.55 0.1 1.55 0.05 0.44 0.05 turn=180 tint=1.2,0.24,0.17 block=no when=house=there
+  box SCENE/assd004.bmp -0.95 0.1 1.55 0.05 0.44 0.05 turn=180 tint=1.2,0.24,0.17 block=no when=house=there
+  box SCENE/assd004.bmp -0.55 0.1 1.15 0.05 0.44 0.05 turn=180 tint=1.2,0.24,0.17 block=no when=house=there
+  box SCENE/assd004.bmp -0.95 0.1 1.15 0.05 0.44 0.05 turn=180 tint=1.2,0.24,0.17 block=no when=house=there
+  box SCENE/assd004.bmp -0.63 0.91 1.6 0.07 0.07 0.02 turn=225 tint=2.2,1.6,0.4 block=no when=house=there
+  box SCENE/assd004.bmp -0.75 0.85 1.6 0.07 0.07 0.02 turn=225 tint=2.2,1.6,0.4 block=no when=house=there
+  box SCENE/assd004.bmp -0.87 0.91 1.6 0.07 0.07 0.02 turn=225 tint=2.2,1.6,0.4 block=no when=house=there
+  box SCENE/assd004.bmp 0.75 0.52 1.35 0.46 0.05 0.46 turn=180 tint=1.3,0.28,0.2 block=no when=house=there
+  box SCENE/assd004.bmp 0.75 0.55 1.57 0.46 0.62 0.04 turn=180 tint=1.3,0.28,0.2 block=no when=house=there
+  box SCENE/assd004.bmp 0.95 0.1 1.55 0.05 0.44 0.05 turn=180 tint=1.3,0.28,0.2 block=no when=house=there
+  box SCENE/assd004.bmp 0.55 0.1 1.55 0.05 0.44 0.05 turn=180 tint=1.3,0.28,0.2 block=no when=house=there
+  box SCENE/assd004.bmp 0.95 0.1 1.15 0.05 0.44 0.05 turn=180 tint=1.3,0.28,0.2 block=no when=house=there
+  box SCENE/assd004.bmp 0.55 0.1 1.15 0.05 0.44 0.05 turn=180 tint=1.3,0.28,0.2 block=no when=house=there
+  box SCENE/assd004.bmp 0.87 0.91 1.6 0.07 0.07 0.02 turn=225 tint=2.2,1.6,0.4 block=no when=house=there
+  box SCENE/assd004.bmp 0.75 0.85 1.6 0.07 0.07 0.02 turn=225 tint=2.2,1.6,0.4 block=no when=house=there
+  box SCENE/assd004.bmp 0.63 0.91 1.6 0.07 0.07 0.02 turn=225 tint=2.2,1.6,0.4 block=no when=house=there
+  box SCENE/assd004.bmp -1.75 0.52 0.3 0.46 0.05 0.46 turn=90 tint=1.2,0.24,0.17 block=no when=house=there
+  box SCENE/assd004.bmp -1.97 0.55 0.3 0.46 0.62 0.04 turn=90 tint=1.2,0.24,0.17 block=no when=house=there
+  box SCENE/assd004.bmp -1.95 0.1 0.5 0.05 0.44 0.05 turn=90 tint=1.2,0.24,0.17 block=no when=house=there
+  box SCENE/assd004.bmp -1.95 0.1 0.1 0.05 0.44 0.05 turn=90 tint=1.2,0.24,0.17 block=no when=house=there
+  box SCENE/assd004.bmp -1.55 0.1 0.5 0.05 0.44 0.05 turn=90 tint=1.2,0.24,0.17 block=no when=house=there
+  box SCENE/assd004.bmp -1.55 0.1 0.1 0.05 0.44 0.05 turn=90 tint=1.2,0.24,0.17 block=no when=house=there
+  box SCENE/assd004.bmp -2 0.91 0.42 0.07 0.07 0.02 turn=135 tint=2.2,1.6,0.4 block=no when=house=there
+  box SCENE/assd004.bmp -2 0.85 0.3 0.07 0.07 0.02 turn=135 tint=2.2,1.6,0.4 block=no when=house=there
+  box SCENE/assd004.bmp -2 0.91 0.18 0.07 0.07 0.02 turn=135 tint=2.2,1.6,0.4 block=no when=house=there
+  box SCENE/assd004.bmp 1.75 0.52 0.3 0.46 0.05 0.46 turn=270 tint=1.3,0.28,0.2 block=no when=house=there
+  box SCENE/assd004.bmp 1.97 0.55 0.3 0.46 0.62 0.04 turn=270 tint=1.3,0.28,0.2 block=no when=house=there
+  box SCENE/assd004.bmp 1.95 0.1 0.1 0.05 0.44 0.05 turn=270 tint=1.3,0.28,0.2 block=no when=house=there
+  box SCENE/assd004.bmp 1.95 0.1 0.5 0.05 0.44 0.05 turn=270 tint=1.3,0.28,0.2 block=no when=house=there
+  box SCENE/assd004.bmp 1.55 0.1 0.1 0.05 0.44 0.05 turn=270 tint=1.3,0.28,0.2 block=no when=house=there
+  box SCENE/assd004.bmp 1.55 0.1 0.5 0.05 0.44 0.05 turn=270 tint=1.3,0.28,0.2 block=no when=house=there
+  box SCENE/assd004.bmp 2 0.91 0.18 0.07 0.07 0.02 turn=315 tint=2.2,1.6,0.4 block=no when=house=there
+  box SCENE/assd004.bmp 2 0.85 0.3 0.07 0.07 0.02 turn=315 tint=2.2,1.6,0.4 block=no when=house=there
+  box SCENE/assd004.bmp 2 0.91 0.42 0.07 0.07 0.02 turn=315 tint=2.2,1.6,0.4 block=no when=house=there
+  lathe SCENE/assd004.bmp -0.75 0.91 -0.05 sides=12 metres=0.6 tint=1.7,1.68,1.6 block=no when=house=there : 0.06 0 | 0.12 0.02 | 0.11 0.02 | 0 0.01
+  lathe SCENE/assd004.bmp 0.75 0.91 -0.05 sides=12 metres=0.6 tint=1.7,1.68,1.6 block=no when=house=there : 0.06 0 | 0.12 0.02 | 0.11 0.02 | 0 0.01
+  lathe SCENE/assd004.bmp -0.75 0.91 0.65 sides=12 metres=0.6 tint=1.7,1.68,1.6 block=no when=house=there : 0.06 0 | 0.12 0.02 | 0.11 0.02 | 0 0.01
+  lathe SCENE/assd004.bmp 0.75 0.91 0.65 sides=12 metres=0.6 tint=1.7,1.68,1.6 block=no when=house=there : 0.06 0 | 0.12 0.02 | 0.11 0.02 | 0 0.01
+  lathe SCENE/assd004.bmp -1.05 0.91 0.3 sides=12 metres=0.6 tint=1.7,1.68,1.6 block=no when=house=there : 0.06 0 | 0.12 0.02 | 0.11 0.02 | 0 0.01
+  lathe SCENE/assd004.bmp 1.05 0.91 0.3 sides=12 metres=0.6 tint=1.7,1.68,1.6 block=no when=house=there : 0.06 0 | 0.12 0.02 | 0.11 0.02 | 0 0.01
+  lathe SCENE/water.bmp 0 0.91 0.3 sides=12 metres=0.6 tint=1.7,1.9,1.9 block=no when=house=there : 0.045 0 | 0.055 0.19 | 0 0.19
+  box SCENE/sea/sqz013.bmp 0.01 1.1 0.3 0.05 0.012 0.03 turn=30 tint=1.3,2,0.8 block=no when=house=there
+  lathe SCENE/water.bmp 0.45 0.12 -2.75 sides=12 metres=0.6 tint=1.7,1.9,1.9 block=no when=house=gone : 0.045 0 | 0.055 0.19 | 0 0.19
+  box SCENE/sea/sqz013.bmp 0.46 0.31 -2.75 0.05 0.012 0.03 turn=30 tint=1.3,2,0.8 block=no when=house=gone
+  box SCENE/br018.bmp 0 0.12 -2.42 1.24 2.26 0.07 metres=1.6 tint=0.35,0.7,1.35 when=house=gone
+  box SCENE/di03.bmp 0.45 1.1 -2.48 0.05 0.14 0.05 tint=3,2.2,0.9 block=no when=house=gone
+  box SCENE/br018.bmp -0.98 0.12 -2.98 0.07 2.26 1.16 turn=-24 metres=1.6 tint=0.35,0.7,1.35 block=no when=house=there
+  box SCENE/di03.bmp -1.27 1.1 -3.36 0.05 0.14 0.05 tint=3,2.2,0.9 block=no when=house=there
+  rock SCENE/ays004.bmp -3.2 -1.9 0.35 flat=0.35 turn=0 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp -1.83 -1.07 0.48 flat=0.35 turn=51 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp -0.46 -0.24 0.61 flat=0.35 turn=102 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp 0.91 0.59 0.74 flat=0.35 turn=153 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp 2.28 1.42 0.35 flat=0.35 turn=204 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp -2.75 -1.75 0.48 flat=0.35 turn=255 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp -1.38 -0.92 0.61 flat=0.35 turn=306 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp -0.01 -0.09 0.74 flat=0.35 turn=357 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp 1.36 0.74 0.35 flat=0.35 turn=408 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp 2.73 1.57 0.48 flat=0.35 turn=459 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp -2.3 -1.6 0.61 flat=0.35 turn=510 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp -0.93 -0.77 0.74 flat=0.35 turn=561 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp 0.44 0.06 0.35 flat=0.35 turn=612 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp 1.81 0.89 0.48 flat=0.35 turn=663 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp 3.18 1.72 0.61 flat=0.35 turn=714 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp -1.85 -1.45 0.74 flat=0.35 turn=765 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp -0.48 -0.62 0.35 flat=0.35 turn=816 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp 0.89 0.21 0.48 flat=0.35 turn=867 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp 2.26 1.04 0.61 flat=0.35 turn=918 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp -2.77 1.87 0.74 flat=0.35 turn=969 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp -1.4 -1.3 0.35 flat=0.35 turn=1020 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp -0.03 -0.47 0.48 flat=0.35 turn=1071 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp 1.34 0.36 0.61 flat=0.35 turn=1122 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp 2.71 1.19 0.74 flat=0.35 turn=1173 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp -2.32 2.02 0.35 flat=0.35 turn=1224 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp -0.95 -1.15 0.48 flat=0.35 turn=1275 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp 0.42 -0.32 0.61 flat=0.35 turn=1326 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp 1.79 0.51 0.74 flat=0.35 turn=1377 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp 3.16 1.34 0.35 flat=0.35 turn=1428 tint=1.25,1.15,1.0 block=no when=house=gone
+  rock SCENE/ays004.bmp -1.87 -1.83 0.48 flat=0.35 turn=1479 tint=1.25,1.15,1.0 block=no when=house=gone
+end
+set step 0 4.3 turn=0
+  box SCENE/JQ015.bmp 0 -0.2 0 2.2 0.3 0.7 metres=1.4 tint=1.3,1.25,1.15 block=no
+end
+set gate -3.2 -11 turn=16
+  box SCENE/assd004.bmp -1.7 -0.3 0 0.5 2 0.5 metres=2 tint=1.2,1.15,1.05
+  box SCENE/assd004.bmp 1.7 -0.3 0 0.5 2 0.5 metres=2 tint=1.2,1.15,1.05
+  lathe SCENE/assd004.bmp -1.7 1.65 0 sides=10 metres=1 tint=1.2,1.15,1.05 block=no : 0.12 0 | 0.24 0.18 | 0.18 0.36 | 0 0.44
+  lathe SCENE/assd004.bmp 1.7 1.65 0 sides=10 metres=1 tint=1.2,1.15,1.05 block=no : 0.12 0 | 0.24 0.18 | 0.18 0.36 | 0 0.44
+end
+wall SCENE/assd004.bmp 0.3 0.9 metres=3 tint=1.05,1.0,0.9 : -5 -10.6 | -13 -9 | -17 0
+wall SCENE/assd004.bmp 0.3 0.8 metres=3 tint=1.05,1.0,0.9 : -1.2 -11.6 | 8 -12 | 16 -7
+prop banana -6.4 5 scale=0.75
+prop banana 6.2 8.6 scale=0.8
+prop banana 7 2.6 scale=0.7
+prop banana -7.6 10.4 scale=0.85
+prop oleander -5 1.2 scale=1
+prop oleander 5.4 -1.4 scale=1.1
+prop oleander -8.4 -2.6 scale=1.2
+prop oleander 8.8 -4 scale=1.3
+prop shade-tree -13 14 scale=0.5
+prop shade-tree 13.4 13 scale=0.46
+prop palm 11 -1 scale=0.5
+scatter thicket-low 16 0 4 24 beyond=12 keep=2.8 apart=2.6 size=0.4,0.8
+scatter fan-palm 16 0 2 22 beyond=8 keep=2.4 apart=2 size=0.7,1.2
+scatter oil-palms 3 0 6 26 beyond=17 keep=4 apart=9 size=0.3,0.4
+scatter tuft 90 0 2 22 beyond=5.4 keep=1.8 apart=1 size=1.2,2.4 tint=1.1,1.15,0.7 block=no
+place entrance -5.2 -20 12
+place packmaster -5 -13.4 40
+thing chair -2.2 3.4 1 kind=look
+thing table 2.4 3.4 1 kind=look
+thing glass 0.9 2.6 0.8 kind=look
+thing door -0.8 2.8 0.8 kind=look

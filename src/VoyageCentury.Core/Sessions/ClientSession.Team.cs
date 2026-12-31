@@ -32,6 +32,7 @@ public sealed partial class ClientSession
     public void EnterWorldSocial()
     {
         SetSocialProperty("EnableTeam", TeamEnabled ? 1 : 0);
+        SetSocialProperty("EnableRetort", RetortEnabled ? 1 : 0);
         NotifyFriends(online: true);
         // A promoted population bot takes over its abstract body (HP, a ship at sea); docs/bots.md "Handover".
         VoyageCentury.Core.Population.BotPopulation.Find(Context)?.OnSessionEntered(this);
@@ -212,7 +213,7 @@ public sealed partial class ClientSession
         string rank = other.NobleTitle();
         string profession = Context.Data.Research070.Profession(other.Character.WorkRoute)?.Name ?? "Unassigned";
         Send(UiPackets.UpdatePlayerInfo(other.Name, other.Portrait, rank, other.TotalSkillLevel.ToString(),
-            other.Properties.Text("CountryName", "-"), profession, other.VocationLevel),
+            other.Properties.Text("CountryName", "-"), profession, other.VocationLevel, other.Character.Achieved.Count),
             $"(player info {other.Name})");
     }
 

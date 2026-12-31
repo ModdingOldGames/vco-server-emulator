@@ -1,0 +1,50 @@
+[
+  {
+    "Name": "OVR14914",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 190841,
+    "Amount": 1,
+    "Seconds": 3,
+    "SkillLevel": 33,
+    "Ingredients": [
+      {
+        "Name": "OVR14912",
+        "Amount": 4,
+        "Level": 1
+      },
+      {
+        "Name": "OVR14911",
+        "Amount": 2,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR14906",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): boot grease of Seward"
+  },
+  {
+    "Name": "OVR14915",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 190940,
+    "Amount": 1,
+    "Seconds": 3,
+    "SkillLevel": 33,
+    "Ingredients": [
+      {
+        "Name": "OVR14913",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "OVR14910",
+        "Amount": 2,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR14907",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): salmon on old ice of Seward"
+  }
+]

@@ -26,6 +26,9 @@ Their materials feed the crafts (see [[guide:crafting|Crafting]]) and sell to ot
    click an ore heap, a tree or a plant. You walk over and keep working until you move, do something else, or run out
    of SP, bag room or tool.
 
+On the minimap and the big map (**Ctrl+M**) plants and crops are round green dots; ore, stone and timber are grey diamonds. Rest the
+mouse on one to read its name.
+
 ![A Mining District in the Athens Suburb](shot:gathering-mining.png)
 
 ## Rules
@@ -41,7 +44,7 @@ Their materials feed the crafts (see [[guide:crafting|Crafting]]) and sell to ot
 | Success per skill level above that | +4% |
 | Least success (felling, mining) | 80% |
 | Sowing and picking wild plants | 100% |
-| Best success | 95% |
+| Best success | 97% |
 | Ore and log grades | opened by Ore Study / Lumber Study alone |
 | A failed attempt | no work EXP |
 <!-- /gen -->
@@ -61,22 +64,22 @@ lowest comes 60% of the time, the next 30%, the highest 10%). You can take a mat
 If the draw is a material you cannot take yet, the attempt is spent with "Your collection level is too low, and you are
 not able to collect any advanced resources.": so work in districts that match your level.
 
-**Success chance** = 60% + 4% x (skill - (1 + (L - 1) x 10)), at most 95% *(est.)*, but never under 80% for felling and
-mining (the rate measured on BBO at every level) and always 100% for picking wild plants.
+**Success chance** = 60% + 4% x (skill - (1 + (L - 1) x 10)), at most 97%, but never under 80% for felling and
+mining (both limits as measured on BBO) and always 100% for picking wild plants.
 
 <!-- gen:gathering-chance -->
-| Material level | Skill needed | Ore/Log Study level | Tool | Success at that skill | 5 levels higher | Skill for 95% |
+| Material level | Skill needed | Ore/Log Study level | Tool | Success at that skill | 5 levels higher | Skill for 97% |
 |---|---|---|---|---|---|---|
-| 1 | 1 | 1 | any | 80% | 80% | 10 |
-| 2 | 7 | 2 | any | 80% | 80% | 20 |
-| 3 | 13 | 3 | any | 80% | 80% | 30 |
-| 4 | 19 | 4 | plain or High-level | 80% | 80% | 40 |
-| 5 | 25 | 5 | plain or High-level | 80% | 80% | 50 |
-| 6 | 31 | 6 | plain or High-level | 80% | 80% | 60 |
-| 7 | 37 | 7 | plain or High-level | 80% | 80% | 70 |
-| 8 | 43 | 8 | High-level | 80% | 80% | 80 |
-| 9 | 49 | 9 | High-level | 80% | 80% | 90 |
-| 10 | 55 | 10 | High-level | 80% | 80% | 100 |
+| 1 | 1 | 1 | any | 80% | 80% | 11 |
+| 2 | 7 | 2 | any | 80% | 80% | 21 |
+| 3 | 13 | 3 | any | 80% | 80% | 31 |
+| 4 | 19 | 4 | plain or High-level | 80% | 80% | 41 |
+| 5 | 25 | 5 | plain or High-level | 80% | 80% | 51 |
+| 6 | 31 | 6 | plain or High-level | 80% | 80% | 61 |
+| 7 | 37 | 7 | plain or High-level | 80% | 80% | 71 |
+| 8 | 43 | 8 | High-level | 80% | 80% | 81 |
+| 9 | 49 | 9 | High-level | 80% | 80% | 91 |
+| 10 | 55 | 10 | High-level | 80% | 80% | 101 |
 <!-- /gen -->
 
 ### Work EXP
@@ -205,7 +208,14 @@ Fishing is done from your ship in the offshore waters around the ports.
   sea bar; the Harvest script (the script menu on the minimap frame) fishes too. The net goes over the side and the
   casts repeat on their own while the ship lies still; moving, leaving the waters or running out of SP or room hauls
   it in.
-- Each cast wears the net by 1 point. **Fishing Practice** adds 20 ship load per level, so you can carry more fish.
+- Your catch goes into your **ship's hold**, on the Article page of Ship Property, not into your bag. It weighs on the
+  ship's load: 1 a piece, caught Fish and Salmon 0.5. When the load or the page is full, the net comes in with a line that
+  says which, before a cast spends SP; sell the catch or unload it in port to fish on.
+- Shops and Traders buy the catch straight from the Article page (a Trader's window shows only your cabin: click the catch
+  in Ship Property). In a port town, crafting, colony deliveries and the warehouse take it from the hold too, your bag
+  first; tasks and the fishing contest count it wherever you are. Fish already in your bag stay usable. Pearls, shells
+  and logbooks still go into your bag.
+- Each cast wears the net by 1 point. **Fishing Practice** adds 20 ship load per level, so your hold carries more fish.
 - Now and then a successful catch also brings up a [[item:CJ002333|Pearl]] (about 2%) or a [[item:CJ002334|Black Pearl]]
   (about 0.5%) *(est.)*. Together with Rare Gold they buy jewels at the jewel exchange (see [[guide:instances|Instances]]).
 
@@ -260,11 +270,10 @@ Fishing is done from your ship in the offshore waters around the ports.
 
 ### Picking wild plants
 
-Agricultural districts in some suburbs grow **wild plants**. With a hoe in hand, click one: you get its **seed** and,
-half the time, a **crop** as well *(est.)*. A plant gives the seed of
-its own kind only. Your Planting skill and hoe must reach the seed's level (skill 1 + (L - 1) x 10); a
-plant above you is refused at no cost, and you are told what is missing and which plant of the district you can pick. The success chance is the
-gathering chance above. A picked plant is gone for 3 to 6 minutes *(est.)*, then a new one grows somewhere else in the
+Agricultural districts in some suburbs grow **wild plants**. With a hoe in hand, click one: you always get
+one of its **crop** and one **seed** of its own kind. Any Planting level will do, but the hoe must reach the plant's level (Inferior Hoe 1-3,
+Hoe 1-7, High-level Hoe all); a plant above your hoe is refused at no cost, and you are told which plant of the district you can pick. Sowing the seed
+does ask for its level (below). A picked plant is gone for 3 to 6 minutes *(est.)*, then a new one grows somewhere else in the
 district. Picking costs SP like any gathering attempt.
 
 The Profession Mentor's task [[quest:746|Collect Special Plants]] is an exception for beginners: while it is open, you can pick the Jute and Linen it still needs by hand, without the skill and without a hoe.

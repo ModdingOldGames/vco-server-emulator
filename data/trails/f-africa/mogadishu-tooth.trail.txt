@@ -1,0 +1,62 @@
+use ../pieces.txt
+use pieces.txt
+trail 1993702 mogadishu-tooth
+title Under the Law Tree
+size 56 56
+seed 7102
+climate senegal
+hour 15.4
+haze 0.2
+music 1013_1.ogg
+sound SE4058 0 0 50
+# afternoon: a single great tree in yellow grass, mats in a half circle in its shade, staffs leaning on the trunk, a bundle of notched sticks in the fork
+hills 0.6 14
+far 7
+level 0 4 12 soft=6
+layer dry SCENE/mahs027.bmp metres=5
+layer earth SCENE/dlbl011.bmp metres=6 patch=9,0.3
+layer path SCENE/di01.bmp metres=4
+spot earth 0 5 7 share=1
+path 3 : -6 -36 | -4 -22 | -1 -10 | 0 -2
+prop acacia 0 10.5 scale=0.85 tint=0.95,0.95,0.65
+set mats 0 4.6 turn=0
+  box SCENE/assd006.bmp -3.6 0.02 0.6 1.7 0.03 1 turn=60 metres=1.2 tint=1.1,1.0,0.75 block=no
+  box SCENE/assd006.bmp -2.2 0.02 2.2 1.7 0.03 1 turn=30 metres=1.2 tint=1.2,0.85,0.55 block=no
+  box SCENE/assd006.bmp 0 0.02 2.9 1.7 0.03 1 turn=0 metres=1.2 tint=1.05,1,0.8 block=no
+  box SCENE/assd006.bmp 2.2 0.02 2.2 1.7 0.03 1 turn=-30 metres=1.2 tint=1.1,1.0,0.75 block=no
+  box SCENE/assd006.bmp 3.6 0.02 0.6 1.7 0.03 1 turn=-60 metres=1.2 tint=1.2,0.85,0.55 block=no
+end
+set sticks 4.2 8.6 turn=0
+  box SCENE/br018.bmp -0.24 0.02 0 0.03 1.05 0.03 lean=12 turn=-21 tint=0.7,0.5,0.35 block=no
+  box SCENE/br018.bmp -0.2 0.05 0.05 0.03 1.12 0.03 lean=15 turn=-18 tint=1.1,0.85,0.6 block=no
+  box SCENE/br018.bmp -0.17 0.08 0.1 0.03 1.19 0.03 lean=18 turn=-15 tint=1.1,0.85,0.6 block=no
+  box SCENE/br018.bmp -0.13 0.02 0.15 0.03 1.26 0.03 lean=12 turn=-12 tint=0.7,0.5,0.35 block=no
+  box SCENE/br018.bmp -0.1 0.05 0 0.03 1.33 0.03 lean=15 turn=-9 tint=1.1,0.85,0.6 block=no
+  box SCENE/br018.bmp -0.06 0.08 0.05 0.03 1.05 0.03 lean=18 turn=-6 tint=1.1,0.85,0.6 block=no
+  box SCENE/br018.bmp -0.02 0.02 0.1 0.03 1.12 0.03 lean=12 turn=-3 tint=0.7,0.5,0.35 block=no
+  box SCENE/br018.bmp 0.01 0.05 0.15 0.03 1.19 0.03 lean=15 turn=0 tint=1.1,0.85,0.6 block=no
+  box SCENE/br018.bmp 0.05 0.08 0 0.03 1.26 0.03 lean=18 turn=3 tint=1.1,0.85,0.6 block=no
+  box SCENE/br018.bmp 0.08 0.02 0.05 0.03 1.33 0.03 lean=12 turn=6 tint=0.7,0.5,0.35 block=no
+  box SCENE/br018.bmp 0.12 0.05 0.1 0.03 1.05 0.03 lean=15 turn=9 tint=1.1,0.85,0.6 block=no
+  box SCENE/br018.bmp 0.16 0.08 0.15 0.03 1.12 0.03 lean=18 turn=12 tint=1.1,0.85,0.6 block=no
+  box SCENE/br018.bmp 0.19 0.02 0 0.03 1.19 0.03 lean=12 turn=15 tint=0.7,0.5,0.35 block=no
+  box SCENE/br018.bmp 0.23 0.05 0.05 0.03 1.26 0.03 lean=15 turn=18 tint=1.1,0.85,0.6 block=no
+  lathe SCENE/assd006.bmp 0 0.42 0.12 sides=10 metres=0.3 tint=1.2,0.5,0.3 block=no : 0.27 0 | 0.29 0.05 | 0.27 0.1
+end
+set tooth -1.2 2.4 turn=20
+  box SCENE/assd004.bmp 0 0.02 0 0.5 0.03 0.4 rough=0.02 metres=0.5 tint=0.6,0.4,0.28 block=no
+  lathe SCENE/assd004.bmp 0 0.05 0 sides=7 metres=0.3 lie=yes turn=50 tint=1,0.88,0.6 block=no : 0 -0.09 | 0.045 -0.07 | 0.05 0.01 | 0.025 0.08 | 0 0.11
+end
+scatter acacia 9 0 0 34 beyond=20 keep=8 apart=8 size=0.3,0.46 tint=0.85,0.85,0.6
+scatter broom,shrub 26 0 0 28 beyond=11 keep=2.8 apart=2.6 size=0.4,0.95 tint=1.05,0.95,0.68
+scatter tuft 52 0 0 28 beyond=9 keep=2 apart=1.3 size=1,1.9 tint=1.7,1.3,0.7 block=no
+rocks SCENE/JQ015.bmp 16 0.15 0.7 0 0 27 beyond=11 keep=1.6 metres=1.4 tint=1.4,1.15,0.9
+place entrance -5 -23 10
+place packmaster -5.6 -11 20
+place hirsi 0 6.6 180
+place elder -2.6 6 150
+place elder2 2.6 6 210
+place guled -4 3.4 110
+place samatar 4 3.4 250
+thing tooth -1.2 1.5 1 kind=look
+thing sticks 4 7.6 1.1 kind=look

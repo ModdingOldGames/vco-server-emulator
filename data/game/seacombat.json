@@ -13,10 +13,9 @@
     "StandOffPercent": 60,
     "SteerSeconds": 1.5,
     "RepairAtHomeSeconds": 20,
-    "TurnRate": 180,
+    "TurnRate": 60,
     "RamReach": 12,
     "RamSeconds": 20,
-    "RamHullPerLevel": 3,
     "BoardReach": 14,
     "BoardSeconds": 30,
     "BoardingRounds": 3,
@@ -58,6 +57,7 @@
     ],
     "QuestShipRankCappedByShip": true,
     "QuestShipChancePercentPer100Units": 3,
+    "QuestShipSureSeconds": 600,
     "RankCappedByShip": true,
     "NegotiationPercentPerLevel": 5,
     "MaxNegotiationPercent": 50,
@@ -327,6 +327,21 @@
       "ExperiencePercent": 100
     }
   ],
+  "Finds": [
+    {"Rank":1,"ShotMin":8,"ShotMax":19,"Guns":["IDName00000579"],"GunPercent":12,"FigureheadPercent":3,"ArmourPercent":1.5,"FittingPercent":3,"KitPercent":2},
+    {"Rank":2,"ShotMin":16,"ShotMax":30,"Guns":["IDName00000585","IDName00000588","IDName00000600"],"GunPercent":12,"FigureheadPercent":1.5,"ArmourPercent":0.75,"FittingPercent":3,"KitPercent":6},
+    {"Rank":3,"ShotMin":25,"ShotMax":43,"Guns":["IDName00000589","IDName00000592","IDName00000601","IDName00000618"],"GunPercent":12,"FigureheadPercent":1,"ArmourPercent":0.4,"FittingPercent":2,"KitPercent":6},
+    {"Rank":4,"ShotMin":37,"ShotMax":59,"Guns":["IDName00000586","IDName00000593","IDName00000596","IDName00000613"],"GunPercent":12,"FigureheadPercent":0.6,"ArmourPercent":0.25,"FittingPercent":2,"KitPercent":0},
+    {"Rank":5,"ShotMin":52,"ShotMax":70,"Guns":["IDName00000590","IDName00000597","IDName00000602","IDName00000616"],"GunPercent":9,"FigureheadPercent":0.5,"ArmourPercent":0.2,"FittingPercent":1.5,"KitPercent":0},
+    {"Rank":6,"ShotMin":78,"ShotMax":100,"Guns":["IDName00000594","IDName00000603","IDName00000605","IDName00000619"],"GunPercent":7,"FigureheadPercent":0.4,"ArmourPercent":0.15,"FittingPercent":1,"KitPercent":0},
+    {"Rank":7,"ShotMin":90,"ShotMax":115,"Guns":["IDName00000587","IDName00000598","IDName00000606","IDName00000608"],"GunPercent":6,"FigureheadPercent":0.3,"ArmourPercent":0.12,"FittingPercent":1,"KitPercent":0},
+    {"Rank":8,"ShotMin":100,"ShotMax":130,"Guns":["IDName00000591","IDName00000604","IDName00000609","IDName00000611"],"GunPercent":6,"FigureheadPercent":0.25,"ArmourPercent":0.1,"FittingPercent":1,"KitPercent":0},
+    {"Rank":9,"ShotMin":110,"ShotMax":145,"Guns":["IDName00000595","IDName00000607","IDName00000612","IDName00000614"],"GunPercent":5,"FigureheadPercent":0.25,"ArmourPercent":0.1,"FittingPercent":1,"KitPercent":0},
+    {"Rank":10,"ShotMin":120,"ShotMax":160,"Guns":["IDName00000599","IDName00000610","IDName00000615","IDName00000617"],"GunPercent":5,"FigureheadPercent":0.25,"ArmourPercent":0.1,"FittingPercent":1,"KitPercent":0}
+  ],
+  "PiercingPercent": 35,
+  "CanisterPercent": 15,
+  "QualityShotPercent": 5,
   "Kinds": [
     {
       "Name": "Smuggling",
@@ -1285,6 +1300,7 @@
     ]
   },
   "MaterialPercent": 30,
+  "QuestDrawingPercent": 30,
   "SinkExperiencePercentOfHull": 50,
   "ProtectingFlags": {
     "IDName00013241": 5,
@@ -2086,6 +2102,31 @@
       "RespawnMaxSeconds": 300,
       "Loot": "",
       "Source": "Reborn chain 990402 (sink 8 Ryukyu Nightmare Armed Ships, the treasure fleet's escort, level 111): nothing else puts a rank-13 Armed ship at sea [server, 2026-12-23]",
+      "Confidence": "[server] quest targets; positions next to the battlefield, put afloat by SeaWorld.Afloat"
+    },
+    {
+      "Key": "ryukyu-terrors",
+      "Group": "Squadron",
+      "Prefix": "Ryukyu",
+      "Points": [
+        [
+          -1960,
+          -205
+        ],
+        [
+          -1940,
+          -185
+        ]
+      ],
+      "Ranks": [
+        12
+      ],
+      "Kind": "Armed",
+      "Aggressive": true,
+      "RespawnSeconds": 150,
+      "RespawnMaxSeconds": 300,
+      "Loot": "",
+      "Source": "Reborn chain 990403 (sink 6 Ryukyu Terror Armed Ships, level 111): nothing put a rank-12 Armed ship at sea, so the chain ended there; found by RouteAuditTests [server, 2026-12-29]",
       "Confidence": "[server] quest targets; positions next to the battlefield, put afloat by SeaWorld.Afloat"
     },
     {

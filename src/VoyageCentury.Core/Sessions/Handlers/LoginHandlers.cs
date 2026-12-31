@@ -140,6 +140,7 @@ public sealed class CreateCharacterHandler : IMessageHandler
             HairColor = choices[4],
             City = city,
             Skills = skills,
+            WeaponsAway = true, // a new captain does not run about with a drawn sword (docs/design/sheathing.md)
         };
         CharacterSex.Repair(created, creation);
         Nations.EnsureStart(created, session.Context.Data.Rules.Nobility);
@@ -202,7 +203,9 @@ public sealed class EnterWorldHandler : IMessageHandler
         int slot = reader.Seek(0x32).ReadByte();
         CreationData creation = session.Context.Data.Creation;
 
-        if (account.StartsWith(BotPrefix, StringComparison.Ordinal))
+        // the hosted bots enter without a login; whoever logged in is a player, whatever the account is called ("bottest" was taken for
+        // a bot: nothing saved, and its team did not dissolve when it left)
+        if (session.Account.Length == 0 && account.StartsWith(BotPrefix, StringComparison.Ordinal))
         {
             session.IsBot = true;
             session.BeginWorld(BotLooks.Hosted(account, session.Context.Data, session.Context.Settings.CharacterModels), persistent: false);

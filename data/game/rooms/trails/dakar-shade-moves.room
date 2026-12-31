@@ -1,0 +1,56 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1993404 dakar-shade-moves trail
+place entrance 1.4 0.07 -21.5 -4 0
+place packmaster -3.6 0.032 -11 30 0
+place penda -2.6 -0.01 3 160 0
+place ngagne 2.6 -0.01 3 200 0
+trigger peg use 0 -0.01 4 1.4 - - keep - - look -
+trigger trunk use 3.4 -0.01 6.4 1.5 - - keep - - look -
+block straw-hut -17 12 2.04 2.04 0 -0.61 2.89 -
+block straw-hut 16.5 13 2.16 2.16 0 -0.44 3.06 -
+block lathe 0 9.5 3.194 3.194 0 -0.91 7.73 -
+block lathe 0 9.5 3.194 3.194 30 -0.91 7.73 -
+block lathe 0 9.5 3.194 3.194 60 -0.91 7.73 -
+block box 0 4.6 0.045 0.045 0 -0.66 0.79 -
+block box -5.949 5.103 0.04 0.04 30 -0.71 1.89 -
+block box -3.351 3.603 0.04 0.04 30 -0.71 1.89 -
+block lathe 4.3 3.458 0.14 0.14 330 -0.53 0.87 -
+block lathe 4.3 3.458 0.14 0.14 0 -0.53 0.87 -
+block lathe 4.3 3.458 0.14 0.14 30 -0.53 0.87 -
+block lathe 4.664 3.668 0.14 0.14 330 -0.53 1.07 -
+block lathe 4.664 3.668 0.14 0.14 0 -0.53 1.07 -
+block lathe 4.664 3.668 0.14 0.14 30 -0.53 1.07 -
+block lathe 5.028 3.878 0.14 0.14 330 -0.53 0.87 -
+block lathe 5.028 3.878 0.14 0.14 0 -0.53 0.87 -
+block lathe 5.028 3.878 0.14 0.14 30 -0.53 0.87 -
+block lathe 5.392 4.088 0.14 0.14 330 -0.53 1.07 -
+block lathe 5.392 4.088 0.14 0.14 0 -0.53 1.07 -
+block lathe 5.392 4.088 0.14 0.14 30 -0.53 1.07 -
+block lathe -13 -4 0.228 0.228 0 -0.54 0.55 -
+block lathe -13 -4 0.228 0.228 30 -0.54 0.55 -
+block lathe -13 -4 0.228 0.228 60 -0.54 0.55 -
+block lathe -12.3 -3.7 0.175 0.175 0 -0.54 0.4 -
+block lathe -12.3 -3.7 0.175 0.175 30 -0.54 0.4 -
+block lathe -12.3 -3.7 0.175 0.175 60 -0.54 0.4 -
+block lathe -11.7 -4.1 0.263 0.263 0 -0.54 0.63 -
+block lathe -11.7 -4.1 0.263 0.263 30 -0.54 0.63 -
+block lathe -11.7 -4.1 0.263 0.263 60 -0.54 0.63 -
+block box -10 19 2.7 2 165 -1.01 2.29 -
+block box -6.519 16.827 0.065 0.065 165 -0.81 2.19 -
+block box -11.928 15.378 0.065 0.065 165 -0.81 2.19 -
+block awning -13 -3 0.006 0.006 0 -0.5 3 -
+block awning 13.5 -4 0.005 0.005 0 -0.47 3.03 -
+block 4001130 13 -5 0.53 0.583 20 0.064 0.869 -
+block 4001150 14.4 -4.2 0.536 0.699 70 0.046 0.454 -
+block acacia -14.899 -21.4 0.209 0.209 0 -0.362 3.139 -
+block acacia 34.656 8.748 0.21 0.21 0 -0.644 2.856 -
+block acacia -28.648 -4.044 0.255 0.255 0 -0.506 2.994 -
+block acacia 25.561 26.061 0.295 0.295 0 -0.673 2.827 -
+block acacia -6.288 25.935 0.229 0.229 0 -0.548 2.952 -
+block acacia -30.776 -2.051 0.269 0.269 0 -0.424 3.076 -
+block acacia 31.289 0.145 0.196 0.196 0 -0.552 2.948 -
+block closed -4.25 3 0 0.25 0 -1.01 0.59 -
+block closed -4.75 3.25 0 0 0 -1.01 0.59 -
+block closed -5.75 4 0 0.25 0 -1.01 0.59 -
+block closed -4.5 4.25 0.25 0 0 -1.01 0.59 -
+ground -26 -26 0.5 105 105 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

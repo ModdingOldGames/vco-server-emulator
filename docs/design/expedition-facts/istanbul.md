@@ -1,0 +1,64 @@
+# Istanbul: the twelve encounters and the two last stops
+
+What the texts rest on, and what in them is ours ([handbook](../expedition-writing.md), section 1). Mark of the main fact under each:
+sourced, general (widely told, no good source at hand yet) or ours. The country is the land on both shores: Thrace with the aqueducts to the north and west, the road to Bursa to the south.
+
+| # | Title | Kind | What happens | Who is right as well | Fight | Fact |
+|---:|---|---|---|---|---|---|
+| 1 | **The Ice Must Not Wait** | people | A cart with ice for the palace has a broken wheel, and the load gets smaller while people talk | Bekir: ten blocks were ordered, and he answers for ten | none | sourced (ice from the mountain near Bursa) |
+| 2 | **The Wrestler's Oil** | people | Somebody has stirred resin into the oil jar of the strongest wrestler, and only his blind old master has heard it | the brother who did it | none | sourced (oil wrestling), rest ours |
+| 3 | **Half a Sheet Each** | people | A miller and a widow want to complain about each other, and the petition writer under the plane tree has one sheet of paper left | both: the tithe man's measure is too big, and one sheet is enough for one complaint | none | sourced (petition writers) |
+| 4 | **Bread for the Dogs** | people | A pious foundation gives bread to the dogs of the road every morning. The children of the brick makers stand beside it and watch | the steward: the deed says dogs, and he has sworn on it | none | sourced (such foundations), the village, the stone and its second line ours |
+| 5 | **The Soup Is Turned Over** | fight, twist | A company on the march has turned over its cauldron, and nobody may eat until it stands again. Both sides guard the pot | the men: they were paid in bad coin | can be talked away | sourced (cauldron, bad coin). **Only here** |
+| 6 | **The Hook Men Are Early** | fight, twist | Men with fire hooks pull down a house so that the fire cannot spread. There is no fire yet. One of them is carrying it | nobody | the torch can be put out first; the wrong beam brings the porch down on one of them | sourced (looting and arson at fires) |
+| 7 | **A Bath on the Wrong Side of the Hill** | fight, twist | Somebody has bored into the aqueduct at night for his bath house. Whoever opens the sluice sends the water back through the ditch where his men are standing | the bath keeper's guests, less so he | the water can end it | sourced (villages keep the conduits), rest ours |
+| 8 | **Men with Halters** | fight, plain | At the post station three fresh horses must always stand ready. Three men come for them, with halters and no papers | nobody | yes | sourced (post stations) |
+| 9 | **The Cellar That Catches Carp** | find, two levels on one map | A widow fishes through a hole in her cellar floor, and since Friday there is a light in the water | the lodger below: coffee can cost his head | none | sourced (fishing in the cistern; the ban on coffee) |
+| 10 | **The Bed Where Nothing Is Sown** | find | The gardeners in the ditch of the land wall leave one bed empty and do not know why. Below it two tunnels meet, dug from two sides, and two picks lie next to each other | - | none | sourced (mines and counter-mines of 1453), the picks ours |
+| 11 | **Twelve O'Clock** | riddle | A gate is shut at twelve. A carter and a clockmaker both came at twelve, and one of them has been standing outside since | both: one counts from noon, the other from sunset; the gatekeeper waits until somebody asks | none | sourced (hours counted from sunset) |
+| 12 | **Folded Like a Towel** | rest | A bath attendant at a hot spring can tell from a pair of shoulders what they have carried | - | none | sourced (hot springs of Bursa), rest ours |
+| 21 | **The Ice Thief** | last | In a round ice pit in the hill he sells the Sultan's ice by the hundredweight. Loose blocks come down from the stacks, and one hears them crack first | nobody | mini boss. If Ilyas is remembered, the back door is known | ours |
+| 22 | **The Water-Seller Below** | last | He has walled off a cistern and sells the street its own water. He cuts the ropes of the hanging buckets, and one sees them swing first | nobody | mini boss | ours |
+
+**Counted:** four fights, one of them plain; eight stops without any fight unless one wants it (1, 2, 3, 4, 9, 10, 11, 12); no gun; one that only this city could give. Eloquence four times; Shipbuilding, Bare hands,
+Planting or Alchemy, Mining, Foundry and Lumber for the rest.
+
+**Changed from the design's list, and why.** *The Coffee Raid* is gone: coffee already carries number 9. *Ferry Dogs*: Athens has two dogs in a fight. *Graveyard of the Tall Hats*: an ambush betrayed by a sign is used in Athens (the pines),
+and Beirut and Alexandria would need it too. *The Birds' Hospital*: the building in Bursa is of the 19th century, and some say it never was a hospital for storks. *The Kite over the Barracks* plays in the city, not behind it.
+
+**Not in it on purpose:** harem, slave market, whirling dervishes, a bazaar, a genie. The cauldron is a soldiers' custom; nothing is made of anybody's faith.
+
+## Facts
+
+Looked up on 27 December 2026. "Seen as" says how far I got: *summary* means that I read a search service's summary of the page, not the page itself; whoever opens the book replaces it. *Page* means that
+the page itself was opened and read through a reading tool, which gives its contents, not every word.
+
+| # | Fact | Mark | Source | Seen as | Used in |
+|---:|---|---|---|---|---|
+| 1 | Snow and ice for the palace came from Katirli mountain and above all from Keshish mountain (Uludag) near Bursa; a corps of ice men under a chief, with many helpers, gathered it, and what was left over was kept in ice houses at the place | sourced | Istanbul University, thesis ET003206; *Erdem*, article 180 (snow pits, the two offices, lakes on Uludag for the ice) | summary | 1, 21 |
+| 2 | Ice was cut from the lakes of Uludag, the purest of all; snow came from the hills of Gemlik and Katirli to ice houses at Mudanya. It travelled by night to be in the city early, under felt, which was best, or straw and branches. Those who gathered it were freed from some taxes; dealers in snow had a trade name. Rauwolff saw snow sold in the 1570s | sourced | A. Oney Tan, "The snow man cometh", *Hurriyet Daily News* | page | 1 |
+| 3 | The people of the city bought snow and ice from dealers with pits in Istanbul itself | sourced | journal article, dergipark.org.tr, file 593345 | summary | 21 |
+| 4 | The broken wheel and the spokes from the board; twelve blocks, of which ten are in the book; the fever hospital by the road, its nineteen cups and its other cart; the clerk's page called "Road"; sherbet at the palace on the same evening | ours | - | - | 1 |
+| 5 | Pierre Gilles (Gyllius) was in the city in the 1540s. In a house he found a way down to the great cistern; its master rowed him between the columns by torchlight and speared fish. Fish came to the light below a well hole | sourced | *De Topographia Constantinopoleos*, 1561, an old English translation quoted by The Byzantine Legacy, "Basilica Cistern" | page (The Byzantine Legacy) | 9, 22 |
+| 6 | Fishing with a line through a hole in the cellar floor | general | many guides, always after Gyllius; his own text as quoted has a boat and a spear | summary | 9: **Zehra has a line, her grandmother had a boat** |
+| 7 | After the great fire of 1633 Murad IV closed the coffee houses; coffee went on in secret, and the ban faded after 1640. Some give 1632. That he killed drinkers with his own hand is a tale | sourced | Wikipedia, Murad IV; *Ottoman Encounters*, on coffee houses | summary | 9 |
+| 8 | Water for the city came from the Belgrade forest over the Kirkcesme aqueducts. Villages kept the conduits clean and were freed from taxes for it: Cebeci by 1520, Akpinar in the 1560s; 359 peasants by 1614, most of them Greek Orthodox | sourced | *Toward a Global History of Soil*, Brill, ch. 9; "The History of Water in Ottoman Istanbul", istanbultarihi.ist | summary; the second page did not open | 7 |
+| 9 | Cutting green wood near the reservoirs was forbidden, and guards saw to it | sourced | the same history of water; Sabanci University, thesis 8345 | summary | colour in 7 |
+| 10 | Secret pipes and holes in the conduits | general | likely, no case at hand | - | 7. The bath house: ours |
+| 11 | A janissary company cooked in one great cauldron and took it on the march. To turn it over was to mutiny; officers were called soup-makers | sourced | Wikipedia, Kazan (cookware); *Lapham's Quarterly*, "Imperial Kitchen" | page (Kazan), summary (the rest) | 5 |
+| 12 | In 1585 and 1586 the silver in the akce was cut nearly by half; paid in it, the household troops rose in 1589. Clipped coins went round beside the good ones | sourced | S. Pamuk's monetary history, as quoted by several pages; a chronology on istanbultarihi.ist | summary | 5 |
+| 13 | Houses of wood burned often. Janissaries pulled down houses with axes and hooks to stop a fire; there was looting, and fires were laid for it. The fire of September 1633 took a fifth of the city | sourced | G. Goodwin, *The Janissaries*; "Istanbul Fires during the Ottoman Period", istanbultarihi.ist | summary; the second page did not open | 6 |
+| 14 | Post stations with fresh horses stood along the main roads; villages fed men and horses. A courier showed an order with the sultan's sign and was known by his fur cap. Papers were forged or long out of date, and from 1690 decrees speak of missing horses | sourced | *Comparative Studies in Society and History*, 2022, "The Mystery of the Missing Horses"; M. Zdraveva on the post in Macedonia | page (the first), summary (the second) | 8, the cap |
+| 15 | Public writers put petitions on paper for people who could not write. Evliya Celebi, in the 17th century, counts about 500 in the city. How early they had a guild is disputed | sourced | Y. Ben-Bassat, "The Arzuhalcis", Tuebingen; page did not open | summary | 3 |
+| 16 | Foundations gave food to animals: that of Bayezid II rice and millet for birds and bread for dogs | sourced | "Forbidden Compassion", artdogistanbul.com; *Daily Sabah*, 2015, on street animals | summary | 4. **The stone with its text and its second line, the thirty loaves, the village and the brick makers are ours** |
+| 17 | Vegetable gardens lay along the land wall and in its ditch, in Ottoman times too. Yedikule was known for its lettuce; the register of 1735 names 344 gardens in the city | sourced | "Istanbul's Bostans", researchgate 261807366; Koc University, ANAMED | summary | 10 |
+| 18 | In 1453 the besiegers dug mines under the land wall and the defenders dug against them, from 16 to 25 May; many of the miners came from Novo Brdo, and Johannes Grant led the defenders; none of the mines succeeded | sourced | Wikipedia, Johannes Grant and Fall of Constantinople | page (Fall of Constantinople) | 10. The two tunnels that meet without a fight, the two picks and the bed left bare: ours |
+| 19 | Day and night had twice twelve hours, counted from sunset: at sunset it was twelve, and clocks were set anew each day | sourced | Wikipedia, Dar al-Muwaqqit; *Alla Turca Time* | page (Dar al-Muwaqqit) | 11. A gate that shuts at twelve, and its notch for the shadow: ours |
+| 20 | Clockmakers from Geneva and elsewhere lived in Galata in the 17th century | sourced | study of the Geneva clockmakers of Istanbul, 1600 to 1763, researchgate 381241494 | summary | 11 |
+| 21 | Wrestlers fought in olive oil; Evliya Celebi names two wrestlers' lodges in Istanbul. That the meadow of the forty springs goes back to the 14th century is legend, and one study puts the festival as we know it late in the 19th | sourced | worldcrunch.com on oil wrestling; academia.edu 41667555 | summary | 2. **So the meadow has no famous name in the text** |
+| 22 | Bursa has baths fed by hot springs; the Yeni Kaplica dates from the 1550s. Attendants scrub with a rough mitt and knead the bather | sourced (baths), general (the mitt in the 17th century) | Frommer's, Bursa; hotspringsguides.com; Wikipedia, Hammam | page (Hammam), summary (the rest) | 12 |
+| 23 | The tithe is taken in kind, one measure in ten, at the mill; a second rim on the tub | general (tithe in kind), ours (the rim) | - | - | 3 |
+| 24 | Carp in the cistern today and then; an upside-down Medusa under a column. The heads known today were uncovered when the great cistern was cleared in the 1980s. That one lies in this smaller cistern is ours | general | - | - | 9 |
+| 25 | Pine resin in a wrestler's oil, and that one can hear it | ours | - | - | 2 |
+
+**Left out for lack of a source:** the stork hospital as a thing of 1650; the kites fed in the air (told by Wratislaw, but he is for the city, not the road); the garden dung; Yalova as a spa in the 17th century.

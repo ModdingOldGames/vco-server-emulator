@@ -525,8 +525,8 @@ public sealed partial class ClientSession
             StuntRefusal(StuntSceneRefusal(definition));
             return;
         }
-        // Shooting's special skills work with a pistol in the off hand too (ClientSession.DualWield.cs)
-        bool offHand = definition.FightSkill == Shooting && FightingSkill() != Shooting && OffHandWeapon != null;
+        // the special skills of the off-hand weapon work too (ClientSession.DualWield.cs)
+        bool offHand = OffHandWeapon != null && definition.FightSkill == OffHandSkill && FightingSkill() != OffHandSkill;
         if (offHand && Broken(OffHandWeapon!))
         {
             StuntRefusal($"The {Context.Data.NameOf(OffHandWeapon!.Name)} in your off hand is broken.");
@@ -555,8 +555,9 @@ public sealed partial class ClientSession
             return;
         }
         if (!(offHand ? WithOffHand(() => PerformStunt(definition, entry.Level, itemView, itemIndex)) : PerformStunt(definition, entry.Level, itemView, itemIndex))) return;
-        if (offHand && definition.Key != "US_SHOT4") OffHandStuntCostsSwing(); // the stance fires nothing
+        if (offHand && definition.Key is not ("US_SHOT4" or "US_SWORD3" or "US_FALCHION3" or "US_FALCHION4" or "US_AXE3")) OffHandStuntCostsSwing(); // a stance strikes nothing
 
+        if (!AtSea && definition.FightSkill.Length > 0) DrawWeapons(); // a stance too
         SetSp(Sp - definition.SpCost);
         int wait = definition.CooldownAt(entry.Level);
         _skillReady[entry.Key] = GameClock.UtcNow.AddSeconds(wait);

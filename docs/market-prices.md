@@ -27,7 +27,8 @@ Each trade keeps time, article, amount, unit price, scene (0 = auction house), s
 At most 3000 raw trades are kept (the "latest trades" list). The chart history is aggregated per article: hourly buckets for
 48 hours, then 6-hour buckets, kept 31 days [server]. A bucket holds trades, pieces, silver, low, high and the sell / buy
 offer samples taken in it. Everything is saved to `market.json` next to `systems070.json` with the systems save
-(`Systems070Directory.Save` / `Flush`), written atomically.
+(`Systems070Directory.Save` / `Flush`): the text is made under the world lock with the characters', the file written after the
+lock is free, in the same save list.
 
 Trade goods (item type 14, the cargo bought from and sold to port traders) are left out everywhere: they cannot change
 hands between players, so `MarketLedger.Record` ignores them, the update tick skips them, the window's search does not
@@ -132,9 +133,9 @@ Mail parcels and quest rewards show no item tips in the client yet, so they have
 One copy of an article can be worth more or less than a plain new one. What 0.70 gives a copy of its own (code:
 `Economy/ItemQuality.cs`, `MarketLedger.ValueOf`):
 
-- **Crafted bonus** (`ItemStack.Bonus`): a crafter above the recipe's level may roll extra points on the product's main stat,
+- **Crafted bonus** (`ItemStack.Bonus`): every piece made has at least one extra point, and a crafter above the recipe's level may roll more, on the product's main stat,
   attack (AddAT) on weapons, defence (AddDF) on clothes and hats; the crafting result reads "Fine work: attack +N"
-  (ClientSession.Crafting, RecipeRules: a point per 3 levels over the recipe, at most 20). Bots that craft gear roll the
+  (ClientSession.Crafting, rules.json `Economy.FineWork`: chance and most possible grow with the lead over the recipe, at most 15 % of the piece's own value). Bots that craft gear roll the
   same bonus (`ItemQuality.RollCraftBonus`).
 - **Wear** (`ItemStack.Wear`, `MaxLoss`): durability used up or lost for good to repairs.
 - **Not in 0.70:** no workmanship grades or name prefixes on crafted copies (the result names only the bonus), no gems or

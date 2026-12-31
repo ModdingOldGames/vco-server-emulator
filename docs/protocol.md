@@ -242,16 +242,17 @@ properties are unsigned on the wire; the server writes negative values as their 
   turn are two axes with inertia, each approaching its order exponentially (95 % of the way in
   `World.ShipAccelerationSeconds` (4) / `World.ShipTurnAccelerationSeconds` (1.2), dying away in
   `World.ShipDecelerationSeconds` (3) / `World.ShipTurnDecelerationSeconds` (0.9) when nothing is ordered); the helm is
-  scaled by how far off course the bow is and centred once the predicted remaining swing covers the angle to go; a hard
-  turn is sailed at half speed; the sails are let fly when the braking distance meets the distance to go and she glides
+  hard over until the last degrees, eased there and centred once the predicted remaining swing covers the angle to go; the
+  ship keeps her speed in a turn (BBO: 1,004 samples); the wind is part of the plan of every chord; the sails are let fly when the braking distance meets the distance to go and she glides
   in at 20 %. Chords last at most 0.4 s / 10 degrees of swing while turning or changing speed; straight legs at a steady
   speed are one chord. Each chord carries start heading, end heading (tangents), turn = the bow's mean swing rate over the
-  chord with the sign of its side (0 on a straight chord; never above the ship's rate) and its average speed, so the
+  chord with the sign of its side (0 on a straight chord; never above the ship's rate, or twice it at walking pace beside land in peace, `World.ShipHarbourTurn`) and its average speed, so the
   client's swing ends with the chord.
 - The next chord goes out 0.1 s before the current one ends and starts when it ends, so neither client stops between
   chords; the server's dead reckoning (`Mover`) is the same chain, so arrival, sea exits, link reach, collision and
   combat use the drawn track. Every chord is checked against the sea mask (line of sight); a plan that leaves it is
-  retried with 2x and 4x the rate (tighter circles) and else sailed as the old straight legs.
+  retried with less way on (1/2, 1/4, 1/10, 1/25 of the speed: smaller circles at the same rate of turn) and else sailed as
+  the old straight legs. Up to 2026-12-28 it was retried with 2x and 4x the rate: ships spun near every coast.
 - On the world map, all ships sail straight legs with immediate heading changes. The shared conversion from normal
   cruise to map units per second uses `World.WorldMapPlayerSpeedPercent` and `WorldMapSpeed`.
 
@@ -303,7 +304,7 @@ Legend. C#: **impl** = registered handler; **stub** = handler only sends a "not 
 | `3DCS` | (any) | **[RE]** Sent by DSceneMan when the object named by the last `3DCO` leaves the scene ("combat target gone") | impl (`StopAutoAttack`) **[0x10-only]** | handled (no-op) |
 | `Stop` / `StopMove` | — | Cancel interaction and stop | absent | handled (not in commands.json, so 0x10-only) |
 | `AdjShipSpeed` | `<fraction>` (float) | Set sail/ship speed fraction | impl | handled |
-| `AutoDrive` | `[1\|0]` | Toggle autopilot (`AutoDrive` property) | impl **[0x10-only]** | handled |
+| `AutoDrive` | `[1\|0]` | 1 sets sail: the ship goes on along her bow until 0 casts anchor or land lies ahead (`AutoDrive` property) | impl **[0x10-only]** | handled |
 | `GoHome` | — | Return to start scene (unless scene locked) | impl **[0x10-only]** | handled |
 | `DoAction` | `<actionName>` | Play emote/action by name (window/Action.ini names: `wave_1`, `salute`, ...) | impl: name -> ActGroup.ini [0] animation (`wave_1` -> `wave0_1`) -> code -> [prior] index, broadcast as 0x11 | handled |
 | `DoAction smoke` | - | OpenVCO's own emote: takes out a pipe, or puts it away. No 0x11: the state is the property `Smoking` (U8, last in the table; 0 no, 1 bent, 2 straight pipe, 3 chibouk, 4 kiseru, 5 carved), sent to the player and all around and part of what a late arrival gets. Ends with any move, action, blow, NPC dialogue, stall or scene change, not with chat; refused at sea, in a fight or dead | sent only by our client; older clients and the 0.70 client ignore the property |
@@ -337,6 +338,7 @@ Legend. C#: **impl** = registered handler; **stub** = handler only sends a "not 
 | `Buy` | `<view> <index> <count>` | Buy from shop / shipyard / booth | impl | handled |
 | `RemoveItem` | `<view> <index>` | Discard bag item | impl | handled |
 | `MoveBagItem` | `<view> <from> <to> <article key>` | OpenVCO only: an article to another slot of its page (bag tabs 1..3, ship pages 6 / 7): empty slot = move, same plain article = one stack, another = the two change places. Refused while the slot is on the cursor, in a trade, on the stall or in the auction's sale slot; ignored when the slot holds another article by then | impl | - |
+| `FitShipCell` | `<view> <index> <cell> <article key>` | OpenVCO only: an article dropped on a cell of the ship window (view 10). From a bag or ship page it is fitted as by a right-click; a thrower, net or mines go into the auxiliary cell (7-9) they were dropped on, also from another of the three (view 10): two full cells change places. In port only; ignored when the slot holds another article by then | impl | - |
 | `TakeUp` | `<view> <index> <count>` | Pick item onto cursor; warehouse view = withdraw | impl | handled |
 | `Unlay` | `<slot>` | Unequip slot | impl | handled |
 | `Chuck` | — | Drop/clear cursor item | impl | handled |
@@ -392,6 +394,7 @@ land attack on F1, page 2 at sea with the sea attack on F1).
 | `NextAmmo` | `L\|R <ammoIndex>` | Pick ammunition per broadside | impl | handled |
 | `FleetList` | - | Ask for the list of the own ships (`scFleetList`, mode `own`; OpenVCO addition) | impl | - |
 | `SellShip` | `<serial> <index>` | Sell a docked ship at the Shipyard Boss, from the `scFleetList` of that serial (OpenVCO addition) | impl | - |
+| `TakeShipGear` | `<serial> <index> <cell> <name>` | Bring a piece from a ship docked in this port to the ship in use, from the `scFleetList` of that serial; the cell as in view 10, thrower 7, net 8, mines 9 (OpenVCO addition) | impl | - |
 
 ### Social
 
@@ -521,6 +524,32 @@ land attack on F1, page 2 at sea with the sea attack on F1).
 | `PetWindow` | — | open dlgPet and send the roster even when empty | impl | absent |
 | `PetRoster` | `list [id/land/sea]`, `add <bag slot> [key]` or `<action> <id> [arguments]` | OpenVCO roster. Actions include call, take, rename, recover, use, order, skill, forget, off, put and get. | impl | absent |
 
+### Pack animals (OpenVCO only)
+
+Rules and design: [design/packanimal.md](design/packanimal.md). Code: `ClientSession.PackTrain.cs`. The article's key goes with every
+request, so one that comes too late moves nothing.
+
+| Command | Meaning |
+|---|---|
+| `PackTrain stable` | asks for the Stable Keeper's list again (near one only, as the next line) |
+| `PackTrain buy/choose/sell <animal>` | `donkey`, `mule` or `horse` |
+| `PackTrain call` | it walks with you, or waits out of sight |
+| `PackTrain name <text>`, `PackTrain finds <0/1>` | its name; whether finds go on it when the bag is full |
+| `PackTrain wear <view> <slot>`, `PackTrain unwear <place>` | packs: place 1 saddle, 2 side packs, 3 top roll |
+| `PackTrain put <view> <slot> <amount> <key>` | from the bag onto the animal |
+| `PackTrain take <slot> <amount> <key>`, `throw <slot> <amount> <key>`, `move <from> <to> <key>` | its goods |
+
+The goods are item view 31, the packs it wears are view 32. The server's lines have fields split on 0x08:
+
+| Line | Fields |
+|---|---|
+| `scPackTrain` | animal (empty: none), name, out, finds, lent, slots, load, most load, owned animals with commas |
+| `scPackStable` | best skill level, then for each animal `key,price,skill,slots,load,best grade,owned,active,sale price` |
+| `scPackShow`; object = its owner | animal, name, saddle, side packs, top roll (article keys), and at a stop of an expedition where it stands ("x,y,z,degrees", height is y; empty = it walks behind its owner). To everybody who sees the owner |
+| `scPackHide`; object = its owner | sent away, or its owner went to sea or indoors |
+
+The client draws the animal on its owner's trail. There is no message for its movement.
+
 ### PvP and exploration (server-defined words; the beta's own UI words for these are not established)
 
 See [pvp.md](pvp.md) for the rules.
@@ -530,6 +559,7 @@ See [pvp.md](pvp.md) for the rules.
 | `PKSwitch` | `[0\|1]` (none: toggle) | PK switch (property `PKEnable`, the client's PK state icon) | impl **[0x10-only]** | absent |
 | `Duel` | `<name>` | Challenge a player: he gets `ShowQBox <text>\bDuelAnswer 1\bDuelAnswer 0` | impl **[0x10-only]** | absent |
 | `DuelAnswer` | `0\|1` | Accept/decline the open challenge | impl **[0x10-only]** | absent |
+| `PayAnswer` | `0\|1 <number>` | No/yes to a price (`ShowQBox <text>\bPayAnswer 1 <number>\bPayAnswer 0 <number>`): Goree's door, Honor Arena, colony siege, founding a fleet, a task that takes 100,000 silver or more at the hand-in, an auction purchase of 100,000 or more in all. Only the newest number counts, and only once [server] | impl | absent |
 | `OfferReward` | `<name> <silver>` | Put a reward on a player's head (paid to his killer) | impl **[0x10-only]** | absent |
 | `PvpStatus` | — | PK switch, notoriety, kills, deaths, reward, prison term, PK allowed here | impl **[0x10-only]** | absent |
 | `Explore` / `explore` | `[sailors]` | Send sailors to explore around the ship (discovery spots) | impl **[0x10-only]** | absent |
@@ -644,7 +674,7 @@ Paths: C# files are under `vco-server-emulator/src/VoyageCentury.Core/` (`Sessio
 | `LogoutTimer` | `LogoutTimer <seconds>` | Start logout countdown | C#: `Sessions/ClientSession.Team.cs`. C++: `game/commands.cpp` (`LogoutTimer 5`) |
 | `LogoutOK` | `LogoutOK` | Logout complete | C#: `ClientSession.Team.cs`. C++: `game/inventory.cpp` |
 | `LogoutCancel` | `LogoutCancel` | Logout cancelled | C#: `ClientSession.Team.cs`. C++: `game/commands.cpp` |
-| `UpdatePlayerInfo` | `UpdatePlayerInfo <tok name> <photo> <tok rank> <tok totalSkill> <tok nationality>` | Profile reply to `GetPlayerInfo` (unknown player: `0 - - -`) | C#: `ClientSession.Team.cs`. C++: `protocol/social_packets.cpp` ← `social/chat.cpp` |
+| `UpdatePlayerInfo` | `UpdatePlayerInfo <tok name> <photo> <tok rank> <tok totalSkill> <tok nationality> [<tok profession> <workLevel> <achievements>]` | Profile reply to `GetPlayerInfo` (unknown player: `0 - - -`) | C#: `ClientSession.Team.cs`. C++: `protocol/social_packets.cpp` ← `social/chat.cpp` |
 | `c` | `c <channel> <tok sender> <tok title> <line text>` | Channel chat line. Channels: 1 team, 2 city, 4 public, 5 private, 6 guild, 7 guild notice, 8 dept, 9 dept notice, 10 blessing | C#: `UiPackets.ChannelChat` ← `ClientSession.Team.cs` (`SendChannelChat`, used by `TeamDirectory.cs`, `GuildDirectory.cs`). C++: `protocol/social_packets.cpp` ← `social/chat.cpp`, `social/guild_options.cpp` |
 | `c 0` | `c 0 <tok receiver> <line text>` | Whisper echo to the sender | C#: `UiPackets.WhisperEcho` ← `ClientSession.Team.cs`. C++: `social/chat.cpp` |
 
@@ -717,10 +747,17 @@ OpenVCO's conversation window. The client says once per session, with a 0x0b tex
 `NpcPage Page <offset> <length> <base64>` (JSON in pieces, as the other JSON scripts), then the ordinary 0x16 message with
 the same answers. A client that never says `Talk window new` gets only the 0x16 message. C#: `ClientSession.TalkPage.cs`.
 
-JSON fields: `Serial`, `Npc`, `Kind` (`talk`, `tasks`, `offer`, `running`, `accepted`, `reward`, `done`, `services`), `Back` (the option Esc sends),
+JSON fields: `Serial`, `Npc`, `Kind` (`talk`, `tasks`, `offer`, `running`, `accepted`, `reward`, `done`, `services`, `overland`), `Back` (the option Esc sends),
 `Heading`, `Speech`, `Quest`, `FactsTitle` + `Facts` (table rows), `Needs` (requirements with have / want), `Rewards` (texts),
 `Articles` (item, amount, one of a choice or not, why it suits, tooltip properties), `Notes`, `Warning`, `Answers` (option, mark,
 text, note, why it is closed). Options 694 and 695 lead back to the first page and to the next one.
+
+Pages of an overland expedition (Waymaster, Packmaster, the people of a stop; `ClientSession.Overland.cs`) use the options 19000-19023:
+two sets of twelve that take turns, so a late click on the last page chooses nothing on this one. `Note` holds the chance of a check
+exactly as it is rolled. `Mark` of a way is its kind: `fight`, `people`, `find`, `riddle`, `rest`, `camp`, `last` or `unknown`. A thing of the
+map is used like a thing of a room (`/room use <thing>`); its page comes under the Packmaster's number with the stop's name as `Heading`.
+`Here` says that a page belongs to the spot where the captain stands and not to its speaker (a thing, or somebody farther off than one talks):
+the client keeps it open while he stays there, and the server takes the answer within four metres of that spot.
 
 `Talk reward <serial> <quest> <article>` hands a finished task in with the article the player chose. The server accepts it only
 for the page it sent last, for a task that is ready with this NPC and for an article of that task's choice, and once. The classic
@@ -739,6 +776,16 @@ The in-game Codex asks the server for its pages, so it works against any server,
 | (any, while the index is built) | `CodexBusy` | the index is built in the background on first use (a few seconds); the client asks again |
 
 A block is `{T, Text, Value, Mark, Rows, Go}`: `T` is `h1 h2 h3 p li kv quote shot code table go rule`. `Text` carries inline markup: `**bold**`, `*italic*`, `\`code\`` and links `[[kind:id|label]]` (only to entries this world shows; others are plain text). `kv` is a label (`Text`) and value (`Value`), `li` has its marker in `Mark` (`""` bullet, `"1."` numbered), `shot` a caption (`Text`) and picture file (`Value`), `table` its `Rows[].Cells[]` (first row = header). A `go` block's `Go` names a destination for autonavigation: `{Name, Id, Scene, X, Z, Spots[]}` - an NPC (`Id` > 0), a point (`Scene`, `X`, `Z`) or creature spawns (`Spots[]` of `{Id, Scene, Name, X, Z, Encounter}`).
+
+The Voyage Log's Achievements page (OpenVCO; docs/design/achievements.md) uses the same pieces (`VoyageLog <kind> <offset> <length> <piece>`, base64 JSON):
+
+| Request | Reply kind | Content |
+|---|---|---|
+| `VoyageLog achievements` | `Achievements` | `Done Total Exp Silver`, `Categories[]` of `{Key Title Photo Done Total}`, `Rows[]`: the five open steps closest to done |
+| `VoyageLog deeds <category>` | `Deeds` | `Key Title Done Total Rows[]`: of each line the steps done and the next one |
+| (sent by the server) | `Achieved` | the notice: `Old Count Exp Silver Rows[]`; `Old` = the one credit of an old save, without rows |
+
+A row is `{Id Name Step Photo Text Have Goal Best Exp Silver Done Old Day Big Holders Captains}`; `Step` 0 = a line of one step, `Text` "?" and `Goal` 0 = a hidden condition; `Best` = `grade`, `rank`, `level` or `maneuverability` when `Have` is the best so far and no count, else empty. Bots alone get the script `BigDeed <tok who> <tok achievement>`.
 
 The Voyage Log mission JSON (`VoyageLog Missions`) carries `Codex` (guide id, empty when none) and `CodexTitle` for the low-level quests that point to a guide (`CodexQuestLinks`).
 
@@ -759,10 +806,9 @@ The Voyage Log mission JSON (`VoyageLog Missions`) carries `Codex` (guide id, em
 | `MakingItemTimer` | `MakingItemTimer <ms>` (0 = stop) | Crafting progress bar | C#: `ClientSession.Crafting.cs`. C++: `game/crafting.cpp` |
 | `MakingItemOK` | `MakingItemOK <recipe>` | Crafting succeeded | same as above |
 | `MakingItemFailed` | `MakingItemFailed <recipe>` | Crafting failed | same as above |
-| `Workshop` | `Workshop <List\|Recipe> <offset> <length> <piece>`: JSON in base64 pieces, as `Codex`. `Soon` in a recipe: the places are still being looked up, ask again | OpenVCO: answer to `Workshop` | C#: `ClientSession.Workshop.cs` |
+| `Workshop` | `Workshop <List\|Recipe> <offset> <length> <piece>`: JSON in base64 pieces, as `Codex`. `Soon` in a recipe: the places are still being looked up, ask again. `Fine` and `FineMost`: chance in percent of more than +1 and the most possible, 0 for articles without such points | OpenVCO: answer to `Workshop` | C#: `ClientSession.Workshop.cs` |
 | `scCraftExp` | `scCraftExp <amount>` | OpenVCO: skill EXP of the piece whose result follows. Only to a client that asked for `Workshop` | same as above |
-| `scCraftEnd` | `scCraftEnd <skill\|drawing\|tool\|weak\|sp\|material\|bag>` | OpenVCO: why the piece was refused. Only to such a client | same as above |
-| `scCraftAttack` | `scCraftAttack` | OpenVCO: hit while making something; the work goes on. Only to such a client | same as above |
+| `scCraftEnd` | `scCraftEnd <skill\|drawing\|tool\|weak\|sp\|material\|bag\|fight\|busy\|dead>` | OpenVCO: why the piece was refused, or (`fight`, `busy`) broken off without loss. Only to such a client | same as above |
 
 ### Mail
 
@@ -788,7 +834,8 @@ The Voyage Log mission JSON (`VoyageLog Missions`) carries `Codex` (guide id, em
 | `UpdateTaskState` | `UpdateTaskState <row> <amount>` | Quest progress notice | C#: `ClientSession.Quests.cs`. C++: `game/quests.cpp` |
 | `OpenPetWnd` | `OpenPetWnd`; object = pet object | Open pet window | C#: `ClientSession.Pets.cs`. C++: `game/pet_projection.cpp` |
 | `scPetRoster` | 0x08-separated capacity, selected ID, summoned ID and rows of `id,sea,photo,level,quality,name` | Roster snapshot, followed by selected pet details if present | C# `ClientSession.SendPetRoster` |
-| `scFleetList` | 0x08-separated: `serial,mode,places,port`, then a row a ship `index,model,photo,tier,active,here,hull,max,sail,max,load,max,cannons,move,fight,structure,sale price,refusal,port,type,colour,sail cloth,name`; mode `own`, `dock` or `sell`; refusal `active`, `last`, `port`, `guns`, `purse`, `yard` or empty | The captain's whole fleet (server verb, OpenVCO addition) | C#: `ClientSession.ShipSale.cs` |
+| `scFleetList` | 0x08-separated: `serial,mode,places,port`, then a row a ship `index,model,photo,tier,active,here,hull,max,sail,max,load,max,cannons,move,fight,structure,sale price,refusal,port,type,colour,sail cloth,name`; mode `own`, `dock` or `sell`; refusal `active`, `last`, `port`, `guns`, `gear`, `purse`, `yard` or empty | The captain's whole fleet (server verb, OpenVCO addition) | C#: `ClientSession.ShipSale.cs` |
+| `ShipGear` | `Ships <offset> <length> <base64 piece>` of the JSON `{Serial, Ships: [{Index, Figurehead, Armour, Pieces: [{Cell, Name, Props}]}]}`; sent before `scFleetList` with the same serial; models of figurehead and armour, every piece in her cells with its item properties, cannons in 4 and 5 | What each ship of the fleet carries (server verb, OpenVCO addition) | C#: `ClientSession.ShipGear.cs` |
 | `scPetInfo` | fields split on 0x08: name, species, level, exp, next, hp, maxhp, satiation, health, loyalty, load, minutes, at, df, hit, dodge, 5 growths, state, bag slots, 3 recover thresholds, skills `key:name\|...`, gear `cell:item:photo\|...`, bag `slot:item:photo:amount\|...`, states, cooldowns, photo, pet ID, model, tier, sea flag, revealed flag | dlgPet data (server verb) | C#: `ClientSession.SendPetInfo` |
 | `scUseTarget` | `scUseTarget <view> <index> <photo>` | the item wants a target: cursor = item icon, the click sends `UseTo` (server verb) | C#: `ClientSession.PetTaming.cs` |
 | `scPetCatch` / `scPetCatchEnd` | `scPetCatch <seconds> <species>`; object = the animal | taming cast bar (server verbs) | same |
@@ -803,7 +850,7 @@ The Voyage Log mission JSON (`VoyageLog Missions`) carries `Codex` (guide id, em
 | `ShowFireSailor` | `ShowFireSailor <currentSailors>` | Open dismiss-sailors dialog | C#: `ClientSession.Shipyard.cs`. C++: `game/ship_services.cpp` |
 | `ShowRenameShip` | `ShowRenameShip <cmd> <tok prompt>` (`RenameShip Pleasenametheship:`) | Rename input box | C#: `ClientSession.Shipyard.cs`. C++: `game/shipyard_menu.cpp` |
 | `ShowShipDye` | `ShowShipDye` | Open dye window | C#: `ClientSession.Fleet.cs`. C++: `game/fleet_dye.cpp` |
-| `ShowRebuildShip` | `ShowRebuildShip` | Open rebuild window | C#: `ClientSession.Fleet.cs`. C++: `game/fleet_rebuild.cpp` |
+| `ShowRebuildShip` | `ShowRebuildShip <level> <next, 0 = none> <here 0\|1> <tok ports,comma> <more ports> <minutes,comma>` | Open rebuild window: view 28 holds every ship the yard rebuilds; the ports are the nearest yards for the next level by sailing time when this one does not do it ("-" else), with the minutes to each (0 = not known) | C#: `ClientSession.Fleet.cs`. C++: `game/fleet_rebuild.cpp` |
 | `RebuildShipEffect` | `RebuildShipEffect Hull <d> Sail <d> Cannon <d> Load <d>` | Rebuild preview deltas (reply to `QueryRebuildShip`) | same |
 | `RebuildShipResult` | `RebuildShipResult <close 0\|1> <tok message>` | Rebuild outcome | same |
 
@@ -1028,6 +1075,10 @@ Same verbs, object id 0, key = column 0 (table 12: key column 7). Layouts and tr
 | `scShipMatchInfo <state 0-2> <seconds>`, `scShipMatchStart`, `scShipMatchArrive <lane>` | dlgSailorBar boat race | closed / support page / race page; race start; winner |
 | item view 33 (`FindSellItem`/`FindBuyItem`) | dlgFindBooth gridGoods | items with StallPlayerName, StallPlayerPosX/Z, Amount, AmountStall, ShowPrice |
 | `_Ask*List` | dlgCelebrityList | after the client table Top10List |
+
+Quest_Offers (0x22, id 40; OpenVCO, older clients and 0.70 ignore it): Npc, Quest, State (U32), Name (String), Option (U32: the number
+of the task's answer in that NPC's dialogue, 0 none; last, added 2026-12-30: clients read columns by position and an older one stops
+before it, a newer one takes a missing column as 0 and goes by the title). It names the NPCs that have a task to give or to hand in.
 
 Client tables (0x22) added by the server: OneKeySuit (id 31, 11 String cells, rows = suits 0-2), Top10List (id 32:
 Rank, Name, Low, High) and, only for clients that open our own rooms, Room_States (id 44: Name, Value; the states of the room

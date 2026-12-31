@@ -9,7 +9,8 @@ namespace VoyageCentury.Core.Sessions;
 /// [high]: "野生植物会在城市郊外随机产生，时间和具体地点不固定，需要时常的收集" (wild plants appear at random in the city suburbs,
 /// at no fixed time or place, so they must be gathered regularly) and "左键点击后，可以摘得种子和农作物" (a left click picks its
 /// seeds and crops). So a plant that has been picked is gone; after a while it grows again somewhere else in the district.
-/// How long it stays away and how often the crop comes with the seed are not given [estimate: 3-6 minutes, half the picks].
+/// BBO live: all 29 picks gave both, 1-4 crops and 1-2 seeds, at any Planting level, with no work EXP (docs/bbo-ingest-1229.md);
+/// ours gives one of each. How long it stays away is not given [estimate: 3-6 minutes].
 /// Per server, in memory (the plants stand again after a restart) [server].
 /// </summary>
 public sealed class WildPlants
@@ -17,8 +18,9 @@ public sealed class WildPlants
     /// <summary>A picked plant grows again after RespawnMinSeconds-RespawnMaxSeconds [estimate].</summary>
     public static int RespawnMinSeconds { get; set; } = 180;
     public static int RespawnMaxSeconds { get; set; } = 360;
-    /// <summary>Chance that a pick also gives one of the plant's crops besides its seed ("seeds and crops") [estimate].</summary>
-    public static int CropChancePercent { get; set; } = 50;
+    /// <summary>What a pick gives, always both [bbo-live: 29 of 29; the numbers there were 1-4 and 1-2, a small sample].</summary>
+    public const int CropsPerPick = 1;
+    public const int SeedsPerPick = 1;
 
     private static readonly ConditionalWeakTable<ServerContext, WildPlants> Directories = new();
     private readonly ServerContext _context;

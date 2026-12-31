@@ -1,0 +1,50 @@
+[
+  {
+    "Name": "OVR13912",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 170208,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 35,
+    "Ingredients": [
+      {
+        "Name": "IDName00003418",
+        "Amount": 2,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003440",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR13904",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): tangerine peel tea of Jejudo"
+  },
+  {
+    "Name": "OVR13913",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 170301,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 35,
+    "Ingredients": [
+      {
+        "Name": "IDName00003411",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003422",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR13905",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): diver's porridge of Jejudo"
+  }
+]

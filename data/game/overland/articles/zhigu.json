@@ -1,0 +1,160 @@
+{
+  "Articles": {
+    "OVR14101": {
+      "Name": "The Canal Hook",
+      "Like": "IDName00000471",
+      "Note": "A hook for pulling boats closer, and a blade for the ones that ought to stay away. The red's worn off where the hands slide. There's a ferry tally nailed to the shaft, and it's still valid.",
+      "Set": {
+        "NeedSkillLevel": 94,
+        "Binding": 1,
+        "AddAT": 290,
+        "AddDamagePercent": 2,
+        "AddHitRatio": 50,
+        "AddMaxHP": 500
+      }
+    },
+    "OVR14102": {
+      "Name": "The Block Cutter's Knife",
+      "Like": "IDName00000492",
+      "Note": "For pear wood, and for backgrounds. Whatever's to stay white has to go. It's got lamp oil in the grain of its handle, more than it needs.",
+      "Set": {
+        "NeedSkillLevel": 94,
+        "Binding": 1,
+        "AddAT": 264,
+        "AddCritical": 3,
+        "AddHitRatio": 50,
+        "AddMaxHP": 500
+      }
+    },
+    "OVR14103": {
+      "Name": "The Colour Printer's Coat",
+      "Like": "IDName00000739",
+      "Note": "It was grey once. Then came the yellow, the red and the blue, one after the other. At the left elbow it's green, and that wasn't planned.",
+      "Set": {
+        "NeedSkillLevel": 94,
+        "Binding": 1,
+        "AddDF": 204,
+        "AddDodgeRatio": 51,
+        "AddMaxHP": 470,
+        "AddAT": 11
+      }
+    },
+    "OVR14104": {
+      "Name": "The Boat Hauler's Hat",
+      "Like": "OVR472",
+      "Note": "Straw, bent down in front, because one looks at the path and not at the sky. There's a groove in the brim from nineteen years of the same rope.",
+      "Set": {
+        "NeedSkillLevel": 94,
+        "Binding": 1,
+        "AddDF": 53,
+        "AddMaxHP": 525
+      }
+    },
+    "OVR14106": {
+      "Name": "Recipe: Colours for New Year",
+      "Photo": 190130,
+      "Price": 2600,
+      "Note": "Red, yellow, blue. It says: that's enough. The rest comes by itself, if one isn't too careful at the edges.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14107": {
+      "Name": "Recipe: Salted Duck",
+      "Photo": 190130,
+      "Price": 2600,
+      "Note": "One duck, and as much salt as one thinks is far too much. Then the same again. Hang it high. Higher than that.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14110": {
+      "Name": "Cake of Canal Blue",
+      "Photo": 170301,
+      "Price": 90,
+      "Note": "Pressed from the dyers' vats, and dry as chalk. One can taste it in tea. Somebody has.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14111": {
+      "Name": "Bag of Coast Salt",
+      "Photo": 192326,
+      "Price": 60,
+      "Note": "Raked together, white and rather coarse. In one corner there's half a letter, from the stamp. In the other there's half a paw.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14112": {
+      "Name": "Sheet of Print Paper",
+      "Photo": 190129,
+      "Price": 110,
+      "Note": "Thin and soft, and cut for one half of a gate. It lies in the pack beside its neighbour, and they get on.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14113": {
+      "Name": "Fat Duck",
+      "Photo": 191402,
+      "Price": 130,
+      "Note": "Plucked, and ready for the salt. It weighs more than one thinks, and one thinks of it often.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14114": {
+      "Name": "Colours for New Year",
+      "Photo": 190835,
+      "Price": 430,
+      "Note": "Three small pots, tied together: red, yellow and blue. With these one can make a fat child, a carp, and most of what's in between.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14115": {
+      "Name": "Salted Duck",
+      "Photo": 191720,
+      "Price": 235,
+      "Heal": 1880,
+      "Note": "It has to lie in water overnight. In the morning the water's salty, and so's the duck.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

@@ -16,8 +16,8 @@ namespace OpenVCO.Formats.Audio
         /// at both ends). They keep their plain loop.</summary>
         static readonly HashSet<string> Plain = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "SE4012", "SE4066" };
         /// <summary>Steady noises which soundlist.ini plays once with a pause, so that they break in and off: the murmur of a crowd
-        /// and running water.</summary>
-        static readonly HashSet<string> Paused = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "SE4011", "SE4048" };
+        /// and running water; and the rush of the sea under a sailing ship ("sailing at sea", 2.5 s).</summary>
+        static readonly HashSet<string> Paused = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "SE4011", "SE4048", "SE5255" };
 
         /// <summary>Is this entry of soundlist.ini played as a bed? loop: it is marked so there.</summary>
         public static bool Wanted(string id, bool loop) => id != null && (loop ? !Plain.Contains(id) : Paused.Contains(id));

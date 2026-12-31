@@ -1,0 +1,2437 @@
+{
+  "Key": "oslo",
+  "Name": "The Forests and Fells behind Oslo",
+  "Region": "d",
+  "Level": 54,
+  "Waymaster": {
+    "Name": "Mistress Ragnhild",
+    "Model": 3201037,
+    "Scene": 1001001,
+    "X": -109.64,
+    "Y": 14.21,
+    "Z": 53.44,
+    "Facing": 0,
+    "Greeting": "There are four seasons out there: too much snow, too much water, too many gnats, and the one we're having now. I can get you through any of them.",
+    "Rules": [
+      "Aslak drives the loads. After every stop he'll ask you: on, or home? What you've earned by then is paid out, whichever you say.",
+      "Where the way forks, he'll tell you what's said about both sides. He always thinks the other one would have been worse.",
+      "If there's a number beside an answer, that's how often it comes off. Up there people don't say \"certainly\". They say \"six times out of ten\", and look at the sky.",
+      "If nobody's left standing, he brings you home on the sledge, and that road is over. The sledge has room for everybody. We measured.",
+      "And the same first mile again teaches you a quarter of what it did, until you've been to the end of a road. After that it all counts again."
+    ]
+  },
+  "Packmaster": {
+    "Name": "Aslak",
+    "Model": 3201012,
+    "Greeting": "The runners are waxed. It could be worse. Shall we?"
+  },
+  "Pieces": [
+    {
+      "Item": "OVR11501",
+      "Kind": "weapon",
+      "From": "the timber slide"
+    },
+    {
+      "Item": "OVR11502",
+      "Kind": "weapon",
+      "From": "the smugglers' road"
+    },
+    {
+      "Item": "OVR11503",
+      "Kind": "clothes",
+      "From": "the farms under the fell"
+    },
+    {
+      "Item": "OVR11504",
+      "Kind": "hat",
+      "From": "the silver mines"
+    },
+    {
+      "Item": "OVR11505",
+      "Kind": "recipe",
+      "From": "the summer dairies"
+    },
+    {
+      "Item": "OVR11506",
+      "Kind": "recipe",
+      "From": "the tar kilns"
+    }
+  ],
+  "Goods": [],
+  "Stops": [
+    {
+      "Key": "oslo-slide",
+      "Name": "Stand Clear Below",
+      "Kind": "fight",
+      "Twist": "the next log lies ready at the top, and the man up there lets it go when he hears the horn once; two short calls bring him down with his brothers instead",
+      "Map": 1992501,
+      "Landform": "foot of a timber slide",
+      "Hearsay": "There's a gutter down the mountain, made of tree trunks. More trunks come down it, a good deal faster than we'd like. A boy with a horn says when.",
+      "Piece": "OVR11501",
+      "Arrive": "New timber, and strangers loading it. - He looks up the slope, and moves the horse three steps to the left. - It could be worse. It could be coming down now.",
+      "People": [
+        {
+          "Id": "jon",
+          "Name": "Jon",
+          "Title": "Horn Boy",
+          "Model": 3201001,
+          "Page": "jon"
+        },
+        {
+          "Id": "eilert",
+          "Name": "Eilert",
+          "Model": 3205067,
+          "Page": "eilert",
+          "When": "gang=there"
+        }
+      ],
+      "Things": {
+        "chute": "chute",
+        "marks": "marks"
+      },
+      "Talk": [
+        {
+          "Id": "jon",
+          "Who": "jon",
+          "Says": "One long call means: nobody's below. Then Tore lets the next one go, up there. He can't see us. He only hears the horn. - He's holding it behind his back, with both hands. - They want me to blow, so that they get some more. I'm not blowing while they're standing there. It'd be a lie.",
+          "Instead": [
+            {
+              "When": "slide-over",
+              "Says": "One long. - He's got the horn in front of him again. - Nobody's below. I looked twice."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Is there a call for when somebody is standing there?",
+              "To": "two",
+              "When": "!slide-over"
+            },
+            {
+              "Text": "Quite right.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "two",
+          "Who": "jon",
+          "Says": "Two short ones. Then Tore comes down to see who it is. - He thinks about it. - He'd bring his brothers. - How many are there? - All of them, says Jon. - I'm not allowed to blow it for fun. Is this for fun?",
+          "Answers": [
+            {
+              "Text": "No. Blow.",
+              "To": "blow"
+            },
+            {
+              "Text": "Wait a little.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "blow",
+          "Who": "jon",
+          "Says": "- Two short ones. For a time nothing happens. Then, high up in the forest, one hears somebody walking, and beside him somebody else, and then it's no longer possible to say how many. Eilert's men begin to put the trunks back. They even put them back straight.",
+          "Do": {
+            "Learn": "slide-over",
+            "Set": {
+              "gang": "gone"
+            },
+            "End": "brothers"
+          }
+        },
+        {
+          "Id": "chute",
+          "Says": "The gutter comes straight down the mountain, a quarter of a mile, and it ends where you're standing. The wood is worn as smooth as a spoon. Right at the top, very small, something is lying across it and waiting."
+        },
+        {
+          "Id": "marks",
+          "Says": "Every trunk has a mark cut into its end, so that everybody at the saw knows whose it is: a crow's foot. On these a cross has been cut over the crow's foot. The cross is still bleeding resin."
+        },
+        {
+          "Id": "eilert",
+          "Who": "eilert",
+          "Says": "It was lying here all by itself. - He's cutting a cross into the end of a trunk. - Timber without an owner. One feels sorry for it. - Behind him three men are loading as if somebody were paying them by the piece.",
+          "Answers": [
+            {
+              "Text": "Unload it.",
+              "To": "fight"
+            },
+            {
+              "Text": "- Walk on. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Who": "eilert",
+          "Says": "- He laughs. One of his men pulls the horn out of Jon's hands, and blows. One long call. Far up on the mountain somebody very small lifts an axe. - Oh no, says Jon. - Everybody jumps clear. Their sledge doesn't. Now they've got nothing left to lose but their temper.",
+          "Do": {
+            "Set": {
+              "gang": "gone"
+            },
+            "Fight": "logs"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "jon",
+          "Says": "- He has gone to fetch his horn. It was lying in the gutter, and it's flat. - Now I've got to go up and tell him by word of mouth, he says. - He looks up the mountain. - Every time.",
+          "Do": {
+            "Learn": "slide-over",
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "logs": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Eilert",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "eilert",
+              "Hp": 85
+            },
+            {
+              "Name": "Timber Thief",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe1",
+              "Level": -1,
+              "Hp": 85
+            },
+            {
+              "Name": "Timber Thief",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe2",
+              "Level": -1,
+              "Hp": 85
+            }
+          ],
+          "More": [
+            {
+              "Name": "Timber Thief",
+              "Kin": "Thief",
+              "Model": 3205070,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Timber Thief",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "foe4",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "brothers": {
+          "Pay": 100,
+          "Say": "There were seven. They didn't say anything. They sat down on the trunks, in a row, and watched Eilert cut every cross back into a crow's foot. The last ones were really quite well done."
+        },
+        "won": {
+          "Pay": 100,
+          "Say": "The next morning Tore has made the boy a new horn, out of birch bark. It can do one long and two short. Jon has asked for a third call, for people who don't listen."
+        }
+      }
+    },
+    {
+      "Key": "oslo-bears",
+      "Name": "Two Bears",
+      "Kind": "fight",
+      "Twist": "one of the two bears is a man in a skin, who has been paid to drive the dairymaid off her pasture; when the real one comes, he fights on our side",
+      "Map": 1992502,
+      "Landform": "summer dairy at the edge of the forest",
+      "Hearsay": "A bear has been at the summer dairy. It has taken nine cheeses in a week. And put the lid back on the tub every time. That's what bothers people.",
+      "Piece": "OVR11505",
+      "Arrive": "I know bears. - He's looking at the tub. - Not one of them has ever put a lid back on. My brother doesn't do it either.",
+      "People": [
+        {
+          "Id": "marit",
+          "Name": "Marit",
+          "Title": "Dairymaid",
+          "Model": 3201026,
+          "Page": "marit"
+        },
+        {
+          "Id": "bear1",
+          "Name": "Bear",
+          "Model": 3205146,
+          "Page": "bear1",
+          "When": "bears=one"
+        },
+        {
+          "Id": "par",
+          "Name": "Paal",
+          "Model": 3201010,
+          "Page": "par",
+          "When": "bears=man"
+        }
+      ],
+      "Things": {
+        "tub": "tub",
+        "tracks": "tracks"
+      },
+      "Talk": [
+        {
+          "Id": "marit",
+          "Who": "marit",
+          "Says": "I'm not afraid of a bear. I'm afraid of a tidy one. - She's got the milk pail over one arm and an axe over the other. - If this goes on I'll have to go down to the valley with the cows. Then the grass is anybody's. Sjur over there has already asked me when I'm leaving.",
+          "Instead": [
+            {
+              "When": "bears-over",
+              "Says": "Nine cheeses. - She's cutting the tenth. - He says that he only ate five. The rest he couldn't manage. It's a strong cheese."
+            }
+          ]
+        },
+        {
+          "Id": "tub",
+          "Says": "The tub is as high as a man's hip. The lid is on, and the stone is on the lid, exactly in the middle."
+        },
+        {
+          "Id": "tracks",
+          "Says": "Bear tracks, broad and deep, with every claw. They come out of the forest on four feet, as they should. Behind the shed they go on on two. There somebody has knocked out a pipe.",
+          "Do": {
+            "Learn": "bears-pipe"
+          }
+        },
+        {
+          "Id": "bear1",
+          "Who": "bear1",
+          "Says": "The bear is sitting behind the shed, eating cheese. He has cut off the rind. - Grr, he says, when he sees you.",
+          "Answers": [
+            {
+              "Text": "You've dropped your pipe.",
+              "To": "talk",
+              "When": "bears-pipe"
+            },
+            {
+              "Text": "- Draw your weapon. -",
+              "To": "stop"
+            },
+            {
+              "Text": "- Leave him to his cheese. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "stop",
+          "Who": "bear1",
+          "Says": "No, no, no! says the bear, and puts up both paws. In one of them there's a small knife, and on the knife there's a piece of cheese. - Paal, he says. - I can explain it.",
+          "Answers": [
+            {
+              "Text": "Then explain it.",
+              "To": "talk"
+            },
+            {
+              "Text": "- Leave him to his cheese. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "talk",
+          "Who": "bear1",
+          "Says": "Sjur pays me half a thaler a night. If she goes down to the valley, he gets the grass. - He has pushed the head back, and he's sweating. - It isn't nice, I know that. It isn't nice in here, either. - Behind the shed something breathes out, slowly and very deep. - That wasn't me, says Paal.",
+          "Answers": [
+            {
+              "Text": "Get behind me.",
+              "To": "fight"
+            },
+            {
+              "Text": "Roll it a cheese.",
+              "To": "roll",
+              "Check": {
+                "Skills": [
+                  "SKILL_PLANTING"
+                ],
+                "Help": [
+                  {
+                    "When": "bears-pipe",
+                    "Add": 10,
+                    "Say": "You've seen which way the slope runs behind the shed"
+                  }
+                ]
+              },
+              "Else": "miss"
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Who": "bear1",
+          "Says": "The real one is half as big again. He looks at Paal for a long time, from top to bottom, the way one looks at somebody who's wearing one's brother. - Help, says Paal.",
+          "Do": {
+            "Set": {
+              "bears": "man"
+            },
+            "Fight": "real"
+          }
+        },
+        {
+          "Id": "roll",
+          "Who": "bear1",
+          "Says": "The cheese runs past the shed on its edge, over the bank, and down through the blueberries, faster and faster. The bear looks after it. Then he looks at the two of you. Then he does what anybody would do.",
+          "Do": {
+            "Learn": "bears-over",
+            "Set": {
+              "bears": "man"
+            },
+            "End": "cheese"
+          }
+        },
+        {
+          "Id": "miss",
+          "Who": "bear1",
+          "Says": "The cheese rolls two yards, and falls over. The bear smells at it. He seems to find that it's somebody else's turn.",
+          "Do": {
+            "Set": {
+              "bears": "man"
+            },
+            "Fight": "real"
+          }
+        },
+        {
+          "Id": "par",
+          "Who": "par",
+          "Says": "I'm carrying the milk, he says. - All summer. After that she'll see. - The skin is drying on the fence. The cows walk round it in a wide curve."
+        },
+        {
+          "Id": "won",
+          "Who": "marit",
+          "Says": "- She looks at the large one, lying in the grass, and then at the small one, sitting on the tub. - That one talks, she says. - He helped, one has to admit. He threw everything at it that he had. - Those were my cheeses, says Marit.",
+          "Do": {
+            "Learn": "bears-over",
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "real": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Bear",
+              "Model": 3324200,
+              "Place": "foe1",
+              "Hp": 120
+            }
+          ],
+          "More": [
+            {
+              "Name": "Young Bear",
+              "Model": 3321301,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "cheese": {
+          "Pay": 100,
+          "Say": "Marit goes over the ridge, takes Sjur by the sleeve, and shows him the bank where the blueberries grow. He's not asking any more when she's leaving. He's asking whether it's likely to come back."
+        },
+        "won": {
+          "Pay": 100,
+          "Say": "Sjur has paid for nine cheeses. Marit wrote it down for him: five eaten, four thrown. He wanted to argue about the four. Then Paal put the head on again."
+        }
+      }
+    },
+    {
+      "Key": "oslo-one-roof",
+      "Name": "Nobody Fights under This Roof",
+      "Kind": "fight",
+      "Twist": "robbers and travellers share one hut while the storm lasts, and the knives of all of them hang on one nail; whoever came last hangs on top",
+      "Map": 1992503,
+      "Landform": "mountain hut in a snowstorm",
+      "Hearsay": "There's a storm on the fell. There's one hut. Everybody who's up there is in it. I mean really everybody.",
+      "Piece": "OVR11503",
+      "Arrive": "Knives on the nail, that's the law up here. - He hangs up his own, and nods to the four by the fire. - Robbers. It could be worse. They could be outside, and we'd have to look for them.",
+      "People": [
+        {
+          "Id": "sigrid",
+          "Name": "Sigrid",
+          "Title": "Keeper of the Hut",
+          "Model": 3201076,
+          "Page": "sigrid"
+        },
+        {
+          "Id": "embrik",
+          "Name": "Embrik",
+          "Title": "Robber",
+          "Model": 3205068,
+          "Page": "embrik",
+          "When": "gang=there"
+        },
+        {
+          "Id": "lars",
+          "Name": "Lars",
+          "Title": "Robber as Well",
+          "Model": 3205066,
+          "Page": "lars",
+          "When": "gang=there"
+        }
+      ],
+      "Things": {
+        "nail": "nail"
+      },
+      "Talk": [
+        {
+          "Id": "sigrid",
+          "Who": "sigrid",
+          "Says": "The king gives me two barrels of flour a year, so that nobody freezes to death up here. He didn't write down who. - She's stirring. - Whoever quarrels goes outside. Outside it's the same for everybody.",
+          "Instead": [
+            {
+              "When": "roof-over",
+              "Says": "The next one, she says, and looks out over the snow. - There's always somebody who sets out."
+            }
+          ]
+        },
+        {
+          "Id": "nail",
+          "Says": "One nail as long as a hand, and all the knives and swords on it, one over the other. Embrik's belt hangs at the bottom. Yours hangs on top. Whoever came in last will be out first.",
+          "Do": {
+            "Learn": "roof-nail"
+          }
+        },
+        {
+          "Id": "embrik",
+          "Who": "embrik",
+          "Says": "Good evening. We're going to rob you, but not today. - He moves up, so that you get a place by the fire. - It isn't personal. How were the drifts by the cairn?",
+          "Answers": [
+            {
+              "Text": "Up to the horse's belly. Is there any porridge left?",
+              "To": "eat",
+              "When": "!roof-spoon"
+            },
+            {
+              "Text": "It's clearing up. Shall we go outside?",
+              "To": "out"
+            },
+            {
+              "Text": "What if you simply went the other way?",
+              "To": "other",
+              "Check": {
+                "Skills": [
+                  "SKILL_SPEECHCRAFT"
+                ],
+                "Help": [
+                  {
+                    "When": "roof-spoon",
+                    "Add": 10,
+                    "Say": "You've eaten from the same spoon"
+                  }
+                ]
+              },
+              "Else": "no"
+            },
+            {
+              "Text": "Good night, then.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "eat",
+          "Who": "embrik",
+          "Says": "There's one pot and one spoon, and the spoon goes round. After the third round one knows who blows on it, who has a bad tooth, and who always leaves the last bit for his neighbour. That's Embrik. He'd rather one didn't mention it.",
+          "Do": {
+            "Learn": "roof-spoon",
+            "Feel": [
+              {
+                "Effect": "ROAD_FED",
+                "Why": "from the king's porridge, out of a spoon for six"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "lars",
+          "Who": "lars",
+          "Says": "I'm the fourth man. - He's holding his feet to the fire. - I used to be a cooper. If you should meet me tomorrow: I'm the one on the left, and I don't hit hard."
+        },
+        {
+          "Id": "out",
+          "Who": "embrik",
+          "Says": "- Embrik looks through the crack in the door. - Blue, he says. It sounds as if he were sorry. They all stand up and thank Sigrid for the food. Then everybody goes to the nail.",
+          "Answers": [
+            {
+              "Text": "- Take yours. It's on top. -",
+              "To": "first",
+              "When": "roof-nail"
+            },
+            {
+              "Text": "After you.",
+              "To": "after"
+            }
+          ]
+        },
+        {
+          "Id": "first",
+          "Who": "embrik",
+          "Says": "You've got yours at once. Behind you they're pulling at four belts that have got tangled in one another. - Not that one, that's mine, says Lars. - You wait outside. It'd be rude to help.",
+          "Do": {
+            "Set": {
+              "gang": "gone"
+            },
+            "Fight": "tangled"
+          }
+        },
+        {
+          "Id": "after",
+          "Who": "embrik",
+          "Says": "- Thank you, says Embrik, and he means it. Then you're all standing outside in the sun, blinking, and nobody wants to be the one to begin. In the end it's him.",
+          "Do": {
+            "Set": {
+              "gang": "gone"
+            },
+            "Fight": "sun"
+          }
+        },
+        {
+          "Id": "other",
+          "Who": "embrik",
+          "Says": "- He stirs the empty pot. - We'll count to a thousand, he says at last. - Then we'll come after you. - Lars can only count to a hundred, says somebody. - Then he'll do it ten times, says Embrik.",
+          "Do": {
+            "Learn": "roof-over",
+            "Set": {
+              "gang": "gone"
+            },
+            "End": "thousand"
+          }
+        },
+        {
+          "Id": "no",
+          "Who": "embrik",
+          "Says": "- He really thinks it over. One can see it. - No, he says. - The other way there's nobody to rob. - But he passes you the salt."
+        },
+        {
+          "Id": "won",
+          "Who": "sigrid",
+          "Says": "- She's standing in the doorway with the ladle. - Finished? she calls. - Then bring them in. There's another one coming, over there, behind the cairn. - The blue is getting smaller again.",
+          "Do": {
+            "Learn": "roof-over",
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "tangled": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Embrik",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "embrik",
+              "Hp": 85
+            },
+            {
+              "Name": "Robber from the Fell",
+              "Kin": "Thief",
+              "Model": 3205070,
+              "Place": "foe1",
+              "Level": -1,
+              "Hp": 85
+            }
+          ],
+          "More": [
+            {
+              "Name": "Robber from the Fell",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Lars",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "lars",
+              "Level": -1,
+              "Hp": 60
+            }
+          ]
+        },
+        "sun": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Embrik",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "embrik"
+            },
+            {
+              "Name": "Robber from the Fell",
+              "Kin": "Thief",
+              "Model": 3205070,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Lars",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "lars",
+              "Level": -1,
+              "Hp": 60
+            }
+          ],
+          "More": [
+            {
+              "Name": "Robber from the Fell",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Robber from the Fell",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe4",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "thousand": {
+          "Pay": 100,
+          "Say": "From the pass one can hear them for a long time, in the still air. Lars is on his seventh hundred. When he makes a mistake he goes back to the beginning. He was a good cooper, I should think."
+        },
+        "won": {
+          "Pay": 100,
+          "Say": "They all sit round the pot again, with bandages. The knives are hanging on the nail, in a new order. Sigrid says that it'll have cleared up by tomorrow."
+        }
+      }
+    },
+    {
+      "Key": "oslo-hay",
+      "Name": "Ore in the Hay",
+      "Kind": "fight",
+      "Map": 1992504,
+      "Landform": "forest road below the silver mines at night",
+      "Hearsay": "There's a load of hay going down from the mines tonight. In winter. Downhill. There isn't a cow down there who's asked for it.",
+      "Piece": "OVR11502",
+      "Arrive": "Somebody has put the lantern out. - He holds the horse by the nose. - It isn't going to be better than this. I'd like to say something else.",
+      "People": [
+        {
+          "Id": "halvard",
+          "Name": "Halvard",
+          "Title": "Mine Guard",
+          "Model": 3201044,
+          "Page": "halvard",
+          "Pose": "sit"
+        },
+        {
+          "Id": "gaute",
+          "Name": "Gaute",
+          "Model": 3205054,
+          "Page": "gaute",
+          "When": "gang=there"
+        }
+      ],
+      "Things": {
+        "sledge": "sledge",
+        "lantern": "lantern"
+      },
+      "Talk": [
+        {
+          "Id": "halvard",
+          "Who": "halvard",
+          "Says": "Knut asked them what the hay weighed. That was all. - He's sitting against a tree, and he's holding his arm. - We've had the night watch together since we were boys. He always did the asking. I always held the lantern.",
+          "Instead": [
+            {
+              "When": "hay-over",
+              "Says": "I'll hold it myself, he says. - He's standing up."
+            }
+          ]
+        },
+        {
+          "Id": "sledge",
+          "Says": "A sledge with a high load of hay. Its runners have cut through the snow, through the ice, and into the road. You put your hand in up to the shoulder. In there it's cold, and it has edges.",
+          "Do": {
+            "Learn": "hay-ore"
+          }
+        },
+        {
+          "Id": "lantern",
+          "Says": "A lantern is lying in the snow, on its side. The glass isn't broken. Beside it there's a cap, and somebody has put a stone on it, so that it won't blow away."
+        },
+        {
+          "Id": "gaute",
+          "Who": "gaute",
+          "Says": "Hay. - He's sitting on the load, with a gun across his knees. - For my sister's goats. It's late, and one of my horses is lame. You've got a horse there. So I don't need to go on asking.",
+          "Answers": [
+            {
+              "Text": "Your hay has edges.",
+              "To": "edges",
+              "When": "hay-ore"
+            },
+            {
+              "Text": "There's a man lying back there.",
+              "To": "man"
+            },
+            {
+              "Text": "Come down from there.",
+              "To": "fight"
+            },
+            {
+              "Text": "- Walk on. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "edges",
+          "Who": "gaute",
+          "Says": "It's the king's. - He doesn't take the trouble to lie. - He's got a mountain full of it, and he's never been here. I've been under there since I was nine.",
+          "Answers": [
+            {
+              "Text": "And the man back there?",
+              "To": "man"
+            },
+            {
+              "Text": "Come down from there.",
+              "To": "fight"
+            },
+            {
+              "Text": "- Walk on. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "man",
+          "Who": "gaute",
+          "Says": "He had a lantern in his face, and one couldn't see who it was. - Gaute looks at his hands. - I knew him, he says. - He'd have written it down. He was somebody who wrote things down.",
+          "Answers": [
+            {
+              "Text": "Come down from there.",
+              "To": "fight"
+            },
+            {
+              "Text": "- Walk on. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Who": "gaute",
+          "Says": "- He slides down on the far side, so that the load is between you. The horses know what's coming. They lay back their ears.",
+          "Do": {
+            "Set": {
+              "gang": "gone"
+            },
+            "Fight": "road"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "halvard",
+          "Says": "- Halvard has picked up the lantern. He looks at the ore for a moment, by its light. It glitters very prettily. Then he pulls the hay over it again. - First we take Knut up, he says. - That can wait here. It can't get cold.",
+          "Do": {
+            "Learn": "hay-over",
+            "End": "up"
+          }
+        }
+      ],
+      "Fights": {
+        "road": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Gaute",
+              "Kin": "Tomb Raider Musketeer",
+              "Model": 3205054,
+              "Place": "gaute",
+              "Shoots": true
+            },
+            {
+              "Name": "Silver Smuggler",
+              "Kin": "Thief",
+              "Model": 3205050,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Silver Smuggler",
+              "Kin": "Thief",
+              "Model": 3205052,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Silver Smuggler",
+              "Kin": "Thief",
+              "Model": 3205051,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Silver Smuggler",
+              "Kin": "Thief",
+              "Model": 3205053,
+              "Place": "foe4",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "up": {
+          "Pay": 100,
+          "Say": "They carry him up through the forest, and people come out of the houses with lights, one after another, until the whole road can be seen. The silver was weighed next day. In Knut's book it says: hay, one load. Nobody has crossed it out."
+        }
+      }
+    },
+    {
+      "Key": "oslo-payroll",
+      "Name": "The Miner Who Never Comes to Work",
+      "Kind": "people",
+      "OnlyHere": "the story that the silver of Kongsberg was found by an ox who rubbed his horns on the rock",
+      "Map": 1992505,
+      "Landform": "pay office of a silver mine",
+      "Hearsay": "Up at the silver mines there's a new clerk from Copenhagen. He's found a man on the pay list who never comes to work. The whole mountain is looking forward to his finding out more.",
+      "Piece": "OVR11504",
+      "Arrive": "Number forty-one. - Aslak has taken off his cap. - I know him. A decent fellow. Keeps himself to himself.",
+      "People": [
+        {
+          "Id": "clerk",
+          "Name": "Mathias",
+          "Title": "New Clerk",
+          "Model": 3201006,
+          "Page": "clerk"
+        },
+        {
+          "Id": "hans",
+          "Name": "Hans Georg",
+          "Title": "Foreman",
+          "Model": 3201014,
+          "Page": "hans"
+        },
+        {
+          "Id": "ox",
+          "Name": "Number Forty-One",
+          "Model": 4998195,
+          "Page": "ox"
+        }
+      ],
+      "Things": {
+        "ledger": "ledger",
+        "rock": "rock"
+      },
+      "Talk": [
+        {
+          "Id": "clerk",
+          "Who": "clerk",
+          "Says": "Number forty-one. He doesn't sign on, he doesn't sign off, and nobody has ever seen him under the ground. But every Saturday he draws his pay. In hay! - His ears are quite red. - Either I see this man today, or I strike him off.",
+          "Instead": [
+            {
+              "When": "ox-over",
+              "Says": "He's a colleague, he says stiffly, and brushes some hay off his sleeve."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Come along. He's in the meadow.",
+              "To": "meet",
+              "When": "!ox-over"
+            },
+            {
+              "Text": "He's owed rather more than hay.",
+              "To": "tenth",
+              "When": "ox-found&ox-rock&!ox-over"
+            },
+            {
+              "Text": "Good luck.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "hans",
+          "Who": "hans",
+          "Says": "Forty-one? The best man we've got. - He's from Saxony, as half the mountain is, and he doesn't pull a face. - He never has an accident, and he's never asked for beer. He found the whole thing. Ask anybody.",
+          "Instead": [
+            {
+              "When": "ox-over",
+              "Says": "- He raises his hat to the meadow. - Good luck, he says, as they all do here before they go down. - From the meadow somebody blows through his nose."
+            }
+          ],
+          "Do": {
+            "Learn": "ox-found"
+          },
+          "Answers": [
+            {
+              "Text": "Bring him to the office, to sign.",
+              "To": "sign",
+              "When": "!ox-over",
+              "Check": {
+                "Skills": [
+                  "SKILL_PLANTING"
+                ],
+                "Help": [
+                  {
+                    "When": "ox-rock",
+                    "Add": 10,
+                    "Say": "You know what he likes to rub his horns on"
+                  }
+                ]
+              },
+              "Else": "eaten"
+            },
+            {
+              "Text": "Thank you.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "ledger",
+          "Says": "Number: 41. Trade: finder. Pay: one load of hay, weekly, and salt at Christmas. Under \"remarks\" it says, in three different hands, one below the other: do not ask."
+        },
+        {
+          "Id": "rock",
+          "Says": "At the edge of the meadow a rock sticks out of the turf, at the height of a horn. The moss has been rubbed off it, and the stone beneath is quite smooth. In the smooth part there's a thread as thick as a finger. It's shining.",
+          "Do": {
+            "Learn": "ox-rock"
+          }
+        },
+        {
+          "Id": "ox",
+          "Who": "ox",
+          "Says": "An old ox, white round the muzzle. He looks at you, and then he goes on with his work."
+        },
+        {
+          "Id": "meet",
+          "Who": "clerk",
+          "Says": "- He stands in front of Number forty-one for quite a time, with his pen behind his ear. - Can he be spoken to? he asks. - Of course, says Hans Georg. - It's only that he doesn't answer. - Mathias bows. Then he goes back, and under \"remarks\" he writes: seen.",
+          "Do": {
+            "Learn": "ox-over",
+            "End": "seen"
+          }
+        },
+        {
+          "Id": "tenth",
+          "Who": "clerk",
+          "Says": "The finder? Then he'd have a claim to a... - He begins to do sums. He does them on the page, on the blotter, and on his cuff. In the end he lays down the pen. - The mine owes him hay, he says faintly, - for four thousand years.",
+          "Do": {
+            "Learn": "ox-over",
+            "End": "owed"
+          }
+        },
+        {
+          "Id": "sign",
+          "Who": "hans",
+          "Says": "He walks into the office as if he'd been there every day. He puts one foot in the ink, by mistake, and then on the page, also by mistake. It's an excellent signature. - Thank you, says Mathias. - You may go back to work.",
+          "Do": {
+            "Learn": "ox-over",
+            "End": "signed"
+          }
+        },
+        {
+          "Id": "eaten",
+          "Who": "hans",
+          "Says": "He comes in quite willingly. In the office he smells the ledger, which is bound in calf and stuffed with straw, and he eats the page for May. - Now there's a gap, says Mathias. - He'll have had his reasons, says Hans Georg."
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "seen": {
+          "Pay": 100,
+          "Say": "On Saturday the clerk brings him the hay himself. He's staying till it's eaten, he says, because of the receipt. They stand side by side at the fence, and neither of them says anything. Both seem to find it pleasant."
+        },
+        "owed": {
+          "Pay": 100,
+          "Say": "Mathias has written to Copenhagen about it. The answer will take until spring. Until then Number forty-one gets a second blanket, as an advance."
+        },
+        "signed": {
+          "Pay": 100,
+          "Say": "The page with the hoof now hangs in the office, under glass. The clerk shows it to everybody who claims that he can't write."
+        }
+      }
+    },
+    {
+      "Key": "oslo-lemmings",
+      "Name": "It Rained Lemmings",
+      "Kind": "people",
+      "Map": 1992506,
+      "Landform": "two mountain farms after a bad week",
+      "Hearsay": "It's rained lemmings on two farms up there, they say. Small ones, but a lot of them. Now it's a matter of who's paying for the barley.",
+      "Piece": "OVR11505",
+      "Arrive": "I've had one in my boot. - He turns it round and knocks on it. - It could be worse. They don't get any bigger.",
+      "People": [
+        {
+          "Id": "tollef",
+          "Name": "Tollef",
+          "Title": "Farmer",
+          "Model": 3201023,
+          "Page": "tollef"
+        },
+        {
+          "Id": "gunnhild",
+          "Name": "Gunnhild",
+          "Title": "Farmer",
+          "Model": 3201030,
+          "Page": "gunnhild"
+        },
+        {
+          "Id": "peder",
+          "Name": "Master Peder",
+          "Title": "Schoolmaster",
+          "Model": 3201050,
+          "Page": "peder"
+        }
+      ],
+      "Things": {
+        "trail": "trail",
+        "roof": "roof"
+      },
+      "Talk": [
+        {
+          "Id": "tollef",
+          "Who": "tollef",
+          "Says": "If they came out of the sky, that's God's weather, and nobody's to blame. But they came over from Gunnhild's! They've eaten my barley, and she's got to pay for it. - From under the stones comes a furious whistling. - Be quiet, says Tollef.",
+          "Instead": [
+            {
+              "When": "rain-over",
+              "Says": "He's sowing again. Under the stones it's quiet. One can see that he misses having somebody to shout at."
+            }
+          ]
+        },
+        {
+          "Id": "gunnhild",
+          "Who": "gunnhild",
+          "Says": "They fell from the sky. - She has folded her arms. - I've got nothing to do with it, and I've got nothing to say about it. And nobody needs to go and look at my field, either.",
+          "Instead": [
+            {
+              "When": "rain-over",
+              "Says": "- She's lending him her harrow. - Till Friday, she says."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "What's wrong with your field?",
+              "To": "field",
+              "When": "rain-trail&!rain-over"
+            },
+            {
+              "Text": "Nobody's said anything.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "peder",
+          "Who": "peder",
+          "Says": "It's a disputed question! - He's got a big book under his arm. - The learned Olaus shows how they fall out of a cloud. He's drawn it. The learned Worm writes that the wind carries them up first. What I'm missing is somebody who has seen it.",
+          "Instead": [
+            {
+              "When": "rain-over",
+              "Says": "I'm writing a book of my own, he says. - It's going to be shorter."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "I've seen it. They fell.",
+              "To": "saw",
+              "When": "!rain-over"
+            },
+            {
+              "Text": "If they had fallen, the roofs would be bare as well.",
+              "To": "roofs",
+              "When": "rain-roof&!rain-over"
+            },
+            {
+              "Text": "Keep looking.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "trail",
+          "Says": "Something has eaten a path through the grass, a hand wide and quite straight. It comes down from the fell, across Gunnhild's field, under the wall, and into Tollef's. Of Gunnhild's barley there isn't one stalk left.",
+          "Do": {
+            "Learn": "rain-trail"
+          }
+        },
+        {
+          "Id": "roof",
+          "Says": "Grass is growing on the roofs, as it does everywhere in these parts. It's long and green, and nobody has taken a single bite out of it.",
+          "Do": {
+            "Learn": "rain-roof"
+          }
+        },
+        {
+          "Id": "field",
+          "Who": "gunnhild",
+          "Says": "It's bare, she says after a while. - Since Monday. They came to me first. - She's looking past you. - If I say that, they'll all come with soup. - Tollef has heard it. He's standing at the wall with his mouth open, and there's nothing in it.",
+          "Answers": [
+            {
+              "Text": "- Leave the two of them alone. -",
+              "To": "soup"
+            }
+          ]
+        },
+        {
+          "Id": "soup",
+          "Who": "tollef",
+          "Says": "- For a time one hears only the whistling. - What kind of soup? asks Tollef. - Any kind, says Gunnhild. - Then he climbs over the wall. He's never done that before. He's always gone round by the gate, so as to be in the right.",
+          "Do": {
+            "Learn": "rain-over",
+            "End": "wall"
+          }
+        },
+        {
+          "Id": "saw",
+          "Who": "peder",
+          "Says": "You saw it! With your own eyes! - He writes standing up. How large was the cloud? - Tollef opens his mouth, and shuts it again. If they fell, he needn't have shouted.",
+          "Do": {
+            "Learn": "rain-over",
+            "End": "fell"
+          }
+        },
+        {
+          "Id": "roofs",
+          "Who": "peder",
+          "Says": "- He looks up at the long grass for a long time. Then he closes the big book, quite gently, as one shuts the eyes of an old dog. - Three hundred pages, he says. - And nobody looked at a roof.",
+          "Do": {
+            "Learn": "rain-over",
+            "End": "fell2"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "wall": {
+          "Pay": 100,
+          "Say": "They've put the rest of both fields together. It's enough for one pot. The whistling from under the stones sounds offended."
+        },
+        "fell": {
+          "Pay": 100,
+          "Say": "Now it's in a book that they fell, with a cloud of exactly the size you showed with your arms. Tollef and Gunnhild have agreed that it was the weather. One has to agree on something."
+        },
+        "fell2": {
+          "Pay": 100,
+          "Say": "Master Peder is standing in the grass with a stick, measuring how wide the path is. He's never been so happy. The two farmers have stopped quarrelling, because they've got to hold the other end of the string."
+        }
+      }
+    },
+    {
+      "Key": "oslo-tuner",
+      "Name": "The Man Who Can Only Tune",
+      "Kind": "people",
+      "Map": 1992507,
+      "Landform": "waterfall below a farm",
+      "Hearsay": "There's a man sitting by the waterfall who can tune any fiddle in the country. If you ask him to play something, he cries.",
+      "Piece": "OVR11506",
+      "Arrive": "He put my brother-in-law's fiddle in tune. - He tilts his head. - It could be worse. Now one can hear exactly what my brother-in-law is doing wrong.",
+      "People": [
+        {
+          "Id": "olav",
+          "Name": "Olav",
+          "Title": "Fiddler, Nearly",
+          "Model": 3201005,
+          "Page": "olav"
+        },
+        {
+          "Id": "ingebjorg",
+          "Name": "Ingebjorg",
+          "Title": "Farmer",
+          "Model": 3201066,
+          "Page": "ingebjorg"
+        },
+        {
+          "Id": "knut",
+          "Name": "Knut",
+          "Title": "Fiddler",
+          "Model": 3201063,
+          "Page": "knut",
+          "Pose": "sit"
+        }
+      ],
+      "Things": {
+        "fall": "fall",
+        "joint": "joint"
+      },
+      "Talk": [
+        {
+          "Id": "olav",
+          "Who": "olav",
+          "Says": "You bring the one in the waterfall a joint of meat, on a Thursday, with your face turned away. If it's a good one, he teaches you to play. Mine was a bit thin. - He draws the bow over four strings. It's so clean that it hurts. - He taught me to tune. I need a second joint.",
+          "Instead": [
+            {
+              "When": "tuner-both",
+              "Says": "He looks for a note, and hands it over like a warm loaf. - He's getting better, he whispers. - Don't tell him."
+            },
+            {
+              "When": "tuner-paid",
+              "Says": "He's practising. It's the first three notes of something. They're the right ones."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "There's somebody over there who plays out of tune.",
+              "To": "both",
+              "When": "!tuner-paid&!tuner-both"
+            },
+            {
+              "Text": "I'll buy you a joint.",
+              "To": "buy",
+              "When": "!tuner-both&!tuner-paid"
+            },
+            {
+              "Text": "Good luck.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "ingebjorg",
+          "Who": "ingebjorg",
+          "Says": "The first joint came from me. He gave it to a waterfall. - She's standing in front of her storehouse, with the key on her belt. - Three winters it had been hanging. Now he wants another. I've got nothing against music. I'm against waterfalls.",
+          "Instead": [
+            {
+              "When": "tuner-both",
+              "Says": "She's cut open the joint, and she's giving everyone a slice. - This is what it's for, she says loudly, in the direction of the waterfall."
+            }
+          ]
+        },
+        {
+          "Id": "knut",
+          "Who": "knut",
+          "Says": "I play at every wedding between here and the church. - He plays you something. It's fast and wild, and one's feet understand it at once. The rest of one would rather go outside. - People say there's something about it. They never say what."
+        },
+        {
+          "Id": "fall",
+          "Says": "Behind the water there's a hollow, and in the hollow lie bones. All of them are from joints, a great many, gnawed quite clean. In the wet sand in front of them there are the prints of small, neat paws. And one string of a fiddle, new."
+        },
+        {
+          "Id": "joint",
+          "Says": "Through the crack one can see them hanging: nine legs of mutton, dark and hard as wood, each with a year burnt into the bone. In front of them there's an empty hook. Somebody has tied a black ribbon to it."
+        },
+        {
+          "Id": "buy",
+          "Who": "ingebjorg",
+          "Says": "For him? - She looks at the money, and then at the waterfall. - Forty. And not the one from the good year.",
+          "Answers": [
+            {
+              "Text": "Forty silver.",
+              "To": "paid",
+              "Silver": 40
+            },
+            {
+              "Text": "That's too much for a waterfall.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "paid",
+          "Who": "olav",
+          "Says": "- On Thursday he carries it up there with his face turned away, and stays until it gets light. - He took it, says Olav. - And? - He said, practise. - He thinks. - It may also have been the water.",
+          "Do": {
+            "Learn": "tuner-paid",
+            "End": "practise"
+          }
+        },
+        {
+          "Id": "both",
+          "Who": "olav",
+          "Says": "- Olav takes the fiddle out of Knut's hands. He does something to the pegs, four times, and gives it back. Knut plays. After the first bar he stops, and looks at the fiddle, and then at Olav. - Has it always sounded like that? he asks. - No, says everybody.",
+          "Do": {
+            "Learn": "tuner-both",
+            "Give": [
+              {
+                "Item": "OVR11510",
+                "Amount": 1
+              }
+            ],
+            "Feel": [
+              {
+                "Effect": "ROAD_LIGHT",
+                "Why": "from a tune that was in tune"
+              }
+            ],
+            "End": "both"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "practise": {
+          "Pay": 80,
+          "Say": "In the night one hears three notes from the waterfall, over and over again. Towards morning a fourth one joins them. The farm dog joins in as well, but he's no worse."
+        },
+        "both": {
+          "Pay": 100,
+          "Say": "They go to weddings together now. One of them plays and the other one tunes, and between dances they change over, and nobody dances to that. Olav sits beside him with his eyes shut. He isn't crying any more. Or only at the good places."
+        }
+      }
+    },
+    {
+      "Key": "oslo-turn",
+      "Name": "Children Come without a Paper",
+      "Kind": "people",
+      "Map": 1992508,
+      "Landform": "farmyard on the king's road",
+      "Hearsay": "There's an officer standing in a farmyard, who has to go north. There's a midwife standing beside him, who has to go north. There's one horse.",
+      "Piece": "OVR11501",
+      "Arrive": "The farmer has to drive whoever has a paper from the king. That's the law. - He looks at the midwife. - Children come without a paper. It's always been the mistake with them.",
+      "People": [
+        {
+          "Id": "anders",
+          "Name": "Anders",
+          "Title": "Farmer",
+          "Model": 3201028,
+          "Page": "anders"
+        },
+        {
+          "Id": "krabbe",
+          "Name": "Captain Krabbe",
+          "Title": "Paymaster",
+          "Model": 3201045,
+          "Page": "krabbe"
+        },
+        {
+          "Id": "kirsti",
+          "Name": "Kirsti",
+          "Title": "Midwife",
+          "Model": 3201038,
+          "Page": "kirsti"
+        },
+        {
+          "Id": "horse",
+          "Name": "Horse",
+          "Model": 4998193,
+          "Page": "horse"
+        }
+      ],
+      "Things": {
+        "roll": "roll",
+        "chest": "chest"
+      },
+      "Talk": [
+        {
+          "Id": "anders",
+          "Who": "anders",
+          "Says": "He's got a paper. - Anders has the harness in his hands, and doesn't know where to put it. - She fetched me into the world, and my children, too. If I leave him standing here it'll cost me the farm. If I leave her standing here, my wife is going to ask me something tonight.",
+          "Instead": [
+            {
+              "When": "turn-over",
+              "Says": "I'm going as well, he says. - Somebody's got to hold the horse. And my wife is looking out of the window."
+            }
+          ]
+        },
+        {
+          "Id": "krabbe",
+          "Who": "krabbe",
+          "Says": "In this chest there's the pay of three hundred men, and they've been waiting for it since midsummer. - He isn't an unfriendly man. - I'm sorry for the lady. But the chest mustn't be left alone, and nobody may sit on it but me. Those are the regulations.",
+          "Instead": [
+            {
+              "When": "turn-over",
+              "Says": "I'm in the king's service! he calls. - It's a fact, and nobody has disputed it."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Write her a paper, too.",
+              "To": "paper",
+              "When": "!turn-over",
+              "Check": {
+                "Skills": [
+                  "SKILL_SPEECHCRAFT"
+                ],
+                "Help": [
+                  {
+                    "When": "turn-kirsti",
+                    "Add": 10,
+                    "Say": "You know whose child it is"
+                  }
+                ]
+              },
+              "Else": "rules"
+            },
+            {
+              "Text": "My packhorse can take the chest.",
+              "To": "carry",
+              "When": "!turn-over"
+            },
+            {
+              "Text": "I see.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "kirsti",
+          "Who": "kirsti",
+          "Says": "It's the wife of a soldier. He's up at the fort, waiting for his pay. - She's got her bag on her arm, and she isn't raising her voice. - It's six miles, and I've done them on foot. But I was thirty then.",
+          "Do": {
+            "Learn": "turn-kirsti"
+          }
+        },
+        {
+          "Id": "roll",
+          "Says": "On the barn door hangs a board with the names of eight farms, and a peg shows whose turn it is to drive. Beside the bailiff's farm there's a hole too. It's quite new inside. No peg has ever been in there.",
+          "Answers": [
+            {
+              "Text": "- Move the peg up to the bailiff. -",
+              "To": "peg",
+              "When": "!turn-over"
+            },
+            {
+              "Text": "- Leave it. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "chest",
+          "Says": "An iron chest with three locks. On the lid there's a cushion with the king's initials on it."
+        },
+        {
+          "Id": "horse",
+          "Who": "horse",
+          "Says": "It has been harnessed and unharnessed three times today."
+        },
+        {
+          "Id": "peg",
+          "Who": "anders",
+          "Says": "- Anders looks at the peg. Then he takes a deep breath. - It's the bailiff's turn, Captain. The large house over there. He's got four horses. - And why hasn't he ever driven? asks Krabbe. - That's what we'd like to know, says Anders.",
+          "Do": {
+            "Learn": "turn-over",
+            "End": "bailiff"
+          }
+        },
+        {
+          "Id": "paper",
+          "Who": "krabbe",
+          "Says": "- He looks at Kirsti for a moment, and then he sits down on the chest and writes on his knee. - \"The bearer is travelling on the king's service,\" he reads out, - \"to receive a recruit.\" - And if it's a girl? asks Anders. - Then I've made a mistake, says Krabbe. - I'm allowed one a year.",
+          "Do": {
+            "Learn": "turn-over",
+            "End": "recruit"
+          }
+        },
+        {
+          "Id": "rules",
+          "Who": "krabbe",
+          "Says": "- He goes through the regulations in his head, right to the end. - No, he says. - I looked. I really did."
+        },
+        {
+          "Id": "carry",
+          "Who": "krabbe",
+          "Says": "It mustn't be left alone. - Then you'll have to walk beside it, says Kirsti, who's already on the sledge. - He walks, with one hand on the chest.",
+          "Do": {
+            "Learn": "turn-over",
+            "End": "walked"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "bailiff": {
+          "Pay": 100,
+          "Say": "The bailiff drove himself, because he'd given his man the day off. Kirsti got there in Anders's sledge. It's a boy. They've called him Peg, for the time being."
+        },
+        "recruit": {
+          "Pay": 100,
+          "Say": "It's a girl. Krabbe came by in the evening to inspect the recruit. He stood at the cradle for quite a while, with his hat under his arm, and declared her fit for service."
+        },
+        "walked": {
+          "Pay": 100,
+          "Say": "At the fort Krabbe paid out three hundred men, and his boots were full of snow. The first one he called was the father, and he told him why. The man forgot to take the money with him."
+        }
+      }
+    },
+    {
+      "Key": "oslo-ship",
+      "Name": "A Ship at the Height of a Child",
+      "Kind": "find",
+      "Map": 1992509,
+      "Landform": "old wooden church in the forest",
+      "Hearsay": "There's a black wooden church in the forest, with dragons on the roof. Nobody's in there on a weekday. What it's like, I don't know. I've only ever been in there on Sundays.",
+      "Unknown": true,
+      "Piece": "OVR11503",
+      "Arrive": "It's a hundred miles to the sea from here. - He scrapes the snow off his boots at the door. - I'll wait outside. I've had my share of that bench.",
+      "People": [],
+      "Things": {
+        "low": "low",
+        "high": "high",
+        "bench": "bench"
+      },
+      "Talk": [
+        {
+          "Id": "low",
+          "Says": "On a pillar right at the back, at the height of your belt, somebody has scratched a ship into the wood. It has nineteen oars on one side and four on the other. The sail is crooked. On deck there's a man, and he's as tall as the mast.",
+          "Do": {
+            "Learn": "ship-low"
+          }
+        },
+        {
+          "Id": "bench",
+          "Says": "The last bench. The edge has been worn quite round, by knees, elbows and heels. From here one can't see the priest, and he can't see anybody here. The pillar is at one's right hand."
+        },
+        {
+          "Id": "high",
+          "Says": "A hand higher there's a second ship. The sail is straight. Above it a third, and a fourth, always the same one, and each time something's been put right: the oars, the rudder, a rope. The topmost one is level with your eyes. A sailor couldn't find anything wrong with it.",
+          "Answers": [
+            {
+              "Text": "- Look for another one. -",
+              "To": "look"
+            },
+            {
+              "Text": "- Scratch one beside it. -",
+              "To": "own",
+              "When": "ship-low"
+            },
+            {
+              "Text": "- Go out quietly. -",
+              "To": "quiet"
+            }
+          ],
+          "Instead": [
+            {
+              "When": "ship-over",
+              "Says": "The same ship, four times over, a hand higher each time. You find that the third one has the best sail."
+            }
+          ]
+        },
+        {
+          "Id": "look",
+          "Says": "There isn't one above it. You go round the pillar. On the other side, at the height of your belt, a new one begins. It's got a great many oars, on one side.",
+          "Do": {
+            "Learn": "ship-over",
+            "End": "other"
+          }
+        },
+        {
+          "Id": "own",
+          "Says": "It's harder than one thinks. The wood is hard, and the knife goes with the grain, not where one wants it to. In the end it's a ship, if one's told. You've put it quite low down.",
+          "Do": {
+            "Learn": "ship-over",
+            "End": "own"
+          }
+        },
+        {
+          "Id": "quiet",
+          "Says": "At the door you turn round once more. It smells of tar in here, and the light comes from high up, through small round holes. It's dark at the bottom, and it creaks a little. Actually, it's as if one were inside one.",
+          "Do": {
+            "Learn": "ship-over",
+            "Feel": [
+              {
+                "Effect": "ROAD_CLEAR",
+                "Why": "from a quiet hour in an old church"
+              }
+            ],
+            "End": "inside"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "other": {
+          "Pay": 100,
+          "Say": "\"The grandfather went to sea,\" says Aslak, when I ask him about it. \"He came back, too. He had the last bench, and then his grandson got it.\" He thinks. \"There's never been anybody on it who listened.\""
+        },
+        "own": {
+          "Pay": 100,
+          "Say": "\"Well?\" asks Aslak. \"A nice church,\" I say. He looks at the shavings on my sleeve. \"I did a horse,\" he says. \"Left-hand side, behind the door.\""
+        },
+        "inside": {
+          "Pay": 100,
+          "Say": "\"My father always said they built it like that because it was all they could build,\" says Aslak. \"Ships. They only had to turn one over.\" For the next mile he looks at the tops of the trees, as if they were a coast."
+        }
+      }
+    },
+    {
+      "Key": "oslo-dairy",
+      "Name": "When the Dairy Is Shut",
+      "Kind": "find",
+      "Map": 1992510,
+      "Landform": "summer dairy in late autumn",
+      "Hearsay": "The summer dairies up there have been shut since September. Nobody lives there now. Nobody we know, anyhow.",
+      "Unknown": true,
+      "Piece": "OVR11505",
+      "Arrive": "One knocks, up here, even if it's empty. Three times. - He knocks. - And then one waits a moment. So that they can put on something decent.",
+      "People": [],
+      "Things": {
+        "table": "table",
+        "hearth": "hearth",
+        "broom": "broom"
+      },
+      "Talk": [
+        {
+          "Id": "table",
+          "Says": "The table has been laid. Three wooden bowls, three spoons, a cloth. In the middle there's a pat of butter as large as a fist, with a pattern of stars on it. No mouse has been at it, and it's been here for two months."
+        },
+        {
+          "Id": "hearth",
+          "Says": "Wood has been stacked in the hearth, ready to be lit, with birch bark under it, and steel and flint lie beside it. Everything has been swept. On the chimney a sentence is written in chalk: \"Thank you for the summer. The third step is loose.\"",
+          "Answers": [
+            {
+              "Text": "- Light it, and sit down. -",
+              "To": "light"
+            },
+            {
+              "Text": "- Put some new wood beside it, and go. -",
+              "To": "wood"
+            },
+            {
+              "Text": "- Leave everything as it is. -",
+              "To": "leave"
+            }
+          ],
+          "Instead": [
+            {
+              "When": "dairy-over",
+              "Says": "The hearth has been swept, and there's wood in it, ready to be lit."
+            }
+          ]
+        },
+        {
+          "Id": "broom",
+          "Says": "A broom is leaning beside the door, with the brush up. That means, Aslak says, that nobody's at home. A second one, a much smaller one, is leaning next to it. It's got its brush down."
+        },
+        {
+          "Id": "light",
+          "Says": "The fire takes at once. You sit there with your feet to the warmth, and don't touch the bowls. Outside in the dusk one hears cowbells, quite close. When you go to the door there's nothing there but grass. But it's been grazed.",
+          "Do": {
+            "Learn": "dairy-over",
+            "Heal": 30,
+            "Feel": [
+              {
+                "Effect": "ROAD_WARM",
+                "Why": "from a fire that had been laid for somebody else"
+              }
+            ],
+            "End": "bells"
+          }
+        },
+        {
+          "Id": "wood",
+          "Says": "You split a few logs, and stack them by the wall. Then you look at the third step. It's only one peg. When you've finished, the light is already going, and you've got the feeling that somebody's standing there who's too polite to say anything.",
+          "Do": {
+            "Learn": "dairy-over",
+            "Give": [
+              {
+                "Item": "OVR11511",
+                "Amount": 1
+              }
+            ],
+            "End": "step"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "bells": {
+          "Pay": 100,
+          "Say": "Before we leave we lay the fire again, just as it was. Aslak moves the bowls a little apart. \"They're not all that small,\" he says."
+        },
+        "step": {
+          "Pay": 100,
+          "Say": "In the morning there's a wooden spoon on top of my pack, quite a new one, with a star on the handle. \"That wasn't me,\" says Aslak. He doesn't say it as if it were a question."
+        }
+      }
+    },
+    {
+      "Key": "oslo-step",
+      "Name": "The Step That Is Missing",
+      "Kind": "riddle",
+      "Map": 1992511,
+      "Landform": "farmyard with a storehouse on posts",
+      "Hearsay": "There's a storehouse with a hole in every sack. The door was locked. The farmhand is supposed to have done it. He's been told to go by this evening.",
+      "Piece": "OVR11504",
+      "Arrive": "I'd like to see the farmhand who bites a sack open. - He counts the steps up to the storehouse. - She's from the town, the mistress. That's all I'm saying.",
+      "People": [
+        {
+          "Id": "cath",
+          "Name": "Mistress Cathrine",
+          "Title": "Farmer since Easter",
+          "Model": 3201041,
+          "Page": "cath"
+        },
+        {
+          "Id": "even",
+          "Name": "Even",
+          "Title": "Farmhand",
+          "Model": 3201003,
+          "Page": "even"
+        }
+      ],
+      "Things": {
+        "posts": "posts",
+        "plank": "plank",
+        "sacks": "sacks"
+      },
+      "Talk": [
+        {
+          "Id": "cath",
+          "Who": "cath",
+          "Says": "There are two keys. I've got one, and Even had the other. Flour, barley, two hams. - She's wearing good shoes, and one can see that they've suffered. - And he couldn't even build a staircase. The top step was missing! I nearly broke my neck. I had to see to it myself.",
+          "Instead": [
+            {
+              "When": "step-over",
+              "Says": "She's standing on the top step with her skirt gathered up, and jumps. - One gets used to it, she says from inside."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "I know who was at the flour.",
+              "To": "who",
+              "When": "!step-over"
+            },
+            {
+              "Text": "I'll have a look round.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "even",
+          "Who": "even",
+          "Says": "It wasn't me. - He's already tied up his bundle. - There's always been a step missing there. My grandfather left it out as well. She's never asked why, and I didn't know that one had to say so.",
+          "Instead": [
+            {
+              "When": "step-over",
+              "Says": "- He has untied his bundle. There's a clean shirt in it, and a sling, for the crows. - I'd have been back, he says."
+            }
+          ]
+        },
+        {
+          "Id": "posts",
+          "Says": "The storehouse stands on six posts, a yard above the ground. On every post lies a flat stone, wider than the post, like a hat. Nothing with four short legs gets past that. The staircase stands by itself, one step away from the door."
+        },
+        {
+          "Id": "plank",
+          "Says": "Between the top step and the doorstep lies a new plank, planed smooth, nailed down with town nails. In the middle of it the wood is already a little darker, in a track as wide as two fingers."
+        },
+        {
+          "Id": "sacks",
+          "Says": "Every sack has a hole low down in one corner, round, and no larger than a thaler. The hams have been eaten from below. The lock is in perfect order."
+        },
+        {
+          "Id": "who",
+          "Who": "cath",
+          "Says": "Well?",
+          "Answers": [
+            {
+              "Text": "Even. He had the key.",
+              "To": "wrong"
+            },
+            {
+              "Text": "The mice. They came over your plank.",
+              "To": "mice"
+            },
+            {
+              "Text": "A fox.",
+              "To": "fox"
+            },
+            {
+              "Text": "I'll have another look.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "fox",
+          "Who": "cath",
+          "Says": "With a key? asks Mistress Cathrine. - She isn't from the country, but she isn't stupid."
+        },
+        {
+          "Id": "wrong",
+          "Who": "cath",
+          "Says": "I knew it. - Even picks up his bundle. He goes across the yard, past the storehouse, and there he stops, and looks at the plank for a while. Then he looks at you. - Good evening, he says.",
+          "Do": {
+            "Learn": "step-over",
+            "End": "gone"
+          }
+        },
+        {
+          "Id": "mice",
+          "Who": "cath",
+          "Says": "- She looks at the plank, and the hats on the posts, and the gap. One can watch it going in. Then she fetches a hammer, and pulls the nails out herself, all eight. - Even, she says, quite loudly, so that the kitchen can hear it, - you didn't take anything. I built them a bridge.",
+          "Do": {
+            "Learn": "step-over",
+            "End": "cleared"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "cleared": {
+          "Pay": 100,
+          "Say": "He's staying. She's made him go through the whole farm with her, and tell her about everything that looks wrong. It took until midnight. She wrote it all down, and most of it is right."
+        },
+        "gone": {
+          "Pay": 40,
+          "Say": "A mile on, Aslak stops. \"Mice,\" he says. \"I should've said so.\" We go back. Even is already over the hill, and Mistress Cathrine is standing on her plank. There are nine more farms in the valley, and by Sunday he'll have been to all of them."
+        }
+      }
+    },
+    {
+      "Key": "oslo-kiln",
+      "Name": "The Warm Side of the Kiln",
+      "Kind": "rest",
+      "Map": 1992512,
+      "Landform": "tar kiln in the forest at night",
+      "Hearsay": "They're burning tar up in the forest. It takes a week, and nobody may sleep, or else everybody may, but not all at once. There's always room for somebody who can stay awake.",
+      "Piece": "OVR11506",
+      "Arrive": "Smell that? - He breathes in as others do in a bakery. - It could be worse. It could be our turn to dig out the stumps.",
+      "People": [
+        {
+          "Id": "syver",
+          "Name": "Syver",
+          "Title": "Tar Burner",
+          "Model": 3201059,
+          "Page": "syver",
+          "Pose": "sit"
+        },
+        {
+          "Id": "randi",
+          "Name": "Randi",
+          "Title": "Tar Burner",
+          "Model": 3201067,
+          "Page": "randi"
+        }
+      ],
+      "Things": {
+        "spout": "spout",
+        "smoke": "smoke"
+      },
+      "Talk": [
+        {
+          "Id": "syver",
+          "Who": "syver",
+          "Says": "Fifth night. If it burns too fast, there's no tar. If it goes out, there's no tar. If one watches it, it does nothing at all. - He's moving along the bench, a hand's breadth at a time. - The warm side moves with the wind. You've got to move with it.",
+          "Instead": [
+            {
+              "When": "kiln-over",
+              "Says": "- He's moved right round. - Once round is one night, he says."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "I'll take your watch.",
+              "To": "watch",
+              "When": "!kiln-over"
+            },
+            {
+              "Text": "Is there room on the warm side?",
+              "To": "warm",
+              "When": "!kiln-over"
+            },
+            {
+              "Text": "Good night.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "randi",
+          "Who": "randi",
+          "Says": "The heart of the pine, from stumps that have been standing in the ground for ten years. - She's wiping her hands, which doesn't change them. - One barrel is for the church. They drink it, those churches. Ours has had four hundred years of it, and it's still thirsty."
+        },
+        {
+          "Id": "spout",
+          "Says": "At the bottom of the kiln a wooden gutter comes out. For a long time nothing happens there. Then something black grows at the end of it, gets longer, and makes up its mind."
+        },
+        {
+          "Id": "smoke",
+          "Says": "In one place, high up in the turf, there's a thin blue thread of smoke, where there shouldn't be one.",
+          "Do": {
+            "Learn": "kiln-smoke"
+          }
+        },
+        {
+          "Id": "watch",
+          "Who": "syver",
+          "Says": "- He's asleep before he's finished saying thank you. You go round the kiln with the shovel, slowly, and lay turf on it wherever it's glowing.",
+          "Answers": [
+            {
+              "Text": "- Close the place with the blue smoke. -",
+              "To": "close",
+              "Check": {
+                "Skills": [
+                  "SKILL_ALCHEMY"
+                ],
+                "Help": [
+                  {
+                    "When": "kiln-smoke",
+                    "Add": 10,
+                    "Say": "You've already seen it"
+                  }
+                ]
+              },
+              "Else": "flame"
+            }
+          ]
+        },
+        {
+          "Id": "close",
+          "Who": "syver",
+          "Says": "One turf, and a second one across it. The smoke turns white again, and slow. After that there's nothing to be done but to listen. Towards morning it's dripping into the barrel as evenly as a clock.",
+          "Do": {
+            "Learn": "kiln-over",
+            "Heal": 40,
+            "Feel": [
+              {
+                "Effect": "ROAD_STEADY",
+                "Why": "from a night of keeping a fire small"
+              }
+            ],
+            "End": "watched"
+          }
+        },
+        {
+          "Id": "flame",
+          "Who": "syver",
+          "Says": "Your turf slips, and for a moment a flame as tall as a man is standing there. Randi has it out before you've found the shovel again. - Everybody does that once, she says. - Now you've done it. - Then you both sit down on the warm side.",
+          "Do": {
+            "Learn": "kiln-over",
+            "Heal": 40,
+            "Feel": [
+              {
+                "Effect": "ROAD_WARM",
+                "Why": "from the warm side of a tar kiln"
+              }
+            ],
+            "End": "warm"
+          }
+        },
+        {
+          "Id": "warm",
+          "Who": "syver",
+          "Says": "You lie down with your back to the turf. It's as warm as a cow. Every hour somebody nudges you, and all of you move one place on, without waking up properly. In the morning you're lying on the other side, and don't know how.",
+          "Do": {
+            "Learn": "kiln-over",
+            "Heal": 60,
+            "Feel": [
+              {
+                "Effect": "ROAD_RESTED",
+                "Why": "from a night on the warm side"
+              }
+            ],
+            "End": "warm"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "watched": {
+          "Pay": 100,
+          "Say": "Syver has slept for six hours, the first time this week. He walks round the kiln, looks at your turfs, and presses one of them down with his thumb. Randi says that this was praise."
+        },
+        "warm": {
+          "Pay": 100,
+          "Say": "One smells of it for days. People we meet on the road sniff, and then they take off their hats. They think we're coming from church."
+        }
+      }
+    },
+    {
+      "Key": "oslo-hoarder",
+      "Name": "The Silver Hoarder",
+      "Kind": "last",
+      "Twist": "he heats the rock with great fires until it bursts; if the draught door is shut, his fires smoke and go down, and there is less heat to fight in",
+      "Map": 1992521,
+      "Landform": "fire-heated gallery of a silver mine",
+      "Hearsay": "",
+      "Piece": "OVR11504",
+      "Arrive": "They heat the rock until it bursts, that's how it's done. One lights the fire, and then one goes out. - He's stopped at the entrance. - He doesn't go out. He's been in there since autumn. It could be... - No. I can't think of anything.",
+      "People": [
+        {
+          "Id": "hoarder",
+          "Name": "The Silver Hoarder",
+          "Model": 3205048,
+          "Page": "hoarder",
+          "When": "fight=off"
+        },
+        {
+          "Id": "barbara",
+          "Name": "Barbara",
+          "Title": "Miner's Daughter",
+          "Model": 3201027,
+          "Page": "barbara"
+        }
+      ],
+      "Things": {
+        "door": "door",
+        "names": "names"
+      },
+      "Talk": [
+        {
+          "Id": "barbara",
+          "Who": "barbara",
+          "Says": "My father went in to tell him that it's enough. That was at Martinmas. - She's got a miner's hood in her hands, and she isn't putting it on. - He used to carry it out in his shoes, and in his cap, and in his mouth. Now he's got so much in there that he can't get past it any more.",
+          "Instead": [
+            {
+              "When": "hoard-over",
+              "Says": "I'm going in first tomorrow, she says. - I know the way. - She's put on the hood."
+            }
+          ]
+        },
+        {
+          "Id": "door",
+          "Says": "A door made of planks, as wide as the gallery. It's wedged open. The draught goes in past it, so strongly that your sleeve points to the way in. Far inside, something answers with a glow.",
+          "Instead": [
+            {
+              "When": "hoard-door",
+              "Says": "The door is shut. Along the bottom smoke is coming out, instead of air going in."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "- Knock out the wedge. -",
+              "To": "shut",
+              "When": "!hoard-door"
+            },
+            {
+              "Text": "- Leave it open. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "shut",
+          "Says": "The door falls to, and the wind stops as if somebody had held his breath. Inside the glow turns from yellow to red. Somebody in there says, quite softly: No.",
+          "Do": {
+            "Learn": "hoard-door",
+            "Set": {
+              "draught": "shut"
+            }
+          }
+        },
+        {
+          "Id": "names",
+          "Says": "Beside the entrance everybody has scratched a line for every shift, going in, and crossed it out, coming out. All of them have been crossed out except for two. One of them belongs to a man called Claus. His mark is a small shoe."
+        },
+        {
+          "Id": "hoarder",
+          "Who": "hoarder",
+          "Says": "Shut the door, there's a draught. - He's sitting on it. It's lying round him in heaps, grey and quite dull, and his beard is singed on one side. - Have you come because of Claus? He wanted to talk. I had just lit it. I told him that it takes no time at all.",
+          "Answers": [
+            {
+              "Text": "Where is he?",
+              "To": "claus"
+            },
+            {
+              "Text": "Come out of there.",
+              "To": "fight"
+            },
+            {
+              "Text": "- Step back. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "claus",
+          "Who": "hoarder",
+          "Says": "- He points behind him, without turning round, to where the roof has come down. - There's a vein there as thick as my arm, he says. - He was standing right in front of it.",
+          "Answers": [
+            {
+              "Text": "Come out of there.",
+              "To": "fight"
+            },
+            {
+              "Text": "- Step back. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Who": "hoarder",
+          "Says": "Out? - He looks at the heaps, one after another. - And who'd stay with it? - Behind him the rock begins to tick, like a stove getting hot.",
+          "Do": {
+            "Fight": "gallery"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "barbara",
+          "Says": "- She walks past the silver without looking at it. It takes until evening to clear away the stones. She lets nobody else hold the lamp. Afterwards she goes to the entrance and crosses out the line with the shoe.",
+          "Do": {
+            "Learn": "hoard-over",
+            "End": "treasure"
+          }
+        }
+      ],
+      "Fights": {
+        "gallery": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "rock1",
+              "rock2",
+              "rock3",
+              "rock4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "The rock's bursting! Get away from the wall!",
+            "Says": "The wall ticks, faster and faster, and then it stops."
+          },
+          "Foes": [
+            {
+              "Name": "The Silver Hoarder",
+              "Kin": "Thief",
+              "Model": 3205048,
+              "Place": "hoarder",
+              "Boss": true,
+              "Unless": "hoard-door"
+            },
+            {
+              "Name": "The Silver Hoarder",
+              "Kin": "Thief",
+              "Model": 3205048,
+              "Place": "hoarder",
+              "Boss": true,
+              "Hp": 88,
+              "Unless": "!hoard-door"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Silver Thief",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Silver Thief",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "There was so much of it that the sledge had to go four times. We got the finder's share. On the last load there was a shoe with silver in it. Aslak shook it out, and put the shoe beside the entrance, under the line."
+        }
+      }
+    },
+    {
+      "Key": "oslo-winter-bear",
+      "Name": "The Winter Bear",
+      "Kind": "last",
+      "Map": 1992522,
+      "Landform": "snow slope below a cornice",
+      "Hearsay": "",
+      "Piece": "OVR11503",
+      "Arrive": "That one ought to be asleep. - He's speaking very quietly. - Somebody felled the tree over his den, and now he's up, and it's January, and there's nothing to eat. Except... - He looks at the horse. The horse has already thought of it.",
+      "People": [
+        {
+          "Id": "bear",
+          "Name": "The Winter Bear",
+          "Model": 3205147,
+          "Page": "bear",
+          "When": "fight=off"
+        },
+        {
+          "Id": "torgrim",
+          "Name": "Torgrim",
+          "Title": "Woodcutter",
+          "Model": 3201031,
+          "Page": "torgrim"
+        }
+      ],
+      "Things": {
+        "den": "den",
+        "slope": "slope"
+      },
+      "Talk": [
+        {
+          "Id": "torgrim",
+          "Who": "torgrim",
+          "Says": "It was a good spruce. How was I to know that somebody was living under it? - He's standing behind another one, very thin and very straight, and he's been standing there since yesterday. - I said sorry. I said it all the way over here, and I was running at the time.",
+          "Instead": [
+            {
+              "When": "winter-over",
+              "Says": "- He's come out from behind his tree. He's standing beside the stump with his cap in his hand. - He was here first, he says."
+            }
+          ]
+        },
+        {
+          "Id": "den",
+          "Says": "Beneath the roots of the felled spruce there's a hollow, lined with moss and spruce twigs. It's been made with great care, and it's got exactly his shape. It's still a little warm."
+        },
+        {
+          "Id": "slope",
+          "Says": "Above the clearing the snow hangs over the edge of the rock, like a roof without a house. A crack runs along it, thin and blue. You clap your hands once, softly. A little of it trickles down.",
+          "Do": {
+            "Learn": "winter-snow"
+          }
+        },
+        {
+          "Id": "bear",
+          "Who": "bear",
+          "Says": "He's standing in the snow, thin, and as tall as a door. He isn't angry. He's only been awake for three weeks. He looks at you as one looks at a light when one can't sleep.",
+          "Answers": [
+            {
+              "Text": "- Go towards him. -",
+              "To": "fight"
+            },
+            {
+              "Text": "- Make him turn, so that the slope is behind him. -",
+              "To": "turn",
+              "When": "winter-snow"
+            },
+            {
+              "Text": "- Go back, very slowly. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "turn",
+          "Who": "bear",
+          "Says": "You go round him in a wide curve, and he turns with you, one paw after another. Now the slope is behind him. Then he opens his mouth, and high up the snow starts listening.",
+          "Do": {
+            "Fight": "under"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "bear",
+          "Says": "He gets up on his hind legs. There's a great deal of him, even now. When he roars, the snow comes off the trees all round, one after another.",
+          "Do": {
+            "Fight": "clearing"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "torgrim",
+          "Says": "- It's very quiet. Torgrim has climbed down. He looks at the thin flank for a long time. - Last summer I saw him in the blueberries, he says. - He was sitting there like a farmer on a Sunday.",
+          "Do": {
+            "Learn": "winter-over",
+            "End": "treasure"
+          }
+        }
+      ],
+      "Fights": {
+        "clearing": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "snow1",
+              "snow2",
+              "snow3",
+              "snow4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "The snow's coming down! Out from under it!",
+            "Says": "High above, something goes crack, quite softly."
+          },
+          "Foes": [
+            {
+              "Name": "The Winter Bear",
+              "Model": 3205147,
+              "Place": "bear",
+              "Boss": true
+            }
+          ],
+          "More": [
+            {
+              "Name": "Wolf",
+              "Model": 3300028,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Wolf",
+              "Model": 3300033,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        },
+        "under": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "snow1",
+              "snow2",
+              "snow3",
+              "snow4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "The snow's coming down! Out from under it!",
+            "Says": "High above, something goes crack, quite softly."
+          },
+          "Foes": [
+            {
+              "Name": "The Winter Bear",
+              "Model": 3205147,
+              "Place": "bear",
+              "Boss": true,
+              "Hp": 88
+            }
+          ],
+          "More": [
+            {
+              "Name": "Wolf",
+              "Model": 3300028,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Wolf",
+              "Model": 3300033,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "Under the roots, beneath the moss, lay a leather bag, from the time of some war or other. He'd been sleeping on it. Torgrim has given up felling for this winter. He walks round every spruce first now, and knocks."
+        }
+      }
+    }
+  ]
+}

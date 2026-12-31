@@ -1,0 +1,676 @@
+{
+  "Key": "athens-honey-road",
+  "Name": "The Honey Road",
+  "Region": "a",
+  "Level": 6,
+  "Waymaster": {
+    "Name": "Kyriakos",
+    "Model": 3201017,
+    "Scene": 1024001,
+    "X": 14,
+    "Y": 23.16,
+    "Z": 16,
+    "Facing": 1800,
+    "Greeting": "You've got the look of somebody who has only ever seen this country from the water. Well. It goes on behind the beach.",
+    "Rules": [
+      "Photini walks with the loads. At every stop she asks the same thing: on, or home? Whenever you turn round, what you've earned by then is yours.",
+      "The road forks, and she tells you the truth about both ways, as far as she has it. She doesn't always have it.",
+      "When an answer has a number beside it, that's your chance. The number doesn't lie. People do.",
+      "If you're all lying on the ground, the road is over. She brings you back. She won't say anything about it. She'll look at you.",
+      "And don't walk to the first bend and back all week. What you've settled once teaches you a quarter, until you've been to the end of a road. After that it all counts again."
+    ]
+  },
+  "Packmaster": {
+    "Name": "Photini",
+    "Model": 3201037,
+    "Greeting": "The loads are tied. Say when."
+  },
+  "Fixed": [
+    "honey-fork",
+    "honey-beekeeper",
+    "honey-jackals",
+    "honey-spring",
+    "honey-hollow"
+  ],
+  "Minutes": 12,
+  "LastMinutes": 3,
+  "StepsPercent": 60,
+  "EndPercent": 60,
+  "Free": true,
+  "Remember": "exp-first-",
+  "Keepsake": "OVR1003",
+  "Stops": [
+    {
+      "Key": "honey-fork",
+      "Name": "The Fork",
+      "Kind": "find",
+      "Map": 1996001,
+      "Landform": "crossroads",
+      "Hearsay": "Two ways up. Neither of them is wrong.",
+      "Arrive": "Left is the stream bed. Shade, and stones that turn. Right is the ridge. Sun, and you see who's coming. Neither's wrong. Pick one, that's the whole trade.",
+      "Things": {
+        "milestone": "milestone"
+      },
+      "Talk": [
+        {
+          "Id": "pack",
+          "Who": "pack",
+          "Says": "Left is the stream bed. Shade, and stones that turn. Right is the ridge. Sun, and you see who's coming. Neither's wrong. Pick one, that's the whole trade.",
+          "Answers": [
+            {
+              "Text": "The stream bed.",
+              "To": "stream"
+            },
+            {
+              "Text": "The ridge.",
+              "To": "ridge"
+            }
+          ]
+        },
+        {
+          "Id": "milestone",
+          "Says": "A milestone with nothing left on it. Somebody has scratched two arrows into it, and somebody else has scratched them out."
+        },
+        {
+          "Id": "stream",
+          "Who": "pack",
+          "Says": "Mind the green ones, they're the ones that turn. - It is cool down here, and the water has left something in the gravel: a purse, small and wet, with nobody's name in it.",
+          "Do": {
+            "Heal": 100,
+            "Silver": 15,
+            "Learn": "honey-stream",
+            "End": "chosen"
+          }
+        },
+        {
+          "Id": "ridge",
+          "Who": "pack",
+          "Says": "Hat on. - From up here one sees the whole slope, the thyme, the hives like a row of jugs. Between them a man is running, bent low, with a sack. He runs like somebody who does it every day.",
+          "Do": {
+            "Learn": "honey-ridge",
+            "End": "chosen"
+          }
+        }
+      ],
+      "Ends": {
+        "chosen": {
+          "Pay": 100
+        }
+      }
+    },
+    {
+      "Key": "honey-beekeeper",
+      "Name": "The Beekeeper",
+      "Kind": "people",
+      "Map": 1996002,
+      "Landform": "terraces",
+      "Hearsay": "An old man and forty hives. The path goes through the middle.",
+      "Arrive": "That's Lambros. Walk slowly, and don't wave at anything.",
+      "People": [
+        {
+          "Id": "lambros",
+          "Name": "Lambros",
+          "Title": "Beekeeper",
+          "Model": 3201079,
+          "Page": "lambros"
+        }
+      ],
+      "Things": {
+        "hive": "hive"
+      },
+      "Talk": [
+        {
+          "Id": "hive",
+          "Says": "A wicker basket, plastered with clay, a flat stone for a lid. It hums. Put an ear to it and it hums lower.",
+          "Do": {
+            "Learn": "honey-hive"
+          }
+        },
+        {
+          "Id": "lambros",
+          "Who": "lambros",
+          "Says": "Stop there. No. There. You're breathing at them.",
+          "Instead": [
+            {
+              "When": "honey-met",
+              "Says": "He comes at noon, the one with the sack. Wears my own straw mask, so they won't know him. They know him."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "I'll breathe the other way. May I pass?",
+              "To": "manners",
+              "When": "!honey-met",
+              "Else": "wasp",
+              "Check": {
+                "Skills": [
+                  "SKILL_SPEECHCRAFT"
+                ],
+                "Needed": 1
+              }
+            },
+            {
+              "Text": "Your thyme's drying out on the south side.",
+              "To": "thyme",
+              "When": "!honey-met",
+              "Else": "sage",
+              "Check": {
+                "Skills": [
+                  "SKILL_PLANTING"
+                ],
+                "Needed": 1
+              }
+            },
+            {
+              "Text": "Give me that hive. You shouldn't be lifting it.",
+              "To": "carried",
+              "When": "!honey-met",
+              "Else": "tipped",
+              "Check": {
+                "Skills": [
+                  "SKILL_HAND"
+                ],
+                "Needed": 1
+              }
+            },
+            {
+              "Text": "What can I do for you?",
+              "To": "helped",
+              "When": "!honey-met"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave",
+              "When": "!honey-met"
+            },
+            {
+              "Text": "I'll watch out for him.",
+              "To": "leave",
+              "When": "honey-met"
+            }
+          ]
+        },
+        {
+          "Id": "manners",
+          "Who": "lambros",
+          "Says": "Manners. The last one had a sack instead. - He breaks a comb in two and gives you the bigger half.",
+          "Do": {
+            "Heal": 30,
+            "Learn": "honey-met",
+            "End": "welcome",
+            "Feel": [
+              {
+                "Effect": "ROAD_FED",
+                "Why": "from a comb of thyme honey"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "wasp",
+          "Who": "lambros",
+          "Says": "You talk like a wasp. - One of them agrees with him, on the back of your neck.",
+          "Do": {
+            "Hurt": 8,
+            "Learn": "honey-met",
+            "End": "stung",
+            "Feel": [
+              {
+                "Effect": "ROAD_SMARTING",
+                "Why": "from bees that took it personally"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "thyme",
+          "Who": "lambros",
+          "Says": "...It is. Sixty years, and a sailor tells me. - He goes to look, comes back with a comb, and forgets to be cross.",
+          "Do": {
+            "Heal": 30,
+            "Learn": "honey-met",
+            "End": "welcome",
+            "Feel": [
+              {
+                "Effect": "ROAD_FED",
+                "Why": "from a comb of thyme honey"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "sage",
+          "Who": "lambros",
+          "Says": "That's sage. - While you look again, something looks at you, and stings.",
+          "Do": {
+            "Hurt": 8,
+            "Learn": "honey-met",
+            "End": "stung",
+            "Feel": [
+              {
+                "Effect": "ROAD_SMARTING",
+                "Why": "from bees that took it personally"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "carried",
+          "Who": "lambros",
+          "Says": "Level. Level! - It crosses the terrace in one go, humming, and nobody inside has noticed. He gives you a comb without being asked.",
+          "Do": {
+            "Heal": 30,
+            "Learn": "honey-met",
+            "End": "welcome",
+            "Feel": [
+              {
+                "Effect": "ROAD_FED",
+                "Why": "from a comb of thyme honey"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "tipped",
+          "Who": "lambros",
+          "Says": "Put it down. Down! - It has tipped, no more than a finger's breadth. Eleven bees take it personally.",
+          "Do": {
+            "Hurt": 8,
+            "Learn": "honey-met",
+            "End": "stung",
+            "Feel": [
+              {
+                "Effect": "ROAD_SMARTING",
+                "Why": "from bees that took it personally"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "helped",
+          "Who": "lambros",
+          "Says": "Three hives, over there, out of the wind. Slowly. They've had a week. - It takes as long as it takes. At the end there is a comb on a stone, and he is looking the other way.",
+          "Do": {
+            "Heal": 30,
+            "Learn": "honey-met",
+            "End": "welcome",
+            "Feel": [
+              {
+                "Effect": "ROAD_FED",
+                "Why": "from a comb of thyme honey"
+              }
+            ]
+          }
+        }
+      ],
+      "Ends": {
+        "welcome": {
+          "Pay": 100,
+          "Say": "Lambros: \"He comes at noon, the one with the sack. Wears my own straw mask, so they won't know him. They know him.\""
+        },
+        "stung": {
+          "Pay": 60,
+          "Say": "Lambros: \"Don't rub it. - He comes at noon, the one with the sack. Wears my own straw mask, so they won't know him. They know him.\""
+        }
+      }
+    },
+    {
+      "Key": "honey-jackals",
+      "Name": "What Follows Honey",
+      "Kind": "fight",
+      "Map": 1996003,
+      "Landform": "gorge",
+      "Hearsay": "Birds going up, and nothing down there that ought to frighten birds.",
+      "Arrive": "Somebody's dropped comb all along here. Somebody else will have noticed.",
+      "Things": {
+        "comb": "comb"
+      },
+      "Talk": [
+        {
+          "Id": "pack",
+          "Who": "pack",
+          "Says": "Two of them, behind the bend. They won't be talked to. I'll hold the cart.",
+          "Answers": [
+            {
+              "Text": "Hold it tight.",
+              "To": "fight"
+            }
+          ]
+        },
+        {
+          "Id": "comb",
+          "Says": "Broken comb in the dust, and in the dust beside it a paw, and beside that another. The honey is still running.",
+          "Answers": [
+            {
+              "Text": "Go round the bend.",
+              "To": "fight"
+            },
+            {
+              "Text": "Wait.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Says": "They have honey on their noses, and they do not mean to share.",
+          "Do": {
+            "Fight": "jackals"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "pack",
+          "Says": "Sit a moment. It's no shame, I sit all day.",
+          "Do": {
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "jackals": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Jackal",
+              "Model": 3300058,
+              "Place": "foe1"
+            },
+            {
+              "Name": "Jackal",
+              "Model": 3300058,
+              "Place": "foe2",
+              "Hp": 80
+            }
+          ],
+          "More": [
+            {
+              "Name": "Jackal",
+              "Model": 3300058,
+              "Place": "foe3"
+            },
+            {
+              "Name": "Jackal",
+              "Model": 3300058,
+              "Place": "foe4"
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "won": {
+          "Pay": 100
+        }
+      }
+    },
+    {
+      "Key": "honey-spring",
+      "Name": "The Spring of the Monastery",
+      "Kind": "camp",
+      "Map": 1996004,
+      "Landform": "grove",
+      "Hearsay": "Water, bread, and a monk who has given up talking on Fridays.",
+      "Arrive": "That's the last water. Drink first, decide afterwards.",
+      "People": [
+        {
+          "Id": "monk",
+          "Name": "Brother Akakios",
+          "Title": "Monk",
+          "Model": 3300046,
+          "Page": "monk"
+        }
+      ],
+      "Talk": [
+        {
+          "Id": "pack",
+          "Who": "pack",
+          "Says": "You've got what you've got, and it's yours. If you go home now, nobody will say a word, least of all me. Or there's one more hollow, and he's in it, and so is the chest. Home, or on?",
+          "Answers": [
+            {
+              "Text": "What do you think?",
+              "To": "think"
+            }
+          ]
+        },
+        {
+          "Id": "think",
+          "Who": "pack",
+          "Says": "I think you have more bread than bruises. But I only push the cart.",
+          "Answers": [
+            {
+              "Text": "I'll think about it.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "monk",
+          "Who": "monk",
+          "Says": "- He puts a loaf on the rim of the spring, and beside it a wooden bowl. Then he points at the water, at the bread, at the bowl.",
+          "Answers": [
+            {
+              "Text": "Put 5 silver into the bowl.",
+              "To": "paid",
+              "Silver": 5,
+              "When": "!honey-bread"
+            },
+            {
+              "Text": "What do I owe you?",
+              "To": "friday",
+              "When": "!honey-bread"
+            },
+            {
+              "Text": "Goodbye.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "paid",
+          "Who": "monk",
+          "Says": "- He takes the bowl, looks into it, and puts a second loaf beside the first.",
+          "Do": {
+            "Heal": 100,
+            "Learn": "honey-bread"
+          }
+        },
+        {
+          "Id": "friday",
+          "Who": "monk",
+          "Says": "- He holds up five fingers. Then he thinks about it, and folds them all in again.",
+          "Do": {
+            "Heal": 50,
+            "Learn": "honey-bread"
+          }
+        }
+      ],
+      "Ends": {}
+    },
+    {
+      "Key": "honey-hollow",
+      "Name": "The Hollow",
+      "Kind": "last",
+      "Map": 1996005,
+      "Landform": "quarry",
+      "Hearsay": "",
+      "Arrive": "That's him. That's the old man's mask, too. I'll be behind the cart, if anybody asks.",
+      "People": [
+        {
+          "Id": "mask",
+          "Name": "The Man in the Mask",
+          "Model": 3300047,
+          "When": "fight=off",
+          "Page": "mask"
+        },
+        {
+          "Id": "sitting",
+          "Name": "The Man in the Mask",
+          "Model": 3300047,
+          "Pose": "sit",
+          "Place": "mask",
+          "When": "fight=won",
+          "Page": "sitting"
+        },
+        {
+          "Id": "lambros",
+          "Name": "Lambros",
+          "Title": "Beekeeper",
+          "Model": 3201079,
+          "When": "fight=won",
+          "Page": "strap"
+        }
+      ],
+      "Talk": [
+        {
+          "Id": "mask",
+          "Who": "mask",
+          "Says": "Is he with you? The old man? No? Then you've seen nobody, and you can have a spoon.",
+          "Answers": [
+            {
+              "Text": "I'll have the chest.",
+              "To": "fight"
+            },
+            {
+              "Text": "I saw you run from bees.",
+              "To": "ran",
+              "When": "honey-ridge"
+            },
+            {
+              "Text": "Take off the mask.",
+              "To": "strap-stuck"
+            },
+            {
+              "Text": "I'll think about the spoon.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "ran",
+          "Who": "mask",
+          "Says": "Everybody runs from bees! - He is on his feet, and so angry that he picks up the spoon first and the club second.",
+          "Do": {
+            "Learn": "honey-angry"
+          },
+          "Answers": [
+            {
+              "Text": "Mind the hive.",
+              "To": "fight"
+            }
+          ]
+        },
+        {
+          "Id": "strap-stuck",
+          "Who": "mask",
+          "Says": "I can't. The strap's stuck. - He tries, to be fair to you. It is.",
+          "Answers": [
+            {
+              "Text": "Then we'll do it like this.",
+              "To": "fight"
+            },
+            {
+              "Text": "Sit down. I'll come back.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Says": "He puts the spoon down very carefully, so that it stays clean.",
+          "Do": {
+            "Fight": "thief"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "sitting",
+          "Says": "Take it. I don't even like honey. I like having honey.",
+          "Do": {
+            "End": "treasure"
+          }
+        },
+        {
+          "Id": "sitting",
+          "Who": "sitting",
+          "Says": "Is it off? The mask? I've been in there since Tuesday."
+        },
+        {
+          "Id": "strap",
+          "Who": "lambros",
+          "Says": "Keep the mask. I've plaited a new one. It has a better strap."
+        }
+      ],
+      "Fights": {
+        "thief": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "The Man in the Mask",
+              "Model": 3300047,
+              "Place": "mask",
+              "Level": 2,
+              "Hp": 150,
+              "Boss": true,
+              "Unless": "honey-angry"
+            },
+            {
+              "Name": "The Man in the Mask",
+              "Model": 3300047,
+              "Place": "mask",
+              "Level": 2,
+              "Hp": 150,
+              "Hit": 80,
+              "Boss": true,
+              "Unless": "!honey-angry"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Bold Jackal",
+              "Model": 3300058,
+              "Place": "foe1"
+            },
+            {
+              "Name": "Bold Jackal",
+              "Model": 3300058,
+              "Place": "foe2"
+            }
+          ],
+          "Trick": {
+            "At": [
+              60,
+              30
+            ],
+            "Spots": [
+              "swarm1",
+              "swarm2",
+              "swarm3",
+              "swarm4",
+              "swarm5"
+            ],
+            "Radius": 3,
+            "Warn": 2,
+            "Lasts": 8,
+            "Hurt": 4,
+            "Cry": "Out of there!",
+            "Says": "The Man in the Mask kicks over a hive."
+          }
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Goods": [
+            {
+              "Item": "OVR1011",
+              "Amount": 3
+            }
+          ],
+          "Say": "Lambros stands at the edge of the hollow. He has been there for some time. Kyriakos will want to see your boots."
+        }
+      }
+    }
+  ],
+  "Pieces": [],
+  "Goods": []
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "Name": "OVR11312",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 170211,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 19,
+    "Ingredients": [
+      {
+        "Name": "IDName00003413",
+        "Amount": 2,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003447",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR11305",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): tuesday porridge of London"
+  },
+  {
+    "Name": "OVR11313",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 170213,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 19,
+    "Ingredients": [
+      {
+        "Name": "IDName00003413",
+        "Amount": 2,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003440",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR11306",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): small beer of London"
+  }
+]

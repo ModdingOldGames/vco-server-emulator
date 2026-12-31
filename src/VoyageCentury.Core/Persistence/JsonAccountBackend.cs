@@ -5,7 +5,7 @@ using VoyageCentury.Core.Logging;
 
 namespace VoyageCentury.Core.Persistence;
 
-public sealed class JsonAccountBackend : IAccountBackend
+public sealed class JsonAccountBackend : ITextAccountBackend
 {
     private readonly string _path;
     private readonly string? _legacyPath;
@@ -54,7 +54,12 @@ public sealed class JsonAccountBackend : IAccountBackend
     public void Save(Dictionary<string, AccountRecord> accounts) => Save(accounts, []);
 
     public void Save(Dictionary<string, AccountRecord> accounts, IReadOnlyList<(string Path, string Text)> others)
-        => AtomicFile.WriteTogether(_path, [(_path, JsonSerializer.Serialize(accounts, EmulatorSettings.Json)), .. others]);
+        => Write(Text(accounts), others);
+
+    public string Text(Dictionary<string, AccountRecord> accounts) => JsonSerializer.Serialize(accounts, EmulatorSettings.Json);
+
+    public void Write(string accounts, IReadOnlyList<(string Path, string Text)> others)
+        => AtomicFile.WriteTogether(_path, [(_path, accounts), .. others]);
 
     public void Backup(string tag)
     {
@@ -62,6 +67,18 @@ public sealed class JsonAccountBackend : IAccountBackend
         string copy = $"{_path}.{tag}-{DateTime.Now:yyyyMMdd-HHmmss}.bak";
         File.WriteAllText(copy, saved);
         Log.Info("Accounts", $"Backed up the account file to {copy}");
+    }
+
+    /// <summary>"accounts.json.pre-x.bak": whole or not there at all (written beside it first), so a start that breaks off leaves
+    /// no half copy that would keep the next one from making it.</summary>
+    public void BackupOnce(string tag)
+    {
+        string copy = $"{_path}.{tag}.bak";
+        if (File.Exists(copy) || AtomicFile.Read(_path) is not { } saved) return;
+        string half = copy + ".part";
+        File.WriteAllText(half, saved);
+        File.Move(half, copy);
+        Log.Info("Accounts", $"Kept a copy of the account file in {copy}");
     }
 
     private static Dictionary<string, AccountRecord> ImportLegacy(string text)

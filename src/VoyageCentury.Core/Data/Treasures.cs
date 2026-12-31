@@ -5,6 +5,13 @@ using VoyageCentury.Core.Persistence;
 
 namespace VoyageCentury.Core.Data;
 
+/// <summary>Monsters with a chance of their own for treasure map pieces (TreasureRules.LandPieceKinds).</summary>
+public sealed class TreasurePieceKinds
+{
+    public List<string> Names { get; set; } = [];
+    public double Percent { get; set; }
+}
+
 /// <summary>
 /// Treasure hunting (data/game/generated/treasures.json, tools/OpenVCO.ContentGen Generator.TreasureGuide2008 from the
 /// player guide "TREASURES GUIDE", IGG English forum, EmptySun 2008-02-17 [medium]): the rules of the Barcelona Treasure
@@ -30,7 +37,22 @@ public sealed class TreasureRules
     public float HintRadius { get; set; } = 25f; // [estimate] (docs/systems-070.md)
     /// <summary>Chance of a treasure of the map's own level, one lower, two lower, three lower (clamped at level 1).</summary>
     public List<int> TreasureLevelPercents { get; set; } = [50, 30, 15, 5];
-    public double LandPieceDropPercent { get; set; } = 1.0; // [estimate, low on purpose] (docs/systems-070.md)
+    /// <summary>[OpenVCO] Percent of the new maps that lead to a treasure an open task still asks for, when the map's level is that
+    /// treasure's or higher (owner 2026-12-29). By chance the Tome of Hannibal took some fifty maps of 864,000 silver.</summary>
+    public int WantedTreasurePercent { get; set; } = 100;
+    public double LandPieceDropPercent { get; set; } = 1.0; // below LandPieceHighLevel; BBO 0.8 % of 2,795 parcels (docs/bbo-ingest-1229.md)
+    /// <summary>From this monster level on a find comes at LandPieceHighPercent: BBO live, 17 of 385 parcels of monsters of level
+    /// 60 and up held map pieces (4.4 %, 2.8-7.0), against 20 of 2,795 below [bbo-live, docs/bbo-ingest-1229.md].</summary>
+    public int LandPieceHighLevel { get; set; } = 60;
+    public double LandPieceHighPercent { get; set; } = 4.4;
+    /// <summary>Pieces in one find, all of one kind: 4 in each of BBO's 37 finds [bbo-live, docs/bbo-ingest-1229.md].</summary>
+    public int LandPieceAmount { get; set; } = 4;
+    public double LandPiecePercent(int level) => level >= LandPieceHighLevel ? LandPieceHighPercent : LandPieceDropPercent;
+    /// <summary>Kinds with a chance of their own, whatever their level (owner 2026-12-30): what BBO's captains found on the Pyramid's
+    /// mummies, and the strong ones of the Cretan Labyrinth, which are of level 60 and up in BBO.</summary>
+    public List<TreasurePieceKinds> LandPieceKinds { get; set; } = [];
+    public double LandPiecePercent(MonsterDefinition monster)
+        => LandPieceKinds.FirstOrDefault(k => k.Names.Contains(monster.Name))?.Percent ?? LandPiecePercent(monster.Level);
     /// <summary>Land monsters below this level drop no pieces (the sources name goats, wolves, reindeer, coyotes, boars, killer
     /// bees and tomb raiders, never the beach crabs of the first hours) [estimate].</summary>
     public int LandPieceMinLevel { get; set; } = 5;
@@ -54,6 +76,15 @@ public sealed class TreasureRules
         int reference = LevelThresholds.Count > 1 ? LevelThresholds[1] : threshold;
         double perPiece = UpgradeChancePerPiece * (double)reference / Math.Max(1, threshold);
         return (int)Math.Min(UpgradeChanceMax, UpgradeChanceBase + Math.Floor(perPiece * (pieces - threshold) + 1e-9));
+    }
+
+    /// <summary>The fewest pieces that make a map of this level as surely as pieces can.</summary>
+    public int PiecesFor(int level)
+    {
+        if (level <= 1 || level > LevelThresholds.Count) return MinPieces;
+        int threshold = LevelThresholds[level - 1], pieces = threshold;
+        while (pieces < MaxPieces && UpgradeChance(pieces, threshold) < UpgradeChanceMax) pieces++;
+        return pieces;
     }
 
     /// <summary>The level of the map n pieces make: from the highest threshold down, each passed by its UpgradeChance roll,
@@ -190,7 +221,12 @@ public sealed class TreasureBook
         List<TreasureDefinition> pool = Treasures.Where(t => t.Level == treasureLevel).ToList();
         for (int down = treasureLevel - 1; pool.Count == 0 && down >= 1; down--) pool = Treasures.Where(t => t.Level == down).ToList();
         if (pool.Count == 0) pool = Treasures.ToList();
-        TreasureDefinition treasure = pool[random.Next(pool.Count)];
+        return MapTo(pool[random.Next(pool.Count)], level, material, random);
+    }
+
+    /// <summary>The record of a map of this level to this treasure.</summary>
+    public static TreasureMapRecord MapTo(TreasureDefinition treasure, int level, int material, Random random)
+    {
         int spot = treasure.Spots[random.Next(treasure.Spots.Count)];
         return new TreasureMapRecord { Level = level, Material = Math.Clamp(material, 0, 3), Treasure = treasure.Key, Spot = spot, Authenticated = level <= 1 };
     }

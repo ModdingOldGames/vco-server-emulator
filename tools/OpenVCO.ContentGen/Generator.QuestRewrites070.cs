@@ -57,6 +57,11 @@ public sealed partial class Generator
                 q.Count = kills.Sum(k => k.Amount);
                 q.Item = null; q.Requires = null; q.GiveItems = null; q.Drops = null;
             }
+            else if (r.Kind == "Board" && r.Targets is { Count: 1 } ship)
+            {
+                objective = $"; objective (was {q.Kind} {q.TargetName} x{q.Count}): board {ship[0]}";
+                (q.Kind, q.Target, q.TargetName, q.Targets, q.Count) = ("Board", 0, ship[0], null, 1);
+            }
             if (r.Name.Length > 0)
             {
                 q.Name = r.Name;

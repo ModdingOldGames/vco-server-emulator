@@ -76,6 +76,7 @@ public sealed class BotPursuitTests
             PopulationBot bot = population.Bots[index];
             CharacterRecord record = population.Record(bot)!;
             bot.Persona = persona;
+            record.HasEveryAchievement(server.Context);
             record.Money = money;
             record.Bank = 0;
             record.Items?.Clear();
@@ -102,6 +103,49 @@ public sealed class BotPursuitTests
 
     private static PopulationActivity At(string kind, NpcDefinition npc, string target = "")
         => new() { Kind = kind, Scene = npc.Scene, X = npc.X, Z = npc.Z, ToX = npc.X, ToZ = npc.Z, Target = target };
+
+    [Client070InstallFact]
+    public async Task An_abstract_bot_goes_on_expeditions_of_its_own_by_the_players_rules()
+    {
+        await using EmbeddedServer server = await StartAsync(p => p.Size = 4);
+        BotPopulation population = server.Population!;
+        OverlandBook book = OverlandBook.For(server.Context.Settings);
+        OverlandTrip trip = book.Trip("athens")!;
+        Assert.True(trip.Open, string.Join("; ", trip.Problems));
+        PopulationActivity Out(int stops) => new() { Kind = ActivitySimulator.Overland, Scene = trip.Waymaster.Scene, X = trip.Waymaster.X, Z = trip.Waymaster.Z, ToX = trip.Waymaster.X, ToZ = trip.Waymaster.Z, Target = $"out|athens|{stops}" };
+        (PopulationBot bot, CharacterRecord record) = Doing(server, 0, "adventurer", 500_000, Out(5), ("SKILL_SWORD", 18), ("SKILL_HAND", 18));
+        // dressed as a captain of level 18 is; without a sword it would fight with the pistol it woke up with
+        foreach ((string part, string? skill, string stat) in new[] { ("RightHand", "SKILL_SWORD", "AddAT"), ("BodyType", null, "AddDF"), ("Hat", (string?)null, "AddDF") })
+            if (InstanceBalanceTests.Best(part, skill, 18, n => ItemCatalog.Number(n, stat)) is { Length: > 0 } gear) Locked(server, () => population.Progress.Wear(record, gear));
+        long money = 500_000;
+        bool away = false;
+        int roads = 0, finished = 0, lost = 0;
+        for (; roads < 12; roads++)
+        {
+            int length = roads % 3 == 0 ? 5 : roads % 3 == 1 ? 10 : 15;
+            lock (server.Context.World.Sync) { bot.Hp = 1; Begin(server, bot, Out(length)); }
+            for (int minute = 0; minute < 200; minute++)
+            {
+                population.Advance(TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(1));
+                (bool road, bool over) = Locked(server, () => (ActivitySimulator.IsAway(bot.Activity), bot.Activity?.Kind != ActivitySimulator.Overland || bot.Activity.Target.StartsWith("back")));
+                away |= road;
+                if (road) Assert.True(Locked(server, () => bot.Tier == BotTier.Abstract), "nobody meets it on the road");
+                if (over) break;
+            }
+            (finished, lost) = Locked(server, () => ((int)bot.Tally.GetValueOrDefault("road finished"), (int)bot.Tally.GetValueOrDefault("road lost")));
+        }
+        OverlandPast past = record.OverlandDone["athens"];
+        Say($"{roads} roads: {finished} finished, {lost} lost; {past.Pieces.Count} pieces, silver {record.Money - money}, sword {population.Progress.SkillLevel(record, "SKILL_SWORD")}");
+        foreach (string line in Locked(server, () => bot.History.ToList())) Say(line);
+        Assert.True(away);
+        Assert.Equal(roads, (int)bot.Tally.GetValueOrDefault("road begun"));
+        Assert.Equal(roads, past.Runs);
+        Assert.Equal(finished, past.Treasures);
+        Assert.True(finished >= roads / 3, $"only {finished} of {roads} finished");
+        Assert.True(past.Last.Count <= 2 && past.Pieces.Count == past.Pieces.Distinct().Count());
+        Assert.Null(record.Overland); // what a session would go on with
+        Assert.DoesNotContain(record.Buffs, b => book.Effects.Find(b.Key)?.Debuff == true);
+    }
 
     [Client070InstallFact]
     public async Task An_abstract_treasure_hunter_pays_the_hunter_digs_the_treasure_and_has_the_art_authenticated()

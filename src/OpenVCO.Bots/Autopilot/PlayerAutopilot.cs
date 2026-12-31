@@ -41,7 +41,8 @@ namespace OpenVCO.Bots.Autopilot
         public PlayerAutopilot(GameClient client, WorldAtlas atlas, string? clientPath, Action<string>? log = null, int seed = 0, AutopilotProfile? profile = null)
         {
             Profile = profile ?? new AutopilotProfile();
-            Context = new BotContext("autopilot", client, new Random(seed == 0 ? Environment.TickCount : seed), log ?? (_ => { }), atlas, clientPath);
+            Profile.Upgrade();
+            Context = new BotContext("autopilot", client, new Random(seed == 0 ? Environment.TickCount : seed), log ?? (_ => { }), atlas, clientPath) { HuntsPeopleShaped = true, SecondWeaponFrom = 10 };
             _start = GameClient.Now;
             Watch = new SeaWatch(client, () => Context.Time);
             Supplies = new Supplies();
@@ -93,6 +94,7 @@ namespace OpenVCO.Bots.Autopilot
         {
             Stop("");
             Profile = profile;
+            Profile.Upgrade();
             Prices = new PriceBook(profile.Prices);
             Farm = new FarmBehaviour(profile.Farm, () => Profile.Supplies, Supplies, () => Profile.PickUp);
             SeaBattle = new SeaBattleBehaviour(profile.Sea, Watch, () => Profile.Supplies, Supplies);
@@ -129,8 +131,13 @@ namespace OpenVCO.Bots.Autopilot
             return Begin(AutopilotMode.SeaBattle, SeaBattle);
         }
 
-        public bool StartRoute(TradeRoute route, int stop = 0)
+        /// <summary>Sails a route from its beginning or from a stop.</summary>
+        public bool StartRoute(TradeRoute route, int stop = 0) => StartRoute(route, stop, false);
+
+        /// <summary>Sails a route from a stop; with <paramref name="goOn"/> the stopped route goes on and keeps the rounds it has done.</summary>
+        public bool StartRoute(TradeRoute route, int stop, bool goOn)
         {
+            foreach (RouteStop saved in route.Stops) saved.Upgrade();
             List<string> problems = route.Check();
             if (problems.Count > 0)
             {
@@ -139,7 +146,7 @@ namespace OpenVCO.Bots.Autopilot
                 Changed?.Invoke();
                 return false;
             }
-            Route.Load(route, stop);
+            Route.Load(route, stop, goOn);
             return Begin(AutopilotMode.TradeRoute, Route);
         }
 

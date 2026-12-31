@@ -103,7 +103,7 @@ public static class StuntEffects
             "US_CHASE" => $"for {10 + 2 * level} s: speed x{Num(ship.PursuitSpeedFactor)} towards the target, hit rate -{ship.PursuitHitPenalty}, hull damage taken {ship.PursuitHullTakenPercent}%",
             "US_SPEEDUP" => $"for {10 + 2 * level} s: speed x{Num(ship.FullSpeedFactor)}, no cannon fire; only while the sails are below {ship.FullSpeedSailPercent}%",
             "US_CANNON" => $"cannon accuracy +{ship.HitPercentPerCannonFightLevel * level}; cannons up to grade {level}",
-            "US_BUMP" => $"ram damage +{10 * level}%; rams up to level {level}",
+            "US_BUMP" => $"ram damage +{10 * (level - 1)}%; rams up to level {level}",
             "US_HOOK" => $"boarding strength +{10 * level}; grappling hooks up to level {level}",
             _ => "",
         };

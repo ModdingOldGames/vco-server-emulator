@@ -116,7 +116,7 @@ public sealed class GetPlayerInfoCommand : ITextCommand
     {
         ClientSession? other = words.Length > 1 ? session.Context.World.FindPlayer(words[1]) : session;
         if (other == null) session.SystemMessage($"{words[1]} is not online.");
-        else if (other == session) session.SystemMessage($"{session.Name}: total skill level {session.TotalSkillLevel}, {session.Money} silver, reputation {session.Character.Reputation}, rank {session.Character.Rank}");
+        else if (other == session) session.SystemMessage($"{session.Name}: total skill level {session.TotalSkillLevel}, {session.Money:N0} silver, reputation {session.Character.Reputation}, rank {session.Character.Rank}");
         else session.SystemMessage($"{other.Name}: total skill level {other.TotalSkillLevel}, in scene {other.Scene}");
         return true;
     }
@@ -182,6 +182,23 @@ public sealed class UnlayCommand : ITextCommand
 
     public bool Execute(ClientSession session, string[] words)
         => words.Length == 2 && int.TryParse(words[1], out int slot) && session.MoveGear(ViewId.Equipped, slot);
+}
+
+/// <summary>[OpenVCO] "WearHand view slot hand article": a weapon dropped on the cell of one hand; "SwapHands": the weapons of both hands
+/// change places (ClientSession.DualWield.cs).</summary>
+public sealed class HandsCommand : ITextCommand
+{
+    public IEnumerable<string> Names => ["WearHand", "SwapHands"];
+
+    public bool Execute(ClientSession session, string[] words)
+    {
+        if (words[0] == "SwapHands")
+        {
+            session.SwapHands();
+            return true;
+        }
+        return words.Length == 5 && Arguments.Numbers(words[..4], 3, out int[] values) && session.WearInHand(values[0], values[1], values[2], words[4]);
+    }
 }
 
 public sealed class ChannelChatCommand : ITextCommand
@@ -274,7 +291,7 @@ public sealed class TakeUpCommand : ITextCommand
 
 public sealed class WorldActionCommands : ITextCommand
 {
-    public IEnumerable<string> Names => ["VoyageLog", "Talk", "Bounty", "Search", "Gather", "Fish", "GoHome", "AutoDrive", "scan", "AskSit", "SwiftStride"];
+    public IEnumerable<string> Names => ["VoyageLog", "Talk", "Bounty", "Search", "Gather", "Fish", "GoHome", "AutoDrive", "scan", "AskSit", "SwiftStride", "WeaponsAway"];
 
     public bool Execute(ClientSession session, string[] words)
     {
@@ -299,15 +316,15 @@ public sealed class WorldActionCommands : ITextCommand
             case "Search":
             case "scan":
                 // "scan": the On Land magnifier (window fun.ini fun20 "Left-click to search for treasures"); the client has no
-                // handler of its own for it [RE]. At a cross it digs; else it works the district the player stands in, else
-                // searches around.
-                if (session.AtACross() && session.TreasureExplore(always: false)) return true;
-                if (session.TryGather()) return true;
+                // handler of its own for it [RE]. At a cross it digs, near one it gives the hint; else it works the district the
+                // player stands in when he has the trade and its tool, else searches around.
+                if ((session.AtACross() || session.NearACross()) && session.TreasureExplore(always: false)) return true;
+                if (session.TryGather(onlyIfAble: true)) return true;
                 // with a treasure map: the land Explore skill (ClientSession.Treasure)
                 if (session.TreasureExplore(always: false)) return true;
                 // ActGroup 315 "search" (search0, search9 ...), not 216 (wave0_1)
                 session.PlayAction(session.Context.Data.Actions.IndexOf("315") is >= 0 and int search ? search : 0, "(search)");
-                session.SystemMessage("You search the area but find nothing.");
+                session.SystemMessage("You search the area but find nothing. A treasure map shows where to look.");
                 return true;
             case "GoHome":
                 // 0.70 "Teleport Back" after a sinking: the respawn in the last port (not the start city).
@@ -324,8 +341,12 @@ public sealed class WorldActionCommands : ITextCommand
                 // ours (ClientSession.SwiftStride.cs): "SwiftStride" switches, "SwiftStride 1" / "SwiftStride 0" set it
                 session.ToggleSwiftStride(words.Length > 1 ? words[1] == "1" : null);
                 return true;
+            case "WeaponsAway":
+                // ours (ClientSession.WeaponsAway.cs, the Z key): "WeaponsAway" switches, "WeaponsAway 1" / "WeaponsAway 0" set it
+                session.PutWeaponsAway(words.Length > 1 ? words[1] == "1" : null);
+                return true;
             case "AutoDrive":
-                session.SetProperty("AutoDrive", words.Length > 1 && words[1] == "1" ? 1 : 0);
+                session.SetSailOrAnchor(words.Length > 1 && words[1] == "1");
                 return true;
             default:
                 return false;
@@ -359,6 +380,9 @@ public sealed class SlashCommands
                 break;
             case "/room" when words.Length == 2 && words[1] == "nocamps":
                 session.ShowsCamps = false; // his files are damaged: what he does not see must not stop him
+                break;
+            case "/overland":
+                session.OverlandCommand(words);
                 break;
             case "/roomstate" when words.Length is 1 or 3:
                 session.SetRoomState(words.Length > 1 ? words[1] : "", words.Length > 1 ? words[2] : "");
@@ -679,8 +703,8 @@ public sealed class SlashCommands
                 break;
             }
             case "/heal":
-                // QA: full HP and SP (SP so special skills can be tried one after another)
-                session.SetHp(session.MaxHp);
+                // QA: full HP and SP (SP so special skills can be tried one after another); who lies knocked out gets up
+                if (session.Fallen) session.StandUp(session.MaxHp); else session.SetHp(session.MaxHp);
                 session.SetSp(session.MaxSp);
                 break;
             case "/growcrops":

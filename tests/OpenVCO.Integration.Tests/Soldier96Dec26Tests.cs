@@ -510,7 +510,7 @@ public sealed class Soldier96Dec26Tests(ServerFixture fixture)
                 Assert.True(seen > 20, seen + " articles worn");
                 return 0;
             });
-            Assert.Equal("S" + ClientSession.MineSlot, ClientSession.FitCells("IDName00004807"));
+            Assert.Equal("S7,8,9:MINE", ClientSession.FitCells("IDName00004807"));
             Assert.Equal("S4,5", ClientSession.FitCells("IDName00000579"));
         }
     }

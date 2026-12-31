@@ -18,7 +18,7 @@ namespace OpenVCO.Bots.Behaviours
     public abstract class ErrandBehaviour : Behaviour
     {
         private NpcVisit? _visit;
-        private double _optionAt;
+        private double _optionAt, _missingAt, _shownAt;
 
         protected AtlasNpc? ErrandNpc { get; private set; }
 
@@ -27,6 +27,7 @@ namespace OpenVCO.Bots.Behaviours
             ErrandNpc = npc;
             _visit = null;
             _optionAt = 0;
+            _missingAt = _shownAt = 0;
         }
 
         protected void EndErrand()
@@ -53,6 +54,7 @@ namespace OpenVCO.Bots.Behaviours
             AtlasNpc npc = ErrandNpc ?? throw new InvalidOperationException("no errand");
             if (c.See.SceneId != npc.Scene)
             {
+                _missingAt = _shownAt = 0;
                 c.Nav.TravelTo(npc.Scene, npc.X, npc.Z);
                 c.Nav.Update();
                 if (c.Nav.TravelStatus == NavStatus.Failed) return BehaviourResult.Failed;
@@ -60,7 +62,19 @@ namespace OpenVCO.Bots.Behaviours
             }
             if (c.World.Find(npc.Id) == null)
             {
-                // Not in sight yet (or the scene just loaded): walk to where it stands.
+                // Not in sight yet (or the scene just loaded): walk to where it stands. Nobody there after ten seconds at the place: he
+                // is out of season or hidden, and waiting for him never ended (a route to Kratos of Athens, who gives a festival's task).
+                // The seconds count only while he stands at the place and the scene shows its other people; people of a scene stand still.
+                // A scene that shows nobody at all is still loading, or has no one else: a minute then.
+                if (c.See.DistanceTo(npc.X, npc.Z) > 8f) _missingAt = 0;
+                else if (_missingAt <= 0) _missingAt = c.Time;
+                else if (c.See.Npcs.Any())
+                {
+                    if (_shownAt <= 0) _shownAt = c.Time;
+                    if (c.Time - Math.Max(_missingAt, _shownAt) > 10) return BehaviourResult.Failed;
+                }
+                else if (c.Time - _missingAt > 60) return BehaviourResult.Failed;
+                else _shownAt = 0;
                 c.Nav.TravelTo(npc.Scene, npc.X, npc.Z);
                 c.Nav.Update();
                 return c.Nav.TravelStatus == NavStatus.Failed ? BehaviourResult.Failed : BehaviourResult.Running;
@@ -71,8 +85,8 @@ namespace OpenVCO.Bots.Behaviours
                 BehaviourResult visit = _visit.Tick(c);
                 if (visit != BehaviourResult.Done) return visit;
                 int number = option(_visit);
-                if (number <= 0) return BehaviourResult.Failed;
-                _visit.Choose(c, number);
+                if (number <= 0) return _visit.ToMenu(c) ? BehaviourResult.Running : BehaviourResult.Failed;
+                if (number != JustTalk) _visit.Choose(c, number);
                 _optionAt = c.Time;
                 return BehaviourResult.Running;
             }
@@ -80,7 +94,11 @@ namespace OpenVCO.Bots.Behaviours
             return c.Time - _optionAt > 8 ? BehaviourResult.Failed : BehaviourResult.Running;
         }
 
-        protected static int TradeOption(NpcVisit visit) => visit.Offers(DialogueAction.Trade) ? (int)DialogueAction.Trade : visit.OptionContaining("buy");
+        /// <summary>For an errand that needs the NPC's page but none of its options.</summary>
+        protected const int JustTalk = int.MaxValue;
+
+        protected static int TradeOption(NpcVisit visit) => visit.Offers(DialogueAction.Trade) ? (int)DialogueAction.Trade
+            : visit.Offers((DialogueAction)ToolShops.YardShopOption) ? ToolShops.YardShopOption : visit.OptionContaining("buy");
 
         protected static void CloseDialogue(BotContext c, int npcId) => c.Client.ChooseOption(npcId, DialogueAction.Bye);
 
@@ -90,6 +108,23 @@ namespace OpenVCO.Bots.Behaviours
             EndErrand();
             c.Nav.Stop();
         }
+
+        /// <summary>
+        /// Who mends the ship of a captain ashore: the nearest shipyard of the port he is in, and where a port has none its
+        /// Docker, who offers a wreck's repair himself (ClientSession.Dialogue "Repair wreck before sailing"). Both patch the hull
+        /// for whatever silver he has when he cannot pay (EmergencyRepair), as for any player.
+        /// </summary>
+        protected static AtlasNpc? ShipRepairer(BotContext c)
+        {
+            int port = WorldAtlas.PortOf(c.See.SceneId);
+            return NearestNpc(c, npc => ToolShops.IsYard(npc) && WorldAtlas.PortOf(npc.Scene) == port)
+                ?? (c.See.ShipWrecked ? NearestNpc(c, npc => npc.Options.Contains("Sail") && WorldAtlas.PortOf(npc.Scene) == port) : null)
+                ?? NearestNpc(c, ToolShops.IsYard);
+        }
+
+        /// <summary>The repair of the yard's menu, or the Docker's for a wreck: one number for both (the server's ShipyardOption.Repair).</summary>
+        protected static int RepairOption(NpcVisit visit) => visit.Offers((DialogueAction)RepairHullOption) ? RepairHullOption : 0;
+        private const int RepairHullOption = 121;
 
         /// <summary>Nearest (fewest links, on foot) atlas NPC of this port that matches.</summary>
         protected static AtlasNpc? NearestNpc(BotContext c, Func<AtlasNpc, bool> match, bool allowSea = false)
@@ -356,6 +391,7 @@ namespace OpenVCO.Bots.Behaviours
         private int _made;
         private int _craftedBefore;
         private int _failedSeen;
+        private int _handsFull; // refusals in a row because he still walks or fights
         private int _craftFailuresBefore;
         private readonly HashSet<string> _unlearnable = new HashSet<string>();
         private double _lessonAt;
@@ -662,6 +698,14 @@ namespace OpenVCO.Bots.Behaviours
                     bool refused = c.See.RecentSystemText.Skip(Math.Max(0, Math.Min(_failedSeen, c.See.RecentSystemText.Count - 3)))
                         .Any(t => t.StartsWith("Composition requires", StringComparison.Ordinal) || t.StartsWith("Nobody here knows", StringComparison.Ordinal)
                                   || t.StartsWith("You need a", StringComparison.Ordinal) || t.Contains("is not good enough") || t.StartsWith("You have not learned", StringComparison.Ordinal));
+                    // still walking up or just hit: the same recipe again in a moment. That is no try of the batch.
+                    if (c.Time - _stageAt > 3 && c.See.RecentSystemText.Skip(Math.Max(0, Math.Min(_failedSeen, c.See.RecentSystemText.Count - 3)))
+                        .Any(t => t.StartsWith("Stand still to make", StringComparison.Ordinal) || t.StartsWith("You cannot make anything", StringComparison.Ordinal)))
+                    {
+                        if (++_handsFull <= 12) _batch--;
+                        return Next(Stage.Craft);
+                    }
+                    if (c.Time - _stageAt > 3) _handsFull = 0;
                     bool tired = c.See.RecentSystemText.Skip(Math.Max(0, Math.Min(_failedSeen, c.See.RecentSystemText.Count - 3)))
                         .Any(t => t.StartsWith("You do not have enough SP", StringComparison.Ordinal));
                     if (tired)
@@ -1087,11 +1131,14 @@ namespace OpenVCO.Bots.Behaviours
         private double _repairedAt;
         private bool _ship;
 
+        /// <summary>Only the wreck, not worn gear: the personas that do not care for repairs would otherwise never sail again.</summary>
+        public bool WreckOnly { get; set; }
+
         public override double Score(BotContext c)
         {
             if (!c.See.OnLand) return 0;
             if (c.See.ShipWrecked) return 0.9;
-            return c.See.EquipmentWorn && c.See.Money >= 20 ? 0.75 : 0;
+            return !WreckOnly && c.See.EquipmentWorn && c.See.Money >= 20 ? 0.75 : 0;
         }
 
         public override void Start(BotContext c)
@@ -1099,7 +1146,7 @@ namespace OpenVCO.Bots.Behaviours
             _repairedAt = 0;
             _ship = c.See.ShipWrecked;
             AtlasNpc? shop = _ship
-                ? NearestNpc(c, npc => npc.Shop.ContainsKey(ViewId.Shipyard))
+                ? ShipRepairer(c)
                 : NearestNpc(c, npc => npc.Shop.Keys.Any(view => view == ViewId.ShopEquip || view == ViewId.ShopItem || view == ViewId.ShopMaterial));
             if (shop != null) BeginErrand(shop);
         }
@@ -1137,7 +1184,7 @@ namespace OpenVCO.Bots.Behaviours
                 EndErrand();
                 return repaired ? BehaviourResult.Done : BehaviourResult.Failed;
             }
-            BehaviourResult result = Errand(c, visit => visit.OptionContaining("Repair hull"));
+            BehaviourResult result = Errand(c, RepairOption);
             if (result != BehaviourResult.Done) return result;
             c.Client.Command("RepairShip");
             _repairedAt = c.Time;

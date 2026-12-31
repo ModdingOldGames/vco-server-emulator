@@ -1,0 +1,101 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1992803 tripoli-wind trail
+state wall copy none|straw
+place entrance 2.4 0 -20 355 0
+place packmaster 4.4 0.058 -10 330 0
+place aziza -1.6 0.06 -0.8 150 0
+place hamid 3.8 0.06 1.6 230 0
+trigger flowers use -3.6 0.06 1 1.2 - - keep - - look -
+trigger straw use 9.4 0.06 -2 1.2 - - keep - - look -
+block lathe 10.4 -1 0.368 0.368 0 -0.49 1.96 -
+block lathe 10.4 -1 0.368 0.368 30 -0.49 1.96 -
+block lathe 10.4 -1 0.368 0.368 60 -0.49 1.96 -
+block lathe 11.3 -0.7 0.368 0.368 0 -0.49 1.96 -
+block lathe 11.3 -0.7 0.368 0.368 30 -0.49 1.96 -
+block lathe 11.3 -0.7 0.368 0.368 60 -0.49 1.96 -
+block lathe 10.8 0.1 0.368 0.368 0 -0.49 1.96 -
+block lathe 10.8 0.1 0.368 0.368 30 -0.49 1.96 -
+block lathe 10.8 0.1 0.368 0.368 60 -0.49 1.96 -
+block lathe 11.9 0.2 0.368 0.368 0 -0.49 1.96 -
+block lathe 11.9 0.2 0.368 0.368 30 -0.49 1.96 -
+block lathe 11.9 0.2 0.368 0.368 60 -0.49 1.96 -
+block lathe 12.3 -0.9 0.368 0.368 0 -0.49 1.96 -
+block lathe 12.3 -0.9 0.368 0.368 30 -0.49 1.96 -
+block lathe 12.3 -0.9 0.368 0.368 60 -0.49 1.96 -
+block lathe 9.7 -0.1 0.368 0.368 0 -0.49 1.96 -
+block lathe 9.7 -0.1 0.368 0.368 30 -0.49 1.96 -
+block lathe 9.7 -0.1 0.368 0.368 60 -0.49 1.96 -
+block lathe 1.2 -2.2 0.368 0.368 0 -0.49 1.96 wall=straw
+block lathe 1.2 -2.2 0.368 0.368 30 -0.49 1.96 wall=straw
+block lathe 1.2 -2.2 0.368 0.368 60 -0.49 1.96 wall=straw
+block lathe 1.267 -1.54 0.368 0.368 0 -0.49 1.96 wall=straw
+block lathe 1.267 -1.54 0.368 0.368 30 -0.49 1.96 wall=straw
+block lathe 1.267 -1.54 0.368 0.368 60 -0.49 1.96 wall=straw
+block lathe 1.273 -0.88 0.368 0.368 0 -0.49 1.96 wall=straw
+block lathe 1.273 -0.88 0.368 0.368 30 -0.49 1.96 wall=straw
+block lathe 1.273 -0.88 0.368 0.368 60 -0.49 1.96 wall=straw
+block lathe 1.211 -0.22 0.368 0.368 0 -0.49 1.96 wall=straw
+block lathe 1.211 -0.22 0.368 0.368 30 -0.49 1.96 wall=straw
+block lathe 1.211 -0.22 0.368 0.368 60 -0.49 1.96 wall=straw
+block lathe 1.139 0.44 0.368 0.368 0 -0.49 1.96 wall=straw
+block lathe 1.139 0.44 0.368 0.368 30 -0.49 1.96 wall=straw
+block lathe 1.139 0.44 0.368 0.368 60 -0.49 1.96 wall=straw
+block lathe 1.123 1.1 0.368 0.368 0 -0.49 1.96 wall=straw
+block lathe 1.123 1.1 0.368 0.368 30 -0.49 1.96 wall=straw
+block lathe 1.123 1.1 0.368 0.368 60 -0.49 1.96 wall=straw
+block lathe 1.178 1.76 0.368 0.368 0 -0.49 1.96 wall=straw
+block lathe 1.178 1.76 0.368 0.368 30 -0.49 1.96 wall=straw
+block lathe 1.178 1.76 0.368 0.368 60 -0.49 1.96 wall=straw
+block lathe 1.253 2.42 0.368 0.368 0 -0.49 1.96 wall=straw
+block lathe 1.253 2.42 0.368 0.368 30 -0.49 1.96 wall=straw
+block lathe 1.253 2.42 0.368 0.368 60 -0.49 1.96 wall=straw
+block lathe 1.279 3.08 0.368 0.368 0 -0.49 1.96 wall=straw
+block lathe 1.279 3.08 0.368 0.368 30 -0.49 1.96 wall=straw
+block lathe 1.279 3.08 0.368 0.368 60 -0.49 1.96 wall=straw
+block lathe 1.233 3.74 0.368 0.368 0 -0.49 1.96 wall=straw
+block lathe 1.233 3.74 0.368 0.368 30 -0.49 1.96 wall=straw
+block lathe 1.233 3.74 0.368 0.368 60 -0.49 1.96 wall=straw
+block lathe 1.156 4.4 0.368 0.368 0 -0.49 1.96 wall=straw
+block lathe 1.156 4.4 0.368 0.368 30 -0.49 1.96 wall=straw
+block lathe 1.156 4.4 0.368 0.368 60 -0.49 1.96 wall=straw
+block lathe 1.12 5.06 0.368 0.368 0 -0.49 1.96 wall=straw
+block lathe 1.12 5.06 0.368 0.368 30 -0.49 1.96 wall=straw
+block lathe 1.12 5.06 0.368 0.368 60 -0.49 1.96 wall=straw
+block lathe 1.157 5.72 0.368 0.368 0 -0.49 1.96 wall=straw
+block lathe 1.157 5.72 0.368 0.368 30 -0.49 1.96 wall=straw
+block lathe 1.157 5.72 0.368 0.368 60 -0.49 1.96 wall=straw
+block lathe 1.234 6.38 0.368 0.368 0 -0.49 1.96 wall=straw
+block lathe 1.234 6.38 0.368 0.368 30 -0.49 1.96 wall=straw
+block lathe 1.234 6.38 0.368 0.368 60 -0.49 1.96 wall=straw
+block lathe 1.279 7.04 0.368 0.368 0 -0.49 1.96 wall=straw
+block lathe 1.279 7.04 0.368 0.368 30 -0.49 1.96 wall=straw
+block lathe 1.279 7.04 0.368 0.368 60 -0.49 1.96 wall=straw
+block box 13 13 2.5 1.8 205 -0.94 2.76 -
+block acacia 14.028 -25.068 0.198 0.198 0 -0.421 3.079 -
+block acacia -29.37 -28.429 0.142 0.142 0 -0.402 3.098 -
+block acacia 30.291 -19.017 0.179 0.179 0 -0.617 2.883 -
+block acacia -17.063 -24.347 0.173 0.173 0 -0.399 3.101 -
+block acacia -19.904 -30.677 0.201 0.201 0 -0.561 2.939 -
+block acacia -40.311 4.908 0.189 0.189 0 -0.401 3.099 -
+block acacia 29.47 -30.417 0.199 0.199 0 -0.64 2.86 -
+block acacia -0.994 26.377 0.137 0.137 0 -0.501 2.999 -
+block acacia -30.528 -7.247 0.181 0.181 0 -0.462 3.038 -
+block acacia -16.476 27.009 0.151 0.151 0 -0.431 3.069 -
+block palm-low 30.58 -9.671 0.268 0.268 0 -0.603 2.897 -
+block palm-low 20.668 25.023 0.234 0.234 0 -0.581 2.919 -
+block palm-low -12.06 -33.288 0.255 0.255 0 -0.437 3.063 -
+block palm-low 31.587 0.012 0.211 0.211 0 -0.494 3.006 -
+block palm-low 12.638 29.907 0.215 0.215 0 -0.497 3.003 -
+block palm-low -5.795 -31.389 0.217 0.217 0 -0.473 3.027 -
+block palm-low 12.934 -16.249 0.199 0.199 0 -0.52 2.98 -
+block palm-low 11.628 -32.68 0.224 0.224 0 -0.552 2.948 -
+block 4000553 15.522 -8.936 0.223 0.246 234.87 -0.07 0.514 -
+block 4000553 26.591 -13.437 0.204 0.225 247.299 -0.03 0.503 -
+block 4000553 19.937 4.843 0.25 0.276 170.302 0.058 0.712 -
+block 4000553 -16.608 -20 0.175 0.194 179.706 0.049 0.509 -
+block 4000553 -7.152 -28.086 0.182 0.201 137.321 0.057 0.533 -
+block 4000553 -23.418 -6.183 0.198 0.219 73.139 -0.025 0.495 -
+block 4000553 -13.256 -8.177 0.239 0.263 254.49 -0.05 0.575 -
+block 4000553 11.248 -23.354 0.194 0.214 252.397 0.115 0.623 -
+block 4000553 -6.697 27.706 0.236 0.26 313.099 0.092 0.709 -
+ground -24 -24 0.5 97 97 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

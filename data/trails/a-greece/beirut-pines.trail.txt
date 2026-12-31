@@ -1,0 +1,240 @@
+# Beirut 4, Pines against the Sand: a house with the dune up to its window, small pines, the sea road behind
+use ../pieces.txt
+use pieces.txt
+trail 1991204 beirut-pines
+title The House in the Dunes
+size 52 52
+seed 7404
+climate east-mediterranean
+hour 10.4
+haze 0.2
+music 1006_1.ogg
+sound SE4052 -30 24 90
+state pines road|house
+hills 0.45 9
+hump -13 17 12 3.4
+hump -4 21 13 3.6
+hump -25 6 14 4
+hump 22 22 16 4
+far 8
+level 0 4 5 soft=5
+layer sand SCENE/assd004.bmp metres=6
+layer ripple SCENE/ays004.bmp metres=3.5 patch=11,0.45
+layer path SCENE/assd004.bmp metres=4 tint=0.9,0.86,0.8
+layer steep SCENE/ays004.bmp metres=3.5 slope=0.4,0.75
+layer turf SCENE/ylsd011.bmp metres=5 patch=10,0.14 tint=1.15,1.05,0.75
+path 3.2 : 6 -30 | 5 -18 | 3 -8 | 2 0 | 6 7 | 13 11 | 26 12
+path 2.6 : 2.4 0 | -2 3 | -4.4 5.4
+set house -6.2 10 turn=165
+  box SCENE/024/001/kxj030.bmp 0 -0.6 0 7 3.3 4.8 metres=3 tint=1.8,1.75,1.6
+  box SCENE/JQ005.bmp 0 2.7 0 7.5 0.35 5.3 rough=0.05 metres=2 tint=0.95,0.85,0.7 block=no
+  box SCENE/wood_c0.bmp -3 2.52 2.55 0.14 0.14 0.5 tint=0.6,0.76,0.82 block=no
+  box SCENE/wood_c0.bmp -2.2 2.52 2.55 0.14 0.14 0.5 tint=0.6,0.76,0.82 block=no
+  box SCENE/wood_c0.bmp -1.4 2.52 2.55 0.14 0.14 0.5 tint=0.6,0.76,0.82 block=no
+  box SCENE/wood_c0.bmp -0.6 2.52 2.55 0.14 0.14 0.5 tint=0.6,0.76,0.82 block=no
+  box SCENE/wood_c0.bmp 0.2 2.52 2.55 0.14 0.14 0.5 tint=0.6,0.76,0.82 block=no
+  box SCENE/wood_c0.bmp 1 2.52 2.55 0.14 0.14 0.5 tint=0.6,0.76,0.82 block=no
+  box SCENE/wood_c0.bmp 1.8 2.52 2.55 0.14 0.14 0.5 tint=0.6,0.76,0.82 block=no
+  box SCENE/wood_c0.bmp 2.6 2.52 2.55 0.14 0.14 0.5 tint=0.6,0.76,0.82 block=no
+  box SCENE/night.bmp 1.89 1.5 2.41 0.6 0.7 0.04 block=no
+  box SCENE/wood_c0.bmp 1.89 1.45 2.45 0.8 0.08 0.12 tint=0.6,0.76,0.82 block=no
+  box SCENE/night.bmp -1.2 1.05 2.44 1.1 1.2 0.06 block=no
+  box SCENE/wood_c0.bmp -1.2 1 2.5 1.4 0.1 0.2 tint=0.6,0.76,0.82 block=no
+  box SCENE/026/001/y002.bmp -0.75 1.1 2.5 0.45 1.15 0.04 metres=0.8 tint=0.7,0.85,1.3 block=no
+  box SCENE/wood_c0.bmp 0.1 0.7 2.7 0.05 1.5 0.05 tint=0.6,0.76,0.82 lean=-10 block=no
+  lathe SCENE/br016.bmp 0.1 0.55 2.8 sides=8 metres=0.4 tint=1.4,1.2,0.8 block=no : 0.15 0 | 0.1 0.25 | 0.03 0.32
+  box SCENE/ays004.bmp 1.9 -0.4 2.43 1 1.15 0.06 block=no metres=1 tint=0.55,0.85,1.25
+end
+set drift -7.6 8 turn=165
+  lathe SCENE/assd004.bmp 1 -0.9 0.8 sides=16 metres=4 block=no : 3.6 0 | 2.9 0.7 | 1.9 1.3 | 0.8 1.72 | 0 1.8
+end
+set order 4.4 3.4 turn=215
+  box SCENE/wood_c0.bmp 0 -0.1 0 0.1 1.35 0.1 tint=0.6,0.76,0.82
+  box SCENE/JQ009.bmp 0 0.8 0.07 0.4 0.5 0.02 metres=1 tint=1.7,1.6,1.3 block=no
+end
+set row 5.6 4.6 turn=30
+  lathe SCENE/ays030.bmp -2.35 0 -0.08 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.18
+  lathe SCENE/026/001/y011.bmp -2.35 0.108 -0.08 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.144 0.054 | 0.09 0.216 | 0 0.378
+  lathe SCENE/ays030.bmp -1.75 0 0.08 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.24
+  lathe SCENE/026/001/y011.bmp -1.75 0.144 0.08 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.192 0.072 | 0.12 0.288 | 0 0.504
+  lathe SCENE/ays030.bmp -1.15 0 0 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.22
+  lathe SCENE/026/001/y011.bmp -1.15 0.132 0 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.176 0.066 | 0.11 0.264 | 0 0.462
+  lathe SCENE/ays030.bmp -0.8 0 -0.08 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.2
+  lathe SCENE/026/001/y011.bmp -0.8 0.12 -0.08 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.16 0.06 | 0.1 0.24 | 0 0.42
+  lathe SCENE/ays030.bmp -0.2 0 0.08 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.18
+  lathe SCENE/026/001/y011.bmp -0.2 0.108 0.08 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.144 0.054 | 0.09 0.216 | 0 0.378
+  lathe SCENE/ays030.bmp 0.15 0 0 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.24
+  lathe SCENE/026/001/y011.bmp 0.15 0.144 0 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.192 0.072 | 0.12 0.288 | 0 0.504
+  lathe SCENE/ays030.bmp 0.75 0 -0.08 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.22
+  lathe SCENE/026/001/y011.bmp 0.75 0.132 -0.08 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.176 0.066 | 0.11 0.264 | 0 0.462
+  lathe SCENE/ays030.bmp 1.35 0 0.08 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.2
+  lathe SCENE/026/001/y011.bmp 1.35 0.12 0.08 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.16 0.06 | 0.1 0.24 | 0 0.42
+  lathe SCENE/ays030.bmp 1.7 0 0 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.18
+  lathe SCENE/026/001/y011.bmp 1.7 0.108 0 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.144 0.054 | 0.09 0.216 | 0 0.378
+  lathe SCENE/ays030.bmp 2.3 0 -0.08 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.24
+  lathe SCENE/026/001/y011.bmp 2.3 0.144 -0.08 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.192 0.072 | 0.12 0.288 | 0 0.504
+  lathe SCENE/ays030.bmp -2.1 0 0.53 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.22
+  lathe SCENE/026/001/y011.bmp -2.1 0.132 0.53 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.176 0.066 | 0.11 0.264 | 0 0.462
+  lathe SCENE/ays030.bmp -1.5 0 0.45 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.2
+  lathe SCENE/026/001/y011.bmp -1.5 0.12 0.45 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.16 0.06 | 0.1 0.24 | 0 0.42
+  lathe SCENE/ays030.bmp -0.9 0 0.37 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.18
+  lathe SCENE/026/001/y011.bmp -0.9 0.108 0.37 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.144 0.054 | 0.09 0.216 | 0 0.378
+  lathe SCENE/ays030.bmp -0.55 0 0.53 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.24
+  lathe SCENE/026/001/y011.bmp -0.55 0.144 0.53 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.192 0.072 | 0.12 0.288 | 0 0.504
+  lathe SCENE/ays030.bmp 0.05 0 0.45 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.22
+  lathe SCENE/026/001/y011.bmp 0.05 0.132 0.45 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.176 0.066 | 0.11 0.264 | 0 0.462
+  lathe SCENE/ays030.bmp 0.4 0 0.37 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.2
+  lathe SCENE/026/001/y011.bmp 0.4 0.12 0.37 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.16 0.06 | 0.1 0.24 | 0 0.42
+  lathe SCENE/ays030.bmp 1 0 0.53 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.18
+  lathe SCENE/026/001/y011.bmp 1 0.108 0.53 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.144 0.054 | 0.09 0.216 | 0 0.378
+  lathe SCENE/ays030.bmp 1.6 0 0.45 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.24
+  lathe SCENE/026/001/y011.bmp 1.6 0.144 0.45 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.192 0.072 | 0.12 0.288 | 0 0.504
+  lathe SCENE/ays030.bmp 1.95 0 0.37 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.22
+  lathe SCENE/026/001/y011.bmp 1.95 0.132 0.37 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.176 0.066 | 0.11 0.264 | 0 0.462
+  lathe SCENE/ays030.bmp 2.55 0 0.53 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.2
+  lathe SCENE/026/001/y011.bmp 2.55 0.12 0.53 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.16 0.06 | 0.1 0.24 | 0 0.42
+  lathe SCENE/ays030.bmp -2.35 0 0.9 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.18
+  lathe SCENE/026/001/y011.bmp -2.35 0.108 0.9 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.144 0.054 | 0.09 0.216 | 0 0.378
+  lathe SCENE/ays030.bmp -1.75 0 0.82 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.24
+  lathe SCENE/026/001/y011.bmp -1.75 0.144 0.82 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.192 0.072 | 0.12 0.288 | 0 0.504
+  lathe SCENE/ays030.bmp -1.15 0 0.98 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.22
+  lathe SCENE/026/001/y011.bmp -1.15 0.132 0.98 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.176 0.066 | 0.11 0.264 | 0 0.462
+  lathe SCENE/ays030.bmp -0.8 0 0.9 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.2
+  lathe SCENE/026/001/y011.bmp -0.8 0.12 0.9 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.16 0.06 | 0.1 0.24 | 0 0.42
+  lathe SCENE/ays030.bmp -0.2 0 0.82 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.18
+  lathe SCENE/026/001/y011.bmp -0.2 0.108 0.82 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.144 0.054 | 0.09 0.216 | 0 0.378
+  lathe SCENE/ays030.bmp 0.15 0 0.98 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.24
+  lathe SCENE/026/001/y011.bmp 0.15 0.144 0.98 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.192 0.072 | 0.12 0.288 | 0 0.504
+  lathe SCENE/ays030.bmp 0.75 0 0.9 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.22
+  lathe SCENE/026/001/y011.bmp 0.75 0.132 0.9 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.176 0.066 | 0.11 0.264 | 0 0.462
+  lathe SCENE/ays030.bmp 1.35 0 0.82 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.2
+  lathe SCENE/026/001/y011.bmp 1.35 0.12 0.82 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.16 0.06 | 0.1 0.24 | 0 0.42
+  lathe SCENE/ays030.bmp 1.7 0 0.98 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.18
+  lathe SCENE/026/001/y011.bmp 1.7 0.108 0.98 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.144 0.054 | 0.09 0.216 | 0 0.378
+  lathe SCENE/ays030.bmp 2.3 0 0.9 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.24
+  lathe SCENE/026/001/y011.bmp 2.3 0.144 0.9 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.192 0.072 | 0.12 0.288 | 0 0.504
+  lathe SCENE/ays030.bmp -2.1 0 1.27 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.22
+  lathe SCENE/026/001/y011.bmp -2.1 0.132 1.27 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.176 0.066 | 0.11 0.264 | 0 0.462
+  lathe SCENE/ays030.bmp -1.5 0 1.43 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.2
+  lathe SCENE/026/001/y011.bmp -1.5 0.12 1.43 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.16 0.06 | 0.1 0.24 | 0 0.42
+  lathe SCENE/ays030.bmp -0.9 0 1.35 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.18
+  lathe SCENE/026/001/y011.bmp -0.9 0.108 1.35 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.144 0.054 | 0.09 0.216 | 0 0.378
+  lathe SCENE/ays030.bmp -0.55 0 1.27 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.24
+  lathe SCENE/026/001/y011.bmp -0.55 0.144 1.27 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.192 0.072 | 0.12 0.288 | 0 0.504
+  lathe SCENE/ays030.bmp 0.05 0 1.43 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.22
+  lathe SCENE/026/001/y011.bmp 0.05 0.132 1.43 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.176 0.066 | 0.11 0.264 | 0 0.462
+  lathe SCENE/ays030.bmp 0.4 0 1.35 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.2
+  lathe SCENE/026/001/y011.bmp 0.4 0.12 1.35 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.16 0.06 | 0.1 0.24 | 0 0.42
+  lathe SCENE/ays030.bmp 1 0 1.27 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.18
+  lathe SCENE/026/001/y011.bmp 1 0.108 1.27 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.144 0.054 | 0.09 0.216 | 0 0.378
+  lathe SCENE/ays030.bmp 1.6 0 1.43 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.24
+  lathe SCENE/026/001/y011.bmp 1.6 0.144 1.43 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.192 0.072 | 0.12 0.288 | 0 0.504
+  lathe SCENE/ays030.bmp 1.95 0 1.35 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.22
+  lathe SCENE/026/001/y011.bmp 1.95 0.132 1.35 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.176 0.066 | 0.11 0.264 | 0 0.462
+  lathe SCENE/ays030.bmp 2.55 0 1.27 sides=5 metres=0.4 block=no when=pines=road : 0.02 0 | 0.02 0.2
+  lathe SCENE/026/001/y011.bmp 2.55 0.12 1.27 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=road : 0.03 0 | 0.16 0.06 | 0.1 0.24 | 0 0.42
+end
+set row2 -9.4 14.6 turn=-10
+  lathe SCENE/ays030.bmp -5.99 0 -0.08 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.18
+  lathe SCENE/026/001/y011.bmp -5.99 0.108 -0.08 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.144 0.054 | 0.09 0.216 | 0 0.378
+  lathe SCENE/ays030.bmp -5.27 0 0.08 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.24
+  lathe SCENE/026/001/y011.bmp -5.27 0.144 0.08 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.192 0.072 | 0.12 0.288 | 0 0.504
+  lathe SCENE/ays030.bmp -4.55 0 0 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.22
+  lathe SCENE/026/001/y011.bmp -4.55 0.132 0 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.176 0.066 | 0.11 0.264 | 0 0.462
+  lathe SCENE/ays030.bmp -4.08 0 -0.08 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.2
+  lathe SCENE/026/001/y011.bmp -4.08 0.12 -0.08 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.16 0.06 | 0.1 0.24 | 0 0.42
+  lathe SCENE/ays030.bmp -3.36 0 0.08 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.18
+  lathe SCENE/026/001/y011.bmp -3.36 0.108 0.08 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.144 0.054 | 0.09 0.216 | 0 0.378
+  lathe SCENE/ays030.bmp -2.89 0 0 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.24
+  lathe SCENE/026/001/y011.bmp -2.89 0.144 0 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.192 0.072 | 0.12 0.288 | 0 0.504
+  lathe SCENE/ays030.bmp -2.17 0 -0.08 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.22
+  lathe SCENE/026/001/y011.bmp -2.17 0.132 -0.08 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.176 0.066 | 0.11 0.264 | 0 0.462
+  lathe SCENE/ays030.bmp -1.45 0 0.08 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.2
+  lathe SCENE/026/001/y011.bmp -1.45 0.12 0.08 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.16 0.06 | 0.1 0.24 | 0 0.42
+  lathe SCENE/ays030.bmp -0.98 0 0 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.18
+  lathe SCENE/026/001/y011.bmp -0.98 0.108 0 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.144 0.054 | 0.09 0.216 | 0 0.378
+  lathe SCENE/ays030.bmp -0.26 0 -0.08 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.24
+  lathe SCENE/026/001/y011.bmp -0.26 0.144 -0.08 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.192 0.072 | 0.12 0.288 | 0 0.504
+  lathe SCENE/ays030.bmp 0.21 0 0.08 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.22
+  lathe SCENE/026/001/y011.bmp 0.21 0.132 0.08 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.176 0.066 | 0.11 0.264 | 0 0.462
+  lathe SCENE/ays030.bmp 0.93 0 0 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.2
+  lathe SCENE/026/001/y011.bmp 0.93 0.12 0 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.16 0.06 | 0.1 0.24 | 0 0.42
+  lathe SCENE/ays030.bmp 1.65 0 -0.08 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.18
+  lathe SCENE/026/001/y011.bmp 1.65 0.108 -0.08 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.144 0.054 | 0.09 0.216 | 0 0.378
+  lathe SCENE/ays030.bmp 2.12 0 0.08 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.24
+  lathe SCENE/026/001/y011.bmp 2.12 0.144 0.08 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.192 0.072 | 0.12 0.288 | 0 0.504
+  lathe SCENE/ays030.bmp 2.84 0 0 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.22
+  lathe SCENE/026/001/y011.bmp 2.84 0.132 0 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.176 0.066 | 0.11 0.264 | 0 0.462
+  lathe SCENE/ays030.bmp 3.31 0 -0.08 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.2
+  lathe SCENE/026/001/y011.bmp 3.31 0.12 -0.08 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.16 0.06 | 0.1 0.24 | 0 0.42
+  lathe SCENE/ays030.bmp 4.03 0 0.08 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.18
+  lathe SCENE/026/001/y011.bmp 4.03 0.108 0.08 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.144 0.054 | 0.09 0.216 | 0 0.378
+  lathe SCENE/ays030.bmp 4.75 0 0 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.24
+  lathe SCENE/026/001/y011.bmp 4.75 0.144 0 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.192 0.072 | 0.12 0.288 | 0 0.504
+  lathe SCENE/ays030.bmp 5.22 0 -0.08 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.22
+  lathe SCENE/026/001/y011.bmp 5.22 0.132 -0.08 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.176 0.066 | 0.11 0.264 | 0 0.462
+  lathe SCENE/ays030.bmp 5.94 0 0.08 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.2
+  lathe SCENE/026/001/y011.bmp 5.94 0.12 0.08 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.16 0.06 | 0.1 0.24 | 0 0.42
+  lathe SCENE/ays030.bmp -5.68 0 1.1 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.18
+  lathe SCENE/026/001/y011.bmp -5.68 0.108 1.1 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.144 0.054 | 0.09 0.216 | 0 0.378
+  lathe SCENE/ays030.bmp -4.96 0 1.02 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.24
+  lathe SCENE/026/001/y011.bmp -4.96 0.144 1.02 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.192 0.072 | 0.12 0.288 | 0 0.504
+  lathe SCENE/ays030.bmp -4.24 0 1.18 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.22
+  lathe SCENE/026/001/y011.bmp -4.24 0.132 1.18 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.176 0.066 | 0.11 0.264 | 0 0.462
+  lathe SCENE/ays030.bmp -3.77 0 1.1 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.2
+  lathe SCENE/026/001/y011.bmp -3.77 0.12 1.1 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.16 0.06 | 0.1 0.24 | 0 0.42
+  lathe SCENE/ays030.bmp -3.05 0 1.02 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.18
+  lathe SCENE/026/001/y011.bmp -3.05 0.108 1.02 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.144 0.054 | 0.09 0.216 | 0 0.378
+  lathe SCENE/ays030.bmp -2.58 0 1.18 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.24
+  lathe SCENE/026/001/y011.bmp -2.58 0.144 1.18 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.192 0.072 | 0.12 0.288 | 0 0.504
+  lathe SCENE/ays030.bmp -1.86 0 1.1 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.22
+  lathe SCENE/026/001/y011.bmp -1.86 0.132 1.1 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.176 0.066 | 0.11 0.264 | 0 0.462
+  lathe SCENE/ays030.bmp -1.14 0 1.02 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.2
+  lathe SCENE/026/001/y011.bmp -1.14 0.12 1.02 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.16 0.06 | 0.1 0.24 | 0 0.42
+  lathe SCENE/ays030.bmp -0.67 0 1.18 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.18
+  lathe SCENE/026/001/y011.bmp -0.67 0.108 1.18 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.144 0.054 | 0.09 0.216 | 0 0.378
+  lathe SCENE/ays030.bmp 0.05 0 1.1 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.24
+  lathe SCENE/026/001/y011.bmp 0.05 0.144 1.1 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.192 0.072 | 0.12 0.288 | 0 0.504
+  lathe SCENE/ays030.bmp 0.52 0 1.02 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.22
+  lathe SCENE/026/001/y011.bmp 0.52 0.132 1.02 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.176 0.066 | 0.11 0.264 | 0 0.462
+  lathe SCENE/ays030.bmp 1.24 0 1.18 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.2
+  lathe SCENE/026/001/y011.bmp 1.24 0.12 1.18 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.16 0.06 | 0.1 0.24 | 0 0.42
+  lathe SCENE/ays030.bmp 1.96 0 1.1 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.18
+  lathe SCENE/026/001/y011.bmp 1.96 0.108 1.1 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.144 0.054 | 0.09 0.216 | 0 0.378
+  lathe SCENE/ays030.bmp 2.43 0 1.02 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.24
+  lathe SCENE/026/001/y011.bmp 2.43 0.144 1.02 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.192 0.072 | 0.12 0.288 | 0 0.504
+  lathe SCENE/ays030.bmp 3.15 0 1.18 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.22
+  lathe SCENE/026/001/y011.bmp 3.15 0.132 1.18 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.176 0.066 | 0.11 0.264 | 0 0.462
+  lathe SCENE/ays030.bmp 3.62 0 1.1 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.2
+  lathe SCENE/026/001/y011.bmp 3.62 0.12 1.1 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.16 0.06 | 0.1 0.24 | 0 0.42
+  lathe SCENE/ays030.bmp 4.34 0 1.02 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.18
+  lathe SCENE/026/001/y011.bmp 4.34 0.108 1.02 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.144 0.054 | 0.09 0.216 | 0 0.378
+  lathe SCENE/ays030.bmp 5.06 0 1.18 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.24
+  lathe SCENE/026/001/y011.bmp 5.06 0.144 1.18 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.192 0.072 | 0.12 0.288 | 0 0.504
+  lathe SCENE/ays030.bmp 5.53 0 1.1 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.22
+  lathe SCENE/026/001/y011.bmp 5.53 0.132 1.1 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.176 0.066 | 0.11 0.264 | 0 0.462
+  lathe SCENE/ays030.bmp 6.25 0 1.02 sides=5 metres=0.4 block=no when=pines=house : 0.02 0 | 0.02 0.2
+  lathe SCENE/026/001/y011.bmp 6.25 0.12 1.02 sides=6 metres=0.5 tint=0.75,1.0,0.6 block=no when=pines=house : 0.03 0 | 0.16 0.06 | 0.1 0.24 | 0 0.42
+end
+set crates 7.4 2.2 turn=20
+  box SCENE/wood_c0.bmp 0 -0.05 0 1.3 0.35 0.8 tint=0.6,0.76,0.82
+  box SCENE/wood_c0.bmp 0.2 0.3 0.05 0.9 0.05 0.6 tint=0.6,0.76,0.82 block=no
+end
+set spade 3.9 1.6 turn=0
+  box SCENE/wood_c0.bmp 0 -0.1 0 0.045 1.25 0.045 tint=0.6,0.76,0.82 lean=12 block=no
+  box SCENE/JQ004.bmp 0 -0.05 -0.02 0.22 0.3 0.03 lean=12 metres=0.6 tint=0.5,0.5,0.55 block=no
+end
+set sea -40 30 turn=0
+  box SCENE/water.bmp 0 -3.2 40 300 1.2 100 metres=9 tint=0.7,1.0,1.05 block=no
+end
+rocks SCENE/JQ008.bmp 8 0.3 0.8 0 0 24 keep=1 metres=1.6 tint=1.3,1.2,1.0
+scatter pine-broad,pine 5 22 20 14 keep=4 apart=5 size=0.5,0.8
+scatter broom,shrub 14 0 0 30 beyond=11 keep=3 apart=3 size=0.4,0.8
+scatter 4000553,4000549 26 0 0 24 keep=2 apart=1.4 size=0.4,0.7 block=no
+place entrance 5.4 -18.4 350
+place packmaster 6.8 -9.4 330
+place mansur 3.0 3.6 215
+place hind -1.4 5.0 160
+thing house -4.6 5.8 1.6 kind=look
+thing order 4.4 3.0 1.0 kind=look
+thing ripples -9.6 3.0 1.6 kind=look

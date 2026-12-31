@@ -259,6 +259,7 @@ public sealed partial class ClientSession
     private void BeginTrade(ClientSession partner)
     {
         CloseBooth();
+        BreakOffCraft();
         _tradePartner = partner;
         _tradeRequested = null;
         _tradeOffer.Clear();

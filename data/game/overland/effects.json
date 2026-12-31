@@ -1,0 +1,157 @@
+{
+  "Note": "What an encounter can do to everybody on the road, good or bad (docs/design/expeditions.md 6.5). All ours. Good ones last to the end of the expedition and one hour beyond, bad ones to its end. Icon: the state picture of the client it borrows. RoadCheck: points on every skill check of an expedition. Nothing here raises experience, silver or finds.",
+  "MostGood": 3,
+  "MostBad": 2,
+  "AfterSeconds": 3600,
+  "Effects": [
+    {
+      "Key": "ROAD_FED",
+      "Title": "Well fed",
+      "Text": "Maximum hit points +6 %.",
+      "Icon": "MaxHP1",
+      "Opposite": "ROAD_HUNGRY",
+      "Effects": {
+        "MaxHPPercent": 6
+      }
+    },
+    {
+      "Key": "ROAD_RESTED",
+      "Title": "Well rested",
+      "Text": "Hit points recover 10 % faster.",
+      "Icon": "HuiChunShu1",
+      "Opposite": "ROAD_CHILLED",
+      "Effects": {
+        "HpRegenPercent": 10
+      }
+    },
+    {
+      "Key": "ROAD_WARM",
+      "Title": "Warm to the bones",
+      "Text": "Defence +8 %.",
+      "Icon": "DF1",
+      "Opposite": "ROAD_BRUISED",
+      "Effects": {
+        "DFPercent": 8
+      }
+    },
+    {
+      "Key": "ROAD_BOLD",
+      "Title": "In good heart",
+      "Text": "Damage +5 %.",
+      "Icon": "AT1",
+      "Opposite": "ROAD_SHAKEN",
+      "Effects": {
+        "DamagePercent": 5
+      }
+    },
+    {
+      "Key": "ROAD_STEADY",
+      "Title": "A steady hand",
+      "Text": "Accuracy +8 %.",
+      "Icon": "BF0515",
+      "Opposite": "ROAD_SMARTING",
+      "Effects": {
+        "HitPercent": 8
+      }
+    },
+    {
+      "Key": "ROAD_LIGHT",
+      "Title": "Light feet",
+      "Text": "Walking speed +5 %, dodge +1.",
+      "Icon": "Dodge1",
+      "Opposite": "ROAD_FOOTSORE",
+      "Effects": {
+        "MoveSpeedPercent": 5,
+        "Dodge": 1
+      }
+    },
+    {
+      "Key": "ROAD_CLEAR",
+      "Title": "A clear head",
+      "Text": "Skill checks of an expedition +5.",
+      "Icon": "AT1",
+      "Opposite": "ROAD_WEARY",
+      "Effects": {
+        "RoadCheck": 5
+      }
+    },
+    {
+      "Key": "ROAD_HUNGRY",
+      "Debuff": true,
+      "Title": "Hungry",
+      "Text": "Maximum hit points -2 %.",
+      "Icon": "ZhongDu1",
+      "Opposite": "ROAD_FED",
+      "Effects": {
+        "MaxHPPercent": -2
+      }
+    },
+    {
+      "Key": "ROAD_CHILLED",
+      "Debuff": true,
+      "Title": "Chilled",
+      "Text": "Hit points recover 8 % slower.",
+      "Icon": "HuanMan1",
+      "Opposite": "ROAD_RESTED",
+      "Effects": {
+        "HpRegenPercent": -8
+      }
+    },
+    {
+      "Key": "ROAD_BRUISED",
+      "Debuff": true,
+      "Title": "Bruised",
+      "Text": "Defence -3 %.",
+      "Icon": "ZhongDu1",
+      "Opposite": "ROAD_WARM",
+      "Effects": {
+        "DFPercent": -3
+      }
+    },
+    {
+      "Key": "ROAD_SHAKEN",
+      "Debuff": true,
+      "Title": "Shaken",
+      "Text": "Damage -2 %.",
+      "Icon": "ZhongDu1",
+      "Opposite": "ROAD_BOLD",
+      "Effects": {
+        "DamagePercent": -2
+      }
+    },
+    {
+      "Key": "ROAD_SMARTING",
+      "Debuff": true,
+      "Title": "Smarting hands",
+      "Text": "Accuracy -4.",
+      "Icon": "ZhongDu1",
+      "Opposite": "ROAD_STEADY",
+      "Effects": {
+        "Hit": -4
+      }
+    },
+    {
+      "Key": "ROAD_FOOTSORE",
+      "Debuff": true,
+      "Title": "Footsore",
+      "Text": "Walking speed -5 %, dodge -1.",
+      "Icon": "HuanMan1",
+      "Opposite": "ROAD_LIGHT",
+      "Effects": {
+        "MoveSpeedPercent": -5,
+        "Dodge": -1
+      }
+    },
+    {
+      "Key": "ROAD_WEARY",
+      "Debuff": true,
+      "Title": "Short of sleep",
+      "Text": "Skill checks of an expedition -5.",
+      "Icon": "HuanMan1",
+      "Opposite": "ROAD_CLEAR",
+      "Effects": {
+        "RoadCheck": -5
+      }
+    }
+  ]
+}

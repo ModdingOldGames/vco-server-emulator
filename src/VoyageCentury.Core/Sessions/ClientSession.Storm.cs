@@ -14,7 +14,9 @@ public sealed partial class ClientSession
 {
     private long _stormEnteredAt, _stormLoadedAt, _stormNextTick;
     private int _stormSteadySeconds, _stormStillSeconds, _stormCourse = -1;
-    private bool _stormLessonTold;
+    private bool _stormLessonTold, _stormGuarded;
+    // what this storm has taught beyond the ordinary: paid when she is out of it (EndStorm)
+    private long _stormVoyageBonus, _stormMoveBonus;
 
     public bool InStorm => Sea.InStormScene(this);
 
@@ -29,6 +31,8 @@ public sealed partial class ClientSession
     /// <summary>The ship has come into the storm scene.</summary>
     public void EnterStorm()
     {
+        EndStorm();
+        _stormGuarded = MermaidForfeits;
         _stormEnteredAt = GameClock.TickCount64;
         _stormLoadedAt = _stormNextTick = 0;
         _stormSteadySeconds = _stormStillSeconds = 0;
@@ -54,7 +58,8 @@ public sealed partial class ClientSession
     private void TellStorm()
     {
         StormRules rules = StormRule;
-        SystemMessage("Your ship is caught in a storm! Drop anchor: at anchor she takes far less damage and cannot sink.", SystemMessageKind.Prompt);
+        if (_stormGuarded) SystemMessage(MermaidStormNote, SystemMessageKind.Prompt);
+        else SystemMessage("Your ship is caught in a storm! Drop anchor: at anchor she takes far less damage and cannot sink.", SystemMessageKind.Prompt);
         SystemMessage($"To get out, hold one course for {rules.EscapeSailSeconds / 60} minutes, wait {rules.EscapeAnchorSeconds / 60} minutes at anchor, or press Leave after {rules.LeaveSeconds} seconds.",
             SystemMessageKind.System);
         TellStormLesson();
@@ -64,9 +69,38 @@ public sealed partial class ClientSession
     private void TellStormLesson()
     {
         int wait = Sea.StormLessonWait(this, SeaWorld.Now);
-        if (wait == 0) return;
+        if (wait == 0 || _stormGuarded) return;
         _stormLessonTold = true;
         SystemMessage($"No more extra voyage experience from storms for {(wait + 59) / 60} minutes.", SystemMessageKind.System);
+    }
+
+    private bool MermaidForfeits => MermaidGuards && StormRule.MermaidForfeitsReward;
+
+    private const string MermaidStormNote = "The Sea Mermaid keeps this storm off your ship. It brings no extra Voyage EXP, even if you take her down now.";
+
+    /// <summary>The Sea Mermaid is up in this storm: it is hers to the end, and what it taught beyond the ordinary is forfeit.</summary>
+    private void GuardStorm()
+    {
+        if (_stormGuarded || !MermaidForfeits) return;
+        _stormGuarded = true;
+        _stormVoyageBonus = _stormMoveBonus = 0;
+        SystemMessage(MermaidStormNote, SystemMessageKind.Prompt);
+    }
+
+    /// <summary>The ship is out of the storm, sunk and brought home, or her captain logs out: pays what the storm taught beyond the
+    /// ordinary. True when he came through it without the Sea Mermaid.</summary>
+    public bool EndStorm()
+    {
+        (long voyage, long move) = (_stormVoyageBonus, _stormMoveBonus);
+        _stormVoyageBonus = _stormMoveBonus = 0;
+        if (_stormGuarded) return false;
+        if (voyage > 0)
+        {
+            SystemMessage($"The storm taught your crew something: {voyage} extra Voyage EXP.", SystemMessageKind.System);
+            GainSkillExperience("SKILL_NAVIGATE", voyage);
+        }
+        if (move > 0) GainShipExperience(ShipAttribute.Move, move);
+        return true;
     }
 
     /// <summary>Seconds until the Leave button works.</summary>
@@ -80,7 +114,13 @@ public sealed partial class ClientSession
     /// <summary>Once a second (TickSecond).</summary>
     private void TickStorm()
     {
-        if (!InStorm || SeaSunk || Mover == null) return;
+        if (!InStorm)
+        {
+            if (_stormVoyageBonus > 0 || _stormMoveBonus > 0) EndStorm();
+            return;
+        }
+        if (SeaSunk || Mover == null) return;
+        GuardStorm();
         StormRules rules = StormRule;
         long now = GameClock.TickCount64;
         if (_stormLoadedAt == 0)
@@ -119,6 +159,7 @@ public sealed partial class ClientSession
         }
         if (now < _stormNextTick) return;
         _stormNextTick = now + Math.Max(1, rules.TickSeconds) * 1000L;
+        if (MermaidGuards) return;
         BatterInStorm(anchored: !moving);
     }
 

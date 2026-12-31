@@ -1,0 +1,219 @@
+use ../pieces.txt
+use pieces.txt
+trail 1993507 accra-palm-leaf
+title The Closed Path
+size 64 64
+seed 5107
+climate senegal
+hour 15.8
+haze 0.28
+music 1013_1.ogg
+sound SE4055 0 8 60
+state fight off|on|won
+state leaf road|home|behind
+# afternoon: a wide road and a narrow path part before a dark grove; a palm leaf lies across the wide one, and across the narrow one there is only a pale stripe
+hills 0.45 13
+far 11
+level -2 3 13 soft=5
+layer dry SCENE/sea/sqz013.bmp metres=9
+layer leaf SCENE/kxj021.bmp metres=8 patch=11,0.45
+layer earth SCENE/dlbl011.bmp metres=6 patch=9,0.14
+layer path SCENE/di01.bmp metres=4
+layer pale SCENE/ays004.bmp metres=4
+path 4.4 : 4 -40 | 4 -26 | 2 -13 | 2 -4 | 6 4 | 13 12 | 20 34
+path 2.6 : 2 -5 | -3 0 | -6 5 | -8 12 | -8 17
+set leafroad 4.6 1 turn=118
+  box SCENE/br018.bmp 0 0.25 -1.66 0.075 0.075 0.51 turn=0 lean=-15.83 metres=1 tint=1.1,1.15,0.5 block=no when=leaf=road
+  box SCENE/br018.bmp 0 0.37 -1.19 0.075 0.075 0.51 turn=0 lean=-12.29 metres=1 tint=1.1,1.15,0.5 block=no when=leaf=road
+  box SCENE/br018.bmp 0 0.45 -0.71 0.075 0.075 0.5 turn=0 lean=-7.45 metres=1 tint=1.1,1.15,0.5 block=no when=leaf=road
+  box SCENE/br018.bmp 0 0.49 -0.24 0.075 0.075 0.5 turn=0 lean=-1.78 metres=1 tint=1.1,1.15,0.5 block=no when=leaf=road
+  box SCENE/br018.bmp 0 0.48 0.24 0.075 0.075 0.5 turn=0 lean=4.11 metres=1 tint=1.1,1.15,0.5 block=no when=leaf=road
+  box SCENE/br018.bmp 0 0.43 0.71 0.075 0.075 0.5 turn=0 lean=9.52 metres=1 tint=1.1,1.15,0.5 block=no when=leaf=road
+  box SCENE/br018.bmp 0 0.33 1.19 0.075 0.075 0.51 turn=0 lean=13.88 metres=1 tint=1.1,1.15,0.5 block=no when=leaf=road
+  box SCENE/br018.bmp 0 0.2 1.66 0.075 0.075 0.52 turn=0 lean=16.82 metres=1 tint=1.1,1.15,0.5 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp -0.28 0.15 -1.37 0.085 0.014 0.68 turn=-62 lean=25.5 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp 0.28 0.15 -1.37 0.085 0.014 0.68 turn=62 lean=25.5 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp -0.31 0.17 -1.18 0.085 0.014 0.78 turn=-60.6 lean=25.46 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp 0.31 0.17 -1.18 0.085 0.014 0.78 turn=60.6 lean=25.46 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp -0.34 0.19 -1 0.085 0.014 0.87 turn=-59.2 lean=25.41 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp 0.34 0.19 -1 0.085 0.014 0.87 turn=59.2 lean=25.41 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp -0.37 0.21 -0.81 0.085 0.014 0.95 turn=-57.8 lean=25.38 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp 0.37 0.21 -0.81 0.085 0.014 0.95 turn=57.8 lean=25.38 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp -0.39 0.23 -0.62 0.085 0.014 1.01 turn=-56.4 lean=25.34 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp 0.39 0.23 -0.62 0.085 0.014 1.01 turn=56.4 lean=25.34 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp -0.4 0.24 -0.44 0.085 0.014 1.07 turn=-55 lean=25.32 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp 0.4 0.24 -0.44 0.085 0.014 1.07 turn=55 lean=25.32 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp -0.41 0.25 -0.26 0.085 0.014 1.11 turn=-53.6 lean=25.3 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp 0.41 0.25 -0.26 0.085 0.014 1.11 turn=53.6 lean=25.3 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp -0.42 0.25 -0.08 0.085 0.014 1.15 turn=-52.2 lean=25.29 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp 0.42 0.25 -0.08 0.085 0.014 1.15 turn=52.2 lean=25.29 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp -0.42 0.26 0.1 0.085 0.014 1.16 turn=-50.8 lean=25.29 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp 0.42 0.26 0.1 0.085 0.014 1.16 turn=50.8 lean=25.29 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp -0.41 0.26 0.27 0.085 0.014 1.17 turn=-49.4 lean=25.3 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp 0.41 0.26 0.27 0.085 0.014 1.17 turn=49.4 lean=25.3 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp -0.4 0.26 0.43 0.085 0.014 1.16 turn=-48 lean=25.32 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp 0.4 0.26 0.43 0.085 0.014 1.16 turn=48 lean=25.32 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp -0.38 0.25 0.6 0.085 0.014 1.14 turn=-46.6 lean=25.35 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp 0.38 0.25 0.6 0.085 0.014 1.14 turn=46.6 lean=25.35 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp -0.36 0.25 0.75 0.085 0.014 1.11 turn=-45.2 lean=25.38 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp 0.36 0.25 0.75 0.085 0.014 1.11 turn=45.2 lean=25.38 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp -0.34 0.24 0.91 0.085 0.014 1.06 turn=-43.8 lean=25.43 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp 0.34 0.24 0.91 0.085 0.014 1.06 turn=43.8 lean=25.43 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp -0.31 0.22 1.05 0.085 0.014 1 turn=-42.4 lean=25.49 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp 0.31 0.22 1.05 0.085 0.014 1 turn=42.4 lean=25.49 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp -0.28 0.21 1.2 0.085 0.014 0.93 turn=-41 lean=25.56 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp 0.28 0.21 1.2 0.085 0.014 0.93 turn=41 lean=25.56 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp -0.25 0.19 1.33 0.085 0.014 0.85 turn=-39.6 lean=25.64 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp 0.25 0.19 1.33 0.085 0.014 0.85 turn=39.6 lean=25.64 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp -0.22 0.17 1.47 0.085 0.014 0.76 turn=-38.2 lean=25.73 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp 0.22 0.17 1.47 0.085 0.014 0.76 turn=38.2 lean=25.73 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp -0.18 0.15 1.6 0.085 0.014 0.66 turn=-36.8 lean=25.84 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp 0.18 0.15 1.6 0.085 0.014 0.66 turn=36.8 lean=25.84 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp -0.15 0.13 1.72 0.085 0.014 0.56 turn=-35.4 lean=25.97 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp 0.15 0.13 1.72 0.085 0.014 0.56 turn=35.4 lean=25.97 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp -0.11 0.1 1.84 0.085 0.014 0.44 turn=-34 lean=26.12 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+  box SCENE/sea/sqz013.bmp 0.11 0.1 1.84 0.085 0.014 0.44 turn=34 lean=26.12 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=road
+end
+set leafhome -4 1.1 turn=50
+  box SCENE/br018.bmp 0 0.25 -1.66 0.075 0.075 0.51 turn=0 lean=-15.83 metres=1 tint=1.1,1.15,0.5 block=no when=leaf=home
+  box SCENE/br018.bmp 0 0.37 -1.19 0.075 0.075 0.51 turn=0 lean=-12.29 metres=1 tint=1.1,1.15,0.5 block=no when=leaf=home
+  box SCENE/br018.bmp 0 0.45 -0.71 0.075 0.075 0.5 turn=0 lean=-7.45 metres=1 tint=1.1,1.15,0.5 block=no when=leaf=home
+  box SCENE/br018.bmp 0 0.49 -0.24 0.075 0.075 0.5 turn=0 lean=-1.78 metres=1 tint=1.1,1.15,0.5 block=no when=leaf=home
+  box SCENE/br018.bmp 0 0.48 0.24 0.075 0.075 0.5 turn=0 lean=4.11 metres=1 tint=1.1,1.15,0.5 block=no when=leaf=home
+  box SCENE/br018.bmp 0 0.43 0.71 0.075 0.075 0.5 turn=0 lean=9.52 metres=1 tint=1.1,1.15,0.5 block=no when=leaf=home
+  box SCENE/br018.bmp 0 0.33 1.19 0.075 0.075 0.51 turn=0 lean=13.88 metres=1 tint=1.1,1.15,0.5 block=no when=leaf=home
+  box SCENE/br018.bmp 0 0.2 1.66 0.075 0.075 0.52 turn=0 lean=16.82 metres=1 tint=1.1,1.15,0.5 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp -0.28 0.15 -1.37 0.085 0.014 0.68 turn=-62 lean=25.5 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp 0.28 0.15 -1.37 0.085 0.014 0.68 turn=62 lean=25.5 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp -0.31 0.17 -1.18 0.085 0.014 0.78 turn=-60.6 lean=25.46 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp 0.31 0.17 -1.18 0.085 0.014 0.78 turn=60.6 lean=25.46 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp -0.34 0.19 -1 0.085 0.014 0.87 turn=-59.2 lean=25.41 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp 0.34 0.19 -1 0.085 0.014 0.87 turn=59.2 lean=25.41 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp -0.37 0.21 -0.81 0.085 0.014 0.95 turn=-57.8 lean=25.38 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp 0.37 0.21 -0.81 0.085 0.014 0.95 turn=57.8 lean=25.38 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp -0.39 0.23 -0.62 0.085 0.014 1.01 turn=-56.4 lean=25.34 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp 0.39 0.23 -0.62 0.085 0.014 1.01 turn=56.4 lean=25.34 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp -0.4 0.24 -0.44 0.085 0.014 1.07 turn=-55 lean=25.32 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp 0.4 0.24 -0.44 0.085 0.014 1.07 turn=55 lean=25.32 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp -0.41 0.25 -0.26 0.085 0.014 1.11 turn=-53.6 lean=25.3 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp 0.41 0.25 -0.26 0.085 0.014 1.11 turn=53.6 lean=25.3 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp -0.42 0.25 -0.08 0.085 0.014 1.15 turn=-52.2 lean=25.29 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp 0.42 0.25 -0.08 0.085 0.014 1.15 turn=52.2 lean=25.29 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp -0.42 0.26 0.1 0.085 0.014 1.16 turn=-50.8 lean=25.29 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp 0.42 0.26 0.1 0.085 0.014 1.16 turn=50.8 lean=25.29 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp -0.41 0.26 0.27 0.085 0.014 1.17 turn=-49.4 lean=25.3 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp 0.41 0.26 0.27 0.085 0.014 1.17 turn=49.4 lean=25.3 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp -0.4 0.26 0.43 0.085 0.014 1.16 turn=-48 lean=25.32 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp 0.4 0.26 0.43 0.085 0.014 1.16 turn=48 lean=25.32 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp -0.38 0.25 0.6 0.085 0.014 1.14 turn=-46.6 lean=25.35 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp 0.38 0.25 0.6 0.085 0.014 1.14 turn=46.6 lean=25.35 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp -0.36 0.25 0.75 0.085 0.014 1.11 turn=-45.2 lean=25.38 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp 0.36 0.25 0.75 0.085 0.014 1.11 turn=45.2 lean=25.38 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp -0.34 0.24 0.91 0.085 0.014 1.06 turn=-43.8 lean=25.43 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp 0.34 0.24 0.91 0.085 0.014 1.06 turn=43.8 lean=25.43 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp -0.31 0.22 1.05 0.085 0.014 1 turn=-42.4 lean=25.49 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp 0.31 0.22 1.05 0.085 0.014 1 turn=42.4 lean=25.49 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp -0.28 0.21 1.2 0.085 0.014 0.93 turn=-41 lean=25.56 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp 0.28 0.21 1.2 0.085 0.014 0.93 turn=41 lean=25.56 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp -0.25 0.19 1.33 0.085 0.014 0.85 turn=-39.6 lean=25.64 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp 0.25 0.19 1.33 0.085 0.014 0.85 turn=39.6 lean=25.64 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp -0.22 0.17 1.47 0.085 0.014 0.76 turn=-38.2 lean=25.73 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp 0.22 0.17 1.47 0.085 0.014 0.76 turn=38.2 lean=25.73 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp -0.18 0.15 1.6 0.085 0.014 0.66 turn=-36.8 lean=25.84 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp 0.18 0.15 1.6 0.085 0.014 0.66 turn=36.8 lean=25.84 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp -0.15 0.13 1.72 0.085 0.014 0.56 turn=-35.4 lean=25.97 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp 0.15 0.13 1.72 0.085 0.014 0.56 turn=35.4 lean=25.97 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp -0.11 0.1 1.84 0.085 0.014 0.44 turn=-34 lean=26.12 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+  box SCENE/sea/sqz013.bmp 0.11 0.1 1.84 0.085 0.014 0.44 turn=34 lean=26.12 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=home
+end
+set leafbehind -7.3 8.6 turn=75
+  box SCENE/br018.bmp 0 0.25 -1.66 0.075 0.075 0.51 turn=0 lean=-15.83 metres=1 tint=1.1,1.15,0.5 block=no when=leaf=behind
+  box SCENE/br018.bmp 0 0.37 -1.19 0.075 0.075 0.51 turn=0 lean=-12.29 metres=1 tint=1.1,1.15,0.5 block=no when=leaf=behind
+  box SCENE/br018.bmp 0 0.45 -0.71 0.075 0.075 0.5 turn=0 lean=-7.45 metres=1 tint=1.1,1.15,0.5 block=no when=leaf=behind
+  box SCENE/br018.bmp 0 0.49 -0.24 0.075 0.075 0.5 turn=0 lean=-1.78 metres=1 tint=1.1,1.15,0.5 block=no when=leaf=behind
+  box SCENE/br018.bmp 0 0.48 0.24 0.075 0.075 0.5 turn=0 lean=4.11 metres=1 tint=1.1,1.15,0.5 block=no when=leaf=behind
+  box SCENE/br018.bmp 0 0.43 0.71 0.075 0.075 0.5 turn=0 lean=9.52 metres=1 tint=1.1,1.15,0.5 block=no when=leaf=behind
+  box SCENE/br018.bmp 0 0.33 1.19 0.075 0.075 0.51 turn=0 lean=13.88 metres=1 tint=1.1,1.15,0.5 block=no when=leaf=behind
+  box SCENE/br018.bmp 0 0.2 1.66 0.075 0.075 0.52 turn=0 lean=16.82 metres=1 tint=1.1,1.15,0.5 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp -0.28 0.15 -1.37 0.085 0.014 0.68 turn=-62 lean=25.5 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp 0.28 0.15 -1.37 0.085 0.014 0.68 turn=62 lean=25.5 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp -0.31 0.17 -1.18 0.085 0.014 0.78 turn=-60.6 lean=25.46 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp 0.31 0.17 -1.18 0.085 0.014 0.78 turn=60.6 lean=25.46 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp -0.34 0.19 -1 0.085 0.014 0.87 turn=-59.2 lean=25.41 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp 0.34 0.19 -1 0.085 0.014 0.87 turn=59.2 lean=25.41 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp -0.37 0.21 -0.81 0.085 0.014 0.95 turn=-57.8 lean=25.38 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp 0.37 0.21 -0.81 0.085 0.014 0.95 turn=57.8 lean=25.38 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp -0.39 0.23 -0.62 0.085 0.014 1.01 turn=-56.4 lean=25.34 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp 0.39 0.23 -0.62 0.085 0.014 1.01 turn=56.4 lean=25.34 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp -0.4 0.24 -0.44 0.085 0.014 1.07 turn=-55 lean=25.32 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp 0.4 0.24 -0.44 0.085 0.014 1.07 turn=55 lean=25.32 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp -0.41 0.25 -0.26 0.085 0.014 1.11 turn=-53.6 lean=25.3 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp 0.41 0.25 -0.26 0.085 0.014 1.11 turn=53.6 lean=25.3 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp -0.42 0.25 -0.08 0.085 0.014 1.15 turn=-52.2 lean=25.29 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp 0.42 0.25 -0.08 0.085 0.014 1.15 turn=52.2 lean=25.29 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp -0.42 0.26 0.1 0.085 0.014 1.16 turn=-50.8 lean=25.29 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp 0.42 0.26 0.1 0.085 0.014 1.16 turn=50.8 lean=25.29 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp -0.41 0.26 0.27 0.085 0.014 1.17 turn=-49.4 lean=25.3 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp 0.41 0.26 0.27 0.085 0.014 1.17 turn=49.4 lean=25.3 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp -0.4 0.26 0.43 0.085 0.014 1.16 turn=-48 lean=25.32 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp 0.4 0.26 0.43 0.085 0.014 1.16 turn=48 lean=25.32 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp -0.38 0.25 0.6 0.085 0.014 1.14 turn=-46.6 lean=25.35 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp 0.38 0.25 0.6 0.085 0.014 1.14 turn=46.6 lean=25.35 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp -0.36 0.25 0.75 0.085 0.014 1.11 turn=-45.2 lean=25.38 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp 0.36 0.25 0.75 0.085 0.014 1.11 turn=45.2 lean=25.38 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp -0.34 0.24 0.91 0.085 0.014 1.06 turn=-43.8 lean=25.43 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp 0.34 0.24 0.91 0.085 0.014 1.06 turn=43.8 lean=25.43 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp -0.31 0.22 1.05 0.085 0.014 1 turn=-42.4 lean=25.49 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp 0.31 0.22 1.05 0.085 0.014 1 turn=42.4 lean=25.49 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp -0.28 0.21 1.2 0.085 0.014 0.93 turn=-41 lean=25.56 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp 0.28 0.21 1.2 0.085 0.014 0.93 turn=41 lean=25.56 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp -0.25 0.19 1.33 0.085 0.014 0.85 turn=-39.6 lean=25.64 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp 0.25 0.19 1.33 0.085 0.014 0.85 turn=39.6 lean=25.64 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp -0.22 0.17 1.47 0.085 0.014 0.76 turn=-38.2 lean=25.73 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp 0.22 0.17 1.47 0.085 0.014 0.76 turn=38.2 lean=25.73 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp -0.18 0.15 1.6 0.085 0.014 0.66 turn=-36.8 lean=25.84 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp 0.18 0.15 1.6 0.085 0.014 0.66 turn=36.8 lean=25.84 metres=1.2 tint=1.7,2.3,0.8 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp -0.15 0.13 1.72 0.085 0.014 0.56 turn=-35.4 lean=25.97 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp 0.15 0.13 1.72 0.085 0.014 0.56 turn=35.4 lean=25.97 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp -0.11 0.1 1.84 0.085 0.014 0.44 turn=-34 lean=26.12 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+  box SCENE/sea/sqz013.bmp 0.11 0.1 1.84 0.085 0.014 0.44 turn=34 lean=26.12 metres=1.2 tint=2.1,2.7,0.95 block=no when=leaf=behind
+end
+set stripe -4 1.1 turn=50
+  box SCENE/di01.bmp 0 0.01 0 0.6 0.01 3.4 rough=0.03 metres=3 tint=1.15,1.08,0.95 block=no when=leaf=road
+  box SCENE/di01.bmp 0 0.01 0 0.6 0.01 3.4 rough=0.03 metres=3 tint=1.15,1.08,0.95 block=no when=leaf=behind
+end
+set stool -1.4 2.6 turn=0
+  box SCENE/br018.bmp 0 0.36 0.7 0.6 0.07 0.34 turn=20 tint=1.1,0.85,0.6
+  box SCENE/br018.bmp 0 -0.02 0.7 0.42 0.06 0.28 turn=20 tint=1,0.75,0.5 block=no
+  box SCENE/br018.bmp 0 0 0.7 0.16 0.4 0.16 turn=20 tint=1,0.75,0.5 block=no
+  box SCENE/assd006.bmp 0 0.02 0 1.3 0.03 0.9 turn=20 metres=1.2 tint=1.1,1.0,0.75 block=no
+end
+prop greenbush -8 1.8 scale=1.05 tint=1.2,0.95,0.55
+prop greenbush -1.6 7.9 scale=1 turn=70
+prop greenbush -12.9 7.8 scale=1.1 turn=150
+prop greenbush -3 11.6 scale=1.1 turn=20
+prop jungle -13 13 scale=0.55 turn=20 tint=0.6,0.72,0.58
+prop jungle -3.6 16 scale=0.52 turn=200 tint=0.6,0.72,0.58
+prop shade-tree -9 22 scale=0.75 tint=0.7,0.75,0.62
+prop jungle-low -15 6 scale=0.6 tint=0.6,0.72,0.58
+prop jungle-low 1.6 13 scale=0.55 turn=90 tint=0.65,0.78,0.6
+scatter thicket-low 26 -9 20 13 keep=2.4 apart=2.2 size=0.6,1
+scatter fan-palm 14 -8 14 11 keep=2 apart=1.8 size=0.8,1.3
+scatter jungle,jungle-low 20 0 0 40 beyond=20 keep=4 apart=6 size=0.34,0.52 tint=0.75,0.85,0.7
+scatter oil-palms 5 0 0 38 beyond=20 keep=4 apart=9 size=0.3,0.42
+scatter thicket-low 34 0 0 34 beyond=18 keep=2.6 apart=2.4 size=0.45,0.9
+scatter fan-palm 20 0 0 33 beyond=17 keep=2.2 apart=2 size=0.7,1.2
+scatter 4002484 9 0 0 32 beyond=18 keep=2.5 apart=3 size=0.9,1.4 block=no
+scatter tuft 34 0 0 32 beyond=16 keep=1.8 apart=1.4 size=1.2,2 tint=1,1,0.8 block=no
+place entrance 4.2 -27 -4
+place packmaster 6.6 -15 330
+place sowah -1.4 2.4 150
+place local -5.2 3.2 160
+foe foe1 -7 6 160
+foe foe2 -4.4 5.6 190
+foe foe3 -9.6 4.8 130
+foe foe4 -6.4 9.4 170
+foe foe5 -10 10 150
+thing leaf 3.9 -0.6 1.4 kind=look
+thing stripe -2.6 -0.4 1.2 kind=look
+fight -2 -3 6

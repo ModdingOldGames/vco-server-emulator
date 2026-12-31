@@ -1,0 +1,111 @@
+{
+  "Note": "Articles of the country behind Tourane, all our own (reborn additions, docs/design/expeditions.md 6). Like: the 0.70 article whose values it takes; Set lays ours over them.",
+  "Articles": {
+    "OVR13401": {
+      "Name": "Sword with a Thumb in It",
+      "Like": "IDName00000373",
+      "Note": "The scabbard was lacquered red. Somebody touched it four days too soon, and one can still read every line of his thumb. The blade doesn't mind.",
+      "Set": {
+        "NeedSkillLevel": 80,
+        "Binding": 1,
+        "AddAT": 143,
+        "AddHitRatio": 40,
+        "AddMaxHP": 400,
+        "AddCritical": 3
+      }
+    },
+    "OVR13402": {
+      "Name": "Nest Guard's Falchion",
+      "Like": "IDName00000420",
+      "Note": "Forty years it's been hanging in a cave by the sea. It has cut rattan, bamboo and bread. The swiftlets are used to it.",
+      "Set": {
+        "NeedSkillLevel": 80,
+        "Binding": 1,
+        "AddAT": 174,
+        "AddHitRatio": 40,
+        "AddMaxHP": 400,
+        "AddDodgeRatio": 1
+      }
+    },
+    "OVR13403": {
+      "Name": "Lacquerer's Coat",
+      "Like": "IDName00000727",
+      "Note": "Long sleeves, tight at the wrist. Wherever there's a shining red drop on it, somebody would otherwise have had a red spot on himself.",
+      "Set": {
+        "NeedSkillLevel": 80,
+        "Binding": 1,
+        "AddDF": 171,
+        "AddMaxHP": 420,
+        "AddDodgeRatio": 46,
+        "AddAT": 11
+      }
+    },
+    "OVR13404": {
+      "Name": "Salt Carrier's Hat",
+      "Like": "IDName00000562",
+      "Note": "Palm leaf, tied under the chin, for the pass. Along the brim there's a fine white line. If one's cooking up there, one can wring it out.",
+      "Set": {
+        "NeedSkillLevel": 80,
+        "Binding": 1,
+        "AddDF": 45,
+        "AddMaxHP": 420
+      }
+    },
+    "OVR13405": {
+      "Name": "Recipe: Rice for the Neighbours",
+      "Photo": 190130,
+      "Price": 2300,
+      "Note": "Fish in a sweet brown sauce, with raw leaves and rice. One bowl is put on the table for whoever was here before. One waits until the incense has burnt down. Then one may eat.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13406": {
+      "Name": "Recipe: Mrs Bon's Broth",
+      "Photo": 190130,
+      "Price": 2300,
+      "Note": "Bones, a little fish, pepper, and a fire that's small enough to be carried on one's shoulder. It has to walk nine miles before it's ready.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13412": {
+      "Name": "Rice for the Neighbours",
+      "Photo": 170211,
+      "Price": 1600,
+      "Heal": 1600,
+      "Note": "It's got cold, because somebody else was served first. It tastes better for it.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR13413": {
+      "Name": "Mrs Bon's Broth",
+      "Photo": 170213,
+      "Price": 2400,
+      "Sp": 480,
+      "Note": "Hot broth in a small bowl. One drinks it sitting very low, beside whoever happens to be there.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

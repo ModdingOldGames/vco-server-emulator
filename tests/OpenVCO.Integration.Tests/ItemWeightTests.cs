@@ -5,8 +5,9 @@ using Xunit;
 namespace OpenVCO.Integration.Tests;
 
 /// <summary>
-/// Item weights (property Weight, a Float since the planting video data): every article the catalogue knows weighs more
-/// than 0, so no bag, hold, shop room or warehouse can take an unlimited amount of it, and the research overlay
+/// Item weights (property Weight, a Float since the planting video data): only quest articles, drawings, recipes and the parts
+/// of monsters weigh nothing (QUEST-07, 2026-12-29); every other article weighs more than 0, so no bag, hold, shop room or
+/// warehouse can take an unlimited amount of it, and the research overlay
 /// (items.json ItemPropsResearch) never replaces the sourced hold weight of a trade good.
 /// </summary>
 [Collection("server")]
@@ -25,14 +26,24 @@ public sealed class ItemWeightTests
     public ItemWeightTests(ServerFixture fixture) => _fixture = fixture;
 
     [ClientInstallFact]
-    public void Every_article_weighs_more_than_zero()
+    public void Only_quest_articles_drawings_recipes_and_monster_parts_weigh_nothing()
     {
         Assert.NotNull(_fixture.Server);
         List<string> weightless = ItemCatalog.Names
-            .Where(name => !WeightlessBySource.ContainsKey(name) && !(ItemCatalog.Weight(name) > 0))
+            .Where(name => !WeightlessBySource.ContainsKey(name) && !(ItemCatalog.Weight(name) > 0) && !MayWeighNothing(name))
             .OrderBy(name => name, StringComparer.Ordinal).ToList();
         Assert.True(weightless.Count == 0, "weight 0: " + string.Join(", ", weightless));
     }
+
+    /// <summary>The kinds BBO shows without weight, written down here once more on purpose: a change of ItemCatalog's rule alone fails.
+    /// The pieces of treasure maps are quest articles too and weigh 0.1 (owner's decision).</summary>
+    private static bool MayWeighNothing(string name) => ItemCatalog.Text(name, "GoodsType") switch
+    {
+        "Task" => !name.StartsWith("cbtsp", StringComparison.Ordinal),
+        "Drawing" => true,
+        "Material" => name.Length == 14 && string.CompareOrdinal(name, "IDName00000965") >= 0 && string.CompareOrdinal(name, "IDName00001054") <= 0,
+        _ => false,
+    };
 
     [ClientInstallFact]
     public void Trade_goods_keep_their_sourced_hold_weight()

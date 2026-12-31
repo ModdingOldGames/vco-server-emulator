@@ -78,7 +78,7 @@ public sealed partial class ClientSession
 
     /// <summary>Two stacks become one: the same plain article (no gear, no whistle with a pet, no wear or crafted bonus).</summary>
     private static bool Piles(ItemStack a, ItemStack b)
-        => a.Name == b.Name && !Unstackable(a.Name) && a.Cost == b.Cost && a.Found == b.Found && !Economy.ItemQuality.Distinct(a) && !Economy.ItemQuality.Distinct(b);
+        => a.Name == b.Name && !Unstackable(a.Name) && a.Cost == b.Cost && a.Found == b.Found && a.SellsFor == b.SellsFor && !Economy.ItemQuality.Distinct(a) && !Economy.ItemQuality.Distinct(b);
 
     /// <summary>
     /// The list of a stall that is not open yet names bag slots: it goes with the article. The list outlives its window, so

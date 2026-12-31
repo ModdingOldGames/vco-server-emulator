@@ -1,0 +1,340 @@
+{
+  "Note": "One jewel for each of sixteen cities, all our own (docs/design/expedition-jewellery-proposal.csv). The pictures are icons of retired 0.70 jewels.",
+  "Articles": {
+    "OVR11820": {
+      "Name": "Ring of the Sand Well",
+      "Like": "EspRes001002",
+      "Note": "A drop of brass runs round it, in a groove, and never gets to the end. They say that it's how one learns to wait at a well.",
+      "Photo": 191744,
+      "Price": 18000,
+      "Set": {
+        "AddAT": 6,
+        "AddDF": 9,
+        "AddHitRatio": 5,
+        "AddDodgeRatio": 3,
+        "AddMaxHP": 202,
+        "AddMaxSP": 30,
+        "AddHpRecovery": 5,
+        "Level": 2,
+        "NeedSkill": "SKILL_HAND",
+        "NeedSkillLevel": 18,
+        "AddMaxLoad": 0,
+        "Binding": 1
+      }
+    },
+    "OVR1520": {
+      "Name": "The Slate Drop",
+      "Like": "EspRes001029",
+      "Note": "Grey slate, thin as a leaf. Knock on it, and it rings, if it's any good. This one rings.",
+      "Photo": 191736,
+      "Price": 24000,
+      "Set": {
+        "AddAT": 9,
+        "AddDF": 12,
+        "AddHitRatio": 7,
+        "AddDodgeRatio": 4,
+        "AddMaxHP": 323,
+        "AddMaxSP": 40,
+        "AddReduction": 1,
+        "Level": 3,
+        "NeedSkill": "SKILL_HAND",
+        "NeedSkillLevel": 24,
+        "AddMaxLoad": 0,
+        "Binding": 1
+      }
+    },
+    "OVR1620": {
+      "Name": "The Hermit's Medal",
+      "Like": "EspRes001080",
+      "Note": "On one side there's the mountain. On the other there's nothing, and that, he said, was the side to pray to.",
+      "Photo": 191740,
+      "Price": 26000,
+      "Set": {
+        "AddAT": 7,
+        "AddDF": 11,
+        "AddHitRatio": 5,
+        "AddDodgeRatio": 3,
+        "AddMaxHP": 269,
+        "AddMaxSP": 30,
+        "AddSpRecovery": 5,
+        "Level": 3,
+        "NeedSkill": "SKILL_HAND",
+        "NeedSkillLevel": 26,
+        "AddMaxLoad": 0,
+        "Binding": 1
+      }
+    },
+    "OVR1720": {
+      "Name": "The Herdsman's Ring",
+      "Like": "EspRes001002",
+      "Note": "Horn and iron. The mark on it belongs to a herd that was sold long ago. The cattle still come to it.",
+      "Photo": 191722,
+      "Price": 28000,
+      "Set": {
+        "AddAT": 7,
+        "AddDF": 8,
+        "AddHitRatio": 5,
+        "AddDodgeRatio": 3,
+        "AddMaxHP": 202,
+        "AddMaxSP": 30,
+        "AddDamagePercent": 1,
+        "Level": 3,
+        "NeedSkill": "SKILL_HAND",
+        "NeedSkillLevel": 28,
+        "AddMaxLoad": 0,
+        "Binding": 1
+      }
+    },
+    "OVR11020": {
+      "Name": "The Drop of Malmsey",
+      "Like": "EspRes001029",
+      "Note": "Dark red glass, with one drop of the real thing inside. Nobody's found out how one gets it open.",
+      "Photo": 191742,
+      "Price": 34000,
+      "Set": {
+        "AddAT": 9,
+        "AddDF": 12,
+        "AddHitRatio": 7,
+        "AddDodgeRatio": 4,
+        "AddMaxHP": 323,
+        "AddMaxSP": 40,
+        "AddHpRecovery": 5,
+        "Level": 4,
+        "NeedSkill": "SKILL_HAND",
+        "NeedSkillLevel": 34,
+        "AddMaxLoad": 0,
+        "Binding": 1
+      }
+    },
+    "OVR11120": {
+      "Name": "The Vine Shoot Ring",
+      "Like": "EspRes001002",
+      "Note": "A vine shoot, cut in the winter and cast in the spring. One can still count the buds.",
+      "Photo": 191741,
+      "Price": 36000,
+      "Set": {
+        "AddAT": 7,
+        "AddDF": 8,
+        "AddHitRatio": 5,
+        "AddDodgeRatio": 3,
+        "AddMaxHP": 202,
+        "AddMaxSP": 30,
+        "AddCritical": 1,
+        "Level": 4,
+        "NeedSkill": "SKILL_HAND",
+        "NeedSkillLevel": 36,
+        "AddMaxLoad": 0,
+        "Binding": 1
+      }
+    },
+    "OVR12020": {
+      "Name": "The Turquoise Rosette",
+      "Like": "EspRes001080",
+      "Note": "Seven small stones in a ring, and one of them's turned green. The seller had said that wouldn't happen.",
+      "Photo": 191734,
+      "Price": 38000,
+      "Set": {
+        "AddAT": 11,
+        "AddDF": 15,
+        "AddHitRatio": 10,
+        "AddDodgeRatio": 6,
+        "AddMaxHP": 388,
+        "AddMaxSP": 50,
+        "AddParry": 2,
+        "Level": 4,
+        "NeedSkill": "SKILL_HAND",
+        "NeedSkillLevel": 38,
+        "AddMaxLoad": 0,
+        "Binding": 1
+      }
+    },
+    "OVR12620": {
+      "Name": "The Silver Leaf",
+      "Like": "EspRes001029",
+      "Note": "A leaf from the mountain, dipped in silver. In the wind it shows its other side.",
+      "Photo": 191733,
+      "Price": 52000,
+      "Set": {
+        "AddAT": 12,
+        "AddDF": 19,
+        "AddHitRatio": 12,
+        "AddDodgeRatio": 8,
+        "AddMaxHP": 448,
+        "AddMaxSP": 60,
+        "Level": 6,
+        "NeedSkill": "SKILL_HAND",
+        "NeedSkillLevel": 52,
+        "AddMaxLoad": 0,
+        "Binding": 1
+      }
+    },
+    "OVR11620": {
+      "Name": "The Forge Iron Ring",
+      "Like": "EspRes001002",
+      "Note": "Forged from what was left in the fire. It's never quite got cold since.",
+      "Photo": 191738,
+      "Price": 58000,
+      "Set": {
+        "AddAT": 15,
+        "AddDF": 19,
+        "AddHitRatio": 12,
+        "AddDodgeRatio": 7,
+        "AddMaxHP": 349,
+        "AddMaxSP": 60,
+        "AddDamagePercent": 1,
+        "Level": 6,
+        "NeedSkill": "SKILL_HAND",
+        "NeedSkillLevel": 58,
+        "AddMaxLoad": 0,
+        "Binding": 1
+      }
+    },
+    "OVR12820": {
+      "Name": "Cross of the River Court",
+      "Like": "EspRes001080",
+      "Note": "Cast by people who'd been told what it meant, and had thought something of their own.",
+      "Photo": 191743,
+      "Price": 66000,
+      "Set": {
+        "AddAT": 25,
+        "AddDF": 34,
+        "AddHitRatio": 17,
+        "AddDodgeRatio": 10,
+        "AddMaxHP": 670,
+        "AddMaxSP": 67,
+        "AddReduction": 1,
+        "Level": 7,
+        "NeedSkill": "SKILL_HAND",
+        "NeedSkillLevel": 66,
+        "AddMaxLoad": 0,
+        "Binding": 1
+      }
+    },
+    "OVR13120": {
+      "Name": "The Gem Pit Ruby",
+      "Like": "EspRes001002",
+      "Note": "It came up in a basket of mud, with the ninth bucket. The man at the rope had wanted to stop after the eighth.",
+      "Photo": 191735,
+      "Price": 74000,
+      "Set": {
+        "AddAT": 24,
+        "AddDF": 33,
+        "AddHitRatio": 20,
+        "AddDodgeRatio": 12,
+        "AddMaxHP": 603,
+        "AddMaxSP": 80,
+        "AddParry": 2,
+        "Level": 8,
+        "NeedSkill": "SKILL_HAND",
+        "NeedSkillLevel": 74,
+        "AddMaxLoad": 0,
+        "Binding": 1
+      }
+    },
+    "OVR13820": {
+      "Name": "The Storm Cliff Ring",
+      "Like": "EspRes001002",
+      "Note": "Black stone, polished by the sea. Hold it to your ear. It's still blowing.",
+      "Photo": 191732,
+      "Price": 89000,
+      "Set": {
+        "AddAT": 30,
+        "AddDF": 39,
+        "AddHitRatio": 24,
+        "AddDodgeRatio": 14,
+        "AddMaxHP": 723,
+        "AddMaxSP": 96,
+        "AddCritical": 1,
+        "Level": 9,
+        "NeedSkill": "SKILL_HAND",
+        "NeedSkillLevel": 89,
+        "AddMaxLoad": 0,
+        "Binding": 1
+      }
+    },
+    "OVR14620": {
+      "Name": "The Signal Fire",
+      "Like": "EspRes001080",
+      "Note": "Red enamel, and a line of smoke. One lights a fire on the shore, and far off somebody lights his.",
+      "Photo": 191729,
+      "Price": 108000,
+      "Set": {
+        "AddAT": 52,
+        "AddDF": 71,
+        "AddHitRatio": 35,
+        "AddDodgeRatio": 20,
+        "AddMaxHP": 1388,
+        "AddMaxSP": 139,
+        "AddReduction": 1,
+        "Level": 10,
+        "NeedSkill": "SKILL_HAND",
+        "NeedSkillLevel": 108,
+        "AddMaxLoad": 0,
+        "Binding": 1
+      }
+    },
+    "OVR14720": {
+      "Name": "The Oak Shield",
+      "Like": "EspRes001029",
+      "Note": "An acorn in its cup, in dark wood and gold. It's taken a blow or two. The tree wouldn't have minded.",
+      "Photo": 191728,
+      "Price": 112000,
+      "Set": {
+        "AddAT": 52,
+        "AddDF": 70,
+        "AddHitRatio": 35,
+        "AddDodgeRatio": 21,
+        "AddMaxHP": 1389,
+        "AddMaxSP": 208,
+        "AddParry": 2,
+        "Level": 10,
+        "NeedSkill": "SKILL_HAND",
+        "NeedSkillLevel": 112,
+        "AddMaxLoad": 0,
+        "Binding": 1
+      }
+    },
+    "OVR14820": {
+      "Name": "The Great Bear's Claw",
+      "Like": "EspRes001080",
+      "Note": "As long as a finger, and that was the small one. Whoever wears it doesn't say how he came by it. People ask, though.",
+      "Photo": 191731,
+      "Price": 114000,
+      "Set": {
+        "AddAT": 63,
+        "AddDF": 84,
+        "AddHitRatio": 42,
+        "AddDodgeRatio": 24,
+        "AddMaxHP": 1666,
+        "AddMaxSP": 167,
+        "AddDamagePercent": 1,
+        "Level": 10,
+        "NeedSkill": "SKILL_HAND",
+        "NeedSkillLevel": 114,
+        "AddMaxLoad": 0,
+        "Binding": 1
+      }
+    },
+    "OVR14920": {
+      "Name": "The Ice Splinter",
+      "Like": "EspRes001029",
+      "Note": "Clear as water, and it doesn't melt. The old woman who gave it away wanted something warm for it.",
+      "Photo": 191730,
+      "Price": 118000,
+      "Set": {
+        "AddAT": 63,
+        "AddDF": 83,
+        "AddHitRatio": 42,
+        "AddDodgeRatio": 25,
+        "AddMaxHP": 1667,
+        "AddMaxSP": 250,
+        "AddCritical": 1,
+        "Level": 10,
+        "NeedSkill": "SKILL_HAND",
+        "NeedSkillLevel": 118,
+        "AddMaxLoad": 0,
+        "Binding": 1
+      }
+    }
+  }
+}

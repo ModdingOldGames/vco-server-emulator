@@ -156,7 +156,12 @@ public static class LocalizedPackets
             int length = BinaryPrimitives.ReadInt16LittleEndian(body.AsSpan(position + 3));
             string english = Raw(body, position + 5, length);
             byte[] bytes = body.AsSpan(position + 5, length).ToArray();
-            if (text.TryTranslate(english, out string translated))
+            if (english.Length > 0 && english[0] == Translator.AsItIs)
+            {
+                bytes = bytes[1..];
+                changed = true;
+            }
+            else if (text.TryTranslate(english, out string translated))
             {
                 bytes = Latin1.GetBytes(translated);
                 if (bytes.Length > short.MaxValue) bytes = bytes[..WireText.CutLength(bytes, short.MaxValue)];

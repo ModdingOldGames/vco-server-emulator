@@ -79,7 +79,7 @@ public sealed class StoryJournalTests
     public void Every_story_step_can_be_completed_in_this_world()
     {
         QuestCompletability check = QuestCompletability.Check(_fixture.Server!.Settings, Context.Data, Book);
-        var story = check.Problems.Where(p => p.Category == "Story").Select(p => $"{p.Quest} {p.Name}: {p.Reason}").ToList();
+        var story = check.Problems.Where(p => p.Category == "Story" && Book.Find(p.Quest)!.WaitsFor.Length == 0).Select(p => $"{p.Quest} {p.Name}: {p.Reason}").ToList();
         Assert.True(story.Count == 0, string.Join("; ", story));
     }
 

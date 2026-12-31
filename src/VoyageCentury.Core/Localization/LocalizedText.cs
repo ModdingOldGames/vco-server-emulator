@@ -11,11 +11,11 @@ public static class LocalizedText
     private static readonly HashSet<string> Keep = new(StringComparer.Ordinal)
     {
         "Kind", "Id", "T", "Mark", "Query", "Icon", "Group", "Groups", "Key", "Keys", "Command", "Scene", "Model", "File", "Shot",
-        "Npc", "Props", "Target", "Item", "Items", "Skill", "Link", "Url", "Picture", "Category", "State",
+        "Npc", "Props", "Target", "Item", "Items", "Skill", "Link", "Url", "Picture", "Category", "State", "Best",
     };
 
     /// <summary>The JSON with every display string translated (fields in <see cref="Keep"/> stay as they are).</summary>
-    public static string Json(string json, Translator text) => Json(json, text, (line, _) => text.Translate(line));
+    public static string Json(string json, Translator text) => Json(json, text, (line, _) => text.Translate(line).TrimStart(Translator.AsItIs));
 
     /// <summary>A Codex page, list or search result: its lines are put together from names and links (<see cref="CodexText"/>).
     /// The body of a guide comes translated (<see cref="Markdown"/>), only the names of its links are still English.</summary>

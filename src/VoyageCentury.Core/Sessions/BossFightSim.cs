@@ -17,6 +17,18 @@ public sealed class SimFighter
     public int AttackMilliseconds { get; init; } = 700;
     /// <summary>Damage taken reduction (percent) of the fighter's stance, route passives and buffs.</summary>
     public int DamageReducePercent { get; init; }
+    /// <summary>What an effect adds to or takes from each blow he lands (percent, after the enemy's defence, as ClientSession.Strike does).</summary>
+    public int DamageDealtPercent { get; init; }
+    /// <summary>The share of an ordinary blow his weapon deals (ClientSession.OwnBlowPercent: a heavy weapon deals more).</summary>
+    public int BlowPercent { get; init; } = 100;
+    /// <summary>The six percent effects of his worn gear (Data/GearEffects.cs; ClientSession.GearEffect, so already under their ceilings):
+    /// critical and damage on ordinary blows, reduction and parry on blows he takes (parry not on area damage), recovery at rest.</summary>
+    public int GearCritical { get; init; }
+    public int GearDamage { get; init; }
+    public int GearReduction { get; init; }
+    public int GearParry { get; init; }
+    public int GearHpRecovery { get; init; }
+    public int GearSpRecovery { get; init; }
     /// <summary>Morale: HP absorbed per SP spent (0 = none; research secB: 2, Improved Morale 3-5).</summary>
     public int MoraleHpPerSp { get; init; }
     /// <summary>Can stun the boss (Stunning / Immobilising shot, research secB: 60 s cooldown).</summary>
@@ -61,7 +73,9 @@ public sealed class SimFighter
     public SimFighter Fresh(string? name = null) => new()
     {
         Name = name ?? Name, Role = Role, MaxHp = MaxHp, MaxSp = MaxSp, Attack = Attack, Defence = Defence, Hit = Hit, Dodge = Dodge,
-        AttackMilliseconds = AttackMilliseconds, DamageReducePercent = DamageReducePercent, MoraleHpPerSp = MoraleHpPerSp, Stunner = Stunner,
+        AttackMilliseconds = AttackMilliseconds, DamageReducePercent = DamageReducePercent, DamageDealtPercent = DamageDealtPercent, BlowPercent = BlowPercent,
+        GearCritical = GearCritical, GearDamage = GearDamage, GearReduction = GearReduction, GearParry = GearParry, GearHpRecovery = GearHpRecovery, GearSpRecovery = GearSpRecovery,
+        MoraleHpPerSp = MoraleHpPerSp, Stunner = Stunner,
         Immune = Immune, PotionPulse = PotionPulse, Potions = Potions.Select(p => p.Fresh()).ToList(), Skills = Skills,
         AreaPercent = AreaPercent, AreaSp = AreaSp, AreaCooldownSeconds = AreaCooldownSeconds, AreaRadius = AreaRadius,
     };
@@ -70,7 +84,7 @@ public sealed class SimFighter
     public static List<SimSkill> SkillsOf(ClientSession session) => session.ActiveItemSkills().Select(b => new SimSkill
     {
         Key = b.Key, Attack = b.Effect("AT"), Defence = b.Effect("DF"), MaxHp = b.Effect("MaxHP"), Dodge = b.Effect("Dodge"), Hit = b.Effect("Hit"),
-        DamageReducePercent = b.Effect("DamageReducePercent"), Seconds = Math.Max(1, b.Seconds), Cooldown = b.Cooldown, SpCost = b.SpCost, Guarding = ClientSession.GuardingSkill(b),
+        DamageReducePercent = b.Effect("DamageReducePercent"), DamagePercent = b.Effect("DamagePercent"), CritPercent = b.Effect("CritPercent"), Parry = b.Effect("Parry"), Seconds = Math.Max(1, b.Seconds), Cooldown = b.Cooldown, SpCost = b.SpCost, Guarding = ClientSession.GuardingSkill(b),
     }).ToList();
 }
 
@@ -84,6 +98,9 @@ public sealed class SimSkill
     public int Dodge { get; init; }
     public int Hit { get; init; }
     public int DamageReducePercent { get; init; }
+    public int DamagePercent { get; init; }
+    public int CritPercent { get; init; }
+    public int Parry { get; init; }
     public int Seconds { get; init; } = 30;
     public int Cooldown { get; init; }
     public int SpCost { get; init; }
@@ -152,6 +169,10 @@ public sealed class BossFightSim
     private const float RunSpeed = 5f;
     private const float MeleeRange = 2f, RangedRange = 10f;
 
+    /// <summary>Recovery while the fight goes on: off, as on the server (ClientSession.Regenerate pauses for CombatRegenPauseSeconds after
+    /// every blow dealt or taken). It was on until 28 Dec, which made every fight with it too kind (measured against real fights).</summary>
+    public bool RecoverInFight { get; init; }
+
     public BossFightSim(CombatRuleSet combat, CharacterRules body, int seed)
     {
         _combat = combat;
@@ -168,6 +189,19 @@ public sealed class BossFightSim
     private int HT(SimFighter f) => f.Hit + f.Bonus(k => k.Hit, _now);
     private int MHP(SimFighter f) => f.MaxHp + f.Bonus(k => k.MaxHp, _now);
     private int Reduce(SimFighter f) => f.DamageReducePercent + f.Bonus(k => k.DamageReducePercent, _now);
+
+    /// <summary>A landed blow with the running item skills' extra damage and critical chance (ClientSession.Combat: DamagePercent,
+    /// CritPercent x CriticalDamagePercent). Worn gear adds to both on ordinary blows, not on area strikes.</summary>
+    private int Struck(SimFighter f, int blow, bool gear)
+    {
+        if (f.Bonus(k => k.DamagePercent, _now) + f.DamageDealtPercent + (gear ? f.GearDamage : 0) is not 0 and var more) blow = Math.Max(1, blow * (100 + more) / 100);
+        if (f.Bonus(k => k.CritPercent, _now) + (gear ? f.GearCritical : 0) is > 0 and var critical && Chance(critical)) blow = blow * _combat.CriticalDamagePercent / 100;
+        return blow;
+    }
+
+    /// <summary>A blow taken, parried by the running item skills' and the worn gear's Parry together (ClientSession.ParryChance: at most ParryCapPercent; ParryDamagePercent of it lands).</summary>
+    private int Parried(SimFighter f, int blow)
+        => Math.Min(f.Bonus(k => k.Parry, _now) + f.GearParry, _combat.ParryCapPercent) is > 0 and var parry && Chance(parry) ? Math.Max(1, blow * _combat.ParryDamagePercent / 100) : blow;
 
     /// <summary>Uses the fighter's ready item skills as ClientSession.UseItemSkills: guarding ones after a blow below 70 % HP, striking ones on his blow.</summary>
     private void UseSkills(SimFighter f, bool struck)
@@ -353,7 +387,7 @@ public sealed class BossFightSim
                 SimFighter victim = monster.Target;
                 if (!Chance(CombatRules.HitPercent(_combat, CombatRules.MonsterHit(_combat, monster.Definition), DG(victim)))) continue;
                 int monsterAttack = now < monster.WeakenUntil ? monster.Definition.Attack * (100 - monster.WeakenPercent) / 100 : monster.Definition.Attack;
-                int taken = Damage(monsterAttack, Math.Max(0, DF(victim) - (now < defenceLossUntil ? defenceLoss : 0)));
+                int taken = Parried(victim, Damage(monsterAttack, Math.Max(0, DF(victim) - (now < defenceLossUntil ? defenceLoss : 0))));
                 if (monster == main && rule is { ExecuteBelowHp: > 0 } && victim.Hp < rule.ExecuteBelowHp)
                 {
                     taken = Math.Max(taken, victim.Hp);
@@ -380,7 +414,7 @@ public sealed class BossFightSim
                     f.AreaStrikes++;
                     foreach (SimMonster m in struck)
                     {
-                        int blow = Damage(AT(f), m.Definition.Defence, f.AreaPercent);
+                        int blow = Struck(f, Damage(AT(f), m.Definition.Defence, f.AreaPercent * f.BlowPercent / 100), gear: false);
                         m.Hp -= blow;
                         f.DamageDealt += blow;
                         if (m != main && m.Hp <= 0) result.AddsKilled++;
@@ -392,7 +426,7 @@ public sealed class BossFightSim
                     : minions.Where(m => m.Alive).OrderBy(m => m.Hp).FirstOrDefault() ?? (main.Alive ? main : null);
                 if (target == null) continue;
                 if (!Chance(CombatRules.HitPercent(_combat, HT(f), CombatRules.MonsterDodge(_combat, target.Definition)))) continue;
-                int dealt = Damage(AT(f), target.Definition.Defence);
+                int dealt = Struck(f, Damage(AT(f), target.Definition.Defence, f.BlowPercent), gear: true);
                 target.Hp -= dealt;
                 f.DamageDealt += dealt;
                 if (target.Hp > 0) continue;
@@ -407,7 +441,7 @@ public sealed class BossFightSim
                 }
             }
             // ---- regeneration (CharacterRules.HpPerTick / SpPerTick, as ClientSession.Regenerate, every RegenerationSeconds)
-            if (now >= nextRegen)
+            if (RecoverInFight && now >= nextRegen)
             {
                 nextRegen = now + _body.RegenerationSeconds * 1000L;
                 Regenerate(party, 100);
@@ -436,7 +470,7 @@ public sealed class BossFightSim
                 if (now >= nextRegen)
                 {
                     nextRegen = now + _body.RegenerationSeconds * 1000L;
-                    Regenerate(party, seated);
+                    Regenerate(party, seated, rest: true);
                 }
             }
             result.RestSeconds = (int)((now - start) / 1000);
@@ -451,12 +485,12 @@ public sealed class BossFightSim
 
     private long Now { get; set; }
 
-    private void Regenerate(IReadOnlyList<SimFighter> party, int percent)
+    private void Regenerate(IReadOnlyList<SimFighter> party, int percent, bool rest = false)
     {
         foreach (SimFighter f in party.Where(f => f.Alive))
         {
-            f.HpCarry += _body.HpPerTick(MHP(f)) * percent / 100.0;
-            f.SpCarry += _body.SpPerTick(f.MaxSp) * percent / 100.0;
+            f.HpCarry += _body.HpPerTick(MHP(f)) * percent / 100.0 * (rest ? (100 + f.GearHpRecovery) / 100.0 : 1);
+            f.SpCarry += _body.SpPerTick(f.MaxSp) * percent / 100.0 * (rest ? (100 + f.GearSpRecovery) / 100.0 : 1);
             int hp = (int)f.HpCarry, sp = (int)f.SpCarry;
             f.HpCarry -= hp;
             f.SpCarry -= sp;
@@ -520,7 +554,7 @@ public sealed class BossFightSim
     /// <summary>Damage after the fighter's reduction and Morale (SP pays HP), as ClientSession.ReduceTaken; damage wakes a sleeper.</summary>
     private void Hurt(SimFighter f, int amount, bool raw)
     {
-        int taken = CombatRules.Taken(amount, -Reduce(f));
+        int taken = CombatRules.Taken(amount, -Reduce(f), f.GearReduction);
         if (f.MoraleHpPerSp > 0 && f.Sp > 0)
         {
             int absorbed = Math.Min(taken, f.Sp * f.MoraleHpPerSp);

@@ -1,0 +1,281 @@
+# Honey Road 2, The Beekeeper: three terraces with forty hives, the path goes through the middle
+use ../pieces.txt
+trail 1996002 honey-beekeeper
+title The Hives of Lambros
+size 48 48
+seed 5210
+climate mediterranean
+hour 10
+haze 0.16
+music 1006_1.ogg
+sound SE4052 -10 6 40
+sound SE4055 12 14 40
+
+hills 0.35 10
+terraces 0 1.25 8 3 start=-8
+far 18
+level -0.6 3.4 2.4 soft=2
+level -13 4.4 3.4 soft=2
+
+layer turf SCENE/mahs027.bmp metres=5
+layer earth SCENE/JQ005.bmp metres=2.6 patch=7,0.45
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=4 slope=0.8,1.15 side=yes
+
+path 3 : -5 -29 | -4 -20 | -2 -12 | 1 -6 | 2 -1 | 1 5 | 3 11 | 6 17 | 7 29
+
+# dry walls hold the terraces, open where the path climbs
+wall SCENE/024/001/kxj030.bmp 0.6 0.35 tint=1.45,1.4,1.25 : -23 -8.1 | -16 -7.9 | -9 -8.2 | -3 -8
+wall SCENE/024/001/kxj030.bmp 0.6 0.35 tint=1.45,1.4,1.25 : 4 -8 | 10 -8.2 | 17 -7.9 | 23 -8.1
+wall SCENE/024/001/kxj030.bmp 0.6 0.35 tint=1.45,1.4,1.25 : -23 -0.1 | -16 0.1 | -9 -0.2 | -1 0
+wall SCENE/024/001/kxj030.bmp 0.6 0.35 tint=1.45,1.4,1.25 : 5 0 | 11 -0.2 | 17 0.1 | 23 -0.1
+wall SCENE/024/001/kxj030.bmp 0.6 0.35 tint=1.45,1.4,1.25 : -23 7.9 | -16 8.1 | -8 7.8 | -1 8
+wall SCENE/024/001/kxj030.bmp 0.6 0.35 tint=1.45,1.4,1.25 : 6 8 | 12 7.8 | 17 8.1 | 23 7.9
+
+set hive8 6.50 -4.91 turn=176
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.21 0 | 0.27 0.22 | 0.30 0.49
+  lathe SCENE/di03.bmp 0 0.10 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.26 0 | 0.30 0.05 | 0.31 0.20 | 0.28 0.24
+  lathe SCENE/ff115.bmp 0 0.46 0 sides=12 metres=1.4 block=no : 0.30 0 | 0.42 -0.03 | 0.26 0.13 | 0 0.27
+  box SCENE/JQ004.bmp 0.02 0.61 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive9 8.05 -5.39 turn=243
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.21 0 | 0.28 0.22 | 0.31 0.51
+  lathe SCENE/di03.bmp 0 0.10 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.27 0 | 0.31 0.05 | 0.32 0.20 | 0.29 0.24
+  lathe SCENE/ff115.bmp 0 0.47 0 sides=12 metres=1.4 block=no : 0.31 0 | 0.43 -0.03 | 0.27 0.13 | 0 0.28
+  box SCENE/JQ004.bmp 0.02 0.63 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive10 9.74 -5.16 turn=310
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.22 0 | 0.28 0.22 | 0.32 0.53
+  lathe SCENE/di03.bmp 0 0.11 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.27 0 | 0.32 0.05 | 0.33 0.21 | 0.29 0.25
+  lathe SCENE/ff115.bmp 0 0.48 0 sides=12 metres=1.4 block=no : 0.32 0 | 0.44 -0.03 | 0.27 0.14 | 0 0.28
+  box SCENE/JQ004.bmp 0.02 0.65 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive11 11.57 -5.09 turn=17
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.23 0 | 0.29 0.22 | 0.32 0.54
+  lathe SCENE/di03.bmp 0 0.11 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.28 0 | 0.32 0.05 | 0.33 0.22 | 0.30 0.26
+  lathe SCENE/ff115.bmp 0 0.50 0 sides=12 metres=1.4 block=no : 0.32 0 | 0.45 -0.03 | 0.28 0.14 | 0 0.29
+  box SCENE/JQ004.bmp 0.02 0.67 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive12 13.42 -5.44 turn=84
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.20 0 | 0.25 0.22 | 0.28 0.47
+  lathe SCENE/di03.bmp 0 0.09 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.24 0 | 0.28 0.05 | 0.29 0.19 | 0.26 0.23
+  lathe SCENE/ff115.bmp 0 0.43 0 sides=12 metres=1.4 block=no : 0.28 0 | 0.39 -0.03 | 0.24 0.12 | 0 0.25
+  box SCENE/JQ004.bmp 0.02 0.58 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive13 15.17 -4.87 turn=151
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.20 0 | 0.26 0.22 | 0.29 0.49
+  lathe SCENE/di03.bmp 0 0.10 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.25 0 | 0.29 0.05 | 0.30 0.19 | 0.27 0.23
+  lathe SCENE/ff115.bmp 0 0.45 0 sides=12 metres=1.4 block=no : 0.29 0 | 0.41 -0.03 | 0.25 0.13 | 0 0.26
+  box SCENE/JQ004.bmp 0.02 0.60 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive14 16.77 -5.55 turn=218
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.21 0 | 0.27 0.22 | 0.30 0.50
+  lathe SCENE/di03.bmp 0 0.10 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.26 0 | 0.30 0.05 | 0.31 0.20 | 0.28 0.24
+  lathe SCENE/ff115.bmp 0 0.46 0 sides=12 metres=1.4 block=no : 0.30 0 | 0.42 -0.03 | 0.26 0.13 | 0 0.27
+  box SCENE/JQ004.bmp 0.02 0.62 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive15 18.30 -4.90 turn=285
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.22 0 | 0.28 0.22 | 0.31 0.52
+  lathe SCENE/di03.bmp 0 0.10 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.27 0 | 0.31 0.05 | 0.32 0.21 | 0.29 0.25
+  lathe SCENE/ff115.bmp 0 0.47 0 sides=12 metres=1.4 block=no : 0.31 0 | 0.43 -0.03 | 0.27 0.13 | 0 0.28
+  box SCENE/JQ004.bmp 0.02 0.64 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive16 -19.00 -4.51 turn=352
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.22 0 | 0.29 0.22 | 0.32 0.53
+  lathe SCENE/di03.bmp 0 0.11 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.28 0 | 0.32 0.05 | 0.33 0.21 | 0.30 0.25
+  lathe SCENE/ff115.bmp 0 0.49 0 sides=12 metres=1.4 block=no : 0.32 0 | 0.45 -0.03 | 0.28 0.14 | 0 0.29
+  box SCENE/JQ004.bmp 0.02 0.66 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive17 -17.30 -4.99 turn=59
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.19 0 | 0.25 0.22 | 0.28 0.46
+  lathe SCENE/di03.bmp 0 0.09 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.24 0 | 0.28 0.05 | 0.29 0.18 | 0.26 0.22
+  lathe SCENE/ff115.bmp 0 0.42 0 sides=12 metres=1.4 block=no : 0.28 0 | 0.39 -0.03 | 0.24 0.12 | 0 0.25
+  box SCENE/JQ004.bmp 0.02 0.57 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive18 -15.46 -4.76 turn=126
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.20 0 | 0.26 0.22 | 0.29 0.48
+  lathe SCENE/di03.bmp 0 0.10 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.25 0 | 0.29 0.05 | 0.29 0.19 | 0.27 0.23
+  lathe SCENE/ff115.bmp 0 0.44 0 sides=12 metres=1.4 block=no : 0.29 0 | 0.40 -0.03 | 0.25 0.12 | 0 0.26
+  box SCENE/JQ004.bmp 0.02 0.59 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive19 -13.48 -4.69 turn=193
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.21 0 | 0.26 0.22 | 0.29 0.49
+  lathe SCENE/di03.bmp 0 0.10 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.25 0 | 0.29 0.05 | 0.30 0.20 | 0.27 0.24
+  lathe SCENE/ff115.bmp 0 0.45 0 sides=12 metres=1.4 block=no : 0.29 0 | 0.41 -0.03 | 0.25 0.13 | 0 0.26
+  box SCENE/JQ004.bmp 0.02 0.61 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive20 -11.48 -5.04 turn=260
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.21 0 | 0.27 0.22 | 0.30 0.51
+  lathe SCENE/di03.bmp 0 0.10 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.26 0 | 0.30 0.05 | 0.31 0.20 | 0.28 0.24
+  lathe SCENE/ff115.bmp 0 0.46 0 sides=12 metres=1.4 block=no : 0.30 0 | 0.42 -0.03 | 0.26 0.13 | 0 0.27
+  box SCENE/JQ004.bmp 0.02 0.63 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive21 -9.58 -4.47 turn=327
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.22 0 | 0.28 0.22 | 0.31 0.52
+  lathe SCENE/di03.bmp 0 0.10 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.27 0 | 0.31 0.05 | 0.32 0.21 | 0.29 0.25
+  lathe SCENE/ff115.bmp 0 0.48 0 sides=12 metres=1.4 block=no : 0.31 0 | 0.44 -0.03 | 0.27 0.14 | 0 0.28
+  box SCENE/JQ004.bmp 0.02 0.64 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive22 -7.83 -5.15 turn=34
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.22 0 | 0.29 0.22 | 0.32 0.54
+  lathe SCENE/di03.bmp 0 0.11 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.28 0 | 0.32 0.05 | 0.33 0.21 | 0.30 0.26
+  lathe SCENE/ff115.bmp 0 0.49 0 sides=12 metres=1.4 block=no : 0.32 0 | 0.45 -0.03 | 0.28 0.14 | 0 0.29
+  box SCENE/JQ004.bmp 0.02 0.66 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive23 -6.15 -4.50 turn=101
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.20 0 | 0.25 0.22 | 0.28 0.47
+  lathe SCENE/di03.bmp 0 0.09 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.24 0 | 0.28 0.05 | 0.29 0.19 | 0.26 0.22
+  lathe SCENE/ff115.bmp 0 0.43 0 sides=12 metres=1.4 block=no : 0.28 0 | 0.39 -0.03 | 0.24 0.12 | 0 0.25
+  box SCENE/JQ004.bmp 0.02 0.58 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive24 6.80 3.09 turn=168
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.20 0 | 0.26 0.22 | 0.29 0.48
+  lathe SCENE/di03.bmp 0 0.10 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.25 0 | 0.29 0.05 | 0.30 0.19 | 0.27 0.23
+  lathe SCENE/ff115.bmp 0 0.44 0 sides=12 metres=1.4 block=no : 0.29 0 | 0.40 -0.03 | 0.25 0.12 | 0 0.26
+  box SCENE/JQ004.bmp 0.02 0.60 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive25 8.30 2.61 turn=235
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.21 0 | 0.27 0.22 | 0.30 0.49
+  lathe SCENE/di03.bmp 0 0.10 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.26 0 | 0.30 0.05 | 0.31 0.20 | 0.28 0.24
+  lathe SCENE/ff115.bmp 0 0.46 0 sides=12 metres=1.4 block=no : 0.30 0 | 0.42 -0.03 | 0.26 0.13 | 0 0.27
+  box SCENE/JQ004.bmp 0.02 0.61 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive26 9.94 2.84 turn=302
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.21 0 | 0.28 0.22 | 0.31 0.51
+  lathe SCENE/di03.bmp 0 0.10 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.27 0 | 0.31 0.05 | 0.32 0.20 | 0.29 0.24
+  lathe SCENE/ff115.bmp 0 0.47 0 sides=12 metres=1.4 block=no : 0.31 0 | 0.43 -0.03 | 0.27 0.13 | 0 0.28
+  box SCENE/JQ004.bmp 0.02 0.63 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive27 11.72 2.91 turn=9
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.22 0 | 0.28 0.22 | 0.32 0.53
+  lathe SCENE/di03.bmp 0 0.11 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.27 0 | 0.32 0.05 | 0.33 0.21 | 0.29 0.25
+  lathe SCENE/ff115.bmp 0 0.48 0 sides=12 metres=1.4 block=no : 0.32 0 | 0.44 -0.03 | 0.27 0.14 | 0 0.28
+  box SCENE/JQ004.bmp 0.02 0.65 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive28 13.52 2.56 turn=76
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.23 0 | 0.29 0.22 | 0.32 0.54
+  lathe SCENE/di03.bmp 0 0.11 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.28 0 | 0.32 0.05 | 0.33 0.22 | 0.30 0.26
+  lathe SCENE/ff115.bmp 0 0.50 0 sides=12 metres=1.4 block=no : 0.32 0 | 0.45 -0.03 | 0.28 0.14 | 0 0.29
+  box SCENE/JQ004.bmp 0.02 0.67 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive29 15.22 3.13 turn=143
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.20 0 | 0.25 0.22 | 0.28 0.47
+  lathe SCENE/di03.bmp 0 0.09 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.24 0 | 0.28 0.05 | 0.29 0.19 | 0.26 0.23
+  lathe SCENE/ff115.bmp 0 0.43 0 sides=12 metres=1.4 block=no : 0.28 0 | 0.39 -0.03 | 0.24 0.12 | 0 0.25
+  box SCENE/JQ004.bmp 0.02 0.58 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive30 16.77 2.45 turn=210
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.20 0 | 0.26 0.22 | 0.29 0.49
+  lathe SCENE/di03.bmp 0 0.10 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.25 0 | 0.29 0.05 | 0.30 0.19 | 0.27 0.23
+  lathe SCENE/ff115.bmp 0 0.45 0 sides=12 metres=1.4 block=no : 0.29 0 | 0.41 -0.03 | 0.25 0.13 | 0 0.26
+  box SCENE/JQ004.bmp 0.02 0.60 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive31 18.25 3.10 turn=277
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.21 0 | 0.27 0.22 | 0.30 0.50
+  lathe SCENE/di03.bmp 0 0.10 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.26 0 | 0.30 0.05 | 0.31 0.20 | 0.28 0.24
+  lathe SCENE/ff115.bmp 0 0.46 0 sides=12 metres=1.4 block=no : 0.30 0 | 0.42 -0.03 | 0.26 0.13 | 0 0.27
+  box SCENE/JQ004.bmp 0.02 0.62 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive32 19.83 2.60 turn=344
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.22 0 | 0.28 0.22 | 0.31 0.52
+  lathe SCENE/di03.bmp 0 0.10 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.27 0 | 0.31 0.05 | 0.32 0.21 | 0.29 0.25
+  lathe SCENE/ff115.bmp 0 0.47 0 sides=12 metres=1.4 block=no : 0.31 0 | 0.43 -0.03 | 0.27 0.13 | 0 0.28
+  box SCENE/JQ004.bmp 0.02 0.64 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive33 -8.60 6.19 turn=51
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.22 0 | 0.29 0.22 | 0.32 0.53
+  lathe SCENE/di03.bmp 0 0.11 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.28 0 | 0.32 0.05 | 0.33 0.21 | 0.30 0.25
+  lathe SCENE/ff115.bmp 0 0.49 0 sides=12 metres=1.4 block=no : 0.32 0 | 0.45 -0.03 | 0.28 0.14 | 0 0.29
+  box SCENE/JQ004.bmp 0.02 0.66 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive34 -6.85 5.71 turn=118
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.19 0 | 0.25 0.22 | 0.28 0.46
+  lathe SCENE/di03.bmp 0 0.09 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.24 0 | 0.28 0.05 | 0.29 0.18 | 0.26 0.22
+  lathe SCENE/ff115.bmp 0 0.42 0 sides=12 metres=1.4 block=no : 0.28 0 | 0.39 -0.03 | 0.24 0.12 | 0 0.25
+  box SCENE/JQ004.bmp 0.02 0.57 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive35 -4.96 5.94 turn=185
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.20 0 | 0.26 0.22 | 0.29 0.48
+  lathe SCENE/di03.bmp 0 0.10 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.25 0 | 0.29 0.05 | 0.29 0.19 | 0.27 0.23
+  lathe SCENE/ff115.bmp 0 0.44 0 sides=12 metres=1.4 block=no : 0.29 0 | 0.40 -0.03 | 0.25 0.12 | 0 0.26
+  box SCENE/JQ004.bmp 0.02 0.59 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive36 -19.00 11.29 turn=252
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.21 0 | 0.26 0.22 | 0.29 0.49
+  lathe SCENE/di03.bmp 0 0.10 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.25 0 | 0.29 0.05 | 0.30 0.20 | 0.27 0.24
+  lathe SCENE/ff115.bmp 0 0.45 0 sides=12 metres=1.4 block=no : 0.29 0 | 0.41 -0.03 | 0.25 0.13 | 0 0.26
+  box SCENE/JQ004.bmp 0.02 0.61 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive37 -17.40 10.81 turn=319
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.21 0 | 0.27 0.22 | 0.30 0.51
+  lathe SCENE/di03.bmp 0 0.10 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.26 0 | 0.30 0.05 | 0.31 0.20 | 0.28 0.24
+  lathe SCENE/ff115.bmp 0 0.46 0 sides=12 metres=1.4 block=no : 0.30 0 | 0.42 -0.03 | 0.26 0.13 | 0 0.27
+  box SCENE/JQ004.bmp 0.02 0.63 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive38 -15.66 11.04 turn=26
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.22 0 | 0.28 0.22 | 0.31 0.52
+  lathe SCENE/di03.bmp 0 0.10 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.27 0 | 0.31 0.05 | 0.32 0.21 | 0.29 0.25
+  lathe SCENE/ff115.bmp 0 0.48 0 sides=12 metres=1.4 block=no : 0.31 0 | 0.44 -0.03 | 0.27 0.14 | 0 0.28
+  box SCENE/JQ004.bmp 0.02 0.64 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive39 -13.78 11.11 turn=93
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.22 0 | 0.29 0.22 | 0.32 0.54
+  lathe SCENE/di03.bmp 0 0.11 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.28 0 | 0.32 0.05 | 0.33 0.21 | 0.30 0.26
+  lathe SCENE/ff115.bmp 0 0.49 0 sides=12 metres=1.4 block=no : 0.32 0 | 0.45 -0.03 | 0.28 0.14 | 0 0.29
+  box SCENE/JQ004.bmp 0.02 0.66 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive40 -11.88 10.76 turn=160
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.20 0 | 0.25 0.22 | 0.28 0.47
+  lathe SCENE/di03.bmp 0 0.09 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.24 0 | 0.28 0.05 | 0.29 0.19 | 0.26 0.22
+  lathe SCENE/ff115.bmp 0 0.43 0 sides=12 metres=1.4 block=no : 0.28 0 | 0.39 -0.03 | 0.24 0.12 | 0 0.25
+  box SCENE/JQ004.bmp 0.02 0.58 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive41 -10.08 11.33 turn=227
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.20 0 | 0.26 0.22 | 0.29 0.48
+  lathe SCENE/di03.bmp 0 0.10 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.25 0 | 0.29 0.05 | 0.30 0.19 | 0.27 0.23
+  lathe SCENE/ff115.bmp 0 0.44 0 sides=12 metres=1.4 block=no : 0.29 0 | 0.40 -0.03 | 0.25 0.12 | 0 0.26
+  box SCENE/JQ004.bmp 0.02 0.60 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive42 -8.43 10.65 turn=294
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.21 0 | 0.27 0.22 | 0.30 0.49
+  lathe SCENE/di03.bmp 0 0.10 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.26 0 | 0.30 0.05 | 0.31 0.20 | 0.28 0.24
+  lathe SCENE/ff115.bmp 0 0.46 0 sides=12 metres=1.4 block=no : 0.30 0 | 0.42 -0.03 | 0.26 0.13 | 0 0.27
+  box SCENE/JQ004.bmp 0.02 0.61 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive43 -6.85 11.30 turn=1
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.21 0 | 0.28 0.22 | 0.31 0.51
+  lathe SCENE/di03.bmp 0 0.10 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.27 0 | 0.31 0.05 | 0.32 0.20 | 0.29 0.24
+  lathe SCENE/ff115.bmp 0 0.47 0 sides=12 metres=1.4 block=no : 0.31 0 | 0.43 -0.03 | 0.27 0.13 | 0 0.28
+  box SCENE/JQ004.bmp 0.02 0.63 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+set hive44 -5.17 10.80 turn=68
+  lathe SCENE/br016.bmp 0 -0.05 0 sides=12 metres=0.9 tint=0.95,0.85,0.68 : 0.22 0 | 0.28 0.22 | 0.32 0.53
+  lathe SCENE/di03.bmp 0 0.11 0 sides=12 metres=0.9 tint=0.95,0.85,0.7 : 0.27 0 | 0.32 0.05 | 0.33 0.21 | 0.29 0.25
+  lathe SCENE/ff115.bmp 0 0.48 0 sides=12 metres=1.4 block=no : 0.32 0 | 0.44 -0.03 | 0.27 0.14 | 0 0.28
+  box SCENE/JQ004.bmp 0.02 0.65 0 0.26 0.1 0.22 turn=20 rough=0.03 metres=1.5 block=no
+end
+
+prop straw-hut -14.5 4.6 turn=170
+prop 4000806 -11.6 6.6 turn=30
+prop 4000796 -11.4 2.6
+prop 4000617 -10.8 3.6 turn=20
+prop 4000554 -17.5 1.9
+prop 4000628 -17.8 3.0 turn=40
+# his smoking pot
+set pot 0.5 4.4
+  lathe SCENE/di03.bmp 0 -0.02 0 sides=12 metres=0.8 tint=0.8,0.66,0.5 : 0.12 0 | 0.2 0.14 | 0.17 0.28 | 0.19 0.32
+  lamp smoke 0 0.3 0 0.5 0.45
+end
+
+rocks SCENE/JQ008.bmp 34 0.25 0.9 0 0 25 keep=0.9 metres=1.6
+rocks SCENE/JQ008.bmp 9 1.4 2.8 0 0 34 beyond=22 keep=2 metres=2.5
+scatter 4000553,4000548,4000549 170 0 0 24 keep=1.8 apart=0.8 size=0.45,0.85 block=no
+scatter broom,oleander 12 0 0 25 beyond=9 keep=2.4 apart=3 size=0.6,0.95
+scatter leafy 12 0 0 31 beyond=14 keep=3.5 apart=5 size=0.24,0.34 tint=1.0,1.0,0.82
+scatter pine,pine-tall,pine-broad 30 0 0 56 beyond=27 keep=3 apart=5 steep=0.8 size=0.5,0.9
+grass 4 1.8 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,cliff patch=6,0.6 tint=1.1,1.05,0.8
+
+place entrance -4.2 -20 10
+place packmaster -6.4 -14.6 60
+place lambros -0.8 3.6 190
+thing hive 7 3.6 1.6 kind=look

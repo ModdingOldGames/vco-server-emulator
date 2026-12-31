@@ -1,0 +1,305 @@
+# Tourane 21: a tall red brick tower at dusk with the lowest rows missing on one side and a black doorway, a small crooked tower of bricks among the trees
+use ../pieces.txt
+use pieces.txt
+trail 1994421 tourane-phantom
+title The Tower Phantom
+size 60 60 60 60
+seed 9929
+climate annam
+hour 18.6
+haze 0.45
+music 1006_1.ogg
+state fight off|on|won
+sound SE4055 0 8 60
+hills 0.2 12
+hump -32 34 24 8
+hump 32 36 24 9
+far 10
+level 0 0 11 soft=6
+layer meadow SCENE/kxj021.bmp metres=6
+layer lush SCENE/ays001.bmp metres=7 patch=10,0.3
+layer turf SCENE/mahs027.bmp metres=6 patch=9,0.18
+layer earth SCENE/dlbl011.bmp metres=6 patch=8,0.4
+layer path SCENE/di01.bmp metres=4
+spot path 0 2 7 share=0.7
+grass 4 1.8 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,earth patch=7,0.7 tint=0.9,0.96,0.62
+path 3 : 4 -44 | 3 -28 | 1 -14 | 0 -4 | 0 3
+set t1 0 9.4 turn=0
+  box SCENE/012/001/jh_brick3.bmp 0 -0.4 0 6.8 0.9 6.8 metres=2.6 tint=0.896,0.592,0.432
+  box SCENE/012/001/jh_brick3.bmp 0 0.5 0 6.2 0.3 6.2 metres=2.6 tint=1.03,0.681,0.497 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 1.5 0 5.4 4.1 5.4 metres=2.6 tint=1.12,0.74,0.54
+  box SCENE/012/001/jh_brick3.bmp 0.5 0.75 0.35 4.3 0.8 4.6 metres=2.6 tint=0.784,0.518,0.378 block=no
+  box SCENE/012/001/jh_brick3.bmp -2.268 1.5 -2.7 0.405 4.1 0.24 metres=2.6 tint=1.232,0.814,0.594 block=no
+  box SCENE/012/001/jh_brick3.bmp -2.7 0.78 -2.268 0.24 4.82 0.405 metres=2.6 tint=1.187,0.784,0.572 block=no
+  box SCENE/012/001/jh_brick3.bmp -1.458 1.5 -2.7 0.405 4.1 0.24 metres=2.6 tint=1.232,0.814,0.594 block=no
+  box SCENE/012/001/jh_brick3.bmp -2.7 0.78 -1.458 0.24 4.82 0.405 metres=2.6 tint=1.187,0.784,0.572 block=no
+  box SCENE/012/001/jh_brick3.bmp 1.458 0.78 -2.7 0.405 4.82 0.24 metres=2.6 tint=1.232,0.814,0.594 block=no
+  box SCENE/012/001/jh_brick3.bmp -2.7 0.78 1.458 0.24 4.82 0.405 metres=2.6 tint=1.187,0.784,0.572 block=no
+  box SCENE/012/001/jh_brick3.bmp 2.268 0.78 -2.7 0.405 4.82 0.24 metres=2.6 tint=1.232,0.814,0.594 block=no
+  box SCENE/012/001/jh_brick3.bmp -2.7 0.78 2.268 0.24 4.82 0.405 metres=2.6 tint=1.187,0.784,0.572 block=no
+  box SCENE/012/001/jh_brick3.bmp -2.268 0.78 2.7 0.405 4.82 0.24 metres=2.6 tint=1.232,0.814,0.594 block=no
+  box SCENE/012/001/jh_brick3.bmp 2.7 0.78 -2.268 0.24 4.82 0.405 metres=2.6 tint=1.187,0.784,0.572 block=no
+  box SCENE/012/001/jh_brick3.bmp -1.458 0.78 2.7 0.405 4.82 0.24 metres=2.6 tint=1.232,0.814,0.594 block=no
+  box SCENE/012/001/jh_brick3.bmp 2.7 0.78 -1.458 0.24 4.82 0.405 metres=2.6 tint=1.187,0.784,0.572 block=no
+  box SCENE/012/001/jh_brick3.bmp 1.458 0.78 2.7 0.405 4.82 0.24 metres=2.6 tint=1.232,0.814,0.594 block=no
+  box SCENE/012/001/jh_brick3.bmp 2.7 0.78 1.458 0.24 4.82 0.405 metres=2.6 tint=1.187,0.784,0.572 block=no
+  box SCENE/012/001/jh_brick3.bmp 2.268 0.78 2.7 0.405 4.82 0.24 metres=2.6 tint=1.232,0.814,0.594 block=no
+  box SCENE/012/001/jh_brick3.bmp 2.7 0.78 2.268 0.24 4.82 0.405 metres=2.6 tint=1.187,0.784,0.572 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 5.5 0 5.7 0.18 5.7 metres=2.6 tint=1.165,0.77,0.562 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 5.67 0 5.9 0.18 5.9 metres=2.6 tint=1.109,0.733,0.535 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 5.84 0 6.1 0.18 6.1 metres=2.6 tint=1.053,0.696,0.508 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 6.01 0 6.3 0.18 6.3 metres=2.6 tint=0.997,0.659,0.481 block=no
+  box SCENE/012/001/jh_brick3.bmp -0.72 0.78 -2.96 0.3 2.3 0.5 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.72 0.78 -2.96 0.3 2.3 0.5 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 3.06 -2.96 1.9 0.24 0.56 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 3.3 -2.92 1.6 0.175 0.44 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 3.47 -2.92 1.47 0.175 0.44 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 3.64 -2.92 1.327 0.175 0.44 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 3.81 -2.92 1.166 0.175 0.44 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 3.98 -2.92 0.98 0.175 0.44 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 4.15 -2.92 0.748 0.175 0.44 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/JQ004.bmp 0 0.78 -2.82 1.16 2.3 0.3 metres=1 tint=0.1,0.07,0.06 block=no
+  box SCENE/012/001/jh_brick3.bmp 2.96 0.78 -0.72 0.5 2.3 0.3 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 2.96 0.78 0.72 0.5 2.3 0.3 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 2.96 3.06 0 0.56 0.24 1.9 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 2.92 3.3 0 0.44 0.175 1.6 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 2.92 3.47 0 0.44 0.175 1.47 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 2.92 3.64 0 0.44 0.175 1.327 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 2.92 3.81 0 0.44 0.175 1.166 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 2.92 3.98 0 0.44 0.175 0.98 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 2.92 4.15 0 0.44 0.175 0.748 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 2.82 0.78 0 0.3 2.3 1.16 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp -2.96 0.78 -0.72 0.5 2.3 0.3 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp -2.96 0.78 0.72 0.5 2.3 0.3 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp -2.96 3.06 0 0.56 0.24 1.9 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp -2.92 3.3 0 0.44 0.175 1.6 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp -2.92 3.47 0 0.44 0.175 1.47 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp -2.92 3.64 0 0.44 0.175 1.327 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp -2.92 3.81 0 0.44 0.175 1.166 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp -2.92 3.98 0 0.44 0.175 0.98 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp -2.92 4.15 0 0.44 0.175 0.748 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp -2.82 0.78 0 0.3 2.3 1.16 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 6.15 0 4.32 1.7 4.32 metres=2.6 tint=1.098,0.725,0.529 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 6.15 -2.16 1.296 1.36 0.26 metres=2.6 tint=1.232,0.814,0.594 block=no
+  box SCENE/012/001/jh_brick3.bmp -2.16 6.15 0 0.26 1.36 1.296 metres=2.6 tint=1.176,0.777,0.567 block=no
+  lathe SCENE/012/001/jh_brick3.bmp -2.246 6.1 -2.246 sides=8 metres=2.6 tint=1.142,0.755,0.551 block=no : 0.3 0 | 0.26 0.5 | 0.3 0.56 | 0.14 0.9 | 0 1.2
+  lathe SCENE/012/001/jh_brick3.bmp -2.246 6.1 2.246 sides=8 metres=2.6 tint=1.142,0.755,0.551 block=no : 0.3 0 | 0.26 0.5 | 0.3 0.56 | 0.14 0.9 | 0 1.2
+  box SCENE/012/001/jh_brick3.bmp 0 6.15 2.16 1.296 1.36 0.26 metres=2.6 tint=1.232,0.814,0.594 block=no
+  box SCENE/012/001/jh_brick3.bmp 2.16 6.15 0 0.26 1.36 1.296 metres=2.6 tint=1.176,0.777,0.567 block=no
+  lathe SCENE/012/001/jh_brick3.bmp 2.246 6.1 -2.246 sides=8 metres=2.6 tint=1.142,0.755,0.551 block=no : 0.3 0 | 0.26 0.5 | 0.3 0.56 | 0.14 0.9 | 0 1.2
+  lathe SCENE/012/001/jh_brick3.bmp 2.246 6.1 2.246 sides=8 metres=2.6 tint=1.142,0.755,0.551 block=no : 0.3 0 | 0.26 0.5 | 0.3 0.56 | 0.14 0.9 | 0 1.2
+  box SCENE/012/001/jh_brick3.bmp 0 7.8 0 4.68 0.2 4.68 metres=2.6 tint=1.176,0.777,0.567 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 7.97 0 4.48 0.14 4.48 metres=2.6 tint=1.008,0.666,0.486 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 8.09 0 3.197 1.38 3.197 metres=2.6 tint=1.064,0.703,0.513 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 8.09 -1.598 0.959 1.104 0.26 metres=2.6 tint=1.232,0.814,0.594 block=no
+  box SCENE/012/001/jh_brick3.bmp -1.598 8.09 0 0.26 1.104 0.959 metres=2.6 tint=1.176,0.777,0.567 block=no
+  lathe SCENE/012/001/jh_brick3.bmp -1.662 8.04 -1.662 sides=8 metres=2.6 tint=1.142,0.755,0.551 block=no : 0.3 0 | 0.26 0.5 | 0.3 0.56 | 0.14 0.9 | 0 1.2
+  lathe SCENE/012/001/jh_brick3.bmp -1.662 8.04 1.662 sides=8 metres=2.6 tint=1.142,0.755,0.551 block=no : 0.3 0 | 0.26 0.5 | 0.3 0.56 | 0.14 0.9 | 0 1.2
+  box SCENE/012/001/jh_brick3.bmp 0 8.09 1.598 0.959 1.104 0.26 metres=2.6 tint=1.232,0.814,0.594 block=no
+  box SCENE/012/001/jh_brick3.bmp 1.598 8.09 0 0.26 1.104 0.959 metres=2.6 tint=1.176,0.777,0.567 block=no
+  lathe SCENE/012/001/jh_brick3.bmp 1.662 8.04 -1.662 sides=8 metres=2.6 tint=1.142,0.755,0.551 block=no : 0.3 0 | 0.26 0.5 | 0.3 0.56 | 0.14 0.9 | 0 1.2
+  lathe SCENE/012/001/jh_brick3.bmp 1.662 8.04 1.662 sides=8 metres=2.6 tint=1.142,0.755,0.551 block=no : 0.3 0 | 0.26 0.5 | 0.3 0.56 | 0.14 0.9 | 0 1.2
+  box SCENE/012/001/jh_brick3.bmp 0 9.42 0 3.557 0.2 3.557 metres=2.6 tint=1.176,0.777,0.567 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 9.59 0 3.357 0.14 3.357 metres=2.6 tint=1.008,0.666,0.486 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 9.71 0 2.366 1.06 2.366 metres=2.6 tint=1.03,0.681,0.497 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 9.71 -1.183 0.71 0.848 0.26 metres=2.6 tint=1.232,0.814,0.594 block=no
+  box SCENE/012/001/jh_brick3.bmp -1.183 9.71 0 0.26 0.848 0.71 metres=2.6 tint=1.176,0.777,0.567 block=no
+  lathe SCENE/012/001/jh_brick3.bmp -1.23 9.66 -1.23 sides=8 metres=2.6 tint=1.142,0.755,0.551 block=no : 0.3 0 | 0.26 0.5 | 0.3 0.56 | 0.14 0.9 | 0 1.2
+  lathe SCENE/012/001/jh_brick3.bmp -1.23 9.66 1.23 sides=8 metres=2.6 tint=1.142,0.755,0.551 block=no : 0.3 0 | 0.26 0.5 | 0.3 0.56 | 0.14 0.9 | 0 1.2
+  box SCENE/012/001/jh_brick3.bmp 0 9.71 1.183 0.71 0.848 0.26 metres=2.6 tint=1.232,0.814,0.594 block=no
+  box SCENE/012/001/jh_brick3.bmp 1.183 9.71 0 0.26 0.848 0.71 metres=2.6 tint=1.176,0.777,0.567 block=no
+  lathe SCENE/012/001/jh_brick3.bmp 1.23 9.66 -1.23 sides=8 metres=2.6 tint=1.142,0.755,0.551 block=no : 0.3 0 | 0.26 0.5 | 0.3 0.56 | 0.14 0.9 | 0 1.2
+  lathe SCENE/012/001/jh_brick3.bmp 1.23 9.66 1.23 sides=8 metres=2.6 tint=1.142,0.755,0.551 block=no : 0.3 0 | 0.26 0.5 | 0.3 0.56 | 0.14 0.9 | 0 1.2
+  box SCENE/012/001/jh_brick3.bmp 0 10.72 0 2.726 0.2 2.726 metres=2.6 tint=1.176,0.777,0.567 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 10.89 0 2.526 0.14 2.526 metres=2.6 tint=1.008,0.666,0.486 block=no
+  lathe SCENE/012/001/jh_brick3.bmp 0 11.01 0 sides=10 metres=2.6 tint=1.064,0.703,0.513 block=no : 1.085 0 | 0.875 0.4 | 0.98 0.5 | 0.525 0.95 | 0 1.4
+end
+set t2 -11.4 12 turn=24
+  box SCENE/012/001/jh_brick3.bmp 0 -0.4 0 5 0.9 5 metres=2.6 tint=0.896,0.592,0.432
+  box SCENE/012/001/jh_brick3.bmp 0 0.5 0 4.4 0.3 4.4 metres=2.6 tint=1.03,0.681,0.497 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 0.75 0 3.6 1.65 3.6 metres=2.6 tint=1.12,0.74,0.54
+  box SCENE/012/001/jh_brick3.bmp -1.512 0.78 -1.8 0.27 1.62 0.24 metres=2.6 tint=1.232,0.814,0.594 block=no
+  box SCENE/012/001/jh_brick3.bmp -1.8 0.78 -1.512 0.24 1.62 0.27 metres=2.6 tint=1.187,0.784,0.572 block=no
+  box SCENE/012/001/jh_brick3.bmp -0.972 0.78 -1.8 0.27 1.62 0.24 metres=2.6 tint=1.232,0.814,0.594 block=no
+  box SCENE/012/001/jh_brick3.bmp -1.8 0.78 -0.972 0.24 1.62 0.27 metres=2.6 tint=1.187,0.784,0.572 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.972 0.78 -1.8 0.27 1.62 0.24 metres=2.6 tint=1.232,0.814,0.594 block=no
+  box SCENE/012/001/jh_brick3.bmp -1.8 0.78 0.972 0.24 1.62 0.27 metres=2.6 tint=1.187,0.784,0.572 block=no
+  box SCENE/012/001/jh_brick3.bmp 1.512 0.78 -1.8 0.27 1.62 0.24 metres=2.6 tint=1.232,0.814,0.594 block=no
+  box SCENE/012/001/jh_brick3.bmp -1.8 0.78 1.512 0.24 1.62 0.27 metres=2.6 tint=1.187,0.784,0.572 block=no
+  box SCENE/012/001/jh_brick3.bmp -1.512 0.78 1.8 0.27 1.62 0.24 metres=2.6 tint=1.232,0.814,0.594 block=no
+  box SCENE/012/001/jh_brick3.bmp 1.8 0.78 -1.512 0.24 1.62 0.27 metres=2.6 tint=1.187,0.784,0.572 block=no
+  box SCENE/012/001/jh_brick3.bmp -0.972 0.78 1.8 0.27 1.62 0.24 metres=2.6 tint=1.232,0.814,0.594 block=no
+  box SCENE/012/001/jh_brick3.bmp 1.8 0.78 -0.972 0.24 1.62 0.27 metres=2.6 tint=1.187,0.784,0.572 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.972 0.78 1.8 0.27 1.62 0.24 metres=2.6 tint=1.232,0.814,0.594 block=no
+  box SCENE/012/001/jh_brick3.bmp 1.8 0.78 0.972 0.24 1.62 0.27 metres=2.6 tint=1.187,0.784,0.572 block=no
+  box SCENE/012/001/jh_brick3.bmp 1.512 0.78 1.8 0.27 1.62 0.24 metres=2.6 tint=1.232,0.814,0.594 block=no
+  box SCENE/012/001/jh_brick3.bmp 1.8 0.78 1.512 0.24 1.62 0.27 metres=2.6 tint=1.187,0.784,0.572 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 2.3 0 3.9 0.18 3.9 metres=2.6 tint=1.165,0.77,0.562 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 2.47 0 4.1 0.18 4.1 metres=2.6 tint=1.109,0.733,0.535 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 2.64 0 4.3 0.18 4.3 metres=2.6 tint=1.053,0.696,0.508 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 2.81 0 4.5 0.18 4.5 metres=2.6 tint=0.997,0.659,0.481 block=no
+  box SCENE/012/001/jh_brick3.bmp -0.72 0.78 -2.06 0.3 2.3 0.5 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.72 0.78 -2.06 0.3 2.3 0.5 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 3.06 -2.06 1.9 0.24 0.56 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 3.3 -2.02 1.6 0.175 0.44 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 3.47 -2.02 1.47 0.175 0.44 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 3.64 -2.02 1.327 0.175 0.44 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 3.81 -2.02 1.166 0.175 0.44 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 3.98 -2.02 0.98 0.175 0.44 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 0 4.15 -2.02 0.748 0.175 0.44 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/JQ004.bmp 0 0.78 -1.92 1.16 2.3 0.3 metres=1 tint=0.1,0.07,0.06 block=no
+  box SCENE/012/001/jh_brick3.bmp 2.06 0.78 -0.72 0.5 2.3 0.3 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 2.06 0.78 0.72 0.5 2.3 0.3 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 2.06 3.06 0 0.56 0.24 1.9 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 2.02 3.3 0 0.44 0.175 1.6 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 2.02 3.47 0 0.44 0.175 1.47 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 2.02 3.64 0 0.44 0.175 1.327 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 2.02 3.81 0 0.44 0.175 1.166 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 2.02 3.98 0 0.44 0.175 0.98 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 2.02 4.15 0 0.44 0.175 0.748 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp 1.92 0.78 0 0.3 2.3 1.16 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp -2.06 0.78 -0.72 0.5 2.3 0.3 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp -2.06 0.78 0.72 0.5 2.3 0.3 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp -2.06 3.06 0 0.56 0.24 1.9 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp -2.02 3.3 0 0.44 0.175 1.6 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp -2.02 3.47 0 0.44 0.175 1.47 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp -2.02 3.64 0 0.44 0.175 1.327 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp -2.02 3.81 0 0.44 0.175 1.166 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp -2.02 3.98 0 0.44 0.175 0.98 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp -2.02 4.15 0 0.44 0.175 0.748 metres=2.6 tint=1.21,0.799,0.583 block=no
+  box SCENE/012/001/jh_brick3.bmp -1.92 0.78 0 0.3 2.3 1.16 metres=2.6 tint=1.21,0.799,0.583 block=no
+end
+set heap 5.8 2.4 turn=20
+  box SCENE/012/001/jh_brick3.bmp -0.048 0 0.347 0.36 0.12 0.2 turn=-7.883668847327898 lean=-1.8083688899913657 rough=0.012 metres=0.8 tint=1.18,0.78,0.58 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.348 0 0.04 0.36 0.12 0.2 turn=83.3755609101502 lean=2.6445813354312353 rough=0.012 metres=0.8 tint=0.98,0.64,0.46 block=no
+  box SCENE/012/001/jh_brick3.bmp -0.02 0 -0.349 0.36 0.12 0.2 turn=183.27117541212178 lean=0.9919318240098338 rough=0.012 metres=0.8 tint=1.1,0.72,0.52 block=no
+  box SCENE/012/001/jh_brick3.bmp -0.35 0 -0.017 0.36 0.12 0.2 turn=267.27520526446176 lean=-1.3594200715233664 rough=0.012 metres=0.8 tint=0.98,0.64,0.46 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.079 0.12 0.333 0.36 0.12 0.2 turn=7.468904614201238 lean=-2.295055919929899 rough=0.012 metres=0.8 tint=0.98,0.64,0.46 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.369 0.12 0.038 0.36 0.12 0.2 turn=83.46367373385638 lean=-0.013333153451482449 rough=0.012 metres=0.8 tint=1.1,0.72,0.52 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.064 0.12 -0.335 0.36 0.12 0.2 turn=175.09023282075776 lean=-2.4213680715399644 rough=0.012 metres=0.8 tint=1.18,0.78,0.58 block=no
+  box SCENE/012/001/jh_brick3.bmp -0.298 0.12 -0.046 0.36 0.12 0.2 turn=262.189596526413 lean=-2.0441927160342193 rough=0.012 metres=0.8 tint=0.98,0.64,0.46 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.033 0.24 0.32 0.36 0.12 0.2 turn=-6.575339480571142 lean=0.10100626531103885 rough=0.012 metres=0.8 tint=0.98,0.64,0.46 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.392 0.24 0.001 0.36 0.12 0.2 turn=89.85145561017629 lean=-0.219584912629605 rough=0.012 metres=0.8 tint=0.98,0.64,0.46 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.053 0.24 -0.322 0.36 0.12 0.2 turn=183.0088243982796 lean=-2.5081267932002094 rough=0.012 metres=0.8 tint=1.18,0.78,0.58 block=no
+  box SCENE/012/001/jh_brick3.bmp -0.25 0.24 -0.036 0.36 0.12 0.2 turn=263.5125317506085 lean=1.9204246787915125 rough=0.012 metres=0.8 tint=1.18,0.78,0.58 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.124 0.36 0.307 0.36 0.12 0.2 turn=3.539673080453497 lean=1.2320486932210848 rough=0.012 metres=0.8 tint=1.18,0.78,0.58 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.413 0.36 0.009 0.36 0.12 0.2 turn=88.39400166570861 lean=-0.005251663273782903 rough=0.012 metres=0.8 tint=1.18,0.78,0.58 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.118 0.36 -0.308 0.36 0.12 0.2 turn=177.62419712805385 lean=2.2054242003734332 rough=0.012 metres=0.8 tint=1.1,0.72,0.52 block=no
+  box SCENE/012/001/jh_brick3.bmp -0.203 0.36 0.002 0.36 0.12 0.2 turn=270.4029641488581 lean=1.7319186966549225 rough=0.012 metres=0.8 tint=1.18,0.78,0.58 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.127 0.48 0.294 0.36 0.12 0.2 turn=-2.4390540171596475 lean=-0.44282490082216697 rough=0.012 metres=0.8 tint=1.1,0.72,0.52 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.433 0.48 -0.026 0.36 0.12 0.2 turn=95.00495502958304 lean=2.3546933258672684 rough=0.012 metres=0.8 tint=0.98,0.64,0.46 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.119 0.48 -0.293 0.36 0.12 0.2 turn=184.1146524083403 lean=1.111135115898743 rough=0.012 metres=0.8 tint=1.18,0.78,0.58 block=no
+  box SCENE/012/001/jh_brick3.bmp -0.152 0.48 0.035 0.36 0.12 0.2 turn=276.7630433285437 lean=0.9259585626078577 rough=0.012 metres=0.8 tint=1.1,0.72,0.52 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.169 0.6 0.28 0.36 0.12 0.2 turn=-1.2364355145191936 lean=1.2106153034654517 rough=0.012 metres=0.8 tint=0.98,0.64,0.46 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.455 0.6 0.009 0.36 0.12 0.2 turn=88.10563743398788 lean=0.5431323878202274 rough=0.012 metres=0.8 tint=1.18,0.78,0.58 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.195 0.6 -0.279 0.36 0.12 0.2 turn=175.97195536083169 lean=-1.2548439382830838 rough=0.012 metres=0.8 tint=0.98,0.64,0.46 block=no
+  box SCENE/012/001/jh_brick3.bmp -0.105 0.6 0.001 0.36 0.12 0.2 turn=270.2062539570994 lean=-2.058653636397167 rough=0.012 metres=0.8 tint=1.18,0.78,0.58 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.203 0.72 0.266 0.36 0.12 0.2 turn=-1.4561205177829235 lean=2.6184216084044527 rough=0.012 metres=0.8 tint=1.1,0.72,0.52 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.476 0.72 0.002 0.36 0.12 0.2 turn=89.52274207376071 lean=-1.977737363883172 rough=0.012 metres=0.8 tint=0.98,0.64,0.46 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.214 0.72 -0.266 0.36 0.12 0.2 turn=179.14799312089943 lean=0.12014360871172647 rough=0.012 metres=0.8 tint=1.1,0.72,0.52 block=no
+  box SCENE/012/001/jh_brick3.bmp -0.056 0.72 -0.003 0.36 0.12 0.2 turn=269.4309429113897 lean=1.4465668976523762 rough=0.012 metres=0.8 tint=0.98,0.64,0.46 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.252 0.84 0.252 0.36 0.12 0.2 turn=1.6253664165853365 lean=2.075011331157299 rough=0.012 metres=0.8 tint=1.18,0.78,0.58 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.495 0.84 -0.029 0.36 0.12 0.2 turn=96.52394489875248 lean=-0.02178250021384187 rough=0.012 metres=0.8 tint=0.98,0.64,0.46 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.235 0.84 -0.252 0.36 0.12 0.2 turn=182.2086730348918 lean=0.43788653492829166 rough=0.012 metres=0.8 tint=1.1,0.72,0.52 block=no
+  box SCENE/012/001/jh_brick3.bmp -0.006 0.84 0.023 0.36 0.12 0.2 turn=275.30031012617997 lean=-2.1328909849435513 rough=0.012 metres=0.8 tint=1.18,0.78,0.58 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.301 0.96 0.237 0.36 0.12 0.2 turn=5.168573460154503 lean=1.5803043062706967 rough=0.012 metres=0.8 tint=1.1,0.72,0.52 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.517 0.96 -0.027 0.36 0.12 0.2 turn=96.42556591258644 lean=-2.0676401849219763 rough=0.012 metres=0.8 tint=1.18,0.78,0.58 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.259 0.96 -0.237 0.36 0.12 0.2 turn=185.12468989059548 lean=0.9986217143007652 rough=0.012 metres=0.8 tint=1.18,0.78,0.58 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.044 0.96 -0.029 0.36 0.12 0.2 turn=263.0771082719216 lean=-0.3904776803173484 rough=0.012 metres=0.8 tint=1.18,0.78,0.58 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.31 -0.02 -0.906 0.36 0.12 0.2 turn=95 lean=-6.722546087914401 rough=0.012 metres=0.8 tint=1.1,0.72,0.52 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.287 -0.02 -0.033 0.36 0.12 0.2 turn=45 lean=-1.5194310022142865 rough=0.012 metres=0.8 tint=0.98,0.64,0.46 block=no
+  box SCENE/012/001/jh_brick3.bmp 1.51 -0.02 -0.733 0.36 0.12 0.2 turn=95 lean=-8.152214399609814 rough=0.012 metres=0.8 tint=1.18,0.78,0.58 block=no
+  box SCENE/012/001/jh_brick3.bmp 1.284 -0.02 1.03 0.36 0.12 0.2 turn=76 lean=-3.868177381282755 rough=0.012 metres=0.8 tint=1.18,0.78,0.58 block=no
+  box SCENE/012/001/jh_brick3.bmp -0.864 -0.02 1.087 0.36 0.12 0.2 turn=2 lean=5.250385280349473 rough=0.012 metres=0.8 tint=0.98,0.64,0.46 block=no
+  box SCENE/012/001/jh_brick3.bmp 1.524 -0.02 -0.172 0.36 0.12 0.2 turn=35 lean=-4.811616397840723 rough=0.012 metres=0.8 tint=1.1,0.72,0.52 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.291 -0.02 0.088 0.36 0.12 0.2 turn=37 lean=1.4959954337663923 rough=0.012 metres=0.8 tint=0.98,0.64,0.46 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.645 -0.02 -0.021 0.36 0.12 0.2 turn=133 lean=5.011353453160893 rough=0.012 metres=0.8 tint=1.18,0.78,0.58 block=no
+  box SCENE/012/001/jh_brick3.bmp -0.414 -0.02 0.726 0.36 0.12 0.2 turn=15 lean=7.147715379087124 rough=0.012 metres=0.8 tint=1.1,0.72,0.52 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.494 -0.02 0.182 0.36 0.12 0.2 turn=106 lean=4.311911377269732 rough=0.012 metres=0.8 tint=1.1,0.72,0.52 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.295 -0.02 -0.979 0.36 0.12 0.2 turn=44 lean=2.102901009890669 rough=0.012 metres=0.8 tint=1.18,0.78,0.58 block=no
+  box SCENE/012/001/jh_brick3.bmp 1.131 -0.02 -0.307 0.36 0.12 0.2 turn=117 lean=-5.678065640701943 rough=0.012 metres=0.8 tint=1.18,0.78,0.58 block=no
+  box SCENE/012/001/jh_brick3.bmp -0.44 -0.02 -0.702 0.36 0.12 0.2 turn=157 lean=5.346735648506664 rough=0.012 metres=0.8 tint=0.98,0.64,0.46 block=no
+  box SCENE/012/001/jh_brick3.bmp 0.774 -0.02 -1.06 0.36 0.12 0.2 turn=71 lean=-8.194185038187626 rough=0.012 metres=0.8 tint=0.98,0.64,0.46 block=no
+end
+set l1 -3.6 1.6 turn=0
+  lathe SCENE/br018.bmp 0 -0.3 0 sides=7 metres=1.2 tint=0.72,0.62,0.52 block=no : 0.05 0 | 0.045 1.6 | 0 1.6
+  lathe SCENE/dlbl011.bmp 0 1.28 0 sides=9 metres=0.4 tint=1.2,0.8,0.4 glow=0.8 block=no : 0.03 0 | 0.1 0.04 | 0.07 0.12 | 0 0.1
+  lamp fire 0 1.5 0 13 0.8
+end
+set l2 4.2 -0.6 turn=0
+  lathe SCENE/br018.bmp 0 -0.3 0 sides=7 metres=1.2 tint=0.72,0.62,0.52 block=no : 0.05 0 | 0.045 1.6 | 0 1.6
+  lathe SCENE/dlbl011.bmp 0 1.28 0 sides=9 metres=0.4 tint=1.2,0.8,0.4 glow=0.8 block=no : 0.03 0 | 0.1 0.04 | 0.07 0.12 | 0 0.1
+  lamp fire 0 1.5 0 11 0.65
+end
+set l3 0 3.4 turn=0
+  lamp fire 0 2.2 0 12 .35
+end
+set b0 0.739 6.322 turn=127
+  box SCENE/012/001/jh_brick3.bmp 0 -0.03 0 0.36 0.12 0.2 turn=0 lean=-6.262855332467172 rough=0.012 metres=0.8 tint=0.98,0.64,0.46 block=no
+end
+set b1 0.383 3.917 turn=173
+  box SCENE/012/001/jh_brick3.bmp 0 -0.03 0 0.36 0.12 0.2 turn=0 lean=-3.173810398752713 rough=0.012 metres=0.8 tint=0.98,0.64,0.46 block=no
+end
+set b2 -2 5.355 turn=144
+  box SCENE/012/001/jh_brick3.bmp 0 -0.03 0 0.36 0.12 0.2 turn=0 lean=-9.339839610895067 rough=0.012 metres=0.8 tint=1.18,0.78,0.58 block=no
+end
+set b3 0.219 3.115 turn=76
+  box SCENE/012/001/jh_brick3.bmp 0 -0.03 0 0.36 0.12 0.2 turn=0 lean=6.407228240932909 rough=0.012 metres=0.8 tint=1.18,0.78,0.58 block=no
+end
+set b4 -5.432 2.975 turn=11
+  box SCENE/012/001/jh_brick3.bmp 0 -0.03 0 0.36 0.12 0.2 turn=0 lean=-3.0004662708381504 rough=0.012 metres=0.8 tint=1.1,0.72,0.52 block=no
+end
+set b5 2.272 5.718 turn=139
+  box SCENE/012/001/jh_brick3.bmp 0 -0.03 0 0.36 0.12 0.2 turn=0 lean=-4.6297259417500936 rough=0.012 metres=0.8 tint=1.18,0.78,0.58 block=no
+end
+set b6 -6.148 4.93 turn=138
+  box SCENE/012/001/jh_brick3.bmp 0 -0.03 0 0.36 0.12 0.2 turn=0 lean=-3.4089416141663413 rough=0.012 metres=0.8 tint=1.18,0.78,0.58 block=no
+end
+set b7 6.534 4.584 turn=149
+  box SCENE/012/001/jh_brick3.bmp 0 -0.03 0 0.36 0.12 0.2 turn=0 lean=7.383675201508996 rough=0.012 metres=0.8 tint=0.98,0.64,0.46 block=no
+end
+set b8 -6.689 5.347 turn=22
+  box SCENE/012/001/jh_brick3.bmp 0 -0.03 0 0.36 0.12 0.2 turn=0 lean=4.26599252702016 rough=0.012 metres=0.8 tint=0.98,0.64,0.46 block=no
+end
+set b9 0.977 5.477 turn=41
+  box SCENE/012/001/jh_brick3.bmp 0 -0.03 0 0.36 0.12 0.2 turn=0 lean=-4.522968248707693 rough=0.012 metres=0.8 tint=0.98,0.64,0.46 block=no
+end
+set b10 -1.705 4.612 turn=72
+  box SCENE/012/001/jh_brick3.bmp 0 -0.03 0 0.36 0.12 0.2 turn=0 lean=6.547067266212345 rough=0.012 metres=0.8 tint=1.1,0.72,0.52 block=no
+end
+set b11 -2.818 3.891 turn=21
+  box SCENE/012/001/jh_brick3.bmp 0 -0.03 0 0.36 0.12 0.2 turn=0 lean=-5.415772281315071 rough=0.012 metres=0.8 tint=0.98,0.64,0.46 block=no
+end
+set b12 -2.769 2.875 turn=165
+  box SCENE/012/001/jh_brick3.bmp 0 -0.03 0 0.36 0.12 0.2 turn=0 lean=0.10095439390323868 rough=0.012 metres=0.8 tint=0.98,0.64,0.46 block=no
+end
+set b13 -1.833 3.327 turn=90
+  box SCENE/012/001/jh_brick3.bmp 0 -0.03 0 0.36 0.12 0.2 turn=0 lean=-6.412567904411148 rough=0.012 metres=0.8 tint=1.18,0.78,0.58 block=no
+end
+set b14 3.354 4.758 turn=99
+  box SCENE/012/001/jh_brick3.bmp 0 -0.03 0 0.36 0.12 0.2 turn=0 lean=6.331818912332793 rough=0.012 metres=0.8 tint=0.98,0.64,0.46 block=no
+end
+set b15 2.913 4.464 turn=11
+  box SCENE/012/001/jh_brick3.bmp 0 -0.03 0 0.36 0.12 0.2 turn=0 lean=-9.257164178070223 rough=0.012 metres=0.8 tint=1.1,0.72,0.52 block=no
+end
+prop jungle 8.4 7.4 scale=0.38 turn=0
+prop jungle 7.6 12 scale=0.42 turn=0
+prop jungle -7.6 17 scale=0.4 turn=0
+prop bamboo 12 2 scale=0.55 turn=0
+prop jungle-low 9 3 scale=0.26 turn=0
+prop jungle -13 4 scale=0.4 turn=0
+scatter jungle,jungle-low 20 0 0 42 beyond=29 keep=4 apart=5 size=0.24,0.39
+scatter palm,toddy-palm 4 0 0 39 beyond=29 keep=4 apart=8 size=0.42,0.62
+scatter thicket-low,fan-palm,cycad 26 0 0 36 beyond=27 keep=3 apart=2.4 size=0.5,0.95
+scatter tuft 52 0 0 34 beyond=24 keep=1.8 apart=1.2 size=1.2,2.2 block=no
+place entrance 3 -20 -6
+place packmaster -1.8 -9 20
+place loi -3 3.2 160
+place phantom 1.4 3.8 185
+danger brick1 -2.6 -.4 2.7 stones
+danger brick2 2.9 -1.4 2.7 stones
+danger brick3 0 -4.8 2.9 stones
+danger brick4 -5 -4.8 2.5 stones
+thing tower -.8 4.2 .9 kind=look
+thing heap 4.7 1 .8 kind=look
+fight 0 -3 9

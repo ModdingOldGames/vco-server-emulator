@@ -29,6 +29,7 @@ public sealed class ItemRequirementPropertiesTests
     [InlineData("NeedSkill")]
     [InlineData("NeedSkillLevel")]
     [InlineData("NeedShipLevel")]
+    [InlineData("NeedShipMove")]
     [InlineData("NeedSex")]
     [InlineData("NeedRank")]
     [InlineData("NeedAnySkill")]
@@ -54,6 +55,89 @@ public sealed class ItemRequirementPropertiesTests
         var tool = ClientSession.ItemProperties(new ItemStack { Name = AnySkillTool, Amount = 1 }, 1);
         Assert.Contains("SKILL_MINING", Convert.ToString(tool["NeedAnySkill"]));
         Assert.Equal(ItemCatalog.Number(AnySkillTool, "NeedAnySkillLevel"), Convert.ToInt32(tool["NeedAnySkillLevel"]));
+    }
+
+    /// <summary>The names of the property table have 16 letters in the packet: every property of the server reaches the client under its whole name.</summary>
+    [Fact]
+    public void Every_property_arrives_under_its_whole_name()
+    {
+        Assert.NotNull(_fixture.Server);
+        Assert.Equal(PropertyTable.Definitions.Select(d => (d.Name, d.Type)), Client().Definitions.Select(d => (d.Name, d.Type)));
+    }
+
+    /// <summary>A second proof of a discovery that is authenticated already gets the yellow line in the bag; the client knew only
+    /// articles with the catalogue's own picture, not the Athens Amphitheatre's (Codex, live tests 2, U8). Art is taken again and again.</summary>
+    [Fact]
+    public void Every_proof_names_its_discovery()
+    {
+        Assert.NotNull(_fixture.Server);
+        string Finding(string item) => Convert.ToString(ClientSession.ItemProperties(new ItemStack { Name = item, Amount = 1 }, 1).GetValueOrDefault("Finding")) ?? "";
+        DiscoveryBook book = DiscoveryBook.For(_fixture.Server.Context.Settings);
+        TreasureBook treasures = TreasureBook.For(_fixture.Server.Context.Settings);
+        Assert.Contains("IDName00003347", Finding("IDName00002131").Split('|'));
+        Assert.All(book.Spots.Where(d => d.Item.Length > 0 && treasures.Art(d.Item) == null), d => Assert.Contains(d.Key, Finding(d.Item).Split('|')));
+        Assert.All(book.Spots.Where(d => treasures.Art(d.Item) != null), d => Assert.Equal("", Finding(d.Item)));
+        Assert.Equal("", Finding(FemaleCasualDress));
+    }
+
+    /// <summary>The Attractive Finger Ring asks for Voyage 91 and Eloquence 91; its tooltip said "Needs Eloquence 1" (Codex, live tests 2).
+    /// Every demand of every article reaches the client with its level.</summary>
+    [Fact]
+    public void Every_demand_of_every_article_reaches_the_client()
+    {
+        Assert.NotNull(_fixture.Server);
+        PropertySchema schema = Client();
+        var ring = Arrived(schema, "EspRes000453");
+        Assert.Equal("91", Convert.ToString(ring["NeedAnySkillLevel"]));
+        var wrong = new List<string>();
+        int two = 0;
+        foreach (string name in ItemCatalog.Names)
+        {
+            var sent = ClientSession.ItemProperties(new ItemStack { Name = name, Amount = 1 }, 1).Where(p => p.Key.StartsWith("Need", StringComparison.Ordinal)).ToList();
+            if (sent.Count == 0) continue;
+            if (sent.Count(p => p.Key.EndsWith("Level", StringComparison.Ordinal) && Convert.ToInt32(p.Value) > 0) > 1) two++;
+            var got = Arrived(schema, name);
+            wrong.AddRange(sent.Where(p => !got.TryGetValue(p.Key, out object? value) || Convert.ToString(value) != Convert.ToString(p.Value)).Select(p => $"{name} {p.Key}"));
+        }
+        Assert.Empty(wrong);
+        Assert.True(two > 0, "no article with two demands");
+    }
+
+    /// <summary>The window of a cannon and of a seed names what the server asks when it is fitted or sown (cannons named the ship only, thirty of
+    /// them neither; seeds nothing).</summary>
+    [Fact]
+    public void Cannons_and_seeds_name_the_stunt_the_server_asks_for()
+    {
+        Assert.NotNull(_fixture.Server);
+        var wrong = new List<string>();
+        int cannons = 0;
+        foreach (var cannon in SeaWorld.Of(_fixture.Server!.Context).Data.Cannons.Where(c => ItemCatalog.Text(c.Name, "GoodsType") == "Cannon"))
+        {
+            cannons++;
+            if (ItemCatalog.Number(cannon.Name, "NeedShipLevel") != cannon.Grade) wrong.Add($"{cannon.Name} ship {ItemCatalog.Number(cannon.Name, "NeedShipLevel")}, grade {cannon.Grade}");
+            int stunt = ItemCatalog.Text(cannon.Name, "NeedSkill") == "US_CANNON" ? ItemCatalog.Number(cannon.Name, "NeedSkillLevel") : 1;
+            if (stunt != cannon.Grade) wrong.Add($"{cannon.Name} stunt {stunt}, grade {cannon.Grade}");
+        }
+        foreach (var kind in OpenVCO.Bots.Knowledge.Crops070.All.Where(k => ItemCatalog.Find(k.Seed) != null))
+            if (ItemCatalog.Text(kind.Seed, "NeedSkill") != ClientSession.BotanyStudy || ItemCatalog.Number(kind.Seed, "NeedSkillLevel") != ClientSession.BotanyStudyFor(kind.Level))
+                wrong.Add($"{kind.Seed} seed level {kind.Level}");
+        Assert.Empty(wrong);
+        Assert.True(cannons >= 30, $"{cannons} cannons");
+    }
+
+    private static PropertySchema Client()
+    {
+        var schema = new PropertySchema();
+        schema.Define(ServerMessages.PropertyTable(ServerPackets.PropertyTable(PropertyTable.Definitions)));
+        return schema;
+    }
+
+    private static IReadOnlyDictionary<string, object> Arrived(PropertySchema schema, string name)
+    {
+        var server = new PropertySchema();
+        server.Define(PropertyTable.Definitions);
+        var values = ClientSession.ItemProperties(new ItemStack { Name = name, Amount = 1 }, 1).ToDictionary(p => p.Key, p => p.Value);
+        return new Dictionary<string, object>(ServerMessages.Properties(ServerPackets.ObjectProperties(server, 1234, values), schema).Values);
     }
 
     [Fact]

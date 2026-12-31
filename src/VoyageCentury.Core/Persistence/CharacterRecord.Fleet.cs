@@ -34,6 +34,12 @@ public sealed class OwnedShip
     public string Company { get; set; } = "";
     public int Grade { get; set; }
     public long SilverPaid { get; set; }
+    /// <summary>What a docked ship carries in her cells; null = nothing, and always null for the ship in use (ShipGear).</summary>
+    public ShipGear? Gear { get; set; }
+    /// <summary>Under way to the port she is saved in (ClientSession.ShipVoyage): when she is in (Unix seconds, 0 = she lies there)
+    /// and how long the whole trip takes. An older program finds her in that port at once.</summary>
+    public long ArrivesAt { get; set; }
+    public int TripSeconds { get; set; }
 }
 
 public sealed partial class CharacterRecord

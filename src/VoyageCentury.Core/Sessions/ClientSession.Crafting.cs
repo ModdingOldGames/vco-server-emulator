@@ -25,6 +25,7 @@ public sealed partial class ClientSession
     private bool _recipeViewOpen;
     private bool _recipeShown;
     private RecipeDefinition? _craftJob;
+    private int _craftSerial; // which piece the running timer belongs to: one broken off never ends the next
 
     private RecipeBook Recipes => RecipeBook.For(Context.Settings);
 
@@ -146,23 +147,81 @@ public sealed partial class ClientSession
         }
         if (!CraftPossible(recipe, substitute)) return;
         _craftJob = recipe;
+        int serial = ++_craftSerial;
         _craftSubstitute = substitute;
         int milliseconds = CraftTime(recipe);
+        PutPickDown(milliseconds);
         Send(ChatPackets.Script(0, $"MakingItemTimer {milliseconds}"), "(crafting timer)");
         Log.Info(Tag, $"{Name} starts making {recipe.Name}{(substitute ? " (higher materials allowed)" : "")}");
         _ = Task.Run(async () =>
         {
             await GameClock.Delay(milliseconds);
-            lock (Context.World.Sync) FinishCraft(recipe);
+            lock (Context.World.Sync) if (serial == _craftSerial) FinishCraft(recipe);
         });
     }
 
     private bool _craftSubstitute;
+    private long _strokeHeldUntil; // when the piece in hand ends, if a gathering stroke waits behind it; 0: none does
+
+    /// <summary>
+    /// Making something ends his gathering at once, whether he still stands at the vein or has stepped away in the middle of a stroke.
+    /// A stroke pays when it begins, so what was left of it is not forgiven: that rest waits until the piece is done, and gathering
+    /// and making together take as long as one after the other [server].
+    /// </summary>
+    private void PutPickDown(int milliseconds)
+    {
+        StopAutoGather();
+        long now = GameClock.TickCount64;
+        _strokeHeldUntil = 0;
+        if (now >= _nextGatherAt) return;
+        _nextGatherAt += milliseconds;
+        _strokeHeldUntil = now + milliseconds;
+    }
+
+    /// <summary>The piece was broken off early: the waiting rest of the stroke runs from now, so nobody gathers slower for it.</summary>
+    private void ReleaseHeldStroke()
+    {
+        if (_strokeHeldUntil > 0) _nextGatherAt -= Math.Max(0, _strokeHeldUntil - GameClock.TickCount64);
+        _strokeHeldUntil = 0;
+    }
+
+    /// <summary>
+    /// Why nothing can be made now, whatever the recipe: he is down, fights, trades or walks (owner, round 1229, CRAFT-01). Null when
+    /// his hands are free. Gathering does not refuse, it ends (PutPickDown). A ship under sail does not count: her crew sails her.
+    /// 0.70 names no such rule [server].
+    /// </summary>
+    private (string Code, string Words)? OtherWork()
+    {
+        if (Hp <= 0 || AwaitingReturn) return ("dead", "You cannot make anything while you are down.");
+        if (HandsFull || _autoAttack != null || _autoAttackPlayer != null || DuelPartner != null) return ("fight", "You cannot make anything during a fight.");
+        if (Trading || StallOpen) return ("busy", "You cannot make anything while you trade.");
+        return !AtSea && (RouteLegsLeft > 0 || Mover is { SecondsLeft: > 0f }) ? ("busy", "Stand still to make something.") : null;
+    }
+
+    /// <summary>
+    /// He begins something else, or is hit: the piece in hand is put aside. Materials, SP and the tool's wear are only taken when a
+    /// piece is finished, so nothing is lost.
+    /// </summary>
+    internal void BreakOffCraft(string code = "busy")
+    {
+        if (_craftJob is not { } recipe) return;
+        _craftJob = null;
+        _craftSerial++;
+        ReleaseHeldStroke();
+        if (_closed || !InWorld) return;
+        Send(ChatPackets.Script(0, "MakingItemTimer 0"), "(crafting broken off)");
+        // the 2007 window waits for a result; the Workshop is told the reason instead
+        if (_workshop) TellWorkshop($"scCraftEnd {code}");
+        else Send(ChatPackets.Script(0, $"MakingItemFailed {ProductLabel(recipe.Name)}"), "(crafting broken off)");
+        SystemMessage("You break off your work. No material is lost.");
+        Log.Info(Tag, $"{Name} breaks off making {recipe.Name}");
+    }
 
     private void FinishCraft(RecipeDefinition recipe)
     {
         if (_craftJob != recipe) return;
         _craftJob = null;
+        ReleaseHeldStroke();
         if (_closed || !InWorld) return;
         Send(ChatPackets.Script(0, "MakingItemTimer 0"), "(crafting timer done)");
         List<(string Item, int Amount)>? plan = CraftPossible(recipe, _craftSubstitute) ? MaterialPlan(recipe, _craftSubstitute) : null;
@@ -176,7 +235,7 @@ public sealed partial class ClientSession
         int loss = success ? 100 : CraftLoss(recipe);
         long experience = CraftExperience(recipe, success);
         TellWorkshop($"scCraftExp {experience}");
-        foreach ((string item, int amount) in plan) TakeItems(item, amount * loss / 100, "(crafting material)");
+        foreach ((string item, int amount) in plan) TakeForWork(item, amount * loss / 100, "(crafting material)");
         if (rules.SpCost > 0) SetSp(Sp - rules.SpCost);
         if (Recipes.NeedsTool(recipe) && WornCraftTool(recipe.Category) is { Tool: { } tool, Slot: var toolSlot })
             WearDown(toolSlot, tool, rules.ToolWearPerCompose);
@@ -184,6 +243,7 @@ public sealed partial class ClientSession
         {
             Send(ChatPackets.Script(0, $"MakingItemFailed {ProductLabel(recipe.Name)}"), "(crafting failed)");
             SystemMessage(loss >= 100 ? "The work failed and the materials are lost." : loss == 0 ? "The work failed, but the materials are still good." : "The work failed and part of the materials is spoiled.");
+            Deed("fumble");
             GainSkillExperience(recipe.Category, experience);
             if (_recipeShown) SendRecipeNeeds(recipe);
             Save();
@@ -193,6 +253,9 @@ public sealed partial class ClientSession
         ItemStack product = CraftProduct(recipe);
         product.Bonus = CraftBonus(recipe);
         CraftStore(product);
+        Deed("craft");
+        AchievementMeasures.Sewn(Character, PackBook, recipe.Name);
+        if (product.Bonus?.Values.Any(points => points > Rule.Economy.FineWork.Least) == true) Deed("fine");
         Send(ChatPackets.Script(0, $"MakingItemOK {ProductLabel(recipe.Name)}"), "(crafting done)");
         AnnounceGain(recipe.Name, product.Amount);
         if (product.Bonus != null)
@@ -204,14 +267,13 @@ public sealed partial class ClientSession
     }
 
     /// <summary>
-    /// The bonus a crafted weapon (AddAT), outfit or hat (AddDF) may carry: up to one point per RecipeRules.BonusLevelsPerPoint
-    /// skill levels above the recipe's, rolled evenly from 0, capped at BonusMax [low-medium source, estimated step]. Null when
-    /// none rolled or the product is no gear.
+    /// The bonus a crafted weapon (AddAT), outfit or hat (AddDF) carries: at least one point, by the crafter's lead over the
+    /// recipe perhaps more (FineWorkRules). Null when the product is no gear.
     /// </summary>
     private Dictionary<string, int>? CraftBonus(RecipeDefinition recipe)
     {
         // the rule lives in Economy.ItemQuality so the population's crafting bots roll the same bonus
-        return Economy.ItemQuality.RollCraftBonus(Recipes.Rules, recipe.Name, SkillLevel(recipe.Category), recipe.SkillLevel, Random.Shared);
+        return Economy.ItemQuality.RollCraftBonus(Rule.Economy.FineWork, recipe.Name, SkillLevel(recipe.Category), recipe.SkillLevel, Random.Shared);
     }
 
     /// <summary>
@@ -252,6 +314,7 @@ public sealed partial class ClientSession
     /// <summary>Why this cannot be made now: a code for the Workshop window and the words for the player; empty when it can.</summary>
     private (string Code, string Words, SystemMessageKind? Kind) CraftRefusal(RecipeDefinition recipe, bool substitute)
     {
+        if (OtherWork() is { } other) return (other.Code, other.Words, SystemMessageKind.Prompt);
         RecipeRules rules = Recipes.Rules;
         if (recipe.Category.Length > 0 && SkillLevel(recipe.Category) < recipe.SkillLevel)
         {
@@ -335,7 +398,8 @@ public sealed partial class ClientSession
     /// </summary>
     public string ProductLabel(string name) => Context.Data.NameOf(name).Trim().Replace(' ', '\u0003');
 
-    private int CraftCarried(string name) => BagCount(name);
+    /// <summary>The bag, and beside the ship its hold (the catch, ClientSession.FishHold): the recipe window's shortage reads the same.</summary>
+    private int CraftCarried(string name) => WorkCount(name);
 
     private ItemStack CraftProduct(RecipeDefinition recipe) => new()
     {

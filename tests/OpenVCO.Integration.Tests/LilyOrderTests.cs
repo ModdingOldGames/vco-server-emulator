@@ -31,9 +31,6 @@ public sealed class LilyOrderTests(ServerFixture fixture, ITestOutputHelper outp
         lock (World.Sync) return action(World.Sessions.Single(s => s.Name == name));
     }
 
-    /// <summary>Planting level that picks a level 8 plant.</summary>
-    private int PickLevel => 1 + (Crops070.ByCrop(Lily)!.Level - 1) * Gameplay.Gathering.LevelsPerMaterialLevel;
-
     [Client070InstallFact]
     public async Task A_planter_picks_sows_and_harvests_the_lily_in_the_semarang_suburb()
     {
@@ -49,14 +46,12 @@ public sealed class LilyOrderTests(ServerFixture fixture, ITestOutputHelper outp
         Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == Suburb && client.World.Self.MoveCount > 0, Wait), "not in the suburb");
         On(name, s =>
         {
-            s.GrantSkill(Crops070.Skill, PickLevel - 1);
+            s.GrantSkill(Crops070.Skill, Crops070.SkillFor(kind.Level));
             s.Character.UniqueSkills.RemoveAll(u => u.Key == Crops070.BotanyStudy);
             s.Character.UniqueSkills.Add(new UniqueSkillEntry { Key = Crops070.BotanyStudy, Level = Crops070.StuntFor(kind.Level) });
             s.Bags[ViewId.Equipped][1] = new ItemStack { Name = HighHoe, Amount = 1 };
             return 0;
         });
-        // the stunt is open long before the plant can be picked
-        Assert.True(Crops070.SkillFor(kind.Level) < PickLevel);
 
         async Task<bool> Pick()
         {
@@ -74,10 +69,8 @@ public sealed class LilyOrderTests(ServerFixture fixture, ITestOutputHelper outp
             return await client.PumpUntilAsync(() => client.World.Find(spot.Id) == null, TimeSpan.FromSeconds(5));
         }
 
-        Assert.False(await Pick(), "picked one level too early");
-        On(name, s => { s.GrantSkill(Crops070.Skill, PickLevel); return 0; });
         Assert.True(await Pick(), "the lily was not picked");
-        Assert.Equal(1, On(name, s => s.Owned(LilySeed)));
+        Assert.Equal((1, 1), On(name, s => (s.Owned(Lily), s.Owned(LilySeed))));
 
         // sow it in the same fields and harvest
         client.Say(FormattableString.Invariant($"/tp {field.X} {field.Z}"));
@@ -94,8 +87,8 @@ public sealed class LilyOrderTests(ServerFixture fixture, ITestOutputHelper outp
         Assert.True(await client.PumpUntilAsync(() => On(name, s => s.Owned(Lily)) > lilies && On(name, s => s.Owned(LilySeed)) == 1, Wait), "no lilies and seed from the harvest");
     }
 
-    /// <summary>Minutes one planter needs, with nobody else at the plants: a picked wild lily is back after 3-6 minutes, half the picks
-    /// also give a lily, every seed is sown at once and gives 1-2 lilies and its seed back after 20 minutes.</summary>
+    /// <summary>Minutes one planter needs, with nobody else at the plants: a picked wild lily is back after 3-6 minutes, every pick
+    /// gives a lily and a seed, every seed is sown at once and gives 1-2 lilies and its seed back after 20 minutes.</summary>
     [ClientInstallTheory]
     [InlineData(74803)]
     [InlineData(75601)]
@@ -115,14 +108,14 @@ public sealed class LilyOrderTests(ServerFixture fixture, ITestOutputHelper outp
             minutes++;
             double found = plants / regrow;
             picked += found;
-            got += found * WildPlants.CropChancePercent / 100.0;
+            got += found;
             double free = found;
             while (fields.TryPeek(out var bed) && bed.Ripe <= minutes) { fields.Dequeue(); got += bed.Seeds * yield; free += bed.Seeds; }
             fields.Enqueue((minutes + grow, free));
             sown += free;
             Assert.True(minutes < 60 * 24, "never done");
         }
-        output.WriteLine($"{id}: {crops} lilies, {seeds} seeds, {plants} wild plants: {minutes / 60:F1} hours, {picked:F0} picked, {sown:F0} sown; Planting {PickLevel}, level gate {order.MinLevel}");
+        output.WriteLine($"{id}: {crops} lilies, {seeds} seeds, {plants} wild plants: {minutes / 60:F1} hours, {picked:F0} picked, {sown:F0} sown; level gate {order.MinLevel}");
         Assert.True(minutes <= 3 * 60, $"{minutes / 60:F1} hours");
     }
 

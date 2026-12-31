@@ -1,0 +1,191 @@
+{
+  "_comment": "Pack animals (docs/design/packanimal.md). OpenVCO content [written]: every number here is ours, none is original or from BBO; the ledger is docs/values/pack-animals.csv. Animals: what a Stable Keeper sells; Skill is the level any one skill must have; Slots and Load without packs; MaxGrade the best sewn grade it can wear (found packs fit all). Packs: Place 1 saddle, 2 side packs, 3 top roll. Drops: one roll a kill, then one of Items.",
+  "Animals": [
+    {
+      "Key": "donkey",
+      "Name": "Donkey",
+      "Price": 20000,
+      "Skill": 15,
+      "Slots": 6,
+      "Load": 60,
+      "MaxGrade": 2
+    },
+    {
+      "Key": "mule",
+      "Name": "Mule",
+      "Price": 90000,
+      "Skill": 35,
+      "Slots": 9,
+      "Load": 100,
+      "MaxGrade": 3
+    },
+    {
+      "Key": "horse",
+      "Name": "Pack Horse",
+      "Price": 300000,
+      "Skill": 60,
+      "Slots": 12,
+      "Load": 160,
+      "MaxGrade": 3
+    }
+  ],
+  "Packs": [
+    {
+      "Key": "OVR331",
+      "Place": 1,
+      "Grade": 1,
+      "Slots": 0,
+      "Load": 20,
+      "Sold": true
+    },
+    {
+      "Key": "OVR332",
+      "Place": 2,
+      "Grade": 1,
+      "Slots": 4,
+      "Load": 30,
+      "Sold": true
+    },
+    {
+      "Key": "OVR333",
+      "Place": 3,
+      "Grade": 1,
+      "Slots": 2,
+      "Load": 0,
+      "Sold": true
+    },
+    {
+      "Key": "OVR334",
+      "Place": 1,
+      "Grade": 2,
+      "Slots": 0,
+      "Load": 35
+    },
+    {
+      "Key": "OVR335",
+      "Place": 2,
+      "Grade": 2,
+      "Slots": 8,
+      "Load": 60
+    },
+    {
+      "Key": "OVR336",
+      "Place": 3,
+      "Grade": 2,
+      "Slots": 4,
+      "Load": 0
+    },
+    {
+      "Key": "OVR337",
+      "Place": 1,
+      "Grade": 3,
+      "Slots": 0,
+      "Load": 50
+    },
+    {
+      "Key": "OVR338",
+      "Place": 2,
+      "Grade": 3,
+      "Slots": 12,
+      "Load": 90
+    },
+    {
+      "Key": "OVR339",
+      "Place": 3,
+      "Grade": 3,
+      "Slots": 6,
+      "Load": 0
+    },
+    {
+      "Key": "OVR340",
+      "Place": 1,
+      "Grade": 4,
+      "Slots": 0,
+      "Load": 28
+    },
+    {
+      "Key": "OVR341",
+      "Place": 2,
+      "Grade": 4,
+      "Slots": 6,
+      "Load": 45
+    },
+    {
+      "Key": "OVR342",
+      "Place": 3,
+      "Grade": 4,
+      "Slots": 3,
+      "Load": 0
+    }
+  ],
+  "Keepers": [
+    {
+      "Id": 164,
+      "City": "Seville",
+      "Scene": 1012001,
+      "Model": 3201003,
+      "X": 18,
+      "Y": 4.5,
+      "Z": -76
+    },
+    {
+      "Id": 165,
+      "City": "Athens",
+      "Scene": 1024001,
+      "Model": 3201003,
+      "X": 42,
+      "Y": 23.16,
+      "Z": -14
+    },
+    {
+      "Id": 166,
+      "City": "Cape Town",
+      "Scene": 1041002,
+      "Model": 3201003,
+      "X": 4,
+      "Y": 9.55,
+      "Z": 12
+    },
+    {
+      "Id": 167,
+      "City": "Zhigu",
+      "Scene": 1057002,
+      "Model": 3205018,
+      "X": 6.6,
+      "Y": 2.1,
+      "Z": 70
+    }
+  ],
+  "Drops": [
+    {
+      "Scene": 1508018,
+      "Monster": "Giant Lizard",
+      "ChancePercent": 2,
+      "Items": [
+        "OVR340",
+        "OVR341",
+        "OVR342"
+      ]
+    },
+    {
+      "Scene": 1508018,
+      "Monster": "Dragon Lizard",
+      "ChancePercent": 3,
+      "Items": [
+        "OVR340",
+        "OVR341",
+        "OVR342"
+      ]
+    },
+    {
+      "Scene": 1040999,
+      "Monster": "Zebra",
+      "ChancePercent": 1,
+      "Items": [
+        "OVR340",
+        "OVR341",
+        "OVR342"
+      ]
+    }
+  ]
+}

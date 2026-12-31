@@ -37,10 +37,10 @@ public sealed class GroundItem
 /// <summary>
 /// The articles lying on the ground of the shared world, one owner at a time (docs/ground-items.md) [design]. Everything here runs
 /// under the world lock, so of two captains who click at once the first gets it.
-/// Saved in ground-items.json beside the account file. No crash may double or lose an article, though the account file is written
-/// later than this one: an article is put into this file before it leaves the bag, its number goes into the dropper's record
-/// together with the shorter bag, and a taken article stays in this file until the taker's record is on the disk. Loading
-/// compares the two sides (&lt;see cref="Settle"/&gt;).
+/// Saved in ground-items.json beside the account file, as a file joined to the characters' (AccountRepository.Join): its text is
+/// made under the world lock together with theirs and the disk is written after the lock is free, both files in one save list,
+/// so after a crash both are of the same moment (docs/ground-items.md). Loading still compares the two sides
+/// (&lt;see cref="Settle"/&gt;), for files of older versions that were written one after the other.
 /// </summary>
 public sealed class GroundDirectory
 {
@@ -52,13 +52,14 @@ public sealed class GroundDirectory
     private readonly string _path;
     private readonly Dictionary<int, GroundItem> _lying = [];
     private readonly List<GroundItem> _taken = [];
+    private readonly AccountRepository.Companion _file;
     private int _next, _sinceSave;
-    private bool _failed;
 
     private GroundDirectory(ServerContext context)
     {
         _context = context;
         _path = Path.Combine(Path.GetDirectoryName(context.Settings.Resolve(context.Settings.GuildsFile)) ?? ".", "ground-items.json");
+        _file = context.Accounts.Join(_path, () => JsonSerializer.Serialize(_lying.Values.Concat(_taken).ToList(), EmulatorSettings.Json));
         if (SaveFiles.Load<List<GroundItem>>(_path, EmulatorSettings.Json, "Ground") is not { } saved) return;
         List<GroundItem> kept = Settle(saved, context.Accounts.FindCharacter);
         foreach (GroundItem item in kept) Lay(item);
@@ -117,16 +118,13 @@ public sealed class GroundDirectory
         return false;
     }
 
-    /// <summary>Lays the article down and saves the ground; false when there is no room. The caller then takes it out of the bag.</summary>
+    /// <summary>Lays the article down; false when there is no room. The caller then takes it out of the bag; the ground and the
+    /// shorter bag go to the disk in the same write.</summary>
     public bool Put(GroundItem item, CharacterRecord dropper)
     {
         if (!Lay(item)) return false;
-        if (!Save())
-        {
-            _lying.Remove(item.Id);
-            return false;
-        }
         dropper.GroundDropped.Add(item.Number);
+        Save();
         foreach (ClientSession session in Watching(item.Scene)) ShowTo(item, session);
         return true;
     }
@@ -136,7 +134,7 @@ public sealed class GroundDirectory
     {
         if (!_lying.Remove(item.Id)) return;
         item.TakenBy = taker.Name;
-        item.TakenAtWrite = _context.Accounts.Writes;
+        item.TakenAtWrite = _context.Accounts.Captures;
         taker.GroundTaken.Add(item.Number);
         _taken.Add(item);
         Save();
@@ -183,7 +181,7 @@ public sealed class GroundDirectory
         bool changed = SettleTaken();
         if (_lying.Count == 0)
         {
-            if (changed || _failed) Save();
+            if (changed) Save();
             return;
         }
         GroundItemRules rules = Rules;
@@ -205,14 +203,11 @@ public sealed class GroundDirectory
             Log.Info("Ground", $"{item.Dropper}'s {item.Stack.Amount} x {item.Stack.Name} is gone from {item.Scene}");
         }
         // now and then for the age alone: a crash gives an article a minute more at the most
-        if (changed || _failed || ++_sinceSave >= 60) Save();
+        if (changed || ++_sinceSave >= 60) Save();
     }
 
-    /// <summary>The server stops: the ground goes to the disk once more.</summary>
-    public void Flush()
-    {
-        if (_lying.Count + _taken.Count > 0 || _failed) Save();
-    }
+    /// <summary>The server stops: the ground goes with the last write of the characters (call it before AccountRepository.FlushLast).</summary>
+    public void Flush() => _file.Touch();
 
     /// <summary>GM and tests: everything lying about gets older by so many seconds.</summary>
     public void Advance(int seconds)
@@ -239,20 +234,10 @@ public sealed class GroundDirectory
         if (item.TakenBy.Length > 0) _context.Accounts.FindCharacter(item.TakenBy)?.GroundTaken.Remove(item.Number);
     }
 
-    private bool Save()
+    /// <summary>The ground is due: its text is made with the next copy of the characters, the disk written outside the world lock.</summary>
+    private void Save()
     {
         _sinceSave = 0;
-        try
-        {
-            AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(_lying.Values.Concat(_taken).ToList(), EmulatorSettings.Json));
-            _failed = false;
-            return true;
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            Log.Error("Ground", $"Save failed: {exception.Message}");
-            _failed = true;
-            return false;
-        }
+        _file.Save();
     }
 }

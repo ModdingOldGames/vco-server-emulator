@@ -1,0 +1,161 @@
+{
+  "Articles": {
+    "OVR12501": {
+      "Name": "The Weigher's Falchion",
+      "Like": "ZZB005061",
+      "Note": "Five brass weights hang from the grip: a bird, a knot, a fish, a stool and a cube. He used it to settle what the scales couldn't.",
+      "Set": {
+        "Level": 5,
+        "NeedSkillLevel": 48,
+        "Binding": 1,
+        "AddAT": 76,
+        "AddHitRatio": 30,
+        "AddCritical": 4
+      }
+    },
+    "OVR12502": {
+      "Name": "The Boundary Axe",
+      "Like": "ZZB005271",
+      "Note": "For two years nobody would admit that he hadn't got one. This is the one they'd have asked for.",
+      "Set": {
+        "Level": 5,
+        "NeedSkillLevel": 48,
+        "Binding": 1,
+        "AddAT": 81,
+        "AddReduction": 4
+      }
+    },
+    "OVR12503": {
+      "Name": "The Cloth of One Red Thread",
+      "Like": "OVR414",
+      "Note": "White, blue, white, and in every white a single red thread. It once came from Europe as something else.",
+      "Set": {
+        "Level": 5,
+        "NeedSkillLevel": 48,
+        "Binding": 1,
+        "AddDF": 86,
+        "AddDodgeRatio": 31,
+        "AddMaxHP": 265,
+        "AddAT": 11
+      }
+    },
+    "OVR12504": {
+      "Name": "The Carrier's Head Pad",
+      "Like": "OVR474",
+      "Note": "Plaited leaves, wound into a ring. Made for carrying things on. Without a load it only carries itself, and it does that very well.",
+      "Set": {
+        "Level": 5,
+        "NeedSkillLevel": 48,
+        "Binding": 1,
+        "AddDF": 29,
+        "AddMaxHP": 265
+      }
+    },
+    "OVR12506": {
+      "Name": "Recipe: Palm Nut Soup",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Pound until the arms are tired. Then hand the pestle to a drummer.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12507": {
+      "Name": "Recipe: Brass Beetle",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Wax would do as well. But then it would only look like a beetle.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12510": {
+      "Name": "Palm Nuts",
+      "Photo": 110431,
+      "Price": 45,
+      "Note": "Red, oily, and hard to hold on to. The soup is inside, and it takes some persuading.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12511": {
+      "Name": "Skein of Red Silk",
+      "Photo": 170313,
+      "Price": 150,
+      "Note": "It used to be a cloth with flowers. The flowers are still in there, only not in that order.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12512": {
+      "Name": "Red Seed Weights",
+      "Photo": 170103,
+      "Price": 30,
+      "Note": "Small red seeds with a black eye. Each weighs nearly the same as the next. On that nearly some people have built houses.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12513": {
+      "Name": "Yam",
+      "Photo": 170411,
+      "Price": 55,
+      "Note": "As long as an arm. It doesn't look like much, and pigs know better.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 2,
+        "Level": 5
+      }
+    },
+    "OVR12514": {
+      "Name": "Palm Nut Soup",
+      "Photo": 191623,
+      "Price": 100,
+      "Heal": 650,
+      "Note": "So smooth that one can eat it quietly. It was made for that.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 5,
+        "UseCount": 1
+      }
+    },
+    "OVR12515": {
+      "Name": "Brass Beetle",
+      "Photo": 190670,
+      "Price": 410,
+      "Note": "It weighs what it weighs, and there's never a second one like it.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 5
+      }
+    }
+  }
+}

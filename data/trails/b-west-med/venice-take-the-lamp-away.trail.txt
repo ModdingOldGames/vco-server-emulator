@@ -1,0 +1,203 @@
+# take-the-lamp-away
+use ../pieces.txt
+use pieces.txt
+trail 1991412 venice-take-the-lamp-away
+title The Man Who Is Out
+size 48 48
+seed 9212
+climate mediterranean
+hour 5.1
+tint 1.5,1.6,1.75
+haze 0.15
+music 1006_1.ogg
+state lamp lit|out
+sound SE4058 0 -6 50
+hills 0.4 13
+far 10
+level 0 6 9 soft=4
+layer turf SCENE/1037002002.bmp metres=5 tint=1,1,0.9
+layer yard SCENE/JQ005.bmp metres=2.6 patch=9,0.15 tint=0.85,0.75,0.6
+layer field SCENE/di01.bmp metres=1.6 tint=0.7,0.55,0.4
+layer path SCENE/di01.bmp metres=4 tint=1.05,0.95,0.78
+spot yard 0 4 9
+spot field -14 -4 8
+spot field 14 -8 8
+path 3 : -2 -32 | -2 -22 | -1 -12 | 0 -4 | 0 6
+set farm 0 9.6 turn=180
+  box SCENE/n02o021.bmp 0 -0.4 -3.2 10 3.3 0.35 metres=2 tint=1.3,1.05,0.92
+  box SCENE/n03S035.bmp -4.85 -0.4 0 0.35 3.3 6.5 metres=2.4 tint=1.3,1.2,1.02
+  box SCENE/n03S035.bmp 4.85 -0.4 0 0.35 3.3 6.5 metres=2.4 tint=1.3,1.2,1.02
+  box SCENE/n03S035.bmp -3.7 -0.4 3.1 2.6 3.3 0.35 metres=2.4 tint=1.4,1.3,1.1
+  box SCENE/n03S035.bmp 3.7 -0.4 3.1 2.6 3.3 0.35 metres=2.4 tint=1.4,1.3,1.1
+  box SCENE/wood_c0.bmp -2.35 0 3.1 0.24 2.9 0.4
+  box SCENE/wood_c0.bmp 2.35 0 3.1 0.24 2.9 0.4
+  box SCENE/wood_c0.bmp 0 2.65 3.1 5 0.26 0.42 block=no
+  box SCENE/008.bmp 0 2.64 3.8 11 4.48 0.14 lean=-58 metres=1.6 block=no
+  box SCENE/008.bmp 0 2.64 -3.8 11 4.48 0.14 lean=58 metres=1.6 block=no
+  box SCENE/n03S035.bmp 0 2.95 0 9.96 0.18 5.92 metres=2.4 block=no tint=1.35,1.25,1.05
+  box SCENE/n03S035.bmp 0 3.12 0 9.96 0.18 5.37 metres=2.4 block=no tint=1.35,1.25,1.05
+  box SCENE/n03S035.bmp 0 3.3 0 9.96 0.18 4.82 metres=2.4 block=no tint=1.35,1.25,1.05
+  box SCENE/n03S035.bmp 0 3.47 0 9.96 0.18 4.27 metres=2.4 block=no tint=1.35,1.25,1.05
+  box SCENE/n03S035.bmp 0 3.64 0 9.96 0.18 3.72 metres=2.4 block=no tint=1.35,1.25,1.05
+  box SCENE/n03S035.bmp 0 3.82 0 9.96 0.18 3.17 metres=2.4 block=no tint=1.35,1.25,1.05
+  box SCENE/n03S035.bmp 0 3.99 0 9.96 0.18 2.62 metres=2.4 block=no tint=1.35,1.25,1.05
+  box SCENE/n03S035.bmp 0 4.16 0 9.96 0.18 2.07 metres=2.4 block=no tint=1.35,1.25,1.05
+  box SCENE/n03S035.bmp 0 4.34 0 9.96 0.18 1.52 metres=2.4 block=no tint=1.35,1.25,1.05
+  box SCENE/n03S035.bmp 0 4.51 0 9.96 0.18 0.97 metres=2.4 block=no tint=1.35,1.25,1.05
+  box SCENE/n03S035.bmp 0 4.68 0 9.96 0.18 0.42 metres=2.4 block=no tint=1.35,1.25,1.05
+  box SCENE/n03S035.bmp 0 4.86 0 9.96 0.18 0.05 metres=2.4 block=no tint=1.35,1.25,1.05
+  box SCENE/wood_c0.bmp -1.6 0.1 -1.6 2.3 0.4 0.9 metres=1.2
+  box SCENE/n03S035.bmp -1.6 0.5 -1.6 2.2 0.08 0.84 metres=1.2 tint=1.5,1.4,1.2 block=no
+  lathe SCENE/n03S035.bmp -2.05 0.42 -1.6 sides=10 lie=yes turn=90 metres=1.2 tint=0.62,0.45,0.35 block=no : 0.1 0 | 0.22 0.2 | 0.27 0.7 | 0.2 1.3 | 0.14 1.5
+  lathe SCENE/n03S035.bmp -2.36 0.62 -1.6 sides=10 metres=0.8 tint=1.5,1.15,0.9 block=no : 0.03 0 | 0.12 0.05 | 0.14 0.15 | 0.1 0.25 | 0 0.28
+  box SCENE/treepi.bmp -0.35 0 -0.85 0.13 0.34 0.14 metres=0.5 tint=0.5,0.4,0.32 block=no
+  box SCENE/treepi.bmp -0.35 0 -0.75 0.13 0.12 0.3 metres=0.5 tint=0.5,0.4,0.32 block=no
+  box SCENE/treepi.bmp -0.1 0 -0.85 0.13 0.34 0.14 metres=0.5 tint=0.5,0.4,0.32 block=no
+  box SCENE/treepi.bmp -0.1 0 -0.75 0.13 0.12 0.3 metres=0.5 tint=0.5,0.4,0.32 block=no
+  box SCENE/wood_c0.bmp 2.6 0.7 -1.4 1.4 0.08 1 block=no
+  box SCENE/wood_c0.bmp 2 -0.1 -1.8 0.08 0.82 0.08 block=no
+  box SCENE/wood_c0.bmp 3.2 -0.1 -1.8 0.08 0.82 0.08 block=no
+  box SCENE/wood_c0.bmp 2 -0.1 -1 0.08 0.82 0.08 block=no
+  box SCENE/wood_c0.bmp 3.2 -0.1 -1 0.08 0.82 0.08 block=no
+  block 2.6 -1.4 1.4 1 0.8
+  lathe SCENE/n03S041.bmp -0.16 2.08 3.4 sides=6 metres=0.5 lean=-8 tint=1.3,1.8,0.8 block=no : 0.06 0 | 0.05 0.12 | 0.01 0.2 | 0.01 0.62
+  lathe SCENE/n03S041.bmp -0.08 2.05 3.4 sides=6 metres=0.5 lean=-4 tint=1.3,1.8,0.8 block=no : 0.06 0 | 0.05 0.12 | 0.01 0.2 | 0.01 0.62
+  lathe SCENE/n03S041.bmp 0 2.02 3.4 sides=6 metres=0.5 lean=0 tint=1.3,1.8,0.8 block=no : 0.06 0 | 0.05 0.12 | 0.01 0.2 | 0.01 0.62
+  lathe SCENE/n03S041.bmp 0.08 2.05 3.4 sides=6 metres=0.5 lean=4 tint=1.3,1.8,0.8 block=no : 0.06 0 | 0.05 0.12 | 0.01 0.2 | 0.01 0.62
+  lathe SCENE/n03S041.bmp 0.16 2.08 3.4 sides=6 metres=0.5 lean=8 tint=1.3,1.8,0.8 block=no : 0.06 0 | 0.05 0.12 | 0.01 0.2 | 0.01 0.62
+end
+set stove 0 9.6 turn=180
+  box SCENE/n02o021.bmp 3.9 -0.1 1.1 1.3 1.25 1.3 metres=1.4 tint=1.3,1,0.85
+  arch SCENE/JQ009.bmp SCENE/di03.bmp 3.2 0.2 1.1 0.5 0.45 0.12 turn=-90 stones=0.1 tint=1.6,0.6,0.25 glow=0.7
+  lamp fire 2.6 1.1 0.9 9 0.9
+  lathe SCENE/wood_c0.bmp 2.5 0.78 -1.3 sides=12 metres=0.8 block=no : 0.12 0 | 0.24 0.14 | 0.21 0.14 | 0 0.06
+end
+set lamplit 2.8 -2.6 turn=0 when=lamp=lit
+  box SCENE/wood_c0.bmp 0 -0.3 0 0.12 1.4 0.12
+  box SCENE/n03S035.bmp 0 1.1 0 0.2 0.3 0.2 tint=2.4,1.8,0.9 glow=1.8 block=no
+  lamp fire 0 1.3 0 6 0.7
+end
+set lampout 2.8 -2.6 turn=0 when=lamp=out
+  box SCENE/wood_c0.bmp 0 -0.3 0 0.12 1.4 0.12
+  box SCENE/n03S035.bmp 0 1.1 0 0.2 0.3 0.2 tint=0.6,0.55,0.45 block=no
+end
+set stable -13.5 8.5 turn=100
+  box SCENE/n03S035.bmp 0 -0.5 0 7 3.4 5 metres=2.6 tint=1.2,1.12,0.95
+  box SCENE/n02o021.bmp 0 -0.4 0 7.1 0.8 5.1 metres=2 tint=1.4,0.95,0.8 block=no
+  box SCENE/ays031.bmp 0 2.45 3 8 4.04 0.14 lean=-48 metres=1.6 block=no
+  box SCENE/ays031.bmp 0 2.45 -3 8 4.04 0.14 lean=48 metres=1.6 block=no
+  box SCENE/n03S035.bmp 0 2.9 0 6.96 0.2 4.48 metres=2.4 block=no tint=1.2,1.12,0.95
+  box SCENE/n03S035.bmp 0 3.09 0 6.96 0.2 4.07 metres=2.4 block=no tint=1.2,1.12,0.95
+  box SCENE/n03S035.bmp 0 3.27 0 6.96 0.2 3.65 metres=2.4 block=no tint=1.2,1.12,0.95
+  box SCENE/n03S035.bmp 0 3.46 0 6.96 0.2 3.23 metres=2.4 block=no tint=1.2,1.12,0.95
+  box SCENE/n03S035.bmp 0 3.65 0 6.96 0.2 2.82 metres=2.4 block=no tint=1.2,1.12,0.95
+  box SCENE/n03S035.bmp 0 3.83 0 6.96 0.2 2.4 metres=2.4 block=no tint=1.2,1.12,0.95
+  box SCENE/n03S035.bmp 0 4.02 0 6.96 0.2 1.98 metres=2.4 block=no tint=1.2,1.12,0.95
+  box SCENE/n03S035.bmp 0 4.21 0 6.96 0.2 1.57 metres=2.4 block=no tint=1.2,1.12,0.95
+  box SCENE/n03S035.bmp 0 4.39 0 6.96 0.2 1.15 metres=2.4 block=no tint=1.2,1.12,0.95
+  box SCENE/n03S035.bmp 0 4.58 0 6.96 0.2 0.73 metres=2.4 block=no tint=1.2,1.12,0.95
+  box SCENE/n03S035.bmp 0 4.77 0 6.96 0.2 0.32 metres=2.4 block=no tint=1.2,1.12,0.95
+  box SCENE/n03S035.bmp 0 4.95 0 6.96 0.2 0.05 metres=2.4 block=no tint=1.2,1.12,0.95
+  arch SCENE/JQ009.bmp SCENE/n03d041.bmp -1.26 -0.05 2.52 1.1 2 0.12 stones=0.18
+  arch SCENE/JQ009.bmp SCENE/night.bmp 1.68 1 2.52 0.7 1.1 0.08 stones=0.12
+  box SCENE/wood_c0.bmp 0 0 0 0.01 0.01 0.01 block=no
+end
+set well 7.8 1.8 turn=0
+  lathe SCENE/JQ008.bmp 0 -0.2 0 sides=14 metres=1.6 tint=1.15,1.1,1 : 0.9 0 | 0.9 0.95 | 0.68 0.95 | 0.66 0.5
+  box SCENE/wood_c0.bmp -1 0 0 0.14 2.3 0.14
+  box SCENE/wood_c0.bmp 1 0 0 0.14 2.3 0.14
+  box SCENE/wood_c0.bmp 0 2.2 0 2.3 0.14 0.14 block=no
+end
+set f1 -9 -4 turn=90
+  box SCENE/wood_c0.bmp -7 -0.4 0 0.12 1.35 0.12 tint=0.75,0.68,0.6
+  box SCENE/wood_c0.bmp -5 -0.4 0 0.12 1.35 0.12 tint=0.75,0.68,0.6
+  box SCENE/wood_c0.bmp -3 -0.4 0 0.12 1.35 0.12 tint=0.75,0.68,0.6
+  box SCENE/wood_c0.bmp -1 -0.4 0 0.12 1.35 0.12 tint=0.75,0.68,0.6
+  box SCENE/wood_c0.bmp 1 -0.4 0 0.12 1.35 0.12 tint=0.75,0.68,0.6
+  box SCENE/wood_c0.bmp 3 -0.4 0 0.12 1.35 0.12 tint=0.75,0.68,0.6
+  box SCENE/wood_c0.bmp 5 -0.4 0 0.12 1.35 0.12 tint=0.75,0.68,0.6
+  box SCENE/wood_c0.bmp 7 -0.4 0 0.12 1.35 0.12 tint=0.75,0.68,0.6
+  box SCENE/wood_c0.bmp 0 0.43 0 14 0.08 0.06 tint=0.9,0.8,0.65 block=no
+  box SCENE/wood_c0.bmp 0 0.81 0 14 0.08 0.06 tint=0.9,0.8,0.65 block=no
+end
+set f2 8.4 -8 turn=90
+  box SCENE/wood_c0.bmp -7 -0.4 0 0.12 1.35 0.12 tint=0.75,0.68,0.6
+  box SCENE/wood_c0.bmp -5 -0.4 0 0.12 1.35 0.12 tint=0.75,0.68,0.6
+  box SCENE/wood_c0.bmp -3 -0.4 0 0.12 1.35 0.12 tint=0.75,0.68,0.6
+  box SCENE/wood_c0.bmp -1 -0.4 0 0.12 1.35 0.12 tint=0.75,0.68,0.6
+  box SCENE/wood_c0.bmp 1 -0.4 0 0.12 1.35 0.12 tint=0.75,0.68,0.6
+  box SCENE/wood_c0.bmp 3 -0.4 0 0.12 1.35 0.12 tint=0.75,0.68,0.6
+  box SCENE/wood_c0.bmp 5 -0.4 0 0.12 1.35 0.12 tint=0.75,0.68,0.6
+  box SCENE/wood_c0.bmp 7 -0.4 0 0.12 1.35 0.12 tint=0.75,0.68,0.6
+  box SCENE/wood_c0.bmp 0 0.43 0 14 0.08 0.06 tint=0.9,0.8,0.65 block=no
+  box SCENE/wood_c0.bmp 0 0.81 0 14 0.08 0.06 tint=0.9,0.8,0.65 block=no
+end
+prop 4002037 -7 1.6 turn=70
+prop 4000276 5.9 5
+prop 4000553 -16 -9 scale=2.1 turn=313 block=no tint=0.85,1.05,0.55
+prop 4000553 -16 -7.5 scale=2.1 turn=59.5 block=no tint=0.85,1.05,0.55
+prop 4000553 -16 -6 scale=2.1 turn=166 block=no tint=0.85,1.05,0.55
+prop 4000553 -16 -4.5 scale=2.1 turn=272.5 block=no tint=0.85,1.05,0.55
+prop 4000553 -16 -3 scale=2.1 turn=19 block=no tint=0.85,1.05,0.55
+prop 4000553 -16 -1.5 scale=2.1 turn=125.5 block=no tint=0.85,1.05,0.55
+prop 4000553 -16 0 scale=2.1 turn=232 block=no tint=0.85,1.05,0.55
+prop 4000553 -14.5 -9 scale=2.1 turn=32.5 block=no tint=0.85,1.05,0.55
+prop 4000553 -14.5 -7.5 scale=2.1 turn=139 block=no tint=0.85,1.05,0.55
+prop 4000553 -14.5 -6 scale=2.1 turn=245.5 block=no tint=0.85,1.05,0.55
+prop 4000553 -14.5 -4.5 scale=2.1 turn=352 block=no tint=0.85,1.05,0.55
+prop 4000553 -14.5 -3 scale=2.1 turn=98.5 block=no tint=0.85,1.05,0.55
+prop 4000553 -14.5 -1.5 scale=2.1 turn=205 block=no tint=0.85,1.05,0.55
+prop 4000553 -14.5 0 scale=2.1 turn=311.5 block=no tint=0.85,1.05,0.55
+prop 4000553 -13 -9 scale=2.1 turn=112 block=no tint=0.85,1.05,0.55
+prop 4000553 -13 -7.5 scale=2.1 turn=218.5 block=no tint=0.85,1.05,0.55
+prop 4000553 -13 -6 scale=2.1 turn=325 block=no tint=0.85,1.05,0.55
+prop 4000553 -13 -4.5 scale=2.1 turn=71.5 block=no tint=0.85,1.05,0.55
+prop 4000553 -13 -3 scale=2.1 turn=178 block=no tint=0.85,1.05,0.55
+prop 4000553 -13 -1.5 scale=2.1 turn=284.5 block=no tint=0.85,1.05,0.55
+prop 4000553 -13 0 scale=2.1 turn=31 block=no tint=0.85,1.05,0.55
+prop 4000553 -11.5 -9 scale=2.1 turn=191.5 block=no tint=0.85,1.05,0.55
+prop 4000553 -11.5 -7.5 scale=2.1 turn=298 block=no tint=0.85,1.05,0.55
+prop 4000553 -11.5 -6 scale=2.1 turn=44.5 block=no tint=0.85,1.05,0.55
+prop 4000553 -11.5 -4.5 scale=2.1 turn=151 block=no tint=0.85,1.05,0.55
+prop 4000553 -11.5 -3 scale=2.1 turn=257.5 block=no tint=0.85,1.05,0.55
+prop 4000553 -11.5 -1.5 scale=2.1 turn=4 block=no tint=0.85,1.05,0.55
+prop 4000553 -11.5 0 scale=2.1 turn=110.5 block=no tint=0.85,1.05,0.55
+prop 4000553 12 -14 scale=2.1 turn=2 block=no tint=0.85,1.05,0.55
+prop 4000553 12 -12.5 scale=2.1 turn=108.5 block=no tint=0.85,1.05,0.55
+prop 4000553 12 -11 scale=2.1 turn=215 block=no tint=0.85,1.05,0.55
+prop 4000553 12 -9.5 scale=2.1 turn=321.5 block=no tint=0.85,1.05,0.55
+prop 4000553 12 -8 scale=2.1 turn=68 block=no tint=0.85,1.05,0.55
+prop 4000553 12 -6.5 scale=2.1 turn=174.5 block=no tint=0.85,1.05,0.55
+prop 4000553 12 -5 scale=2.1 turn=281 block=no tint=0.85,1.05,0.55
+prop 4000553 12 -3.5 scale=2.1 turn=27.5 block=no tint=0.85,1.05,0.55
+prop 4000553 13.5 -14 scale=2.1 turn=81.5 block=no tint=0.85,1.05,0.55
+prop 4000553 13.5 -12.5 scale=2.1 turn=188 block=no tint=0.85,1.05,0.55
+prop 4000553 13.5 -11 scale=2.1 turn=294.5 block=no tint=0.85,1.05,0.55
+prop 4000553 13.5 -9.5 scale=2.1 turn=41 block=no tint=0.85,1.05,0.55
+prop 4000553 13.5 -8 scale=2.1 turn=147.5 block=no tint=0.85,1.05,0.55
+prop 4000553 13.5 -6.5 scale=2.1 turn=254 block=no tint=0.85,1.05,0.55
+prop 4000553 13.5 -5 scale=2.1 turn=0.5 block=no tint=0.85,1.05,0.55
+prop 4000553 13.5 -3.5 scale=2.1 turn=107 block=no tint=0.85,1.05,0.55
+prop 4000553 15 -14 scale=2.1 turn=161 block=no tint=0.85,1.05,0.55
+prop 4000553 15 -12.5 scale=2.1 turn=267.5 block=no tint=0.85,1.05,0.55
+prop 4000553 15 -11 scale=2.1 turn=14 block=no tint=0.85,1.05,0.55
+prop 4000553 15 -9.5 scale=2.1 turn=120.5 block=no tint=0.85,1.05,0.55
+prop 4000553 15 -8 scale=2.1 turn=227 block=no tint=0.85,1.05,0.55
+prop 4000553 15 -6.5 scale=2.1 turn=333.5 block=no tint=0.85,1.05,0.55
+prop 4000553 15 -5 scale=2.1 turn=80 block=no tint=0.85,1.05,0.55
+prop 4000553 15 -3.5 scale=2.1 turn=186.5 block=no tint=0.85,1.05,0.55
+prop 4000553 16.5 -14 scale=2.1 turn=240.5 block=no tint=0.85,1.05,0.55
+prop 4000553 16.5 -12.5 scale=2.1 turn=347 block=no tint=0.85,1.05,0.55
+prop 4000553 16.5 -11 scale=2.1 turn=93.5 block=no tint=0.85,1.05,0.55
+prop 4000553 16.5 -9.5 scale=2.1 turn=200 block=no tint=0.85,1.05,0.55
+prop 4000553 16.5 -8 scale=2.1 turn=306.5 block=no tint=0.85,1.05,0.55
+prop 4000553 16.5 -6.5 scale=2.1 turn=53 block=no tint=0.85,1.05,0.55
+prop 4000553 16.5 -5 scale=2.1 turn=159.5 block=no tint=0.85,1.05,0.55
+prop 4000553 16.5 -3.5 scale=2.1 turn=266 block=no tint=0.85,1.05,0.55
+scatter elm 16 0 0 38 beyond=22 keep=3 apart=5 size=0.7,1.15 tint=0.7,0.62,0.54
+grass 4 2 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=yard,path,field patch=6,0.6
+place entrance -2 -21 3
+place packmaster 1.4 -11.6 -15
+place menia -0.9 7.4 190
+thing bed 1.4 9.4 1.5 kind=look
+thing fennel 0.4 5.2 1.3 kind=look

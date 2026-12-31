@@ -4,6 +4,7 @@ using OpenVCO.Bots.Personas;
 using VoyageCentury.Core.Configuration;
 using VoyageCentury.Core.Hosting;
 using VoyageCentury.Core.Logging;
+using VoyageCentury.Core.Population;
 
 namespace VoyageCentury.Server;
 
@@ -16,13 +17,15 @@ public sealed class PlayerBotHost : IAsyncDisposable
 {
     private const string Tag = "PlayerBots";
 
+    private readonly PlayerBotParties _parties;
     private readonly CancellationTokenSource _stopping;
     private readonly Task _running;
 
-    private PlayerBotHost(BotRunner runner, IReadOnlyList<Persona> personas, CancellationTokenSource stopping, Task running)
+    private PlayerBotHost(BotRunner runner, IReadOnlyList<Persona> personas, PlayerBotParties parties, CancellationTokenSource stopping, Task running)
     {
         Runner = runner;
         Personas = personas;
+        _parties = parties;
         _stopping = stopping;
         _running = running;
     }
@@ -79,11 +82,28 @@ public sealed class PlayerBotHost : IAsyncDisposable
             else Log.Debug(Tag, line);
         };
 
-        var stopping = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        Task running = Task.Run(() => runner.RunAsync(options.Count, stopping.Token));
+        var parties = new PlayerBotParties(server.Context);
+        // whoever is away with a captain's party is put back at its own place before the bots log out
+        var stopping = new CancellationTokenSource();
+        cancellationToken.Register(() =>
+        {
+            try { parties.BringBack(); }
+            catch (Exception exception) { Log.Error(Tag, exception); }
+            try { stopping.Cancel(); }
+            catch (ObjectDisposedException) { }
+        });
+        Task running = Task.WhenAll(Task.Run(() => runner.RunAsync(options.Count, stopping.Token, parties.Attach)), Task.Run(async () =>
+        {
+            while (!stopping.Token.IsCancellationRequested)
+            {
+                try { parties.Tick(); }
+                catch (Exception exception) { Log.Error(Tag, exception); }
+                await Task.Delay(1000, stopping.Token).ConfigureAwait(false);
+            }
+        }));
         Log.Info(Tag, $"{options.Count} playerbot(s): " + string.Join(", ", personas.Select(p => $"{p.CharacterName} ({p.Key})")) +
                       $"; atlas {atlas.Links.Count} links, {atlas.Npcs.Count} NPCs; navigation {(clientPath != null ? "on" : "off")}");
-        return new PlayerBotHost(runner, personas, stopping, running);
+        return new PlayerBotHost(runner, personas, parties, stopping, running);
     }
 
     /// <summary>One line per bot: name, persona, status, current behaviour, scene and progress.</summary>
@@ -123,6 +143,7 @@ public sealed class PlayerBotHost : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
+        _parties.BringBack();
         _stopping.Cancel();
         try
         {

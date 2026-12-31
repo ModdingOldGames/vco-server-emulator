@@ -67,6 +67,19 @@ namespace OpenVCO.Client
         public event Action<Entity>? EntityDespawned;
         public event Action<ChatLine>? ChatReceived;
         public event Action<SystemTextMessage>? SystemMessageReceived;
+
+        /// <summary>The server sends its lines and dialogues in the player's language. Code that knows a line by its English
+        /// words (autopilot, Auto Navigate, Find NPC) reads it through this; the game client sets it to its own tables
+        /// (Loc.ToEnglish). Bots are sent English.</summary>
+        public Func<string, string>? ToEnglish { get; set; }
+
+        /// <summary>The English of a text the server sent; the text itself without a table or an entry.</summary>
+        public string English(string? text) => string.IsNullOrEmpty(text) ? "" : ToEnglish?.Invoke(text!) ?? text!;
+
+        /// <summary>The English of a notice of the server, for code that acts on its words; empty for a line that begins with a bracket
+        /// ("[Whisper] Marco: pirates, he engages you!"): what people say is no event.</summary>
+        public string Notice(string? text) => English(text) is var line && line.StartsWith("[", StringComparison.Ordinal) ? "" : line;
+
         /// <summary>The player's own properties changed (HP, SP, Money, Level...); argument holds only the changed values.</summary>
         public event Action<IReadOnlyDictionary<string, object>>? StatsChanged;
         public event Action<NpcDialogueMessage>? DialogueOpened;
@@ -209,6 +222,9 @@ namespace OpenVCO.Client
 
         /// <summary>Walk/run (or sail) to a ground position.</summary>
         public void MoveTo(float x, float z) => Send(ClientPackets.Move(x, z));
+
+        /// <summary>Sail (or run) by these points, at most 31: the server takes the corners in one course, without a stop at each.</summary>
+        public void FollowPath(IReadOnlyList<(float X, float Z)> points) => Send(ClientPackets.NativePath(points));
 
         /// <summary>Stop where the player is now ("3DST x z").</summary>
         public void Stop()
@@ -423,6 +439,10 @@ namespace OpenVCO.Client
                     entity.Action = message.Action;
                     entity.MoveStartTime = now;
                     entity.MoveCount++;
+                    if (entity.Kind is ObjectKind.SeaSelf or ObjectKind.SeaPlayer or ObjectKind.SeaNpc)
+                        (entity.Track ??= new ShipTrack()).Append(now, entity.X, entity.Z, entity.DestX, entity.DestZ, entity.Speed,
+                            message.HasPosition ? entity.Orient : entity.Heading, entity.Heading, entity.Turn);
+                    else entity.Track = null;
                     EntityMoved?.Invoke(entity);
                     break;
                 }

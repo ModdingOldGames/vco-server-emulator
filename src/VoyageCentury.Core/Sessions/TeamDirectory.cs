@@ -274,8 +274,12 @@ public static class TeamDirectory
             foreach (var m in team.Members.Where(m => m.IsBot))
             {
                 string command = words.Length > 1 && words[0].Equals(m.Name, StringComparison.OrdinalIgnoreCase) ? words[1] : order;
-                if (command is "stay" or "hold" or "wait") m.PartyHold = true;
-                if (command is "follow" or "come" or "assist" or "summon" or "tp") m.PartyHold = false;
+                if (command is "stay" or "hold" or "wait")
+                {
+                    m.PartyHold = true;
+                    if (!m.AtSea) m.StopAutoAttack(); // it strikes back when something strikes it (ClientSession.Retort)
+                }
+                if (command is "follow" or "come" or "assist" or "attack" or "kill" or "summon" or "tp") m.PartyHold = false;
             }
         }
         if (order is "loot me" or "loot share" or "loot you" or "loot normal")
@@ -349,7 +353,8 @@ public static class TeamDirectory
         else member.Team = null;
         if (connected) InstanceDirectory.Of(member.Context).LeftTeam(member);
 
-        if (team.Members.Count <= 1)
+        // bots the last player leaves behind go their own ways: as a team among themselves they could not be invited again (player report 2026-12-28)
+        if (team.Members.Count <= 1 || !member.IsBot && team.Members.All(other => other.IsBot))
         {
             foreach (ClientSession last in team.Members.ToList())
             {

@@ -1,0 +1,683 @@
+[
+  {
+    "Key": "i-swept",
+    "Name": "Somebody Has Swept Here",
+    "Kind": "fight",
+    "Twist": "the robbers have had their tracks swept away so thoroughly that the clean strip leads straight to them; the sweeper can be sent to sweep under their boots, and then they come out with nothing in their hands",
+    "Map": 1996811,
+    "Landform": "road between bushes",
+    "Hearsay": "There's a piece of road out there that's cleaner than most kitchens.",
+    "Arrive": "- A look at the ground. - Clean. Days from the nearest door, and somebody has swept here. - And nobody does that for us.",
+    "People": [
+      {
+        "Id": "amos",
+        "Name": "Amos",
+        "Title": "Is Sweeping the Road",
+        "Model": 3201075,
+        "Page": "amos"
+      },
+      {
+        "Id": "m1",
+        "Name": "Man from the Bushes",
+        "Title": "Was Having a Rest",
+        "Model": 3205066,
+        "Page": "men",
+        "When": "men=out"
+      },
+      {
+        "Id": "m2",
+        "Name": "Man from the Bushes",
+        "Title": "Was Having a Rest",
+        "Model": 3205069,
+        "Page": "men",
+        "When": "men=out"
+      },
+      {
+        "Id": "m3",
+        "Name": "Man from the Bushes",
+        "Title": "Was Having a Rest",
+        "Model": 3205048,
+        "Page": "men",
+        "When": "men=out"
+      }
+    ],
+    "Things": {
+      "path": "path",
+      "edge": "edge"
+    },
+    "Talk": [
+      {
+        "Id": "amos",
+        "Who": "amos",
+        "Says": "Good day. - He's sweeping the road with a bunch of twigs. - Don't mind me. I'm only making it nice. - He sweeps over the place where you've just been standing, looks at it, and sweeps it once more.",
+        "Instead": [
+          {
+            "When": "swept-over",
+            "Says": "It's dusty out here, he says. One's never finished."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Who is it for?",
+            "To": "who",
+            "When": "!swept-over"
+          },
+          {
+            "Text": "You've missed a bit. There, under the bushes.",
+            "To": "missed",
+            "When": "swept-edge&!swept-over"
+          },
+          {
+            "Text": "How many people have you swept away here?",
+            "To": "fight",
+            "When": "!swept-over"
+          },
+          {
+            "Text": "We won't spoil it. We'll go round.",
+            "To": "round",
+            "When": "!swept-over"
+          },
+          {
+            "Text": "Go on sweeping.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "who",
+        "Who": "amos",
+        "Says": "For people. The ones who come past. So that they don't see... so that they see how clean it is. - He thinks about what he's just said. - I'm new, he says.",
+        "Answers": [
+          {
+            "Text": "It's very clean.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "path",
+        "Says": "The road, from the big stone to the bushes. All round it there's what's always there: leaves, twigs, the feet of small birds. On the road there's nothing at all. It isn't the kind of nothing that was there before."
+      },
+      {
+        "Id": "edge",
+        "Says": "The clean strip leaves the road, and goes up to the bushes, and in under the first leaves. He's even swept between the roots. Three pairs of boots are standing there, very still. Somebody's dusted them.",
+        "Do": {
+          "Learn": "swept-edge"
+        }
+      },
+      {
+        "Id": "missed",
+        "Who": "amos",
+        "Says": "Where? - He hurries over with his twigs, pushes a branch aside, and sweeps. - Foot, he says. A boot's lifted. He sweeps under it. - The other one. - Then it's quiet. - Oh, he says.",
+        "Do": {
+          "Learn": "swept-missed"
+        },
+        "Answers": [
+          {
+            "Text": "Good day to you in there, too.",
+            "To": "out"
+          },
+          {
+            "Text": "Come out, all three of you!",
+            "To": "fight"
+          }
+        ]
+      },
+      {
+        "Id": "out",
+        "Who": "amos",
+        "Says": "- Three men come out. One of them has a leaf in his beard, and Amos takes it off. - We were only having a rest, says the biggest. - Standing up, says Amos. He can't help it. He likes things to be right. - Nobody's got a hand on his knife, and now it'd look silly to begin.",
+        "Do": {
+          "Learn": "swept-over",
+          "End": "tidy",
+          "Set": {
+            "men": "out"
+          }
+        }
+      },
+      {
+        "Id": "fight",
+        "Who": "amos",
+        "Says": "- He looks round at the bushes. - Now? he asks. - Now! say the bushes.",
+        "Do": {
+          "Fight": "swept"
+        }
+      },
+      {
+        "Id": "won",
+        "Says": "They're sitting in the road, side by side, and they've left marks everywhere. Amos has found his twigs again. He's beginning at the far end.",
+        "Do": {
+          "Learn": "swept-over",
+          "End": "won"
+        }
+      },
+      {
+        "Id": "round",
+        "Says": "You leave the road, and go through the grass in a wide bend. - They're going round! says somebody in the bushes. - Of course they are, says somebody else. I wouldn't tread on it, either.",
+        "Do": {
+          "Learn": "swept-over",
+          "End": "round"
+        }
+      },
+      {
+        "Id": "men",
+        "Says": "- He's looking for somewhere to put his feet. There isn't anywhere that hasn't been swept."
+      }
+    ],
+    "Fights": {
+      "swept": {
+        "Won": "won",
+        "Foes": [
+          {
+            "Name": "Man in the Bushes",
+            "Kin": "Thief",
+            "Model": 3205066,
+            "Place": "foe1",
+            "Level": 0
+          },
+          {
+            "Name": "Man in the Bushes",
+            "Kin": "Thief",
+            "Model": 3205069,
+            "Place": "foe2",
+            "Level": -1
+          },
+          {
+            "Name": "Man in the Bushes",
+            "Kin": "Thief",
+            "Model": 3205048,
+            "Place": "foe3",
+            "Level": -1,
+            "Unless": "swept-missed"
+          }
+        ],
+        "More": [
+          {
+            "Name": "Man in the Bushes",
+            "Kin": "Thief",
+            "Model": 3205069,
+            "Place": "foe4",
+            "Level": -1
+          },
+          {
+            "Name": "Man in the Bushes",
+            "Kin": "Thief",
+            "Model": 3205048,
+            "Place": "foe5",
+            "Level": -1
+          }
+        ]
+      }
+    },
+    "Ends": {
+      "tidy": {
+        "Pay": 100,
+        "Say": "They needed a while to agree on it, but now they really do look after the road. Three of them carry the branches away, and one does the edges. There's a bowl on the big stone, and people put something in."
+      },
+      "won": {
+        "Pay": 100,
+        "Say": "The three have moved on, and one can see exactly where. Amos has stayed. He says he never cared much for the rest of the trade."
+      },
+      "round": {
+        "Pay": 80,
+        "Say": "In the evening you meet somebody who didn't go round. He's got nothing left but his shirt. But he's never been robbed anywhere so clean, he says."
+      }
+    }
+  },
+  {
+    "Key": "i-interpreter",
+    "Name": "He Said More than That",
+    "Kind": "people",
+    "Map": 1996812,
+    "Landform": "river bank",
+    "Hearsay": "There's a woman by the river who knows every stone there. And there's a man who'll tell you what she says. Part of it.",
+    "Arrive": "Good water, and the bank's flat. One could stay here. - A nod towards the two by the nets. - But it's somebody's bank, so somebody has to ask. She does the talking. He says it again.",
+    "People": [
+      {
+        "Id": "jonas",
+        "Name": "Jonas",
+        "Title": "Says It Again",
+        "Model": 3201053,
+        "Page": "jonas"
+      },
+      {
+        "Id": "woman",
+        "Name": "The Woman by the River",
+        "Title": "Mends Nets",
+        "Model": 3201039,
+        "Page": "woman",
+        "Pose": "sit"
+      }
+    ],
+    "Things": {
+      "bank": "bank"
+    },
+    "Talk": [
+      {
+        "Id": "jonas",
+        "Who": "jonas",
+        "Says": "What would you like to know? - He's got the other end of the net over his knees. - I married her daughter, that's how I learned it. Her name's long, and I won't shorten it.",
+        "Instead": [
+          {
+            "When": "talk-over",
+            "Says": "- He's speaking, and she's knotting. From time to time she puts in a word that he's forgotten."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Ask her whether we may sleep by the water.",
+            "To": "ask",
+            "When": "!talk-over"
+          },
+          {
+            "Text": "We'll have a look at the bank.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "woman",
+        "Who": "woman",
+        "Says": "- She looks up from her net, and says something. It sounds friendly, and it's got a question in it. - Whether you've eaten, says Jonas.",
+        "Instead": [
+          {
+            "When": "talk-over",
+            "Says": "- She says good evening. By now you can hear that it is one."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Point at the grass in the branches, and at the bank.",
+            "To": "point",
+            "When": "talk-bank&!talk-over"
+          },
+          {
+            "Text": "Nod, and thank her.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "bank",
+        "Says": "Flat and smooth, and there isn't a plant on it that's older than a year. Further up, at the height of your shoulder, dry grass is hanging in the branches.",
+        "Do": {
+          "Learn": "talk-bank"
+        }
+      },
+      {
+        "Id": "ask",
+        "Who": "woman",
+        "Says": "- She puts the net down. She speaks quietly, and for a long time. Her hand goes up the river, and down it, and stays over the flat bank. Once she laughs. Then she looks at you, and is silent. - No, says Jonas.",
+        "Answers": [
+          {
+            "Text": "She said more than that.",
+            "To": "more"
+          },
+          {
+            "Text": "Then we'll go on.",
+            "To": "go"
+          }
+        ]
+      },
+      {
+        "Id": "more",
+        "Who": "jonas",
+        "Says": "Yes. - He ties a knot. - The last ones asked her whose land this was. She told them for a whole evening. Every stream, and who was born beside it. They wrote it down. I've seen the book. It says: Nobody's. - He pulls the knot tight. - Since then I give people the end, and keep the rest.",
+        "Answers": [
+          {
+            "Text": "We haven't got a book. We've got the evening.",
+            "To": "all"
+          },
+          {
+            "Text": "Then no is no. We'll go on.",
+            "To": "go"
+          }
+        ]
+      },
+      {
+        "Id": "point",
+        "Who": "woman",
+        "Says": "- She doesn't wait for Jonas. She holds her hand up, at the height of her shoulder, and nods. Then she moves along on her log. - I haven't said anything yet, says Jonas. - She says something. - All of it, then, he says.",
+        "Answers": [
+          {
+            "Text": "Sit down beside her.",
+            "To": "all"
+          }
+        ]
+      },
+      {
+        "Id": "all",
+        "Who": "jonas",
+        "Says": "- She begins again, from the beginning. - The bank belongs to the river, says Jonas. It only lends it out. Her brother slept there once, and woke up on the other side, still in his blanket, and very well rested. When the river comes at night, the fish swim over the grass. If one lies above it and keeps still, one can hear it. It sounds like rain that's falling upwards.",
+        "Answers": [
+          {
+            "Text": "And then came the no.",
+            "To": "after"
+          }
+        ]
+      },
+      {
+        "Id": "after",
+        "Who": "jonas",
+        "Says": "Then came the no. - He looks at his knots. - And after it she said that it's dry up there under the trees, and that there's soup. I ought to have said that bit as well.",
+        "Answers": [
+          {
+            "Text": "How does one say good evening?",
+            "To": "evening"
+          }
+        ]
+      },
+      {
+        "Id": "evening",
+        "Who": "woman",
+        "Says": "- She says it. You say it. She puts her hand over her mouth. - It was very good, says Jonas. - She says something. - The first half was very good, he says. The second half's a kind of duck.",
+        "Do": {
+          "Learn": "talk-over",
+          "Heal": 40,
+          "Feel": [
+            {
+              "Effect": "ROAD_RESTED",
+              "Why": "from a night above the river, with the fish in the grass"
+            }
+          ],
+          "End": "evening"
+        }
+      },
+      {
+        "Id": "go",
+        "Who": "jonas",
+        "Says": "- She calls something after you. It's got at least three parts. - Safe journey, says Jonas.",
+        "Do": {
+          "Learn": "talk-over",
+          "End": "go"
+        }
+      }
+    ],
+    "Ends": {
+      "evening": {
+        "Pay": 100,
+        "Say": "In the night the river comes, and fetches the bank. You're lying above it under the trees, and you hear the fish. It does sound like rain falling upwards."
+      },
+      "go": {
+        "Pay": 80,
+        "Say": "In the morning a whole tree comes down the river, with its roots, over the place where you'd wanted to lie. So it was a good no. It would've been nice to know."
+      }
+    }
+  },
+  {
+    "Key": "i-ring",
+    "Name": "The Tree Has Grown Round It",
+    "Kind": "find",
+    "Map": 1996813,
+    "Landform": "old shore",
+    "Hearsay": "There's a tree with a piece of iron in it. Some say the iron was there first. That can't be right, but they say it very firmly.",
+    "Arrive": "Go and have a look, if you like. I'll stay with the animals. - There's somebody hanging in that tree. - A hand goes up against the light. - No. Something.",
+    "People": [],
+    "Things": {
+      "ring": "ring",
+      "rope": "rope",
+      "ground": "ground"
+    },
+    "Talk": [
+      {
+        "Id": "ring",
+        "Says": "An iron ring as thick as a thumb, the kind one ties ships to. The tree's grown round it, like a mouth round a spoon. The water's two hundred steps away now, and there are bushes in between."
+      },
+      {
+        "Id": "ground",
+        "Says": "Under the ropes the earth's worn down into a hollow, long and smooth, like the inside of a boat. At both ends there are marks of heels. Small ones, mostly. And one or two large ones, very deep.",
+        "Do": {
+          "Learn": "ring-swing"
+        }
+      },
+      {
+        "Id": "rope",
+        "Says": "Two new ropes, and a board between them, polished, and not with a cloth. Beside the knots in the ring there's an older end, grey and hard. Behind that there's another, half in the bark, and behind that one a third that the tree's nearly finished with. Somebody renews it, and somebody else did before that.",
+        "Instead": [
+          {
+            "When": "ring-over",
+            "Says": "The board's still moving a little."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Sit down on it. Only for a moment.",
+            "To": "swing",
+            "When": "ring-swing&!ring-over"
+          },
+          {
+            "Text": "Look after the knots first.",
+            "To": "knots",
+            "Else": "crooked",
+            "Check": {
+              "Skills": [
+                "SKILL_NAVIGATE",
+                "SKILL_SEWING"
+              ],
+              "Help": [
+                {
+                  "When": "ring-swing",
+                  "Add": 10,
+                  "Say": "You know what it has to carry"
+                }
+              ]
+            },
+            "When": "!ring-over"
+          },
+          {
+            "Text": "Leave it for those it belongs to.",
+            "To": "go",
+            "When": "!ring-over"
+          },
+          {
+            "Text": "Look round a little.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "swing",
+        "Says": "You push off. The branch creaks. At the very top, for as long as a breath, you can see over the bushes: the water, quite near, with the light on it, and a sail. Then it's gone again. One has to look a second time, to be sure.",
+        "Do": {
+          "Learn": "ring-over",
+          "Feel": [
+            {
+              "Effect": "ROAD_LIGHT",
+              "Why": "from a board on two ropes, just above the bushes"
+            }
+          ],
+          "End": "swing"
+        }
+      },
+      {
+        "Id": "knots",
+        "Says": "One strand's worn through. You cut it off, splice it, and pull the knot tight, till it sits the way the old ones sit. After that it has to be tested. Twice. One ought to be thorough.",
+        "Do": {
+          "Learn": "ring-over",
+          "End": "knots"
+        }
+      },
+      {
+        "Id": "crooked",
+        "Says": "You cut, and splice, and pull. Now it holds, and on the left the board hangs a hand lower than on the right. You sit down on it to test it, and it doesn't go forwards. It goes round.",
+        "Do": {
+          "Learn": "ring-over",
+          "End": "crooked"
+        }
+      },
+      {
+        "Id": "go",
+        "Says": "You're hardly back on the road when it begins to creak behind you. Somebody's been waiting in the bushes, for quite some time, and very politely.",
+        "Do": {
+          "Learn": "ring-over",
+          "End": "go"
+        }
+      }
+    ],
+    "Ends": {
+      "swing": {
+        "Pay": 100,
+        "Say": "Behind you somebody claps in the bushes. Then there are feet, running off in several directions, and a good deal of giggling."
+      },
+      "knots": {
+        "Pay": 100,
+        "Say": "Next year there'll be a new rope in the ring. But they'll leave a short end of yours beside it, so that the tree's got something to do."
+      },
+      "crooked": {
+        "Pay": 60,
+        "Say": "There are several swings in the country, people say, but only one that goes round. Children walk half a day for it. Nobody's allowed to mend it."
+      },
+      "go": {
+        "Pay": 80,
+        "Say": "In the evening somebody asks what the ring was for. For a ship, you say. Nobody at the fire believes you."
+      }
+    }
+  },
+  {
+    "Key": "i-story",
+    "Name": "One Leaves a Story",
+    "Kind": "rest",
+    "Map": 1996814,
+    "Landform": "house by the road",
+    "Hearsay": "There's a house where one can sleep, and it doesn't cost any silver. It does cost something.",
+    "Arrive": "He doesn't take silver. He takes something else, and one can't buy it at the market. - A small cough. - I've used all mine up here. This time it's your turn.",
+    "People": [
+      {
+        "Id": "barnaby",
+        "Name": "Barnaby",
+        "Title": "Keeps the House",
+        "Model": 3201059,
+        "Page": "barnaby"
+      }
+    ],
+    "Things": {
+      "bench": "bench"
+    },
+    "Talk": [
+      {
+        "Id": "barnaby",
+        "Who": "barnaby",
+        "Says": "Come in, the soup's nearly there. Silver? What would I buy with it out here? - He moves the pot. - One leaves a story. And one gets the one that the last guest left. She went this morning, so it's quite fresh.",
+        "Instead": [
+          {
+            "When": "story-over",
+            "Says": "He's moving his lips. He's practising yours."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Then let's have it.",
+            "To": "axe",
+            "When": "!story-over"
+          },
+          {
+            "Text": "We don't know any stories.",
+            "To": "none",
+            "When": "!story-over"
+          },
+          {
+            "Text": "We'll warm our hands first.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "none",
+        "Who": "barnaby",
+        "Says": "They all say that. - He puts a bowl in front of you. - Eat first. It usually lies under the soup.",
+        "Do": {
+          "Heal": 20
+        },
+        "Answers": [
+          {
+            "Text": "And the one from this morning?",
+            "To": "axe"
+          }
+        ]
+      },
+      {
+        "Id": "bench",
+        "Says": "A bench by the fire, long enough for six. One place is still warm."
+      },
+      {
+        "Id": "axe",
+        "Who": "barnaby",
+        "Says": "A woman lent her neighbour an axe. He broke the handle, and brought it back with a new one. The next winter she lent it to him again, and he broke the blade, and brought it back with a new one. Since then they'd argued about whose axe it was. Every evening, over the fence, for thirty years. When he died she laid it in his grave with him. - He stirs the soup. - And in the night she went and fetched it out again, because it was cold, and because he'd have said that it was hers.",
+        "Answers": [
+          {
+            "Text": "And whose was it?",
+            "To": "whose"
+          }
+        ]
+      },
+      {
+        "Id": "whose",
+        "Who": "barnaby",
+        "Says": "That's where she got up, and went to bed. - He looks into the pot. - I've been thinking about it all day. - He looks up, and is visibly better. - Now you've got it.",
+        "Answers": [
+          {
+            "Text": "We'll tell you one that's true.",
+            "To": "true"
+          },
+          {
+            "Text": "We'll tell you one that we've just made up.",
+            "To": "made"
+          }
+        ]
+      },
+      {
+        "Id": "true",
+        "Who": "barnaby",
+        "Says": "- You tell it the way it was. He listens to the end, and doesn't put any wood on, so as not to disturb it. - Nobody's going to believe that, he says kindly. I'll have to put a dog in.",
+        "Do": {
+          "Learn": "story-over",
+          "Heal": 60,
+          "Feel": [
+            {
+              "Effect": "ROAD_RESTED",
+              "Why": "from a night in Barnaby's house, and an axe to think about"
+            }
+          ],
+          "End": "true"
+        }
+      },
+      {
+        "Id": "made",
+        "Who": "barnaby",
+        "Says": "- You tell it, and you're surprised yourself at how it goes on. He nods the whole time. - Yes, he says at the end. I know him. He's slept here.",
+        "Do": {
+          "Learn": "story-over",
+          "Heal": 60,
+          "Feel": [
+            {
+              "Effect": "ROAD_RESTED",
+              "Why": "from a night in Barnaby's house, and an axe to think about"
+            }
+          ],
+          "End": "made"
+        }
+      }
+    ],
+    "Ends": {
+      "true": {
+        "Pay": 100,
+        "Say": "Far away from here, at another fire, somebody tells it to you. There's a dog in it by now, and the dog does everything that you did."
+      },
+      "made": {
+        "Pay": 100,
+        "Say": "Far away from here somebody shows you the house where it happened. He knew the family well, he says. You take your hat off, to be on the safe side."
+      }
+    }
+  },
+  {
+    "Key": "i-root",
+    "Name": "Under the Root",
+    "Kind": "camp",
+    "Map": 1996815,
+    "Landform": "fallen giant",
+    "Hearsay": "A tree has come down there, so big that people still say \"by the tree\", although it's lying. It's dry underneath.",
+    "Arrive": "We'll stay here. When it fell, one could hear it a day's march away, and several people thought it was meant for them. - A pat on the root. - It's been very quiet since. The fire goes where the black patch is.",
+    "People": [],
+    "Talk": []
+  }
+]

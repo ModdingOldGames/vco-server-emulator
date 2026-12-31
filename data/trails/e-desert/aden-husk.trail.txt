@@ -1,0 +1,429 @@
+# Aden 12: green terraces with small coffee trees, wall above wall, up into a cloud; below them a fire with a pot and mats beside a straw roof
+use ../pieces.txt
+use pieces.txt
+trail 1993112 aden-husk
+title The Terraces under the Cloud
+size 56 56
+seed 8684
+climate north-africa
+hour 7.6
+haze 0.5
+shadow 0.82
+tint tint=0.9,0.95,0.92
+music 1006_1.ogg
+sound SE4055 0 6 40
+hills 0.42 15
+far 34
+level 0 5 12 soft=5
+layer turf SCENE/ylsd011.bmp metres=5 tint=0.95,1.0,0.66
+layer gravel SCENE/di01.bmp metres=4 patch=8,0.3
+layer earth SCENE/JQ005.bmp metres=2.6 patch=9,0.2
+layer path SCENE/di01.bmp metres=3
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.75,1.15 side=yes
+path 3.2 : -3 -44 | -2 -24 | -1 -12 | 0 -2
+set terraces 1 10.4 turn=0
+  box SCENE/JQ004.bmp 0 -0.6 0 22 1.4 0.5 rough=0.05 metres=1.8 tint=1.0,0.84,0.66
+  box SCENE/JQ005.bmp 0 0.5 1.5 22 0.28 3 rough=0.02 metres=2 tint=1.0,0.76,0.56 block=no
+  box SCENE/JQ004.bmp 0.6 0.2 3 23 1.6 0.5 rough=0.05 metres=1.8 tint=1.0,0.84,0.66
+  box SCENE/JQ005.bmp 0.6 1.5 4.5 23 0.28 3 rough=0.02 metres=2 tint=1.0,0.76,0.56 block=no
+  box SCENE/JQ004.bmp 0 1.2 6 24 1.7 0.5 rough=0.05 metres=1.8 tint=1.0,0.84,0.66
+  box SCENE/JQ005.bmp 0 2.6 7.5 24 0.28 3 rough=0.02 metres=2 tint=1.0,0.76,0.56 block=no
+  box SCENE/JQ004.bmp -0.4 2.3 9 25 1.8 0.5 rough=0.05 metres=1.8 tint=1.0,0.84,0.66
+  box SCENE/JQ005.bmp -0.4 3.8 10.7 25 0.28 3.4 rough=0.02 metres=2 tint=1.0,0.76,0.56 block=no
+  box SCENE/JQ005.bmp -9.51 1.52 1.356 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -9.721 1.717 1.721 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -10.141 1.846 1.719 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -10.349 1.761 1.353 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -10.135 1.699 0.991 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -9.714 1.456 0.996 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -7.774 1.851 1.951 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -8.253 1.997 1.973 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -8.51 1.901 1.569 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -8.287 1.83 1.145 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -7.808 1.553 1.127 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -7.555 1.554 1.533 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -6.418 2.096 1.774 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -6.717 1.992 1.353 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -6.5 1.915 0.884 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -5.985 1.617 0.838 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -5.69 1.618 1.263 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -5.911 1.818 1.73 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -5.074 1.932 1.615 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -4.89 1.859 1.159 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -4.403 1.575 1.092 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -4.102 1.576 1.481 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -4.29 1.766 1.936 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -4.778 1.581 1.999 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -3.259 1.817 1.339 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -2.794 1.544 1.251 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -2.486 1.545 1.611 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -2.645 1.728 2.057 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -3.111 1.55 2.141 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -3.416 1.883 1.779 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -1.38 1.424 1.004 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -1.104 1.425 1.295 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -1.219 1.58 1.68 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -1.611 1.429 1.771 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -1.884 1.712 1.477 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -1.766 1.578 1.093 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 0.592 1.425 1.487 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 0.496 1.581 1.877 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 0.109 1.429 1.988 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -0.179 1.712 1.707 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -0.08 1.578 1.318 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 0.308 1.803 1.211 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 2.408 1.68 1.609 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 1.982 1.51 1.755 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 1.644 1.827 1.458 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 1.734 1.677 1.017 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 2.161 1.929 0.875 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 2.497 2.029 1.175 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 3.553 1.432 1.827 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 3.237 1.715 1.576 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 3.297 1.581 1.177 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 3.673 1.807 1.031 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 3.987 1.896 1.285 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 3.923 1.791 1.683 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 5.162 1.924 1.853 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 5.211 1.761 1.365 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 5.659 2.035 1.164 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 6.055 2.144 1.453 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 6.002 2.016 1.941 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 5.553 1.938 2.138 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 6.791 1.676 1.265 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 7.192 1.927 1.062 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 7.568 2.026 1.308 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 7.541 1.91 1.756 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 7.139 1.838 1.957 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 6.765 1.614 1.707 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 9.105 2.109 0.835 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 9.553 2.224 1.097 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 9.549 2.089 1.616 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 9.096 2.006 1.87 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 8.651 1.748 1.604 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 8.66 1.696 1.085 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -10.273 2.872 4.144 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -9.797 3.001 4.263 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -9.664 3.095 4.735 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -10.008 3.137 5.086 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -10.482 2.587 4.962 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -10.612 2.914 4.489 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -7.964 2.895 4.263 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -7.82 2.982 4.689 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -8.118 3.02 5.025 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -8.558 2.516 4.933 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -8.698 2.816 4.506 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -8.397 2.743 4.173 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -6.01 3.172 4.613 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -6.335 3.216 5.018 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -6.847 2.635 4.938 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -7.033 2.98 4.454 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -6.705 2.896 4.052 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -6.193 2.811 4.136 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -5.012 3.294 5.031 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -5.555 2.682 4.974 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -5.776 3.045 4.475 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -5.453 2.957 4.035 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -4.91 2.867 4.096 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -4.694 3.191 4.598 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -3.489 2.627 5.138 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -3.72 2.969 4.679 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -3.437 2.885 4.25 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -2.924 2.801 4.283 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -2.697 3.105 4.744 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -2.984 3.003 5.17 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -2.303 2.922 4.45 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -2.051 2.842 4.025 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -1.557 2.761 4.031 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -1.317 3.053 4.463 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -1.572 2.955 4.886 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -2.066 3.087 4.876 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -0.212 2.705 4.398 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 0.22 2.634 4.382 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 0.449 2.89 4.749 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 0.244 2.804 5.13 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -0.188 2.92 5.143 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -0.414 2.475 4.774 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 1.708 2.609 4.259 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 1.948 2.858 4.604 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 1.768 2.774 4.984 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 1.349 2.886 5.017 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 1.112 2.454 4.67 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 1.295 2.604 4.292 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 4.023 3.009 4.665 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 3.841 2.913 5.106 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 3.367 3.041 5.168 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 3.079 2.55 4.787 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 3.265 2.72 4.348 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 3.739 2.84 4.291 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 5.43 2.993 4.793 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 4.928 3.13 4.883 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 4.6 2.605 4.493 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 4.775 2.786 4.014 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 5.278 2.915 3.928 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 5.603 3.132 4.321 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 6.738 3.194 5.262 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 6.374 2.645 4.871 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 6.532 2.835 4.361 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 7.053 2.969 4.244 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 7.414 3.196 4.638 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 7.251 3.244 5.147 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 8.191 2.663 4.86 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 8.326 2.856 4.333 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 8.851 2.993 4.188 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 9.238 3.225 4.571 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 9.098 3.273 5.097 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 8.572 2.74 5.238 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -11.047 4.172 7.986 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -11.063 3.807 7.477 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -10.629 3.961 7.209 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -10.181 3.734 7.452 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -10.169 4.123 7.962 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -10.605 3.941 8.226 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -9.323 3.852 7.177 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -8.884 4.013 6.874 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -8.402 3.776 7.105 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -8.363 4.183 7.637 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -8.805 3.993 7.936 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -9.284 4.11 7.702 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -7.294 4.036 6.871 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -6.792 3.794 7.081 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -6.724 4.209 7.621 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -7.159 4.015 7.948 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -7.66 4.134 7.734 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -7.722 4.29 7.193 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -5.222 3.553 7.462 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -5.152 3.862 7.861 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -5.463 3.717 8.121 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -5.843 3.806 7.98 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -5.91 3.922 7.58 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -5.596 3.73 7.323 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -3.393 4.068 7.8 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -3.751 3.894 8.131 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -4.217 4.001 7.984 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -4.321 4.141 7.508 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -3.96 3.909 7.18 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -3.496 3.749 7.33 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -1.928 3.851 8.06 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -2.381 3.954 7.942 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -2.504 4.087 7.49 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -2.173 3.865 7.159 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -1.722 3.712 7.281 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -1.603 3.896 7.733 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -0.98 3.906 8.124 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -1.119 4.033 7.699 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -0.819 3.821 7.367 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -0.381 3.675 7.462 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -0.246 3.851 7.888 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -0.549 3.652 8.218 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 0.488 4.228 7.502 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 0.817 3.98 7.098 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 1.331 3.81 7.183 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 1.513 4.015 7.671 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 1.18 3.784 8.072 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 0.667 4.235 7.983 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 2.522 3.927 7.207 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 3.015 3.764 7.264 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 3.211 3.959 7.719 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 2.914 3.739 8.116 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 2.421 4.169 8.056 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 2.229 3.684 7.599 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 4.784 3.826 7.085 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 5.018 4.034 7.56 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 4.722 3.799 7.999 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 4.194 4.258 7.961 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 3.964 3.739 7.484 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 4.264 4.267 7.048 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 6.78 3.748 7.789 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 6.572 3.57 8.133 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 6.17 3.918 8.125 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 5.978 3.525 7.772 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 6.189 3.925 7.43 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 6.59 3.68 7.442 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 8.06 3.649 7.85 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 7.614 4.036 7.863 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 7.382 3.599 7.483 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 7.596 4.043 7.092 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 8.042 3.772 7.083 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 8.271 3.594 7.465 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 9.212 4.119 8.11 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 8.943 3.652 7.716 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 9.151 4.127 7.287 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 9.627 3.836 7.253 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 9.892 3.646 7.65 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 9.681 3.887 8.077 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -10.595 5.201 11.203 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -11.099 5.49 11.365 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -11.49 5.412 11.009 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -11.375 5.217 10.492 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -10.87 5.139 10.334 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -10.482 5.152 10.694 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -9.752 5.143 11.001 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -10.062 5.084 10.746 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -9.995 4.935 10.349 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -9.618 4.876 10.211 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -9.31 4.886 10.469 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -9.38 5.139 10.864 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -7.982 5.197 11.022 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -7.93 5.033 10.58 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -7.52 4.967 10.405 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -7.164 4.978 10.674 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -7.22 5.258 11.116 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -7.632 5.135 11.287 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -6.362 5.101 10.731 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -5.933 5.031 10.522 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -5.538 5.043 10.79 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -5.575 5.343 11.266 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -6.005 5.211 11.471 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -6.398 4.997 11.2 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -4.21 5.14 10.16 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -3.757 5.153 10.435 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -3.771 5.486 10.965 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -4.238 5.34 11.216 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -4.688 5.101 10.937 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -4.669 5.415 10.407 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -2.055 5.176 10.617 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -2.043 5.516 11.158 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -2.505 5.367 11.438 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -2.978 5.123 11.176 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -2.987 5.444 10.635 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -2.522 5.538 10.359 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -0.63 5.186 10.797 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -0.977 5.071 11.032 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -1.353 4.882 10.847 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -1.381 5.13 10.429 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -1.031 5.203 10.197 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp -0.656 5.121 10.385 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 0.877 5.305 11.239 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 0.403 5.073 11.036 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 0.344 5.378 10.524 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 0.759 5.468 10.218 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 1.231 5.367 10.425 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 1.286 5.358 10.938 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 2.134 4.896 11.222 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 2.064 5.149 10.801 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 2.394 5.223 10.531 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 2.792 5.14 10.683 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 2.859 5.133 11.104 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 2.527 5.106 11.372 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 3.493 5.246 10.668 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 3.837 5.327 10.357 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 4.279 5.236 10.5 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 4.374 5.228 10.954 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 4.027 5.199 11.263 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 3.587 5.314 11.116 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 5.964 5.175 10.258 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 6.358 5.095 10.365 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 6.462 5.088 10.76 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 6.171 5.062 11.047 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 5.777 5.164 10.937 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 5.677 4.844 10.541 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 7.885 5.336 10.403 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 8.037 5.328 10.883 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 7.696 5.297 11.253 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 7.205 5.422 11.142 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 7.057 5.028 10.661 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 7.401 5.008 10.293 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 9.46 5.216 10.838 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 9.166 5.187 11.191 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 8.714 5.301 11.112 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 8.557 4.942 10.68 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 8.854 4.923 10.33 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+  box SCENE/JQ005.bmp 9.305 4.944 10.412 0.055 0.055 0.055 tint=0.95,0.22,0.14 block=no
+end
+prop leafy -8.929 11.756 turn=0 scale=0.098 up=0.75 block=no tint=0.75,0.95,0.6
+prop leafy -7.032 11.949 turn=67 scale=0.111 up=0.75 block=no tint=0.85,1.0,0.65
+prop leafy -5.203 11.705 turn=134 scale=0.12 up=0.75 block=no tint=0.7,0.88,0.58
+prop leafy -3.588 11.946 turn=201 scale=0.114 up=0.75 block=no tint=0.75,0.95,0.6
+prop leafy -1.951 12.097 turn=268 scale=0.11 up=0.75 block=no tint=0.85,1.0,0.65
+prop leafy -0.494 11.788 turn=335 scale=0.094 up=0.75 block=no tint=0.7,0.88,0.58
+prop leafy 1.207 11.999 turn=42 scale=0.094 up=0.75 block=no tint=0.75,0.95,0.6
+prop leafy 3.07 11.715 turn=109 scale=0.105 up=0.75 block=no tint=0.85,1.0,0.65
+prop leafy 4.611 11.829 turn=176 scale=0.094 up=0.75 block=no tint=0.7,0.88,0.58
+prop leafy 6.608 12.051 turn=243 scale=0.114 up=0.75 block=no tint=0.75,0.95,0.6
+prop leafy 8.167 11.909 turn=310 scale=0.105 up=0.75 block=no tint=0.85,1.0,0.65
+prop leafy 10.103 11.752 turn=17 scale=0.121 up=0.75 block=no tint=0.7,0.88,0.58
+prop leafy -9.138 15.014 turn=59 scale=0.114 up=1.75 block=no tint=0.7,0.88,0.58
+prop leafy -7.259 14.999 turn=126 scale=0.105 up=1.75 block=no tint=0.75,0.95,0.6
+prop leafy -5.522 14.936 turn=193 scale=0.121 up=1.75 block=no tint=0.85,1.0,0.65
+prop leafy -4.235 14.934 turn=260 scale=0.127 up=1.75 block=no tint=0.7,0.88,0.58
+prop leafy -2.208 15.109 turn=327 scale=0.12 up=1.75 block=no tint=0.75,0.95,0.6
+prop leafy -0.81 14.855 turn=34 scale=0.115 up=1.75 block=no tint=0.85,1.0,0.65
+prop leafy 1.018 15.163 turn=101 scale=0.101 up=1.75 block=no tint=0.7,0.88,0.58
+prop leafy 2.53 15.039 turn=168 scale=0.098 up=1.75 block=no tint=0.75,0.95,0.6
+prop leafy 4.551 15.128 turn=235 scale=0.111 up=1.75 block=no tint=0.85,1.0,0.65
+prop leafy 6.101 14.805 turn=302 scale=0.119 up=1.75 block=no tint=0.7,0.88,0.58
+prop leafy 7.893 15.152 turn=9 scale=0.124 up=1.75 block=no tint=0.75,0.95,0.6
+prop leafy 9.714 15.113 turn=76 scale=0.127 up=1.75 block=no tint=0.85,1.0,0.65
+prop leafy -9.615 18.117 turn=118 scale=0.119 up=2.85 block=no tint=0.85,1.0,0.65
+prop leafy -7.842 17.805 turn=185 scale=0.124 up=2.85 block=no tint=0.7,0.88,0.58
+prop leafy -6.224 17.809 turn=252 scale=0.127 up=2.85 block=no tint=0.75,0.95,0.6
+prop leafy -4.531 18.122 turn=319 scale=0.094 up=2.85 block=no tint=0.85,1.0,0.65
+prop leafy -2.858 18.056 turn=26 scale=0.114 up=2.85 block=no tint=0.7,0.88,0.58
+prop leafy -1.053 18.01 turn=93 scale=0.109 up=2.85 block=no tint=0.75,0.95,0.6
+prop leafy 0.318 18.192 turn=160 scale=0.104 up=2.85 block=no tint=0.85,1.0,0.65
+prop leafy 2.001 17.984 turn=227 scale=0.121 up=2.85 block=no tint=0.7,0.88,0.58
+prop leafy 3.72 18.061 turn=294 scale=0.115 up=2.85 block=no tint=0.75,0.95,0.6
+prop leafy 5.491 17.924 turn=1 scale=0.123 up=2.85 block=no tint=0.85,1.0,0.65
+prop leafy 7.379 18.182 turn=68 scale=0.094 up=2.85 block=no tint=0.7,0.88,0.58
+prop leafy 8.826 17.872 turn=135 scale=0.104 up=2.85 block=no tint=0.75,0.95,0.6
+prop leafy 10.417 18.081 turn=202 scale=0.111 up=2.85 block=no tint=0.85,1.0,0.65
+prop leafy -9.987 21.249 turn=177 scale=0.123 up=4.05 block=no tint=0.75,0.95,0.6
+prop leafy -8.686 21.005 turn=244 scale=0.094 up=4.05 block=no tint=0.85,1.0,0.65
+prop leafy -6.574 21.246 turn=311 scale=0.104 up=4.05 block=no tint=0.7,0.88,0.58
+prop leafy -4.967 21.397 turn=18 scale=0.111 up=4.05 block=no tint=0.75,0.95,0.6
+prop leafy -3.222 21.088 turn=85 scale=0.123 up=4.05 block=no tint=0.85,1.0,0.65
+prop leafy -1.516 21.299 turn=152 scale=0.126 up=4.05 block=no tint=0.7,0.88,0.58
+prop leafy -0.006 21.015 turn=219 scale=0.098 up=4.05 block=no tint=0.75,0.95,0.6
+prop leafy 1.816 21.129 turn=286 scale=0.12 up=4.05 block=no tint=0.85,1.0,0.65
+prop leafy 3.462 21.351 turn=353 scale=0.099 up=4.05 block=no tint=0.7,0.88,0.58
+prop leafy 4.934 21.209 turn=60 scale=0.108 up=4.05 block=no tint=0.75,0.95,0.6
+prop leafy 7.069 21.052 turn=127 scale=0.095 up=4.05 block=no tint=0.85,1.0,0.65
+prop leafy 8.547 21.174 turn=194 scale=0.117 up=4.05 block=no tint=0.7,0.88,0.58
+prop leafy 10.008 21.161 turn=261 scale=0.107 up=4.05 block=no tint=0.75,0.95,0.6
+set roof -5 7.4 turn=12
+  box SCENE/ays030.bmp -1.8 -0.1 -1.2 0.1 2.5 0.1 metres=1 tint=1.1,0.9,0.68 block=no
+  box SCENE/ays030.bmp 1.8 -0.1 -1.2 0.1 2.5 0.1 metres=1 tint=1.1,0.9,0.68 block=no
+  box SCENE/ays030.bmp -1.8 -0.1 1.2 0.1 2.05 0.1 metres=1 tint=1.1,0.9,0.68 block=no
+  box SCENE/ays030.bmp 1.8 -0.1 1.2 0.1 2.05 0.1 metres=1 tint=1.1,0.9,0.68 block=no
+  box SCENE/ays004.bmp -1.55 2.155 0 0.5 0.04 2.737 turn=0 lean=9.462 metres=1 tint=0.72,0.6,0.4 block=no
+  box SCENE/ays004.bmp -1.05 2.155 0 0.5 0.04 2.737 turn=0 lean=9.462 metres=1 tint=0.8,0.68,0.46 block=no
+  box SCENE/ays004.bmp -0.55 2.155 0 0.5 0.04 2.737 turn=0 lean=9.462 metres=1 tint=0.72,0.6,0.4 block=no
+  box SCENE/ays004.bmp -0.05 2.155 0 0.5 0.04 2.737 turn=0 lean=9.462 metres=1 tint=0.8,0.68,0.46 block=no
+  box SCENE/ays004.bmp 0.45 2.155 0 0.5 0.04 2.737 turn=0 lean=9.462 metres=1 tint=0.72,0.6,0.4 block=no
+  box SCENE/ays004.bmp 0.95 2.155 0 0.5 0.04 2.737 turn=0 lean=9.462 metres=1 tint=0.8,0.68,0.46 block=no
+  box SCENE/ays004.bmp 1.45 2.155 0 0.5 0.04 2.737 turn=0 lean=9.462 metres=1 tint=0.72,0.6,0.4 block=no
+  box SCENE/br016.bmp 0 0 -0.2 3 0.05 2 metres=0.8 tint=1.1,0.9,0.62 block=no
+  lathe SCENE/assd004.bmp 1.1 0 0.6 sides=9 metres=0.8 tint=0.62,0.42,0.3 block=no : 0.288 0 | 0.378 0.252 | 0.324 0.54 | 0.117 0.738 | 0.162 0.828 | 0 0.81
+end
+set fire -1.4 6.4 turn=0
+  lathe SCENE/JQ008.bmp 0.5 -0.05 0 sides=7 rough=0.14 metres=0.7 tint=0.5,0.43,0.38 block=no : 0.2 0 | 0.17 0.2 | 0 0.28
+  lathe SCENE/JQ008.bmp 0.312 -0.05 0.391 sides=7 rough=0.14 metres=0.7 tint=0.5,0.43,0.38 block=no : 0.2 0 | 0.17 0.2 | 0 0.28
+  lathe SCENE/JQ008.bmp -0.111 -0.05 0.488 sides=7 rough=0.14 metres=0.7 tint=0.5,0.43,0.38 block=no : 0.2 0 | 0.17 0.2 | 0 0.28
+  lathe SCENE/JQ008.bmp -0.45 -0.05 0.218 sides=7 rough=0.14 metres=0.7 tint=0.5,0.43,0.38 block=no : 0.2 0 | 0.17 0.2 | 0 0.28
+  lathe SCENE/JQ008.bmp -0.451 -0.05 -0.216 sides=7 rough=0.14 metres=0.7 tint=0.5,0.43,0.38 block=no : 0.2 0 | 0.17 0.2 | 0 0.28
+  lathe SCENE/JQ008.bmp -0.112 -0.05 -0.487 sides=7 rough=0.14 metres=0.7 tint=0.5,0.43,0.38 block=no : 0.2 0 | 0.17 0.2 | 0 0.28
+  lathe SCENE/JQ008.bmp 0.311 -0.05 -0.392 sides=7 rough=0.14 metres=0.7 tint=0.5,0.43,0.38 block=no : 0.2 0 | 0.17 0.2 | 0 0.28
+  lathe SCENE/JQ009.bmp 0 0.174 0 sides=14 metres=1 tint=0.3,0.26,0.24 block=no : 0.186 0 | 0.384 0.112 | 0.434 0.31 | 0.372 0.484 | 0.422 0.521 | 0.372 0.521 | 0.335 0.434 | 0 0.434
+  lathe SCENE/JQ005.bmp 0 0.62 0 sides=12 metres=0.6 tint=0.7,0.4,0.22 block=no : 0.3 0 | 0 0.02
+  lamp flames 0 0.04 0 0.28 0.7
+  lamp fire 0 0.6 0 6 0.8
+  lamp smoke 0 0.8 0 1.2 0.4
+  lathe SCENE/assd004.bmp 0.9 0 0.2 sides=10 metres=0.6 tint=0.95,0.66,0.46 block=no : 0.045 0 | 0.1 0.07 | 0.09 0.07 | 0.04 0.03 | 0 0.03
+  lathe SCENE/assd004.bmp 1.1 0 -0.1 sides=10 metres=0.6 tint=0.95,0.66,0.46 block=no : 0.045 0 | 0.1 0.07 | 0.09 0.07 | 0.04 0.03 | 0 0.03
+  lathe SCENE/assd004.bmp 0.8 0 -0.3 sides=10 metres=0.6 tint=0.95,0.66,0.46 block=no : 0.045 0 | 0.1 0.07 | 0.09 0.07 | 0.04 0.03 | 0 0.03
+end
+set mats 0.6 5.2 turn=20
+  box SCENE/026/001/y002.bmp 0 0 0 2 0.05 1.2 metres=0.9 tint=0.68,0.3,0.26 block=no
+end
+grass 4 2 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,earth,cliff,gravel patch=6,0.6 tint=1.05,0.98,0.7
+rocks SCENE/JQ008.bmp 30 0.2 1 0 0 30 keep=1.2 metres=1.6 tint=0.95,0.82,0.68
+scatter broom,shrub 18 0 0 30 beyond=13 keep=3 apart=2.4 size=0.4,0.9 tint=0.95,0.95,0.75
+scatter leafy 10 0 0 40 beyond=18 keep=4 apart=6 size=0.22,0.36 tint=0.9,0.95,0.75
+scatter acacia 5 0 0 46 beyond=22 keep=5 apart=9 size=0.22,0.34
+place entrance -2 -23 5
+place packmaster -4.6 -11 35
+place fatima -.2 4.8 195
+place nuh 4 7 210
+thing pot -2.4 5.2 .9 kind=look
+thing trees 2 8.9 1.1 kind=look

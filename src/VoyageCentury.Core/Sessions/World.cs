@@ -14,7 +14,26 @@ public sealed class MonsterState
     public float X { get; set; }
     public float Z { get; set; }
     public bool Fled { get; set; }
-    public ClientSession? Target { get; set; }
+    private ClientSession? _target;
+    public ClientSession? Target
+    {
+        get => _target;
+        set
+        {
+            if (value != null && value != _target) (ReachedAt, TrailAt, Owed) = (GameClock.TickCount64, 0, 0f);
+            _target = value;
+        }
+    }
+
+    /// <summary>When it last was at its target, was struck by him or set on him (World.Follow.cs).</summary>
+    public long ReachedAt { get; set; }
+    /// <summary>The corners of the way it follows, and when it may look for another one (World.Follow.cs).</summary>
+    public List<(float X, float Z)>? Way { get; set; }
+    public long NextWayAt { get; set; }
+    /// <summary>The point of its target's trail it goes for; older ones it has passed (World.Follow.cs). 0 = none yet.</summary>
+    public long TrailAt { get; set; }
+    /// <summary>Metres it lost at corners and makes up on its next legs (World.Follow.cs).</summary>
+    public float Owed { get; set; }
 
     /// <summary>The monster fights the pet of <see cref="Target"/> (the pet struck it first, docs/pets.md).</summary>
     public bool TargetsPet { get; set; }
@@ -125,6 +144,11 @@ public sealed class ServerContext
     public ItemModelFallbacks ItemModels => _itemModels ??= ItemModelFallbacks.Load(Settings.Resolve(Path.Combine("data", "game", ItemModelFallbacks.File)));
 
     private ItemModelFallbacks? _itemModels;
+
+    /// <summary>The numbers achievements count (docs/design/achievements.md).</summary>
+    public AchievementMeasures Achievements => _achievements ??= new AchievementMeasures(Data, Settings);
+
+    private AchievementMeasures? _achievements;
 }
 
 public sealed partial class World
@@ -145,6 +169,9 @@ public sealed partial class World
     public World(ServerContext context) => _context = context;
 
     public object Sync { get; } = new();
+
+    /// <summary>Who holds <see cref="Sync"/> and for how long (the health line once a minute).</summary>
+    public WorldHealth Health { get; } = new();
 
     /// <summary>Port market pressure (supply and demand) shared by all players.</summary>
     public MarketState Market { get; } = new();
@@ -173,8 +200,9 @@ public sealed partial class World
     public MonsterState Monster(MonsterDefinition definition, int copy = 0)
     {
         if (!_monsters.TryGetValue((definition.Id, copy), out MonsterState? state))
-            _monsters[(definition.Id, copy)] = state = new MonsterState { Hp = definition.Hp, X = definition.X, Z = definition.Z, Heading = definition.Facing, Dead = definition.SummonedBy.Length > 0 ||
-                (definition.Scene == InstanceDirectory.Vault && InstanceDirectory.Of(_context).Copy(copy)?.Definition.Key == "hurricane") };
+            _monsters[(definition.Id, copy)] = state = new MonsterState { Hp = definition.Hp, X = definition.X, Z = definition.Z, Heading = definition.Facing, Dead = definition.SummonedBy.Length > 0 || (definition.OnlyCopy != 0 && definition.OnlyCopy != copy) ||
+                (definition.Scene == InstanceDirectory.Vault && InstanceDirectory.Of(_context).Copy(copy)?.Definition.Key == "hurricane") ||
+                (copy != 0 && InstanceDirectory.Of(_context).Absent(definition, copy)) };
         return state;
     }
 
@@ -203,7 +231,14 @@ public sealed partial class World
             state.NextAttackAt = now + _context.Data.Rules.Combat.MonsterAttackMilliseconds / 2;
             state.TargetsPet = false;
         }
+        else if (state.Target != attacker && Following.Follows(definition) && now - state.ReachedAt > 1000L * Following.TurnSeconds)
+        {
+            // it runs after one it does not get at: whoever strikes it meanwhile has it
+            state.Target = attacker;
+            state.TargetsPet = false;
+        }
         state.Target ??= attacker;
+        if (state.Target == attacker) state.ReachedAt = now;
         if (now >= state.StunnedUntil) FaceTarget(definition, state, attacker.Copy);
     }
 
@@ -447,7 +482,11 @@ public sealed partial class World
             {
                 while (await timer.WaitForNextTickAsync(cancellationToken))
                 {
-                    lock (Sync) Tick();
+                    lock (Sync)
+                    {
+                        using WorldHealth.Hold hold = Health.Enter("world tick");
+                        Tick();
+                    }
                 }
             }
             catch (OperationCanceledException)
@@ -461,7 +500,11 @@ public sealed partial class World
             {
                 while (await timer.WaitForNextTickAsync(cancellationToken))
                 {
-                    lock (Sync) TickCombat();
+                    lock (Sync)
+                    {
+                        using WorldHealth.Hold hold = Health.Enter("combat tick");
+                        TickCombat();
+                    }
                 }
             }
             catch (OperationCanceledException)
@@ -485,12 +528,13 @@ public sealed partial class World
         }
         foreach (ClientSession session in _sessions.ToList())
         {
-            if (session.AutoAttackTarget == 0 && !session.Gathering && !session.LootPending && !session.GroundPickPending && session.SeaAutoFireTarget == 0 && session.SeaAutoFirePlayer == null && !session.AutoBattery && !session.FishingNetOut && !session.OceanPursuing) continue;
+            if (session.AutoAttackTarget == 0 && !session.Gathering && !session.LootPending && !session.SpoilsNeedRoom && !session.GroundPickPending && session.SeaAutoFireTarget == 0 && session.SeaAutoFirePlayer == null && !session.AutoBattery && !session.FishingNetOut && !session.OceanPursuing) continue;
             try
             {
                 session.TickAutoAttack();
                 session.TickAutoGather();
                 session.TickLootWalk();
+                session.TickSpoilsRoom();
                 session.TickGroundPick();
                 session.TickSeaAutoFire();
                 session.TickAutoBatteries();
@@ -528,7 +572,8 @@ public sealed partial class World
         {
             Log.Error("Weather", exception);
         }
-        TickMonsters();
+        using (Health.Enter("world tick: monsters"))
+            TickMonsters();
         RememberLooks();
         if (_tick % 5 == 0) TickExhausted();
         try
@@ -561,11 +606,13 @@ public sealed partial class World
             BountyDirectory.Of(_context).Tick();
             InstanceDirectory.Of(_context).Tick();
             RoomDirectory.Of(_context).Tick();
+            OverlandDirectory.Of(_context).Tick();
             ArenaDirectory.Of(_context).Tick();
             ColonyDirectory.Of(_context).Tick();
             BoatRaceDirectory.Of(_context).Tick();
             FarmDirectory.Of(_context).Tick();
             GroundDirectory.Of(_context).Tick();
+            SaveWarning.Of(_context).Tick();
             FleetBattleDirectory.Of(_context).Tick();
             EventDirectory.Of(_context).Tick();
             if (_tick % 60 == 0) Systems070Directory.Of(_context).TickFleets();
@@ -581,6 +628,8 @@ public sealed partial class World
             if (!_context.Data.Monsters.TryGetValue(id, out MonsterDefinition? definition) || BoardingDirectory.IsDeckActor(definition)) continue;
             if (state.Target is { } target && (!target.InWorld || target.Scene != definition.Scene)) state.Target = null;
             if (state.Dead || state.Target != null || state.Hp >= definition.Hp) continue;
+            // a dungeon monster that gave up a chase does not recover before it is home (BBO never showed one recover)
+            if (state.Pursuing && Following.Follows(definition)) continue;
             state.Hp = Math.Min(definition.Hp, state.Hp + Math.Max(1, definition.Hp / 10));
             byte[] update = ScenePackets.ObjectProperties(id, new PropertyBag
             {
@@ -626,6 +675,7 @@ public sealed partial class World
     {
         CombatRuleSet rules = _context.Data.Rules.Combat;
         long now = GameClock.TickCount64;
+        TickTrails();
         foreach (IGrouping<(int Scene, int Copy), ClientSession> scene in _sessions.Where(session => session.InWorld && !session.AtSea).GroupBy(session => (session.Scene, session.Copy)).ToList())
         {
             List<ClientSession> everybody = scene.Where(session => session.Hp > 0).ToList();
@@ -639,8 +689,13 @@ public sealed partial class World
                 if (!hostile && !definition.Guard && !_monsters.ContainsKey((definition.Id, copy)) && !Wanders(definition)) continue;
                 MonsterState state = Monster(definition, copy);
                 if (state.Dead || now < state.WalkingUntil) continue;
-                if (state.Target is { } held && (!players.Contains(held) || Apart(state, held) > (definition.Guard ? _context.Data.Rules.Pvp.GuardPursuit : rules.MonsterReach)
-                    || !Reaches(definition, state, held))) state.Target = null;
+                bool follows = rules.Follow.Follows(definition);
+                if (state.Target is { } held && (!players.Contains(held) || (follows ? GivesUp(definition, state, held, now)
+                    : Apart(state, held) > (definition.Guard ? _context.Data.Rules.Pvp.GuardPursuit : rules.MonsterReach) || !Reaches(definition, state, held))))
+                {
+                    state.Target = null;
+                    state.Way = null;
+                }
                 // a guard lets go of a captain who is no longer marked (repented, confessed, arrested) and of one it chased past
                 // its leash: it walks back to its post and sets on nobody on the way (docs/research/town-guards.md)
                 if (definition.Guard)
@@ -670,7 +725,8 @@ public sealed partial class World
                 else if (state.Target == null && hostile && !state.Fled)
                 {
                     // the look takes the stretch run since the last one (World.SwiftStride.cs): a fast runner is seen too
-                    List<ClientSession> near = players.Where(player => definition.RoomEnemy is { Sight: not null } watch ? Sees(watch, definition, state, player)
+                    // one on its way home from a chase leaves a captain alone who has just come in or stood up again
+                    List<ClientSession> near = players.Where(player => !(follows && state.Pursuing && now < player.CalmUntil)).Where(player => definition.RoomEnemy is { Sight: not null } watch ? Sees(watch, definition, state, player)
                         : NoticesPassing(definition, state, player, rules.AggroRadius)).ToList();
                     state.Target = definition.TargetLowestHp ? near.MinBy(player => player.Hp) : near.MinBy(player => Apart(state, player) * player.ThreatDistance);
                     if (state.Target != null)
@@ -689,8 +745,12 @@ public sealed partial class World
                     state.TargetsPet = false;
                     if (state.Pursuing && !state.Fled && now >= state.StunnedUntil && now >= state.HeldUntil)
                     {
-                        (float homeX, float homeZ) = Home(definition, state);
-                        StepTowards(definition, state, homeX, homeZ, copy, returning: true);
+                        if (follows) StepHome(definition, state, copy, now);
+                        else
+                        {
+                            (float homeX, float homeZ) = Home(definition, state);
+                            StepTowards(definition, state, homeX, homeZ, copy, returning: true);
+                        }
                     }
                     else if (definition.Patrol != null) Patrol(definition, state, copy, now);
                     else if (Wanders(definition)) Wander(definition, state, copy, now);
@@ -713,10 +773,16 @@ public sealed partial class World
                 }
                 // Aggro and pursuit distances are not melee reach. Close the gap before
                 // swinging and wait for the movement packet to finish on the client.
-                if (!CanStrike(definition, state, state.Target))
+                if (!CanStrike(definition, state, state.Target) && !(now >= state.NextAttackAt && CanShoot(definition, state, state.Target)))
                 {
                     if (now >= state.StunnedUntil && now >= state.HeldUntil)
                     {
+                        if (follows)
+                        {
+                            StepAfter(definition, state, state.Target, copy, now);
+                            if (now >= state.WalkingUntil) FaceTarget(definition, state, copy);
+                            continue;
+                        }
                         var target = TargetPosition(state, state.Target);
                         StepTowards(definition, state, target.X, target.Z, copy, returning: false);
                     }
@@ -724,8 +790,12 @@ public sealed partial class World
                 }
                 // it keeps facing the one it fights (a stunned monster does not turn)
                 if (now >= state.StunnedUntil) FaceTarget(definition, state, copy);
-                if (now < state.NextAttackAt) continue;
-                state.NextAttackAt = now + CombatRules.MonsterAttackMilliseconds(rules, definition);
+                if (now < state.NextAttackAt)
+                {
+                    MakeRoom(definition, state, state.Target, copy, now);
+                    continue;
+                }
+                state.NextAttackAt = CombatRules.NextBlowAt(state.NextAttackAt, now, CombatRules.MonsterAttackMilliseconds(rules, definition));
                 try
                 {
                     state.Target.TakeMonsterHit(definition, state);
@@ -742,15 +812,29 @@ public sealed partial class World
         => state.TargetsPet && player.ActivePet != null ? player.PetPosition : player.Mover!.Now();
 
     internal bool CanStrike(MonsterDefinition definition, MonsterState state, ClientSession player)
+        => InReach(definition, state, player, definition.Reach > 0 ? definition.Reach : _context.Data.Rules.Combat.MeleeReach);
+
+    /// <summary>Whether a monster with a gun can shoot at him: it stands, he is within its range and nothing is between them.</summary>
+    internal bool CanShoot(MonsterDefinition definition, MonsterState state, ClientSession player)
+        => definition.ShotPercent > 0 && InReach(definition, state, player, MonsterDefinition.ShotReach);
+
+    private bool InReach(MonsterDefinition definition, MonsterState state, ClientSession player, float reach)
     {
         if (player.Mover == null || state.Dead || GameClock.TickCount64 < state.WalkingUntil) return false;
         var (x, z) = TargetPosition(state, player);
         float dx = x - state.X, dz = z - state.Z;
-        float reach = definition.Reach > 0 ? definition.Reach : _context.Data.Rules.Combat.MeleeReach;
         if (dx * dx + dz * dz > reach * reach) return false;
         var grid = GroundOf(definition.Scene, player.Copy)?.Grid;
         return grid == null || !grid.IsWalkable(state.X, state.Z) || !grid.IsWalkable(x, z)
             || grid.LineOfSight(state.X, state.Z, x, z);
+    }
+
+    /// <summary>How near a monster comes to the one it fights. A creature of ours with a long head halts farther off (OwnAnimals.Halt), always
+    /// well inside its reach, so it strikes from there as from the usual place.</summary>
+    public static float HaltGap(MonsterDefinition definition, CombatRuleSet rules)
+    {
+        float reach = definition.Reach > 0 ? definition.Reach : rules.MeleeReach;
+        return Math.Max(definition.Reach > 0 ? reach * 0.8f : reach * 0.6f, Math.Min(OwnAnimals.Halt(definition.Model), reach * 0.9f));
     }
 
     // One unobstructed leg per monster tick. Stop short of the target instead of
@@ -758,7 +842,7 @@ public sealed partial class World
     private void StepTowards(MonsterDefinition definition, MonsterState state, float x, float z, int copy, bool returning)
     {
         var rules = _context.Data.Rules.Combat;
-        float gap = returning ? 0f : (definition.Reach > 0 ? definition.Reach * 0.8f : rules.MeleeReach * 0.6f);
+        float gap = returning ? 0f : HaltGap(definition, rules);
         var grid = GroundOf(definition.Scene, copy)?.Grid;
         if (grid != null && grid.IsWalkable(state.X, state.Z) && grid.IsWalkable(x, z) && !grid.LineOfSight(state.X, state.Z, x, z))
         {
@@ -773,6 +857,11 @@ public sealed partial class World
         float step = Math.Min(distance - gap, speed * 0.95f);
         if (step <= 0.01f) { if (returning) state.Pursuing = false; return; }
         float tx = state.X + dx * step / distance, tz = state.Z + dz * step / distance;
+        if (!returning && gap > 0 && !BoardingDirectory.IsDeckSailor(definition))
+        {
+            (float ox, float oz) = OwnGround(definition, state, (tx, tz), (x, z), copy, grid);
+            if (ox != tx || oz != tz) (tx, tz, step) = (ox, oz, MathF.Sqrt((ox - state.X) * (ox - state.X) + (oz - state.Z) * (oz - state.Z)));
+        }
         if (grid != null && grid.IsWalkable(state.X, state.Z) && !grid.LineOfSight(state.X, state.Z, tx, tz)) return;
         int heading = HeadingTo(state.X, state.Z, tx, tz) ?? 0;
         var move = ScenePackets.PlaceObject(definition.Id, state.X, definition.Y, state.Z, tx, tz, speed,
@@ -784,6 +873,54 @@ public sealed partial class World
         state.StartLeg(tx, tz, now, now + (long)Math.Ceiling(1000 * step / speed));
         (float homeX, float homeZ) = Home(definition, state);
         state.Pursuing = !returning || Math.Abs(tx - homeX) + Math.Abs(tz - homeZ) > 0.01f;
+    }
+
+    /// <summary>
+    /// Where this leg of a monster in the open country, a boss or an expedition's enemy ends so that it does not stand in another (the dungeons'
+    /// followers: PlaceRound): where it would end anyway, or beside the
+    /// others on the same circle round the one they fight, a little wider at most. Only open ground he reaches in a straight line within
+    /// the second a leg may take, and never out of his reach, so that he strikes no later than before. No such place: as before.
+    /// </summary>
+    private (float X, float Z) OwnGround(MonsterDefinition definition, MonsterState state, (float X, float Z) end, (float X, float Z) target, int copy, OpenVCO.Formats.Navigation.NavGrid? grid)
+    {
+        // where the others stand or are on their way to
+        List<(float X, float Z, float Space)>? others = null;
+        foreach (MonsterDefinition other in _context.Data.Monsters.InScene(definition.Scene))
+            if (other.OnlyCopy == definition.OnlyCopy && other.Id != definition.Id && _monsters.TryGetValue((other.Id, copy), out MonsterState? foe) && !foe.Dead)
+                (others ??= []).Add((foe.X, foe.Z, (OwnAnimals.Space(definition.Model) + OwnAnimals.Space(other.Model)) / 2));
+        if (others == null) return end;
+        bool Free(float x, float z, float share)
+        {
+            foreach ((float ox, float oz, float space) in others)
+                if ((ox - x) * (ox - x) + (oz - z) * (oz - z) < space * space * share * share) return false;
+            return true;
+        }
+        if (Free(end.X, end.Z, 1)) return end;
+        CombatRuleSet rules = _context.Data.Rules.Combat;
+        float rx = end.X - target.X, rz = end.Z - target.Z, radius = MathF.Sqrt(rx * rx + rz * rz), reach = (definition.Reach > 0 ? definition.Reach : rules.MeleeReach) * 0.9f;
+        float leg = Math.Max(0.1f, rules.MonsterChaseSpeed) * 0.95f + 0.01f;
+        if (radius < 0.1f) return end;
+        bool ground = grid != null && grid.IsWalkable(state.X, state.Z);
+        // with elbow room first; closer together when that is not to be had
+        foreach (float share in (ReadOnlySpan<float>)[1, OwnAnimals.TightSpace])
+        {
+            for (int wider = 0; wider < 3; wider++)
+            {
+                float far = radius + wider * 0.3f;
+                if (radius <= reach && far > reach) break;
+                // steps of a quarter of a metre along the circle, both ways, the nearest first
+                for (int i = 0; i <= 16 && i * 0.25f <= far * MathF.PI; i++)
+                    foreach (float turn in (ReadOnlySpan<float>)[i * 0.25f / far, -i * 0.25f / far])
+                    {
+                        float cos = MathF.Cos(turn), sin = MathF.Sin(turn);
+                        float x = target.X + (rx * cos - rz * sin) * far / radius, z = target.Z + (rx * sin + rz * cos) * far / radius;
+                        if ((x - state.X) * (x - state.X) + (z - state.Z) * (z - state.Z) > leg * leg || !Free(x, z, share)) continue;
+                        if (ground && (!grid!.IsWalkable(x, z) || !grid.LineOfSight(state.X, state.Z, x, z) || (grid.IsWalkable(target.X, target.Z) && !grid.LineOfSight(x, z, target.X, target.Z)))) continue;
+                        return (x, z);
+                    }
+            }
+        }
+        return end;
     }
 
     private void Walk(MonsterDefinition definition, MonsterState state, float x, float z, bool fled, int copy)

@@ -117,7 +117,7 @@ public sealed class JewelExchangeTests(ServerFixture fixture, ITestOutputHelper 
         }
 
         // not enough: 9 Rare Gold
-        OnServer(s => { s.SetMoney(1_500_000); s.GiveItem(RareGold, 9); s.GiveItem(Pearl, 1); return 0; });
+        long paid = OnServer(s => { s.SetMoney(1_500_000); long before = s.AchievementSilver(); s.GiveItem(RareGold, 9); s.GiveItem(Pearl, 1); return before; });
         string list = await Option(JewelExchangeCatalog.FirstGroupOption + group);
         output.WriteLine(list);
         Assert.Contains("10 Rare Gold, 1 Pearl and 1,000,000 silver", list);
@@ -135,7 +135,7 @@ public sealed class JewelExchangeTests(ServerFixture fixture, ITestOutputHelper 
         Assert.Equal(1, OnServer(s => s.Owned("EspRes001007")));
         Assert.Equal(0, OnServer(s => s.Owned(RareGold)));
         Assert.Equal(0, OnServer(s => s.Owned(Pearl)));
-        Assert.Equal(500_000, OnServer(s => s.Money));
+        Assert.Equal(500_000, OnServer(s => s.Money - (s.AchievementSilver() - paid)));
 
         // the Mayan Jeweler's offers belong to him: the staff will not sell a level 120 piece
         int mayan = catalog.Offers.FindIndex(o => o.Npc == "mayan-jeweler");

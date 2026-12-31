@@ -49,6 +49,8 @@ public sealed partial class ActivitySimulator
                     whistles.Add(record.Items!.Values.Single(i => i.Pet?.Id == whistle.Pet!.Id));
                     bot.Note($"tames a {species.Name}", to);
                     bot.Count("pet tamed");
+                    AchievementMeasures.Meet(record, "pets", species.Key);
+                    AchievementMeasures.Count(record, "escape", tries - 1);
                 }
             }
         }

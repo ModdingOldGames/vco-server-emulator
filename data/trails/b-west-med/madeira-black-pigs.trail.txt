@@ -1,0 +1,94 @@
+# madeira-black-pigs
+use ../pieces.txt
+use pieces.txt
+trail 1992005 madeira-black-pigs
+title The Yam Beds
+size 60 60
+seed 9005
+climate mediterranean
+hour 8
+haze 0.28
+music 1006_1.ogg
+hills 0.5 12
+hump 0 38 24 13
+far 20
+level 0 2 11 soft=5
+layer turf SCENE/1037002002.bmp metres=5 tint=0.88,1,0.78
+layer mud SCENE/JQ005.bmp metres=3 patch=7,0.4 tint=0.72,0.58,0.5
+layer path SCENE/di01.bmp metres=4 tint=0.95,0.88,0.75
+layer cliff SCENE/JQ008.bmp metres=11 slope=0.95,1.9 side=yes tint=0.82,0.82,0.7
+path 2.8 : -5 -44 | -4 -26 | 0 -10 | 0 2
+spot mud 7 7 3.6 share=0.95
+spot mud -6 9 3 share=0.8
+set pool 7 7 turn=10
+  box SCENE/water.bmp 0 -0.06 0 5.2 0.1 3.4 block=no metres=1.4 tint=0.62,0.6,0.45
+  lathe SCENE/1037002002.bmp -2.4 0.02 -1.5 sides=5 block=no metres=0.4 tint=0.8,1.1,0.6 : 0.03 0 | 0.03 0.5 | 0 0.5
+  lathe SCENE/1037002002.bmp -2.4 0.46 -1.5 sides=7 rough=0.06 block=no metres=0.8 tint=0.8,1.2,0.6 : 0 0 | 0.4 0.1 | 0.34 0.14 | 0 0.08
+  lathe SCENE/1037002002.bmp 1.3 0.04 0.8 sides=7 rough=0.05 block=no metres=0.8 tint=0.8,1.15,0.6 : 0 0 | 0.34 0.03 | 0.3 0.05 | 0 0.04
+  lathe SCENE/1037002002.bmp 0 0.04 -0.1 sides=7 rough=0.05 block=no metres=0.8 tint=0.8,1.15,0.6 : 0 0 | 0.34 0.03 | 0.3 0.05 | 0 0.04
+  lathe SCENE/1037002002.bmp -1.3 0.02 -1 sides=5 block=no metres=0.4 tint=0.8,1.1,0.6 : 0.03 0 | 0.03 0.5 | 0 0.5
+  lathe SCENE/1037002002.bmp -1.3 0.46 -1 sides=7 rough=0.06 block=no metres=0.8 tint=0.8,1.2,0.6 : 0 0 | 0.4 0.1 | 0.34 0.14 | 0 0.08
+  lathe SCENE/1037002002.bmp 2.4 0.04 1.3 sides=7 rough=0.05 block=no metres=0.8 tint=0.8,1.15,0.6 : 0 0 | 0.34 0.03 | 0.3 0.05 | 0 0.04
+  lathe SCENE/1037002002.bmp 1.1 0.04 0.4 sides=7 rough=0.05 block=no metres=0.8 tint=0.8,1.15,0.6 : 0 0 | 0.34 0.03 | 0.3 0.05 | 0 0.04
+  lathe SCENE/1037002002.bmp -0.2 0.02 -0.5 sides=5 block=no metres=0.4 tint=0.8,1.1,0.6 : 0.03 0 | 0.03 0.5 | 0 0.5
+  lathe SCENE/1037002002.bmp -0.2 0.46 -0.5 sides=7 rough=0.06 block=no metres=0.8 tint=0.8,1.2,0.6 : 0 0 | 0.4 0.1 | 0.34 0.14 | 0 0.08
+  lathe SCENE/1037002002.bmp -1.5 0.04 -1.4 sides=7 rough=0.05 block=no metres=0.8 tint=0.8,1.15,0.6 : 0 0 | 0.34 0.03 | 0.3 0.05 | 0 0.04
+  lathe SCENE/1037002002.bmp 2.2 0.04 0.9 sides=7 rough=0.05 block=no metres=0.8 tint=0.8,1.15,0.6 : 0 0 | 0.34 0.03 | 0.3 0.05 | 0 0.04
+  lathe SCENE/1037002002.bmp 0.9 0.02 0 sides=5 block=no metres=0.4 tint=0.8,1.1,0.6 : 0.03 0 | 0.03 0.5 | 0 0.5
+  lathe SCENE/1037002002.bmp 0.9 0.46 0 sides=7 rough=0.06 block=no metres=0.8 tint=0.8,1.2,0.6 : 0 0 | 0.4 0.1 | 0.34 0.14 | 0 0.08
+  lathe SCENE/1037002002.bmp -0.4 0.04 -0.9 sides=7 rough=0.05 block=no metres=0.8 tint=0.8,1.15,0.6 : 0 0 | 0.34 0.03 | 0.3 0.05 | 0 0.04
+  lathe SCENE/1037002002.bmp -1.7 0.04 1.4 sides=7 rough=0.05 block=no metres=0.8 tint=0.8,1.15,0.6 : 0 0 | 0.34 0.03 | 0.3 0.05 | 0 0.04
+  lathe SCENE/1037002002.bmp 2 0.02 0.5 sides=5 block=no metres=0.4 tint=0.8,1.1,0.6 : 0.03 0 | 0.03 0.5 | 0 0.5
+  lathe SCENE/1037002002.bmp 2 0.46 0.5 sides=7 rough=0.06 block=no metres=0.8 tint=0.8,1.2,0.6 : 0 0 | 0.4 0.1 | 0.34 0.14 | 0 0.08
+  lathe SCENE/1037002002.bmp 0.7 0.04 -0.4 sides=7 rough=0.05 block=no metres=0.8 tint=0.8,1.15,0.6 : 0 0 | 0.34 0.03 | 0.3 0.05 | 0 0.04
+  lathe SCENE/1037002002.bmp -0.6 0.04 -1.3 sides=7 rough=0.05 block=no metres=0.8 tint=0.8,1.15,0.6 : 0 0 | 0.34 0.03 | 0.3 0.05 | 0 0.04
+end
+wall SCENE/br017.bmp 0.5 0.7 metres=1.6 tint=1.15,1.1,1 : 3.6 9.6 | 7 10.2 | 11 9.4
+set yam 4.6 5 turn=0
+  lathe SCENE/treepi.bmp 0 -0.02 0 sides=9 rough=0.03 metres=0.4 block=no tint=0.8,0.62,0.5 : 0.1 0 | 0.2 0.14 | 0.14 0.3 | 0 0.34
+end
+set ch 9 12.4 turn=-6
+  box SCENE/br017.bmp 0 -0.5 -0.38 14 1.02 0.24 metres=1.4 tint=0.95,0.86,0.8
+  box SCENE/br017.bmp 0 -0.5 0.38 14 1.02 0.24 metres=1.4 tint=0.95,0.86,0.8
+  box SCENE/water.bmp 0 0.3 0 14 0.12 0.54 block=no metres=1.2 tint=0.75,0.95,0.9
+  block 0 0 14 1 0.52
+end
+prop elm -5.4 11.4 scale=1.1 turn=20 tint=0.62,0.68,0.5
+set rub -5.4 11.4 turn=0
+  box SCENE/JQ005.bmp 0 0.5 -0.24 0.4 0.6 0.08 rough=0.03 block=no metres=0.6 tint=1.3,1.05,0.85
+end
+prop shrub -10 7.4 scale=0.9 turn=4 tint=0.7,1.1,0.6
+prop shrub -11 3 scale=0.95 turn=51 tint=0.75,1,0.65
+prop thicket -12 15 scale=1.10 turn=102 tint=0.75,1,0.65
+prop thicket -16 8 scale=0.80 turn=153 tint=0.75,1,0.65
+prop thicket -4 19 scale=0.95 turn=204 tint=0.75,1,0.65
+prop thicket 4 21 scale=1.10 turn=255 tint=0.75,1,0.65
+prop thicket -17 0 scale=0.80 turn=306 tint=0.75,1,0.65
+set hut 13 -3 turn=250
+  box SCENE/br017.bmp 0 -0.5 0 4.4 2.8 3.6 metres=2 tint=0.95,0.86,0.8
+  box SCENE/JQ009.bmp 0 -0.4 0 4.5 0.8 3.7 metres=2 block=no tint=1.1,1.05,1
+  box SCENE/ays031.bmp 0 2.01 2.3 5.4 2.66 0.14 lean=-60 metres=1.6 block=no
+  box SCENE/ays031.bmp 0 2.01 -2.3 5.4 2.66 0.14 lean=60 metres=1.6 block=no
+  box SCENE/br017.bmp 0 2.3 0 4.36 0.26 2.93 metres=2.4 block=no tint=0.95,0.86,0.8
+  box SCENE/br017.bmp 0 2.56 0 4.36 0.26 2.02 metres=2.4 block=no tint=0.95,0.86,0.8
+  box SCENE/br017.bmp 0 2.82 0 4.36 0.26 1.13 metres=2.4 block=no tint=0.95,0.86,0.8
+  box SCENE/br017.bmp 0 3.08 0 4.36 0.26 0.23 metres=2.4 block=no tint=0.95,0.86,0.8
+  arch SCENE/JQ009.bmp SCENE/n03d041.bmp -0.79 -0.05 1.82 1.1 2 0.12 stones=0.16
+  arch SCENE/JQ009.bmp SCENE/night.bmp 1.06 1 1.82 0.7 1.1 0.12 stones=0.12
+end
+scatter elm 22 0 0 42 beyond=15 keep=3 apart=5 size=0.7,1.1 tint=0.62,0.68,0.5
+scatter shrub,broom,thicket 26 0 0 34 beyond=11 keep=2.6 apart=1.8 size=0.4,0.95 tint=0.85,1,0.8
+grass 4 2 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=mud,path patch=6,0.66
+grass 3 1.4 frames=0,1,8,10,11 bare=path patch=6,0.35 tint=1.1,1.05,0.7
+rocks SCENE/JQ008.bmp 20 0.3 1 0 0 28 beyond=11 keep=1 metres=1.6 tint=0.72,0.68,0.66
+place entrance -4 -25 -4
+place packmaster -2.2 -14 -15
+place genoveva 3.6 1.6 190
+foe foe1 -2 8.6 170
+foe foe2 -4.6 7.4 160
+foe foe3 0.6 9.2 185
+foe foe4 -6 4.6 140
+foe foe5 2.4 10.6 190
+fight -1 4 9
+thing bed 5 3.8 1.2 kind=look
+thing track -4.6 9.6 1.2 kind=look

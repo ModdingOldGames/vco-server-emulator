@@ -1,0 +1,122 @@
+{
+  "Articles": {
+    "OVR1801": {
+      "Name": "The Wrecker's Gun",
+      "Like": "ZZB005186",
+      "Note": "The stock is made out of three ships, and held together with copper nails. Where other guns have a coat of arms, this one has the shutter of a lamp. It's rusted, and it stays open.",
+      "Set": {
+        "NeedSkillLevel": 30,
+        "Binding": 1,
+        "AddAT": 42,
+        "AddDamagePercent": 4,
+        "LongGun": 1
+      }
+    },
+    "OVR1802": {
+      "Name": "Millwright's Axe",
+      "Like": "IDName00000451",
+      "Note": "It has cut new teeth for old wheels, one after another, out of holm oak. There's flour in the grain of the handle, and it won't come out.",
+      "Set": {
+        "NeedSkillLevel": 30,
+        "Binding": 1,
+        "AddAT": 36,
+        "AddHitRatio": 15,
+        "AddDamagePercent": 5,
+        "AddMaxHP": 150
+      }
+    },
+    "OVR1803": {
+      "Name": "Fog Coat",
+      "Like": "IDName00000677",
+      "Note": "Grey wool, so thick that the wet gives up halfway. It was made for standing outside, and waiting for somebody.",
+      "Set": {
+        "NeedSkillLevel": 30,
+        "Binding": 1,
+        "AddDF": 45,
+        "AddMaxHP": 160,
+        "AddAT": 11,
+        "AddDodgeRatio": 21
+      }
+    },
+    "OVR1804": {
+      "Name": "Hat of the Cape Road",
+      "Like": "OVR472",
+      "Note": "Broad, black felt, and faded on one side only. Whoever wore it always went the same way, and always in the morning.",
+      "Set": {
+        "NeedSkillLevel": 30,
+        "AddDF": 20,
+        "Binding": 1,
+        "AddMaxHP": 160
+      }
+    },
+    "OVR1805": {
+      "Name": "Recipe: Candied Orange",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "The peel, not the orange. It's boiled three times, so that it forgets it was bitter, and then it's put in sugar, so that it never finds out.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1806": {
+      "Name": "Recipe: Cod in Oil",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "They say that there's a way of doing cod for every day of the year. This is the one for Tuesday.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1810": {
+      "Name": "Salt Cod",
+      "Photo": 110506,
+      "Price": 90,
+      "Note": "Flat, and as stiff as a shingle. It has come further than most sailors. A night in fresh water, and it remembers that it was a fish.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1811": {
+      "Name": "Candied Orange",
+      "Photo": 170107,
+      "Price": 300,
+      "Sp": 90,
+      "Note": "Sweet first, then bitter, then sweet again. It keeps for months, unless somebody knows where it is.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR1812": {
+      "Name": "Cod in Oil",
+      "Photo": 191702,
+      "Price": 320,
+      "Heal": 265,
+      "Note": "White, soft, and with a great deal of oil. It tastes of a kitchen in which somebody is glad that one has come back.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

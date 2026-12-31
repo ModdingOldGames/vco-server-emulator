@@ -400,6 +400,40 @@ public sealed class ServerCompletionTests
         Assert.Empty(failures);
     }
 
+    /// <summary>A click on a port mark must bring the captain into the port: no hostile ship is stationed where her watch covers
+    /// the way in. (A Ryukyu Terror's station of 2026-12-29 lay on land, was put afloat at Nagasaki's mark, and every captain
+    /// who clicked it was drawn into a level 110 battle.) Ships that sail a lane pass by and are not meant.</summary>
+    [ClientInstallFact]
+    public void No_hostile_ship_is_stationed_at_a_port_mark()
+    {
+        var failures = new List<string>();
+        int compared = 0;
+        SeaWorld sea = SeaWorld.Of(Context);
+        List<(SeaNpcDefinition Ship, float HomeX, float HomeZ)> stations;
+        lock (Context.World.Sync)
+        {
+            foreach (int map in OceanPortMarks().Select(link => link.Scene).Distinct()) sea.EnsureWorldSpawns(map);
+            stations = sea.All.Where(s => s.Definition is { Aggressive: true, Transient: false } d && d.Route.Count < 2 && !SeaWorld.IsTraffic(d))
+                .Select(s => (s.Definition, s.HomeX, s.HomeZ)).ToList();
+        }
+        foreach (SceneLink link in OceanPortMarks())
+        {
+            NavGrid? grid = SceneNavigation.ForMovement(Context.Settings.ResourcePath, link.Scene, atSea: true);
+            if (grid == null || CoastStop(grid, link) is not { } stop) continue;
+            foreach ((SeaNpcDefinition ship, float homeX, float homeZ) in stations.Where(s => s.Ship.Scene == link.Scene))
+            {
+                compared++;
+                float distance = MathF.Sqrt((homeX - stop.X) * (homeX - stop.X) + (homeZ - stop.Z) * (homeZ - stop.Z));
+                float watch = ship.AggroRadius + (ship.WanderRadius > 0 ? ship.WanderRadius : sea.Combat.Ai.WanderRadius);
+                if (distance <= watch) failures.Add($"{ship.Name} ({ship.Id}) lies {distance:F1} from the stop at '{link.Name}', watch {ship.AggroRadius:F1} + {watch - ship.AggroRadius:F1}");
+            }
+        }
+        _output.WriteLine($"{compared} pairs compared, {stations.Count} stations");
+        foreach (string failure in failures) _output.WriteLine(failure);
+        Assert.True(compared > 0);
+        Assert.Empty(failures);
+    }
+
     /// <summary>
     /// World-map exits require a click on their marker (d71d216, 2026-12-13, ClientSession.SeaExits: the once-a-second sea
     /// exit check skips the world maps). So a ship stopped at the coast in front of a port mark stays on the map until the

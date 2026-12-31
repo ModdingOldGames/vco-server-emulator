@@ -31,9 +31,9 @@ public sealed class BboEconomyRulesTests
             Assert.Equal(80, rules.Chance(1, 1, skill));
             Assert.Equal(80, rules.Chance(8, 2, skill));
             Assert.Equal(80, rules.Chance(13, 3, skill));
-            // past the floor the old climb still holds, up to 95%
+            // past the floor the old climb still holds, up to 97% (BBO: 96.3 and 97.7% of the best workers' strokes, docs/bbo-ingest-1229.md)
             Assert.Equal(88, rules.Chance(8, 1, skill));
-            Assert.Equal(95, rules.Chance(30, 1, skill));
+            Assert.Equal(97, rules.Chance(30, 1, skill));
             for (int level = 1; level <= 120; level++)
             for (int grade = 1; grade <= 10; grade++)
                 Assert.True(rules.Chance(level, grade, skill) >= OldChance(level, grade), $"{skill} {level} grade {grade} slower than before");

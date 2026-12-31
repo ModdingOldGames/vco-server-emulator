@@ -89,19 +89,35 @@ public sealed partial class ClientSession
         ? DiscoveryBook.HighestGrade(EquippedTelescopeLevel, ShipTier, ActiveShip.LevelMove)
         : 1 + EquippedTelescopeLevel;
 
-    /// <summary>The plain Telescope (IDName00004798): BBO blacksmith tooltip "ship level 2, Maneuverability 11" [bbo-live];
-    /// other telescopes: their NeedShipLevel. Null when this ship can use it.</summary>
+    /// <summary>What a telescope asks of the ship: NeedShipLevel and NeedShipMove of itemprops.json (BBO blacksmith tooltips, about
+    /// ten readings each [bbo]; the Golden Compasses only Maneuverability 91, 52PK treasure guide). It cannot be put on
+    /// without them (MayWear); one worn already stays on without effect. Null when this ship can use it.</summary>
     public string? TelescopeRefusal(string name)
     {
-        int level = ItemCatalog.Number(name, "NeedShipLevel");
-        if (level > 0 && Math.Max(1, ShipTier) < level) return $"The {Context.Data.NameOf(name)} needs a ship of level {level}.";
-        if (name == PlainTelescope && ActiveShip.LevelMove < PlainTelescopeManeuverability)
-            return $"The {Context.Data.NameOf(name)} needs a ship with Maneuverability {PlainTelescopeManeuverability}.";
-        return null;
+        if (TelescopeFits(name, ShipTier, ActiveShip.LevelMove)) return null;
+        (int level, int move) = TelescopeNeeds(name);
+        string label = Context.Data.NameOf(name);
+        return level > 0
+            ? $"The {label} needs a ship of level {level} with Maneuverability {move}; yours has level {ShipTier} and Maneuverability {ActiveShip.LevelMove}."
+            : $"The {label} needs a ship with Maneuverability {move}; yours has {ActiveShip.LevelMove}.";
     }
 
-    public const string PlainTelescope = "IDName00004798";
-    public const int PlainTelescopeManeuverability = 11;
+    public static (int Level, int Move) TelescopeNeeds(string name)
+        => ItemCatalog.Text(name, "GoodsType") == "Telescope" ? (ItemCatalog.Number(name, "NeedShipLevel"), ItemCatalog.Number(name, "NeedShipMove")) : (0, 0);
+
+    public static bool TelescopeFits(string name, int shipLevel, int maneuverability)
+        => TelescopeNeeds(name) is var (level, move) && shipLevel >= level && maneuverability >= move;
+
+    /// <summary>Login and change of ship: the telescope he wears does nothing on this ship. Said once when it stops working
+    /// (CharacterRecord.IdleTelescope), and again only after it has worked in between.</summary>
+    private void TellIdleTelescope()
+    {
+        string idle = Bags.GetValueOrDefault(ViewId.Equipped)?.Values.FirstOrDefault(item => TelescopeRefusal(item.Name) != null)?.Name ?? "";
+        if (idle == Character.IdleTelescope) return;
+        Character.IdleTelescope = idle;
+        if (idle.Length > 0) SystemMessage(TelescopeRefusal(idle)!, SystemMessageKind.Prompt);
+        Save();
+    }
 
     private bool PilotReady => EquippedTelescopeLevel >= 2 && ShipTier >= 3 && ActiveShip.LevelMove >= 21;
     private int EquippedTelescopeLevel
@@ -112,7 +128,6 @@ public sealed partial class ClientSession
             if (Character.Bags != null && Character.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn))
                 foreach (ItemStack item in worn.Values)
                 {
-                    if (item.Name == ExpeditionRules.Compass && ActiveShip.LevelMove < 91) continue;
                     if (TelescopeRefusal(item.Name) != null) continue;
                     telescope = Math.Max(telescope, TelescopeLevel(item.Name));
                 }

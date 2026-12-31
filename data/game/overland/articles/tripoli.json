@@ -1,0 +1,167 @@
+{
+  "Note": "Articles of the expeditions from Tripoli, all our own (reborn additions, docs/design/expeditions.md 6). The form is that of data/game/overland-articles.json.",
+  "Articles": {
+    "OVR11801": {
+      "Name": "Caravan Falchion",
+      "Like": "IDName00000398",
+      "Note": "Curved, plain and heavy, with a loop for the saddle. It has cut more rope than anything else, and it prefers rope.",
+      "Set": {
+        "Level": 2,
+        "NeedSkillLevel": 18,
+        "Binding": 1,
+        "AddAT": 19,
+        "AddHitRatio": 10,
+        "AddDamagePercent": 5,
+        "AddMaxHP": 100
+      }
+    },
+    "OVR11802": {
+      "Name": "Palm Climber's Hatchet",
+      "Like": "IDName00000445",
+      "Note": "Light enough to go up forty steps between one's teeth. It opens the crown, and closes discussions.",
+      "Set": {
+        "Level": 2,
+        "NeedSkillLevel": 18,
+        "Binding": 1,
+        "AddAT": 19,
+        "AddHitRatio": 10,
+        "AddMaxHP": 100,
+        "AddCritical": 6
+      }
+    },
+    "OVR11804": {
+      "Name": "Roof Walker's Cloth",
+      "Like": "IDName00000669",
+      "Note": "Striped wool and wide sleeves. Made for climbing from roof to roof with a basket, a hen and an opinion.",
+      "Set": {
+        "Level": 2,
+        "NeedSkillLevel": 18,
+        "Binding": 1,
+        "AddMaxHP": 105,
+        "AddDF": 29,
+        "AddDodgeRatio": 16,
+        "AddAT": 11,
+        "AddStallSellMax": 0,
+        "AddStallBuyMax": 0
+      }
+    },
+    "OVR11805": {
+      "Name": "Salt Road Cloth",
+      "Like": "OVR472",
+      "Note": "Four metres of cotton, white and washed-out blue, wound round twice. A flat piece of salt keeps the end down, and the camels interested.",
+      "Set": {
+        "Binding": 1,
+        "AddDF": 9,
+        "AddMaxHP": 55
+      }
+    },
+    "OVR11806": {
+      "Name": "Recipe: Date Bread",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Scratched on a wooden key as long as an arm. One turn to the left, and it's done.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11807": {
+      "Name": "Recipe: Saffron Water",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "The writing is yellow, and so are the fingers of whoever wrote it. It says: three threads. Three is underlined.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11810": {
+      "Name": "Basket of Dates",
+      "Photo": 170205,
+      "Price": 60,
+      "Note": "From palms that nobody has tapped. They were allowed to keep their sugar.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11811": {
+      "Name": "Pinch of Saffron",
+      "Photo": 170205,
+      "Price": 60,
+      "Note": "Red threads in a twist of cloth. It took a hundred flowers and one very early morning.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11812": {
+      "Name": "Date Bread",
+      "Photo": 191702,
+      "Price": 200,
+      "Heal": 200,
+      "Note": "Dates, flour and oil, pressed flat and as heavy as a tile. It keeps for a month. So far nobody has tried.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR11813": {
+      "Name": "Saffron Water",
+      "Photo": 140201,
+      "Price": 300,
+      "Sp": 60,
+      "Note": "Yellow as a morning, with sugar. One drinks it slowly, because of the price.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR11814": {
+      "Name": "Ostrich Feather",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "White, as long as an arm, and a little crooked. It nods at everything one says.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11815": {
+      "Name": "Mason's Lucky Coin",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "Black with age, with an emperor's nose on it. It held up an arch for fifteen hundred years, and it's hardly worn.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    }
+  }
+}

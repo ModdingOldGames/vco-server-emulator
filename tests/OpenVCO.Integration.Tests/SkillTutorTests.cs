@@ -145,11 +145,13 @@ public sealed class SkillTutorTests
     {
         (GameClient client, List<string> scripts) = await JoinAsync("tutortitle");
         using GameClient _ = client;
+        long paid = 0;
         int reputation = OnServer(client, s =>
         {
             StandAtTutor(s);
             s.GrantSkill("SKILL_SPEECHCRAFT", 11);
             s.SetMoney(100000);
+            paid = s.AchievementSilver();
             s.Character.Titles.RemoveAll(t => SkillTitles.Of("SKILL_SPEECHCRAFT").Contains(t));
             s.OpenSkillTutor();
             return s.Character.Reputation;
@@ -167,7 +169,7 @@ public sealed class SkillTutorTests
         OnServer(client, s =>
         {
             Assert.Contains("Merchant", s.Character.Titles);
-            Assert.Equal(100000 - 3500, s.Money);
+            Assert.Equal(100000 - 3500, s.Money - (s.AchievementSilver() - paid));
             Assert.Equal(reputation + 35, s.Character.Reputation);
             return 0;
         });

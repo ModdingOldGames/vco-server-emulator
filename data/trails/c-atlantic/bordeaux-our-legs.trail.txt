@@ -1,0 +1,66 @@
+# Bordeaux 1, They Have Our Legs: heath under water, one dry island, four stilts stuck in the mud
+use ../pieces.txt
+use pieces.txt
+trail 1992101 bordeaux-our-legs
+title The Flooded Heath
+size 64 64
+seed 6201
+climate biscay
+hour 9.5
+haze 0.4
+music 1010_1.ogg
+sound SE4055 -12 6 40
+state fight off|on|won
+hills 0.16 9
+hump 0 30 35 -2.2
+hump 2.5 11 9.5 2.1
+level 2.5 11 3 soft=3
+level -3 -7 5 soft=4
+far 5
+layer heath SCENE/aljldi0004.bmp metres=5
+layer turf SCENE/mahs027.bmp metres=5 patch=10,0.35
+layer path SCENE/di01.bmp metres=4
+layer mud SCENE/JQ005.bmp metres=3
+spot mud 2 9 6
+path 3 : -2 -40 | -2 -27 | -1 -16 | -1 -8
+path 2.6 layer=mud : 0 -5 | 1 1 | 2.4 7
+set water -3 -8 turn=0
+  box SCENE/water2.bmp 0 -0.33 76 190 0.05 152 metres=9 tint=0.6,0.68,0.66 block=no
+end
+set stilts -1.6 8.2 turn=20
+  box SCENE/wood_c0.bmp -0.9 0 0 0.075 2.3 0.075 lean=4 turn=0 tint=0.66,0.8,0.82 block=no
+  box SCENE/wood_c0.bmp -0.83 0.95 0.066 0.2 0.09 0.13 turn=0 tint=0.5,0.6,0.62 block=no
+  box SCENE/wood_c0.bmp -0.3 0 0.1 0.075 2.3 0.075 lean=-3 turn=10 tint=0.66,0.8,0.82 block=no
+  box SCENE/wood_c0.bmp -0.23 0.95 0.05 0.2 0.09 0.13 turn=10 tint=0.5,0.6,0.62 block=no
+  box SCENE/wood_c0.bmp 0.4 0 -0.1 0.075 2.3 0.075 lean=5 turn=-8 tint=0.66,0.8,0.82 block=no
+  box SCENE/wood_c0.bmp 0.47 0.95 -0.017 0.2 0.09 0.13 turn=-8 tint=0.5,0.6,0.62 block=no
+  box SCENE/wood_c0.bmp 1 0 0.1 0.075 2.3 0.075 lean=-4 turn=0 tint=0.66,0.8,0.82 block=no
+  box SCENE/wood_c0.bmp 1.07 0.95 0.034 0.2 0.09 0.13 turn=0 tint=0.5,0.6,0.62 block=no
+end
+prop 4000617 6.8 13.6 turn=30
+prop 4000222 0 14.6
+scatter 4000553,4000548 60 0 -14 26 keep=1.6 apart=1 size=0.45,0.9 block=no
+scatter broom 26 0 -18 26 keep=2.5 apart=2.2 size=0.5,0.9
+scatter low-thicket 10 0 0 60 beyond=34 keep=4 apart=7 size=0.5,0.9
+scatter pine,pine-tall,pine-broad 44 0 0 62 beyond=24 keep=4 apart=5 steep=0.9 size=0.6,1.05
+grass 4 2.4 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=mud,path patch=4,0.75 tint=1.05,0.95,0.7
+grass 4 3 frames=8,9,10,11 bare=path patch=3,0.32 tint=1.15,1.0,0.6
+place entrance -2 -27 4
+place packmaster -5.4 -14 40
+place pey -3.4 -6.2 20
+place marticot -6 -5 40
+place thief 2.6 11 190
+thing stilts -1.6 6.8 1.5 kind=look
+thing rushes 4.6 -3.2 1.6 kind=look
+bounds : -26 -31 | 26 -31 | 26 2 | 17 16 | 4 19 | -9 17 | -26 2
+fight 2 7 8
+foe foe1 2.6 10 190
+foe foe2 0.4 11.6 170
+foe foe3 4.8 10.6 200
+foe foe4 1.6 13.2 180
+foe foe5 4 13 190
+foe wet1 0.4 1 190
+foe wet2 2.8 1.4 200
+foe wet3 -2 2 170
+foe wet4 1.6 3.4 190
+foe wet5 4.8 3 200

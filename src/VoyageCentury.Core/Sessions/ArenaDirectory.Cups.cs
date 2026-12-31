@@ -132,7 +132,7 @@ public sealed partial class ArenaDirectory
     }
 
     /// <summary>"Arena cup land|sea" / "Arena cup team land|sea": signs a player (or his team) up for the open cup of that type.</summary>
-    public string SignUp(ClientSession session, int type)
+    public string SignUp(ClientSession session, int type, long agreed = 0)
     {
         if (!Available(type % 2 == 1)) return "There is no arena in this world.";
         string label = session.Name;
@@ -156,7 +156,12 @@ public sealed partial class ArenaDirectory
         {
             // The solo cups are Seville's Honor Arena: profession level 100 and 5,000,000 silver (research secE #2 [high]).
             if (session.ProfessionLevel < honor.MinLevel) return $"The Honor Arena admits captains of level {honor.MinLevel} and above.";
-            if (session.Money < honor.Fee) return $"Signing up for the Honor Arena costs {honor.Fee} silver coins.";
+            if (session.Money < honor.Fee) return $"Signing up for the Honor Arena costs {honor.Fee:N0} silver coins.";
+            if (honor.Fee > agreed)
+            {
+                long fee = honor.Fee;
+                return session.AskToPay($"Signing up for the Honor Arena costs {fee:N0} silver coins. Do you pay?", () => SignUp(session, type, fee));
+            }
             session.SetMoney(session.Money - honor.Fee);
         }
         cup ??= Store.NewCup(type, type < 2 ? NextHonorCup(type == 1) : NextGloryCup());
@@ -375,7 +380,7 @@ public sealed partial class ArenaDirectory
                 if (online != null) online.SetMoney(online.Money + silver);
                 else record.Bank = (int)Math.Min(int.MaxValue, (long)record.Bank + silver);
             }
-            online?.SystemMessage(silver > 0 ? $"Arena cup prize: {points} arena points and {silver} silver coins." : $"Arena cup prize: {points} arena points.", SystemMessageKind.System);
+            online?.SystemMessage(silver > 0 ? $"Arena cup prize: {points} arena points and {silver:N0} silver coins." : $"Arena cup prize: {points} arena points.", SystemMessageKind.System);
             online?.Save();
         }
         _context.Accounts.Save();

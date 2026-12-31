@@ -103,7 +103,7 @@ public sealed class SiegeDirectory
         long reserve = bid > 0 ? bid : Rules.SiegeFee;
         if (reserve < Rules.MinBid || reserve > Rules.MaxBid || reserve > int.MaxValue)
         {
-            session.SystemMessage($"A siege bid is {Rules.MinBid} to {Rules.MaxBid} silver from the guild fund.");
+            session.SystemMessage($"A siege bid is {Rules.MinBid:N0} to {Rules.MaxBid:N0} silver from the guild fund.");
             return;
         }
         if (SiegeOf(port) is { } running)
@@ -124,7 +124,7 @@ public sealed class SiegeDirectory
         }
         if (!GuildDirectory.TakeFund(guild, (int)reserve))
         {
-            session.SystemMessage($"The bid of {reserve} silver must come from the guild fund; the fund holds {guild.Fund}.");
+            session.SystemMessage($"The bid of {reserve:N0} silver must come from the guild fund; the fund holds {guild.Fund:N0}.");
             return;
         }
         var siege = new PortSiege
@@ -302,7 +302,7 @@ public sealed class SiegeDirectory
                 if (plunder > 0 && GuildDirectory.TakeFund(defender, plunder))
                 {
                     GuildDirectory.AddFund(winner, plunder);
-                    spoils = $" and plunders {plunder} silver from {defender.Name}'s treasury";
+                    spoils = $" and plunders {plunder:N0} silver from {defender.Name}'s treasury";
                 }
                 int keep = 100 - Math.Clamp(Rules.DefeatCommerceIndustryLossPercent, 0, 100);
                 defender.Commerce = defender.Commerce * keep / 100;
@@ -317,7 +317,7 @@ public sealed class SiegeDirectory
             // Research 6.2 [high]: defenders who hold claim the attackers' war reserve (the siege fee).
             if (defender != null && siege.Reserve > 0) GuildDirectory.AddFund(defender, siege.Reserve);
             Broadcast($"The siege of {siege.Port} is over: the barbette stands and {holder} keeps the port"
-                + (defender != null ? $" and claims {siege.Attacker}'s war reserve of {siege.Reserve} silver." : "."));
+                + (defender != null ? $" and claims {siege.Attacker}'s war reserve of {siege.Reserve:N0} silver." : "."));
         }
         Log.Info("Siege", $"siege of {siege.Port} by {siege.Attacker} ends: {(winner == null ? "held" : "taken by " + winner.Name)}");
     }

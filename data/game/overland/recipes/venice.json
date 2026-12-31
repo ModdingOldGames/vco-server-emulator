@@ -1,0 +1,50 @@
+[
+  {
+    "Name": "OVR1411",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 140201,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 12,
+    "Ingredients": [
+      {
+        "Name": "OVR1410",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003847",
+        "Amount": 2,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR1405",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): clear glass of Venice"
+  },
+  {
+    "Name": "OVR1412",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 110505,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 12,
+    "Ingredients": [
+      {
+        "Name": "IDName00003523",
+        "Amount": 3,
+        "Level": 1
+      },
+      {
+        "Name": "CJ002235",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR1406",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): sardines in vinegar of Venice"
+  }
+]

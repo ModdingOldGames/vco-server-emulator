@@ -1,0 +1,137 @@
+{
+  "Articles": {
+    "OVR13701": {
+      "Name": "The Historian's Work Coat",
+      "Like": "IDName00000739",
+      "Note": "Undyed hemp, wet up to the elbows so often that it's stopped minding. There used to be ink on the sleeves. It's been washed out, and nobody remembers what it said.",
+      "Set": {
+        "NeedSkillLevel": 88,
+        "Binding": 1,
+        "AddDF": 202,
+        "AddDodgeRatio": 51,
+        "AddMaxHP": 470,
+        "AddAT": 11
+      }
+    },
+    "OVR13702": {
+      "Name": "The Tiger Hunter's Gun",
+      "Like": "IDName00003572",
+      "Note": "Dark persimmon wood, and a blue cord round the lock. There are seven notches on the underside. The eighth has been begun, and he didn't want to finish it on the gun as well.",
+      "Set": {
+        "NeedSkillLevel": 88,
+        "LongGun": 1,
+        "Binding": 1,
+        "AddAT": 245,
+        "AddHitRatio": 54,
+        "AddCritical": 2,
+        "AddMaxHP": 450
+      }
+    },
+    "OVR13703": {
+      "Name": "The Candidate's Travelling Hat",
+      "Like": "OVR472",
+      "Note": "Split bamboo and black lacquer, and a brim wide enough for a wet night. Inside there's a poem about autumn. It isn't finished. It broke off at a pass.",
+      "Set": {
+        "NeedSkillLevel": 88,
+        "Binding": 1,
+        "AddDF": 49,
+        "AddMaxHP": 500
+      }
+    },
+    "OVR13704": {
+      "Name": "Recipe: Ginseng Tonic",
+      "Photo": 190130,
+      "Price": 2500,
+      "Note": "Slice it, steep it, wait. The recipe's a line long. Then come two pages about how one recognises a dealer.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13705": {
+      "Name": "Recipe: Scorched-Rice Water",
+      "Photo": 190130,
+      "Price": 2500,
+      "Note": "One needs a pot in which somebody's burnt the rice. Most people already have one.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13706": {
+      "Name": "The Station Runner's Sabre",
+      "Like": "IDName00000492",
+      "Note": "Slightly curved, and carried with the grip behind, so that one can run with it. It's hung on the wall of a wine house since its owner bet that he could drink through his ear.",
+      "Set": {
+        "NeedSkillLevel": 88,
+        "Binding": 1,
+        "AddAT": 214,
+        "AddDodgeRatio": 1,
+        "AddHitRatio": 45,
+        "AddMaxHP": 450
+      }
+    },
+    "OVR13710": {
+      "Name": "Bundle of Mulberry Paper",
+      "Photo": 191635,
+      "Price": 110,
+      "Note": "Ten sheets, strong enough to line a coat with. One is missing. It's gone on asking for the ten.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13711": {
+      "Name": "Mountain Ginseng in Moss",
+      "Photo": 191676,
+      "Price": 260,
+      "Note": "With arms and legs, in damp moss. It weighs next to nothing. That's how one knows.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13712": {
+      "Name": "Ginseng Tonic",
+      "Photo": 170208,
+      "Price": 2640,
+      "Sp": 528,
+      "Note": "Bitter in front, sweet at the back, and warm for a long way down.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR13713": {
+      "Name": "Scorched-Rice Water",
+      "Photo": 170210,
+      "Price": 1760,
+      "Heal": 1760,
+      "Note": "Hot water on the brown crust at the bottom of the pot. It tastes of the end of a meal, and of nobody being in a hurry.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

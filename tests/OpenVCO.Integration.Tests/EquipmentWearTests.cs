@@ -165,7 +165,7 @@ public sealed class EquipmentWearTests
         Assert.True(await client.PumpUntilAsync(() => ClientDfg(client, ViewId.BagItems, loose) == Max(Sword) - 2, Wait), "the item-tab copy was not repaired");
         Assert.Equal((0, 2, 31, 0), OnServer(client, s => (s.Items[loose].Wear, s.Items[loose].MaxLoss, s.Bags[ViewId.Equipped][1].Wear, s.Bags[ViewId.Equipped][1].MaxLoss)));
         Assert.Equal(Max(Sword) - 2, OnServer(client, s => ClientSession.MaxDurability(s.Items[loose])));
-        Assert.True(Heard(client, "repaired"), "no repair message");
+        Assert.True(await client.PumpUntilAsync(() => Heard(client, "repaired"), Wait), "no repair message"); // it follows the durability
     }
 
     // S4 migration (old per-name saves) and S9 (tools out of the ring cells).

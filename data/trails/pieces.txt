@@ -1,0 +1,19 @@
+# Things cut out of 0.70 scenes, by a name of ours. "OpenVCO.Trails pieces <model> ..." finds more of them.
+# piece <name> <model> middle x y z  size x y z  folders= trunk=<half width that blocks> sink=<how deep its foot stands in the ground>
+piece pine        scene/024/999/tree.gm 181.13 9.65 -48.77   11.47 12.66 13.6   folders=SCENE/024/001;SCENE trunk=0.35 sink=0.3
+piece pine-tall   scene/024/999/tree.gm 289.86 10.82 -125.3  13.15 12.51 13.51  folders=SCENE/024/001;SCENE trunk=0.35 sink=0.3
+piece pine-broad  scene/024/999/tree.gm 236.01 8.77 -47.62   13.29 10.87 11.68  folders=SCENE/024/001;SCENE trunk=0.35 sink=0.3
+piece thicket     scene/024/999/tree.gm -91.28 37.44 220.26  12.13 9.85 12.06   folders=SCENE/024/001;SCENE sink=0.4
+# a broad leafy tree: small and grey-green (tint=0.95,0.95,0.8) it passes for an olive, large for a plane
+piece leafy       scene/012/999/tree.gm 114.4 13.4 169.53    17.37 15.29 17.37  folders=SCENE/012/999;SCENE/012/001;SCENE trunk=0.5 sink=0.2
+piece dark-fir    scene/012/999/tree.gm -102.62 18.79 164.92 15.2 23.92 15.33   folders=SCENE/012/999;SCENE/012/001;SCENE trunk=0.5 sink=0.3
+piece straw-hut   scene/012/999/tree.gm -0.33 0.19 71.54     5.35 4.06 5.27     folders=SCENE/012/999;SCENE/012/001;SCENE trunk=2.4 sink=0.2
+piece shrub       scene/001/999/tree.gm -131.01 24.24 -37.55 3.97 3.03 2.99     folders=SCENE/001/999;SCENE/001/001;SCENE sink=0.1
+piece broom       scene/001/999/tree.gm 3.31 33.22 -57.44    1.26 1.66 1.2      folders=SCENE/001/999;SCENE/001/001;SCENE sink=0.05
+piece oleander    scene/001/999/tree.gm -110.61 23.73 -41.3  2.03 1.87 2.05     folders=SCENE/001/999;SCENE/001/001;SCENE sink=0.05
+# a real two-masted lateen ship of the game, at anchor without sails (hull 15.6 m long, its bow along the set's z). Always the three together:
+#   set ship 7 31 turn=104 / prop ship-hull 0 0 up=-1.5 block=no / prop ship-foremast 0.12 3.89 up=1.39 block=no / prop ship-mainmast -0.02 -1.95 up=1.07 block=no / end
+#   up is measured from the ground under the set: change all three by the same amount until the water stands at the lowest plank
+piece ship-hull     object/ship/2011001/2011001.gm 0 0.95 -2.41 5.61 5.31 15.59     folders=object/ship;object/ship/0
+piece ship-foremast object/ship/2011001/2211101.gm 0.12 5.82 1.48 4.98 9.27 2.35    folders=object/ship;object/ship/0
+piece ship-mainmast object/ship/2011001/2211401.gm -0.02 6.35 -4.36 4.79 10.97 2.49 folders=object/ship;object/ship/0

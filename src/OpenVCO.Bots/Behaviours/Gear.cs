@@ -99,7 +99,7 @@ namespace OpenVCO.Bots.Behaviours
         {
             // a weapon already in hand; with the hand empty the strongest carried one is taken up (a novice whose quest reward
             // lay in the bag fought 749's Depressed Poet bare-handed, 1 point a blow)
-            if (!c.See.Worn.Any(slot => IsTool(c, slot)) && MainWeapon(c) != null) return WearPistol(c);
+            if (!c.See.Worn.Any(slot => IsTool(c, slot)) && MainWeapon(c) != null) return WearSecond(c);
             string remembered = c.Memory.TryGetValue(WeaponKey, out object? name) ? name as string ?? "" : "";
             ItemSlot? weapon = Carried(c).Where(slot => IsWeapon(slot) && Usable(slot) && MayWield(c, slot.Name))
                 .OrderByDescending(slot => slot.Name == remembered ? 1 : 0).ThenByDescending(slot => slot.Number("AddAT")).FirstOrDefault();
@@ -120,31 +120,36 @@ namespace OpenVCO.Bots.Behaviours
             return false;
         }
 
-        /// <summary>The weapon in the weapon hand (the off hand's pistol is not it).</summary>
+        /// <summary>The weapon in the weapon hand (the off hand's is not it).</summary>
         private static ItemSlot? MainWeapon(BotContext c) => c.See.Worn.FirstOrDefault(slot => slot.Index != ViewId.OffHandSlot && IsWeapon(slot));
 
-        /// <summary>The usable pistol in the off hand beside a sword or falchion, null when there is none.</summary>
+        /// <summary>The usable pistol in the off hand, null when there is none.</summary>
         public static ItemSlot? OffHandPistol(BotContext c)
-            => MainWeapon(c) is { } main && main.Number("Kind") is 5 or 6 ? c.See.Worn.FirstOrDefault(slot => slot.Index == ViewId.OffHandSlot && slot.Number("Kind") == 8 && Usable(slot)) : null;
+            => MainWeapon(c) != null ? c.See.Worn.FirstOrDefault(slot => slot.Index == ViewId.OffHandSlot && slot.Number("Kind") == 8 && Usable(slot)) : null;
 
-        /// <summary>Level of both weapon skills a pistol in the off hand asks for (server rules.json Combat.OffHandSkillLevel).</summary>
-        private const int OffHandLevel = 40;
+        private static bool OneHanded(ItemSlot slot) => IsWeapon(slot) && slot.Number("TwoHanded") == 0;
 
-        /// <summary>A pistol back into the off hand (a gathering tool had sent it to the bag): right-clicked, the server puts it beside
-        /// a one-handed sword or falchion. False while it changes hands.</summary>
-        private static bool WearPistol(BotContext c)
+        /// <summary>The weapon skill of the usable blade in the off hand, "" when there is none.</summary>
+        public static string OffHandBladeSkill(BotContext c)
+            => MainWeapon(c) != null && c.See.Worn.FirstOrDefault(slot => slot.Index == ViewId.OffHandSlot && slot.Number("Kind") is >= 5 and <= 7 && Usable(slot)) is { } blade
+                ? WeaponSkill(blade) : "";
+
+        private static string WeaponSkill(ItemSlot slot) => slot.Number("Kind") switch { 5 => "SKILL_SWORD", 6 => "SKILL_FALCHION", 7 => "SKILL_AXE", 8 => "SKILL_SHOT", _ => "" };
+
+        /// <summary>The second weapon back into the off hand (a gathering tool had sent it to the bag): the server is asked for that hand, so it never
+        /// takes the main weapon's place. False while it changes hands.</summary>
+        private static bool WearSecond(BotContext c)
         {
             if (c.See.Worn.FirstOrDefault(slot => slot.Index == ViewId.OffHandSlot) is { } held) Refused(c).Remove(OffHandTry + held.Name);
             if (c.See.Worn.Any(slot => slot.Index == ViewId.OffHandSlot) || !(MainWeapon(c) is { } main)) return true;
-            string blade = main.Number("Kind") switch { 5 => "SKILL_SWORD", 6 => "SKILL_FALCHION", _ => "" };
-            if (blade.Length == 0 || main.Number("TwoHanded") != 0 || c.See.SkillLevel(blade) < OffHandLevel || c.See.SkillLevel("SKILL_SHOT") < OffHandLevel) return true;
-            ItemSlot? pistol = Carried(c).Where(slot => slot.Number("Kind") == 8 && slot.Number("TwoHanded") == 0 && Usable(slot) && MayWield(c, slot.Name))
+            if (!OneHanded(main) || c.See.SkillLevel(WeaponSkill(main)) < c.SecondWeaponFrom) return true;
+            ItemSlot? second = Carried(c).Where(slot => OneHanded(slot) && c.See.SkillLevel(WeaponSkill(slot)) >= c.SecondWeaponFrom && Usable(slot) && MayWield(c, slot.Name))
                 .OrderByDescending(slot => slot.Number("AddAT")).FirstOrDefault();
-            if (pistol == null || !MaySwap(c)) return true;
-            // not twice in vain: a server without the rule would put it into the weapon hand
-            if (!Refused(c).Add(OffHandTry + pistol.Name)) return true;
-            c.Log($"taking up {pistol.Name} in the off hand");
-            Swap(c, pistol);
+            if (second == null || !MaySwap(c)) return true;
+            if (!Refused(c).Add(OffHandTry + second.Name)) return true; // not twice in vain
+            c.Log($"taking up {second.Name} in the off hand");
+            c.Memory[SwapAtKey] = c.Time;
+            c.Client.Command($"WearHand {second.View} {second.Index} {ViewId.OffHandSlot} {second.Name}");
             return false;
         }
 

@@ -1,0 +1,50 @@
+[
+  {
+    "Name": "OVR14814",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 190841,
+    "Amount": 1,
+    "Seconds": 3,
+    "SkillLevel": 32,
+    "Ingredients": [
+      {
+        "Name": "OVR14810",
+        "Amount": 5,
+        "Level": 1
+      },
+      {
+        "Name": "OVR14812",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR14806",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): bark dye of San Francisco"
+  },
+  {
+    "Name": "OVR14815",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 190940,
+    "Amount": 1,
+    "Seconds": 3,
+    "SkillLevel": 32,
+    "Ingredients": [
+      {
+        "Name": "OVR14813",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "OVR14811",
+        "Amount": 2,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR14807",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): smoked salmon of San Francisco"
+  }
+]

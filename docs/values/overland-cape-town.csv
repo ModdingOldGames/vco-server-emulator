@@ -1,0 +1,51 @@
+area,location,key,value,client070,period,bbo,class,source,reason,decided
+overland,data/game/overland/articles/cape-town.json,Articles.OVR12601.Set.NeedSkillLevel,52,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of Cape Town asks for the level of the city",2026-12-28
+overland,data/game/overland/articles/cape-town.json,Articles.OVR12602.Set.NeedSkillLevel,52,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of Cape Town asks for the level of the city",2026-12-28
+overland,data/game/overland/articles/cape-town.json,Articles.OVR12603.Set.NeedSkillLevel,52,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of Cape Town asks for the level of the city",2026-12-28
+overland,data/game/overland/articles/cape-town.json,Articles.OVR12604.Set.NeedSkillLevel,52,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of Cape Town asks for the level of the city",2026-12-28
+overland,data/game/overland/articles/cape-town.json,Articles.OVR12606.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"price of a recipe as in Athens",2026-12-28
+overland,data/game/overland/articles/cape-town.json,Articles.OVR12607.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"price of a recipe as in Athens",2026-12-28
+overland,data/game/overland/articles/cape-town.json,Articles.OVR12610.Price,45,-,-,-,reborn-addition,docs/design/expeditions.md,"a little less than a bought fruit (50): one digs it up oneself",2026-12-28
+overland,data/game/overland/articles/cape-town.json,Articles.OVR12611.Price,110,-,-,-,reborn-addition,docs/design/expeditions.md,"a used piece; two of them and a hide cost more than the case made of them",2026-12-28
+overland,data/game/overland/articles/cape-town.json,Articles.OVR12612.Price,40,-,-,-,reborn-addition,docs/design/expeditions.md,"little: it is scraped up for nothing, and only the carrying is worth something",2026-12-28
+overland,data/game/overland/articles/cape-town.json,Articles.OVR12613.Price,55,-,-,-,reborn-addition,docs/design/expeditions.md,"about twice the wheat of 0.70 (26): one melon is a dinner for two",2026-12-28
+overland,data/game/overland/articles/cape-town.json,Articles.OVR12614.Price,90,-,-,-,reborn-addition,docs/design/expeditions.md,"two portions (180) cost as much as their ingredients (180) at full success and more at 60 percent: no money machine",2026-12-28
+overland,data/game/overland/articles/cape-town.json,Articles.OVR12614.Heal,680,-,-,-,reborn-addition,docs/design/expeditions.md,"a little more than the soup of Accra (650), four levels above it",2026-12-28
+overland,data/game/overland/articles/cape-town.json,Articles.OVR12615.Price,230,-,-,-,reborn-addition,docs/design/expeditions.md,"less than its ingredients (283): no money machine",2026-12-28
+overland,data/game/overland/recipes/cape-town.json,{Name=OVR12614}.SkillLevel,48,-,-,-,reborn-addition,docs/design/expeditions.md,"four below the level of the city, as in the other cities",2026-12-28
+overland,data/game/overland/recipes/cape-town.json,{Name=OVR12614}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as all recipes of the expeditions",2026-12-28
+overland,data/game/overland/recipes/cape-town.json,{Name=OVR12614}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"two portions of dried meat, one letter case",2026-12-28
+overland,data/game/overland/recipes/cape-town.json,{Name=OVR12614}.Ingredients{Name=IDName00004621}.Amount,4,-,-,-,reborn-addition,docs/design/expeditions.md,"the ingredients cost at least as much as what comes out",2026-12-28
+overland,data/game/overland/recipes/cape-town.json,{Name=OVR12614}.Ingredients{Name=OVR12612}.Amount,3,-,-,-,reborn-addition,docs/design/expeditions.md,"the ingredients cost at least as much as what comes out",2026-12-28
+overland,data/game/overland/recipes/cape-town.json,{Name=OVR12615}.SkillLevel,48,-,-,-,reborn-addition,docs/design/expeditions.md,"four below the level of the city, as in the other cities",2026-12-28
+overland,data/game/overland/recipes/cape-town.json,{Name=OVR12615}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as all recipes of the expeditions",2026-12-28
+overland,data/game/overland/recipes/cape-town.json,{Name=OVR12615}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"two portions of dried meat, one letter case",2026-12-28
+overland,data/game/overland/recipes/cape-town.json,{Name=OVR12615}.Ingredients{Name=OVR12611}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"the ingredients cost at least as much as what comes out",2026-12-28
+overland,data/game/overland/recipes/cape-town.json,{Name=OVR12615}.Ingredients{Name=IDName00004622}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"the ingredients cost at least as much as what comes out",2026-12-28
+overland,data/game/overland/cape-town.json,Goods{Item=IDName00004621}.ChancePercent,25,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Accra, by price",2026-12-28
+overland,data/game/overland/cape-town.json,Goods{Item=IDName00004621}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Accra, by price",2026-12-28
+overland,data/game/overland/cape-town.json,Goods{Item=IDName00004621}.AmountMax,4,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Accra, by price",2026-12-28
+overland,data/game/overland/cape-town.json,Goods{Item=IDName00004622}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Accra, by price",2026-12-28
+overland,data/game/overland/cape-town.json,Goods{Item=IDName00004622}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Accra, by price",2026-12-28
+overland,data/game/overland/cape-town.json,Goods{Item=IDName00004622}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Accra, by price",2026-12-28
+overland,data/game/overland/cape-town.json,Goods{Item=IDName00003827}.ChancePercent,15,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Accra, by price",2026-12-28
+overland,data/game/overland/cape-town.json,Goods{Item=IDName00003827}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Accra, by price",2026-12-28
+overland,data/game/overland/cape-town.json,Goods{Item=IDName00003827}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Accra, by price",2026-12-28
+overland,data/game/overland/cape-town.json,Goods{Item=IDName00000250}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Accra, by price",2026-12-28
+overland,data/game/overland/cape-town.json,Goods{Item=IDName00000250}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Accra, by price",2026-12-28
+overland,data/game/overland/cape-town.json,Goods{Item=IDName00000250}.AmountMax,3,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Accra, by price",2026-12-28
+overland,data/game/overland/cape-town.json,Goods{Item=IDName00000965}.ChancePercent,15,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Accra, by price",2026-12-28
+overland,data/game/overland/cape-town.json,Goods{Item=IDName00000965}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Accra, by price",2026-12-28
+overland,data/game/overland/cape-town.json,Goods{Item=IDName00000965}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Accra, by price",2026-12-28
+overland,data/game/overland/cape-town.json,Goods{Item=OVR12610}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Accra, by price",2026-12-28
+overland,data/game/overland/cape-town.json,Goods{Item=OVR12610}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Accra, by price",2026-12-28
+overland,data/game/overland/cape-town.json,Goods{Item=OVR12610}.AmountMax,3,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Accra, by price",2026-12-28
+overland,data/game/overland/cape-town.json,Goods{Item=OVR12611}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Accra, by price",2026-12-28
+overland,data/game/overland/cape-town.json,Goods{Item=OVR12611}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Accra, by price",2026-12-28
+overland,data/game/overland/cape-town.json,Goods{Item=OVR12611}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Accra, by price",2026-12-28
+overland,data/game/overland/cape-town.json,Goods{Item=OVR12612}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Accra, by price",2026-12-28
+overland,data/game/overland/cape-town.json,Goods{Item=OVR12612}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Accra, by price",2026-12-28
+overland,data/game/overland/cape-town.json,Goods{Item=OVR12612}.AmountMax,3,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Accra, by price",2026-12-28
+overland,data/game/overland/cape-town.json,Goods{Item=OVR12613}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Accra, by price",2026-12-28
+overland,data/game/overland/cape-town.json,Goods{Item=OVR12613}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Accra, by price",2026-12-28
+overland,data/game/overland/cape-town.json,Goods{Item=OVR12613}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Accra, by price",2026-12-28

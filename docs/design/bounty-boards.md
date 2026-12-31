@@ -114,15 +114,31 @@ hull keeps its colour: 0.70 ships have no recolouring the client can use.
 
 - **Land strength**: 75 % best weapon skill, 25 % level of the best gear ever owned. **Sea strength**: the best hull, crew, guns, Sea Battle and
   Cannon Fight levels ever had. Both are kept peaks, measured whenever a board is read: selling or taking off gear or sailing a smaller ship brings no easier target.
-- Land targets stand 0, 2 and 4 levels above that, with 220, 360 and 520 % of the hit points of the median monster of their level. Their
-  attack was fitted by strength with `BossFightSim`.
+- Land targets stand 0, 2 and 4 levels above that. Their hit points and attack are set per strength row (`LandAttackPercent`: `Percent`
+  for the attack, `HpPercent` for the hit points, percent of the median monster of the target's level; straight lines between the rows;
+  `LandHpPercent` 220 / 360 / 520 only for a row without `HpPercent`). **Refit 2026-12-28** (fight measurement, branch `fight-measure`,
+  `Bounty_own_board_refit` with `FIGHT_FIT_SWORD=1`, `out/small-proof/sword-fit.tsv`; `OverlandFightSim` without recovery in a fight, with the gear skills' extra
+  damage, critical hits and parry (expeditions-design 870a49ee8), checked against real server fights at 75: sword 18 % real / 16 % simulated,
+  falchion 94 / 94 %). Each weapon's captain fights the sheets of his own board rating, at the
+  level where that rating reaches the row:
+  - the blow rises from easy to hard in every row (the earlier fit had easy hitting hardest and hard softest in every row);
+  - easy keeps 220 % hit points and strikes as hard as medium: every weapon wins it plain (no gear skills, no potions) nearly always;
+  - fitted on the sword: medium so that the plain sword wins about 65 %, hard so that the sword with gear skills and potions (lasting
+    below 80 %, an instant 500 HP one below 40 %) wins about 60 %;
+  - axe and gun at least about 35 % (medium plain) and 25 % (hard, everything used) on their own boards; where they would fall
+    below, the sheet gets softer (rows 13 and 16); the falchion may win more (its original attack and +20 % stance);
+  - the board rates an axe or gun captain lower than a sword captain of the same level (stance and gear in the rating), so he fights
+    and is paid for lower sheets: an axe captain needs level 84, a gun captain level 108 for the sheets of strength 76. He wins them
+    nearly always; by the formula he earns 2-8 % more an hour than the sword captain there; since the sword loses about a third of medium and hard fights and the axe and gun almost none, in play they earn clearly more (an owner question for the rating);
+  - rows 2-8: hard at most twice today's hit points and about 2 minutes a fight;
+  - the gun rows wait for the corrected gunner walking (`OverlandFightSim` on `expeditions-design` 9d78aedf1).
+  The pay follows the formula below (a longer estimated fight pays more, the same share of hunting an hour).
 - Sea targets: the ship rank the captain beats in 90, 70 and 45 of 100 duels of `SeaBattleSim`.
 - Checked with real fights on a test server (`Real_fights_against_easy_pirates`, `OPENVCO_SEA_FIGHTS=24`; the client's sea autopilot, a starter
   ship of 400 hull and 2 guns, no retreat): level 1 with 30 sailors 24 of 24 won,
   level 1 with 10 sailors 24 of 24, level 8 24 of 24, level 16 46 of 48 (118 of 120, 98 %; 104-113 s a fight). The duel simulation counts on 90 %, so
   it errs on the safe side and stays as it is. The losses seen before came from boarding, which easy ships no longer do
-- What it means: easy is won without potions, medium needs care, hard is lost about one time in three without potions (level 50: 67 % won
-  without, 100 % with; level 92: 73 % and 98 %).
+- What it means: easy is won without anything, medium needs care, hard needs gear skills and potions (the refit above).
 
 ## Reward
 

@@ -388,7 +388,20 @@ public sealed partial class Generator
                 DigRadius = 3f,
                 HintRadius = 25f,
                 TreasureLevelPercents = new[] { 50, 30, 15, 5 },
+                WantedTreasurePercent = 100, // [OpenVCO] owner 2026-12-29 (ClientSession.QuestFinds)
+                // BBO live, checkpoint 20261229T0550Z (bbo-live/bbo_land_map_pieces_1229.csv): 20 finds in 2,795 parcels below level 60
+                // (0.7 %; ours stays 1 %), 17 in 385 from level 60 on (4.4 %, 2.8-7.0), always 4 pieces of one kind
                 LandPieceDropPercent = 1.0,
+                LandPieceHighLevel = 60,
+                LandPieceHighPercent = 4.4,
+                LandPieceAmount = 4,
+                // owner 2026-12-30: the Pyramid's mummies gave 8 finds in 357 parcels (2.2 %); the three strong ones of the Cretan
+                // Labyrinth are of level 60 and up in BBO, so they have the chance of that band
+                LandPieceKinds = new[]
+                {
+                    new { Names = new[] { "Bewitched Mummy", "Giant Arm Mummy", "Dry Mummy", "Stinky Mummy" }, Percent = 2.0 },
+                    new { Names = new[] { "Black Spider", "Skeletal Knight", "Minotaur" }, Percent = 4.4 },
+                },
                 // every land monster: the VCO Almanac 1.09 (2008) Gegner.data lists Map Pieces for the level 1 Crab, Turtle, Hares,
                 // Red Fox and Hedgehog (ours level 0-1); the earlier floor 5 was an [estimate] (crossref_drops.csv)
                 LandPieceMinLevel = 0,

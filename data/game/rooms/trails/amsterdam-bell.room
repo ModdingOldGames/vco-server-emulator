@@ -1,0 +1,61 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1992209 amsterdam-bell trail
+state bell copy down|up
+place entrance 2 -0.04 -21 -5 0
+place packmaster 4.6 0.05 -5 -30 0
+trigger bell use -1.7 0.05 5 1.4 - - keep - - look -
+trigger table use 0 0.05 5 1.3 - - keep - - look -
+trigger letter use -3.4 0.05 4 1.1 - - keep - - look -
+block box -2.6 9.2 0.14 0.14 0 -0.85 3.55 -
+block box -2.6 11.6 0.14 0.14 0 -0.85 3.55 -
+block box 2.6 9.2 0.14 0.14 0 -0.85 3.55 -
+block box 2.6 11.6 0.14 0.14 0 -0.85 3.55 -
+block box 5.6 9.2 0.14 0.14 0 -0.85 3.55 -
+block box 5.6 11.6 0.14 0.14 0 -0.85 3.55 -
+block box 8.6 9.2 0.14 0.14 0 -0.85 3.55 -
+block box 8.6 11.6 0.14 0.14 0 -0.85 3.55 -
+block box 0.209 8.485 0.275 0.045 8 -0.57 1.98 bell=down
+block box 0.704 8.325 0.275 0.045 28 -0.57 1.98 bell=down
+block box 1.115 8.004 0.275 0.045 48 -0.57 1.98 bell=down
+block box 1.391 7.562 0.275 0.045 68 -0.57 1.98 bell=down
+block box 1.499 7.052 0.275 0.045 88 -0.57 1.98 bell=down
+block box 1.426 6.537 0.275 0.045 108 -0.57 1.98 bell=down
+block box 1.182 6.077 0.275 0.045 128 -0.57 1.98 bell=down
+block box 0.795 5.728 0.275 0.045 148 -0.57 1.98 bell=down
+block box -1.115 5.996 0.275 0.045 228 -0.57 1.98 bell=down
+block box -1.391 6.438 0.275 0.045 248 -0.57 1.98 bell=down
+block box -1.499 6.948 0.275 0.045 268 -0.57 1.98 bell=down
+block box -1.426 7.463 0.275 0.045 288 -0.57 1.98 bell=down
+block box -1.182 7.923 0.275 0.045 308 -0.57 1.98 bell=down
+block box -0.795 8.272 0.275 0.045 328 -0.57 1.98 bell=down
+block box -0.312 8.468 0.275 0.045 348 -0.57 1.98 bell=down
+block block 0 7 1.3 1.3 8 -0.45 1.05 bell=up
+block box -3.4 4.2 0.045 0.045 30 -0.65 1.05 -
+block lathe -26 46 2.975 2.975 190 -0.975 2.125 -
+block lathe -26 46 2.975 2.975 220 -0.975 2.125 -
+block lathe -26 46 2.975 2.975 250 -0.975 2.125 -
+block lathe -12 51 2.975 2.975 190 -0.67 2.43 -
+block lathe -12 51 2.975 2.975 220 -0.67 2.43 -
+block lathe -12 51 2.975 2.975 250 -0.67 2.43 -
+block lathe 2 46 2.975 2.975 190 -0.933 2.167 -
+block lathe 2 46 2.975 2.975 220 -0.933 2.167 -
+block lathe 2 46 2.975 2.975 250 -0.933 2.167 -
+block lathe 16 51 2.975 2.975 190 -0.657 2.443 -
+block lathe 16 51 2.975 2.975 220 -0.657 2.443 -
+block lathe 16 51 2.975 2.975 250 -0.657 2.443 -
+block lathe 30 46 2.975 2.975 190 -0.995 2.105 -
+block lathe 30 46 2.975 2.975 220 -0.995 2.105 -
+block lathe 30 46 2.975 2.975 250 -0.995 2.105 -
+block box 7.612 -8.092 0.07 1.1 79.29 -0.56 1.29 -
+block box 6.062 -5.408 0.07 1.1 40.71 -0.56 1.29 -
+block box 9.785 -7.357 0.07 1.294 64.574 -0.56 1.29 -
+block box 7.785 -3.893 0.07 1.294 55.426 -0.56 1.29 -
+block box 12.65 -5.819 0.07 2.04 60 -0.56 1.29 -
+block box 10.55 -2.181 0.07 2.04 60 -0.56 1.29 -
+block box 15.39 -4.064 0.07 1.299 53.157 -0.56 1.29 -
+block box 13.44 -0.686 0.07 1.299 66.843 -0.56 1.29 -
+block box 17.068 -2.171 0.07 1.361 30.524 -0.56 1.29 -
+block closed 0 7.25 0.25 0.5 0 -0.95 0.65 bell=down
+block closed -0.75 7 0 0.25 0 -0.95 0.65 bell=down
+block closed 0.75 7 0 0.25 0 -0.95 0.65 bell=down
+ground -26 -26 0.5 105 105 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

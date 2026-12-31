@@ -111,11 +111,9 @@ public sealed class Soldier96ShipsItemsTests
             ClientSession s = Session(captain);
             RebuildStep five = ShipCatalog.Load(context.Settings).FindRebuild(5)!;
             string text = (string)typeof(ClientSession).GetMethod("RebuildPortsText", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(s, [five])!;
-            GameplayData gameplay = GameplayData.For(context.Settings);
-            MarketPort here = gameplay.PortOf(s.Scene)!;
+            string here = GameplayData.For(context.Settings).PortOf(s.Scene)!.Place;
             List<string> named = text.Split(" and ")[0].Replace(" (nearest first)", "").Split(", ").ToList();
-            return (named, named.Select(city => gameplay.Ports.First(p => p.Place == city) is { } p && p.Map == here.Map
-                ? MathF.Sqrt((p.X - here.X) * (p.X - here.X) + (p.Z - here.Z) * (p.Z - here.Z)) : float.MaxValue).ToList());
+            return (named, named.Select(city => (float)s.SailingSeconds(SeaDistances.For(context.Settings).Between(here, city)!.Value)).ToList());
         });
         _output.WriteLine("level 5 from Athens: " + string.Join(", ", said));
         Assert.DoesNotContain("Athens", said);

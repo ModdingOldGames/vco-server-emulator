@@ -51,7 +51,8 @@ public static class ProgressTables
     /// <summary>
     /// OpenVCO: the NPCs with a task for this player (ClientSession.QuestMarks): State 1 = the NPC offers the task now
     /// (ClientSession.QuestAvailable, the dialogue's own rule), 2 = an accepted task is ready to hand in to him. Find NPC
-    /// marks these NPCs instead of guessing from its own data; the original client ignores the table.
+    /// marks these NPCs instead of guessing from its own data; the original client ignores the table. Option is the task's
+    /// answer in the giver's dialogue: the autopilot takes a task by it, whatever language the titles are in.
     /// </summary>
     public static readonly TableDefinition QuestOffers = new(40, "Quest_Offers",
     [
@@ -59,6 +60,7 @@ public static class ProgressTables
         new("Quest", PropertyType.U32),
         new("State", PropertyType.U32),
         new("Name", PropertyType.String),
+        new("Option", PropertyType.U32),
     ]);
 
     /// <summary>
@@ -77,6 +79,7 @@ public static class ProgressTables
         new("Options", PropertyType.String),
         new("PersonalName", PropertyType.String),
         new("Title", PropertyType.String),
+        new("Company", PropertyType.String),
     ]);
 
     /// <summary>

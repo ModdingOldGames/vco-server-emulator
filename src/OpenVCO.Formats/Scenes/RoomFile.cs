@@ -145,7 +145,7 @@ namespace OpenVCO.Formats.Scenes
         public const string Extension = ".room";
         public int Room;
         public string Name = "";
-        /// <summary>"hall", "dungeon", "scene", or "camp": things of ours on a 0.70 map, everything in that map's coordinates.</summary>
+        /// <summary>"hall", "dungeon", "scene", "trail" (outdoors, on a ground of its own), or "camp": things of ours on a 0.70 map, everything in that map's coordinates.</summary>
         public string Kind = "hall";
         public bool IsCamp => Kind == "camp";
         /// <summary>A camp's 0.70 scene, its middle and how far it reaches.</summary>
@@ -154,6 +154,11 @@ namespace OpenVCO.Formats.Scenes
         /// <summary>The scene one is in when one is here.</summary>
         public int Scene => IsCamp ? Map : Room;
         public readonly List<(Vector3 A, Vector3 B, Vector3 C)> Walk = new List<(Vector3, Vector3, Vector3)>();
+        /// <summary>Of a trail, instead of the triangles.</summary>
+        public RoomGround? Ground;
+        public bool IsTrail => Kind == "trail";
+        /// <summary>Everything one can stand on.</summary>
+        public IEnumerable<(Vector3 A, Vector3 B, Vector3 C)> Floor => Ground == null ? Walk : Walk.Concat(Ground.Triangles());
         /// <summary>Walls and pillars: closed bodies, each with the triangles of its surface.</summary>
         public readonly List<List<(Vector3 A, Vector3 B, Vector3 C)>> Solids = new List<List<(Vector3, Vector3, Vector3)>>();
         public readonly List<RoomBlock> Blocks = new List<RoomBlock>();
@@ -189,6 +194,7 @@ namespace OpenVCO.Formats.Scenes
                             room.Room = int.Parse(w[2], CultureInfo.InvariantCulture); room.Name = w[3]; room.Kind = w[4];
                             break;
                         case "map": room.Map = int.Parse(w[1], CultureInfo.InvariantCulture); room.MapX = F(2); room.MapZ = F(3); room.Radius = F(4); break;
+                        case "ground": room.Ground = RoomGround.Unpack(F(1), F(2), F(3), int.Parse(w[4], CultureInfo.InvariantCulture), int.Parse(w[5], CultureInfo.InvariantCulture), w[6]); break;
                         case "walk": room.Walk.Add((V(1), V(4), V(7))); break;
                         case "solid": room.Solids.Add(new List<(Vector3, Vector3, Vector3)>()); break;
                         case "tri": room.Solids[room.Solids.Count - 1].Add((V(1), V(4), V(7))); break;
@@ -228,7 +234,7 @@ namespace OpenVCO.Formats.Scenes
             }
             if (!IsRoom(room.Room)) throw new FormatException("room number " + room.Room);
             if (room.IsCamp) return room.Map > 0 && !IsRoom(room.Map) && room.Radius > 0 ? room : throw new FormatException("a camp needs its map");
-            if (room.Walk.Count == 0) throw new FormatException("no ground to walk on");
+            if (room.Walk.Count == 0 && room.Ground == null) throw new FormatException("no ground to walk on");
             if (room.Place("entrance") == null) throw new FormatException("no place \"entrance\"");
             return room;
         }
@@ -239,7 +245,7 @@ namespace OpenVCO.Formats.Scenes
             static string N(float v) => (Math.Abs(v) < 0.0005f ? 0f : v).ToString("0.###", CultureInfo.InvariantCulture);
             static string V(Vector3 v) => N(v.X) + " " + N(v.Y) + " " + N(v.Z);
             static string S(string s) => s.Length == 0 ? "-" : s;
-            o.Append("# made by ItemModelCheck room; do not edit\n").Append("room 1 " + Room + " " + Name + " " + Kind + "\n");
+            o.Append(IsTrail ? "# made by OpenVCO.Trails; do not edit\n" : "# made by ItemModelCheck room; do not edit\n").Append("room 1 " + Room + " " + Name + " " + Kind + "\n");
             if (IsCamp) o.Append("map " + Map + " " + N(MapX) + " " + N(MapZ) + " " + N(Radius) + "\n");
             foreach (RoomState s in States) o.Append("state " + s.Name + (s.Personal ? " player " : " copy ") + string.Join("|", s.Values) + "\n");
             foreach (RoomPlace p in Places) o.Append("place " + p.Name + " " + N(p.X) + " " + N(p.Y) + " " + N(p.Z) + " " + N(p.Facing) + " " + N(p.Radius) + "\n");
@@ -252,6 +258,7 @@ namespace OpenVCO.Formats.Scenes
                 if (e.Sight != null || e.Calm != null || e.View < 360) o.Append("sight " + (e.Sight is float far ? N(far) : "-") + " " + N(e.View) + " " + (e.Calm == null ? "-" : e.Calm.ToString()) + "\n");
             }
             foreach (RoomBlock b in Blocks) o.Append("block " + b.Piece + " " + N(b.X) + " " + N(b.Z) + " " + N(b.HalfX) + " " + N(b.HalfZ) + " " + N(b.Turn) + " " + N(b.Bottom) + " " + N(b.Top) + " " + b.When + "\n");
+            if (Ground is RoomGround g) o.Append("ground " + N(g.X) + " " + N(g.Z) + " " + N(g.Step) + " " + g.Columns + " " + g.Rows + " " + g.Pack() + "\n");
             foreach (var t in Walk) o.Append("walk " + V(t.A) + " " + V(t.B) + " " + V(t.C) + "\n");
             foreach (var body in Solids) { o.Append("solid\n"); foreach (var t in body) o.Append("tri " + V(t.A) + " " + V(t.B) + " " + V(t.C) + "\n"); }
             return o.ToString();
@@ -263,7 +270,11 @@ namespace OpenVCO.Formats.Scenes
         public const float Shoulder = 0.3f, StepUp = 0.35f, Headroom = 1.9f;
 
         /// <summary>The ground's height at a point, or null beside it.</summary>
-        public float? HeightAt(float x, float z) => HeightOn(Walk, x, z);
+        public float? HeightAt(float x, float z)
+        {
+            float? floor = Walk.Count > 0 ? HeightOn(Walk, x, z) : null, land = Ground?.HeightAt(x, z);
+            return floor == null || land > floor ? land : floor;
+        }
 
         public static float? HeightOn(List<(Vector3 A, Vector3 B, Vector3 C)> ground, float x, float z)
         {

@@ -55,6 +55,8 @@ public sealed partial class CodexBook
     private static readonly (string Prop, string Label)[] ItemStats =
     [
         ("AddAT", "Attack"), ("AddDF", "Defence"), ("AddHitRatio", "Hit"), ("AddDodgeRatio", "Dodge"), ("AddMaxHP", "Max HP"), ("AddMaxSP", "Max SP"),
+        ("AddCritical", "Critical hits, ordinary blows (%)"), ("AddDamagePercent", "Damage, ordinary blows (%)"), ("AddReduction", "Less damage taken (%)"), ("AddParry", "Parry (%)"),
+        ("AddHpRecovery", "HP recovery outside a fight (%)"), ("AddSpRecovery", "SP recovery outside a fight (%)"),
         ("AddMaxLoad", "Load"), ("AddStallSellMax", "Booth: articles to sell"), ("AddStallBuyMax", "Booth: articles to buy"), ("ReduceSailorDamage", "Sailor protection"), ("GrappleRange", "Grapple range"),
         ("AddShipMaxHP", "Ship hull"), ("AddSailHP", "Sails"), ("AddMaxSailor", "Crew"), ("AddMaxCannon", "Cannons"), ("AddShipLoad", "Ship load"),
         ("AddHull", "Hull"), ("AddSail", "Sail"), ("AddSailors", "Sailors"), ("AddCannons", "Cannons"),
@@ -76,14 +78,16 @@ public sealed partial class CodexBook
         Kv(b, "Type", ItemGroups.TryGetValue(goods, out var g) ? g.Group : goods.Length > 0 ? goods : "Other");
         if (level > 0) Kv(b, "Level", level.ToString(CultureInfo.InvariantCulture));
         string need = ItemCatalog.Text(key, "NeedSkill");
-        if (need.Length > 0) Kv(b, "Requires", SkillLink(need) + " " + ItemCatalog.Number(key, "NeedSkillLevel"));
-        else if (ItemCatalog.Text(key, "CraftSkill").Length > 0 && ItemCatalog.Number(key, "NeedAnySkillLevel") is > 0 and var any) // a hammer: either craft
+        if (need.Length > 0) Kv(b, "Requires", ItemCatalog.RequiredSkills(key) is [var first, var second]
+            ? $"{SkillLink(first.Skill)} {first.Level}, {SkillLink(second.Skill)} {second.Level}" : SkillLink(need) + " " + ItemCatalog.Number(key, "NeedSkillLevel"));
+        else if (ItemCatalog.Text(key, "NeedAnySkill").Length > 0 && ItemCatalog.Number(key, "NeedAnySkillLevel") is > 0 and var any) // a hammer: either craft; a coat of an expedition: any fighting skill
             Kv(b, "Requires", string.Join(" / ", ItemCatalog.Text(key, "NeedAnySkill").Split(',').Select(SkillLink)) + " " + any);
         if (ItemCatalog.Number(key, "NeedShipLevel") is > 0 and var shipLevel) Kv(b, "Ship level", shipLevel.ToString(CultureInfo.InvariantCulture));
+        if (ItemCatalog.Number(key, "NeedShipMove") is > 0 and var shipMove) Kv(b, "Maneuverability", shipMove.ToString(CultureInfo.InvariantCulture));
         if (Sessions.ClientSession.Auxiliary(key)) Kv(b, "Worn on", "Either badge slot");
         else if (WornOn.TryGetValue(ItemCatalog.Text(key, "WearProp"), out string? slot)) Kv(b, "Worn on", slot);
-        if (ItemCatalog.Number(key, "Kind") is >= 5 and <= 8 and var kind && ItemCatalog.Number(key, "AddAT") > 0)
-            Kv(b, "Hands", Sessions.ClientSession.TwoHanded(key) ? "Both hands" : kind == 8 ? "One hand, also beside a sword or falchion" : "One hand, a pistol fits beside it");
+        if (ItemCatalog.Number(key, "Kind") is >= 5 and <= 8 && ItemCatalog.Number(key, "AddAT") > 0)
+            Kv(b, "Hands", Sessions.ClientSession.TwoHanded(key) ? "Both hands" : "One hand, right or left, beside any other one-handed weapon");
         int? sex = ItemCatalog.NeedSex(key);
         if (sex != null) Kv(b, "For", sex == ItemSex.Male ? "Men" : "Women");
         foreach ((string prop, string label) in ItemStats)
@@ -233,10 +237,10 @@ public sealed partial class CodexBook
     // ---- monsters ------------------------------------------------------------------------------------------------
 
     /// <summary>The loot tables of a creature's spawns: usually one, but the same creature can carry other things elsewhere.</summary>
-    private List<(List<LootDrop> Table, List<int> Scenes)> LootTablesOf(List<MonsterDefinition> spawns)
+    private List<(List<LootDrop> Table, List<int> Scenes, int Count)> LootTablesOf(List<MonsterDefinition> spawns)
         => spawns.Where(m => !m.Guard).Select(m => (m.Scene, Table: _gameplay.LootFor(m))).Where(m => m.Table.Count > 0)
             .GroupBy(m => string.Join(';', m.Table.Select(d => $"{d.Item},{d.ChancePercent},{d.Amount},{d.AmountMax}")))
-            .Select(g => (g.First().Table, g.Select(m => m.Scene).Distinct().ToList())).ToList();
+            .Select(g => (g.First().Table, g.Select(m => m.Scene).Distinct().ToList(), g.Count())).ToList();
 
     private void MonsterPage(string id, List<CodexBlock> b)
     {
@@ -263,10 +267,12 @@ public sealed partial class CodexBook
 
         H(b, "Drops");
         var tables = LootTablesOf(spawns);
-        foreach ((List<LootDrop> table, List<int> scenes) in tables)
+        foreach ((List<LootDrop> table, List<int> scenes, int count) in tables)
         {
             var loot = table.Where(d => d.Item.Length > 0 && Shown(d.Item)).ToList();
-            if (tables.Count > 1) P(b, $"Those that live in {Some(scenes.Select(SceneLink), 6)} carry:");
+            // the same place can have both: the strong ones added in 2026-12 find weapons less often than the one that stood there before
+            if (tables.Count(t => t.Scenes.Intersect(scenes).Any()) > 1) P(b, $"{N(count)} of those in {Some(scenes.Select(SceneLink), 6)} carry:");
+            else if (tables.Count > 1) P(b, $"Those that live in {Some(scenes.Select(SceneLink), 6)} carry:");
             if (loot.Count == 0) P(b, "Nothing but silver.");
             else Table(b, ["Item", "Chance", "Amount"], loot.OrderByDescending(d => d.ChancePercent)
                 .Select(d => new[] { ItemLink(d.Item), d.ChancePercent + "%", d.AmountMax > d.Amount ? d.Amount + "-" + d.AmountMax : d.Amount.ToString(CultureInfo.InvariantCulture) }));
@@ -276,18 +282,21 @@ public sealed partial class CodexBook
         foreach (DrawingDrop d in drawings)
             Li(b, $"A recipe in {d.ChancePercent}% of cases: {Some(d.Drawings.Where(Shown).Select(ItemLink), 6)}");
         foreach ((InstanceDefinition instance, MonsterDefinition boss) in FloorBosses().Where(f => spawns.Any(s => s.Id == f.Boss.Id)))
-            foreach (LootDrop d in instance.FloorBossLoot) Li(b, $"In a team copy of the {Name(instance.Name)} also {ItemLink(d.Item)}: {d.ChancePercent}%");
+            foreach (LootDrop d in instance.FloorBossLoot) Li(b, $"In your own copy of the {Name(instance.Name)} also {ItemLink(d.Item)}: {d.ChancePercent}% (alone: only the first boss you defeat)");
         if (_data.Events.MonsterIds.TryGetValue(m.Id, out var festive) && festive.Event.KillDrops.Count > 0)
             Li(b, $"During {festive.Event.Title} it leaves one of these gifts: {string.Join(", ", festive.Event.KillDrops.Keys.Where(Shown).Select(ItemLink))}");
         if (!m.Guard && m.SummonedBy.Length == 0 && Treasures.Rules is { LandPieceDropPercent: > 0 } pieces && m.Level >= pieces.LandPieceMinLevel && pieces.PieceItems.Any(ItemShown))
-            Li(b, $"A treasure map piece in {Percent(pieces.LandPieceDropPercent)} of cases: {string.Join(", ", pieces.PieceItems.Where(ItemShown).Select(ItemLink))}");
+            Li(b, $"{pieces.LandPieceAmount} treasure map pieces of one kind in {Percent(pieces.LandPiecePercent(m))} of cases: {string.Join(", ", pieces.PieceItems.Where(ItemShown).Select(ItemLink))}");
 
         if (!m.Guard && _gameplay.OutfitsOf(m) is { } outfits)
         {
-            H(b, "Profession outfits");
-            Kv(b, "One of these, in your size", outfits.ChancePercent + "%");
+            bool clothes = outfits.Items.Any(piece => ItemCatalog.NeedSex(piece) != null);
+            H(b, clothes ? "Profession outfits" : "Rare find");
+            Kv(b, clothes ? "One of these, in your size" : "One of these", outfits.ChancePercent + "%");
             foreach (string piece in outfits.Items.Where(Shown)) Li(b, ItemLink(piece));
         }
+        if (!m.Guard && PackAnimalCatalog.For(_settings).DropOf(m) is { } packs)
+            Li(b, $"A pack for a pack animal in {packs.ChancePercent}% of cases: {string.Join(", ", packs.Items.Where(Shown).Select(ItemLink))}");
 
         H(b, "Where");
         foreach (var scene in spawns.GroupBy(s => s.Scene).OrderBy(s => s.Key))
@@ -320,6 +329,7 @@ public sealed partial class CodexBook
                 DialogueAction.SkillTutor => "Skill tutor (special skills up to level " + npc.StuntCap + "; resets for free)",
                 DialogueAction.Quests => "Quests",
                 DialogueAction.Pet => "Pets",
+                DialogueAction.Stable => "Pack animals",
                 DialogueAction.Mail or DialogueAction.Collect => "Mail",
                 DialogueAction.Warehouse or DialogueAction.WarehouseExpand => "Warehouse",
                 DialogueAction.Nobility or DialogueAction.NobilityApply => "Titles",
@@ -408,7 +418,7 @@ public sealed partial class CodexBook
             if (inst.EntryItem.Length > 0) Kv(b, "Entry", ItemLink(inst.EntryItem) + (inst.ConsumeEntryItem ? " (used up)" : ""));
             if (inst.DailyEntries > 0) Kv(b, "Entries per day", inst.DailyEntries.ToString(CultureInfo.InvariantCulture));
             if (inst.FloorBossLoot.Count > 0)
-                Kv(b, "Floor bosses also drop", string.Join(", ", inst.FloorBossLoot.Select(d => ItemLink(d.Item) + " (" + d.ChancePercent.ToString(CultureInfo.InvariantCulture) + "%)")) + ", in a team copy");
+                Kv(b, "Floor bosses also drop", string.Join(", ", inst.FloorBossLoot.Select(d => ItemLink(d.Item) + " (" + d.ChancePercent.ToString(CultureInfo.InvariantCulture) + "%)")) + ", in your own copy (alone: only the first boss you defeat)");
             if (inst.Entry > 0) { Kv(b, "Entrance", SceneLink(inst.Entry)); if (_scenes.TryGetValue(inst.Entry, out SceneInfo? e)) Go(b, new CodexGo { Name = e.Name, Scene = e.Id, X = e.SpawnX, Z = e.SpawnZ }, "Go to the entrance"); }
         }
         if (_gameplay.ShipyardOf(scene) is { } yard && (yard.Scenes.Count > 0 ? yard.Scenes.Contains(scene) : scene % 1000 == 2))
@@ -462,6 +472,9 @@ public sealed partial class CodexBook
             QuestKind.Discovery when q.MoveRequired > 0 => q.TargetName,   // a sentence of its own ("Find Tomeu in Seville.")
             QuestKind.Discovery => "Discover and authenticate " + q.TargetName,
             QuestKind.Board => "Board and take " + q.Count + " " + q.TargetName,
+            QuestKind.Hear => "Hear " + Join(q.Hear.Select(who => NpcLink(who.Npc))),
+            QuestKind.Join => "Sign on with a company: " + NpcLink(q.Target),
+            QuestKind.Expedition => "Go on the expedition " + q.TargetName,
             QuestKind.Dig => "Dig " + (q.Item.Length > 0 ? "up " + ItemLink(q.Item) + " " : "") + "at a marked spot" + (TreasureBook.For(_settings).Spots.TryGetValue(q.Spot, out TreasureSpot? spot) ? " in " + SceneLink(spot.Scene) : ""),
             _ => q.Kind.ToString(),
         };
@@ -583,7 +596,7 @@ public sealed partial class CodexBook
             H(b, "Where to gather");
             Lines(b, nodes.GroupBy(n => n.Scene).Select(g => SceneLink(g.Key) + ": " + Some(g.SelectMany(n => n.Gives).Select(y => y.Item).Distinct().Where(ItemShown).Select(ItemLink), 5)), 20);
         }
-        var gear = ItemCatalog.Names.Where(k => (ItemCatalog.Text(k, "NeedSkill") == key || ItemCatalog.Number(k, "NeedAnySkillLevel") > 0 && RecipeBook.Serves(k, key)) && ItemShown(k))
+        var gear = ItemCatalog.Names.Where(k => (ItemCatalog.Text(k, "NeedSkill") == key || ItemCatalog.Number(k, "NeedAnySkillLevel") > 0 && ItemCatalog.Text(k, "NeedAnySkill").Split(',').Contains(key)) && ItemShown(k))
             .OrderBy(RecipeBook.ToolSkillLevel).ToList();
         if (gear.Count > 0)
         {

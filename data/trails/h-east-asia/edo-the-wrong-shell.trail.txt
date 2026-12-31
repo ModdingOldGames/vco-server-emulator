@@ -1,0 +1,118 @@
+# edo-the-wrong-shell
+use ../pieces.txt
+use pieces.txt
+trail 1995007 edo-the-wrong-shell
+title The Path of the Shells
+size 64 68
+seed 9007
+climate japan
+hour 7.4
+haze 0.95
+music 1026_1.ogg
+tint 1.2,1.2,1.22
+state fight off|on|won
+state band here|gone
+hills 0.35 11
+slope 0 9
+hump -24 16 17 13
+hump 27 10 19 13
+hump 6 46 26 18
+far 30
+level 0 0 10 soft=4
+layer turf SCENE/1037002002.bmp metres=5
+layer mud SCENE/di01.bmp metres=4 patch=9,0.16
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=9 slope=0.7,1.15 side=yes
+spot mud 0 0 8 share=0.8
+path 3.2 : 2 -56 | 2 -32 | 0 -12 | 0 0 | 2 12 | -3 22 | 0 36 | 0 56
+path 2.6 : 0 4 | -5 9 | -9 12
+level -9.4 13 3.4 soft=2 up=1.2
+set bo0 -5.8 5.4 turn=0
+  lathe SCENE/JQ008.bmp 0 -0.6 0 sides=11 turn=0 rough=0.32 metres=2.2 tint=0.8,0.78,0.74 : 1.64 0 | 1.61 1.4 | 1.35 2.55 | 0.73 3.1 | 0 3.2
+  lathe SCENE/JQ008.bmp 1.43 -0.6 -0.78 sides=11 turn=47 rough=0.19 metres=2.2 tint=0.7,0.69,0.67 : 0.95 0 | 0.94 0.83 | 0.79 1.48 | 0.42 1.72 | 0 1.77
+  lathe SCENE/JQ008.bmp 0 2.08 0 sides=9 rough=0.14 block=no metres=2 tint=0.68,0.78,0.58 : 1.3 0 | 0.94 0.36 | 0 0.62
+end
+set bo1 5.8 5.8 turn=63
+  lathe SCENE/JQ008.bmp 0 -0.6 0 sides=11 turn=47 rough=0.37 metres=2.2 tint=0.7,0.69,0.67 : 1.9 0 | 1.86 1.72 | 1.56 3.15 | 0.84 3.86 | 0 4
+  lathe SCENE/JQ008.bmp 1.65 -0.6 -0.9 sides=11 turn=94 rough=0.22 metres=2.2 tint=0.9,0.86,0.8 : 1.1 0 | 1.08 0.97 | 0.91 1.75 | 0.49 2.07 | 0 2.13
+  lathe SCENE/JQ008.bmp 0 2.72 0 sides=9 rough=0.14 block=no metres=2 tint=0.68,0.78,0.58 : 1.5 0 | 1.08 0.48 | 0 0.82
+end
+set bo2 8.4 1.2 turn=126
+  lathe SCENE/JQ008.bmp 0 -0.6 0 sides=11 turn=94 rough=0.3 metres=2.2 tint=0.9,0.86,0.8 : 1.52 0 | 1.49 1.32 | 1.25 2.4 | 0.67 2.9 | 0 3
+  lathe SCENE/JQ008.bmp 1.32 -0.6 -0.72 sides=11 turn=141 rough=0.17 metres=2.2 tint=0.8,0.78,0.74 : 0.88 0 | 0.86 0.79 | 0.73 1.41 | 0.39 1.64 | 0 1.68
+  lathe SCENE/JQ008.bmp 0 1.92 0 sides=9 rough=0.14 block=no metres=2 tint=0.68,0.78,0.58 : 1.2 0 | 0.86 0.34 | 0 0.58
+end
+set bo3 -8.6 -1.4 turn=189
+  lathe SCENE/JQ008.bmp 0 -0.6 0 sides=11 turn=141 rough=0.32 metres=2.2 tint=0.8,0.78,0.74 : 1.64 0 | 1.61 1.56 | 1.35 2.85 | 0.73 3.48 | 0 3.6
+  lathe SCENE/JQ008.bmp 1.43 -0.6 -0.78 sides=11 turn=188 rough=0.19 metres=2.2 tint=0.7,0.69,0.67 : 0.95 0 | 0.94 0.9 | 0.79 1.61 | 0.42 1.9 | 0 1.95
+  lathe SCENE/JQ008.bmp 0 2.4 0 sides=9 rough=0.14 block=no metres=2 tint=0.68,0.78,0.58 : 1.3 0 | 0.94 0.42 | 0 0.72
+end
+set bo4 -10.6 -5.6 turn=252
+  lathe SCENE/JQ008.bmp 0 -0.6 0 sides=11 turn=188 rough=0.25 metres=2.2 tint=0.7,0.69,0.67 : 1.26 0 | 1.24 1.08 | 1.04 1.95 | 0.56 2.33 | 0 2.4
+  lathe SCENE/JQ008.bmp 1.1 -0.6 -0.6 sides=11 turn=235 rough=0.14 metres=2.2 tint=0.9,0.86,0.8 : 0.73 0 | 0.72 0.68 | 0.6 1.21 | 0.32 1.38 | 0 1.41
+  lathe SCENE/JQ008.bmp 0 1.44 0 sides=9 rough=0.14 block=no metres=2 tint=0.68,0.78,0.58 : 1 0 | 0.72 0.25 | 0 0.43
+end
+set bo5 7.2 -6.4 turn=315
+  lathe SCENE/JQ008.bmp 0 -0.6 0 sides=11 turn=235 rough=0.27 metres=2.2 tint=0.9,0.86,0.8 : 1.39 0 | 1.36 1.16 | 1.15 2.1 | 0.61 2.52 | 0 2.6
+  lathe SCENE/JQ008.bmp 1.21 -0.6 -0.66 sides=11 turn=282 rough=0.16 metres=2.2 tint=0.8,0.78,0.74 : 0.81 0 | 0.79 0.72 | 0.67 1.27 | 0.36 1.46 | 0 1.5
+  lathe SCENE/JQ008.bmp 0 1.6 0 sides=9 rough=0.14 block=no metres=2 tint=0.68,0.78,0.58 : 1.1 0 | 0.79 0.28 | 0 0.48
+end
+set bo6 4.6 9.8 turn=378
+  lathe SCENE/JQ008.bmp 0 -0.6 0 sides=11 turn=282 rough=0.3 metres=2.2 tint=0.8,0.78,0.74 : 1.52 0 | 1.49 2.04 | 1.25 3.75 | 0.67 4.63 | 0 4.8
+  lathe SCENE/JQ008.bmp 1.32 -0.6 -0.72 sides=11 turn=329 rough=0.17 metres=2.2 tint=0.7,0.69,0.67 : 0.88 0 | 0.86 1.12 | 0.73 2.02 | 0.39 2.41 | 0 2.49
+  lathe SCENE/JQ008.bmp 0 3.36 0 sides=9 rough=0.14 block=no metres=2 tint=0.68,0.78,0.58 : 1.2 0 | 0.86 0.59 | 0 1.01
+end
+set bo7 -12.8 10.4 turn=441
+  lathe SCENE/JQ008.bmp 0 -0.6 0 sides=11 turn=329 rough=0.35 metres=2.2 tint=0.7,0.69,0.67 : 1.77 0 | 1.74 1.88 | 1.46 3.45 | 0.78 4.25 | 0 4.4
+  lathe SCENE/JQ008.bmp 1.54 -0.6 -0.84 sides=11 turn=16 rough=0.2 metres=2.2 tint=0.9,0.86,0.8 : 1.03 0 | 1.01 1.04 | 0.85 1.88 | 0.45 2.24 | 0 2.31
+  lathe SCENE/JQ008.bmp 0 3.04 0 sides=9 rough=0.14 block=no metres=2 tint=0.68,0.78,0.58 : 1.4 0 | 1.01 0.53 | 0 0.91
+end
+set bo8 -6.6 16.8 turn=504
+  lathe SCENE/JQ008.bmp 0 -0.6 0 sides=11 turn=16 rough=0.32 metres=2.2 tint=0.9,0.86,0.8 : 1.64 0 | 1.61 1.72 | 1.35 3.15 | 0.73 3.86 | 0 4
+  lathe SCENE/JQ008.bmp 1.43 -0.6 -0.78 sides=11 turn=63 rough=0.19 metres=2.2 tint=0.8,0.78,0.74 : 0.95 0 | 0.94 0.97 | 0.79 1.75 | 0.42 2.07 | 0 2.13
+  lathe SCENE/JQ008.bmp 0 2.72 0 sides=9 rough=0.14 block=no metres=2 tint=0.68,0.78,0.58 : 1.3 0 | 0.94 0.48 | 0 0.82
+end
+set seat -10.2 13.8 turn=30
+  box SCENE/JQ008.bmp 0 -0.4 0.5 1.9 0.75 1.2 rough=0.09 metres=2.4 tint=1.1,1.08,1
+  lathe SCENE/n03S035.bmp 0.95 0.02 -0.4 sides=11 rough=0.008 lean=70 block=no metres=0.3 tint=1.7,1.4,1.15 : 0.03 0 | 0.07 0.1 | 0.12 0.2 | 0.1 0.3 | 0.04 0.37 | 0 0.4
+  box SCENE/053/001/119001s.bmp -0.95 -0.1 -0.2 0.04 2.1 0.04 block=no metres=1.4 tint=1.25,1.15,1 lean=8
+  lathe SCENE/JQ004.bmp -0.95 1.85 0.02 sides=9 block=no metres=0.2 tint=1.4,1.15,0.6 : 0.06 0 | 0.07 0.01 | 0 0.01
+  lathe SCENE/JQ004.bmp -0.95 1.9 0.02 sides=9 block=no metres=0.2 tint=1.4,1.15,0.6 : 0.06 0 | 0.07 0.01 | 0 0.01
+  lathe SCENE/JQ004.bmp -0.95 1.95 0.02 sides=9 block=no metres=0.2 tint=1.4,1.15,0.6 : 0.06 0 | 0.07 0.01 | 0 0.01
+end
+set bas 3.4 2.9 turn=-20
+  lathe SCENE/ays031.bmp 0 -0.02 0 sides=13 block=no metres=0.4 tint=1.3,1.05,0.7 : 0.3 0 | 0.48 0.51 | 0.43 0.51 | 0.38 0.3 | 0 0.3
+  lathe SCENE/ays031.bmp -0.2 0.35 0.05 sides=9 rough=0.02 turn=20 lean=74 block=no metres=0.2 tint=0.5,0.46,0.42 : 0.02 0 | 0.1 0.08 | 0.09 0.22 | 0.02 0.42 | 0 0.43
+  lathe SCENE/ays031.bmp 0.12 0.38 -0.1 sides=9 rough=0.02 turn=-40 lean=74 block=no metres=0.2 tint=0.5,0.46,0.42 : 0.02 0 | 0.1 0.08 | 0.09 0.22 | 0.02 0.42 | 0 0.43
+  lathe SCENE/ays031.bmp 0.2 0.36 0.18 sides=9 rough=0.02 turn=70 lean=74 block=no metres=0.2 tint=0.5,0.46,0.42 : 0.02 0 | 0.1 0.08 | 0.09 0.22 | 0.02 0.42 | 0 0.43
+  lathe SCENE/ays031.bmp 0.55 0 0.3 sides=9 rough=0.02 turn=100 lean=74 block=no metres=0.2 tint=0.5,0.46,0.42 : 0.02 0 | 0.1 0.08 | 0.09 0.22 | 0.02 0.42 | 0 0.43
+  box SCENE/053/001/tjb.bmp -0.55 0 0.2 0.6 0.12 0.5 turn=30 rough=0.04 block=no metres=0.4 tint=0.6,0.7,1.05
+  lathe SCENE/053/001/tjb.bmp 0.45 0 -0.35 sides=9 block=no metres=0.3 tint=0.9,0.85,0.5 : 0.05 0 | 0.11 0.07 | 0.08 0.18 | 0.03 0.21 | 0.05 0.25 | 0 0.25
+  lathe SCENE/053/001/tjb.bmp 0.65 0 -0.35 sides=9 block=no metres=0.3 tint=1.2,0.45,0.35 : 0.05 0 | 0.11 0.07 | 0.08 0.18 | 0.03 0.21 | 0.05 0.25 | 0 0.25
+end
+prop dark-fir -13.4 -7 scale=0.7 turn=30
+prop dark-fir 13.4 -2 scale=0.65 turn=140
+prop pine-old 8.2 12.4 scale=0.8 turn=200
+prop dark-fir -14.6 3 scale=0.7 turn=250
+prop dark-fir 11.6 18 scale=0.7 turn=10
+scatter pine-old 9 0 0 44 beyond=17 keep=4 apart=8 size=0.5,0.85
+scatter pine-cloud 18 0 0 46 beyond=19 keep=4 apart=6 size=0.4,0.65 tint=1.2,1.25,1.05
+scatter camphor 2 0 0 44 beyond=17 keep=4 apart=7 size=0.6,0.95
+scatter bamboo 0 0 0 40 beyond=16 keep=2.6 apart=2.4 size=0.9,1.5
+scatter bush 9 0 0 40 beyond=16 keep=4 apart=4 size=0.18,0.34 tint=1.3,1.3,1
+grass 4 2 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=mud,path patch=6,0.66 tint=0.95,1,0.75
+grass 3 1.2 frames=0,1,8,10,11 bare=path patch=6,0.35 tint=1,1.05,0.8
+rocks SCENE/JQ008.bmp 50 0.3 1.8 0 0 34 beyond=9 keep=1 metres=1.6 tint=0.95,0.93,0.88
+place entrance 1.8 -17 -2
+place packmaster 4.4 -11 -15
+place kisuke -3 -6.8 170
+place dosan 0.2 3.6 180
+foe dosan 0.2 3.6 180
+place monk -9.7 13 165
+foe foe1 -2.6 2.4 160
+foe foe2 3.4 0.4 220
+foe foe3 2.2 5.6 195
+foe foe4 -4.6 -0.8 110
+foe foe5 4.6 -2.6 250
+fight 0 0 9
+thing basket 3 1.8 0.8 kind=look

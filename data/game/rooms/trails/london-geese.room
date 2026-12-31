@@ -1,0 +1,51 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1992306 london-geese trail
+state geese copy road|field|gone
+place entrance -3 -0.11 -22 8 0
+place packmaster -5.4 -0.032 -9 30 0
+place kit -2.4 -0.06 0.6 170 0
+place pell 2 -0.06 -0.6 270 0
+trigger tray use -2.2 -0.06 -2.2 1.4 - - keep - - look -
+trigger stubble use 9.4 -0.06 10.2 1.6 - - keep - - look -
+block box 6 3.6 5 3 240 -1.06 4.54 -
+block box 1.4 2.8 0.09 0.09 300 -0.86 3.44 -
+block box 15 3.4 4 2.5 260 -1.01 2.99 -
+block block 5.6 8.8 0.15 1.75 90 -0.56 0.94 -
+block block 9 8.9 0.15 1.75 90 -0.56 0.94 -
+block block 12.4 9 0.15 1.75 90 -0.55 0.95 -
+block box -3.6 -9.4 0.06 0.06 0 -0.858 1.942 -
+block box 2.6 1 0.06 0.06 90 -0.86 1.94 -
+block oak-broad 47.931 20.505 0.323 0.323 0 -0.374 3.126 -
+block oak 37.7 -40.138 0.318 0.318 0 -0.471 3.029 -
+block leafy -54.643 1.993 0.381 0.381 0 0.003 3.503 -
+block oak -49.58 24.464 0.336 0.336 0 -0.193 3.307 -
+block oak-broad -44.914 -36.958 0.222 0.222 0 -0.404 3.096 -
+block oak-broad 36.497 30.532 0.306 0.306 0 -0.478 3.022 -
+block oak-broad 44.024 -11.331 0.207 0.207 0 -0.462 3.038 -
+block oak -41.45 16.988 0.213 0.213 0 -0.562 2.938 -
+block leafy -57.959 -10.293 0.375 0.375 0 0.558 4.058 -
+block oak -36.96 36.914 0.263 0.263 0 -0.402 3.098 -
+block oak 39.153 23.538 0.288 0.288 0 -0.579 2.921 -
+block leafy -47.558 -27.367 0.307 0.307 0 -0.303 3.197 -
+block oak -10.745 50.375 0.303 0.303 0 -0.371 3.129 -
+block leafy -33.76 -12.698 0.257 0.257 0 -0.419 3.081 -
+block oak 23.588 -23.222 0.224 0.224 0 -0.525 2.975 -
+block leafy -7.929 -47.645 0.375 0.375 0 -0.204 3.296 -
+block closed -4.5 3.75 0.25 0 0 -1.06 0.54 geese=road
+block closed -5.75 4.5 0 0.25 0 -1.06 0.54 geese=road
+block closed -7.5 5.75 0.25 0 0 -1.06 0.54 geese=road
+block closed -7.25 8.5 0 0.25 0 -1.06 0.54 geese=road
+block closed -3.75 8.5 0 0.25 0 -1.06 0.54 geese=road
+block closed -7.5 10.25 0.25 0 0 -1.06 0.54 geese=road
+block closed -4.5 10.25 0.25 0 0 -1.06 0.54 geese=road
+block closed -5.75 11.5 0 0.25 0 -1.06 0.54 geese=road
+block closed 10.25 12 0 0.25 0 -1.055 0.545 geese=field
+block closed 10.75 12.25 0 0 0 -1.05 0.55 geese=field
+block closed 8.25 13 0 0.25 0 -1.06 0.54 geese=field
+block closed 8 15.25 0.25 0 0 -1.05 0.555 geese=field
+block closed 15.5 16.25 0.25 0 0 -1.045 0.555 geese=field
+block closed 19.5 16.25 0.25 0 0 -1.04 0.56 geese=field
+block closed 14 18.25 0.25 0 0 -1.035 0.565 geese=field
+block closed 18.75 18.5 0 0.25 0 -1.025 0.585 geese=field
+block closed 16 19.25 0.25 0 0 -1.01 0.59 geese=field
+ground -28 -28 0.5 113 113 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

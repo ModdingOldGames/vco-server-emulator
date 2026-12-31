@@ -157,11 +157,37 @@ namespace OpenVCO.Formats.I18n
         /// a player's own line must not be translated because it contains a known phrase.</summary>
         public bool FromParts { get; set; } = true;
 
+        /// <summary>The way back to English (the client's Loc.ToEnglish, tables inverted): in a line about a person all holes stay as they
+        /// are, what he said included.</summary>
+        public bool ToEnglish { get; set; }
+
+        /// <summary>The lines that name a person, by their English, and which holes are names. A name is no word: "Marco wants to trade
+        /// with you" was answered to a captain "Frame", because marco is Spanish for the frame of a picture.</summary>
+        private static readonly Dictionary<string, int[]> People = new Dictionary<string, int[]>(StringComparer.Ordinal)
+        {
+            ["{0} wants to trade with you. Select {1} and click Exchange to accept."] = new[] { 0, 1 },
+            ["{0} refuses trade requests."] = new[] { 0 },
+            ["{0} refuses team invitations."] = new[] { 0 },
+            ["{0} invites you to join a team."] = new[] { 0 },
+            ["{0} asks to join {1}."] = new[] { 0, 1 },
+            ["{0} attacks you!"] = new[] { 0 },
+            ["{0} attacks your ship!"] = new[] { 0 },
+            ["The duel between {0} and {1} begins! ({2} seconds)"] = new[] { 0, 1 },
+            ["{0} wins the duel against {1}."] = new[] { 0, 1 },
+            ["{0} ran from the duel; {1} wins."] = new[] { 0, 1 },
+            ["[Whisper] {0}: {1}"] = new[] { 0 },
+        };
+
         // the last texts that needed the slow way (null: nothing fits), so a notice sent to many players costs one search
         private readonly Dictionary<string, string?> _composed = new Dictionary<string, string?>(StringComparer.Ordinal);
 
+        /// <summary>Stands before a text that is to stay as it is, whole: speech of a road whose page has no translation yet. Known words
+        /// inside it would give a sentence in two languages. The client takes the sign away (Loc.Tr).</summary>
+        public const char AsItIs = '\u0001';
+
         public bool TryTranslate(string? english, out string text)
         {
+            if (!string.IsNullOrEmpty(english) && english![0] == AsItIs) { text = english; return false; }
             if (!IsEnglish && _parts == null) Parts();   // built once, not at the cost of the first text
             _until = Stopwatch.GetTimestamp() + Budget;
             bool found = TryTranslate(english, 0, out text);
@@ -273,6 +299,7 @@ namespace OpenVCO.Formats.I18n
                 if (all) return true;
                 text = english;
             }
+            if (ListOfNames(english, out text)) return true;
             if (english.IndexOf("; ", StringComparison.Ordinal) > 0)
             {
                 // a list of short lines: "Athens: held by the crown; Madeira: held by Red Guild"
@@ -294,6 +321,33 @@ namespace OpenVCO.Formats.I18n
             text = Language == "zh" ? name + "（" + title + "）" : name + " (" + title + ")";
             return true;
         }
+
+        /// <summary>A list of names, each perhaps with something in brackets: "Tortue (Tailor, level 25-95), Algiers (Tailor)". Every
+        /// name must be known.</summary>
+        private bool ListOfNames(string english, out string text)
+        {
+            text = english;
+            if (!NameList.IsMatch(english)) return false;
+            bool all = true, zh = Language == "zh";
+            string list = NameInList.Replace(english, m =>
+            {
+                if (!all || !_exact.TryGetValue(m.Groups[1].Value, out var name)) { all = false; return m.Value; }
+                if (m.Groups[2].Success)
+                {
+                    string[] inside = m.Groups[2].Value.Split(new[] { ", " }, StringSplitOptions.None);
+                    for (int i = 0; i < inside.Length && all; i++)
+                        if (TryTranslate(inside[i], 2, out var done)) inside[i] = done; else all = false;
+                    name += zh ? "（" + string.Join("，", inside) + "）" : " (" + string.Join(", ", inside) + ")";
+                }
+                return (m.Index > 0 ? zh ? "、" : ", " : "") + name;
+            });
+            if (!all) return false;
+            text = list;
+            return true;
+        }
+
+        private static readonly Regex NameList = new Regex(@"^\p{Lu}[^,;:()]*(?: \([^()]+\))(?:, \p{Lu}[^,;:()]*(?: \([^()]+\)))*$", RegexOptions.CultureInvariant);
+        private static readonly Regex NameInList = new Regex(@"(?:^|, )(\p{Lu}[^,;:()]*?)(?: \(([^()]+)\))(?=, |$)", RegexOptions.CultureInvariant);
 
         private static readonly Regex Amounts = new Regex(@"(?<=^|, )(\d[\d,.]* x )(.+?)( \(\d+/\d+(?: delivered)?\))?(?=, \d|$)", RegexOptions.CultureInvariant);
 
@@ -461,16 +515,20 @@ namespace OpenVCO.Formats.I18n
         }
 
         /// <summary>A pattern of little text ("{0} and {1} {2}.") that swallowed a whole sentence: not what it is for.</summary>
-        private static bool Loose(Template template, Match match)
+        private bool Loose(Template template, Match match)
         {
             for (int n = 0; n < template.Holes; n++)
             {
                 string value = match.Groups["h" + n].Value;
-                if (value.Length > 40 && template.Literal < 16 && !CountedList.IsMatch(value)) return true;
+                // a long name is a name ("handing in {0}"), and the line of a trade route has a line of its own in its last hole
+                if (value.Length > 40 && template.Literal < 16 && template.Key != RouteLine && !CountedList.IsMatch(value) && !Known(value, out _)) return true;
                 if (template.Literal < 30 && SentenceEnd.IsMatch(value)) return true;
             }
             return false;
         }
+
+        /// <summary>What a trade route is doing (TradeRouteBehaviour.Status): "Stop 1/2 Genoa: asking for the quest Delicious Orange Juice".</summary>
+        private const string RouteLine = "Stop {0}/{1} {2}: {3}";
 
         /// <summary>A hole holds the end of one sentence and the start of the next, and is no text of its own.</summary>
         private bool Swallowed(Template template, Match match)
@@ -493,6 +551,7 @@ namespace OpenVCO.Formats.I18n
             for (int n = 0; n < template.Holes; n++)
             {
                 string value = match.Groups["h" + n].Value;
+                if (template.Persons != null && (ToEnglish || Array.IndexOf(template.Persons, n) >= 0)) { holes[n] = value; continue; }
                 bool known = TryTranslate(value, depth + 1, out string done);
                 holes[n] = known ? done : value;
                 if (!known && Missed != null && HasLetters(value)) Missed(value, template.Key);
@@ -540,6 +599,7 @@ namespace OpenVCO.Formats.I18n
             {
                 Key = key;
                 Text = text;
+                Persons = People.TryGetValue(key, out var persons) || People.TryGetValue(text, out persons) ? persons : null;
                 var pattern = new StringBuilder();
                 int last = 0, literal = 0, holes = 0;
                 string anchor = "";
@@ -584,6 +644,8 @@ namespace OpenVCO.Formats.I18n
 
             public string Key { get; }
             public string Text { get; }
+            /// <summary>The holes that are names of persons (People), null in other lines.</summary>
+            public int[]? Persons { get; }
             public int Literal { get; }
             public int Holes { get; }
             public string Anchor { get; }

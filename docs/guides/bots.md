@@ -110,6 +110,8 @@ days if you have it on your friend list), and remembers who insulted or attacked
 Invite a bot like a player (by name, even one you cannot see: it gets the invitation a moment later). Sociable bots
 always accept; others join captains of a reasonable level; a bot keeping a stall stays at its stall.
 
+If you want no invitations or trade requests, set **Whether to allow others to join team** or **Whether to allow others to trade** to No in the Control Panel (Ctrl+Q). You can still invite others yourself.
+
 In the party:
 
 - Bots follow you in a V behind you on foot, and spread out astern of your ship at sea. They follow you between areas.
@@ -117,11 +119,13 @@ In the party:
   that is badly hit falls back behind you. A Medic mends your ship with the hull of his own, but only while his is the sounder.
 - Team chat orders (from the leader): **follow**, **stay**, **attack** (your target), **assist**, **leave**, **status**,
   **help** and **summon** (or "tp"). Start with "all", "bots" or a bot's name to address them.
+- A bot told to **stay** holds its place and strikes back at whatever attacks it within reach, but it runs after nothing.
 - **summon** brings a bot to your side; a bot in a fight finishes it first (at most 45 seconds) and says so.
 - Each bot has a role: the first is a Medic, the second a Guard, the rest attack. Select a bot in the party window
   (Ctrl+X) and click its role to change it. A Guard draws monsters off the others; a Medic tends the party's health and buys its own medicine in port.
 - A bot that cannot keep up on its own is brought to you after 40 seconds.
-- Bots share the party experience bonus and the loot rule you choose.
+- Bots share the party experience bonus and the loot rule you choose. Treasure map pieces that would go to a bot go to the
+  team's captain instead, whatever the loot rule, as long as he is in the same area.
 
 ## Friends
 

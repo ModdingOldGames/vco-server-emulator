@@ -411,17 +411,21 @@ namespace OpenVCO.Bots.Behaviours
 
         public double Interval { get; set; } = 240;
 
+        // not the rooms of our own: a company's house or a step of its story is no place to drop in
+        private static bool IsShop(BotContext c, AtlasLink link)
+            => c.Atlas.KindOf(link.TargetScene) == SceneKind.Interior && !OpenVCO.Formats.Scenes.RoomFile.IsRoom(link.TargetScene);
+
         public override double Score(BotContext c)
         {
             if (_inside != 0) return 0.6;
             if (!c.See.OnLand || c.Time - _lastVisit < Interval) return 0;
-            return c.Atlas.LinksFrom(c.See.SceneId).Any(l => c.Atlas.KindOf(l.TargetScene) == SceneKind.Interior) ? 0.2 : 0;
+            return c.Atlas.LinksFrom(c.See.SceneId).Any(l => IsShop(c, l)) ? 0.2 : 0;
         }
 
         public override void Start(BotContext c)
         {
             if (_inside != 0) return;
-            AtlasLink? door = c.Atlas.LinksFrom(c.See.SceneId).Where(l => c.Atlas.KindOf(l.TargetScene) == SceneKind.Interior)
+            AtlasLink? door = c.Atlas.LinksFrom(c.See.SceneId).Where(l => IsShop(c, l))
                 .OrderBy(l => c.See.DistanceTo(l.X, l.Z)).FirstOrDefault();
             _from = c.See.SceneId;
             _inside = door?.TargetScene ?? 0;

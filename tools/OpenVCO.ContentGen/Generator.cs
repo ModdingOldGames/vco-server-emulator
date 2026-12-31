@@ -119,6 +119,7 @@ public sealed partial class Generator
             ApplyAlmanac109();
             ApplySkeletonTrophies070();
             ApplyTrophies070();
+            ApplyBboLandDrops1229();
             PlaceQuestNpcsAtWorldPins070();
             // Append the port officials after quest NPCs to preserve their assigned ids.
             AddPracticeFields070();
@@ -135,6 +136,8 @@ public sealed partial class Generator
             ApplyQuestLines070();
             ApplyQuestNpcNames070();
             ApplyQuestRewrites070();
+            ApplyQuestOrder070();
+            ApplyQuestAmounts070();
             ApplyRebornChains();
             ApplyRebornSlots();
             FitNoviceWeaponsToBlacksmith070();
@@ -164,6 +167,7 @@ public sealed partial class Generator
         if (Is070) ApplyRebornClothes();
         if (Is070) ApplyCompanyArticles();
         if (Is070) ApplyPairWeapons();
+        if (Is070) ApplyOverlandArticles();
         if (Is070) SellShipbuilderHammers();
         ApplyWearableAppearance070();
         ApplyItemModelAudit070();
@@ -184,7 +188,9 @@ public sealed partial class Generator
         if (Is070) AddJejudoWolves070();
         if (Is070) AddQuestMonsters070();
         if (Is070) FillEmptyGround070();
+        if (Is070) ApplyQuestFoes070();
         if (Is070) ApplyRepeatableTaskPay070();
+        if (Is070) ApplyBboSilver1230();
         if (Is070) GradeMonsterDrops(); // every loot table is final
         if (Is070) AddPartnerReward(752, "ZZB001846", "ZZB001352"); // Carol Robe (Ordinary): the reward text names the woman's only
         if (Is070) AddPartnerReward(848, "ZZB001398", "ZZB001482"); // Sapphire Headdress: the other lines of this choice have both cuts, this one the man's only

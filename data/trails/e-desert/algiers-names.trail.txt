@@ -1,0 +1,111 @@
+# Algiers 7: a muddy mountain road between oaks with puddles, a trampled sheet of names, a pair of bare footprints
+use ../pieces.txt
+use pieces.txt
+trail 1992907 algiers-names
+title The Road after the Rain
+size 56 56
+seed 7907
+climate east-mediterranean
+hour 7.4
+haze 0.34
+shadow 0.8
+music 1006_1.ogg
+sound SE4055 0 6 40
+state fight off|on|won
+hills 0.28 11
+gorge 30 7 soft=7 : -3 -46 | -1 -20 | 0 0 | 2 16 | 6 44
+far 28
+level 0 4 10 soft=5
+layer turf SCENE/ylsd011.bmp metres=5 tint=1.1,1.03,0.76
+layer earth SCENE/JQ005.bmp metres=2.6 patch=8,0.35
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.75,1.15 side=yes
+spot earth 0 4 8 share=0.8
+path 4.6 : -3 -44 | -2 -24 | -1 -12 | 0 0 | 1 12 | 5 44
+set puddles 0 0 turn=0
+  disc SCENE/water.bmp -1.4 0.04 -7 1.1 metres=3 tint=0.95,0.56,0.34
+  disc SCENE/water.bmp -0.63 0.045 -6.505 0.682 metres=3 tint=0.95,0.56,0.34
+  disc SCENE/water.bmp -2.225 0.05 -7.22 0.55 metres=3 tint=0.95,0.56,0.34
+  disc SCENE/water.bmp 1.4 0.04 -3.2 0.8 metres=3 tint=0.95,0.56,0.34
+  disc SCENE/water.bmp 1.96 0.045 -2.84 0.496 metres=3 tint=0.95,0.56,0.34
+  disc SCENE/water.bmp 0.8 0.05 -3.36 0.4 metres=3 tint=0.95,0.56,0.34
+  disc SCENE/water.bmp -2.6 0.04 1.6 0.9 metres=3 tint=0.95,0.56,0.34
+  disc SCENE/water.bmp -1.97 0.045 2.005 0.558 metres=3 tint=0.95,0.56,0.34
+  disc SCENE/water.bmp -3.275 0.05 1.42 0.45 metres=3 tint=0.95,0.56,0.34
+  disc SCENE/water.bmp 2.8 0.04 8.6 1.2 metres=3 tint=0.95,0.56,0.34
+  disc SCENE/water.bmp 3.64 0.045 9.14 0.744 metres=3 tint=0.95,0.56,0.34
+  disc SCENE/water.bmp 1.9 0.05 8.36 0.6 metres=3 tint=0.95,0.56,0.34
+  disc SCENE/water.bmp 0.2 0.04 12.4 0.9 metres=3 tint=0.95,0.56,0.34
+  disc SCENE/water.bmp 0.83 0.045 12.805 0.558 metres=3 tint=0.95,0.56,0.34
+  disc SCENE/water.bmp -0.475 0.05 12.22 0.45 metres=3 tint=0.95,0.56,0.34
+end
+set names -2.4 0 turn=30
+  box SCENE/ays004.bmp 0 0.01 0 0.75 0.02 1.7 metres=1 tint=0.864,0.792,0.634 block=no
+  box SCENE/JQ005.bmp -0.03 0.03 0.72 0.5 0.006 0.022 tint=0.22,0.16,0.13 block=no
+  box SCENE/JQ005.bmp -0.06 0.03 0.615 0.43 0.006 0.022 tint=0.22,0.16,0.13 block=no
+  box SCENE/JQ005.bmp -0.09 0.03 0.51 0.36 0.006 0.022 tint=0.22,0.16,0.13 block=no
+  box SCENE/JQ005.bmp -0.03 0.03 0.405 0.29 0.006 0.022 tint=0.22,0.16,0.13 block=no
+  box SCENE/JQ005.bmp -0.06 0.03 0.3 0.5 0.006 0.022 tint=0.22,0.16,0.13 block=no
+  box SCENE/JQ005.bmp -0.09 0.03 0.195 0.43 0.006 0.022 tint=0.22,0.16,0.13 block=no
+  box SCENE/JQ005.bmp -0.03 0.03 0.09 0.36 0.006 0.022 tint=0.22,0.16,0.13 block=no
+  box SCENE/JQ005.bmp -0.06 0.03 -0.015 0.29 0.006 0.022 tint=0.22,0.16,0.13 block=no
+  box SCENE/JQ005.bmp -0.09 0.03 -0.12 0.5 0.006 0.022 tint=0.22,0.16,0.13 block=no
+  box SCENE/JQ005.bmp -0.03 0.03 -0.225 0.43 0.006 0.022 tint=0.22,0.16,0.13 block=no
+  box SCENE/JQ005.bmp -0.06 0.03 -0.33 0.36 0.006 0.022 tint=0.22,0.16,0.13 block=no
+  box SCENE/JQ005.bmp -0.09 0.03 -0.435 0.29 0.006 0.022 tint=0.22,0.16,0.13 block=no
+  box SCENE/JQ005.bmp -0.03 0.03 -0.54 0.5 0.006 0.022 tint=0.22,0.16,0.13 block=no
+  box SCENE/JQ005.bmp -0.06 0.03 -0.645 0.43 0.006 0.022 tint=0.22,0.16,0.13 block=no
+  box SCENE/JQ005.bmp 0.2 0.032 -0.35 0.3 0.006 0.2 turn=25 metres=0.6 tint=0.5,0.38,0.28 block=no
+end
+set ruts 0 0 turn=8
+  box SCENE/JQ005.bmp -0.55 0 -9 0.13 0.045 1.6 metres=1 tint=0.6,0.48,0.38 block=no
+  box SCENE/JQ005.bmp 0.55 0 -9 0.13 0.045 1.6 metres=1 tint=0.6,0.48,0.38 block=no
+  box SCENE/JQ005.bmp -0.55 0 -7.3 0.13 0.045 1.6 metres=1 tint=0.6,0.48,0.38 block=no
+  box SCENE/JQ005.bmp 0.55 0 -7.3 0.13 0.045 1.6 metres=1 tint=0.6,0.48,0.38 block=no
+  box SCENE/JQ005.bmp -0.55 0 -5.6 0.13 0.045 1.6 metres=1 tint=0.6,0.48,0.38 block=no
+  box SCENE/JQ005.bmp 0.55 0 -5.6 0.13 0.045 1.6 metres=1 tint=0.6,0.48,0.38 block=no
+  box SCENE/JQ005.bmp -0.55 0 -3.9 0.13 0.045 1.6 metres=1 tint=0.6,0.48,0.38 block=no
+  box SCENE/JQ005.bmp 0.55 0 -3.9 0.13 0.045 1.6 metres=1 tint=0.6,0.48,0.38 block=no
+  box SCENE/JQ005.bmp -0.55 0 -2.2 0.13 0.045 1.6 metres=1 tint=0.6,0.48,0.38 block=no
+  box SCENE/JQ005.bmp 0.55 0 -2.2 0.13 0.045 1.6 metres=1 tint=0.6,0.48,0.38 block=no
+  box SCENE/JQ005.bmp -0.55 0 -0.5 0.13 0.045 1.6 metres=1 tint=0.6,0.48,0.38 block=no
+  box SCENE/JQ005.bmp 0.55 0 -0.5 0.13 0.045 1.6 metres=1 tint=0.6,0.48,0.38 block=no
+  box SCENE/JQ005.bmp -0.55 0 1.2 0.13 0.045 1.6 metres=1 tint=0.6,0.48,0.38 block=no
+  box SCENE/JQ005.bmp 0.55 0 1.2 0.13 0.045 1.6 metres=1 tint=0.6,0.48,0.38 block=no
+  box SCENE/JQ005.bmp -0.55 0 2.9 0.13 0.045 1.6 metres=1 tint=0.6,0.48,0.38 block=no
+  box SCENE/JQ005.bmp 0.55 0 2.9 0.13 0.045 1.6 metres=1 tint=0.6,0.48,0.38 block=no
+  box SCENE/JQ005.bmp -0.55 0 4.6 0.13 0.045 1.6 metres=1 tint=0.6,0.48,0.38 block=no
+  box SCENE/JQ005.bmp 0.55 0 4.6 0.13 0.045 1.6 metres=1 tint=0.6,0.48,0.38 block=no
+  box SCENE/JQ005.bmp -0.55 0 6.3 0.13 0.045 1.6 metres=1 tint=0.6,0.48,0.38 block=no
+  box SCENE/JQ005.bmp 0.55 0 6.3 0.13 0.045 1.6 metres=1 tint=0.6,0.48,0.38 block=no
+  box SCENE/JQ005.bmp -0.55 0 8 0.13 0.045 1.6 metres=1 tint=0.6,0.48,0.38 block=no
+  box SCENE/JQ005.bmp 0.55 0 8 0.13 0.045 1.6 metres=1 tint=0.6,0.48,0.38 block=no
+  box SCENE/JQ005.bmp -0.55 0 9.7 0.13 0.045 1.6 metres=1 tint=0.6,0.48,0.38 block=no
+  box SCENE/JQ005.bmp 0.55 0 9.7 0.13 0.045 1.6 metres=1 tint=0.6,0.48,0.38 block=no
+end
+set chest 1.6 6.8 turn=195
+  box SCENE/ays030.bmp 0 -0.02 0 1.05 0.55 0.62 metres=0.8 tint=1.05,0.85,0.66
+  lathe SCENE/ays030.bmp -0.525 0.22 0 sides=14 lie=yes turn=90 metres=0.8 tint=1.05,0.85,0.66 block=no : 0 0 | 0.31 0 | 0.31 1.05 | 0 1.05
+  box SCENE/JQ009.bmp -0.36 -0.01 0 0.07 0.56 0.66 metres=0.4 tint=0.35,0.33,0.33 block=no
+  box SCENE/JQ009.bmp 0.36 -0.01 0 0.07 0.56 0.66 metres=0.4 tint=0.35,0.33,0.33 block=no
+end
+set stick -4.6 4.6 turn=40
+  box SCENE/ays030.bmp 0 0 0 0.05 0.05 1.5 block=no
+end
+rocks SCENE/JQ008.bmp 26 0.25 1.2 0 0 28 keep=1 metres=1.6 tint=1.2,1.16,1.06
+scatter leafy 14 0 0 38 beyond=18 keep=3.5 apart=5 size=0.26,0.42 tint=0.92,0.95,0.8
+scatter pine-broad,pine,leafy 22 0 0 62 beyond=27 keep=4 apart=5.5 steep=0.8 size=0.6,1.05
+scatter broom,shrub,oleander 16 0 0 28 beyond=11 keep=3 apart=2.5 size=0.5,1
+scatter 4000553,4000549 34 0 0 24 beyond=7 keep=2 apart=1 size=0.45,0.8 block=no
+grass 4 1.4 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,earth,cliff patch=6,0.6 tint=1.1,1.05,0.75
+place entrance -2 -21 5
+place packmaster -4.6 -10 35
+place hamu -4 3.2 140
+place tahar .6 5 185
+foe tahar .6 5 185
+foe foe2 3.4 5.8 205
+foe foe3 -1.6 7 175
+foe foe4 4.8 2.6 235
+foe foe5 -5.4 -.6 120
+thing names -2 -1.4 1.0 kind=look
+fight 0 0 7.6

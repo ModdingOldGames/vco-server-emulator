@@ -135,6 +135,10 @@ Without a telescope you can only find grade 1 discoveries. Each grade above that
 telescope of high enough level worn, a ship of high enough level, and enough ship Maneuverability (see
 [[guide:ship-stats|Ship stats]]). A telescope is worn in one of the two badge slots, also beside a badge.
 
+Each telescope also asks for a ship: it can only be put on while your flagship has the level and the Maneuverability in the
+table below; its tooltip shows both, in red what is missing. If you change to a smaller ship, a telescope you wear stays in
+its slot but does nothing until your ship can carry it again.
+
 Blacksmiths and weapon stores in most cities sell all nine telescopes, from 300 silver for the plain Telescope to 73,100
 for Starry Night. A telescope alone is not enough: on a level 1 ship even Starry Night shows you only grade 1, so buy
 the next one when your ship is ready for it.
@@ -157,21 +161,22 @@ the next one when your ship is ready for it.
 
 - **Pilot finds** are a special group of grade 2-3 sightings: they need the Pilot telescope (level 2) or better, a
   level 3 ship and Maneuverability 21.
-- **Grades 6 and 7** can also be reached with a smaller ship if your telescope is good enough (level 5 / 6) and your
+- **Grades 6 and 7** can also be reached with a ship one level smaller if your telescope is good enough (level 5 / 6) and your
   Maneuverability meets the grade's figure; such a ship then earns no Maneuverability experience from the find.
+- **Grade 10:** Starry Night asks for a level 10 ship. A level 9 ship reaches grade 10 only with the Golden Compasses.
 
 <!-- gen:exploration-telescopes -->
 | Telescope | Level | Sees up to grade | Needs | Where to get it |
 |---|---|---|---|---|
 | [[item:IDName00004798\|Telescope]] | 1 | 2 | ship level 2, Maneuverability 11 | blacksmiths and weapon stores in 36 cities; reward of [[quest:92408\|Collecting Sea Shells]], [[quest:92602\|Historical Miniature]], [[quest:93002\|unveil the mystic old-aged veil]] ...; salvage from Drifters / Wreckage Drifters |
-| [[item:IDName00004799\|Pilot]] | 2 | 3 |  | blacksmiths and weapon stores in 36 cities; reward of [[quest:91802\|Sending Information]], [[quest:92202\|Information Transfer]], [[quest:93302\|Information Transfer]]; salvage from Drifters / Wreckage Drifters |
-| [[item:IDName00004800\|Guerrilla]] | 3 | 4 |  | blacksmiths and weapon stores in 36 cities; salvage from Wreckage Drifters |
-| [[item:IDName00004801\|Look Over]] | 4 | 5 |  | blacksmiths and weapon stores in 36 cities; salvage from Wreckage Drifters |
-| [[item:IDName00004802\|High Wind]] | 5 | 6 |  | blacksmiths and weapon stores in 36 cities; salvage from Wreckage Drifters |
-| [[item:IDName00004803\|Nightingale]] | 6 | 7 |  | blacksmiths and weapon stores in 36 cities; Hilaire the General Merchant, Tortue City; salvage from Wreckage Drifters |
-| [[item:IDName00004804\|Dawn]] | 7 | 8 |  | blacksmiths and weapon stores in 36 cities; Hilaire the General Merchant, Tortue City; salvage from Wreckage Drifters |
-| [[item:IDName00004805\|Dark Pupil]] | 8 | 9 |  | blacksmiths and weapon stores in 36 cities; Hilaire the General Merchant, Tortue City; salvage from Wreckage Drifters |
-| [[item:IDName00004806\|Starry Night]] | 9 | 10 |  | blacksmiths and weapon stores in 36 cities; salvage from Wreckage Drifters |
+| [[item:IDName00004799\|Pilot]] | 2 | 3 | ship level 3, Maneuverability 21 | blacksmiths and weapon stores in 36 cities; reward of [[quest:91802\|Sending Information]], [[quest:92202\|Information Transfer]], [[quest:93302\|Information Transfer]]; salvage from Drifters / Wreckage Drifters |
+| [[item:IDName00004800\|Guerrilla]] | 3 | 4 | ship level 4, Maneuverability 31 | blacksmiths and weapon stores in 36 cities; salvage from Wreckage Drifters |
+| [[item:IDName00004801\|Look Over]] | 4 | 5 | ship level 5, Maneuverability 41 | blacksmiths and weapon stores in 36 cities; salvage from Wreckage Drifters |
+| [[item:IDName00004802\|High Wind]] | 5 | 6 | ship level 6, Maneuverability 51 | blacksmiths and weapon stores in 36 cities; salvage from Wreckage Drifters |
+| [[item:IDName00004803\|Nightingale]] | 6 | 7 | ship level 7, Maneuverability 61 | blacksmiths and weapon stores in 36 cities; Hilaire the General Merchant, Tortue City; salvage from Wreckage Drifters |
+| [[item:IDName00004804\|Dawn]] | 7 | 8 | ship level 8, Maneuverability 71 | blacksmiths and weapon stores in 36 cities; Hilaire the General Merchant, Tortue City; salvage from Wreckage Drifters |
+| [[item:IDName00004805\|Dark Pupil]] | 8 | 9 | ship level 9, Maneuverability 81 | blacksmiths and weapon stores in 36 cities; Hilaire the General Merchant, Tortue City; salvage from Wreckage Drifters |
+| [[item:IDName00004806\|Starry Night]] | 9 | 10 | ship level 10, Maneuverability 91 | blacksmiths and weapon stores in 36 cities; salvage from Wreckage Drifters |
 | [[item:IDName00004404\|Golden Compasses]] | 9 | 10 | Maneuverability 91; +50 % search chance | level 1 treasure (see Treasure maps) |
 <!-- /gen -->
 

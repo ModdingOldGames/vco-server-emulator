@@ -1,0 +1,63 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1994603 nagasaki-this-side-of-the-gate trail
+state pig copy gate|in|out
+place entrance 0 -0.05 -19 0 0
+place packmaster 2.4 -0.05 -8 -15 0
+place hikozo -2.6 -0.05 4.1 160 0
+place lin 0.9 -0.05 8.9 185 0
+place pig 0 -0.05 6.1 190 0
+place pig2 4.9 -0.05 1.2 120 0
+place pig3 -2.2 -0.05 9.6 150 0
+trigger trough use 1.7 -0.05 7.8 0.9 - - keep - - look -
+block box 1.62 7.25 0.045 0.775 180 -0.53 2.37 -
+block box -1.62 7.25 0.045 0.775 180 -0.53 2.37 -
+block box -8.6 6.4 6.3 0.18 0 -1.15 2.55 -
+block box 8.6 6.4 6.3 0.18 0 -1.15 2.55 -
+block box -6.6 14.6 3.5 2.5 140 -1.05 2.95 -
+block box 6.8 15 3.5 2.5 215 -1.05 2.95 -
+block box 0 19.6 4 2.5 180 -1.05 3.35 -
+block block 3.8 9.8 0.8 0.4 200 -0.55 0.75 -
+block lathe 2.4 11.4 0.438 0.438 0 -0.6 0.45 -
+block lathe 2.4 11.4 0.438 0.438 30 -0.6 0.45 -
+block lathe 2.4 11.4 0.438 0.438 60 -0.6 0.45 -
+block box -9 -3.4 4.5 2.7 90 -0.95 2.75 -
+block box -9 -14 4 2.7 90 -0.95 2.75 -
+block box 9 -5 5 2.7 270 -0.95 2.75 -
+block pine-old 10 2.6 0.385 0.385 0 -0.55 2.95 -
+block pine-cloud -13.503 22.491 0.42 0.42 0 -0.51 2.99 -
+block pine-old 27.473 11.102 0.539 0.539 0 -0.53 2.97 -
+block pine-old -10.428 40.368 0.357 0.357 0 -0.415 3.085 -
+block pine-old 31.623 -20.849 0.501 0.501 0 -0.509 2.991 -
+block pine-old -31.034 -20.277 0.578 0.578 0 -0.517 2.983 -
+block pine-old 19.795 -18.306 0.412 0.412 0 -0.52 2.98 -
+block pine-old 3.048 43.424 0.557 0.557 0 -0.356 3.144 -
+block pine-old 40.607 4.9 0.444 0.444 0 -0.435 3.065 -
+block pine-cloud -24.894 24.952 0.377 0.377 0 -0.531 2.969 -
+block pine-cloud 25.583 -5.074 0.254 0.254 0 -0.512 2.988 -
+block pine-cloud -38.868 -19.495 0.329 0.329 0 -0.482 3.018 -
+block pine-cloud 13.791 -30.91 0.385 0.385 0 -0.497 3.003 -
+block pine-cloud -24.815 -5.972 0.322 0.322 0 -0.498 3.002 -
+block pine-cloud -30.265 27.819 0.375 0.375 0 -0.508 2.992 -
+block pine-cloud -42.947 -10.413 0.335 0.335 0 -0.205 3.295 -
+block pine-cloud 19.698 -31.482 0.24 0.24 0 -0.498 3.002 -
+block camphor 32.729 -1.54 0.304 0.304 0 -0.487 3.013 -
+block camphor -35.277 -3.564 0.266 0.266 0 -0.519 2.981 -
+block camphor -20.205 -35.615 0.319 0.319 0 -0.496 3.004 -
+block camphor 19.273 20.457 0.274 0.274 0 -0.53 2.97 -
+block camphor 33.583 -12.867 0.306 0.306 0 -0.532 2.968 -
+block camphor -36.557 15.349 0.327 0.327 0 -0.485 3.015 -
+block camphor 36.859 20.04 0.329 0.329 0 -0.493 3.007 -
+block camphor 1.797 28.232 0.266 0.266 0 -0.519 2.981 -
+block bamboo -25.901 -20.708 0.639 0.639 0 -0.509 2.991 -
+block bamboo -13.832 27.348 0.522 0.522 0 -0.49 3.01 -
+block bamboo -18.717 34.516 0.577 0.577 0 -0.485 3.015 -
+block bamboo 30.334 8.764 0.53 0.53 0 -0.521 2.979 -
+block bamboo 17.361 35.452 0.683 0.683 0 -0.497 3.003 -
+block bamboo 26.735 17.697 0.688 0.688 0 -0.524 2.976 -
+block bamboo 24.272 2.345 0.672 0.672 0 -0.522 2.978 -
+block bamboo 8.496 29.08 0.507 0.507 0 -0.505 2.995 -
+block bamboo 21.437 8.913 0.701 0.701 0 -0.55 2.95 -
+block bamboo -22.303 -18.052 0.668 0.668 0 -0.51 2.99 -
+block closed -4 3.5 0.25 0.25 0 -1.05 0.55 -
+block closed -3.75 4.25 0 0 0 -1.05 0.55 -
+ground -24 -24 0.5 97 97 7ZpdctwgDMeFnZn0bXuD5hbNW48WH22PskfYx33oxB0MAgmD+TA0Sat/Mll51+iHBLYJWgVUih2xt/hHk3+ZzI/an6ToqfaYnaGSVMKZJu1fm7a9Qqeh/5DAu7SjYEMDwCMDmErS4WnHEWwEhyARWPMIsMtZHIEh2LwYQKKtz7r7zcoOskFQv9HGqtq/CQIRvJcJwOa52L1HYJaC6UFOwm7XdN+1pnOJQpSbbs51ZfdpEB7BoqDXWqN/F0RiINy7jtAiPl3Dz1z+9/5f4Wc5wfwhLtwgpNNfDHD+idyt6WB4ywExgn2bTKAzgGAucSWHtwrA5lKZ/0pASMBBPpielYCAoMjNuxuAEsjNNXV91QIYocB/PQDdkyvu8PZTD3BT1Sw23JOuJ4DP1OP7ZwPAE3DBdHQDbQHwO3fmAdAKoEuZwydAE8DP1ewT7BXigAyXAZoeYbnAzB1jUicABSFMcAaQGRqzVlIbYRRgiyALSHj6eIBZdytNGAXQiNEABQMBZhbBSABeB42AkhwVZOh0BPkABgOGR/AvA77KLPrsgDn/uGlbVfw1QEGK2iWA/wbQurlSBpjmwYCSZcvnBWxrx3ngIJi9KTWPBgzL0ZahSY3LkVu+jwphNAC3jZQadK1h7WVYCLg9qCMYEYLbfhwVQgDoHgJu0Zr/ofqH4LftLCD/j1QrAAl9k8T3HW0EHQF813FACMGeoA2gH2G/54gR9CH47ToKOLFxlPdPEb39Y8HV9L8DYdd/BJifthJaxr8vkJ4n7KsrvIR8qk7nu2/KvlHKyUqgQ3gP3NeZWma07rETLchWu9/XSr1Jy7RNQZD0xPyHhGoELzyxllhHYx9WVsV5enbjur86qgrvtpISS48/JKM/1SGc+4R/cp59fvo4C4Zi4oyofzMGDECqv4cFGDqs8fz7Lrsr0AVLv70RDcO7D7+Akw6ThWtmE/Wv0pk/JIhEIpFIJBKJRCKRSCQSiUQikUgkEolEIpFIJBKJRCLRx2gt0LM//TbCvgDAy2Yu2n5/9ud8Jfs7xvUEcHvzMd6JfYvZL97Wfs7Y99w5l05+AvspkhP4NnDODLZ/J+zDtorY9ljbywXgau3rD4DbbOzbL4CHfrX51hxtP1aAVY+TPl7nZdVtdNt1vuL7y6oWfV1uLH2+9Q/v26GxHwBvaN9X7cb2eV310KDtY+lsl9xb/gA=

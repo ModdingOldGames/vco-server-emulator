@@ -57,6 +57,8 @@ public sealed partial class SeaWorld
     private readonly Dictionary<ClientSession, double> _travelled = [];
     private readonly Dictionary<ClientSession, long> _encounterQuiet = [];
     private readonly Dictionary<ClientSession, long> _quarryQuiet = [];
+    /// <summary>How long a captain has looked for a task's ship in her waters, and when he was last seen under way there.</summary>
+    private readonly Dictionary<ClientSession, (long Searched, long At)> _quarrySearch = [];
     private readonly Dictionary<ClientSession, PendingEncounter> _pending = [];
     private int _nextTransientId = FirstTransientId;
 
@@ -84,6 +86,7 @@ public sealed partial class SeaWorld
         {
             _lastSeen.Remove(gone);
             _travelled.Remove(gone);
+            _quarrySearch.Remove(gone);
         }
         foreach ((ClientSession held, (string line, long due)) in _closeAfterLoad.ToList())
         {
@@ -164,8 +167,20 @@ public sealed partial class SeaWorld
     {
         if (!MaySight(session) || (_quarryQuiet.TryGetValue(session, out long quiet) && now < quiet)) return false;
         EncounterRules rules = Combat.Encounters;
-        if (Random.NextDouble() * 100.0 >= rules.QuestShipChancePercentPer100Units * (RegionAt(session)?.DangerPercent ?? 0) / 100.0) return false;
+        double chance = rules.QuestShipChancePercentPer100Units * (RegionAt(session)?.DangerPercent ?? 0) / 100.0;
+        if (Random.NextDouble() * 100.0 >= chance && !(chance > 0 && SearchedEnough(session, now))) return false;
         return SightQuestShip(session, now) != null;
+    }
+
+    /// <summary>Adds the last 100 units to his search; true once it has lasted QuestShipSureSeconds. A rest at anchor counts for two minutes at most.</summary>
+    private bool SearchedEnough(ClientSession session, long now)
+    {
+        int sure = Combat.Encounters.QuestShipSureSeconds;
+        if (sure <= 0 || QuestShipFor(session) == null) { _quarrySearch.Remove(session); return false; }
+        (long searched, long at) = _quarrySearch.GetValueOrDefault(session, (0, now));
+        searched += Math.Clamp(now - at, 0, 120_000);
+        _quarrySearch[session] = (searched, now);
+        return searched >= sure * 1000L;
     }
 
     private bool MaySight(ClientSession session)
@@ -216,6 +231,7 @@ public sealed partial class SeaWorld
             while (strength > 1 && Combat.RankOf(strength).Level > able) strength--;
         }
         _quarryQuiet[session] = now + rules.CooldownSeconds * 1000L;
+        _quarrySearch.Remove(session);
         var pending = new PendingEncounter
         {
             Session = session, Prefix = prefix, Group = name, Rank = strength, NamedRank = ship.Rank, Kind = ship.Kind, Quarry = true,
@@ -241,7 +257,7 @@ public sealed partial class SeaWorld
         int protectedBelow = Combat.Encounters.ProtectedBelowTotalLevel;
         if (protectedBelow > 0 && session.TotalSkillLevel < protectedBelow) return false;
         // Protecting Flag (SeaProtect): "will not be robbed by NPC pirates"; the navy still hunts wanted captains.
-        if (session.SeaProtected && !(Combat.Encounters.WantedMeetNavy && session.IsPirate)) return false;
+        if ((session.SeaProtected || session.MermaidGuards) && !(Combat.Encounters.WantedMeetNavy && session.IsPirate)) return false;
         return true;
     }
 
@@ -304,7 +320,7 @@ public sealed partial class SeaWorld
         _pending[session] = pending;
         session.SystemMessage($"Pirates! {Capital(group)} bears down on you.", SystemMessageKind.System);
         session.SeaEvent(0, "Ambush", rank, count, pending.Bribe, navy, group);
-        session.Send(UiPackets.ShowQuestionBox($"Pirates! {Capital(group)} demands {pending.Bribe} silver coins to let you sail on. Pay them?",
+        session.Send(UiPackets.ShowQuestionBox($"Pirates! {Capital(group)} demands {pending.Bribe:N0} silver coins to let you sail on. Pay them?",
             PirateAnswerCommand + " 1", PirateAnswerCommand + " 0"), "(pirates demand a bribe)");
         return pending;
     }
@@ -337,9 +353,9 @@ public sealed partial class SeaWorld
         {
             _pending.Remove(session);
             session.SetMoney(session.Money - pending.Bribe);
-            session.SystemMessage($"You pay {pending.Bribe} silver coins. The pirates take the money and sail off.");
+            session.SystemMessage($"You pay {pending.Bribe:N0} silver coins. The pirates take the money and sail off.");
             session.SeaEvent(0, "Bribed", pending.Bribe);
-            if (!fromBox) CloseBribeBox(session, "Paid", $"You paid {pending.Bribe} silver coins. The pirates sail off.");
+            if (!fromBox) CloseBribeBox(session, "Paid", $"You paid {pending.Bribe:N0} silver coins. The pirates sail off.");
             Log.Info("Sea", $"{session.Name} bribes {pending.Group} with {pending.Bribe}");
             return;
         }
@@ -460,6 +476,7 @@ public sealed partial class SeaWorld
             ship.Mode = SeaNpcMode.Chase;
             ship.AggroUntil = now + Data.Rules.AggroSeconds * 1000L;
             ship.NextShotAt = now + 2500;
+            session.TellToBoard(definition);
         }
         session.MarkAttacked();
     }

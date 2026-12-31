@@ -1,0 +1,158 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1991122 istanbul-water-seller trail
+state fight copy off|on|won
+state bucket1 copy off|warn|on
+state bucket2 copy off|warn|on
+state bucket3 copy off|warn|on
+state bucket4 copy off|warn|on
+place entrance 0 -0.06 -21 0 0
+place packmaster 2.4 -0.032 -11 340 0
+place nuri 0.6 -0.08 10.6 180 0
+place nuri 0.6 -0.08 10.6 180 0
+place foe1 4.6 -0.08 9.6 200 0
+place foe2 -4 -0.07 11 160 0
+place bucket1 -3.4 -0.08 6 0 0
+place bucket2 1.8 -0.08 6.2 0 0
+place bucket3 3.6 -0.08 1 0 0
+place bucket4 -2.6 -0.08 0.4 0 0
+trigger shaft use -4.2 -0.08 6.2 1.4 - - keep - - look -
+trigger wall use -2.2 0 15.4 1.6 - - keep - - look -
+block box 0 26 25 0.5 0 -2.58 10.42 -
+block box -24.6 -3 0.5 29 0 -2.58 10.42 -
+block box 24.6 -3 0.5 29 0 -2.58 10.42 -
+block box 0 -32 25 0.5 0 -2.58 10.42 -
+block lathe -21 -26 0.613 0.613 0 -1.18 8.22 -
+block lathe -21 -26 0.613 0.613 30 -1.18 8.22 -
+block lathe -21 -26 0.613 0.613 60 -1.18 8.22 -
+block lathe -21 -19 0.613 0.613 0 -1.18 8.22 -
+block lathe -21 -19 0.613 0.613 30 -1.18 8.22 -
+block lathe -21 -19 0.613 0.613 60 -1.18 8.22 -
+block lathe -21 -12 0.613 0.613 0 -1.18 8.22 -
+block lathe -21 -12 0.613 0.613 30 -1.18 8.22 -
+block lathe -21 -12 0.613 0.613 60 -1.18 8.22 -
+block lathe -21 -5 0.613 0.613 0 -1.18 8.22 -
+block lathe -21 -5 0.613 0.613 30 -1.18 8.22 -
+block lathe -21 -5 0.613 0.613 60 -1.18 8.22 -
+block lathe -21 2 0.613 0.613 0 -1.18 8.22 -
+block lathe -21 2 0.613 0.613 30 -1.18 8.22 -
+block lathe -21 2 0.613 0.613 60 -1.18 8.22 -
+block lathe -21 9 0.613 0.613 0 -1.18 8.22 -
+block lathe -21 9 0.613 0.613 30 -1.18 8.22 -
+block lathe -21 9 0.613 0.613 60 -1.18 8.22 -
+block lathe -14 -26 0.613 0.613 0 -1.18 8.22 -
+block lathe -14 -26 0.613 0.613 30 -1.18 8.22 -
+block lathe -14 -26 0.613 0.613 60 -1.18 8.22 -
+block lathe -14 -19 0.613 0.613 0 -1.18 8.22 -
+block lathe -14 -19 0.613 0.613 30 -1.18 8.22 -
+block lathe -14 -19 0.613 0.613 60 -1.18 8.22 -
+block lathe -14 -12 0.613 0.613 0 -1.18 8.22 -
+block lathe -14 -12 0.613 0.613 30 -1.18 8.22 -
+block lathe -14 -12 0.613 0.613 60 -1.18 8.22 -
+block lathe -14 -5 0.613 0.613 0 -1.18 8.22 -
+block lathe -14 -5 0.613 0.613 30 -1.18 8.22 -
+block lathe -14 -5 0.613 0.613 60 -1.18 8.22 -
+block lathe -14 2 0.613 0.613 0 -1.18 8.22 -
+block lathe -14 2 0.613 0.613 30 -1.18 8.22 -
+block lathe -14 2 0.613 0.613 60 -1.18 8.22 -
+block lathe -14 9 0.613 0.613 0 -1.18 8.22 -
+block lathe -14 9 0.613 0.613 30 -1.18 8.22 -
+block lathe -14 9 0.613 0.613 60 -1.18 8.22 -
+block lathe -7 -26 0.613 0.613 0 -1.18 8.22 -
+block lathe -7 -26 0.613 0.613 30 -1.18 8.22 -
+block lathe -7 -26 0.613 0.613 60 -1.18 8.22 -
+block lathe -7 -19 0.613 0.613 0 -1.18 8.22 -
+block lathe -7 -19 0.613 0.613 30 -1.18 8.22 -
+block lathe -7 -19 0.613 0.613 60 -1.18 8.22 -
+block lathe -7 -12 0.613 0.613 0 -1.18 8.22 -
+block lathe -7 -12 0.613 0.613 30 -1.18 8.22 -
+block lathe -7 -12 0.613 0.613 60 -1.18 8.22 -
+block lathe -7 -5 0.613 0.613 0 -1.18 8.22 -
+block lathe -7 -5 0.613 0.613 30 -1.18 8.22 -
+block lathe -7 -5 0.613 0.613 60 -1.18 8.22 -
+block lathe -7 2 0.613 0.613 0 -1.18 8.22 -
+block lathe -7 2 0.613 0.613 30 -1.18 8.22 -
+block lathe -7 2 0.613 0.613 60 -1.18 8.22 -
+block lathe -7 9 0.613 0.613 0 -1.18 8.22 -
+block lathe -7 9 0.613 0.613 30 -1.18 8.22 -
+block lathe -7 9 0.613 0.613 60 -1.18 8.22 -
+block lathe 7 -26 0.613 0.613 0 -1.18 8.22 -
+block lathe 7 -26 0.613 0.613 30 -1.18 8.22 -
+block lathe 7 -26 0.613 0.613 60 -1.18 8.22 -
+block lathe 7 -19 0.613 0.613 0 -1.18 8.22 -
+block lathe 7 -19 0.613 0.613 30 -1.18 8.22 -
+block lathe 7 -19 0.613 0.613 60 -1.18 8.22 -
+block lathe 7 -12 0.613 0.613 0 -1.18 8.22 -
+block lathe 7 -12 0.613 0.613 30 -1.18 8.22 -
+block lathe 7 -12 0.613 0.613 60 -1.18 8.22 -
+block lathe 7 -5 0.613 0.613 0 -1.18 8.22 -
+block lathe 7 -5 0.613 0.613 30 -1.18 8.22 -
+block lathe 7 -5 0.613 0.613 60 -1.18 8.22 -
+block lathe 7 2 0.613 0.613 0 -1.18 8.22 -
+block lathe 7 2 0.613 0.613 30 -1.18 8.22 -
+block lathe 7 2 0.613 0.613 60 -1.18 8.22 -
+block lathe 7 9 0.613 0.613 0 -1.18 8.22 -
+block lathe 7 9 0.613 0.613 30 -1.18 8.22 -
+block lathe 7 9 0.613 0.613 60 -1.18 8.22 -
+block lathe 14 -26 0.613 0.613 0 -1.18 8.22 -
+block lathe 14 -26 0.613 0.613 30 -1.18 8.22 -
+block lathe 14 -26 0.613 0.613 60 -1.18 8.22 -
+block lathe 14 -19 0.613 0.613 0 -1.18 8.22 -
+block lathe 14 -19 0.613 0.613 30 -1.18 8.22 -
+block lathe 14 -19 0.613 0.613 60 -1.18 8.22 -
+block lathe 14 -12 0.613 0.613 0 -1.18 8.22 -
+block lathe 14 -12 0.613 0.613 30 -1.18 8.22 -
+block lathe 14 -12 0.613 0.613 60 -1.18 8.22 -
+block lathe 14 -5 0.613 0.613 0 -1.18 8.22 -
+block lathe 14 -5 0.613 0.613 30 -1.18 8.22 -
+block lathe 14 -5 0.613 0.613 60 -1.18 8.22 -
+block lathe 14 2 0.613 0.613 0 -1.18 8.22 -
+block lathe 14 2 0.613 0.613 30 -1.18 8.22 -
+block lathe 14 2 0.613 0.613 60 -1.18 8.22 -
+block lathe 14 9 0.613 0.613 0 -1.18 8.22 -
+block lathe 14 9 0.613 0.613 30 -1.18 8.22 -
+block lathe 14 9 0.613 0.613 60 -1.18 8.22 -
+block lathe 21 -26 0.613 0.613 0 -1.18 8.22 -
+block lathe 21 -26 0.613 0.613 30 -1.18 8.22 -
+block lathe 21 -26 0.613 0.613 60 -1.18 8.22 -
+block lathe 21 -19 0.613 0.613 0 -1.18 8.22 -
+block lathe 21 -19 0.613 0.613 30 -1.18 8.22 -
+block lathe 21 -19 0.613 0.613 60 -1.18 8.22 -
+block lathe 21 -12 0.613 0.613 0 -1.18 8.22 -
+block lathe 21 -12 0.613 0.613 30 -1.18 8.22 -
+block lathe 21 -12 0.613 0.613 60 -1.18 8.22 -
+block lathe 21 -5 0.613 0.613 0 -1.18 8.22 -
+block lathe 21 -5 0.613 0.613 30 -1.18 8.22 -
+block lathe 21 -5 0.613 0.613 60 -1.18 8.22 -
+block lathe 21 2 0.613 0.613 0 -1.18 8.22 -
+block lathe 21 2 0.613 0.613 30 -1.18 8.22 -
+block lathe 21 2 0.613 0.613 60 -1.18 8.22 -
+block lathe 21 9 0.613 0.613 0 -1.18 8.22 -
+block lathe 21 9 0.613 0.613 30 -1.18 8.22 -
+block lathe 21 9 0.613 0.613 60 -1.18 8.22 -
+block lathe -21 17.4 0.613 0.613 0 -1.18 8.22 -
+block lathe -21 17.4 0.613 0.613 30 -1.18 8.22 -
+block lathe -21 17.4 0.613 0.613 60 -1.18 8.22 -
+block lathe -14 17.4 0.613 0.613 0 -1.18 8.22 -
+block lathe -14 17.4 0.613 0.613 30 -1.18 8.22 -
+block lathe -14 17.4 0.613 0.613 60 -1.18 8.22 -
+block lathe -7 17.4 0.613 0.613 0 -1.18 8.22 -
+block lathe -7 17.4 0.613 0.613 30 -1.18 8.22 -
+block lathe -7 17.4 0.613 0.613 60 -1.18 8.22 -
+block lathe 0 17.4 0.613 0.613 0 -1.18 8.22 -
+block lathe 0 17.4 0.613 0.613 30 -1.18 8.22 -
+block lathe 0 17.4 0.613 0.613 60 -1.18 8.22 -
+block lathe 7 17.4 0.613 0.613 0 -1.18 8.22 -
+block lathe 7 17.4 0.613 0.613 30 -1.18 8.22 -
+block lathe 7 17.4 0.613 0.613 60 -1.18 8.22 -
+block lathe 14 17.4 0.613 0.613 0 -1.18 8.22 -
+block lathe 14 17.4 0.613 0.613 30 -1.18 8.22 -
+block lathe 14 17.4 0.613 0.613 60 -1.18 8.22 -
+block lathe 21 17.4 0.613 0.613 0 -1.18 8.22 -
+block lathe 21 17.4 0.613 0.613 30 -1.18 8.22 -
+block lathe 21 17.4 0.613 0.613 60 -1.18 8.22 -
+block box -3.5 17.4 3.1 0.35 0 -1.11 5.99 -
+block box 3.5 17.4 3.1 0.35 0 -1.11 5.99 -
+block box 2.4 11.6 0.05 0.05 0 -0.678 1.722 -
+block box -3.4 -15 0.05 0.05 0 -0.632 1.768 -
+block 4000223 5.2 13.6 0.372 0.596 30 -0.026 0.83 -
+ground -38 -38 0.5 153 153 7VxZliO5DVTuUiq1VM0BfDUfZY7qY/iv/QBiCYCUSj3+8PKIN9PdJaXIINYgSNV8IhlOb6Xx9jCeTuOJ/x/5D3lmgP/LX/xfcwJ90cYpQ8m/G5/hV8b4QnmKPjjY26M8M5bxBJCjKH/zz0MedJSXBl2Y4uNBy3MZmf1sw9hcAZjAcWCKoAamK7MRx9NbYL7QJjAdx6ey+eXT9hcAs8fNmgYMFYb2/V2NmaV5XF9JeF9gkWlAaTgOKpEBVcDcU93LamDhR/JptEMEBrDgw/r8wBFC/1AMZoGy4iGPY7q3By2o2gqEYeWPoYEM9KTAxFdc43Gi4hPDK2D+NqwZUZvnvwCGeoy4HBgMYT9BhonAfKX+AcdRabBlSskZ/jKYXgcuvp8+7blOtPADMBkUbBdDoQEs+5j5DmqmzAH5zv+ogbmtYhqqVTZ+AiwFoTuTzu5pBSPYgHlQfgjM34/eVGbWFDSwJ3ECThUoaQWVCXMZJnsmA6sKG0QCIhOj6EuDFATRXUKWgQVrqzbfAuNRWsCKPd2aaNOiLwU2NpBFYJLekvdHYMPAFgE3b1nCdWQpI6YNgiXABFkTmC1H4VcTaK0MqcAmeQEs6Ez/l9WIwhhZLNCexxBYXXPUKxBzAmYp28Mal4R/6TOGqyAzXPwCVHAEZmEbZyjxE4DVGRaGdwuoNSHAErA6gFCEyaFekjXlxVjNFdwYy7F+SGPGY0dwATAcqs57nkzbHmPQBuWhlYI8DKxYsjp8+iawFJbtlFwWxk6YYsCCfgiJIwdTcDMHpiTAXH+CeVO+qJABiwiQhgpYrJUBZaUxdbGi8dfAsv/aoONLYKnIlGynQYgcKYdB4EtmCwY2IY6R9wU1MtWIMohRNN6IE1WUUWONbPB6rM8ILGS+KaYLqZwR2JDHkMSQcQWXF/DwmNoQB8VsocsllSdgM2mMXxDProEVk441sBBTdbqolwGFFrhvG9g4mykNTASmD+aZnCEYFPexZmqEIoy4hrL2AOw0S+p/lTKwXqrWNWk4QYCtrDs/lntQIztFTPmKe8KonAlYJAORiwCyMDlwhExxYDjPwG5J4yU54xEwq+KzfC7vk+3foieAZWk21uAa2NBSDZDfVAwnyBcMTHms8ouEIxgu4G4DC0U85lB4RT6HlszOr9Bbjg0hWmEGQ0FWgHgMexrcjPhLoUzkdKHYkylDDOhmOFKK4NqvUoRzIw8Wsy6qI5akmYFRYL7MUAjP3vNJsg9VwNSditur4iKusjIsSQRMbFk5f3Yf23G61gQZLDy6qgPLJEeGg/LutIeem82WzdwZdIX9vERAQ5227UsEJgqI7AhdMvCxAsz3l2kiZBXePEBYVRkKiwG6ajW50J4IioeODHae55y8+QkeomxWFBg29AKfijrDnw0YefE00bCjaiN6Jb0PVkNgFnrTVIY4jfO86hCcgVMpetO3S8CoEC7TtDCweS7jIjCaoQ3MRp6mZVkmLlvzvJ7XVbhkFR7j58DGYViWjcbl5a4rj3v6LWDTsm3LthAwGuF8Pq+zVFMs1TZpExdkZEljy7Ztl21ZhmEc5/P5vJ/PimxouBgDg0bBOAw8wLZNk46wn9dZfWxIFB+BQYLCMOKHhmm7XK6Xy0a2nNfz+diPnZABR2oCc+TLhUbYZIR13/dj38sIOXBhVzH8AIxw3a7X60a2nM/n/X4chCxks8qU2KBbtivJhUYY5/W8HzTCPgMDwfwLW87KlgBsWC7X6+12u16W5XRa1/243+/HnRYM3C0Dk85KeW+73HiACwM7n4/juN+P/VxzFPF7nT4zMpjhNE7b9fq4PW604NNpPe/3+/15vx/n4iP634Sc0IEx5sv1xiNsGwPbj4NHYJXVJDfUY8yXSEDG04mHfTwe1ysPu+/35/N5fx776q7PtAf8IQJbLjzA7XahEdaV9PV80gjBYLFZ6XjsCX+Xx94u18fji4Etp3HeDxr0+SRbaq2UsIQFBWDb9fb4enwRMBrhTAp7fj/vakuczxSUdYZRILnien18fT3IErTe83F/fsuwwCojMMIFwG63r6/Hly7tfBxPAvY8JGP4dNZwEHtV/Ql4dljKeitgxzrbp7jNic6PwKaNVP71dbsJMHKG7+e3uGlrWou/Fzs2DtqNPOTr63G7XKZhLj72zcAwtacibsBo5ALs8SBTDqKxb9IYm/KtJFQ+A7nutfhY8RCOSrJDAEZZOAKjiqSuvV0e6qXTcCLnZ0s+ZQRXVwNGTZo0DiiNWVSexnWldEHL3c/23Fg1VQq1trx/u31pVJ4oXZCP3WlpyBGdyjqbSvzQXqahp+16uz0oP5Zg34/jSWmIU7+MxRpDzo+WZCeTEciUlKIprDnhRIUFJhrDAhxOnpoWSfwlb68U7ff7fTfPLTarehcObNguPAIv7cTAYASjiFWnvIqKGArDVEolVbrTSSrdfdflap6eAjAplbLuZbuUYsnVltz0uB+HMBToZraBKdGpTmympZAL5gbk/YUblOUqRx8yMPNmjsttu14urPPCT6iGM1fEvmLcQXMPCZdeHXIN03IhNrUUNrXu5/28r9KdAGDQIiD6jcsmnrgRcaIRVl4brQwvWij/DxpLlUiTuamY+Scx2IH455kYrNIarXAErLWvlBVOC0EjqkmBvZ4LT6yAgT5eAIuH4MM0LcT6ydOJGQtxRhpQ5TFrfQ3O+YVaG+cPrZAITOoJell6RDfUE+WDgd2nOJDtGfjpRuaPJ5O8uLJrGFcluLiJdCS+z4lndOEcFDeAckyqmzcjz4ILC0YDGnU3eAR8By+75DZNLAR6UCGPxGKmOVeSnDYBCiocpvB22NlqpZc3cU+USH30/yThgdDpC7qWnWFRVholKy1dKol/voGStnGvqDaYX21OlLp50MbQJDqR69a4tFBXnZPMhF5CS+bnzkFwrgSNxTJa5KoBl96zSWBqR/oRmbEw8ueX+hVgUJzihJ7PzXdr86bJW5NVfsmB9hpXQcbWDIwZ8IHLwo0fNy0ijvUodgICMHZ8ym1vBN0sxXmoDNXnDHDgZ5XOqyGkHxK3IG1kM7PZV1NXH9emdGKvkVvEoMjAPsHFnNHqKlhHFBGbE64lAZbeEpPCxriiQmWL+wEuMWYZxVJsyW866vgWGKab7GOh46roP1OYbH75YJVXUoqS86IUEMjArLqAxuLj+ayB/4jnbW9VxseX3OqUaklNSdJjqNkegBAgtTeBivEikhh2lPV/AKyojMgFtToLvyDqJMwn5YCokdjDr4BhAPqNIDzV+kllM3HYQsigXSosuFnO9O9G/KHKCh0z0kIDys+fARu5W1rY+UDdYerCch+2ncigNGQnCxSikDxlsET0yJc/BXYihW3bldu4xGGJwtK+oSDL26EEzP/VuF/IduA2PfkHO8h4+tTFuGszXS60ASx965nbw8fOyKokaynCL4+5yvQvzmXUTC+9cGHsa2mGfw6MW0ZX3gJOwzASsH0/jv04n9cWlZP/B0ylBswCgHFRL3wJ/kHXBD4GNm2324NVxsCob039Yd5c5t40AIuF1QtjmXcqu1XZVxb/oDa93lH/RCbq99wcGCuMtuM7Ndkk3DOw1pk5HkZSj/5yvW6XcgBRcB3UdPsY2LBcuPNHPQLqGHF/mJvfB20vG8AayBSY4uLTBxJuEdBquetMnd3PgW3ULWVgS/EGGuL+pAbGO2DlKxbat+FXHNhGhwfSVFEz3KlNf55/Axg1YR8CjLbipeHzpM7KW42lhAaWnEoL6YbAaNDnnWz5KbDL9esPB+Zj3A0YpoWwp4uAPcMuFz7VKAcj5ciGveP7rn3+j4CJxsgdGNhBDdO7Aqs3R1pFDWPEPnCjU9qBnC+oUUm9zvv3k9rpnxVxOsP4+oPyBZ2/ETAOSgLGR1K2F8zAog3BxAzsdrtx/5SbSHyWRGM+n/f1QyfjNEbnD7cLmDJ2FV0VwsKSKSXZFwVyKiMXezxKdtQjKnIPaoZ/ljC4JV+6uNdNgRV/OCiPWXcOOF+wrJdTqOkT9axZY2JK1xidUX1CfIgPUn+Z44easFSSSoKloASNtcq5viOB6y3nhXvWJTmKj5UUdOew/Iz0k0Ncqb3Ma6PqsVO3k049pTEpflTvggY9rxWercc63Blm4VFP5vzlXDDcm3mJS8hFYRfDSM1OOeSVfqeCCMDSZSOmXAB5WSi/sn+Ug2OyQjlJJVP+yMnkGuJGdY35GI2/ciOXaA90TO3avf4IgVrHRGlZi39IgqUyV8zAwN7vxOWG51R6w5QtCqUjRrae5zlteYaXwDLRHhaplWW5dqLNDXXm/W+R8QaSztWlOVy4JveHVyJ1ITfFfE3pIVBWvNBIdl8u27VcItBQJ47HxIdgvUUmfUUehrYiBIwuu9BuhDdw8L0OgODgQrcCLwQzvSAzFMdlksdd+tIPF2QvOyNFXWUXPtHGga/hUOebLryoi+N01b5aUQVLlpLJVii3OcrxQbkRMjNdL7vrptKkEWsaKXZnYHwvI/d9GsjsOxX+H6xgYAdZiCfSyQg7rvit7ftrpRV1xZvedsVMusbFi/J+AxwLv9ABnMOtuZQrQ2UXzQ5i22iTtKUWddU53CoL9rjw3+5tY+m++RcccRjWM20q5Z4WXygix+X5rWutSvNblmLHADb/aI0VOHbFMJCjhZTCYBrr1FDe9i6hXXUVbKFZk9SVVZfv2HpbCYF5Wyp/3jFKN1/8Rmxu/RY9g8B7kOMbIPmbohYBuEMzwufIaldOCTAfARVcMev4oiJO72bisN6UCgEQ7+PaLjzZod7Mm8IDsKh3+zJGaE3HMxN8Op0OusZyCzJGQ8Clh2/VgBGXXXZEl4q7a3g6n/RC7wsvm1XlzPt+GhkeToHoYZVxYFnfLWTVAvF6N07+1pRC8KpjrESW463I8iJ2SQCZVSJ3DQ/apMQGsExXvFOrWckuSlgqyoGvn/CUIQoLNd3Lmq0kJ0n0XVuUXv+1j2ldtlcQWBUYnh1wncEPMM21geW4wxYMHr8iMEzeUD1tZtBCBSyq4Q0w/3wClkYDYFDtkG2gTvBWs9SSAAvdOaVB1FejLqOTnVpTOCwPJqSndvU54rLnUGNwYzxGZXPTh8AgQUVgeEYfjAV9X1wMPIcVK31bQjRvbC1WJF9QYDChCvvZfQamqQv9C9hHsE4ZIKjAeVBUTOiMJlVq7ysAa9VjdNSmYerxmwnWZ2hEkR3d6lfaXWXNKXEUDW/eckcC8pnUeSxPqaTDCGhdlipkgVukJxtTNN8G+8qAcePnltRalIB5RY/I4jKL1rKp7CvZlU5LcyOU/FKqdVCJyb8CzNt0tQU94sNOJgH3VC3+CnknAiumxF8vA5GOwLwOxO//uJ3iLUscw9vbWMAQqD4I9Mm+5hEWHp6PO7c0tMHSeEs2BBKji7LXx7RKsI3eE8Nv/MO43kCJuS0FwvgKGKJvBkfRYBNYTXpeElh/K5rSSEAGlh+ykaIS7Ogi/k6cDCyxuWqh+rVpR+ojJL2+SK91PfX65OFqq82ZDLWaxg/Xc5KTBmCQXox64IIQWCJCxsSqkSsyAUYKmjFu4vy4kVKEq0XXjFOlOy9cjn4AFsexeBtfAVMdgcYTYYyFIJfjfwMYlACNyUjBanb6DpgFpH/GXSwCi3Q1ARunmCtwYZ4tA4wk9TUE42K6DZcxc1tQVevuhSt0YGpF3ZHjIO5PMW+PLWSl+xNYoi88pOtQYLKzYha0ChJTX7BkNJwnAf9NUNqXKgP6vg06rr5YbNyhSsmUtvdLOaoGVgW1IrVfh4AKcwPYb7YKX5qrBbdRuGVoeFDEhZ929hWTpniYnTHWOazRUAhDWdFN1VleqqmF6sj9OGZHWakSC/MM+3Yr4Ko+CRxJ5lFz593oS+UlBSAXNiLmjMMiHXmRQ09TqmtYzfVTirfAMNLaD5sh28B0QmQeyH9AhXDVKJCRoJGwrnfAMLs2gLkiUM9J7wWqWQALTqo/QbsJWK7vUI4QGPwCJP1iMWhGDRxzLC67ZpLm756jLY+rimyGetuagGFOybNEjflCX+MqUFAL0B6sb3xG17CcL8D4N2nAZZiMD7MtjN7IfEByoAL5yqBgKTKgiJYf/ZfmyHpECcG78d9xdJsl0bT0Q2jc2HKsi90GZr9pwlXRYMb8r0ahzk9X3hjraYwQL+HwyRiU2ewQauWBuvbgGn7SlxkX3U+GgWNCVet7YBKq9jWZN8DEmONfAAaM5xNgrgf7/k6tuarhUidjqOBRn5ofuCSlQvgeWOww6KcawCoilihY3oRhjOFsqGAv4pAvi3fl38hazwfwMxVTDWm2CA3PpIhQkPwDXiqkI2DdTeOpbWCc/Exd+iwgTMCCHYPtW136ak9ZACmr9DoOLlwBq4oyGMxTRUQWorIivNbugeRiXzeB0oQ2wLVjZnzJe1qBao9HF/BHYX9kX+OL6byao85mXbp06dKlS5cuXbp06dKlS5cuXbp06dKlS5cuXbp06dKlS5cuXbp06dKlS5cuXbp06dKlS5cuXbp06dKlS5cuXbp06dKlS5cuXbp06dKlS5cuXbp06dKlS5cuXbp06dKlS5cuXbr8b8mvLr8rfwP1/fM/9tL65/D30+lEf7156b8CatdE10TXRNdE18T/+kvrn8M/fv36tUUV/vxSly6//q/lXw==

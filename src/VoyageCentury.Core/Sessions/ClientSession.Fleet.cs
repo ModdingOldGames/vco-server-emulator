@@ -61,6 +61,7 @@ public enum ShipAttribute
 public sealed partial class ClientSession
 {
     private const int DockSlots = 8;
+    /// <summary>Least places of the rebuild list; a yard of many levels gets as many as it has ships.</summary>
     private const int RebuildSlots = 12;
 
     private readonly List<ShipDefinition> _market = [];
@@ -99,7 +100,7 @@ public sealed partial class ClientSession
     /// </summary>
     private string? HoldTooHeavyFor(OwnedShip ship)
     {
-        int most = ShipTypeOf(ship).Load + Yard.Rules.StructureLoad * (ship.LevelLoad - 1) + (FittedFigurehead?.Load ?? 0)
+        int most = ShipTypeOf(ship).Load + Yard.Rules.StructureLoad * (ship.LevelLoad - 1) + (FigureheadOf(ship)?.Load ?? 0)
             + 20 * UniqueSkillLevel("US_HALIEUTICS2");
         int load = ShipLoad;
         return load <= most ? null : $"{OwnedName(ship)} can carry {most}, your hold is {load}. Sell or unload some of it first.";
@@ -473,6 +474,7 @@ public sealed partial class ClientSession
         {
             SwitchShip(fleet.Count - 1);
             SystemMessage($"The {name} is yours and now your flagship. She carries no cannons yet.");
+            TellIdleTelescope();
         }
         else
         {
@@ -482,7 +484,7 @@ public sealed partial class ClientSession
         if (_dockOpen) OpenDock();
     }
 
-    private static string UsualShipName(ShipDefinition type) => type.Label.Length > ShipNameLimit ? type.Label[..ShipNameLimit] : type.Label;
+    internal static string UsualShipName(ShipDefinition type) => type.Label.Length > ShipNameLimit ? type.Label[..ShipNameLimit] : type.Label;
 
     /// <summary>A new ship at the end of the fleet, in this port's dock; the caller has checked that there is room.</summary>
     private void DockNewShip(ShipDefinition type, string name, int giftTier)
@@ -575,7 +577,7 @@ public sealed partial class ClientSession
                 ["Name"] = active ? ShipName : OwnedName(owned),
                 ["Photo"] = type.Photo,
                 ["Amount"] = 1,
-                ["Pierage"] = 0,
+                ["Pierage"] = active || LiesHere(owned) ? 0 : BringFee(owned),
                 ["ShipType"] = type.Name,
                 ["PortCity"] = PortShown(active ? HerePort : DockOf(owned)),
                 ["Level"] = type.Tier,
@@ -607,13 +609,16 @@ public sealed partial class ClientSession
 
     /// <summary>A docked ship is taken out where she was left; ships of old saves without a port are anywhere, those of old saves
     /// in "Cruz" in any port of the New World.</summary>
-    private bool DockedHere(OwnedShip owned)
+    private bool DockedHere(OwnedShip owned) => LiesHere(owned) && !UnderWay(owned);
+
+    /// <summary>Saved in this port, though she may still be under way to it (ClientSession.ShipVoyage).</summary>
+    private bool LiesHere(OwnedShip owned)
         => owned.Port.Length == 0 || (owned.Port.Equals(DockHere, StringComparison.OrdinalIgnoreCase)
             && (BerthHere.Length == 0 || owned.Berth.Length == 0 || owned.Berth.Equals(BerthHere, StringComparison.OrdinalIgnoreCase)));
 
     /// <summary>The port a docked ship lies in: this one where she can be taken out here.</summary>
     private string DockOf(OwnedShip owned)
-        => DockedHere(owned) ? HerePort : owned.Berth.Length > 0 && owned.Port == NewWorldDock ? owned.Berth : owned.Port;
+        => LiesHere(owned) ? HerePort : owned.Berth.Length > 0 && owned.Port == NewWorldDock ? owned.Berth : owned.Port;
 
     public void CloseDock()
     {
@@ -643,6 +648,11 @@ public sealed partial class ClientSession
             return;
         }
         OwnedShip docked = Character.Fleet![chosen];
+        if (UnderWay(docked))
+        {
+            SystemMessage(UnderWayWords(docked), SystemMessageKind.Prompt);
+            return;
+        }
         if (!DockedHere(docked))
         {
             // formatstring.ini [shipplace] "${0} is located at ${1:position}" (0.70)
@@ -657,6 +667,7 @@ public sealed partial class ClientSession
         SwitchShip(chosen);
         ShipDefinition type = ActiveShipType;
         SystemMessage($"The {ShipName} ({type.Label}) is now your flagship.");
+        TellIdleTelescope();
         Log.Info(Tag, $"{Name} changes ship to {ShipName} ({type.Model})");
         OpenDock();
     }
@@ -670,45 +681,42 @@ public sealed partial class ClientSession
             FleetSay(npcId, CompanyShipNoRebuild);
             return;
         }
-        ShipDefinition type = ActiveShipType;
-        int next = type.Tier + 1;
-        RebuildStep? step = Yard.FindRebuild(next);
-        if (step == null || Yard.Ships.All(ship => ship.Tier != next))
-        {
-            FleetSay(npcId, $"The {ShipName} has been rebuilt as far as her frames allow.");
-            return;
-        }
-        if (!YardRebuilds(step))
-        {
-            string where = step.Cities.Count > 0 ? RebuildPortsText(step) : "another port";
-            FleetSay(npcId, $"This yard cannot rebuild a ship to level {next}. Sail to {where}.");
-            return;
-        }
+        // Everything this yard rebuilds, whatever the flagship is now, as BBO's shipyards show it (Soldier96); she still
+        // goes one level at a time (RebuildShip). Tier 12 has profession flagships beside the plain ships: a captain sees
+        // those his profession may command.
+        _rebuildOffers.AddRange(Yard.Rebuilds.Where(YardRebuilds).OrderBy(level => level.Tier)
+            .SelectMany(level => ShipRebuildRules.Offers(Yard, level.Tier, Character.WorkRoute)));
+        int tier = ActiveShipType.Tier, next = tier + 1;
+        RebuildStep? step = Yard.Ships.Any(ship => ship.Tier == next && !ship.NpcOnly) ? Yard.FindRebuild(next) : null;
         _rebuildOpen = true;
-        string materials = string.Join(' ', step.Timber.Select(level => $"ConsResWood,{level},{step.Count}")
-            .Concat(step.Metal.Select(level => $"ConsResMetal,{level},{step.Count}"))
-            .Concat(step.Items.Concat(RebuildParts(next)).Select(pair => $"{pair.Key},0,{pair.Value}")));
-        Send(ViewPackets.Create(SeaPackets.RebuildView, RebuildSlots), "(rebuild view)");
-        // Tier 12 has profession flagships beside the plain ships: a captain is offered those his profession may command.
-        foreach (ShipDefinition target in ShipRebuildRules.Offers(Yard, next, Character.WorkRoute).Take(RebuildSlots))
+        Send(ViewPackets.Create(SeaPackets.RebuildView, Math.Max(RebuildSlots, _rebuildOffers.Count)), "(rebuild view)");
+        for (int i = 0; i < _rebuildOffers.Count; i++)
         {
-            int kind = target.Kind;
-            _rebuildOffers.Add(target);
-            Send(ViewPackets.AddItem(SeaPackets.RebuildView, _rebuildOffers.Count, SeaPackets.Known(new PropertyBag
+            ShipDefinition target = _rebuildOffers[i];
+            RebuildStep level = Yard.FindRebuild(target.Tier)!;
+            string materials = string.Join(' ', level.Timber.Select(grade => $"ConsResWood,{grade},{level.Count}")
+                .Concat(level.Metal.Select(grade => $"ConsResMetal,{grade},{level.Count}"))
+                .Concat(level.Items.Concat(RebuildParts(target.Tier)).Select(pair => $"{pair.Key},0,{pair.Value}")));
+            Send(ViewPackets.AddItem(SeaPackets.RebuildView, i + 1, SeaPackets.Known(new PropertyBag
             {
-                ["Index"] = _rebuildOffers.Count,
+                ["Index"] = i + 1,
                 ["Name"] = target.Name,
                 ["Photo"] = target.Photo,
                 ["Amount"] = 1,
-                ["ShipKind"] = kind,
+                ["ShipKind"] = target.Kind,
                 ["ShipType"] = target.Name,
                 ["ShipModel"] = target.Model,
-                ["Level"] = next,
-                ["ShipRebuildCost"] = step.Silver,
+                ["Level"] = target.Tier,
+                ["ShipRebuildCost"] = level.Silver,
                 ["ShipRebuildRes"] = materials,
             })), "(rebuild choice)");
         }
-        Send(ChatPackets.Script(0, "ShowRebuildShip"), "(rebuild dialog)");
+        // "ShowRebuildShip level next here ports more minutes": her level, the one she can be rebuilt to (0 = none is left), whether this
+        // yard does it, and if not the nearest yards that do, how many others there are and the minutes to sail to each
+        List<(string City, int Minutes)> ports = step == null || YardRebuilds(step) ? [] : RebuildVoyages(step);
+        Send(ChatPackets.Script(0, $"ShowRebuildShip {tier} {(step == null ? 0 : next)} {(step != null && YardRebuilds(step) ? 1 : 0)} "
+            + $"{SeaPackets.OneWord(ports.Count == 0 ? "-" : string.Join(",", ports.Take(RebuildPortsNamed).Select(port => port.City)))} {Math.Max(0, ports.Count - RebuildPortsNamed)} "
+            + (ports.Count == 0 ? "-" : string.Join(",", ports.Take(RebuildPortsNamed).Select(port => port.Minutes)))), "(rebuild dialog)");
     }
 
     public void CloseRebuild()
@@ -726,7 +734,17 @@ public sealed partial class ClientSession
         ShipDefinition target = _rebuildOffers[index - 1];
         Send(ChatPackets.Script(0, $"RebuildShipEffect Hull {target.Hull - type.Hull} Sail {target.Sail - type.Sail} "
             + $"Cannon {target.Cannons - type.Cannons} Load {target.Load - type.Load}"), "(rebuild effect)");
-        Send(ChatPackets.Script(0, "RebuildShipNeed " + string.Join(' ', RebuildNeeds(target).Select(line => SeaPackets.OneWord(line)))), "(rebuild requirements)");
+        List<string> needs = target.Tier <= type.Tier ? [] : RebuildNeeds(target);
+        if (NotYet(target) is { } why) needs.Insert(0, "-" + why);
+        Send(ChatPackets.Script(0, "RebuildShipNeed " + string.Join(' ', needs.Select(line => SeaPackets.OneWord(line)))), "(rebuild requirements)");
+    }
+
+    /// <summary>Why the flagship cannot become <paramref name="target"/> now, whatever the captain has: she is as good already, or
+    /// a level between is missing. Null for a ship of her next level.</summary>
+    private string? NotYet(ShipDefinition target)
+    {
+        int tier = ActiveShipType.Tier;
+        return target.Tier <= tier ? $"She is already level {tier}" : target.Tier > tier + 1 ? $"First rebuild her to level {tier + 1}" : null;
     }
 
     /// <summary>
@@ -763,27 +781,32 @@ public sealed partial class ClientSession
         return lines;
     }
 
-    /// <summary>The rebuild ports of a step for a message, nearest first from the port the captain is in (the world-map
-    /// distance of the market ports; ports on the other world map and unknown ones after those). With the Almanac's bands
+    /// <summary>The rebuild ports of a step for a message, nearest first by sailing time from the port the captain is
+    /// in (RebuildVoyages). With the Almanac's bands
     /// (SHIP-15) a level can have 30 ports, so six are named and the rest counted.</summary>
     private string RebuildPortsText(RebuildStep step)
     {
-        GameplayData gameplay = Gameplay;
-        MarketPort? here = gameplay.PortOf(Scene);
-        float Distance(string city)
-        {
-            MarketPort? port = gameplay.Ports.FirstOrDefault(p => p.Place.Equals(city, StringComparison.OrdinalIgnoreCase));
-            if (here == null || port == null) return float.MaxValue;
-            if (port.Map != here.Map) return gameplay.Market.CrossMapDistance + 1f;
-            return MathF.Sqrt((port.X - here.X) * (port.X - here.X) + (port.Z - here.Z) * (port.Z - here.Z));
-        }
-        List<string> cities = step.Cities.Where(city => here == null || !city.Equals(here.Place, StringComparison.OrdinalIgnoreCase))
-            .Select((city, order) => (city, order)).OrderBy(c => Distance(c.city)).ThenBy(c => c.order).Select(c => c.city).ToList();
-        if (cities.Count == 0) cities = step.Cities;
-        string nearest = here != null ? " (nearest first)" : "";
-        return cities.Count <= 6
+        List<string> cities = RebuildPorts(step);
+        string nearest = SeaDistances.PlaceOf(Gameplay, Scene).Length > 0 ? " (nearest first)" : "";
+        return cities.Count <= RebuildPortsNamed
             ? string.Join(", ", cities) + nearest
-            : $"{string.Join(", ", cities.Take(6))} and {cities.Count - 6} more ports{nearest}";
+            : $"{string.Join(", ", cities.Take(RebuildPortsNamed))} and {cities.Count - RebuildPortsNamed} more ports{nearest}";
+    }
+
+    private const int RebuildPortsNamed = 6;
+
+    private List<string> RebuildPorts(RebuildStep step) => RebuildVoyages(step).Select(port => port.City).ToList();
+
+    /// <summary>The ports of a rebuild step by the time this ship sails there, round the land as Auto Navigate goes; ports without a
+    /// known way (Minutes 0) after those.</summary>
+    private List<(string City, int Minutes)> RebuildVoyages(RebuildStep step)
+    {
+        string here = SeaDistances.PlaceOf(Gameplay, Scene);
+        SeaDistances ways = SeaDistances.For(Context.Settings);
+        List<(string City, int Minutes)> ports = step.Cities.Where(city => !city.Equals(here, StringComparison.OrdinalIgnoreCase))
+            .Select(city => (city, Seconds: ways.Between(here, city) is { } way ? SailingSeconds(way) : double.MaxValue)).OrderBy(port => port.Seconds)
+            .Select(port => (port.city, port.Seconds == double.MaxValue ? 0 : (int)Math.Ceiling(port.Seconds / 60))).ToList();
+        return ports.Count == 0 ? step.Cities.Select(city => (city, 0)).ToList() : ports;
     }
 
     public void RebuildShip(int index)
@@ -807,7 +830,12 @@ public sealed partial class ClientSession
             RebuildResult(true, CompanyShipNoRebuild);
             return;
         }
-        if (step == null || target.Tier != ActiveShipType.Tier + 1 || !YardRebuilds(step))
+        if (NotYet(target) is { } why)
+        {
+            RebuildResult(false, why + ".");
+            return;
+        }
+        if (step == null || !YardRebuilds(step))
         {
             RebuildResult(true, "This ship cannot be rebuilt any further here.");
             return;
@@ -825,18 +853,18 @@ public sealed partial class ClientSession
         (int attribute, string attributeName) = RebuildAttribute(owned, target.Kind);
         if (attribute < step.AttributeLevel)
         {
-            RebuildResult(false, $"Your ship's {attributeName} level must reach {step.AttributeLevel} before she can be rebuilt into a {target.Label}.");
+            RebuildResult(false, $"Your ship's {attributeName} level must reach {step.AttributeLevel} for the rebuild into this type: {target.Label}.");
             return;
         }
         if (ShipRebuildRules.SecondaryLevel(step) is > 0 and int secondaryLevel
             && ShipRebuildRules.OtherAttributes(owned, target.Kind) is var (otherLevel, otherNames) && otherLevel < secondaryLevel)
         {
-            RebuildResult(false, $"Your ship's {otherNames} levels must reach {secondaryLevel} before she can be rebuilt into a {target.Label}.");
+            RebuildResult(false, $"Your ship's {otherNames} levels must reach {secondaryLevel} for the rebuild into this type: {target.Label}.");
             return;
         }
         if (Money < step.Silver)
         {
-            RebuildResult(false, $"Not enough money: the rebuild costs {step.Silver} silver coins.");
+            RebuildResult(false, $"Not enough money: the rebuild costs {step.Silver:N0} silver coins.");
             return;
         }
         List<string> materials = ShipRebuildRules.TimberAndMetal(rules, step).Select(pair => pair.Key).ToList();
@@ -870,9 +898,10 @@ public sealed partial class ClientSession
         SetShipSail(FleetSailMax);
         SendFleetShip();
         Save();
+        Deed("rebuild");
         Log.Info(Tag, $"{Name} rebuilds {ShipName} into a {target.Label} for {step.Silver}");
-        RebuildResult(true, $"The {ShipName} was rebuilt into a {target.Label}.");
-        SystemMessage($"The {ShipName} is now a {target.Label}: hull {FleetHullMax}, sail {FleetSailMax}, {target.Cannons} gun ports, load {FleetLoadMax}.");
+        RebuildResult(true, $"The rebuild of {ShipName} is done. Her new type: {target.Label}.");
+        SystemMessage($"New type of {ShipName}: {target.Label}; hull {FleetHullMax}, sail {FleetSailMax}, {target.Cannons} gun ports, load {FleetLoadMax}.");
         OfferPartsAfterRebuild(TalkingTo);
     }
 
@@ -1047,9 +1076,13 @@ public sealed partial class ClientSession
         old.CannonsRight = Math.Max(0, Character.CannonsRight);
         old.CannonName = Character.CannonName;
         old.CannonNameRight = Character.CannonNameRight;
+        ClearShipCells();
+        old.Gear = ShipGear.TakeOff(Character);
 
         Character.ActiveShip = index;
         OwnedShip now = fleet[index];
+        ShipGear.PutOn(Character, now); // first: a figurehead raises what follows
+        (_armourWearHundredths, _armourBattleWear) = (0, 0);
         Character.ShipName = now.Name;
         Character.ShipHull = now.Hull < 0 ? FleetHullMax : Math.Min(now.Hull, FleetHullMax);
         Character.ShipSail = now.Sail < 0 ? FleetSailMax : Math.Min(now.Sail, FleetSailMax);
@@ -1061,14 +1094,18 @@ public sealed partial class ClientSession
         Properties["S/SailTex"] = Character.SailCloth;
         if (Character.Sailors + Character.SailorsWounded > FleetSailorsMax)
         {
+            SystemMessage($"{Character.Sailors + Character.SailorsWounded - FleetSailorsMax} of your sailors left: the {ShipName} has room for {FleetSailorsMax}.");
             Character.SailorsWounded = Math.Min(Character.SailorsWounded, FleetSailorsMax);
             Character.Sailors = FleetSailorsMax - Character.SailorsWounded;
             SetProperty("NumSailor", Character.Sailors);
             SetProperty("NumSailorBad", Character.SailorsWounded);
         }
         StowCannonsOverPorts();
+        RecastCannonCell(0); // her guns may be of another type
+        RecastCannonCell(1);
         SetShipCannons(Character.CannonsLeft, Character.CannonsRight);
-        SendFleetShip();
+        SendShipArms();
+        ShipFittingChanged();
         Save();
     }
 
@@ -1080,13 +1117,13 @@ public sealed partial class ClientSession
 
     private void ShowSupplies(int npcId)
     {
-        var entries = new List<(DialogueEntry, int, string)> { (DialogueEntry.Text, 0, $"Timber and metal for a rebuild, captain. Dyes and paint are sold by the alchemists and item sellers of some ports. You carry {Money} silver.") };
+        var entries = new List<(DialogueEntry, int, string)> { (DialogueEntry.Text, 0, $"Timber and metal for a rebuild, captain. Dyes and paint are sold by the alchemists and item sellers of some ports. You carry {Money:N0} silver.") };
         List<SupplyDefinition> supplies = SoldSupplies;
         for (int i = 0; i < supplies.Count && FleetOption.FirstSupply + i <= FleetOption.LastSupply; i++)
         {
             int owned = BagCount(supplies[i].Item);
             entries.Add((DialogueEntry.Option, FleetOption.FirstSupply + i,
-                $"{supplies[i].Label} ({supplies[i].Price} silver{(owned > 0 ? $", you have {owned}" : "")})"));
+                $"{supplies[i].Label} ({supplies[i].Price:N0} silver{(owned > 0 ? $", you have {owned}" : "")})"));
         }
         entries.Add((DialogueEntry.Option, FleetOption.Menu, "Back"));
         Send(NpcMenuPacket(npcId, entries), "(shipyard supplies)");
@@ -1127,7 +1164,7 @@ public sealed partial class ClientSession
             bool current = dye.Sail ? Character.SailCloth == dye.Value : owned.Color == dye.Value;
             string need = dye.Item.Length > 0 ? $" + {dye.ItemCount} {Yard.FindSupply(dye.Item)?.Label ?? dye.Item}" : "";
             entries.Add((DialogueEntry.Option, FleetOption.FirstDye + i,
-                $"{(dye.Sail ? "Sails" : "Hull")}: {dye.Label}{(current ? " (current)" : $" ({dye.Price} silver{need})")}"));
+                $"{(dye.Sail ? "Sails" : "Hull")}: {dye.Label}{(current ? " (current)" : $" ({dye.Price:N0} silver{need})")}"));
         }
         entries.Add((DialogueEntry.Option, FleetOption.Menu, "Back"));
         Send(NpcMenuPacket(npcId, entries), "(dye choices)");

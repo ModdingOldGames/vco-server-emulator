@@ -35,6 +35,11 @@ public sealed partial class SeaWorld
 
     private float WanderOf(SeaNpcDefinition definition) => definition.WanderRadius > 0 ? definition.WanderRadius : Combat.Ai.WanderRadius;
 
+    /// <summary>Rate of turn of an NPC ship now (tenths of a degree a second): her kind's and rank's (SeaAiRules.TurnTenths, BBO),
+    /// less with hull damage as the captains' own ships (CombatRules.TurnFactor).</summary>
+    public int TurnRateOf(SeaNpcState ship)
+        => Math.Clamp((int)(Combat.Ai.TurnTenths(ship.Definition) * CombatRules.TurnFactor(Data.Rules, ship.Hull, ship.Definition.Hull)), 10, 1800);
+
     private static float SpeedOf(SeaNpcDefinition definition) => definition.Speed > 0 ? definition.Speed : 9f;
 
     private static float Distance(float ax, float az, float bx, float bz) => MathF.Sqrt((ax - bx) * (ax - bx) + (az - bz) * (az - bz));
@@ -362,7 +367,7 @@ public sealed partial class SeaWorld
         float cruise = Math.Max(0.5f, speed * ship.SpeedFactor);
         bool worldMap = IsOceanScene(ship.Definition.Scene);
         if (worldMap) cruise = _context.Settings.World.WorldMapCoordinateSpeed(cruise);
-        int rate = worldMap ? 0 : Math.Clamp(Combat.Ai.TurnRate, 30, 1800);
+        int rate = worldMap ? 0 : TurnRateOf(ship);
         ship.Legs++;
         ship.Chords.Clear();
         int serial = ++ship.ChordSerial;
@@ -383,6 +388,7 @@ public sealed partial class SeaWorld
             var settings = new ManeuverSettings
             {
                 CruiseSpeed = cruise,
+                TurnRate = rate,
                 StartSpeed = mover.SpeedNow,
                 StartTurn = mover.Manoeuvring && mover.HeadingNow() != mover.Heading ? mover.Turn : 0,
                 AccelerationSeconds = _context.Settings.World.ShipAccelerationSeconds,
@@ -393,13 +399,7 @@ public sealed partial class SeaWorld
             tune?.Invoke(settings);
             NavGrid? grid = GridOf(ship.Definition.Scene);
             Func<float, float, float, float, bool>? clear = grid != null && grid.IsWalkable(x, z) ? grid.LineOfSight : null;
-            List<ManeuverLeg>? plan = null;
-            foreach (int factor in new[] { 1, 2, 4 })
-            {
-                settings.TurnRate = Math.Min(3600, rate * factor);
-                plan = ShipManeuver.Plan(x, z, mover.HeadingNow(), [(gx, gz)], settings, clear);
-                if (plan != null) break;
-            }
+            List<ManeuverLeg>? plan = ShipManeuver.PlanInside(x, z, mover.HeadingNow(), [(gx, gz)], settings, clear);
             if (plan is { Count: > 0 })
             {
                 foreach (ManeuverLeg chord in plan.Skip(1)) ship.Chords.Enqueue(chord);
@@ -465,13 +465,13 @@ public sealed partial class SeaWorld
         foreach (ClientSession session in Sailors(ship.Definition)) session.Send(state, $"({ship.Definition.Name} state)");
     }
 
-    /// <summary>Armed ships ram: hull damage by their level and speed, a tenth of it as recoil on themselves.</summary>
+    /// <summary>Armed ships ram: hull damage by their speed and their own whole hull, limited by their level (CombatRules.NpcRamHull).</summary>
     private void Ram(SeaNpcState ship, ClientSession target, long now)
     {
         SeaNpcDefinition definition = ship.Definition;
         ship.NextRamAt = now + Combat.Ai.RamSeconds * 1000L;
-        int hull = Math.Max(5, (int)Math.Round(Combat.Ai.RamHullPerLevel * Math.Max(1, definition.Level) * (1f + SpeedOf(definition) / 10f)));
-        int crew = Math.Max(1, hull / 25);
+        int hull = CombatRules.RamOnCaptain(CombatRules.NpcRamHull(SpeedOf(definition), definition.Hull, definition.Level), target.ShipHullMax);
+        // the pirate's own planks suffer a tenth, as before (on BBO a captain's ram costs him nothing; a pirate's was not seen)
         ship.Hull = Math.Max(1, ship.Hull - Math.Max(1, hull / 10));
         SendRatios(ship);
         Log.Info("Sea", $"{definition.Name} rams {target.Name} for {hull}");
@@ -480,7 +480,7 @@ public sealed partial class SeaWorld
         Later(2, () => { if (!ship.Dead && !ship.Gone) NpcBumping(ship, 0); });
         (float sx, float sz) = ship.Position;
         ShipEffect(definition, target.ObjectId, target, "bump", sx, sz);
-        target.TakeSeaNpcBlow(ship, hull, 0, crew, $"The {definition.Name} rams your ship!");
+        target.TakeSeaNpcBlow(ship, hull, 0, 0, $"The {definition.Name} rams your ship!");
         // Bounce off: open the distance again, first astern (a long hull that turned at once would sweep across the target).
         (float x, float z) = ship.Position;
         float back = SpeedOf(definition) * 0.5f;

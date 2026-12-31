@@ -1,0 +1,224 @@
+# Sri Lanka 4: a deep green gorge with a brown stream, a hanging bridge of cane rope and slats with gaps in it, posts at both ends
+use ../pieces.txt
+use pieces.txt
+trail 1994104 sri-lanka-bridge
+title Two Ends and a Middle
+size 64 64 64 64
+seed 7404
+climate ceylon
+hour 14.8
+haze 0.3
+music 1013_1.ogg
+sound SE4049 0 16 60
+hills 0.35 12
+hump -52 15.569 9.4 -5
+hump -46 16.606 9.4 -4.6
+hump -40 17.094 9.4 -5
+hump -34 16.791 9.4 -4.6
+hump -28 15.847 9.4 -5
+hump -22 14.731 9.4 -4.6
+hump -16 13.997 9.4 -5
+hump -10 14.009 9.4 -4.6
+hump -4 14.761 9.4 -5
+hump 2 15.88 9.4 -4.6
+hump 8 16.811 9.4 -5
+hump 14 17.09 9.4 -4.6
+hump 20 16.581 9.4 -5
+hump 26 15.535 9.4 -4.6
+hump 32 14.471 9.4 -5
+hump 38 13.919 9.4 -4.6
+hump 44 14.151 9.4 -5
+hump 50 15.053 9.4 -4.6
+hump -30 48 26 6
+hump 26 50 26 7
+far 12
+level 0 -3 9 soft=4
+level 0 28 5 soft=3
+layer meadow SCENE/kxj021.bmp metres=6
+layer lush SCENE/ays001.bmp metres=7 patch=10,0.4
+layer turf SCENE/mahs027.bmp metres=6 patch=9,0.18
+layer earth SCENE/dlbl011.bmp metres=6 patch=8,0.1
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ015.bmp metres=6 slope=0.75,1.15 side=yes
+spot earth 0 4 3.4 share=0.9
+grass 4 2 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,earth,cliff patch=7,0.7 tint=0.95,1.12,0.7
+path 3.2 : 4 -46 | 3 -28 | 1 -14 | 0 -4 | 0 4.4
+set bridge 0 -3 turn=0
+  box SCENE/br018.bmp 0 -0.178 10.25 1.1 0.06 0.36 turn=-3.483 metres=1.2 rough=0.01 tint=0.7,0.6,0.5 block=no
+  box SCENE/br018.bmp 0 -0.421 10.75 1.1 0.06 0.36 turn=-2.301 metres=1.2 rough=0.01 tint=0.58,0.5,0.42 block=no
+  box SCENE/br018.bmp 0 -0.649 11.25 1.1 0.06 0.36 turn=0.031 metres=1.2 rough=0.01 tint=0.8,0.7,0.58 block=no
+  box SCENE/br018.bmp 0 -0.863 11.75 1.1 0.06 0.36 turn=0.402 metres=1.2 rough=0.01 tint=0.7,0.6,0.5 block=no
+  box SCENE/br018.bmp 0 -1.061 12.25 1.1 0.06 0.36 turn=1.793 metres=1.2 rough=0.01 tint=0.58,0.5,0.42 block=no
+  box SCENE/br018.bmp 0 -1.243 12.75 1.1 0.06 0.36 turn=0.24 metres=1.2 rough=0.01 tint=0.8,0.7,0.58 block=no
+  box SCENE/br018.bmp 0 -1.411 13.25 1.1 0.06 0.36 turn=1.575 metres=1.2 rough=0.01 tint=0.7,0.6,0.5 block=no
+  box SCENE/br018.bmp 0 -1.563 13.75 1.1 0.06 0.36 turn=-0.107 metres=1.2 rough=0.01 tint=0.58,0.5,0.42 block=no
+  box SCENE/br018.bmp 0 -1.7 14.25 1.1 0.06 0.36 turn=0.838 metres=1.2 rough=0.01 tint=0.8,0.7,0.58 block=no
+  box SCENE/br018.bmp 0 -1.928 15.25 1.1 0.06 0.36 turn=0.412 metres=1.2 rough=0.01 tint=0.58,0.5,0.42 block=no
+  box SCENE/br018.bmp 0 -2.02 15.75 1.1 0.06 0.36 turn=-3.247 metres=1.2 rough=0.01 tint=0.8,0.7,0.58 block=no
+  box SCENE/br018.bmp 0 -2.096 16.25 1.1 0.06 0.36 turn=0.541 metres=1.2 rough=0.01 tint=0.7,0.6,0.5 block=no
+  box SCENE/br018.bmp 0 -2.157 16.75 1.1 0.06 0.36 turn=-2.855 metres=1.2 rough=0.01 tint=0.58,0.5,0.42 block=no
+  box SCENE/br018.bmp 0 -2.202 17.25 1.1 0.06 0.36 turn=2.247 metres=1.2 rough=0.01 tint=0.8,0.7,0.58 block=no
+  box SCENE/br018.bmp 0 -2.233 17.75 1.1 0.06 0.36 turn=1.634 metres=1.2 rough=0.01 tint=0.7,0.6,0.5 block=no
+  box SCENE/br018.bmp 0 -2.248 18.25 1.1 0.06 0.36 turn=2.073 metres=1.2 rough=0.01 tint=0.58,0.5,0.42 block=no
+  box SCENE/br018.bmp 0 -2.202 19.75 1.1 0.06 0.36 turn=-3.012 metres=1.2 rough=0.01 tint=0.58,0.5,0.42 block=no
+  box SCENE/br018.bmp 0 -2.157 20.25 1.1 0.06 0.36 turn=-0.633 metres=1.2 rough=0.01 tint=0.8,0.7,0.58 block=no
+  box SCENE/br018.bmp 0 -2.096 20.75 1.1 0.06 0.36 turn=-3.436 metres=1.2 rough=0.01 tint=0.7,0.6,0.5 block=no
+  box SCENE/br018.bmp 0 -2.02 21.25 1.1 0.06 0.36 turn=2.951 metres=1.2 rough=0.01 tint=0.58,0.5,0.42 block=no
+  box SCENE/br018.bmp 0 -1.928 21.75 1.1 0.06 0.36 turn=1.212 metres=1.2 rough=0.01 tint=0.8,0.7,0.58 block=no
+  box SCENE/br018.bmp 0 -1.822 22.25 1.1 0.06 0.36 turn=3.219 metres=1.2 rough=0.01 tint=0.7,0.6,0.5 block=no
+  box SCENE/br018.bmp 0 -1.563 23.25 1.1 0.06 0.36 turn=-1.052 metres=1.2 rough=0.01 tint=0.8,0.7,0.58 block=no
+  box SCENE/br018.bmp 0 -1.411 23.75 1.1 0.06 0.36 turn=-1.914 metres=1.2 rough=0.01 tint=0.7,0.6,0.5 block=no
+  box SCENE/br018.bmp 0 -1.243 24.25 1.1 0.06 0.36 turn=2.452 metres=1.2 rough=0.01 tint=0.58,0.5,0.42 block=no
+  box SCENE/br018.bmp 0 -1.061 24.75 1.1 0.06 0.36 turn=3.001 metres=1.2 rough=0.01 tint=0.8,0.7,0.58 block=no
+  box SCENE/br018.bmp 0 -0.863 25.25 1.1 0.06 0.36 turn=1.995 metres=1.2 rough=0.01 tint=0.7,0.6,0.5 block=no
+  box SCENE/br018.bmp 0 -0.649 25.75 1.1 0.06 0.36 turn=1.236 metres=1.2 rough=0.01 tint=0.58,0.5,0.42 block=no
+  box SCENE/br018.bmp 0 -0.421 26.25 1.1 0.06 0.36 turn=-2.045 metres=1.2 rough=0.01 tint=0.8,0.7,0.58 block=no
+  box SCENE/br018.bmp 0 -0.178 26.75 1.1 0.06 0.36 turn=-0.191 metres=1.2 rough=0.01 tint=0.7,0.6,0.5 block=no
+  box SCENE/ays031.bmp -0.56 -0.314 10.5 0.13 0.13 1.162 lean=25.975 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.72 0.706 10.5 0.09 0.09 1.162 lean=25.975 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.64 -0.294 10.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp 0.56 -0.314 10.5 0.13 0.13 1.162 lean=25.975 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.72 0.706 10.5 0.09 0.09 1.162 lean=25.975 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.64 -0.294 10.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp -0.56 -0.77 11.5 0.13 0.13 1.137 lean=23.088 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.72 0.25 11.5 0.09 0.09 1.137 lean=23.088 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.64 -0.75 11.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp 0.56 -0.77 11.5 0.13 0.13 1.137 lean=23.088 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.72 0.25 11.5 0.09 0.09 1.137 lean=23.088 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.64 -0.75 11.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp -0.56 -1.166 12.5 0.13 0.13 1.115 lean=20.072 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.72 -0.146 12.5 0.09 0.09 1.115 lean=20.072 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.64 -1.146 12.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp 0.56 -1.166 12.5 0.13 0.13 1.115 lean=20.072 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.72 -0.146 12.5 0.09 0.09 1.115 lean=20.072 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.64 -1.146 12.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp -0.56 -1.501 13.5 0.13 0.13 1.095 lean=16.935 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.72 -0.481 13.5 0.09 0.09 1.095 lean=16.935 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.64 -1.481 13.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp 0.56 -1.501 13.5 0.13 0.13 1.095 lean=16.935 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.72 -0.481 13.5 0.09 0.09 1.095 lean=16.935 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.64 -1.481 13.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp -0.56 -1.775 14.5 0.13 0.13 1.079 lean=13.691 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.72 -0.755 14.5 0.09 0.09 1.079 lean=13.691 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.64 -1.755 14.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp 0.56 -1.775 14.5 0.13 0.13 1.079 lean=13.691 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.72 -0.755 14.5 0.09 0.09 1.079 lean=13.691 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.64 -1.755 14.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp -0.56 -1.988 15.5 0.13 0.13 1.067 lean=10.354 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.72 -0.968 15.5 0.09 0.09 1.067 lean=10.354 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.64 -1.968 15.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp 0.56 -1.988 15.5 0.13 0.13 1.067 lean=10.354 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.72 -0.968 15.5 0.09 0.09 1.067 lean=10.354 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.64 -1.968 15.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp -0.56 -2.141 16.5 0.13 0.13 1.057 lean=6.944 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.72 -1.121 16.5 0.09 0.09 1.057 lean=6.944 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.64 -2.121 16.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp 0.56 -2.141 16.5 0.13 0.13 1.057 lean=6.944 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.72 -1.121 16.5 0.09 0.09 1.057 lean=6.944 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.64 -2.121 16.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp -0.56 -2.232 17.5 0.13 0.13 1.052 lean=3.485 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.72 -1.212 17.5 0.09 0.09 1.052 lean=3.485 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.64 -2.212 17.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp 0.56 -2.232 17.5 0.13 0.13 1.052 lean=3.485 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.72 -1.212 17.5 0.09 0.09 1.052 lean=3.485 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.64 -2.212 17.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp -0.56 -2.262 18.5 0.13 0.13 1.05 lean=0 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.72 -1.242 18.5 0.09 0.09 1.05 lean=0 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.64 -2.242 18.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp 0.56 -2.262 18.5 0.13 0.13 1.05 lean=0 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.72 -1.242 18.5 0.09 0.09 1.05 lean=0 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.64 -2.242 18.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp -0.56 -2.232 19.5 0.13 0.13 1.052 lean=-3.485 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.72 -1.212 19.5 0.09 0.09 1.052 lean=-3.485 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.64 -2.212 19.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp 0.56 -2.232 19.5 0.13 0.13 1.052 lean=-3.485 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.72 -1.212 19.5 0.09 0.09 1.052 lean=-3.485 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.64 -2.212 19.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp -0.56 -2.141 20.5 0.13 0.13 1.057 lean=-6.944 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.72 -1.121 20.5 0.09 0.09 1.057 lean=-6.944 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.64 -2.121 20.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp 0.56 -2.141 20.5 0.13 0.13 1.057 lean=-6.944 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.72 -1.121 20.5 0.09 0.09 1.057 lean=-6.944 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.64 -2.121 20.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp -0.56 -1.988 21.5 0.13 0.13 1.067 lean=-10.354 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.72 -0.968 21.5 0.09 0.09 1.067 lean=-10.354 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.64 -1.968 21.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp 0.56 -1.988 21.5 0.13 0.13 1.067 lean=-10.354 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.72 -0.968 21.5 0.09 0.09 1.067 lean=-10.354 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.64 -1.968 21.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp -0.56 -1.775 22.5 0.13 0.13 1.079 lean=-13.691 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.72 -0.755 22.5 0.09 0.09 1.079 lean=-13.691 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.64 -1.755 22.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp 0.56 -1.775 22.5 0.13 0.13 1.079 lean=-13.691 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.72 -0.755 22.5 0.09 0.09 1.079 lean=-13.691 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.64 -1.755 22.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp -0.56 -1.501 23.5 0.13 0.13 1.095 lean=-16.935 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.72 -0.481 23.5 0.09 0.09 1.095 lean=-16.935 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.64 -1.481 23.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp 0.56 -1.501 23.5 0.13 0.13 1.095 lean=-16.935 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.72 -0.481 23.5 0.09 0.09 1.095 lean=-16.935 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.64 -1.481 23.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp -0.56 -1.166 24.5 0.13 0.13 1.115 lean=-20.072 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.72 -0.146 24.5 0.09 0.09 1.115 lean=-20.072 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.64 -1.146 24.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp 0.56 -1.166 24.5 0.13 0.13 1.115 lean=-20.072 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.72 -0.146 24.5 0.09 0.09 1.115 lean=-20.072 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.64 -1.146 24.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp -0.56 -0.77 25.5 0.13 0.13 1.137 lean=-23.088 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.72 0.25 25.5 0.09 0.09 1.137 lean=-23.088 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.64 -0.75 25.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp 0.56 -0.77 25.5 0.13 0.13 1.137 lean=-23.088 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.72 0.25 25.5 0.09 0.09 1.137 lean=-23.088 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.64 -0.75 25.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp -0.56 -0.314 26.5 0.13 0.13 1.162 lean=-25.975 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.72 0.706 26.5 0.09 0.09 1.162 lean=-25.975 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp -0.64 -0.294 26.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+  box SCENE/ays031.bmp 0.56 -0.314 26.5 0.13 0.13 1.162 lean=-25.975 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.72 0.706 26.5 0.09 0.09 1.162 lean=-25.975 metres=1 tint=0.84,0.7,0.48 block=no
+  box SCENE/ays031.bmp 0.64 -0.294 26.5 0.035 1.05 0.035 metres=1 tint=0.8,0.66,0.46 block=no
+end
+set p1 0 6.6 turn=0
+  lathe SCENE/br018.bmp -0.95 -0.3 0 sides=7 metres=1.2 tint=0.72,0.62,0.52  : 0.15 0 | 0.135 2 | 0 2
+  lathe SCENE/br018.bmp 0.95 -0.3 0 sides=7 metres=1.2 tint=0.72,0.62,0.52  : 0.15 0 | 0.135 2 | 0 2
+end
+set p2 0 24.4 turn=0
+  lathe SCENE/br018.bmp -0.95 -0.3 0 sides=7 metres=1.2 tint=0.72,0.62,0.52  : 0.15 0 | 0.135 2 | 0 2
+  lathe SCENE/br018.bmp 0.95 -0.3 0 sides=7 metres=1.2 tint=0.72,0.62,0.52  : 0.15 0 | 0.135 2 | 0 2
+end
+set river 0 -3 turn=0
+  box SCENE/water2.bmp 0 -6.4 18.5 130 0.05 16 metres=9 tint=0.8,0.62,0.48 block=no
+end
+set stop 0 7.6 turn=0
+  block 0 0 3 0.6 2
+end
+set toll -2.6 4.6 turn=20
+  box SCENE/assd006.bmp 0 0 0 1.6 0.03 1 metres=1 tint=0.62,0.58,0.48 block=no
+  lathe SCENE/assd006.bmp 0.4 0.02 0 sides=11 metres=0.6 tint=0.66,0.58,0.44 block=no : 0.128 0 | 0.272 0.16 | 0.24 0.16 | 0.08 0.048 | 0 0.048
+  lathe SCENE/assd004.bmp 0.36 0.1 0 sides=7 metres=0.5 tint=1.1,1,0.86 block=no : 0.02 0 | 0.045 0.03 | 0.045 0.07 | 0 0.115
+  lathe SCENE/assd004.bmp 0.48 0.1 0.04 sides=7 metres=0.5 tint=1.1,1,0.86 block=no : 0.02 0 | 0.045 0.03 | 0.045 0.07 | 0 0.115
+end
+set r0 5.8 6 turn=0
+  box SCENE/JQ015.bmp 0 -0.6 0 1.7 1.4 1.36 lean=7 rough=0.16 metres=3 tint=0.8,0.8,0.76
+  box SCENE/JQ015.bmp 0.68 -0.6 0.4 1.19 1.04 1.02 turn=40 lean=-6 rough=0.14 metres=3 tint=0.68,0.7,0.66 block=no
+end
+prop jungle-low -9 2 scale=0.3 turn=0
+prop mango 14 -3 scale=0.44 turn=0
+prop bamboo -7.6 -6 scale=0.5 turn=0
+prop jungle 5 30 scale=0.34 turn=0
+prop jungle-low -6 31 scale=0.34 turn=0
+prop palm 9 29 scale=0.5 turn=0
+prop palm-low 9 0 scale=0.5 turn=0
+scatter jungle,jungle-low 20 0 0 44 beyond=17 keep=4 apart=5 size=0.24,0.39
+scatter palm,toddy-palm 8 0 0 41 beyond=17 keep=4 apart=8 size=0.42,0.62
+scatter thicket-low,fan-palm,cycad 26 0 0 38 beyond=15 keep=3 apart=2.4 size=0.5,0.95
+scatter tuft 52 0 0 36 beyond=12 keep=1.8 apart=1.2 size=1.2,2.2 block=no
+state fight off|on|won
+place entrance 3.4 -21 -6
+place packmaster -1.4 -9 20
+place menike 2.8 -1.2 230
+place near 0 4.4 180
+place foe1 -3.4 2 130
+place foe2 3.6 2.4 230
+place foe3 -4.4 -2 100
+thing bridge 2.4 5.2 1.1 kind=look
+fight 0 -3 9

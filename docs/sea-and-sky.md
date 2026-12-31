@@ -166,15 +166,25 @@ written from that description, and stays authoritative: the client only draws th
 - **Prediction.** Storm iterates the decay to predict the braking distance and the remaining rotation. With the
   exponential model these are speed x DecelerationSeconds / 3 and rate x TurnDecelerationSeconds / 3
   (`ShipManeuver.BrakingDistance`, `RemainingSwing`).
-- **Helm.** The rudder order is scaled by the bow's alignment with the goal: full helm from 90 degrees off, falling linearly
-  to a tenth of it when on course. It is centred as soon as the predicted remaining swing covers the angle still to turn,
+- **Helm.** Hard over until about 1.5 x `ShipTurnDecelerationSeconds` of swing before the course, then eased to a tenth: the rate is
+  constant between a soft start and a soft end (Storm scales it from 90 degrees off, which made every turn drag). It is centred as soon as the predicted remaining swing covers the angle still to turn,
   so the bow meets the course instead of overshooting. Server addition: never less helm than the circle through the goal
   needs. Storm's AI only stops near a point and re-routes every 2 s; the server must end each order exactly on the goal.
-- **Speed.** In a hard turn (helm above 0.3 of full, about 40 degrees off course) she sails at half speed. Storm's AI
+- **Beside land.** Where the arc at full speed does not fit the water, a captain's order outside a fight is sailed at walking
+  pace with a bow that swings up to `World.ShipHarbourTurn` (2) times faster: all of it at a quarter of her speed, nothing at
+  half, and never above 15 degrees a second (`ShipManeuver.HarbourRateMost`), so nimble hulls gain little. In a fight, on open water and for NPC ships the rate stays the ship's own.
+- **Speed.** She keeps her way in a turn (measured on BBO; until 2026-12-28 half speed). Storm's AI
   shortens sail from braking distance + 20 m, lets fly within 10 m and stops somewhere near the point. The server must end
   on the goal, so it lets fly when the braking distance reaches the distance to go. She coasts in on the decay and glides
   the last metres at `ArrivalShare` (20 %). A stop 15 units ahead from 12 u/s takes about 3 s. Server addition, as
   before: a goal inside the turning circle is taken at steerage way.
+- **On the screen** (`OpenVCO.Client.World.ShipTrack` and `ShipHelm`, used by the client's `ShipMotion`). The chords are joined to one track
+  of arcs; the drawn hull follows it with a rudder lag of 0.25 s (small) to 0.6 s (largest hulls), a rate of turn that
+  builds up and dies away, and a heel that goes with the rate. Fixed steps of 1/120 s: the same path at 30 and 144 pictures a
+  second. She is never more than 2.5 units and 8 degrees off the server's ship, whose place and bow alone count for guns, rams
+  and boarding. On the world map she stands on the server's place and only the bow comes round softly (`ChartHelm`).
+- **Permanent check** (`ShipTurningTests`): for 5 to 17 turning points at 30, 60 and 144 pictures a second: rate at most 1.27 x
+  the ship's own, change of rate at most 4 x of it per second, no picture turns her further than that rate allows.
 - **Bots.** `Navigator.Stop` always sends the stop at sea. Between two short chords the ship can look at rest for a moment,
   and a skipped stop let the chord chain sail on (AutoNavigateTests).
 - **Wire.** Each chord's TURN is the bow's mean swing rate over the chord (signed), so the original client's constant-rate

@@ -287,7 +287,7 @@ public sealed class Gaps070Tests
                 foreach (EventMonster elk in christmas.Monsters) s.Character.EventProgress[$"kill:christmas:{elk.Key}"] = GameClock.Now.ToString("yyyy");
                 return s.TurnIn(christmas, turnIn);
             });
-            Assert.Contains("10000000 silver", reward);
+            Assert.Contains("10,000,000 silver", reward);
             Assert.Equal(before + 10_000_000, OnServer(client, s => (long)s.Money));
             Assert.Equal(reputation + 20_000, OnServer(client, s => s.Character.Reputation));
             Assert.True(OnServer(client, s => s.OwnedAnywhereOf("DJ007136") == 1 && s.OwnedAnywhereOf("ZB005019") == 1), "christmas articles missing");
@@ -301,7 +301,7 @@ public sealed class Gaps070Tests
             lock (World.Sync) events.Force("olympics", true);
             Assert.Contains("You receive", OnServer(client, s => s.TurnIn(olympics, 0)));
             Assert.Equal(1, OnServer(client, s => s.OwnedAnywhereOf("PropDJ3198")));
-            Assert.Contains("500000 silver", OnServer(client, s => s.TurnIn(olympics, 1)));
+            Assert.Contains("500,000 silver", OnServer(client, s => s.TurnIn(olympics, 1)));
             Assert.Equal((0, 1), OnServer(client, s => (s.OwnedAnywhereOf("PropDJ3198"), s.OwnedAnywhereOf("DJ007104"))));
             Assert.Contains("tomorrow", OnServer(client, s => s.TurnIn(olympics, 0)));
 

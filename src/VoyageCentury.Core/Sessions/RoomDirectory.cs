@@ -51,7 +51,7 @@ public sealed class RoomDirectory
 
     /// <summary>Whether this player finds the person there now (a story he has not come to, or is past).</summary>
     public bool Finds(ClientSession session, NpcDefinition npc)
-        => (npc.Story.Count == 0 || session.RememberedAny(npc.Story)) && (npc.When.IsAlways || RoomCatalog.File(npc.Room) is not { } room || npc.When.Holds(name => StateFor(session, room, name)));
+        => OverlandDirectory.Of(_context).Finds(session, npc.Id) && (npc.Story.Count == 0 || session.RememberedAny(npc.Story)) && (npc.When.IsAlways || RoomCatalog.File(npc.Room) is not { } room || npc.When.Holds(name => StateFor(session, room, name)));
 
     /// <summary>A copy's states, or the room's first ones; a character's own states are not among them.</summary>
     private Func<string, string?> StatesOf(RoomFile room, int copy)
@@ -109,19 +109,29 @@ public sealed class RoomDirectory
         if (shared.Count > 0)
         {
             Func<string, string?> before = StatesOf(room, copy);
-            // nothing of a camp that stands in the way comes or goes
+            // nothing of a camp that stands in the way comes or goes; on a map of an expedition (a tide, a stack of wood) he steps aside instead
             if (!room.IsCamp && room.Grid(before) is var was && room.Grid(name => shared.GetValueOrDefault(name) ?? before(name)) is var will && was != will)
             {
                 bool Caught(float x, float z) => was.IsWalkable(x, z) && !will.IsWalkable(x, z);
                 bool stands = _context.World.InScene(room.Scene, copy).Any(s => s.Mover != null && Caught(s.Mover.Now().X, s.Mover.Now().Z))
                     || _context.Data.Monsters.InScene(room.Room).Any(m => _context.World.Monster(m, copy) is { Dead: false } state && Caught(state.X, state.Z));
-                if (stands)
+                if (stands && room.Kind != "trail")
                 {
                     by?.SystemMessage("Something stands in the way.", SystemMessageKind.Prompt);
                     return false;
                 }
             }
             foreach ((string name, string value) in shared) At(room.Room, copy).States[name] = value;
+            if (room.Kind == "trail" && Grid(room.Room, copy) is { } ways && room.Place("entrance") is { } entrance && OverlandReach.Home(ways, entrance) is var home && home.Contains(true))
+                foreach (ClientSession session in _context.World.InScene(room.Scene, copy).Where(s => s.Mover != null).ToList())
+                {
+                    (float x, float z) = session.Mover!.Now();
+                    (int cx, int cz) = ways.Cell(x, z);
+                    if (cx >= 0 && cz >= 0 && cx < ways.Width && cz < ways.Height && home[cz * ways.Width + cx]) continue;
+                    // the nearest spot from which one gets home, not an islet that the water has left
+                    (float X, float Z) dry = Enumerable.Range(0, home.Length).Where(i => home[i]).Select(i => ways.Center(i % ways.Width, i / ways.Width)).MinBy(c => (c.X - x) * (c.X - x) + (c.Z - z) * (c.Z - z));
+                    session.PutAt(new RoomPlace { X = dry.X, Z = dry.Z, Y = room.HeightAt(dry.X, dry.Z) ?? session.Height });
+                }
             Log.Info("Rooms", $"{room.Name} (copy {copy}): {string.Join(", ", shared.Select(s => s.Key + " = " + s.Value))}{(by == null ? "" : " by " + by.Name)}");
             if (!room.IsCamp) WakeEnemies(room, copy);
             foreach (RoomFollow move in Catalog.Of(room.Room)?.Moves ?? [])
@@ -213,6 +223,7 @@ public sealed class RoomDirectory
     public bool Fire(ClientSession session, RoomFile room, RoomTrigger trigger)
     {
         if (!Works(session, room, trigger)) return false;
+        if (session.UseOverland(trigger.Id)) return true;
         if (trigger.Item.Length > 0 && session.OwnedAnywhereOf(trigger.Item) <= 0)
         {
             session.SystemMessage($"You need the {_context.Data.NameOf(trigger.Item)}.", SystemMessageKind.Prompt);

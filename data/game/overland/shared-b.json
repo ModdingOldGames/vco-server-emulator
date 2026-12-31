@@ -1,0 +1,684 @@
+[
+  {
+    "Key": "b-someone-present",
+    "Name": "The Murder of Someone Present",
+    "Kind": "people",
+    "Map": 1996111,
+    "Landform": "crossroads",
+    "Hearsay": "A ballad singer at the crossroads. It's about a murder. It's always about a murder.",
+    "Arrive": "Twenty verses, and the knife comes in the ninth. - That man at the back doesn't like it. He's been shaking his head since the second.",
+    "People": [
+      {
+        "Id": "marco",
+        "Name": "Marco",
+        "Title": "Blind Singer",
+        "Model": 3201014,
+        "Page": "marco"
+      },
+      {
+        "Id": "bruno",
+        "Name": "Bruno",
+        "Title": "Cooper",
+        "Model": 3201019,
+        "Page": "bruno"
+      },
+      {
+        "Id": "rosa",
+        "Name": "Rosa",
+        "Title": "Seller of Ballads",
+        "Model": 3201007,
+        "Page": "rosa"
+      }
+    ],
+    "Things": {
+      "canvas": "canvas"
+    },
+    "Talk": [
+      {
+        "Id": "marco",
+        "Who": "marco",
+        "Says": "Hear the dreadful story of Bruno the cooper, killed in his bed by his own brother, for a barrel! - He can't see his listeners, but he knows exactly how many there are. - Come closer, that costs nothing yet.",
+        "Instead": [
+          {
+            "When": "someone-over",
+            "Says": "I've sung it so often that I'd grown fond of him. One doesn't expect them to have a cough."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Bruno the cooper is standing over there.",
+            "To": "alive",
+            "When": "!someone-over&!someone-alive"
+          },
+          {
+            "Text": "Give it another ending. He wakes up.",
+            "To": "wakes",
+            "When": "!someone-over",
+            "Else": "part",
+            "Check": {
+              "Skills": [
+                "SKILL_SPEECHCRAFT"
+              ],
+              "Help": [
+                {
+                  "When": "someone-sheets",
+                  "Add": 10,
+                  "Say": "You know what troubles Rosa"
+                }
+              ]
+            }
+          },
+          {
+            "Text": "Let Bruno tell it himself.",
+            "To": "himself",
+            "When": "!someone-over"
+          },
+          {
+            "Text": "Go on. I'm listening.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "alive",
+        "Who": "marco",
+        "Says": "So I hear. He coughed in the ninth verse, twice. - He lowers his voice. - I had it from a carter, and he had it from the miller. Was I to go there and feel?",
+        "Do": {
+          "Learn": "someone-alive"
+        }
+      },
+      {
+        "Id": "bruno",
+        "Who": "bruno",
+        "Says": "I'm Bruno. I've got a brother, and we had words about a barrel, that much is true. Since then people have been stepping out of my way, and nobody will buy so much as a hoop from him. - He holds out his hand. - Feel that. Is that a murdered man?",
+        "Instead": [
+          {
+            "When": "someone-over",
+            "Says": "I'm going home to tell my brother that he didn't do it."
+          }
+        ]
+      },
+      {
+        "Id": "rosa",
+        "Who": "rosa",
+        "Says": "Two hundred sheets, with a picture, and the printer hasn't been paid. Who's going to buy a murder when the dead man is standing next to it? - She looks across at Bruno. - Couldn't he wait until Sunday?",
+        "Do": {
+          "Learn": "someone-sheets"
+        },
+        "Instead": [
+          {
+            "When": "someone-over",
+            "Says": "She is writing something at the bottom of each sheet, very small."
+          }
+        ]
+      },
+      {
+        "Id": "canvas",
+        "Says": "Nine pictures on a cloth, for pointing at with a stick. In the fourth the brother has a knife, and eyebrows like two cats. In the ninth Bruno lies in bed. It's a good likeness, except for the colour."
+      },
+      {
+        "Id": "wakes",
+        "Who": "marco",
+        "Says": "He tries it under his breath. The knife falls. The cooper wakes. He asks who has been at his barrel. - Rosa, take down the ninth picture! - He is quite pale with joy. - They like to cry. But they pay better when they've stopped.",
+        "Do": {
+          "Learn": "someone-over",
+          "End": "woke"
+        }
+      },
+      {
+        "Id": "part",
+        "Who": "marco",
+        "Says": "Nothing rhymes with that, he says, and sings it as it stands. In the ninth verse Bruno shouts: No! - The listeners are delighted. They take him for a part of it, and somebody throws him a coin.",
+        "Do": {
+          "Learn": "someone-over",
+          "End": "part"
+        }
+      },
+      {
+        "Id": "himself",
+        "Who": "bruno",
+        "Says": "He climbs on to Rosa's box. He can't sing. He tells them how it was with the barrel, and leaves nothing out. When he has finished they all know that he's alive, and one or two would have preferred the ballad.",
+        "Do": {
+          "Learn": "someone-over",
+          "End": "himself"
+        }
+      }
+    ],
+    "Ends": {
+      "woke": {
+        "Pay": 100,
+        "Say": "At the next well somebody tells you about a cooper who woke up just in time. In this version the brother cries, and gives him the barrel."
+      },
+      "part": {
+        "Pay": 60,
+        "Say": "Marco has asked Bruno whether he'd come along to the next market. His brother could play the brother."
+      },
+      "himself": {
+        "Pay": 80,
+        "Say": "Rosa sells eleven sheets after all. On each of them stands, in a cooper's large hand: Not true."
+      }
+    }
+  },
+  {
+    "Key": "b-first-time",
+    "Name": "What Does One Say",
+    "Kind": "fight",
+    "Twist": "a beginner has to speak the robbers' sentence and is prompted from a bush; he can be talked out of it or lose his knife before the fight, and then the others lose heart or are one fewer",
+    "Map": 1996112,
+    "Landform": "sunken lane",
+    "Hearsay": "The sunken lane. There's a bush in it that talks.",
+    "Arrive": "That bush has just coughed. - And the one in the middle of the road is moving his lips, as if he had to say a poem.",
+    "People": [
+      {
+        "Id": "nino",
+        "Name": "Nino",
+        "Title": "Robber, since This Morning",
+        "Model": 3201013,
+        "Page": "nino",
+        "When": "boy=there"
+      },
+      {
+        "Id": "after",
+        "Name": "Nino",
+        "Title": "Not a Robber",
+        "Model": 3201013,
+        "Page": "after",
+        "Place": "wallside",
+        "Pose": "sit",
+        "When": "fight=won"
+      }
+    ],
+    "Things": {
+      "bush": "bush"
+    },
+    "Talk": [
+      {
+        "Id": "nino",
+        "Who": "nino",
+        "Says": "Halt! Your silver, or... - He looks at the bush. - Or your life! says the bush. - Or your life. - He is about twenty, and he holds the knife like a spoon.",
+        "Answers": [
+          {
+            "Text": "Who is that in the bush?",
+            "To": "who",
+            "When": "!first-home"
+          },
+          {
+            "Text": "Say it again. But look at me while you do.",
+            "To": "lesson",
+            "When": "!first-home",
+            "Else": "laugh",
+            "Check": {
+              "Skills": [
+                "SKILL_SPEECHCRAFT"
+              ],
+              "Help": [
+                {
+                  "When": "first-three",
+                  "Add": 10,
+                  "Say": "You have counted the boots"
+                }
+              ]
+            }
+          },
+          {
+            "Text": "Give it here. One holds it like this.",
+            "To": "grip",
+            "When": "!first-home",
+            "Else": "laugh",
+            "Check": {
+              "Skills": [
+                "SKILL_SWORD"
+              ],
+              "Help": [
+                {
+                  "When": "first-three",
+                  "Add": 10,
+                  "Say": "You have counted the boots"
+                }
+              ]
+            }
+          },
+          {
+            "Text": "My life, then. Come and get it.",
+            "To": "stand",
+            "When": "!first-home"
+          },
+          {
+            "Text": "Let me think about it.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "who",
+        "Who": "nino",
+        "Says": "Nobody. - Nobody! says the bush. - They've been doing it for years, he says quietly. They say I've got the face for it. I only have to learn the sentence."
+      },
+      {
+        "Id": "bush",
+        "Says": "A laurel, with six boots under it. One of them has been mended with a piece of somebody's curtain. When you bend down, the bush stops breathing.",
+        "Do": {
+          "Learn": "first-three"
+        },
+        "Instead": [
+          {
+            "When": "first-over",
+            "Says": "A laurel. It has nothing more to say."
+          }
+        ]
+      },
+      {
+        "Id": "lesson",
+        "Who": "nino",
+        "Says": "He looks at you, and says it. This time it's quite clear what the words mean. He hears it too. - And then one really does it? he asks. - He puts the knife down on the bank. - I can bake, he says. I can bake quite well.",
+        "Do": {
+          "Learn": "first-home"
+        },
+        "Answers": [
+          {
+            "Text": "Then go and bake.",
+            "To": "bake"
+          },
+          {
+            "Text": "Go home. I'll have a word with the bush.",
+            "To": "word"
+          }
+        ]
+      },
+      {
+        "Id": "grip",
+        "Who": "nino",
+        "Says": "He gives it to you. He really does. Then he looks at his empty hand. - You weren't supposed to do that! says the bush. - No, says Nino, and he sounds relieved. I'm no good at it. I'm a baker.",
+        "Do": {
+          "Learn": "first-home"
+        },
+        "Answers": [
+          {
+            "Text": "Then go and bake.",
+            "To": "bake"
+          },
+          {
+            "Text": "Go home. I'll have a word with the bush.",
+            "To": "word"
+          }
+        ]
+      },
+      {
+        "Id": "bake",
+        "Who": "nino",
+        "Says": "He goes, and after a few steps he runs. The bush calls after him, first loudly, then kindly. Then it is quiet for a while. - We're only picking laurel, it says.",
+        "Do": {
+          "Set": {
+            "boy": "gone"
+          },
+          "Learn": "first-over",
+          "End": "bake"
+        }
+      },
+      {
+        "Id": "word",
+        "Says": "The bush stands up. It's three men, but one of them is looking after Nino, and his heart isn't in it. He says that he left something on the stove, and goes.",
+        "Do": {
+          "Set": {
+            "boy": "gone"
+          },
+          "Fight": "bush"
+        }
+      },
+      {
+        "Id": "laugh",
+        "Who": "nino",
+        "Says": "You're laughing at me! - He's laughing at you! shouts the bush, and stands up. It's three men, and they've been sitting in there since it got light. The boy throws himself flat behind the bank.",
+        "Do": {
+          "Set": {
+            "boy": "gone"
+          },
+          "Fight": "bush"
+        }
+      },
+      {
+        "Id": "stand",
+        "Who": "nino",
+        "Says": "He hasn't got a sentence for that. He looks at the bush, and the bush has had enough. It stands up, and it's three men. The boy throws himself flat behind the bank.",
+        "Do": {
+          "Set": {
+            "boy": "gone"
+          },
+          "Fight": "bush"
+        }
+      },
+      {
+        "Id": "won",
+        "Says": "It is quiet in the lane. Behind the bank somebody has his hands over his ears, and flour on his sleeves.",
+        "Do": {
+          "Learn": "first-over",
+          "End": "fought"
+        }
+      },
+      {
+        "Id": "after",
+        "Who": "after",
+        "Says": "So that's what comes after the sentence. - He looks at it for a long time. - They never told me that part."
+      }
+    ],
+    "Fights": {
+      "bush": {
+        "Won": "won",
+        "Foes": [
+          {
+            "Name": "Man out of the Laurel",
+            "Kin": "Thief",
+            "Model": 3205066,
+            "Place": "foe1"
+          },
+          {
+            "Name": "Man with the Curtain Boot",
+            "Kin": "Thief",
+            "Model": 3205071,
+            "Place": "foe2",
+            "Level": -1
+          },
+          {
+            "Name": "Man with a Stiff Leg",
+            "Kin": "Thief",
+            "Model": 3205049,
+            "Place": "foe3",
+            "Level": -2,
+            "Hp": 80,
+            "Unless": "first-home"
+          }
+        ],
+        "More": [
+          {
+            "Name": "Man out of the Laurel",
+            "Kin": "Thief",
+            "Model": 3205066,
+            "Place": "foe4",
+            "Level": -1
+          },
+          {
+            "Name": "Man with a Stiff Leg",
+            "Kin": "Thief",
+            "Model": 3205049,
+            "Place": "foe5",
+            "Level": -1
+          }
+        ]
+      }
+    },
+    "Ends": {
+      "bake": {
+        "Pay": 100,
+        "Say": "Behind you the bush is quarrelling with itself about who has to do the talking now."
+      },
+      "fought": {
+        "Pay": 100,
+        "Say": "A little later somebody overtakes you on the road, without a knife and in a hurry. Dough, he calls over his shoulder, won't wait."
+      }
+    }
+  },
+  {
+    "Key": "b-fly-home",
+    "Name": "They Only Fly Home",
+    "Kind": "find",
+    "Map": 1996113,
+    "Landform": "pigeon tower",
+    "Hearsay": "A pigeon tower, and the door's open. Whoever lives there gets more letters than a bishop.",
+    "Arrive": "Nobody in. She'll be out in the fields. - Go and look, but quietly. There's a hawk about, and they've got their ears up. Or whatever they have.",
+    "People": [],
+    "Things": {
+      "notes": "notes",
+      "cage": "cage",
+      "basket": "basket",
+      "bird": "bird"
+    },
+    "Talk": [
+      {
+        "Id": "notes",
+        "Says": "Beside the landing board hangs a nail full of paper slips, as narrow as a finger, all in one hand. Arrived. Good grapes here. Ate beans. - Below that: Ate beans. - And below that: Why don't you write? Ate beans.",
+        "Do": {
+          "Learn": "fly-notes"
+        }
+      },
+      {
+        "Id": "cage",
+        "Says": "A travelling cage, with straw for eight. Whoever goes to the grape harvest takes the pigeons along, and lets them go there, one after another. They only fly home. Nobody has found one yet that does it the other way round.",
+        "Do": {
+          "Learn": "fly-cage"
+        }
+      },
+      {
+        "Id": "basket",
+        "Says": "A basket full of slips, and all of them are drawings. The cow, with a calf. The roof, before the storm and after it. A child, and the same child, larger. On the topmost stands a woman with a pigeon on her hand, and it's looking the wrong way.",
+        "Instead": [
+          {
+            "When": "fly-over",
+            "Says": "There is room in the basket again."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Take them along. The harvest lies on our way.",
+            "To": "take",
+            "When": "fly-notes&!fly-over"
+          },
+          {
+            "Text": "Draw a ship, and put it on top.",
+            "To": "ship",
+            "When": "!fly-over"
+          },
+          {
+            "Text": "Put them back in order.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "bird",
+        "Says": "In the corner sits a pigeon with one wing hanging down and a slip on its leg. It looks at you with one eye, and then, to be quite sure, with the other.",
+        "Instead": [
+          {
+            "When": "fly-over",
+            "Says": "It's sitting there with its back to you."
+          },
+          {
+            "When": "fly-beam",
+            "Says": "It's sitting on the top beam. The slip is up there too."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Set the wing and bind it.",
+            "To": "bound",
+            "When": "!fly-over&!fly-beam",
+            "Else": "beam",
+            "Check": {
+              "Skills": [
+                "SKILL_LEECHCRAFT"
+              ],
+              "Help": [
+                {
+                  "When": "fly-cage",
+                  "Add": 10,
+                  "Say": "You know how far it has come"
+                }
+              ]
+            }
+          },
+          {
+            "Text": "Leave it in peace.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "take",
+        "Says": "You tie the lid down. A whole summer, and it weighs less than a loaf. On the nail you leave a slip, with a basket on it, and an arrow.",
+        "Do": {
+          "Learn": "fly-over",
+          "End": "sent"
+        }
+      },
+      {
+        "Id": "ship",
+        "Says": "You're no artist. It looks like a shoe with a tree in it. You add waves. Now it's a shoe that somebody has lost at sea, but one can see that it's going somewhere.",
+        "Do": {
+          "Learn": "fly-over",
+          "End": "ship"
+        }
+      },
+      {
+        "Id": "bound",
+        "Says": "Two feathers for a splint, a strip of linen, a dab of flour paste. It holds still, as one does for a barber. Then you unroll the slip. It says: Home on Saturday. Don't cook beans.",
+        "Do": {
+          "Learn": "fly-over",
+          "End": "bound",
+          "Feel": [
+            {
+              "Effect": "ROAD_STEADY",
+              "Why": "from setting a pigeon's wing"
+            }
+          ]
+        }
+      },
+      {
+        "Id": "beam",
+        "Says": "It pecks you in the thumb and flutters, crooked but quick, up to the top beam. No ladder goes that far. There it sits, with the news.",
+        "Do": {
+          "Learn": "fly-beam",
+          "Hurt": 4
+        }
+      }
+    ],
+    "Ends": {
+      "sent": {
+        "Pay": 100,
+        "Say": "At the next inn a wine carter takes the basket along. He looks inside, which he shouldn't, and says nothing until he has harnessed. Then he says: \"The calf's coming on well.\""
+      },
+      "ship": {
+        "Pay": 80,
+        "Say": "Somebody will come in from the fields this evening and wonder who's out at sea in a shoe."
+      },
+      "bound": {
+        "Pay": 100,
+        "Say": "You put the slip on top of the basket, where she can't miss it. Saturday she'll know. The beans you cross out, and draw a pan with a line through it."
+      }
+    }
+  },
+  {
+    "Key": "b-try-it",
+    "Name": "Somebody Has to Try It",
+    "Kind": "rest",
+    "Map": 1996114,
+    "Landform": "farmyard",
+    "Hearsay": "Somebody's beating something, over there. Very evenly. It doesn't sound angry.",
+    "Arrive": "A mattress maker. She works in the yard, because of the wool. - Yawn once, where she can see it. You'll be glad you did.",
+    "People": [
+      {
+        "Id": "marta",
+        "Name": "Marta",
+        "Title": "Mattress Maker",
+        "Model": 3201008,
+        "Page": "marta"
+      }
+    ],
+    "Things": {
+      "wool": "wool"
+    },
+    "Talk": [
+      {
+        "Id": "marta",
+        "Who": "marta",
+        "Says": "Are you tired? Really tired? - She walks round you, as others walk round a horse. - Good. I've been beating wool since four, and now I need somebody who is. When I lie down I only hear the seams.",
+        "Instead": [
+          {
+            "When": "try-over",
+            "Says": "Nobody ever wants to get up. That's how I know."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Which one shall I try?",
+            "To": "which",
+            "When": "!try-over&!try-which"
+          },
+          {
+            "Text": "The new one.",
+            "To": "new",
+            "When": "!try-over"
+          },
+          {
+            "Text": "The old one, with the hollow.",
+            "To": "old",
+            "When": "!try-over&try-which"
+          },
+          {
+            "Text": "I'm wide awake.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "which",
+        "Who": "marta",
+        "Says": "The new one is for a notary's wedding. The other belongs to a widow. I'm to wash the wool and put it back just as it was. With the hollow, she said. On no account without the hollow.",
+        "Do": {
+          "Learn": "try-which"
+        }
+      },
+      {
+        "Id": "wool",
+        "Says": "A heap of wool, beaten with two hazel sticks until it no longer knows that it was ever a mattress. It's as high as your chest, and if you put a hand in it, the hand is warm at once."
+      },
+      {
+        "Id": "new",
+        "Who": "marta",
+        "Says": "It carries you like a plank with good manners. When you wake up, the shadow of the wall has moved to the other side of you, and Marta sits sewing at your feet. - You lean to the left, she says. I'll take some out there, for the notary.",
+        "Do": {
+          "Learn": "try-over",
+          "Heal": 60,
+          "End": "tried",
+          "Feel": [
+            {
+              "Effect": "ROAD_LIGHT",
+              "Why": "from a notary's new mattress"
+            }
+          ]
+        }
+      },
+      {
+        "Id": "old",
+        "Who": "marta",
+        "Says": "There are two hollows in it, side by side. You take the left one. One sleeps in it as in a house where somebody else is still up, and will see to the fire. Marta wakes you, and smooths nothing.",
+        "Do": {
+          "Learn": "try-over",
+          "Heal": 70,
+          "End": "tried",
+          "Feel": [
+            {
+              "Effect": "ROAD_RESTED",
+              "Why": "from the left hollow of an old mattress"
+            }
+          ]
+        }
+      }
+    ],
+    "Ends": {
+      "tried": {
+        "Pay": 100,
+        "Say": "On the road one hears the sticks for a long time still, one, two, one, two. Your left side has never been so well understood."
+      }
+    }
+  },
+  {
+    "Key": "b-roofless-chapel",
+    "Name": "The Roofless Chapel",
+    "Kind": "camp",
+    "Map": 1996115,
+    "Landform": "hill with a ruin",
+    "Hearsay": "Four walls and no roof. It keeps the wind off, and one can see what the weather's doing.",
+    "Arrive": "We'll stop here. The roof went in a storm, long ago, but people still take their hats off when they come in. - The fire goes by the door. The corner at the front we leave free.",
+    "People": [],
+    "Talk": []
+  }
+]

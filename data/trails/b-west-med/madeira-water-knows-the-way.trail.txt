@@ -1,0 +1,207 @@
+# madeira-water-knows-the-way
+use ../pieces.txt
+use pieces.txt
+trail 1992011 madeira-water-knows-the-way
+title The Crossroads in the Fog
+size 60 60
+seed 9011
+climate mediterranean
+hour 12.6
+haze 0.95
+music 1006_1.ogg
+hills 0.3 12
+far 14
+level 0 5 13 soft=6
+layer turf SCENE/1037002002.bmp metres=5 tint=0.8,0.95,0.78
+layer mud SCENE/JQ005.bmp metres=3 patch=8,0.12 tint=0.72,0.58,0.5
+layer path SCENE/di01.bmp metres=4 tint=0.95,0.88,0.75
+layer cliff SCENE/JQ008.bmp metres=11 slope=0.95,1.9 side=yes tint=0.82,0.82,0.7
+path 2.8 : 0 -44 | 0 -26 | 0 -10 | 0 3
+path 2.6 : 0 3 | -10 3 | -22 0 | -38 -4
+path 2.6 : 0 3 | -7 9 | -12 20 | -16 42
+path 2.6 : 0 3 | 7 9 | 12 20 | 16 42
+path 2.6 : 0 3 | 10 3 | 22 0 | 38 -4
+set ch 0 6.4 turn=0
+  box SCENE/br017.bmp 0 -0.5 -0.38 7 0.82 0.24 metres=1.4 tint=0.95,0.86,0.8
+  box SCENE/br017.bmp 0 -0.5 0.38 7 0.82 0.24 metres=1.4 tint=0.95,0.86,0.8
+  box SCENE/water.bmp 0 0.1 0 7 0.12 0.54 block=no metres=1.2 tint=0.75,0.95,0.9
+  block 0 0 7 1 0.32
+end
+set chl -14.4 6.4 turn=0
+  box SCENE/br017.bmp 0 -0.5 -0.38 10 0.82 0.24 metres=1.4 tint=0.95,0.86,0.8
+  box SCENE/br017.bmp 0 -0.5 0.38 10 0.82 0.24 metres=1.4 tint=0.95,0.86,0.8
+  box SCENE/water.bmp 0 0.1 0 10 0.12 0.54 block=no metres=1.2 tint=0.75,0.95,0.9
+  block 0 0 10 1 0.32
+end
+set chr 14.4 6.4 turn=0
+  box SCENE/br017.bmp 0 -0.5 -0.38 10 0.82 0.24 metres=1.4 tint=0.95,0.86,0.8
+  box SCENE/br017.bmp 0 -0.5 0.38 10 0.82 0.24 metres=1.4 tint=0.95,0.86,0.8
+  box SCENE/water.bmp 0 0.1 0 10 0.12 0.54 block=no metres=1.2 tint=0.75,0.95,0.9
+  block 0 0 10 1 0.32
+end
+set slab0 -6.6 6.4 turn=0
+  box SCENE/JQ008.bmp 0 -0.06 0 6.2 0.2 1.5 rough=0.02 metres=1.4 block=no tint=0.85,0.82,0.8
+end
+set slab1 6.6 6.4 turn=0
+  box SCENE/JQ008.bmp 0 -0.06 0 6.2 0.2 1.5 rough=0.02 metres=1.4 block=no tint=0.85,0.82,0.8
+end
+set leaf -1 6.4 turn=0
+  box SCENE/1037002002.bmp 0 0.24 0 0.2 0.02 0.12 block=no metres=0.4 tint=1.6,1.1,0.4
+end
+set post 2.6 3.8 turn=0
+  box SCENE/wood_c0.bmp 0 -0.3 0 0.16 2.6 0.16 metres=0.8 tint=0.62,0.75,0.8
+  box SCENE/JQ004.bmp 0 1.5 -0.1 0.03 0.03 0.06 block=no tint=0.5,0.45,0.4
+  box SCENE/JQ004.bmp 0 1.68 -0.1 0.03 0.03 0.06 block=no tint=0.5,0.45,0.4
+  box SCENE/JQ004.bmp 0 1.86 -0.1 0.03 0.03 0.06 block=no tint=0.5,0.45,0.4
+  box SCENE/JQ004.bmp 0 2.04 -0.1 0.03 0.03 0.06 block=no tint=0.5,0.45,0.4
+  box SCENE/wood_c0.bmp 0.7 0.02 -0.3 0.95 0.04 0.2 turn=20 block=no metres=0.8 tint=0.75,0.9,0.95
+  box SCENE/wood_c0.bmp 0.9 0.02 0.5 0.95 0.04 0.2 turn=75 block=no metres=0.8 tint=0.75,0.9,0.95
+  box SCENE/wood_c0.bmp -0.5 0.02 0.8 0.95 0.04 0.2 turn=140 block=no metres=0.8 tint=0.75,0.9,0.95
+  box SCENE/wood_c0.bmp 0.1 0.02 -0.8 0.95 0.04 0.2 turn=100 block=no metres=0.8 tint=0.75,0.9,0.95
+end
+set lean0 -4 12.4 turn=0
+  lathe SCENE/treepi.bmp 0 0 0 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.34 -0.05 | 0.32 0.51 | 0 0.57
+  lathe SCENE/treepi.bmp 0.06 0.48 -0.08 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.32 -0.05 | 0.29 0.51 | 0 0.57
+  lathe SCENE/treepi.bmp 0.03 0.97 -0.32 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.29 -0.05 | 0.26 0.51 | 0 0.57
+  lathe SCENE/treepi.bmp -0.04 1.45 -0.72 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.26 -0.05 | 0.24 0.51 | 0 0.57
+  lathe SCENE/treepi.bmp -0.05 1.93 -1.29 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.23 -0.05 | 0.21 0.51 | 0 0.57
+  lathe SCENE/treepi.bmp 0.01 2.42 -2.01 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.2 -0.05 | 0.18 0.51 | 0 0.57
+  lathe SCENE/treepi.bmp 0.06 2.9 -2.9 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.17 -0.05 | 0.15 0.51 | 0 0.57
+  block 0 0 0.7 0.7 3
+end
+set lean1 0.2 14 turn=0
+  lathe SCENE/treepi.bmp 0.05 0 0 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.41 -0.05 | 0.38 0.59 | 0 0.68
+  lathe SCENE/treepi.bmp 0.04 0.57 -0.09 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.37 -0.05 | 0.34 0.59 | 0 0.68
+  lathe SCENE/treepi.bmp -0.03 1.13 -0.38 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.34 -0.05 | 0.31 0.59 | 0 0.68
+  lathe SCENE/treepi.bmp -0.06 1.7 -0.85 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.3 -0.05 | 0.28 0.59 | 0 0.68
+  lathe SCENE/treepi.bmp 0 2.27 -1.51 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.27 -0.05 | 0.24 0.59 | 0 0.68
+  lathe SCENE/treepi.bmp 0.06 2.84 -2.36 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.24 -0.05 | 0.21 0.59 | 0 0.68
+  lathe SCENE/treepi.bmp 0.04 3.4 -3.4 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.2 -0.05 | 0.18 0.59 | 0 0.68
+  block 0 0 0.7 0.7 3
+end
+set lean2 4.4 12.2 turn=0
+  lathe SCENE/treepi.bmp 0.05 0 0 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.33 -0.05 | 0.31 0.48 | 0 0.55
+  lathe SCENE/treepi.bmp -0.01 0.46 -0.08 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.3 -0.05 | 0.28 0.48 | 0 0.55
+  lathe SCENE/treepi.bmp -0.06 0.92 -0.31 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.28 -0.05 | 0.25 0.48 | 0 0.55
+  lathe SCENE/treepi.bmp -0.02 1.39 -0.69 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.25 -0.05 | 0.23 0.48 | 0 0.55
+  lathe SCENE/treepi.bmp 0.05 1.85 -1.23 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.22 -0.05 | 0.2 0.48 | 0 0.55
+  lathe SCENE/treepi.bmp 0.05 2.31 -1.93 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.19 -0.05 | 0.17 0.48 | 0 0.55
+  lathe SCENE/treepi.bmp -0.02 2.77 -2.77 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.16 -0.05 | 0.14 0.48 | 0 0.55
+  block 0 0 0.7 0.7 3
+end
+set lean3 -10 8.8 turn=0
+  lathe SCENE/treepi.bmp 0.01 0 0 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.36 -0.05 | 0.34 0.53 | 0 0.6
+  lathe SCENE/treepi.bmp -0.05 0.5 -0.08 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.33 -0.05 | 0.31 0.53 | 0 0.6
+  lathe SCENE/treepi.bmp -0.04 1.01 -0.34 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.3 -0.05 | 0.28 0.53 | 0 0.6
+  lathe SCENE/treepi.bmp 0.03 1.51 -0.76 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.27 -0.05 | 0.25 0.53 | 0 0.6
+  lathe SCENE/treepi.bmp 0.06 2.02 -1.34 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.24 -0.05 | 0.22 0.53 | 0 0.6
+  lathe SCENE/treepi.bmp 0 2.52 -2.1 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.21 -0.05 | 0.19 0.53 | 0 0.6
+  lathe SCENE/treepi.bmp -0.06 3.02 -3.02 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.18 -0.05 | 0.16 0.53 | 0 0.6
+  block 0 0 0.7 0.7 3
+end
+set lean4 10.4 9.6 turn=0
+  lathe SCENE/treepi.bmp -0.05 0 0 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.38 -0.05 | 0.35 0.55 | 0 0.63
+  lathe SCENE/treepi.bmp -0.05 0.53 -0.09 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.34 -0.05 | 0.32 0.55 | 0 0.63
+  lathe SCENE/treepi.bmp 0.02 1.05 -0.35 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.31 -0.05 | 0.29 0.55 | 0 0.63
+  lathe SCENE/treepi.bmp 0.06 1.57 -0.79 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.28 -0.05 | 0.26 0.55 | 0 0.63
+  lathe SCENE/treepi.bmp 0.01 2.1 -1.4 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.25 -0.05 | 0.23 0.55 | 0 0.63
+  lathe SCENE/treepi.bmp -0.05 2.63 -2.19 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.22 -0.05 | 0.19 0.55 | 0 0.63
+  lathe SCENE/treepi.bmp -0.04 3.15 -3.15 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.19 -0.05 | 0.16 0.55 | 0 0.63
+  block 0 0 0.7 0.7 3
+end
+set lean5 -14 13 turn=0
+  lathe SCENE/treepi.bmp -0.06 0 0 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.39 -0.05 | 0.36 0.57 | 0 0.65
+  lathe SCENE/treepi.bmp 0 0.55 -0.09 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.36 -0.05 | 0.33 0.57 | 0 0.65
+  lathe SCENE/treepi.bmp 0.06 1.09 -0.36 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.33 -0.05 | 0.3 0.57 | 0 0.65
+  lathe SCENE/treepi.bmp 0.03 1.64 -0.82 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.29 -0.05 | 0.27 0.57 | 0 0.65
+  lathe SCENE/treepi.bmp -0.04 2.18 -1.46 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.26 -0.05 | 0.23 0.57 | 0 0.65
+  lathe SCENE/treepi.bmp -0.05 2.73 -2.28 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.23 -0.05 | 0.2 0.57 | 0 0.65
+  lathe SCENE/treepi.bmp 0.01 3.28 -3.28 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.19 -0.05 | 0.17 0.57 | 0 0.65
+  block 0 0 0.7 0.7 3
+end
+set lean6 15 14 turn=0
+  lathe SCENE/treepi.bmp -0.02 0 0 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.36 -0.05 | 0.34 0.53 | 0 0.6
+  lathe SCENE/treepi.bmp 0.05 0.5 -0.08 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.33 -0.05 | 0.31 0.53 | 0 0.6
+  lathe SCENE/treepi.bmp 0.04 1.01 -0.34 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.3 -0.05 | 0.28 0.53 | 0 0.6
+  lathe SCENE/treepi.bmp -0.03 1.51 -0.76 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.27 -0.05 | 0.25 0.53 | 0 0.6
+  lathe SCENE/treepi.bmp -0.06 2.02 -1.34 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.24 -0.05 | 0.22 0.53 | 0 0.6
+  lathe SCENE/treepi.bmp 0 2.52 -2.1 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.21 -0.05 | 0.19 0.53 | 0 0.6
+  lathe SCENE/treepi.bmp 0.06 3.02 -3.02 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.18 -0.05 | 0.16 0.53 | 0 0.6
+  block 0 0 0.7 0.7 3
+end
+set lean7 -7 -6 turn=0
+  lathe SCENE/treepi.bmp 0.04 0 0 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.3 -0.05 | 0.28 0.44 | 0 0.5
+  lathe SCENE/treepi.bmp 0.05 0.42 -0.07 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.27 -0.05 | 0.26 0.44 | 0 0.5
+  lathe SCENE/treepi.bmp -0.01 0.84 -0.28 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.25 -0.05 | 0.23 0.44 | 0 0.5
+  lathe SCENE/treepi.bmp -0.06 1.26 -0.63 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.22 -0.05 | 0.21 0.44 | 0 0.5
+  lathe SCENE/treepi.bmp -0.02 1.68 -1.12 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.2 -0.05 | 0.18 0.44 | 0 0.5
+  lathe SCENE/treepi.bmp 0.05 2.1 -1.75 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.17 -0.05 | 0.16 0.44 | 0 0.5
+  lathe SCENE/treepi.bmp 0.05 2.52 -2.52 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.15 -0.05 | 0.13 0.44 | 0 0.5
+  block 0 0 0.7 0.7 3
+end
+set lean8 7.4 -7 turn=0
+  lathe SCENE/treepi.bmp 0.06 0 0 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.33 -0.05 | 0.31 0.48 | 0 0.55
+  lathe SCENE/treepi.bmp 0.01 0.46 -0.08 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.3 -0.05 | 0.28 0.48 | 0 0.55
+  lathe SCENE/treepi.bmp -0.06 0.92 -0.31 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.28 -0.05 | 0.25 0.48 | 0 0.55
+  lathe SCENE/treepi.bmp -0.04 1.39 -0.69 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.25 -0.05 | 0.23 0.48 | 0 0.55
+  lathe SCENE/treepi.bmp 0.04 1.85 -1.23 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.22 -0.05 | 0.2 0.48 | 0 0.55
+  lathe SCENE/treepi.bmp 0.06 2.31 -1.93 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.19 -0.05 | 0.17 0.48 | 0 0.55
+  lathe SCENE/treepi.bmp -0.01 2.77 -2.77 sides=8 rough=0.02 metres=0.9 block=no tint=0.95,0.92,0.9 : 0 -0.1 | 0.16 -0.05 | 0.14 0.48 | 0 0.55
+  block 0 0 0.7 0.7 3
+end
+set bigstone 9.4 0 turn=30
+  lathe SCENE/JQ008.bmp 0 -0.4 0 sides=14 rough=0.2 metres=2 tint=0.78,0.78,0.78 : 1.7 0 | 1.8 0.8 | 1.3 1.9 | 0 2.4
+end
+set basket -3.6 2.6 turn=0
+  lathe SCENE/ays031.bmp 0 0 0 sides=12 block=no metres=0.4 tint=0.8,0.68,0.5 : 0.22 0 | 0.32 0.3 | 0.26 0.42 | 0 0.44
+  lathe SCENE/n03S035.bmp 0.05 0.4 0 sides=8 block=no metres=0.3 tint=1.8,1.8,1.75 : 0.09 0 | 0.05 0.12 | 0.04 0.3 | 0 0.32
+  lathe SCENE/n03S035.bmp 0.05 0.68 0.04 sides=8 block=no metres=0.3 tint=1.8,1.8,1.75 : 0.05 0 | 0.07 0.05 | 0 0.11
+  box SCENE/ays031.bmp 0.05 0.71 0.14 0.05 0.03 0.12 block=no tint=1.8,1,0.3
+end
+scatter shrub,broom 30 0 0 36 beyond=11 keep=2.6 apart=2 size=0.4,0.9 tint=0.75,0.9,0.75
+scatter elm 10 0 0 40 beyond=20 keep=4 apart=6 size=0.7,1.1 tint=0.62,0.68,0.5
+rocks SCENE/JQ008.bmp 18 0.3 1 0 0 30 beyond=8 keep=1 metres=1.6 tint=0.72,0.68,0.66
+grass 4 2 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=mud,path patch=6,0.66
+grass 3 1.4 frames=0,1,8,10,11 bare=path patch=6,0.35 tint=1.1,1.05,0.7
+prop thicket -4 9.76 up=2.64 scale=0.31 turn=0 block=no tint=0.6,0.7,0.5
+prop shrub -3.2 8.95 up=2.88 scale=0.71 turn=95 block=no tint=0.6,0.7,0.5
+prop thicket -4.8 8.61 up=2.99 scale=0.27 turn=190 block=no tint=0.6,0.7,0.5
+prop shrub -3.88 7.69 up=3.33 scale=0.69 turn=285 block=no tint=0.6,0.7,0.5
+prop thicket 0.2 10.89 up=3.1 scale=0.36 turn=70 block=no tint=0.6,0.7,0.5
+prop shrub 1.15 9.95 up=3.38 scale=0.84 turn=165 block=no tint=0.6,0.7,0.5
+prop thicket -0.74 9.54 up=3.51 scale=0.32 turn=260 block=no tint=0.6,0.7,0.5
+prop shrub 0.34 8.46 up=3.92 scale=0.81 turn=355 block=no tint=0.6,0.7,0.5
+prop thicket 4.4 9.67 up=2.53 scale=0.3 turn=140 block=no tint=0.6,0.7,0.5
+prop shrub 5.17 8.9 up=2.75 scale=0.68 turn=235 block=no tint=0.6,0.7,0.5
+prop thicket 3.63 8.57 up=2.86 scale=0.26 turn=330 block=no tint=0.6,0.7,0.5
+prop shrub 4.51 7.69 up=3.19 scale=0.66 turn=65 block=no tint=0.6,0.7,0.5
+prop thicket -10 6.04 up=2.76 scale=0.32 turn=210 block=no tint=0.6,0.7,0.5
+prop shrub -9.16 5.2 up=3 scale=0.74 turn=305 block=no tint=0.6,0.7,0.5
+prop thicket -10.84 4.84 up=3.12 scale=0.29 turn=40 block=no tint=0.6,0.7,0.5
+prop shrub -9.88 3.88 up=3.48 scale=0.72 turn=135 block=no tint=0.6,0.7,0.5
+prop thicket 10.4 6.72 up=2.88 scale=0.34 turn=280 block=no tint=0.6,0.7,0.5
+prop shrub 11.28 5.85 up=3.13 scale=0.78 turn=15 block=no tint=0.6,0.7,0.5
+prop thicket 9.53 5.47 up=3.25 scale=0.3 turn=110 block=no tint=0.6,0.7,0.5
+prop shrub 10.53 4.47 up=3.63 scale=0.75 turn=205 block=no tint=0.6,0.7,0.5
+prop thicket -14 10.01 up=2.99 scale=0.35 turn=350 block=no tint=0.6,0.7,0.5
+prop shrub -13.09 9.1 up=3.25 scale=0.81 turn=85 block=no tint=0.6,0.7,0.5
+prop thicket -14.91 8.71 up=3.38 scale=0.31 turn=180 block=no tint=0.6,0.7,0.5
+prop shrub -13.87 7.67 up=3.77 scale=0.78 turn=275 block=no tint=0.6,0.7,0.5
+prop thicket 15 11.24 up=2.76 scale=0.32 turn=60 block=no tint=0.6,0.7,0.5
+prop shrub 15.84 10.4 up=3 scale=0.74 turn=155 block=no tint=0.6,0.7,0.5
+prop thicket 14.16 10.04 up=3.12 scale=0.29 turn=250 block=no tint=0.6,0.7,0.5
+prop shrub 15.12 9.08 up=3.48 scale=0.72 turn=345 block=no tint=0.6,0.7,0.5
+prop thicket -7 -8.3 up=2.3 scale=0.27 turn=130 block=no tint=0.6,0.7,0.5
+prop shrub -6.3 -9 up=2.5 scale=0.62 turn=225 block=no tint=0.6,0.7,0.5
+prop thicket -7.7 -9.3 up=2.6 scale=0.24 turn=320 block=no tint=0.6,0.7,0.5
+prop shrub -6.9 -10.1 up=2.9 scale=0.6 turn=55 block=no tint=0.6,0.7,0.5
+prop thicket 7.4 -9.53 up=2.53 scale=0.3 turn=200 block=no tint=0.6,0.7,0.5
+prop shrub 8.17 -10.3 up=2.75 scale=0.68 turn=295 block=no tint=0.6,0.7,0.5
+prop thicket 6.63 -10.63 up=2.86 scale=0.26 turn=30 block=no tint=0.6,0.7,0.5
+prop shrub 7.51 -11.51 up=3.19 scale=0.66 turn=125 block=no tint=0.6,0.7,0.5
+place entrance 0 -25 0
+place packmaster 1.8 -14 -15
+place brites -2.2 1.6 170
+thing channel 0 5 1.1 kind=look
+thing trees -3.4 9.8 1.2 kind=look
+thing post 2.4 2.4 1.1 kind=look

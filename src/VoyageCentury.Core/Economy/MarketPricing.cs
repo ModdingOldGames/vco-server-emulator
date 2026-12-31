@@ -25,8 +25,8 @@ public sealed class MarketPricing
         foreach (NpcDefinition npc in context.Data.Npcs.Values.Where(npc => npc.Shop != null && npc.Event.Length == 0))
             foreach (List<string> shelf in npc.Shop!.Values)
                 _shopItems.UnionWith(shelf);
-        // the optional outfits keep the market they have without the setting: nobody trades on the merchant's dear price
-        if (context.Data.Outfits is { } outfits) _shopItems.ExceptWith(outfits.Items);
+        // the optional outfits and weapons keep the market they have without the setting: nobody trades on the merchant's dear price
+        if (context.Data.Outfits is { } outfits) _shopItems.ExceptWith(outfits.Items.Concat(outfits.Weapons));
         _gatherables = Gatherables(context.Settings);
     }
 

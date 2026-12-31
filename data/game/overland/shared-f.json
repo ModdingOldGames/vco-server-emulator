@@ -1,0 +1,725 @@
+[
+  {
+    "Key": "f-whose-turn",
+    "Name": "Whose Turn Is It?",
+    "Kind": "people",
+    "Map": 1996511,
+    "Landform": "yard in the shade",
+    "Hearsay": "Two men at a board game, in the shade. They've been at it since yesterday. Nobody has moved.",
+    "Arrive": "They play that everywhere. Two rows of holes, a handful of seeds, and somebody standing beside it who knows better. - They look for a while. - But usually somebody plays.",
+    "People": [
+      {
+        "Id": "older",
+        "Name": "The Older Player",
+        "Model": 3203007,
+        "Page": "older",
+        "Pose": "sit"
+      },
+      {
+        "Id": "younger",
+        "Name": "The Younger Player",
+        "Model": 3205010,
+        "Page": "younger",
+        "Pose": "sit"
+      },
+      {
+        "Id": "cook",
+        "Name": "The Lady of the House",
+        "Model": 3203002,
+        "Page": "cook"
+      }
+    ],
+    "Things": {
+      "board": "board"
+    },
+    "Talk": [
+      {
+        "Id": "older",
+        "Who": "older",
+        "Says": "It's his turn. I can wait. I'm the elder, I've had more practice.",
+        "Instead": [
+          {
+            "When": "turn-over",
+            "Says": "We're resting now. It was a hard game, and most of it was sitting."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Whoever moves now has lost. You both know that.",
+            "To": "draw",
+            "When": "turn-trap&!turn-over",
+            "Else": "rules",
+            "Check": {
+              "Skills": [
+                "SKILL_SPEECHCRAFT"
+              ],
+              "Hard": "easy"
+            }
+          },
+          {
+            "Text": "Then I'll move for you.",
+            "To": "moved",
+            "When": "!turn-over"
+          },
+          {
+            "Text": "I'll have a look round first.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "younger",
+        "Who": "younger",
+        "Says": "It's his turn. I'd say so more loudly, but he's my wife's father.",
+        "Instead": [
+          {
+            "When": "turn-over",
+            "Says": "I'd have won. Don't say that I said so."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "And what does your wife say?",
+            "To": "wife",
+            "When": "!turn-over"
+          },
+          {
+            "Text": "Good luck.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "wife",
+        "Who": "younger",
+        "Says": "She came by yesterday evening, and again this morning. She says nothing. She looks at the board, and then she looks at the pot."
+      },
+      {
+        "Id": "cook",
+        "Who": "cook",
+        "Says": "Do you see what they're playing with? Those are my beans. I lent them for one game.",
+        "Do": {
+          "Learn": "turn-beans"
+        },
+        "Instead": [
+          {
+            "When": "turn-over",
+            "Says": "Next time they'll get pebbles. Pebbles can wait."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Then I'd say it's your turn.",
+            "To": "supper",
+            "When": "!turn-over"
+          },
+          {
+            "Text": "I'll talk to them.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "board",
+        "Says": "A thick plank with two rows of six holes, polished by a great many hands. The beans lie so that whoever moves next gives nearly everything away. It takes a while to see that. They've had since yesterday.",
+        "Do": {
+          "Learn": "turn-trap"
+        }
+      },
+      {
+        "Id": "draw",
+        "Who": "older",
+        "Says": "- They look up, both at once, like two boys at the same mango. - Who says so? asks the older one. - The board, says the younger one, and that's the first thing he has said aloud since yesterday. They hold out their hands to each other, and neither lets go first.",
+        "Do": {
+          "Learn": "turn-over",
+          "End": "draw"
+        }
+      },
+      {
+        "Id": "rules",
+        "Who": "older",
+        "Says": "Do you know the rules? - You say yes. That was a mistake. They explain them to you, the one from the left and the other from the right, and they are not the same rules.",
+        "Do": {
+          "Learn": "turn-over",
+          "End": "rules"
+        }
+      },
+      {
+        "Id": "moved",
+        "Who": "younger",
+        "Says": "- You take up a handful and sow it round the board, one by one. It's very quiet. Then they both groan, and it's the same groan. - No, says the older one. Not that one. Sit down. We'll show you.",
+        "Do": {
+          "Learn": "turn-over",
+          "End": "moved"
+        }
+      },
+      {
+        "Id": "supper",
+        "Who": "cook",
+        "Says": "- She thinks it over, for about as long as one needs to pick up a pot. Then she holds it under the edge of the board and tips. It rattles very pleasantly. - I've won, she says.",
+        "Do": {
+          "Learn": "turn-over",
+          "Heal": 30,
+          "End": "supper"
+        }
+      }
+    ],
+    "Ends": {
+      "draw": {
+        "Pay": 100,
+        "Say": "It's a draw, the first one in this yard. They'll be arguing for years about who offered it."
+      },
+      "supper": {
+        "Pay": 100,
+        "Say": "The game is eaten with salt. Each of them says that his half would have been the bigger one."
+      },
+      "moved": {
+        "Pay": 80,
+        "Say": "You've lost, for both of them. They show you where, and how, and since when, and they've never agreed so well in their lives."
+      },
+      "rules": {
+        "Pay": 60,
+        "Say": "When you leave, both of them are right. It's still nobody's turn."
+      }
+    }
+  },
+  {
+    "Key": "f-fallen-tree",
+    "Name": "It Was the Wind",
+    "Kind": "fight",
+    "Twist": "robbers have a tree felled across the path and offer to clear it; the woodcutter they hired thinks it is for a house, and goes when he is asked what the house is doing in the road",
+    "Map": 1996512,
+    "Landform": "path with a fallen tree",
+    "Hearsay": "There's a tree down across the path. But there are people there already who'll clear it away. For money.",
+    "Arrive": "Yesterday there was no tree here. There weren't any people clearing it away, either. They've come very quickly, the two of them. The tree and the people.",
+    "People": [
+      {
+        "Id": "rope",
+        "Name": "Man with a Rope",
+        "Model": 3205066,
+        "Page": "rope",
+        "When": "fight=off"
+      },
+      {
+        "Id": "mate",
+        "Name": "Man with a Pole",
+        "Model": 3205069,
+        "Page": "mate",
+        "When": "fight=off"
+      },
+      {
+        "Id": "cutter",
+        "Name": "Man with an Axe",
+        "Model": 3203011,
+        "Page": "cutter",
+        "When": "fight=off"
+      }
+    ],
+    "Things": {
+      "trunk": "trunk",
+      "stump": "stump"
+    },
+    "Talk": [
+      {
+        "Id": "rope",
+        "Who": "rope",
+        "Says": "Bad luck, traveller. It came down in the night. The wind, you know. We'll have it out of your way by noon, for forty silver.",
+        "Instead": [
+          {
+            "When": "tree-over",
+            "Says": "A good road. Mind the wind."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "The wind has left chips.",
+            "To": "caught",
+            "When": "tree-stump&!tree-over"
+          },
+          {
+            "Text": "Forty, then.",
+            "To": "paid",
+            "When": "!tree-over",
+            "Silver": 40
+          },
+          {
+            "Text": "We'll go round.",
+            "To": "round",
+            "When": "!tree-over"
+          },
+          {
+            "Text": "I'll move it myself.",
+            "To": "rolled",
+            "When": "!tree-over",
+            "Else": "stuck",
+            "Check": {
+              "Skills": [
+                "SKILL_LUMBER"
+              ]
+            }
+          },
+          {
+            "Text": "I'll have a look round first.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "mate",
+        "Who": "mate",
+        "Says": "It was the wind. - He says it before you've asked him anything.",
+        "Instead": [
+          {
+            "When": "tree-over",
+            "Says": "It really was the wind."
+          }
+        ]
+      },
+      {
+        "Id": "cutter",
+        "Who": "cutter",
+        "Says": "Straight, isn't it? It's for a house, they told me. I cut, they carry. I only wonder why they've stopped just here.",
+        "Instead": [
+          {
+            "When": "tree-over",
+            "Says": "I'm waiting for my money. I think I'll be waiting a while."
+          },
+          {
+            "When": "tree-cutter",
+            "Says": "I'm only fetching my wedge. Then I was never here."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "What does a house want in the middle of the road?",
+            "To": "sees",
+            "When": "!tree-over&!tree-cutter"
+          },
+          {
+            "Text": "A fine tree.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "sees",
+        "Who": "cutter",
+        "Says": "- He looks at the tree. He looks at the road, first one way and then the other, and then at you and your loads. You can watch the house getting smaller. - They said the walls were coming later, he says. - He puts the axe over his shoulder and doesn't look at the other two again.",
+        "Do": {
+          "Learn": "tree-cutter"
+        }
+      },
+      {
+        "Id": "trunk",
+        "Says": "The trunk lies exactly across, from one bank to the other. The branches have been cut off, so that it can be carried more easily. The wind is seldom so considerate."
+      },
+      {
+        "Id": "stump",
+        "Says": "The stump stands up on the bank, white and wet. Round it lie chips as big as a hand, and from there a broad track goes through the grass, straight to the road.",
+        "Do": {
+          "Learn": "tree-stump"
+        }
+      },
+      {
+        "Id": "round",
+        "Who": "rope",
+        "Says": "- Through the thorns? he says. As you like. - It takes an hour, and the thorns have a share of every load.",
+        "Do": {
+          "Learn": "tree-over",
+          "Hurt": 3,
+          "End": "round"
+        }
+      },
+      {
+        "Id": "paid",
+        "Who": "rope",
+        "Says": "- They take the money, and then they take the tree, one in front and one behind. It's done before you've tied up your purse. - Dry wood, says the one with the rope, and coughs.",
+        "Do": {
+          "Learn": "tree-over",
+          "End": "paid"
+        }
+      },
+      {
+        "Id": "rolled",
+        "Who": "rope",
+        "Says": "- You push a pole under it, and a stone under the pole, and lean on it. The tree turns over once, like a sleeper, and lies beside the road. The two of them look at it. - That was our tree, says the one with the rope.",
+        "Answers": [
+          {
+            "Text": "Wasn't it the wind's?",
+            "To": "fight"
+          }
+        ]
+      },
+      {
+        "Id": "stuck",
+        "Who": "mate",
+        "Says": "- The pole breaks, and you sit down in the road rather suddenly. - The price has gone up, says the one with the pole.",
+        "Do": {
+          "Hurt": 3
+        },
+        "Answers": [
+          {
+            "Text": "So it has.",
+            "To": "fight"
+          }
+        ]
+      },
+      {
+        "Id": "caught",
+        "Who": "rope",
+        "Says": "- He looks across at the stump, for only a moment, but it's enough for both of you. - A very sharp wind, he says, and puts down the rope.",
+        "Answers": [
+          {
+            "Text": "I thought so.",
+            "To": "fight"
+          }
+        ]
+      },
+      {
+        "Id": "fight",
+        "Who": "rope",
+        "Says": "What lay under the rope wasn't meant for trees.",
+        "Do": {
+          "Fight": "clearers"
+        }
+      },
+      {
+        "Id": "won",
+        "Says": "The tree is still lying there. All together you get it out of the way in three heaves. Up on the bank, people from the next village have been standing for some time. One of them asks whether you still need it.",
+        "Do": {
+          "Learn": "tree-over",
+          "End": "won"
+        }
+      }
+    ],
+    "Fights": {
+      "clearers": {
+        "Won": "won",
+        "Foes": [
+          {
+            "Name": "Man with a Rope",
+            "Kin": "Thief",
+            "Model": 3205066,
+            "Place": "rope"
+          },
+          {
+            "Name": "Man with a Pole",
+            "Kin": "Thief",
+            "Model": 3205069,
+            "Place": "mate",
+            "Level": -1
+          },
+          {
+            "Name": "Man out of the Grass",
+            "Kin": "Thief",
+            "Model": 3205053,
+            "Place": "foe1",
+            "Level": -1,
+            "Hp": 85,
+            "Unless": "tree-cutter"
+          }
+        ],
+        "More": [
+          {
+            "Name": "Man out of the Grass",
+            "Kin": "Thief",
+            "Model": 3205053,
+            "Place": "foe2",
+            "Level": -1
+          },
+          {
+            "Name": "Man out of the Grass",
+            "Kin": "Thief",
+            "Model": 3205069,
+            "Place": "foe3",
+            "Level": -1
+          }
+        ]
+      }
+    },
+    "Ends": {
+      "won": {
+        "Pay": 100,
+        "Say": "By evening it has become the ridge of a house after all."
+      },
+      "paid": {
+        "Pay": 60,
+        "Say": "Behind the bend you hear them setting it down again. They're quite careful with it. It's a good tree, and it has to last."
+      },
+      "round": {
+        "Pay": 60,
+        "Say": "From the hill you see the next travellers coming to the tree. You wave. They look up, stop, and go round as well."
+      }
+    }
+  },
+  {
+    "Key": "f-two-pairs-of-feet",
+    "Name": "Two Pairs of Feet",
+    "Kind": "find",
+    "Map": 1996513,
+    "Landform": "sandy path",
+    "Hearsay": "There's soft sand on that way. One can read there who has gone before.",
+    "Arrive": "Two people, and early this morning. The dew has run into the prints. - They're carrying something. No. They were carrying something.",
+    "People": [],
+    "Things": {
+      "first": "first",
+      "jar": "jar",
+      "stone": "stone",
+      "last": "last"
+    },
+    "Talk": [
+      {
+        "Id": "first",
+        "Says": "Two pairs of bare feet, big ones and small ones, side by side and in step. The big ones go on the outer side of the path, where the thorns are."
+      },
+      {
+        "Id": "jar",
+        "Says": "A water jar, in three pieces. The sand under it is still dark. From here on the tracks keep to the two edges of the path, as far apart as the path allows, and the small ones come down very hard on the heel.",
+        "Do": {
+          "Learn": "feet-jar"
+        }
+      },
+      {
+        "Id": "stone",
+        "Says": "The small feet limp, and then they stop at a flat stone. Somebody sat here for a long time and dug two holes in the sand with her heels. The big feet have gone on. For forty steps. There they stand still. Then they turn round.",
+        "Do": {
+          "Learn": "feet-stone"
+        }
+      },
+      {
+        "Id": "last",
+        "Says": "After the stone only one pair goes on. They're the big ones, and they press deeper than before.",
+        "Instead": [
+          {
+            "When": "feet-over",
+            "Says": "Big feet, deep in the sand, and quite in the middle of the path."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "He's carrying her.",
+            "To": "carried",
+            "When": "feet-stone&!feet-over"
+          },
+          {
+            "Text": "She has gone home.",
+            "To": "home",
+            "When": "!feet-over"
+          },
+          {
+            "Text": "Go on, and leave it at that.",
+            "To": "on",
+            "When": "!feet-over"
+          },
+          {
+            "Text": "Look at it all once more.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "carried",
+        "Says": "Beside the stone lies a leaf, and on the leaf half a thorn, as long as a finger joint. Somebody has pulled it out and put it where nobody would step on it. After that nobody was angry any more. One can't be, with somebody's foot in one's hand.",
+        "Answers": [
+          {
+            "Text": "Hang a jar of ours on a branch, up ahead.",
+            "To": "gift",
+            "Silver": 10
+          },
+          {
+            "Text": "Go on, quietly.",
+            "To": "quiet"
+          }
+        ]
+      },
+      {
+        "Id": "gift",
+        "Says": "You overtake them where the path bends, by going round through the grass, and hang up the jar where it can't be missed. Then you go back, so that they needn't thank anybody.",
+        "Do": {
+          "Learn": "feet-over",
+          "End": "gift"
+        }
+      },
+      {
+        "Id": "quiet",
+        "Says": "You stay well behind. There's no hurry, and up ahead somebody is out of breath and wouldn't admit it.",
+        "Do": {
+          "Learn": "feet-over",
+          "End": "quiet"
+        }
+      },
+      {
+        "Id": "home",
+        "Says": "You look for small prints going back. There aren't any. There aren't any going into the grass, either. So she has gone on. Only not on her own feet.",
+        "Do": {
+          "Learn": "feet-over",
+          "End": "home"
+        }
+      },
+      {
+        "Id": "on",
+        "Says": "It's none of your business. You tread beside the prints, not on them.",
+        "Do": {
+          "Learn": "feet-over",
+          "End": "home"
+        }
+      }
+    ],
+    "Ends": {
+      "gift": {
+        "Pay": 100,
+        "Say": "A little later there's singing ahead of you, in two voices. They don't agree about the tune. They don't mind."
+      },
+      "quiet": {
+        "Pay": 100,
+        "Say": "Towards noon the small feet are back, beside the big ones. They limp a little. The big ones take shorter steps."
+      },
+      "home": {
+        "Pay": 80,
+        "Say": "Towards noon you overtake a man and a woman. She limps, and he's explaining to her that it was a very old jar."
+      }
+    }
+  },
+  {
+    "Key": "f-first-the-greeting",
+    "Name": "First the Greeting",
+    "Kind": "rest",
+    "Map": 1996514,
+    "Landform": "bench by the road",
+    "Hearsay": "An old woman sits on a bench there. She never keeps anybody long. Everybody says so afterwards, sitting on the bench.",
+    "Arrive": "We can't walk past her. One greets first. And one can't do it standing, it takes too long for that.",
+    "People": [
+      {
+        "Id": "granny",
+        "Name": "Old Woman by the Road",
+        "Model": 3205012,
+        "Page": "granny",
+        "Pose": "sit"
+      },
+      {
+        "Id": "boy",
+        "Name": "Boy with an Errand",
+        "Model": 3203005,
+        "Page": "boy",
+        "Pose": "sit"
+      }
+    ],
+    "Things": {
+      "water": "water"
+    },
+    "Talk": [
+      {
+        "Id": "granny",
+        "Who": "granny",
+        "Says": "Did you sleep? - And your people, did they sleep? - And the road, is it well? - She waits. One doesn't answer questions like these by nodding.",
+        "Instead": [
+          {
+            "When": "greet-over",
+            "Says": "Did you rest? - And your people, did they rest? - She's beginning again."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "I slept. They slept. The road is well.",
+            "To": "proper",
+            "When": "!greet-over"
+          },
+          {
+            "Text": "And you? And yours?",
+            "To": "back",
+            "When": "!greet-over"
+          },
+          {
+            "Text": "I'm afraid we're in a hurry.",
+            "To": "hurry",
+            "When": "!greet-over"
+          },
+          {
+            "Text": "Peace be with you, mother.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "boy",
+        "Who": "boy",
+        "Says": "I'm to borrow a hoe. I came at noon. We've got as far as my uncles. - He thinks. - I've got a lot of uncles.",
+        "Instead": [
+          {
+            "When": "greet-over",
+            "Says": "She has asked after the hoe now. Whether it slept."
+          }
+        ]
+      },
+      {
+        "Id": "water",
+        "Says": "A jar in the shade, with a gourd floating in it. The bench beside it is worn hollow in three places. One can see that people have asked after each other here for a very long time."
+      },
+      {
+        "Id": "proper",
+        "Who": "granny",
+        "Says": "And your ship? - And those who are on it? - And those who are waiting for it? - After that one she leaves a pause. It's a good long pause, and there's room in it for somebody. - Then she nods. - Now sit down, she says. Now I know who is sitting there.",
+        "Do": {
+          "Learn": "greet-over",
+          "Heal": 60,
+          "End": "sat",
+          "Feel": [
+            {
+              "Effect": "ROAD_RESTED",
+              "Why": "from a proper greeting on the bench by the road"
+            }
+          ]
+        }
+      },
+      {
+        "Id": "back",
+        "Who": "granny",
+        "Says": "- She puts her hands in her lap. - My daughter slept. Her little one slept, but then nobody else did. The goat didn't sleep, and so the neighbour didn't, either. - And I? she says. People always go on to the goat. Thank you. I slept. - She moves a bowl over to you.",
+        "Do": {
+          "Learn": "greet-over",
+          "Heal": 60,
+          "End": "sat",
+          "Feel": [
+            {
+              "Effect": "ROAD_FED",
+              "Why": "from the bowl of a woman who had been asked how she slept"
+            }
+          ]
+        }
+      },
+      {
+        "Id": "hurry",
+        "Who": "granny",
+        "Says": "Of course. - She moves along a little. - And the hurry, did it sleep? And its people? - She asks it in all friendliness. After the third question you notice that you're sitting.",
+        "Do": {
+          "Learn": "greet-over",
+          "Heal": 60,
+          "End": "sat",
+          "Feel": [
+            {
+              "Effect": "ROAD_RESTED",
+              "Why": "from a hurry that sat down by the road"
+            }
+          ]
+        }
+      }
+    ],
+    "Ends": {
+      "sat": {
+        "Pay": 100,
+        "Say": "One doesn't simply go, either. One asks for the road, and she gives you half of it. The other half you'll get next time. So there has to be a next time."
+      }
+    }
+  },
+  {
+    "Key": "f-three-stones",
+    "Name": "Three Stones",
+    "Kind": "camp",
+    "Map": 1996515,
+    "Landform": "fireplace under a rock",
+    "Hearsay": "Three stones under a big rock, black on the inside. Everybody cooks there, and nobody has ever carried one of them away.",
+    "Arrive": "There's wood here already, cut and dry. Whoever slept here last night left it for us. Tomorrow we'll leave some for the next ones. It has gone on like that for as long as anybody knows, and none of them has ever met.",
+    "People": [],
+    "Talk": []
+  }
+]

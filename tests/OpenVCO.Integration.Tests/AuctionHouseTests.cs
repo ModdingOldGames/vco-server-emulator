@@ -117,7 +117,7 @@ public sealed class AuctionHouseTests
             buyer.Command($"AskPostSellBuy {index} 2");
             Assert.True(await HearAsync(buyer, "Not enough silver", SystemMessageKind.Prompt), "no prompt for short silver");
             Dump(buyer);
-            lock (_notices[buyer]) Assert.Contains(_notices[buyer], m => m.Text.Contains("2400") && m.Text.Contains("1000"));
+            lock (_notices[buyer]) Assert.Contains(_notices[buyer], m => m.Text.Contains("2,400") && m.Text.Contains("1,000"));
             Assert.Equal(5, lot.Amount);
 
             OnServer(buyer, s => { s.SetMoney(10_000); return 0; });

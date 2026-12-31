@@ -1,0 +1,112 @@
+{
+  "Note": "Articles of the country behind Sri Lanka, all our own (reborn additions, docs/design/expeditions.md 6). Like: the 0.70 article whose values it takes; Set lays ours over them.",
+  "Articles": {
+    "OVR13101": {
+      "Name": "Peeler's Falchion",
+      "Like": "IDName00000421",
+      "Note": "A short curved blade, with a second edge on its back for the fine work. After twenty years of cinnamon it still smells of somebody's kitchen.",
+      "Set": {
+        "NeedSkillLevel": 74,
+        "Binding": 1,
+        "AddAT": 171,
+        "AddMaxHP": 400,
+        "AddCritical": 3,
+        "AddHitRatio": 40
+      }
+    },
+    "OVR13102": {
+      "Name": "Thorn Gate Gun",
+      "Like": "IDName00003568",
+      "Note": "It hung beside a thorn gate for eleven years. The guard always found that shutting the gate was quicker.",
+      "Set": {
+        "NeedSkillLevel": 74,
+        "Binding": 1,
+        "LongGun": 1,
+        "AddAT": 202,
+        "AddDamagePercent": 3,
+        "AddMaxHP": 400,
+        "AddHitRatio": 40
+      }
+    },
+    "OVR13103": {
+      "Name": "Pilgrim's Night Coat",
+      "Like": "IDName00000729",
+      "Note": "Quilted cotton, for the last hour before sunrise. One sleeve is more worn than the other, from holding on to the chain.",
+      "Set": {
+        "NeedSkillLevel": 74,
+        "Binding": 1,
+        "AddDF": 130,
+        "AddDodgeRatio": 41,
+        "AddMaxHP": 110,
+        "AddAT": 11
+      }
+    },
+    "OVR13104": {
+      "Name": "Cap for No Winter",
+      "Like": "IDName00000562",
+      "Note": "Knitted, red and blue, and much too warm. There's a pattern on the inside. It's best not to ask about it.",
+      "Set": {
+        "NeedSkillLevel": 74,
+        "Binding": 1,
+        "AddDF": 43,
+        "AddMaxHP": 420
+      }
+    },
+    "OVR13105": {
+      "Name": "Recipe: Peeler's Breakfast",
+      "Photo": 190130,
+      "Price": 2150,
+      "Note": "A thin pancake with a crisp edge, with cinnamon and honey. It's eaten before sunrise, with one hand.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13106": {
+      "Name": "Recipe: Halfway Ginger",
+      "Photo": 190130,
+      "Price": 2150,
+      "Note": "Ginger from the wayside, boiled with sugar, lemon and pepper. It's strained through whatever is clean.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR13112": {
+      "Name": "Peeler's Breakfast",
+      "Photo": 110509,
+      "Price": 1480,
+      "Heal": 1480,
+      "Note": "A thin pancake with cinnamon and honey. The other hand is for the ladder.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR13113": {
+      "Name": "Halfway Ginger",
+      "Photo": 170213,
+      "Price": 2220,
+      "Sp": 444,
+      "Note": "Hot, sharp and sweet. It gets one's knees as far as the next thousand steps.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

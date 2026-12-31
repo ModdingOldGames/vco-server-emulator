@@ -1,0 +1,31 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1992406 hamburg-door trail
+state door copy shut|open
+place entrance -3 -0.05 -18 7 0
+place packmaster -5 -0.02 -8 30 0
+place anke 0.4 -0.08 3 190 0
+place gesche -4.2 -0.08 4.4 160 0
+place harm 3 -0.08 4.4 215 0
+trigger front use 0.2 -0.08 5.4 1 - - keep - - look -
+trigger chest use 1.9 -0.08 5.6 0.9 - - keep - - look -
+block box 0 14 7 4.5 90 -1.08 2.42 -
+block box 0 6.94 0.575 0.05 180 -0.63 1.97 door=shut
+block box 9.6 12 4.5 2.5 270 -1.078 2.122 -
+block block -9 2 3.3 0.175 85 -0.58 1.12 -
+block box -2.6 5.4 0.55 0.25 20 -0.58 0.32 -
+block oak-broad -2.754 -55.935 0.21 0.21 0 -0.257 3.243 -
+block oak 40.563 -13.707 0.254 0.254 0 -0.445 3.055 -
+block oak-broad 8.863 52.381 0.236 0.236 0 0.297 3.797 -
+block oak-broad -16.317 25.719 0.34 0.34 0 -0.499 3.001 -
+block oak-broad -30.42 33.676 0.336 0.336 0 -0.52 2.98 -
+block leafy 32.768 50.075 0.404 0.404 0 -0.175 3.325 -
+block oak-broad -7.036 43.585 0.234 0.234 0 -0.277 3.223 -
+block oak-broad -56.691 1.643 0.307 0.307 0 -0.192 3.308 -
+block oak-broad 46.873 32.047 0.227 0.227 0 -0.265 3.235 -
+block oak 14.207 -34.811 0.322 0.322 0 -0.503 2.997 -
+block oak 19.864 -55.261 0.217 0.217 0 -0.077 3.423 -
+block oak-broad 17.715 52.732 0.207 0.207 0 0.222 3.722 -
+block oak-broad 23.989 -42.288 0.315 0.315 0 -0.455 3.045 -
+block leafy 3.353 42.942 0.331 0.331 0 -0.372 3.128 -
+block closed 1.25 6 0 0.25 0 -1.08 0.52 door=open
+ground -24 -24 0.5 97 97 7ZptktwoDIYNdlWunb3p3qS3ACFefYCx0/MjW1InE7fH6GkJISQ61yEl6at0pFT+Hvkof+ifcqV/bAlrrWPqu5TO1LE5H+VldU8JyX2fYEg6TgQ0/aCcnss72ie3znQuAHMTHF0+IJ1nv58LYXxksMASPFXZvV1dVO/nwwCGXknoekAfOb6GC/wmo4vYR8kCBKGFh0WaZwoxnQNwdQuKtRRRljBCRZsknu+2nB6AHmdrcTl4+j1Al/NMZ9c45oAez7OhCcAD50fzeSIAI0HRrH6hfQ9wiRFTAgNSRl/NAH0pd4CNZhlQ0oAbAOaKAmgu8ggqjHQUiSfEZxkLYQHAlGHDiBdB3gKUHH5vvsn8U0DJ17QoHABE6U22WAL626vOMvpIRnheZCMNyD0WypbDN+tadgDTTWcKoAVVAbyUV4BpFM4BXVGdA7qrw0jOtuvipQUtosWmeSFAR9Ny+1ercShAH10lG41E4KuxdvAq8YMZfYSTgGZ4W0/PQ72KsID+wOlOgjDCyXsyV3sEnkkI1O4jYFjPiFJDLWS5VKquui/z2CsXy3sI+wDWBI5c1SBc3aW+5/DItLbgAUDuasP96Q3ApC1KqNVpsDEjYb65EWcOKMW1WMyqXFG7vsmp5FE5wTjVBtDqFZU451VwnzK/TqP+ADJ2VT+6BVWNe+uYpsxJdlV9IVQIAphBjzn6YfeEGyrbNe3NCPkkMfTS9Jzs3iLbh3aV1hqjv14AWgyzcyZZs9TzguBlvPmt7n5XfRtQX1CvqiueXRnJLWZZ+0w9GVFsyJSYeUZa/m8rjCNNJtc2AYuPz0bUld1bFzMffi3X4/9Wf1t2sLbXkwAEDtAb/dQz0DxM0oUD2P386KRlhBrAtn4mDMCdfoz/LcmPAUw4nhFGF9wj/ysGgAmQ8tIXDWiES8Zq+qIBwkeqVgG14zcN8EA/tT4VgPqT7jLznwCak2CPm/VxbX98ph989EMA5aNZ5U2Aqv81gNcA/9Q5JL0EVMK447VWPwaQyfw7AKdIaDteegkoHbRrweieaEstDdk3XQRVKR1g/Rlg1HOyP/sWADKF7BAFAGvpfcBVWmgsTZIPaGfJrwB4Jsn9m3BRc+CJB+7bABVFon9jRgM0wkPA5UURl/UjSOng4E26hjnuANAO/cebWSb1sKZMcwiVGVnwdMscU5xvAU9NUA4SJkwA5QDnWdkCMYoAebP/5uE0mxkWPhL30IRtgk10osOEpYwmPJgFDiFxDm48pQj7gcQO0gUpbf8TwLaTRKJOWwBKqXsEjiB0+yCUwk6cU/T1zKF6Q8hlrxTdgS1KNUBFUtqq6GzTAVsmnuVA+cqAdNs8OfoFoT9Og9i0G8LQf7wBQJk9+T6CWuSJ/jGGT7L6TybwYY5B1DOE3iJPuj7KdePs0wL4PIoAI3vxMYg+znFdZNMqN3GNIQB9+26EuX6Ri5waG62gF568kfqJ9vne7xEGYAS0d5rmalEAbqMNAqd5HNetpG/16uuYPEm4+Fg/c/SE0gJ+SvV9jNk2FAIKKK1YDYQqUm49jn7hSqnfX+WcenQRaXZpaiAAgGO1elwohiAXNIYBfKO2CB3V0PP/T+EAVzkJNm7emRpsldjGUGz6KQJ9EyhyaZaFf2bqHYAguGsaYo19jHptLvSCfBmmFqAXKQ5EV+rvq9RH0Vp0jBsEuPFmsYeEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhISEhPyofDbk13j837iO67/2+vPh69+fzz+f/+d1Ahu/fo0+vPP5Tm75Dw==

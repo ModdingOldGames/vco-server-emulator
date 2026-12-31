@@ -160,7 +160,7 @@ public sealed partial class ClientSession
             }
         }
         // drawings of pirate captains and sea bosses (recipes.json DrawingDrops: woniu captain pages, 52pk boss table) [rates estimated]
-        if (Recipes.RollSeaDrawing(definition.Name, definition.Rank, SeaWorld.IsTraffic(definition), sea.Random) is { } drawing)
+        if (RollCaptainsDrawing(definition, sea.Random) is { } drawing)
             spoils.Add((drawing, 1, 0));
         if (definition.Rank > 0 && definition.CarriesCargo)
         {
@@ -172,15 +172,23 @@ public sealed partial class ClientSession
             spoils.Add((SeaSpoils.ClothOf(definition.Rank), 1 + sea.Random.Next(SeaSpoils.ClothMax), 0));
         }
 
+        if (!definition.CarriesCargo && !SeaWorld.IsTraffic(definition))
+            foreach (SeaSpoil find in SeaSpoils.FindsOf(combat, definition.Rank))
+                if (sea.Random.NextDouble() * 100 < find.ChancePercent)
+                    spoils.Add((find.Items[sea.Random.Next(find.Items.Count)], sea.Random.Next(find.Min, find.Max + 1), 0));
+
         // treasure map pieces: "board ships, kill captain - random drop" (treasure guide 2008) [estimate: rate]
-        if (definition.Rank > 0) MaybeDropTreasurePiece(Treasures.Rules.SeaPieceDropPercent, "(treasure map piece)");
+        if (definition.Rank > 0) (PieceCaptain() ?? this).MaybeDropTreasurePiece(Treasures.Rules.SeaPieceDropPercent, "(treasure map piece)");
         foreach ((string item, int amount, int given) in spoils)
         {
             bool goods = TradeGoods(item);
             // the article's own picture first: the loot rows' Photo 190101 (the cannonball) put on the captains' drawings
             // (rc10 integrity audit); a row's Photo only stands in for an article without one
             int photo = Context.Data.PhotoOf(item) is > 0 and var own ? own : sea.Data.FindCannon(item)?.Photo is > 0 and var gun ? gun : given;
-            bool stored = goods ? AddSalvagedGoods(item, amount) : ReceiveIntoBag(item, photo, amount, "(salvage)");
+            // shot goes where the guns take it from: a round in the bag cannot be loaded
+            bool shot = sea.Data.FindAmmunition(item) != null;
+            if (shot) AddAmmunition(item, amount);
+            bool stored = shot || (goods ? AddSalvagedGoods(item, amount) : ReceiveIntoBag(item, photo, amount, "(salvage)"));
             if (!stored)
             {
                 SystemMessage(goods ? "Your hold is full: the salvaged cargo is lost." : "Your bag is full: the spoils are lost.", SystemMessageKind.Prompt);

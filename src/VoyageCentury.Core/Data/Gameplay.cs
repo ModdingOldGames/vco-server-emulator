@@ -14,8 +14,8 @@ public sealed class LootDrop
     public int ChancePercent { get; set; } = 100;
 }
 
-/// <summary>The profession outfits a dungeon boss drops (data/game/outfit-drops.json): one roll a kill, and then one of
-/// <see cref="Items"/> cut for the sex of the captain the kill belongs to.</summary>
+/// <summary>The profession outfits a dungeon boss drops, and the off-hand blades of two pirates (data/game/outfit-drops.json): one
+/// roll a kill, and then one of <see cref="Items"/> that fits the sex of the captain the kill belongs to.</summary>
 public sealed class OutfitDrop
 {
     public int Scene { get; set; }
@@ -86,7 +86,11 @@ public sealed class GatheringRules
     public int LevelsPerMaterialLevel { get; set; } = 10;
     public int BaseChancePercent { get; set; } = 60;
     public int ChancePerLevelPercent { get; set; } = 4;
-    public int MaxChancePercent { get; set; } = 95;
+    /// <summary>Best success: BBO live failed 2.3-3.7 % of the strokes of the best workers (Athens timber, skill 31-50, study 5,
+    /// 3,266 strokes; docs/bbo-ingest-1229.md) [bbo-live].</summary>
+    public int MaxChancePercent { get; set; } = 97;
+    /// <summary>Fishing keeps the old limit: neither BBO character fished [estimate].</summary>
+    public int FishingMaxChancePercent { get; set; } = 95;
     /// <summary>
     /// Lowest success of a felling or mining stroke on a grade the worker may collect. BBO live (checkpoint 20261221T1420Z,
     /// docs/research/bbo-deep/econ.md): 1,085 felling and mining strokes on collectable grades succeeded about 80% of the time
@@ -120,7 +124,8 @@ public sealed class GatheringRules
     {
         int floor = MinChancePercentBySkill.TryGetValue(gatherSkill, out int bySkill) ? bySkill : MinChancePercent;
         int formula = BaseChancePercent + ChancePerLevelPercent * (skill - 1 - (grade - 1) * LevelsPerMaterialLevel);
-        return Math.Clamp(Math.Max(formula, floor), 0, Math.Max(floor, MaxChancePercent));
+        int best = gatherSkill == "SKILL_HALIEUTICS" ? Math.Min(FishingMaxChancePercent, MaxChancePercent) : MaxChancePercent;
+        return Math.Clamp(Math.Max(formula, floor), 0, Math.Max(floor, best));
     }
 
     /// <summary>Work EXP of a failed stroke (<see cref="FailureExperiencePercent"/> of the success award).</summary>

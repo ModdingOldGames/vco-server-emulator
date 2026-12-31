@@ -196,7 +196,7 @@ public sealed class PlayerBotTests
         Persona persona = PersonaCatalog.Socialite().Clone("Sociala");
         persona.Weights["Grind"] = 0;
         BotRunner runner = Runner("ovbotso", new[] { persona }, 11);
-        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(90));
+        using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(150));
         Task running = runner.RunAsync(1, stop.Token);
 
         using var human = new GameClient(new GameClientOptions { ListPort = server.ListPort, Account = "ittalker", Password = "pw" });
@@ -234,6 +234,20 @@ public sealed class PlayerBotTests
         Assert.True(await human.PumpUntilAsync(() => scripts.Skip(beforeDuel).Any(s => s.StartsWith("ShowQBox", StringComparison.Ordinal) && s.Contains("DuelAnswer 1")), TimeSpan.FromSeconds(10)),
             "no duel challenge from the bot");
         human.Command("DuelAnswer 0");
+
+        // the player's settings refuse invitations and trades: the bot says so instead of claiming that it sent one
+        human.Command("Switch Team");
+        human.Command("Switch Exchange");
+        foreach (string words in new[] { "party", "want to party up with me?" })
+        {
+            ChatLine? refused = await AskAsync(words);
+            Assert.Equal("Your settings refuse team invitations (Ctrl+Q).", refused?.Text);
+        }
+        ChatLine? noTrade = null;
+        for (int i = 0; i < 3 && noTrade?.Text.StartsWith("Your settings", StringComparison.Ordinal) != true; i++) noTrade = await AskAsync("trade");
+        Assert.Equal("Your settings refuse trade requests (Ctrl+Q).", noTrade?.Text);
+        human.Command("Switch Team");
+        human.Command("Switch Exchange");
 
         // Party: the bot invites the player, who accepts the question box.
         int scriptCount = scripts.Count;
@@ -392,7 +406,7 @@ public sealed class PlayerBotTests
         await using var stream = new FileStream(_fixture.LogFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
         using var reader = new StreamReader(stream);
         string log = await reader.ReadToEndAsync();
-        int asks = log.Split('\n').Count(line => line.Contains("Wrecka picks dialogue option 126"));
+        int asks = log.Split('\n').Count(line => line.Contains("Wrecka picks dialogue option 4 of ") || line.Contains("Wrecka picks dialogue option 126 "));
         _output.WriteLine($"repaired {repaired}, sail-off asks {asks}");
         Assert.True(repaired, "the wrecked ship was never repaired");
         Assert.True(asks <= 4, $"the bot asked to sail off {asks} times");

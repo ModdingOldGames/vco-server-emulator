@@ -21,6 +21,10 @@ namespace OpenVCO.Bots.Behaviours
             => dialogue.Entries.Where(e => e.Type == DialogueEntry.Option && e.Number >= FirstTask && e.Number < FirstAccept && title(e.Text))
                 .Select(e => e.Number).FirstOrDefault();
 
+        /// <summary>Whether the list shown has this task's number.</summary>
+        public static bool Offers(NpcDialogueMessage dialogue, int task)
+            => task >= FirstTask && task < FirstAccept && dialogue.Entries.Any(e => e.Type == DialogueEntry.Option && e.Number == task);
+
         /// <summary>"More tasks..." on a list; 0 when the list has one page.</summary>
         public static int More(NpcDialogueMessage dialogue)
             => dialogue.Entries.Where(e => e.Type == DialogueEntry.Option && e.Number >= FirstPage && e.Number < FirstPage + 1000).Select(e => e.Number).FirstOrDefault();

@@ -4,11 +4,15 @@ namespace VoyageCentury.Core.Persistence;
 /// Articles our data took for others, turned into the right one wherever a saved copy is read, one for one. "Sage": two 0.70
 /// names read so in English, IDName00006670 (Chinese for a wise man, no plant) and the crop IDName00000255 (Chinese for the
 /// herb, "Affine Cudweed" in English). The recipe of the Low-level Healing Potion names the herb
-/// (window_template/makingitem.ini), ours asked for the wise man until 2026-12-24.
+/// (window_template/makingitem.ini), ours asked for the wise man until 2026-12-24. "Cashmere", IDName00004417: Chinese for the
+/// seeds of Fine Wool, a slot of the namelist and no article; goats dropped it beside Fine Wool until 2026-12-29.
 /// </summary>
 public static class MistakenArticles
 {
-    private static readonly Dictionary<string, (string Name, int Photo)> Right = new() { ["IDName00006670"] = ("IDName00000255", 110414) };
+    private static readonly Dictionary<string, (string Name, int Photo)> Right = new()
+    {
+        ["IDName00006670"] = ("IDName00000255", 110414), ["IDName00004417"] = ("IDName00000250", 190419),
+    };
 
     public static string NameOf(string article) => article != null && Right.TryGetValue(article, out var right) ? right.Name : article!;
 

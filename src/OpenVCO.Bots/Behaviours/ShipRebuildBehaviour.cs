@@ -109,7 +109,9 @@ namespace OpenVCO.Bots.Behaviours
                     BehaviourResult open = Errand(c, visit => RebuildOption, () => c.See.Items(RebuildView).Any());
                     if (open != BehaviourResult.Done) return open == BehaviourResult.Failed ? Finish(c, "the yard has no rebuild for this ship here") : open;
                     int kind = ShipClass(c);
-                    ItemSlot? offer = c.See.Items(RebuildView).FirstOrDefault(slot => slot.Number("ShipKind", -1) == kind);
+                    // the yard lists every level it rebuilds; only the flagship's next one can be done
+                    int next = (c.See.Items(ViewId.Ship).FirstOrDefault(slot => slot.Index == 1)?.Number("Level", 0) ?? 0) + 1;
+                    ItemSlot? offer = c.See.Items(RebuildView).FirstOrDefault(slot => slot.Number("ShipKind", -1) == kind && slot.Number("Level", 0) == next);
                     if (offer == null) return Finish(c, $"no {ShipClasses.Name(kind)} ship offered");
                     _offer = offer.Index;
                     _stage = Stage.Query;
@@ -137,7 +139,7 @@ namespace OpenVCO.Bots.Behaviours
                 default:
                 {
                     if (c.See.RebuildResultAt < _sentAt) return c.Time - _sentAt > 6 ? Finish(c, "no rebuild answer") : BehaviourResult.Running;
-                    bool rebuilt = c.See.RebuildResult.IndexOf(" was rebuilt into ", StringComparison.Ordinal) >= 0;
+                    bool rebuilt = c.See.RebuildResult.IndexOf(" is done. Her new type: ", StringComparison.Ordinal) >= 0;
                     if (rebuilt) c.Stats.ShipsRebuilt++;
                     return Finish(c, c.See.RebuildResult);
                 }

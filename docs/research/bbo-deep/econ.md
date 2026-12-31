@@ -345,3 +345,31 @@ Tables: `econ-1225-wild-plants.csv` and `econ-1225-node-objects.csv`. The second
 
 Warehouse prices and sizes were not compared. Fishing success, foundry and sewing success, and gathering above grade 4 have no
 usable sample.
+
+## Checkpoint 20261229T0550Z
+
+Source: the finished copy `research-20261229T0550Z.sqlite` of the first research log (the second log holds next to nothing about
+merchants). Tables: `data/game/research-070/bbo/bbo_*_1229.csv`, written by `tools/research/bbo_econ_1229.py`. Nothing in the game was
+changed with this section. Trade goods have their own tables (1225).
+
+| Matter | BBO | Samples | Ours |
+|---|---|---|---|
+| Merchants' prices | one price for an article in every city; only Provision and trade goods vary | 217 articles, 24,245 readings, 394 bought | 117 the same. The other 100: tools, drawings, metal, timber, cloth and moulds as in the 1225 section; new: the "Long Blade", "Giant Sword", "Long Spear", "Rifle" and "Axe" lines of levels 1, 2, 5 and 6 cost 13-54 % of ours |
+| What merchants pay | a tenth of their own price (51 of the 56 articles seen on both sides; the others cost 10 or less) | 160 articles, 16,985 offers, 200 sold | half the price (`Economy.SellBackPercent`, decided 2026-12-21 from trade goods) |
+| Worn pieces | paid by the share of durability left | 1,560 of 1,560 offers of 21 articles within 1 silver, down to a nearly worn-out piece | the full half |
+| Repair, silver | 20 % of the new price x points missing / maximum, rounded down | 327 of 327 repairs of 5 pieces of ship armour exact | 2 a point, at most 50 % of a new set for ship armour |
+| Repair, loss | the maximum falls by 15 % of the points mended, rounded down | 327 of 327 exact | at most 5 % |
+| Tool wear | 1 point a stroke | 2,810 strokes (pickaxe 1,409, axe 1,393, net 5, hoe 3) | the same |
+
+**Success of making things** (`bbo_craft_success_1229.csv`, by skill level):
+
+| Article | Made | Failed | Skill |
+|---|---|---|---|
+| Metal grades 1-3 | 298 | 0 | 4-21 |
+| Timber grades 1-3 | 234 | 0 | 4-21 |
+| Low-level Healing Potion | 47 | 30 | 1-13 |
+| Low-level Antidote | 12 | 17 | 12-18 |
+| Fire Swordfish Figurehead | 12 | 8 | 1-16 |
+
+No growth of the chance with the skill can be read from these: 13-30 pieces over a dozen levels are too few. Foundry and sewing still
+have no sample (two attempts, no result seen).

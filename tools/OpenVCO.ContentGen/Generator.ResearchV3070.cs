@@ -748,7 +748,7 @@ public sealed partial class Generator
             (string kind, string mapping) = (topic, rule) switch
             {
                 ("warehouse", var r) when r.StartsWith("base capacity") => ("confirms", "rules.json Economy.WarehouseLoad 500 / WarehouseSlots 18"),
-                ("warehouse", var r) when r.StartsWith("expansion price") => ("confirms", "rules.json Economy.WarehouseLoadPrice 500 silver per load (sold in lots of WarehouseLoadLot 10); slots do not grow"),
+                ("warehouse", var r) when r.StartsWith("expansion price") => ("confirms", "rules.json Economy.WarehouseLoadPrice 500 silver per load (sold in lots, WarehouseLoadLots); there the slots do not grow, rows of slots are ours"),
                 ("warehouse", var r) when r.StartsWith("extra warehouses") => ("none", "the server keeps one warehouse per character (no per-city warehouses)"),
                 ("bank", var r) when r.StartsWith("safe-deposit") => ("conflict", "rules.json Economy.SharedStorageSlots 240 without a load limit (account storage [server]) vs 120 slots / 50,000 weight: kept"),
                 ("bank", var r) when r.StartsWith("interest") => ("confirms", "the server pays no interest (no setting)"),

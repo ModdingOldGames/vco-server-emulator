@@ -323,7 +323,7 @@ namespace OpenVCO.Bots.Behaviours
             if (producers.Count > 0)
             {
                 AtlasMarket cheapest = producers[0];
-                AtlasMarket? local = producers.FirstOrDefault(m => m.Groups.Contains(here));
+                AtlasMarket? local = producers.FirstOrDefault(m => m.Is(here));
                 if (local != null && local != cheapest)
                     return $"{name}? the trader here has it for {local.Produces[key]}, but {cheapest.Place} sells it for {cheapest.Produces[key]}";
                 return $"{name}? trader in {cheapest.Place}, around {cheapest.Produces[key]} each";
@@ -766,6 +766,8 @@ namespace OpenVCO.Bots.Behaviours
             public double SayAt;
             public string Reply = "";
             public Action? Then;
+            /// <summary>When Then was done: the words follow once a refusal could come back.</summary>
+            public double DoneAt = double.NaN;
             /// <summary>The local model's rephrasing (null: none asked), its prompt and how long the bot waits for it.</summary>
             public System.Threading.Tasks.Task<string?>? Rewrite;
             public ChatPrompt? Prompt;
@@ -793,6 +795,7 @@ namespace OpenVCO.Bots.Behaviours
             Entity? speaker = c.See.FindPlayer(line.Speaker);
             float distance = speaker != null ? c.See.DistanceTo(speaker) : HearRange;
             if (distance > HearRange) return;
+            if (distance <= 6) c.Memory[LoiterBehaviour.SpokenToKey] = c.Time;
             ChatRead read = ChatParser.Read(line.Text, c.See.Name, c.Atlas);
             Acquaintances.Memory? known = Acquaintances.Recall(c.See.Name, line.Speaker);
             if (known != null && known.Friendliness <= -4 && !read.Named) return; // holds a grudge
@@ -845,12 +848,12 @@ namespace OpenVCO.Bots.Behaviours
         }
 
         /// <summary>A whisper the social reflex did not treat as a command: always answered, privately, after a short pause.</summary>
-        public string Whispered(BotContext c, HeardLine line)
+        /// <param name="then">to do before the answer is sent (a party invite, a trade), null when it is words only</param>
+        public string Whispered(BotContext c, HeardLine line, out Action? then)
         {
             ChatRead read = ChatParser.Read(line.Text, c.See.Name, c.Atlas);
             read.Named = true;
-            string reply = Compose(c, line, read, out Action? then, whisper: true);
-            then?.Invoke();
+            string reply = Compose(c, line, read, out then, whisper: true);
             return reply.Length > 0 ? reply : Voice.Pick(c, "hm?", "what do you mean?", "huh", "not sure what u mean");
         }
 
@@ -912,17 +915,42 @@ namespace OpenVCO.Bots.Behaviours
                     else ModelFallbacks++;
                     p.Rewrite = null;
                 }
+                if (double.IsNaN(p.DoneAt))
+                {
+                    (float x, float z) = c.See.Position;
+                    if (!ChatBoard.TrySpeak(c.See.Name, c.See.SceneId, x, z) && !p.Read.Named)
+                    {
+                        _pending.RemoveAt(i);
+                        continue;
+                    }
+                    p.DoneAt = c.Time;
+                    if (p.Then != null)
+                    {
+                        p.Then();
+                        p.SayAt = c.Time + AnswerSeconds;
+                        continue;
+                    }
+                }
                 _pending.RemoveAt(i);
-                (float x, float z) = c.See.Position;
-                if (!ChatBoard.TrySpeak(c.See.Name, c.See.SceneId, x, z) && !p.Read.Named) continue;
+                if (p.Then != null && Refusal(c, p.Line.Speaker, p.DoneAt) is { } refused) p.Reply = refused;
                 c.Say(p.Reply);
-                p.Then?.Invoke();
                 Answered++;
                 if (p.Read.Named) _lastNamedReply = c.Time;
                 if (p.Read.Intent == ChatIntent.Greeting) _greetedBack[p.Line.Speaker] = c.Time;
                 c.Log($"says to {p.Line.Speaker} ({p.Read}): {p.Reply}");
             }
         }
+
+        /// <summary>How long a bot that sent an invitation or a trade request waits for the player's settings to refuse it before it says so.</summary>
+        public const double AnswerSeconds = 1.5;
+
+        /// <summary>What a bot says instead when the settings of the player who asked refused it; null when they did not.</summary>
+        public static string? Refusal(BotContext c, string player, double since) => c.See.RefusedBy(player, since) switch
+        {
+            false => "Your settings refuse team invitations (Ctrl+Q).",
+            true => "Your settings refuse trade requests (Ctrl+Q).",
+            _ => null,
+        };
 
         private static void Face(BotContext c, string player)
         {
@@ -1141,19 +1169,12 @@ namespace OpenVCO.Bots.Behaviours
             switch (c.Stats.Behaviour)
             {
                 case "Grind": return $"hunting around {place}";
-                case "Trade": return "on a trade run";
-                case "Craft": return "crafting stuff";
-                case "Gather": return "gathering";
-                case "Fish": return "fishing";
-                case "Treasure": return "digging for treasure";
-                case "Quest": return "doing a quest";
-                case "Pirate": return "hunting pirates";
-                case "Stall": return "minding my stall";
-                case "SellLoot": return "selling loot";
-                case "Repair": return "getting my gear fixed";
-                case "Rest": return "resting a bit";
                 case "Loiter": return Voice.Pick(c, "afk-ish", "chilling", "waiting for a friend");
-                default: return $"hanging around {place}";
+                case null:
+                case "":
+                case "HangAround":
+                case "Wander": return $"hanging around {place}";
+                default: return BotDoings.Phrase(c.Stats.Behaviour);
             }
         }
     }

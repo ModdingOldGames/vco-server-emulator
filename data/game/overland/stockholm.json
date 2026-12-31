@@ -1,0 +1,2404 @@
+{
+  "Key": "stockholm",
+  "Name": "The Country behind Stockholm",
+  "Region": "d",
+  "Level": 58,
+  "Waymaster": {
+    "Name": "Mistress Beata",
+    "Model": 3201066,
+    "Scene": 1035001,
+    "X": -8,
+    "Y": 0.23,
+    "Z": -29,
+    "Facing": 0,
+    "Greeting": "Everything out there is either iron or water, and half the year the water's hard as well. I'll sell you the way. You'll have to bring your own opinion about it.",
+    "Rules": [
+      "Nils drives the loads. After every stop he'll ask you: on, or home? What you've earned by then is paid out, whichever you say.",
+      "Where the way forks, he'll tell you what's said about both sides. If you ask him something else, he'll answer that as well. As a rule by the next lake.",
+      "If there's a number beside an answer, that's how often it comes off. Up here people think before they give a number. You can rely on it as far as it goes.",
+      "If nobody's left standing, he brings you back, and that road is over. He won't say a word on the way. Don't take it to heart. He doesn't on the way out either.",
+      "And the same first mile again teaches you a quarter of what it did, until you've been to the end of a road. After that it all counts again."
+    ]
+  },
+  "Packmaster": {
+    "Name": "Nils",
+    "Model": 3201023,
+    "Greeting": "- He thinks about it. - Packed, he says."
+  },
+  "Pieces": [
+    {
+      "Item": "OVR11601",
+      "Kind": "weapon",
+      "From": "the copper road"
+    },
+    {
+      "Item": "OVR11602",
+      "Kind": "weapon",
+      "From": "the post road"
+    },
+    {
+      "Item": "OVR11603",
+      "Kind": "clothes",
+      "From": "the charcoal woods"
+    },
+    {
+      "Item": "OVR11604",
+      "Kind": "hat",
+      "From": "the ironworks"
+    },
+    {
+      "Item": "OVR11605",
+      "Kind": "recipe",
+      "From": "the forest farms"
+    },
+    {
+      "Item": "OVR11606",
+      "Kind": "recipe",
+      "From": "the lake villages"
+    }
+  ],
+  "Goods": [],
+  "Stops": [
+    {
+      "Key": "stockholm-plates",
+      "Name": "Too Heavy to Steal",
+      "Kind": "fight",
+      "Twist": "each robber carries a copper coin of twenty kilos and must put it down to fight; two would rather sit on theirs, and all of them can be talked into small change",
+      "Map": 1992601,
+      "Landform": "winter road by a stile",
+      "Hearsay": "The pay sledge from the copper mine has been robbed. They're not in a hurry to catch them. They say nobody would be, with that.",
+      "Piece": "OVR11601",
+      "Arrive": "There they are. - Five men are coming up the road, very slowly, each with a copper plate on his back. - No, he says then. - It doesn't get lighter further on. They asked me that yesterday.",
+      "People": [
+        {
+          "Id": "sture",
+          "Name": "Sture",
+          "Model": 3205067,
+          "Page": "sture",
+          "When": "gang=there"
+        },
+        {
+          "Id": "elof",
+          "Name": "Elof",
+          "Model": 3205069,
+          "Page": "elof",
+          "When": "gang=there",
+          "Pose": "sit"
+        },
+        {
+          "Id": "malin",
+          "Name": "Malin",
+          "Title": "Pay Driver",
+          "Model": 3201041,
+          "Page": "malin"
+        }
+      ],
+      "Things": {
+        "plate": "plate"
+      },
+      "Talk": [
+        {
+          "Id": "malin",
+          "Who": "malin",
+          "Says": "It was pay day at the copper mine. Ten dalers a man, one coin each. I drive them round, because nobody can carry his wages home. - She's sitting on an empty runner. - They left me the horse. They're not thieves, they said.",
+          "Instead": [
+            {
+              "When": "plate-over",
+              "Says": "I'm driving slowly today, she says. - I want everybody to see it."
+            }
+          ]
+        },
+        {
+          "Id": "plate",
+          "Says": "One of the coins has been leaned against a tree. It's as long as your arm, it's worth ten dalers, and it weighs as much as a boy of six. In each corner it has a stamp, so that nobody should lose it by mistake."
+        },
+        {
+          "Id": "elof",
+          "Who": "elof",
+          "Says": "- He's sitting on his plate and rubbing his shoulders. - At the inn I put it on the table, for five bowls of soup. The table is broken. And they hadn't got any change. Nobody's got any change. I've been rich for three days, and I've eaten a turnip.",
+          "Do": {
+            "Learn": "plate-change"
+          }
+        },
+        {
+          "Id": "sture",
+          "Who": "sture",
+          "Says": "Stand aside. - The sweat is running down under his cap. - We've stolen this and we're going to spend it, even if it takes until Easter.",
+          "Answers": [
+            {
+              "Text": "How are you going to fight with that on your back?",
+              "To": "down"
+            },
+            {
+              "Text": "The mine pays finders. In small silver.",
+              "To": "small",
+              "When": "plate-change"
+            },
+            {
+              "Text": "Put it all down and go.",
+              "To": "fight"
+            },
+            {
+              "Text": "- Stand aside. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "down",
+          "Who": "sture",
+          "Says": "- He thinks about it. - We put them down, he says. - Somebody has to stay with them, says Elof quickly. - I'll stay with them, says another. - They look at each other. In the end two of them sit down, each on his own, and keep an eye on each other. Sture puts his down on his foot.",
+          "Do": {
+            "Set": {
+              "gang": "gone"
+            },
+            "Fight": "three"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "sture",
+          "Says": "- Five plates fall into the snow. - Oh, that's good, says somebody, and stretches. Now they're all standing very straight.",
+          "Do": {
+            "Set": {
+              "gang": "gone"
+            },
+            "Fight": "five"
+          }
+        },
+        {
+          "Id": "small",
+          "Who": "sture",
+          "Says": "Finders, says Sture. - You can see him looking for the trap. - So we'd bring it back. And be paid for it. And we could carry it. - Behind him Elof is already undoing the straps. - And nobody asks where one finds that sort of thing? - It was terribly deep snow, says Malin.",
+          "Do": {
+            "Learn": "plate-over",
+            "Set": {
+              "gang": "gone"
+            },
+            "End": "finders"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "malin",
+          "Says": "- She walks round the plates and counts them. Then she looks at her sledge, and at you, and at the plates again. - I don't suppose, she says.",
+          "Do": {
+            "Learn": "plate-over",
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "three": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Sture",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "sture",
+              "Hp": 90
+            },
+            {
+              "Name": "Copper Thief",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe1",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Copper Thief",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        },
+        "five": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Sture",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "sture"
+            },
+            {
+              "Name": "Copper Thief",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Copper Thief",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Elof",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Copper Thief",
+              "Kin": "Thief",
+              "Model": 3205070,
+              "Place": "foe4",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "finders": {
+          "Pay": 100,
+          "Say": "Malin paid each of them half a daler, against a cross on her list. Now they're working in the mine. On the first pay day, people say, Elof asked whether he could leave his there."
+        },
+        "won": {
+          "Pay": 100,
+          "Say": "It took five of us to lift the five of them. We got our share in small silver. Nils had put in a word. He'd already put it in at the last lake but one."
+        }
+      }
+    },
+    {
+      "Key": "stockholm-drive",
+      "Name": "What the Wolf Drive Brought Out",
+      "Kind": "fight",
+      "Twist": "the net holds a wolf and three robbers; if the line of red rags is moved, the wolf goes home and the robbers are left alone with the parish",
+      "Map": 1992602,
+      "Landform": "forest edge with nets",
+      "Hearsay": "Wolf drive tomorrow. The whole parish has to go, or it costs a fine. Then there's not a soul at home.",
+      "Piece": "OVR11602",
+      "Arrive": "- Beyond the trees two hundred people are banging on pots. - They've been coming since four, says Nils. - Whatever's in there comes out here. That's the idea.",
+      "People": [
+        {
+          "Id": "ulla",
+          "Name": "Ulla",
+          "Title": "Net Keeper",
+          "Model": 3201068,
+          "Page": "ulla"
+        },
+        {
+          "Id": "krister",
+          "Name": "Krister",
+          "Model": 3205066,
+          "Page": "krister",
+          "When": "gang=there"
+        },
+        {
+          "Id": "wolf",
+          "Name": "Wolf",
+          "Model": 3300033,
+          "Page": "wolf",
+          "When": "wolf=there"
+        }
+      ],
+      "Things": {
+        "rags": "rags",
+        "sack": "sack"
+      },
+      "Talk": [
+        {
+          "Id": "ulla",
+          "Who": "ulla",
+          "Says": "Two hares, one badger, one wolf, and those three. - She's holding the end of the net, and she's winding it round her arm. - We take the wood by the lake every year. This year I said, let's take the other one for a change.",
+          "Instead": [
+            {
+              "When": "drive-over",
+              "Says": "Next year we'll take the wood by the lake again, she says loudly. Then she winks at you. - The other one."
+            }
+          ]
+        },
+        {
+          "Id": "rags",
+          "Says": "Between the trees there's a line with red rags on it, at the height of a wolf's eyes. He could simply walk underneath. He doesn't. Nobody knows what he thinks they are.",
+          "Instead": [
+            {
+              "When": "drive-gap",
+              "Says": "The line now hangs behind the robbers. There's a gap where it was, just as wide as a wolf."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "- Take down the end, and hang it up behind the robbers. -",
+              "To": "gap",
+              "When": "!drive-gap&!drive-snag&!drive-over",
+              "Check": {
+                "Skills": [
+                  "SKILL_HAND"
+                ]
+              },
+              "Else": "snag"
+            },
+            {
+              "Text": "- Leave it. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "gap",
+          "Says": "You've hardly taken the end off its branch when something grey goes past your knee, without hurrying. Three breaths later only the snow on the bushes is moving.",
+          "Do": {
+            "Learn": "drive-gap",
+            "Set": {
+              "wolf": "gone"
+            }
+          }
+        },
+        {
+          "Id": "sack",
+          "Says": "Spoons, a pair of candlesticks, a Bible with a clasp, and a ham. Somebody has packed the ham so that it won't get anything on the Bible."
+        },
+        {
+          "Id": "krister",
+          "Who": "krister",
+          "Says": "We were asleep. - He's got spruce needles in his beard, and one eye on the wolf. - Whenever there's a drive, every farm is empty. By law. We thought that was a very good law. Three years it went well. - The pots are getting nearer. - Nobody told us you'd changed the wood.",
+          "Answers": [
+            {
+              "Text": "Put down the sack.",
+              "To": "fight",
+              "When": "!drive-gap"
+            },
+            {
+              "Text": "The wolf has gone home. Now there's only you.",
+              "To": "alone",
+              "When": "drive-gap"
+            },
+            {
+              "Text": "- Wait. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Who": "krister",
+          "Says": "- He puts his back against the back of the man beside him. The wolf, who has been left over, puts his against the net. - So that's everybody, says Krister.",
+          "Do": {
+            "Set": {
+              "gang": "gone",
+              "wolf": "gone"
+            },
+            "Fight": "all"
+          }
+        },
+        {
+          "Id": "alone",
+          "Who": "krister",
+          "Says": "- He looks at the place where the wolf was, and he seems to miss him. Then he looks past you. Between the trunks they're coming out, with rattles and pot lids. In the front row somebody says: That's my ham.",
+          "Do": {
+            "Set": {
+              "gang": "gone"
+            },
+            "Fight": "men"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "ulla",
+          "Says": "- She empties the sack on to the snow, and they all step up, one after another, and everybody takes what's his. Nobody pushes. At the end one silver spoon is left, with the squire's arms on the handle. - Whose is that? asks Ulla. - Two hundred people look at the trees.",
+          "Do": {
+            "Learn": "drive-over",
+            "End": "spoon"
+          }
+        },
+        {
+          "Id": "snag",
+          "Says": "The line catches on a twig, and all the rags flap at once. The wolf sits down in the very middle, and won't move any more.",
+          "Do": {
+            "Learn": "drive-snag"
+          }
+        },
+        {
+          "Id": "wolf",
+          "Says": "He's keeping the same distance from the net and from the robbers. He looks like somebody who's got into the wrong house."
+        }
+      ],
+      "Fights": {
+        "all": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Krister",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "krister"
+            },
+            {
+              "Name": "Farm Thief",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Wolf",
+              "Model": 3300033,
+              "Place": "wolf",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Farm Thief",
+              "Kin": "Thief",
+              "Model": 3205070,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        },
+        "men": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Krister",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "krister"
+            },
+            {
+              "Name": "Farm Thief",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe1",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Farm Thief",
+              "Kin": "Thief",
+              "Model": 3205070,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "spoon": {
+          "Pay": 100,
+          "Say": "The spoon was handed in to the squire. He sent word that it had been missing for longer than three years. Nobody could explain that at all."
+        }
+      }
+    },
+    {
+      "Key": "stockholm-stack",
+      "Name": "The Stack Must Not Breathe",
+      "Kind": "fight",
+      "Twist": "the burner cannot leave his smouldering stack; whoever has seen where it has sunk knows that the robber on top is standing on nothing",
+      "Map": 1992603,
+      "Landform": "clearing in the charcoal woods, night",
+      "Hearsay": "There's a charcoal burner up there who hasn't slept for nine days. He mustn't. Somebody's heard that he's been paid in advance.",
+      "Piece": "OVR11603",
+      "Arrive": "Go quietly. And don't step on it. - It's a black mound, as high as a house, smoking out of its skin. - No, says Nils then. - My mother's side. - Whatever that was about, you asked it two days ago.",
+      "People": [
+        {
+          "Id": "tomas",
+          "Name": "Tomas",
+          "Title": "Charcoal Burner",
+          "Model": 3201064,
+          "Page": "tomas"
+        },
+        {
+          "Id": "gorm",
+          "Name": "Gorm",
+          "Model": 3205068,
+          "Page": "gorm",
+          "When": "gang=there"
+        }
+      ],
+      "Things": {
+        "stack": "stack",
+        "hut": "hut"
+      },
+      "Talk": [
+        {
+          "Id": "tomas",
+          "Who": "tomas",
+          "Says": "I can't come down now. - He's walking round the stack with a spade, and wherever smoke comes out he claps it shut. - Three weeks of wood. If it gets a mouthful of air, it's a bonfire by morning. - He walks on. - They're over there. They're waiting till I fall asleep. Tell them I shan't.",
+          "Instead": [
+            {
+              "When": "stack-over",
+              "Says": "It's holding, he says. - He's sitting down. It's the first time you've seen that. - You could talk to me a little. It doesn't matter what about."
+            }
+          ]
+        },
+        {
+          "Id": "stack",
+          "Says": "It's as warm as a cow. On one side the turf has sunk in, by a good foot, over a patch as wide as a table. There it has burnt hollow underneath. Tomas has stuck a stick beside it, so that he doesn't step on it himself.",
+          "Do": {
+            "Learn": "stack-hollow"
+          }
+        },
+        {
+          "Id": "hut",
+          "Says": "A hut made of poles, with a bench in it that has only one leg. Whoever falls asleep on it falls off. There's a groove in the floor where that has happened."
+        },
+        {
+          "Id": "gorm",
+          "Who": "gorm",
+          "Says": "- He's climbed up on the stack, and there he's standing, with his thumbs in his belt. - The purse, he says to Tomas. - Or I'll stamp. I've got big boots. - It's a good threat. It has only one weak place, and he's half a step away from it.",
+          "Answers": [
+            {
+              "Text": "I'd come down from there, if I were you.",
+              "To": "warn",
+              "When": "stack-hollow"
+            },
+            {
+              "Text": "Come down and say it here.",
+              "To": "fight"
+            },
+            {
+              "Text": "- Look at Tomas, and step back. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "warn",
+          "Who": "gorm",
+          "Says": "- He grins. - That's what he says too. - And he stamps, once, to show you. It makes a sound like a pie being opened. Then he's standing in it up to his knee, and then he isn't standing in it any more. You've never seen anybody run to a brook like that. His friends look after him. Then they look at you, but it isn't the same as before.",
+          "Do": {
+            "Set": {
+              "gang": "gone"
+            },
+            "Fight": "two"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "gorm",
+          "Says": "- He jumps down, and lands well. Behind him Tomas claps the spade on the place where he'd been standing.",
+          "Do": {
+            "Set": {
+              "gang": "gone"
+            },
+            "Fight": "four"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "tomas",
+          "Says": "The hole! - There's no time for anything else. Turf, sand, snow, somebody's hat. You all shovel until it stops glowing. Then you stand there, black to the elbows, and listen. The stack breathes in once more. Then it lets it be.",
+          "Do": {
+            "Learn": "stack-over",
+            "End": "shut"
+          }
+        }
+      ],
+      "Fights": {
+        "two": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Forest Robber",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe1",
+              "Hp": 90
+            },
+            {
+              "Name": "Forest Robber",
+              "Kin": "Thief",
+              "Model": 3205070,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Forest Robber",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe3",
+              "Level": -1
+            }
+          ]
+        },
+        "four": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Gorm",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "gorm"
+            },
+            {
+              "Name": "Forest Robber",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe1",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Forest Robber",
+              "Kin": "Thief",
+              "Model": 3205070,
+              "Place": "foe2",
+              "Level": -1
+            },
+            {
+              "Name": "Forest Robber",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe3",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "shut": {
+          "Pay": 100,
+          "Say": "I stayed up with him until it was light, so that he could sleep for once. He slept on his feet, leaning on the spade. Whenever it crackled he said, \"Left,\" and it was always on the left."
+        }
+      }
+    },
+    {
+      "Key": "stockholm-post",
+      "Name": "The Post Farmer's Horn",
+      "Kind": "fight",
+      "Map": 1992604,
+      "Landform": "post road in autumn rain",
+      "Hearsay": "The post farmer on this stretch should have blown his horn an hour ago. He's never late. It costs eight days on bread and water.",
+      "Piece": "OVR11604",
+      "Arrive": "No horn. - Nils has stopped the horse. - Somebody's standing on the road up there who isn't waiting for anybody. One can see that. He's just standing there.",
+      "People": [
+        {
+          "Id": "anders",
+          "Name": "Anders",
+          "Title": "Post Farmer",
+          "Model": 3201035,
+          "Page": "anders"
+        },
+        {
+          "Id": "wrede",
+          "Name": "The Gentleman in Grey",
+          "Model": 3205050,
+          "Page": "wrede",
+          "When": "gang=there"
+        }
+      ],
+      "Things": {
+        "horn": "horn",
+        "milestone": "milestone"
+      },
+      "Talk": [
+        {
+          "Id": "anders",
+          "Who": "anders",
+          "Says": "I plough, and I sow, and when the horn blows I leave everything lying and run. A mile in two hours. For that I don't have to go to the war. - He's got a spear in one hand, and the other on the bag. - He only wants the one letter. He's told me what's on the outside. I can't read. That's why they took me.",
+          "Instead": [
+            {
+              "When": "post-over",
+              "Says": "It's stopped raining, says Anders. - He's already looking down the road."
+            }
+          ]
+        },
+        {
+          "Id": "horn",
+          "Says": "The horn is lying in the ditch. Somebody has trodden on it, once, with care."
+        },
+        {
+          "Id": "milestone",
+          "Says": "A milestone made of iron. Behind it the grass has been trodden flat, and there are the ends of three candles. Somebody has been waiting here for longer than one night.",
+          "Do": {
+            "Learn": "post-wait"
+          }
+        },
+        {
+          "Id": "wrede",
+          "Who": "wrede",
+          "Says": "I'm sorry about the horn. - It's a tired, friendly voice. - There's a letter in that bag, about a man who's to be hanged on Friday. It says that he isn't to be. I'd like it to come on Saturday.",
+          "Answers": [
+            {
+              "Text": "You've been waiting for it for three nights.",
+              "To": "nights",
+              "When": "post-wait"
+            },
+            {
+              "Text": "The bag goes through. All of it.",
+              "To": "fight"
+            },
+            {
+              "Text": "- Step back. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "nights",
+          "Who": "wrede",
+          "Says": "Four. - He looks at the bag, and not at you. - He had a field that I need. It's not even a good field. One begins with a small thing. - He buttons up his coat.",
+          "Answers": [
+            {
+              "Text": "The bag goes through. All of it.",
+              "To": "fight"
+            },
+            {
+              "Text": "- Step back. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Who": "wrede",
+          "Says": "I thought so. - He takes off his hat, because of the rain, and hangs it on the milestone. In the wood two hammers are being cocked, or one, and an echo.",
+          "Do": {
+            "Set": {
+              "gang": "gone"
+            },
+            "Fight": "road"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "anders",
+          "Says": "- He takes the bag, and shakes off the water. Then he looks at the milestone and works something out. - Eight days, he says. - I'm an hour late. They don't ask why. There's a slip that goes with it, and the time is on the slip.",
+          "Answers": [
+            {
+              "Text": "Give me the slip. - Write on it: Held up. By me. -",
+              "To": "slip"
+            },
+            {
+              "Text": "Then run.",
+              "To": "run"
+            }
+          ]
+        },
+        {
+          "Id": "slip",
+          "Who": "anders",
+          "Says": "- He looks at the writing as one looks at a stranger's cattle. - That's what it says? - That's what it says. - It's short, says Anders. He sticks it back into the bag, and blows into what's left of the horn. It isn't a note. But it's punctual.",
+          "Do": {
+            "Learn": "post-over",
+            "End": "slip"
+          }
+        },
+        {
+          "Id": "run",
+          "Who": "anders",
+          "Says": "- He's already running. He runs like somebody with a field at home: not fast, and not stopping either.",
+          "Do": {
+            "Learn": "post-over",
+            "End": "run"
+          }
+        }
+      ],
+      "Fights": {
+        "road": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "The Gentleman in Grey",
+              "Kin": "Thief",
+              "Model": 3205050,
+              "Place": "wrede"
+            },
+            {
+              "Name": "Hired Man",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe1",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Hired Man",
+              "Kin": "Tomb Raider Musketeer",
+              "Model": 3205049,
+              "Place": "foe2",
+              "Level": -1,
+              "Shoots": true
+            },
+            {
+              "Name": "Hired Man",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe3",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "slip": {
+          "Pay": 100,
+          "Say": "The letter got there on Thursday. Anders didn't have to go to prison. They only wanted to know who \"me\" was. He told them he couldn't read."
+        },
+        "run": {
+          "Pay": 100,
+          "Say": "The letter got there on Thursday, and the man is alive. Anders served his eight days. His neighbours ploughed for him. When he came out, the horn had been mended."
+        }
+      }
+    },
+    {
+      "Key": "stockholm-known",
+      "Name": "He Was Known at Once",
+      "Kind": "people",
+      "OnlyHere": "The copper mine of Falun gave back a miner lost forty-two years before, kept whole by the vitriol, and an old woman who had been engaged to him knew him at once; the second woman and the gloves are ours",
+      "Map": 1992605,
+      "Landform": "copper mine, a shed above the shaft",
+      "Hearsay": "They've found somebody in the old copper mine. They can't say who it is. He's too young for anybody to know him.",
+      "Piece": "none",
+      "Arrive": "- He's taken off his cap, before anyone has said anything. - They're both sitting in there, he says. - Go slowly.",
+      "People": [
+        {
+          "Id": "brita",
+          "Name": "Brita",
+          "Model": 3201075,
+          "Page": "brita",
+          "Pose": "sit"
+        },
+        {
+          "Id": "karin",
+          "Name": "Karin",
+          "Model": 3201076,
+          "Page": "karin"
+        },
+        {
+          "Id": "hans",
+          "Name": "Hans Persson",
+          "Title": "Mine Clerk",
+          "Model": 3201036,
+          "Page": "hans"
+        }
+      ],
+      "Things": {
+        "man": "man",
+        "gloves": "gloves"
+      },
+      "Talk": [
+        {
+          "Id": "hans",
+          "Who": "hans",
+          "Says": "He was lying in an old gallery, in vitriol water. Not a day older. - He's speaking low. - It must have been the great fall, forty-two years ago. The mine owes his widow bread. He had no widow. Now there are two who were going to be.",
+          "Answers": [
+            {
+              "Text": "Let them both sit with him tonight.",
+              "To": "leave-it",
+              "When": "!known-over"
+            },
+            {
+              "Text": "- Nod, and go on. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "man",
+          "Says": "He's lying on two trestles under a sailcloth, and they've left his face free. He's twenty, perhaps. He's got a scratch on his chin, from shaving."
+        },
+        {
+          "Id": "brita",
+          "Who": "brita",
+          "Says": "We were to be married at Michaelmas. - She's past sixty, and she's sitting as straight as somebody in church. - I'd have liked to tell him that I've grown old. He'd have laughed at me.",
+          "Instead": [
+            {
+              "When": "known-over",
+              "Says": "- They're sitting next to each other. Brita has a glove in her lap."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "What did you give him, in those days?",
+              "To": "star",
+              "When": "known-gloves&!known-over"
+            },
+            {
+              "Text": "- Stay with her for a little. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "karin",
+          "Who": "karin",
+          "Says": "She says he was hers. I've got nothing against her. - She's standing at the other side of the shed, with her back to it. - He came to us on Sundays, a whole summer.",
+          "Instead": [
+            {
+              "When": "known-over",
+              "Says": "- She's come over from the other side of the shed. It's only six steps."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Did he wear gloves?",
+              "To": "cross",
+              "When": "known-gloves&!known-over"
+            },
+            {
+              "Text": "- Leave her in peace. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "gloves",
+          "Says": "He's wearing gloves, knitted, grey. The left one has a star on the back, the right one a small cross. They don't belong together.",
+          "Do": {
+            "Learn": "known-gloves"
+          }
+        },
+        {
+          "Id": "star",
+          "Who": "brita",
+          "Says": "With a star. - She doesn't have to think. - He lost one, the very first week. He begged my pardon. I was cross with him.",
+          "Do": {
+            "Learn": "known-star"
+          },
+          "Answers": [
+            {
+              "Text": "He didn't lose it. - Call Karin over. -",
+              "To": "both",
+              "When": "known-cross"
+            },
+            {
+              "Text": "- Say nothing. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "cross",
+          "Who": "karin",
+          "Says": "With a cross, because of the mine. - It's quiet for a moment. - He told me he'd lost one of them.",
+          "Do": {
+            "Learn": "known-cross"
+          },
+          "Answers": [
+            {
+              "Text": "He didn't lose it. - Take her over to Brita. -",
+              "To": "both",
+              "When": "known-star"
+            },
+            {
+              "Text": "- Say nothing. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "both",
+          "Says": "They stand on either side of him and look at his hands. - One from each, says Karin. - So that he needn't tell either of us, says Brita. And then, quite softly, first one of them begins to laugh, and then the other, and they have to hold on to the trestle, and to each other.",
+          "Do": {
+            "Learn": "known-over"
+          },
+          "Answers": [
+            {
+              "Text": "- Go out quietly. -",
+              "To": "out"
+            }
+          ]
+        },
+        {
+          "Id": "out",
+          "Who": "hans",
+          "Says": "- He's followed you. - And whose name do I write down? he asks. Then he looks back through the door, and answers it himself.",
+          "Do": {
+            "End": "both"
+          }
+        },
+        {
+          "Id": "leave-it",
+          "Who": "hans",
+          "Says": "Yes, he says. - They can sit with him tonight, both of them. I'll have a stove brought in.",
+          "Do": {
+            "Learn": "known-over",
+            "End": "night"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "both": {
+          "Pay": 100,
+          "Say": "There are two names in the book now, and the bread is cut in half. - He was buried in the gloves, Nils says at the next lake. - In one of each."
+        },
+        "night": {
+          "Pay": 80,
+          "Say": "They sat with him until morning, one on each side. At daybreak they came out together, and each of them was carrying one glove."
+        }
+      }
+    },
+    {
+      "Key": "stockholm-turnips",
+      "Name": "Atlantis under the Turnips",
+      "Kind": "people",
+      "Map": 1992606,
+      "Landform": "turnip field below three great mounds",
+      "Hearsay": "There's a professor in a turnip field near the old mounds. He's found a sunken country. The farmer says nothing's sunk there except the price of turnips.",
+      "Piece": "OVR11605",
+      "Arrive": "- A man in a very good coat is lying flat on his stomach among the turnips, with a measuring rod. - Yes, says Nils. - He asked me whether it had ever been under water. I had to think. It was in April.",
+      "People": [
+        {
+          "Id": "professor",
+          "Name": "The Professor",
+          "Model": 3201051,
+          "Page": "professor"
+        },
+        {
+          "Id": "stina",
+          "Name": "Stina",
+          "Title": "Farmer",
+          "Model": 3201040,
+          "Page": "stina"
+        }
+      ],
+      "Things": {
+        "mounds": "mounds"
+      },
+      "Talk": [
+        {
+          "Id": "professor",
+          "Who": "professor",
+          "Says": "Plato tells us that Atlantis lay in the north, more or less, and that it had springs, metals and a race course. - He beats the earth from his sleeves. - We've got all that here. He also writes that there were elephants. Those were wolves. It's a mistake in translation.",
+          "Instead": [
+            {
+              "When": "turnip-over",
+              "Says": "The pit there I need for one more night, he says. - He's glowing. There's earth in his wig. - Then she can have it back."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "What do you need?",
+              "To": "temple",
+              "When": "!turnip-over"
+            },
+            {
+              "Text": "Good luck.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "temple",
+          "Who": "professor",
+          "Says": "The temple. According to my reckoning the north-west corner is under those turnips there. I only want to dig. She asked me what for. For the whole of human history, I told her. She said it would have to wait until October.",
+          "Do": {
+            "Learn": "turnip-temple"
+          }
+        },
+        {
+          "Id": "stina",
+          "Who": "stina",
+          "Says": "I've got proof as well. - She pulls one out and holds it under your nose. - Both my boys are away with the king. I've got four acres, one back, and the frost is coming on Thursday, if my knee is right. And he wants to put holes in it.",
+          "Instead": [
+            {
+              "When": "turnip-over",
+              "Says": "- She's looking at the bare field, and at the heap beside the barn. - He never even asked for a sack, she says."
+            }
+          ],
+          "Do": {
+            "Learn": "turnip-frost"
+          },
+          "Answers": [
+            {
+              "Text": "Let him dig. Everywhere where there are turnips.",
+              "To": "dig",
+              "When": "turnip-frost&turnip-temple&!turnip-over"
+            },
+            {
+              "Text": "He could look at the edge of the field.",
+              "To": "edge",
+              "When": "!turnip-over"
+            },
+            {
+              "Text": "I'll look round a bit.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "mounds",
+          "Says": "Three mounds, as high as church roofs, all in a row. A goat has climbed the middle one, and it's looking over the country as if it had something to announce."
+        },
+        {
+          "Id": "dig",
+          "Who": "stina",
+          "Says": "- She looks at the field, and at the Professor. You can see her counting rows. - From the north-west, she says slowly. - And to be on the safe side, right up to the south-east. He'd have to lift out each one singly, of course. - Of course, says the Professor. - Undamaged. I need to know exactly where each one stood.",
+          "Do": {
+            "Learn": "turnip-over",
+            "Feel": [
+              {
+                "Effect": "ROAD_FED",
+                "Why": "from Stina's turnip soup beside the sunken temple"
+              }
+            ],
+            "End": "dug"
+          }
+        },
+        {
+          "Id": "edge",
+          "Who": "professor",
+          "Says": "The edge? - He paces it out. - The harbour could have been there, he says at last. He's a kind man. You can see how much he'd have preferred the temple.",
+          "Do": {
+            "Learn": "turnip-over",
+            "End": "edge"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "dug": {
+          "Pay": 100,
+          "Say": "By Wednesday evening all four acres had been dug over. He found half a jug, and wrote nineteen pages about it. Stina says that it's her grandmother's. The Professor has added a note: the memory of the people here goes back astonishingly far."
+        },
+        "edge": {
+          "Pay": 80,
+          "Say": "He dug at the edge, and found a horseshoe. It's rather a small one. He says it proves the race course."
+        }
+      }
+    },
+    {
+      "Key": "stockholm-rye",
+      "Name": "Rye in the Ashes",
+      "Kind": "people",
+      "Map": 1992607,
+      "Landform": "burnt clearing with tall rye",
+      "Hearsay": "Finnish people burn the forest and sow in the ashes. The ironworks would like to have the same forest. For burning, too.",
+      "Piece": "OVR11606",
+      "Arrive": "Black stumps, and rye up to your chin in between. - He lets it run through his fingers. - One grain, he says after a while, - and count what comes out of it. I gave up at sixty.",
+      "People": [
+        {
+          "Id": "kaisa",
+          "Name": "Kaisa",
+          "Title": "Settler",
+          "Model": 3201039,
+          "Page": "kaisa"
+        },
+        {
+          "Id": "falk",
+          "Name": "Falk",
+          "Title": "Forest Warden",
+          "Model": 3201045,
+          "Page": "falk"
+        }
+      ],
+      "Things": {
+        "order": "order",
+        "bread": "bread"
+      },
+      "Talk": [
+        {
+          "Id": "kaisa",
+          "Who": "kaisa",
+          "Says": "The king wrote to my grandfather: come, there's nothing there but forest. - She's standing in front of a house without a chimney, and the smoke comes out under the roof. - Now the forest is worth something, and there's another letter.",
+          "Instead": [
+            {
+              "When": "rye-over",
+              "Says": "- She's got a sickle in her hand, and she's trying the edge with her thumb. - You can stay for the first loaf, she says."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "How do you do it?",
+              "To": "how",
+              "When": "!rye-how&!rye-over"
+            },
+            {
+              "Text": "I'll talk to him.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "how",
+          "Who": "kaisa",
+          "Says": "We fell the old spruces, burn them, and sow while the ground is still warm. After that it's grass for the cow, and one day it's forest again. - She points with her chin. - The warden is sitting over there with his lunch.",
+          "Do": {
+            "Learn": "rye-how"
+          }
+        },
+        {
+          "Id": "order",
+          "Says": "A letter with a seal has been nailed to a stump. Whoever burns forest near an ironworks may have the house pulled down over his head. A small hand has drawn a cow beside the seal."
+        },
+        {
+          "Id": "bread",
+          "Says": "The warden's lunch: cheese, an onion, and half a loaf, black and heavy, smelling of smoke. At the works they've got only grey bread.",
+          "Do": {
+            "Learn": "rye-bread"
+          }
+        },
+        {
+          "Id": "falk",
+          "Who": "falk",
+          "Says": "I've got a torch, and a paper. - The torch isn't lit. He's put it down as far away from himself as he could. - Without charcoal the hammer stops, and then there are ninety families without bread. I'm one of them.",
+          "Instead": [
+            {
+              "When": "rye-over",
+              "Says": "And now I'm to write down that she's right, says Falk. - He's writing it down."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "You both want the forest. But not the same part of it.",
+              "To": "part",
+              "When": "rye-how&!rye-no&!rye-over",
+              "Check": {
+                "Skills": [
+                  "SKILL_LUMBER"
+                ],
+                "Help": [
+                  {
+                    "When": "rye-bread",
+                    "Add": 10,
+                    "Say": "You know where he buys his bread"
+                  }
+                ]
+              },
+              "Else": "warden"
+            },
+            {
+              "Text": "What does the letter say about rye?",
+              "To": "letter",
+              "When": "!rye-over"
+            },
+            {
+              "Text": "- Leave him the shade. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "part",
+          "Who": "falk",
+          "Says": "She burns the trunks to ashes. - Falk says it slowly. - We'd make charcoal of them. And the branches... - Are enough, says Kaisa. - They burn hot. The trunks were always only in the way. - They both look at the black stumps.",
+          "Do": {
+            "Learn": "rye-over",
+            "Feel": [
+              {
+                "Effect": "ROAD_FED",
+                "Why": "from Kaisa's black bread, still warm, in the ashes"
+              }
+            ],
+            "End": "share"
+          }
+        },
+        {
+          "Id": "warden",
+          "Who": "falk",
+          "Says": "You mean well. - He looks at the torch, and not at you. - But I've got to bring them something that's written down.",
+          "Do": {
+            "Learn": "rye-no"
+          },
+          "Answers": [
+            {
+              "Text": "What does the letter say about rye?",
+              "To": "letter"
+            },
+            {
+              "Text": "- Leave him the shade. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "letter",
+          "Who": "falk",
+          "Says": "- He reads it through, down to the seal. - Forest, he says. - Nothing about rye. - I'll have to ask. It's four days there and four days back. How long does she need for the harvest? - A week, says Kaisa.",
+          "Do": {
+            "Learn": "rye-over",
+            "End": "week"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "share": {
+          "Pay": 100,
+          "Say": "Now she fells, he coals, she burns, and then she sows. There's a new paper on the stump. The cow has been left on it."
+        },
+        "week": {
+          "Pay": 80,
+          "Say": "He was away for eight days, and the rye was in. The answer said that he should ask somebody else. He's asking."
+        }
+      }
+    },
+    {
+      "Key": "stockholm-mark",
+      "Name": "The Widow's Mark",
+      "Kind": "people",
+      "Map": 1992608,
+      "Landform": "hammer forge by a mill race",
+      "Hearsay": "The best bar iron in the district comes from Hammarby. The old master must be past eighty by now. They say he gets better every year.",
+      "Piece": "OVR11601",
+      "Arrive": "- The hammer is going, so slowly and so heavily that the puddles have rings in them. - He's dead, says Nils. - The old master. You asked me on Monday.",
+      "People": [
+        {
+          "Id": "anna",
+          "Name": "Mistress Anna",
+          "Title": "Forge Owner",
+          "Model": 3201067,
+          "Page": "anna"
+        },
+        {
+          "Id": "kock",
+          "Name": "Herr Kock",
+          "Title": "Iron Buyer",
+          "Model": 3201025,
+          "Page": "kock"
+        },
+        {
+          "Id": "joran",
+          "Name": "Joran",
+          "Title": "Her Son",
+          "Model": 3201031,
+          "Page": "joran"
+        }
+      ],
+      "Things": {
+        "stamp": "stamp"
+      },
+      "Talk": [
+        {
+          "Id": "anna",
+          "Who": "anna",
+          "Says": "My husband has been lying in the churchyard for three years. - She's got burn marks on her sleeves and an account book under her arm. - Now Herr Kock has found out. He says he can't sell iron with a woman's stamp on it.",
+          "Instead": [
+            {
+              "When": "mark-over",
+              "Says": "Eleven hundredweight, she says. - And he carried the first bar to the cart himself."
+            }
+          ],
+          "Do": {
+            "Learn": "mark-dead"
+          }
+        },
+        {
+          "Id": "kock",
+          "Who": "kock",
+          "Says": "Every buyer in Amsterdam knows this stamp. Hammer and crown: the old master. And he's never been better than in the last three years, everybody writes me that. - He taps the bar. - And now I'm told that he's dead. Where am I to get iron like this now?",
+          "Answers": [
+            {
+              "Text": "From the same place as for the last three years.",
+              "To": "same",
+              "When": "mark-dead&!mark-over"
+            },
+            {
+              "Text": "Whose stamp would you take?",
+              "To": "whose",
+              "When": "!mark-over"
+            },
+            {
+              "Text": "I don't want to keep you.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "stamp",
+          "Says": "The stamp is hanging on a nail, a hammer under a crown. On the nail beside it there's another one, quite new. It's a thimble. In the wood of the wall one can see where somebody has tried it out, at night probably, nine times."
+        },
+        {
+          "Id": "joran",
+          "Who": "joran",
+          "Says": "I'd do it. I'm his son. - He's got a silver chain, and clean hands. - They'd only have to put my name on it. She says I should first make something that it can be put on. - He laughs, but he looks at the hammer while he does so, and not at you."
+        },
+        {
+          "Id": "whose",
+          "Who": "kock",
+          "Says": "Well, a man's. The son's, for all I care. - He takes a bar with a J scratched on it, and drops it on the anvil. Now he's got two bars, both of them shorter. - Or perhaps not the son's, says Herr Kock.",
+          "Answers": [
+            {
+              "Text": "There's another stamp on the wall.",
+              "To": "wall"
+            },
+            {
+              "Text": "I don't want to keep you.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "wall",
+          "Who": "kock",
+          "Says": "- He looks at it for a long time. - A thimble. Who's supposed to be frightened of that? - Nobody, says Anna. - It's supposed to hold. - He sighs. - Half with the old one, he says, - and half with that. Then we'll see which one they ask for.",
+          "Do": {
+            "Learn": "mark-over",
+            "End": "half"
+          }
+        },
+        {
+          "Id": "same",
+          "Who": "kock",
+          "Says": "- You can see it going in, a little at a time, like a nail. - For three years, says Herr Kock. - And I wrote to him. Every year, on his name day. I praised him. - Thank you very much, says Anna. - I was pleased every time.",
+          "Do": {
+            "Learn": "mark-over",
+            "Feel": [
+              {
+                "Effect": "ROAD_STEADY",
+                "Why": "from the slow hammer at Hammarby"
+              }
+            ],
+            "End": "thimble"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "thimble": {
+          "Pay": 100,
+          "Say": "The iron goes out with a thimble on it. In the second year somebody in Amsterdam wrote and asked for the one with the thimble, \"and please none of the old master's any more\"."
+        },
+        "half": {
+          "Pay": 80,
+          "Say": "In spring he sent word which half had been sold first. Anna has hung the letter on the empty nail."
+        }
+      }
+    },
+    {
+      "Key": "stockholm-himself",
+      "Name": "In Memory of Himself",
+      "Kind": "find",
+      "Map": 1992609,
+      "Landform": "old causeway across a wet meadow",
+      "Hearsay": "There's a causeway with stones on it, covered with writing. They're all about the same man. He must have been a good one, or a rich one.",
+      "Piece": "OVR11606",
+      "Arrive": "- He gets down and leads the horse. The causeway is only just wide enough. - Dry, he says at the other end. - You can say what you like about him.",
+      "People": [],
+      "Things": {
+        "stone1": "stone1",
+        "stone2": "stone2",
+        "stone3": "stone3",
+        "small": "small"
+      },
+      "Talk": [
+        {
+          "Id": "stone1",
+          "Says": "A stone as high as a man, and a snake runs round its edge with the words inside it. If one walks round after it, one can read them: this man had the stone put up in memory of himself, while he was alive. He also had the causeway built, for the good of his soul."
+        },
+        {
+          "Id": "stone2",
+          "Says": "The second stone says the same thing. It adds that the whole village belonged to him, and to nobody else. The snake has turned out better this time. He'll have complained about the first one.",
+          "Do": {
+            "Learn": "himself-two"
+          }
+        },
+        {
+          "Id": "stone3",
+          "Says": "The third stone, opposite. The same man, the same causeway, the same village. In between, the carver must have asked whether there was anything else. Apparently there wasn't.",
+          "Instead": [
+            {
+              "When": "himself-two",
+              "Says": "The third stone, opposite. The same man, the same causeway, the same village. This time \"to nobody else\" has been cut a little deeper."
+            }
+          ]
+        },
+        {
+          "Id": "small",
+          "Says": "At the far end, where the meadow's wettest, there's a small stone, hardly up to your knee, and without a snake. It has sunk into the ground, and the last line is under the moss.",
+          "Instead": [
+            {
+              "When": "himself-over",
+              "Says": "The small stone at the wet end. Water is standing in the lowest line."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "- Scrape off the moss. -",
+              "To": "moss",
+              "When": "!himself-over"
+            },
+            {
+              "Text": "- Leave it, and look back along the causeway. -",
+              "To": "back",
+              "When": "!himself-over"
+            },
+            {
+              "Text": "- Go on. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "moss",
+          "Says": "\"She put up this stone for him when he was dead. He's lying to the north. On market days he carried the children across himself, before there was a causeway.\" It doesn't say who she was. She only used one side of the stone.",
+          "Do": {
+            "Learn": "himself-over",
+            "End": "moss"
+          }
+        },
+        {
+          "Id": "back",
+          "Says": "From here one sees them all in a row, like people waiting for somebody. And underneath them the causeway, which nobody praises. The stones have been leaning for a long time. It hasn't.",
+          "Do": {
+            "Learn": "himself-over",
+            "End": "back"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "moss": {
+          "Pay": 100,
+          "Say": "The Packmaster asked what was on the small stone, and got told. - He took his cap off, says Nils at the next lake. - That was me. I took it off. It seemed right."
+        },
+        "back": {
+          "Pay": 100,
+          "Say": "Six hundred years, says Nils, and the horse's feet stayed dry. - He's thinking. - I'd have put up a stone as well."
+        }
+      }
+    },
+    {
+      "Key": "stockholm-nobody",
+      "Name": "The Day Nobody Was There",
+      "Kind": "find",
+      "Map": 1992610,
+      "Landform": "miners' hut on the edge of a great pit",
+      "Hearsay": "The whole mountain fell in up there. Three pits became one. One could hear it in the next parish. I don't know any more than that.",
+      "Unknown": true,
+      "Piece": "OVR11605",
+      "Arrive": "- The road stops. After that there's nothing but air, right across to the other side. - Midsummer, says Nils, and he goes no nearer. - It was midsummer's day.",
+      "People": [],
+      "Things": {
+        "board": "board",
+        "hooks": "hooks",
+        "pole": "pole",
+        "pit": "pit"
+      },
+      "Talk": [
+        {
+          "Id": "pit",
+          "Says": "Down there, where there were galleries, ladders and lamps, there's rubble, red and yellow, as deep as a cathedral is high. A stone comes loose somewhere. You listen for it to land. You wait rather a long time."
+        },
+        {
+          "Id": "board",
+          "Says": "A slate with forty names in chalk, one shift under the other. Straight across it somebody has written, in large letters: \"Off\". Underneath, in small ones: \"and Olle too, or his wife will come up here herself\".",
+          "Do": {
+            "Learn": "nobody-olle"
+          }
+        },
+        {
+          "Id": "hooks",
+          "Says": "Forty hooks. On every one a leather apron, a lamp, a hammer, and underneath a pair of boots. The hut is leaning out over the pit by the width of a hand, and all the aprons hang a little way out from the wall. One hook is empty.",
+          "Instead": [
+            {
+              "When": "nobody-over",
+              "Says": "Thirty-nine pairs of boots, and one hook. The aprons are swaying a little."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "- Look for the name above the empty hook. -",
+              "To": "name",
+              "When": "!nobody-over"
+            },
+            {
+              "Text": "- Go out, on tiptoe. -",
+              "To": "out",
+              "When": "!nobody-over"
+            }
+          ]
+        },
+        {
+          "Id": "name",
+          "Says": "\"Olle\" is written above it. The apron is gone, and the lamp, the hammer and the boots.",
+          "Instead": [
+            {
+              "When": "nobody-olle",
+              "Says": "\"Olle\" is written above it. The Olle whose wife wanted to come up herself. The apron is gone, and the lamp, the hammer and the boots."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "- Go out, on tiptoe. -",
+              "To": "out",
+              "When": "!nobody-over"
+            }
+          ]
+        },
+        {
+          "Id": "out",
+          "Says": "Outside, the wind's coming up from the pit, and it smells of sulphur. Behind the hut, a hundred paces off, something is standing in the grass that has nothing to do with a mine."
+        },
+        {
+          "Id": "pole",
+          "Says": "A maypole, with two wreaths. The leaves are brown by now. All round it the grass has been trodden down in a ring, by a great many feet. Beside it there's a bench.",
+          "Answers": [
+            {
+              "Text": "- Look under the bench. -",
+              "To": "boots",
+              "When": "!nobody-over"
+            },
+            {
+              "Text": "- Sit down for a moment. -",
+              "To": "sit",
+              "When": "!nobody-over"
+            },
+            {
+              "Text": "- Go back. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "boots",
+          "Says": "A pair of boots. An apron, folded up, and on it a lamp and a hammer. He'd already been on his way, then. He got as far as here. The boots are full of flowers, which have gone dry. Somebody must have needed a vase, and somebody else must have been dancing barefoot.",
+          "Do": {
+            "Learn": "nobody-over",
+            "End": "olle"
+          }
+        },
+        {
+          "Id": "sit",
+          "Says": "From the bench one can't see the pit at all, only the hut and the sky. It must have been a fine day. They'll have thought at first that it was thunder. You sit there until you've understood that nobody is missing.",
+          "Do": {
+            "Learn": "nobody-over",
+            "End": "olle"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "olle": {
+          "Pay": 100,
+          "Say": "Not one, says Nils. - He says it at the next lake, and this time I hadn't asked him anything. - Forty men, and not a single one."
+        }
+      }
+    },
+    {
+      "Key": "stockholm-ice",
+      "Name": "Which Way over the Ice",
+      "Kind": "riddle",
+      "Map": 1992611,
+      "Landform": "frozen lake with four tracks",
+      "Hearsay": "The lake is frozen. That's to say, most of it is. The one who's best at telling which part went over it last week.",
+      "Piece": "OVR11602",
+      "Arrive": "Four tracks. - Nils ties up the horse. - I'll drive wherever you say, he says. - But go and look first at what's lying there. It's a good lake. It tells you everything. You've only got to go and look.",
+      "People": [],
+      "Things": {
+        "north": "north",
+        "east": "east",
+        "south": "south",
+        "west": "west"
+      },
+      "Talk": [
+        {
+          "Id": "north",
+          "Says": "The first track is wide and straight, with a young spruce stuck in the ice every fifty paces, as on a proper winter road. After the third one two spruces are lying across it. Far out, where the lake gets narrow, a little mist is rising, though it's freezing."
+        },
+        {
+          "Id": "east",
+          "Says": "The second is a single trail of small feet and a stool. It goes to a hole in the ice, with fish scales round it. You put your hand in. The ice is just as thick as your hand is long. He's sitting well, whoever sits here. He didn't have a horse with him."
+        },
+        {
+          "Id": "south",
+          "Says": "The third is no track at all, only snow, smooth and white and by far the shortest way. You take a step. The snow turns grey under your boot, and when you lift it, there's water standing in the print."
+        },
+        {
+          "Id": "west",
+          "Says": "The fourth is ugly. It's rutted and dirty, it has horse dung on it, both ways, and it makes a wide bend out on the lake round nothing at all. The dung on the way back is steaming."
+        },
+        {
+          "Id": "pack",
+          "Who": "pack",
+          "Says": "Well? - He's holding the reins and looking at the horse, so as not to give anything away.",
+          "Instead": [
+            {
+              "When": "ice-over",
+              "Says": "- He's knocking the ice off the runners. He doesn't say anything. He's saving it up for the next lake."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "By the wide road with the spruces.",
+              "To": "wet1",
+              "When": "!ice-over"
+            },
+            {
+              "Text": "Where the angler went.",
+              "To": "wet2",
+              "When": "!ice-over"
+            },
+            {
+              "Text": "Straight over the snow.",
+              "To": "wet3",
+              "When": "!ice-over"
+            },
+            {
+              "Text": "By the ugly one, with the bend in it.",
+              "To": "dry",
+              "When": "!ice-over"
+            },
+            {
+              "Text": "Wait a little.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "wet1",
+          "Who": "pack",
+          "Says": "- At the third spruce the horse stops by itself. You'd gone on ahead. - Where it's narrow, the water runs, says Nils, once he's pulled you out. - They laid them across so that one would see. - He gives you his other socks.",
+          "Do": {
+            "Learn": "ice-over",
+            "Hurt": 6,
+            "Feel": [
+              {
+                "Effect": "ROAD_CHILLED",
+                "Why": "from the lake with the four tracks"
+              }
+            ],
+            "End": "wet"
+          }
+        },
+        {
+          "Id": "wet2",
+          "Who": "pack",
+          "Says": "- The angler's ice carries an angler. It carries you as well, and the horse's front feet. - A hand for a man, says Nils, once everybody has been pulled back, - and two for a horse. - He gives you his other socks.",
+          "Do": {
+            "Learn": "ice-over",
+            "Hurt": 6,
+            "Feel": [
+              {
+                "Effect": "ROAD_CHILLED",
+                "Why": "from the lake with the four tracks"
+              }
+            ],
+            "End": "wet"
+          }
+        },
+        {
+          "Id": "wet3",
+          "Who": "pack",
+          "Says": "- For ten paces it's lovely. - Snow is a blanket, says Nils, once he's got hold of your collar. - It keeps the ice warm. Underneath it's porridge. - He gives you his other socks.",
+          "Do": {
+            "Learn": "ice-over",
+            "Hurt": 6,
+            "Feel": [
+              {
+                "Effect": "ROAD_CHILLED",
+                "Why": "from the lake with the four tracks"
+              }
+            ],
+            "End": "wet"
+          }
+        },
+        {
+          "Id": "dry",
+          "Who": "pack",
+          "Says": "- Out on the lake you go round the bend with everybody else, round nothing at all. Halfway round one can hear it, down below: it's gurgling. The horse pricks up its ears, and Nils touches his cap to whoever it was that drove here first.",
+          "Do": {
+            "Learn": "ice-over",
+            "End": "dry"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "dry": {
+          "Pay": 100,
+          "Say": "Someone drove across this morning with a horse, and he came back as well. - That's Nils, at the next lake. - More than that one can't ask of a road."
+        },
+        "wet": {
+          "Pay": 60,
+          "Say": "In the end we drove along the ugly one, round the bend. My socks were frozen to the runner. Nils said that at least now they knew the way."
+        }
+      }
+    },
+    {
+      "Key": "stockholm-flowers",
+      "Name": "Seven Flowers and Not a Word",
+      "Kind": "rest",
+      "Map": 1992612,
+      "Landform": "meadow on midsummer night",
+      "Hearsay": "It's midsummer night. They're picking flowers tonight, and nobody may say a word till sunrise. If you need anything, ask before.",
+      "Piece": "OVR11603",
+      "Arrive": "- It's almost midnight, and as bright as in an old kitchen. Nils opens his mouth, looks at the people in the meadow, and shuts it again. He's never looked so contented.",
+      "People": [
+        {
+          "Id": "lisa",
+          "Name": "Girl with a Bunch of Flowers",
+          "Model": 3201026,
+          "Page": "lisa"
+        },
+        {
+          "Id": "nabo",
+          "Name": "Man with a Scythe",
+          "Model": 3201033,
+          "Page": "nabo"
+        },
+        {
+          "Id": "other",
+          "Name": "Man with a Rake",
+          "Model": 3201019,
+          "Page": "other"
+        }
+      ],
+      "Things": {
+        "fence": "fence",
+        "meadow": "meadow",
+        "bench": "bench"
+      },
+      "Talk": [
+        {
+          "Id": "lisa",
+          "Who": "lisa",
+          "Says": "- She holds up her bunch and counts on it with one finger: seven flowers, seven kinds. She lays her cheek on her hand and shuts her eyes. Then she points to her heart, and shrugs. One dreams of somebody, it seems. One doesn't know of whom.",
+          "Instead": [
+            {
+              "When": "flower-over",
+              "Says": "- She's got her seven, and she's sitting on the fence with her lips pressed together. Her whole face is saying something."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "- Look at her questioningly. -",
+              "To": "ask",
+              "When": "!flower-over"
+            },
+            {
+              "Text": "- Nod. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "ask",
+          "Who": "lisa",
+          "Says": "- She counts yours. You haven't got any. She looks at you as one looks at somebody without a coat in January. Then she points to the meadow, and over the fence, and puts her finger to her lips."
+        },
+        {
+          "Id": "nabo",
+          "Who": "nabo",
+          "Says": "- He points with his scythe to the fence, and then a yard further on, and then to his own chest. He means that it ought to be there. He's been meaning that for a long time, one can see it from the way the fence looks."
+        },
+        {
+          "Id": "other",
+          "Who": "other",
+          "Says": "- He points to the fence, and a yard back. He means the opposite. Then he sees that the other one is having trouble with the maypole, and he puts down his rake and goes over and holds it."
+        },
+        {
+          "Id": "fence",
+          "Says": "An old fence, all of split wood, crooked and mended. On one side the posts are new, on the other side the rails are. They've both been repairing it for years, each in his own direction."
+        },
+        {
+          "Id": "meadow",
+          "Says": "Daisies, clover, bluebells, buttercups, cranesbill, and something yellow. That makes six. The seventh is growing on the other side of the fence. They always do.",
+          "Instead": [
+            {
+              "When": "flower-over",
+              "Says": "The dew has come. One can see exactly where everybody has been walking."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "- Climb over the fence, and fetch it. -",
+              "To": "seven",
+              "When": "!flower-over"
+            },
+            {
+              "Text": "- Six are enough. -",
+              "To": "six",
+              "When": "!flower-over"
+            }
+          ]
+        },
+        {
+          "Id": "seven",
+          "Says": "You climb over. The man with the scythe holds down the top rail for you, and the man with the rake gives you a hand on the other side. They look at each other over the top of you, and nod. It's quite possible that something has just been settled.",
+          "Do": {
+            "Learn": "flower-over",
+            "Feel": [
+              {
+                "Effect": "ROAD_RESTED",
+                "Why": "from a night in the meadow when nobody said a word"
+              }
+            ],
+            "End": "seven"
+          }
+        },
+        {
+          "Id": "six",
+          "Says": "You sit down with six flowers. After a while somebody lays a seventh in your lap. You turn round, and three people are looking very hard at three different trees.",
+          "Do": {
+            "Learn": "flower-over",
+            "Feel": [
+              {
+                "Effect": "ROAD_RESTED",
+                "Why": "from a night in the meadow when nobody said a word"
+              }
+            ],
+            "End": "seven"
+          }
+        },
+        {
+          "Id": "bench",
+          "Says": "A bench beside the maypole, with a jug on it and cups. Somebody has drawn a face in the dust, with a big mouth, and crossed it out."
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "seven": {
+          "Pay": 100,
+          "Say": "When the sun came up, they were allowed to speak again. The two at the fence cleared their throats. Then they looked at each other, and neither of them began. - Good morning, said Nils. - That was the answer to nothing at all."
+        }
+      }
+    },
+    {
+      "Key": "stockholm-forge-son",
+      "Name": "The Forge Widow's Son",
+      "Kind": "last",
+      "Twist": "the great hammer throws sparks as long as the wheel turns; whoever shuts the sluice first meets a tired man in a quiet forge",
+      "Map": 1992621,
+      "Landform": "hammer forge at night",
+      "Hearsay": "",
+      "Piece": "OVR11601",
+      "Arrive": "It hasn't stopped for four days. - One can hear the hammer from the other side of the lake. - Nobody hammers like that who wants to make something, says Nils. - That was today. I've only just thought of it.",
+      "People": [
+        {
+          "Id": "anna",
+          "Name": "Mistress Anna",
+          "Title": "Forge Owner",
+          "Model": 3201067,
+          "Page": "anna"
+        },
+        {
+          "Id": "joran",
+          "Name": "The Forge Widow's Son",
+          "Model": 3300043,
+          "Page": "joran",
+          "When": "fight=off"
+        },
+        {
+          "Id": "isak",
+          "Name": "Isak",
+          "Title": "Master Smith",
+          "Model": 3201020,
+          "Page": "isak"
+        }
+      ],
+      "Things": {
+        "sluice": "sluice",
+        "heap": "heap"
+      },
+      "Talk": [
+        {
+          "Id": "anna",
+          "Who": "anna",
+          "Says": "I've given Isak the mark. He's stood at that hammer for thirty years. My son can have the house, and the forest, and the boat. - She's got her shawl on the wrong way round. - Now he's locked himself in there with men he's paid, and he's stamping. Everything. With his father's stamp. - Don't kill him. I know what I'm asking.",
+          "Instead": [
+            {
+              "When": "forge-over",
+              "Says": "- She's sitting on the anvil block with her hands in her lap. She's looking at them as if they were somebody else's. - He's asleep, she says."
+            }
+          ]
+        },
+        {
+          "Id": "isak",
+          "Who": "isak",
+          "Says": "- He's an old man with one white eyebrow; the other one has been burnt off. - He won't let the iron get warm enough, he says. - He never had the patience. I showed him. I showed his father as well. - Then he seems to have said something he hadn't meant to, and he goes and looks at the sluice.",
+          "Do": {
+            "Learn": "forge-father"
+          }
+        },
+        {
+          "Id": "sluice",
+          "Says": "The gate that lets the water on to the wheel is a board with a handle, up on the mill race. It's cold, and heavy, and it has been worn quite smooth by one particular hand.",
+          "Instead": [
+            {
+              "When": "forge-still",
+              "Says": "The gate is down. The water goes past the wheel, and the wheel is dripping."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "- Let it down. -",
+              "To": "still",
+              "When": "!forge-still&!forge-over"
+            },
+            {
+              "Text": "- Leave it. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "still",
+          "Says": "You lean on it. The wheel turns once more, and half once more, and then it hangs there. The silence is so sudden that one takes a step back. Inside something falls over, and somebody shouts: Who was that?",
+          "Do": {
+            "Learn": "forge-still",
+            "Set": {
+              "wheel": "still"
+            }
+          }
+        },
+        {
+          "Id": "heap",
+          "Says": "Beside the door there's a heap of bars, all of them with the stamp on them, hammer and crown, some of them five times. You pick one up and drop it. It breaks in two, and each half has a stamp of its own."
+        },
+        {
+          "Id": "joran",
+          "Who": "joran",
+          "Says": "It has to be hot, and then you hit it. - His hands are full of blisters. He's holding a sword that still has the hammer marks on it. - What more is there to it? It's his stamp. It's his hammer. I've got his hands, everybody says so.",
+          "Answers": [
+            {
+              "Text": "Isak showed your father, too.",
+              "To": "father",
+              "When": "forge-father"
+            },
+            {
+              "Text": "Put it down, Joran.",
+              "To": "fight"
+            },
+            {
+              "Text": "- Step back. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "father",
+          "Who": "joran",
+          "Says": "- He stands there quite still. - That's a lie, he says. - It isn't loud. One can hear that he's thought of it himself, some time, at night, and that nobody was to say it.",
+          "Answers": [
+            {
+              "Text": "Put it down, Joran.",
+              "To": "fight"
+            },
+            {
+              "Text": "- Step back. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Who": "joran",
+          "Says": "- He looks at the sword. It isn't even crooked. It's the first one that isn't. - No, he says. - This one is good.",
+          "Do": {
+            "Fight": "forge"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "anna",
+          "Says": "- She takes the stamp out of his hand, one finger after another. - Your father couldn't do it either, she says. - He asked Isak. Every morning, for thirty years, before anyone was up. He was so ashamed. I ought to have told you. - Joran looks at Isak. Isak is looking at the sword. - That's not bad, he says. - The point's cold. But that's not bad.",
+          "Do": {
+            "Learn": "forge-over",
+            "End": "treasure"
+          }
+        }
+      ],
+      "Fights": {
+        "forge": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "spark1",
+              "spark2",
+              "spark3",
+              "spark4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "The hammer! Mind the sparks!",
+            "Says": "The great hammer goes up, and for a moment it stays there."
+          },
+          "Foes": [
+            {
+              "Name": "The Forge Widow's Son",
+              "Kin": "Thief",
+              "Model": 3300043,
+              "Place": "joran",
+              "Boss": true,
+              "Unless": "forge-still"
+            },
+            {
+              "Name": "The Forge Widow's Son",
+              "Kin": "Thief",
+              "Model": 3300043,
+              "Place": "joran",
+              "Boss": true,
+              "Hp": 88,
+              "Unless": "!forge-still"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Hired Hammer Man",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Hired Hammer Man",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "Anna paid us from the chest that had been put by for the funeral feast. Joran gets up at four now. When we drove past, two people were standing at the hammer, and one of them was saying: Wait. Wait. - Now."
+        }
+      }
+    },
+    {
+      "Key": "stockholm-lake-wolf",
+      "Name": "The Lake Wolf",
+      "Kind": "last",
+      "Map": 1992622,
+      "Landform": "frozen lake at dusk, thin ice",
+      "Hearsay": "",
+      "Piece": "OVR11604",
+      "Arrive": "- Out on the ice there's a sledge without a horse. - He doesn't hunt, says Nils. - He lets the lake do it. He runs behind them until they're where he wants them. - He's whispering. - He's lighter than we are. He knows that.",
+      "People": [
+        {
+          "Id": "wolf",
+          "Name": "The Lake Wolf",
+          "Model": 3205138,
+          "Page": "wolf",
+          "When": "fight=off"
+        },
+        {
+          "Id": "sigge",
+          "Name": "Sigge",
+          "Title": "Ice Fisher",
+          "Model": 3201071,
+          "Page": "sigge"
+        }
+      ],
+      "Things": {
+        "sledge": "sledge",
+        "planks": "planks"
+      },
+      "Talk": [
+        {
+          "Id": "sigge",
+          "Who": "sigge",
+          "Says": "Three horses since Christmas, and the parson's dog. - He's got the stool strapped to his back, and an ice pick in each hand. - He sits down over there on the edge, and looks. He looks at me all day. I've started saying good morning. One gets lonely.",
+          "Instead": [
+            {
+              "When": "lake-over",
+              "Says": "- He's sitting at his hole again. Now and then he looks over to the edge. - It's very quiet, he says."
+            }
+          ]
+        },
+        {
+          "Id": "sledge",
+          "Says": "An empty sledge. The traces go straight down into black water, on which there's already a new skin. The tracks round it are as wide as two hands. They go round the hole once, and then sit down."
+        },
+        {
+          "Id": "planks",
+          "Says": "Sigge has laid planks and a ladder on the ice, to get to his hole. They'd reach as far as the wolf's side, too, if one laid them there.",
+          "Instead": [
+            {
+              "When": "lake-planks",
+              "Says": "The planks are lying across the thin place, right up to where he sits. He's watched the whole thing, with his head on one side."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "- Lay them over the thin place. -",
+              "To": "lay",
+              "When": "!lake-planks&!lake-soaked&!lake-over",
+              "Check": {
+                "Skills": [
+                  "SKILL_HALIEUTICS"
+                ]
+              },
+              "Else": "soaked"
+            },
+            {
+              "Text": "- Leave them. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "lay",
+          "Says": "You push them on ahead of you, lying on your stomach. The ice bends. It doesn't break. Now there's a way to him that he hasn't thought of.",
+          "Do": {
+            "Learn": "lake-planks",
+            "Set": {
+              "planks": "far"
+            }
+          }
+        },
+        {
+          "Id": "wolf",
+          "Who": "wolf",
+          "Says": "He's sitting there in the last of the light, grey on grey, as big as a calf. He isn't growling. Between him and you the ice is dark, and quite smooth. He'd like you to come a little closer.",
+          "Answers": [
+            {
+              "Text": "- Go to him, step by step. -",
+              "To": "fight",
+              "When": "!lake-planks"
+            },
+            {
+              "Text": "- Take the planks. -",
+              "To": "plank",
+              "When": "lake-planks"
+            },
+            {
+              "Text": "- Go back the way you came. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Who": "wolf",
+          "Says": "Under your boots a crack runs off, right across the lake, with a noise like a whip. He gets up. This is the part that he likes.",
+          "Do": {
+            "Fight": "lake"
+          }
+        },
+        {
+          "Id": "plank",
+          "Who": "wolf",
+          "Says": "He watches you coming, over the place where nobody comes. For the first time he takes a step backwards. Then he remembers how big he is.",
+          "Do": {
+            "Fight": "calm"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "sigge",
+          "Says": "- Sigge has come over, along the planks. He stands beside him for a while with his cap in his hand. - Good night, he says then. - And after a pause, to you: One does get used to a face.",
+          "Do": {
+            "Learn": "lake-over",
+            "End": "treasure"
+          }
+        },
+        {
+          "Id": "soaked",
+          "Says": "The ladder slides off, and one plank with it, very quietly, into the black water. You're wet to the elbows. The wolf lays his head on the other side.",
+          "Do": {
+            "Learn": "lake-soaked"
+          }
+        }
+      ],
+      "Fights": {
+        "lake": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "ice1",
+              "ice2",
+              "ice3",
+              "ice4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "It's cracking! Off that ice!",
+            "Says": "The lake gives a long, low note, right under your feet."
+          },
+          "Foes": [
+            {
+              "Name": "The Lake Wolf",
+              "Model": 3205138,
+              "Place": "wolf",
+              "Boss": true
+            }
+          ],
+          "More": [
+            {
+              "Name": "Wolf",
+              "Model": 3300034,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Wolf",
+              "Model": 3300058,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        },
+        "calm": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "ice1",
+              "ice2",
+              "ice3",
+              "ice4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "It's cracking! Off that ice!",
+            "Says": "The lake gives a long, low note, right under your feet."
+          },
+          "Foes": [
+            {
+              "Name": "The Lake Wolf",
+              "Model": 3205138,
+              "Place": "wolf",
+              "Boss": true,
+              "Hp": 88
+            }
+          ],
+          "More": [
+            {
+              "Name": "Wolf",
+              "Model": 3300034,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Wolf",
+              "Model": 3300058,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "In spring, when the water was clear, they brought up three sledges. In one of them there was a chest with a year's rent in it. Nobody had said a word about it until then. The squire paid the finders, and asked them to go on not saying one."
+        }
+      }
+    }
+  ]
+}

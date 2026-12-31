@@ -112,11 +112,19 @@ public static partial class GuideTables
         var e = context.Rules.Economy;
         var rows = new List<object?[]>
         {
-            new object?[] { "Warehouse (per character)", $"{e.WarehouseSlots} slots, {Cell(e.WarehouseLoad)} load", $"{Cell(e.WarehouseLoadLot)} more load for {Cell(e.WarehouseLoadLot * e.WarehouseLoadPrice)} silver" },
+            new object?[] { "Warehouse (per character)", $"{e.WarehouseSlots} slots, {Cell(e.WarehouseLoad)} load", $"up to {WarehouseSpace.Most(e)} slots; load at {Cell(e.WarehouseLoadPrice)} silver each" },
             new object?[] { "Account storage (all characters)", $"{e.SharedStorageSlots} slots, {Cell(e.SharedStorageLoad)} load", "fixed" },
             new object?[] { "Bank and purse", $"up to {Cell(e.SilverCap)} silver each", "fixed" },
         };
         return Table(["Storage", "Holds", "Expansion"], rows);
+    }
+
+    /// <summary>The rows of slots a captain adds to his warehouse, and what each costs.</summary>
+    [GuideTable("banking-rows")]
+    private static string BankingRows(Context context, string args)
+    {
+        var e = context.Rules.Economy;
+        return Table(["Row", "Slots in all", "Silver"], e.WarehouseRowPrices.Select((price, i) => new object?[] { i + 1, e.WarehouseSlots + (i + 1) * e.WarehouseRowSlots, price }));
     }
 
     /// <summary>Where the Bank Clerks and Warehouse Managers stand, one row per city.</summary>
@@ -286,10 +294,26 @@ public static partial class GuideTables
             new object?[] { "Tool wear per compose", $"{r.ToolWearPerCompose} durability" },
             new object?[] { "Crafts that need a tool", string.Join(", ", r.ToolSkills.Select(context.Name)) },
             new object?[] { "Skill levels per product level", r.LevelsPerProductLevel },
-            new object?[] { "Fine work bonus", $"up to 1 point per {r.BonusLevelsPerPoint} skill levels above the recipe, at most +{r.BonusMax}" },
+            new object?[] { "Fine work bonus", $"at least +{context.Rules.Economy.FineWork.Least} on every weapon, outfit and hat; more by chance, see Fine work" },
             new object?[] { "Success stunts", string.Join(", ", r.SuccessStunts.Select(p => $"{context.Name(p.Value)} ({context.Name(p.Key)}) +{r.SuccessStuntPercentPerLevel}% per level")) },
         };
         return Table(["Rule", "Value"], rows);
+    }
+
+    /// <summary>Fine work by the crafter's lead over the recipe: chance of more than +1 and the most possible, on a middle weapon of that level.</summary>
+    [GuideTable("crafting-fine-work")]
+    private static string CraftingFineWork(Context context, string args)
+    {
+        FineWorkRules fine = context.Rules.Economy.FineWork;
+        int[] leads = [0, 5, 10, 20, 40];
+        var weapons = RecipeBook.For(context.Settings).All.Where(r => r.Category == "SKILL_FOUNDRY" && Economy.ItemQuality.BonusStat(r.Name) == "AddAT").ToList();
+        var rows = new[] { 1, 10, 30, 50, 70, 100 }.Select(level =>
+        {
+            int[] attacks = [.. weapons.Where(r => Math.Abs(r.SkillLevel - level) <= 3).Select(r => ItemCatalog.Number(r.Name, "AddAT")).Order()];
+            int attack = attacks.Length == 0 ? 0 : attacks[attacks.Length / 2];
+            return new object?[] { level, attack }.Concat(leads.Select(lead => (object?)(level + lead > BasicsSkillCap(context) ? "-" : $"{fine.Chance(level + lead, level)}%, +{fine.Most(attack, level + lead, level)}"))).ToArray();
+        }).ToList();
+        return Table(["Recipe level", "Attack of the piece", .. leads.Select(lead => lead == 0 ? "Your skill the same" : $"{lead} above")], rows);
     }
 
     /// <summary>Per crafting skill: recipes, levels, base success, how many need a drawing, tool.</summary>

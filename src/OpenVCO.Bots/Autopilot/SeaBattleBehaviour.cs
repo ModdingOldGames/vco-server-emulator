@@ -24,7 +24,7 @@ namespace OpenVCO.Bots.Autopilot
         private readonly Func<IEnumerable<SupplyRule>> _rules;
         private readonly Supplies _supplies;
         private int _target, _flee;
-        private double _nextShot, _nextSteer, _hitAt = double.NegativeInfinity, _targetSince, _lastShotAt, _noticeSeen = double.NegativeInfinity, _quietSince;
+        private double _nextShot, _nextSteer, _hitAt = double.NegativeInfinity, _targetSince, _inRangeAt, _lastShotAt, _noticeSeen = double.NegativeInfinity, _quietSince;
         private int _lastHull = -1, _circle = 1, _sunk0, _crew0;
         private float _rangeScale = 1f;
         private (float X, float Z) _anchor;
@@ -201,7 +201,7 @@ namespace OpenVCO.Bots.Autopilot
                 t = Pick(c, own);
                 _target = t?.Id ?? 0;
                 _targetSince = c.Time;
-                _lastShotAt = c.Time;
+                _lastShotAt = _inRangeAt = c.Time;
                 if (t != null) c.Log($"sea battle: target {t.Name} (level {t.Int("Level")}, {Distance(c, t):F0} m)");
             }
             if (t == null)
@@ -215,9 +215,9 @@ namespace OpenVCO.Bots.Autopilot
                 return BehaviourResult.Running;
             }
             _quietSince = c.Time;
-            if (c.Time - _lastShotAt > 60)
+            if (c.Time - Math.Max(_lastShotAt, _inRangeAt) > 60)
             {
-                // no shot for a minute: that ship cannot be caught
+                // a minute out of range: that ship cannot be caught
                 _skip[t.Id] = c.Time + 180;
                 _target = 0;
                 return BehaviourResult.Running;
@@ -244,6 +244,11 @@ namespace OpenVCO.Bots.Autopilot
             }
         }
 
+        /// <summary>How far ahead a course in battle is laid: with the target ahead or abeam far enough to keep her way on; with the
+        /// target on the quarter or astern so near that she slows and swings almost on the spot. Circling at speed, a pirate who
+        /// follows stays on her quarter for minutes, where no gun bears.</summary>
+        private const float Lead = 90f, SwingLead = 12f;
+
         private BehaviourResult Engage(BotContext c, Entity t, int hull)
         {
             int their = HullOf(t);
@@ -254,6 +259,7 @@ namespace OpenVCO.Bots.Autopilot
             (float tx, float tz) = t.PositionAt(GameClient.Now);
             float dx = tx - x0, dz = tz - z0;
             float len = Math.Max(0.1f, (float)Math.Sqrt(dx * dx + dz * dz));
+            if (d <= range) _inRangeAt = c.Time;
             if (c.Time >= _nextSteer)
             {
                 _nextSteer = c.Time + 2.5;
@@ -267,22 +273,31 @@ namespace OpenVCO.Bots.Autopilot
                     case SeaStrategy.Kite: stand = range * 0.85f; closeAt = range * 0.95f; break;
                     case SeaStrategy.Aggressive: stand = range * 0.3f; closeAt = range * 0.45f; break;
                     case SeaStrategy.Boarding: stand = Math.Min(range * 0.3f, _s.BoardReach * 0.5f); closeAt = Math.Min(range * 0.45f, _s.BoardReach * 0.9f); break;
-                    default: stand = range * 0.55f; closeAt = range * 0.8f; break;
+                    default: stand = range * 0.55f; closeAt = range * 0.95f; break;
                 }
                 if (strategy == SeaStrategy.Kite && d < range * 0.55f)
                 {
                     // too close for the kite: open the distance first
                     c.Nav.GoTo(x0 - dx / len * 60f, z0 - dz / len * 60f, 4f);
                 }
-                else if (d > closeAt)
+                else if (d > (strategy == SeaStrategy.Aggressive || strategy == SeaStrategy.Boarding ? closeAt : range * 1.6f))
                 {
                     c.Nav.GoTo(tx - dx / len * stand, tz - dz / len * stand, 4f);
                 }
                 else
                 {
-                    // across the line of sight: the target comes abeam
-                    float px = -dz / len * _circle, pz = dx / len * _circle;
-                    c.Nav.GoTo(x0 + px * 40f, z0 + pz * 40f, 4f);
+                    // across the line of sight: the target comes abeam, on the side she is on already (a ship turns 5 to 10
+                    // degrees a second: the other side would cost her half a minute without a shot). Beyond the distance wanted
+                    // the course leans towards the target, inside it away from it, as far as the guns still bear.
+                    double off = OffTheBow(c.Self, dx, dz);
+                    if (Math.Abs(off) > 15 && Math.Abs(off) < 165) _circle = off > 0 ? 1 : -1;
+                    double half = Math.Max(10, _watch.FireArc * 0.5);
+                    double lean = Math.Max(-1.0, Math.Min(1.0, (d - stand) / Math.Max(1f, closeAt - stand))) * half * 0.6;
+                    // just out of range she closes on a slant instead of turning bow on and back again
+                    if (d > closeAt) lean = Math.Min(80, half * 0.6 + (d - closeAt) / Math.Max(1f, range * 0.3f) * (80 - half * 0.6));
+                    double course = Math.Atan2(dx, dz) - _circle * (90 - lean) * Math.PI / 180;
+                    float lead = Math.Abs(off) > 90 + half * 0.8 && d < range * 1.2f ? SwingLead : Lead;
+                    c.Nav.GoTo(x0 + (float)Math.Sin(course) * lead, z0 + (float)Math.Cos(course) * lead, Math.Min(4f, lead * 0.25f));
                 }
             }
             c.Nav.Update();
@@ -307,11 +322,6 @@ namespace OpenVCO.Bots.Autopilot
                 Broadsides++;
                 _lastShotAt = c.Time;
                 _nextShot = c.Time + 1.2;
-            }
-            else if (d <= range && c.Time - _lastShotAt > 10)
-            {
-                _circle = -_circle; // long without a shot: try circling the other way
-                _lastShotAt = c.Time - 5;
             }
             // Combat repairing below half hull (the shared stunt logic; ramming and boarding stay the captain's strategy above)
             if (hull < 50) BotCombatSkills.Sea(c, new SeaPicture { Target = t, Range = range, Ammunition = false, Mines = false });
@@ -363,11 +373,17 @@ namespace OpenVCO.Bots.Autopilot
             Entity self = c.Self;
             float hx = self.DestX - self.X, hz = self.DestZ - self.Z;
             if (hx * hx + hz * hz < 0.01f) return true;
-            double heading = Math.Atan2(hx, hz) * 180 / Math.PI;
-            double bearing = Math.Atan2(dx, dz) * 180 / Math.PI;
-            double relative = ((bearing - heading) % 360 + 540) % 360 - 180;
             double half = Math.Max(10, _watch.FireArc * 0.5);
-            return Math.Abs(Math.Abs(relative) - 90) <= half;
+            return Math.Abs(Math.Abs(OffTheBow(self, dx, dz)) - 90) <= half;
+        }
+
+        /// <summary>Degrees the target lies off the bow (+ to starboard), the bow being on the leg she sails.</summary>
+        private static double OffTheBow(Entity self, float dx, float dz)
+        {
+            float hx = self.DestX - self.X, hz = self.DestZ - self.Z;
+            double heading = hx * hx + hz * hz < 0.01f ? self.Heading / 10.0 : Math.Atan2(hx, hz) * 180 / Math.PI;
+            double bearing = Math.Atan2(dx, dz) * 180 / Math.PI;
+            return ((bearing - heading) % 360 + 540) % 360 - 180;
         }
 
         private readonly Dictionary<string, double> _stuntReady = new Dictionary<string, double>();

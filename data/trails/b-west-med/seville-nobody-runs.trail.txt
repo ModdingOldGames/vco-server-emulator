@@ -1,0 +1,107 @@
+# seville-nobody-runs
+use ../pieces.txt
+use pieces.txt
+trail 1991707 seville-nobody-runs
+title Bulls, Lying Down
+size 68 68
+seed 7007
+climate mediterranean
+hour 9.2
+haze 0.22
+music 1006_1.ogg
+state fight off|on|won
+state bulls low|up
+hills 0.12 14
+hump -60 44 20 -4
+hump -30 44 20 -4
+hump 0 44 20 -4
+hump 30 44 20 -4
+hump 60 44 20 -4
+hump -80 72 30 -6
+hump -40 72 30 -6
+hump 0 72 30 -6
+hump 40 72 30 -6
+hump 80 72 30 -6
+far 2
+level 0 4 14 soft=6
+layer turf SCENE/mahs027.bmp metres=5
+layer mud SCENE/dlbl011.bmp metres=4 patch=9,0.36
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=9 slope=0.7,1.15 side=yes
+path 2.8 : 5 -52 | 4 -30 | 1 -14 | 0 -5
+set water 0 0 turn=0
+  box SCENE/water.bmp 0 -1.9 0 400 1.2 400 metres=9 tint=0.7,0.78,0.7 block=no
+end
+set f0 -11 -3 turn=78
+  box SCENE/wood_c0.bmp -3.2 -0.4 0 0.12 1.8 0.12 tint=0.6,0.76,0.96
+  box SCENE/wood_c0.bmp -1.07 -0.4 0 0.12 1.8 0.12 tint=0.6,0.76,0.96
+  box SCENE/wood_c0.bmp 1.07 -0.4 0 0.12 1.8 0.12 tint=0.6,0.76,0.96
+  box SCENE/wood_c0.bmp 3.2 -0.4 0 0.12 1.8 0.12 tint=0.6,0.76,0.96
+  box SCENE/wood_c0.bmp 0 0.63 0 6.4 0.08 0.06 tint=0.48,0.74,1.12 block=no
+  box SCENE/wood_c0.bmp 0 1.19 0 6.4 0.08 0.06 tint=0.48,0.74,1.12 block=no
+end
+set f1 -10 -9.6 turn=95
+  box SCENE/wood_c0.bmp -3.2 -0.4 0 0.12 1.8 0.12 tint=0.6,0.76,0.96
+  box SCENE/wood_c0.bmp -1.07 -0.4 0 0.12 1.8 0.12 tint=0.6,0.76,0.96
+  box SCENE/wood_c0.bmp 1.07 -0.4 0 0.12 1.8 0.12 tint=0.6,0.76,0.96
+  box SCENE/wood_c0.bmp 3.2 -0.4 0 0.12 1.8 0.12 tint=0.6,0.76,0.96
+  box SCENE/wood_c0.bmp 0 0.63 0 6.4 0.08 0.06 tint=0.48,0.74,1.12 block=no
+  box SCENE/wood_c0.bmp 0 1.19 0 6.4 0.08 0.06 tint=0.48,0.74,1.12 block=no
+end
+set f2 10.4 -7 turn=82
+  box SCENE/wood_c0.bmp -3.2 -0.4 0 0.12 1.8 0.12 tint=0.6,0.76,0.96
+  box SCENE/wood_c0.bmp -1.07 -0.4 0 0.12 1.8 0.12 tint=0.6,0.76,0.96
+  box SCENE/wood_c0.bmp 1.07 -0.4 0 0.12 1.8 0.12 tint=0.6,0.76,0.96
+  box SCENE/wood_c0.bmp 3.2 -0.4 0 0.12 1.8 0.12 tint=0.6,0.76,0.96
+  box SCENE/wood_c0.bmp 0 0.63 0 6.4 0.08 0.06 tint=0.48,0.74,1.12 block=no
+  box SCENE/wood_c0.bmp 0 1.19 0 6.4 0.08 0.06 tint=0.48,0.74,1.12 block=no
+end
+set f3 11.4 0 turn=100
+  box SCENE/wood_c0.bmp -3.2 -0.4 0 0.12 1.8 0.12 tint=0.6,0.76,0.96
+  box SCENE/wood_c0.bmp -1.07 -0.4 0 0.12 1.8 0.12 tint=0.6,0.76,0.96
+  box SCENE/wood_c0.bmp 1.07 -0.4 0 0.12 1.8 0.12 tint=0.6,0.76,0.96
+  box SCENE/wood_c0.bmp 3.2 -0.4 0 0.12 1.8 0.12 tint=0.6,0.76,0.96
+  box SCENE/wood_c0.bmp 0 0.63 0 6.4 0.08 0.06 tint=0.48,0.74,1.12 block=no
+  box SCENE/wood_c0.bmp 0 1.19 0 6.4 0.08 0.06 tint=0.48,0.74,1.12 block=no
+end
+set ropes -10.6 -3 turn=78
+  lathe SCENE/ays031.bmp -2.7 0.72 0.08 sides=8 block=no metres=0.3 tint=0.95,0.8,0.55 : 0.05 0 | 0.17 0.1 | 0.19 0.3 | 0.1 0.46 | 0 0.48
+  lathe SCENE/ays031.bmp -2.23 0.72 0.08 sides=8 block=no metres=0.3 tint=1.2,1.05,0.72 : 0.05 0 | 0.17 0.1 | 0.19 0.3 | 0.1 0.46 | 0 0.48
+  lathe SCENE/ays031.bmp -1.76 0.72 0.08 sides=8 block=no metres=0.3 tint=1.2,1.05,0.72 : 0.05 0 | 0.17 0.1 | 0.19 0.3 | 0.1 0.46 | 0 0.48
+  lathe SCENE/ays031.bmp -1.29 0.72 0.08 sides=8 block=no metres=0.3 tint=0.95,0.8,0.55 : 0.05 0 | 0.17 0.1 | 0.19 0.3 | 0.1 0.46 | 0 0.48
+  lathe SCENE/ays031.bmp -0.82 0.72 0.08 sides=8 block=no metres=0.3 tint=1.2,1.05,0.72 : 0.05 0 | 0.17 0.1 | 0.19 0.3 | 0.1 0.46 | 0 0.48
+  lathe SCENE/ays031.bmp -0.35 0.72 0.08 sides=8 block=no metres=0.3 tint=1.2,1.05,0.72 : 0.05 0 | 0.17 0.1 | 0.19 0.3 | 0.1 0.46 | 0 0.48
+  lathe SCENE/ays031.bmp 0.12 0.72 0.08 sides=8 block=no metres=0.3 tint=0.95,0.8,0.55 : 0.05 0 | 0.17 0.1 | 0.19 0.3 | 0.1 0.46 | 0 0.48
+  lathe SCENE/ays031.bmp 0.59 0.72 0.08 sides=8 block=no metres=0.3 tint=1.2,1.05,0.72 : 0.05 0 | 0.17 0.1 | 0.19 0.3 | 0.1 0.46 | 0 0.48
+  lathe SCENE/ays031.bmp 1.06 0.72 0.08 sides=8 block=no metres=0.3 tint=1.2,1.05,0.72 : 0.05 0 | 0.17 0.1 | 0.19 0.3 | 0.1 0.46 | 0 0.48
+  lathe SCENE/ays031.bmp 1.53 0.72 0.08 sides=8 block=no metres=0.3 tint=0.95,0.8,0.55 : 0.05 0 | 0.17 0.1 | 0.19 0.3 | 0.1 0.46 | 0 0.48
+  lathe SCENE/ays031.bmp 2 0.72 0.08 sides=8 block=no metres=0.3 tint=1.2,1.05,0.72 : 0.05 0 | 0.17 0.1 | 0.19 0.3 | 0.1 0.46 | 0 0.48
+  lathe SCENE/ays031.bmp 2.47 0.72 0.08 sides=8 block=no metres=0.3 tint=1.2,1.05,0.72 : 0.05 0 | 0.17 0.1 | 0.19 0.3 | 0.1 0.46 | 0 0.48
+end
+set hat -8.4 -4.4 turn=20
+  lathe SCENE/n03S036.bmp 0 0 0 sides=13 rough=0.06 block=no metres=0.4 tint=0.5,0.4,0.33 : 0.3 0 | 0.32 0.03 | 0.15 0.05 | 0.16 0.09 | 0 0.08
+end
+prop elm 6.6 11.6 scale=0.4 turn=10 tint=0.7,0.82,0.55
+scatter 4000553,4000552 70 0 30 16 size=1.2,2 keep=1.4 apart=0.6 block=no tint=1,0.98,0.66
+scatter 4000553,4000552 40 -26 24 10 size=1.2,2 keep=1.4 apart=0.6 block=no tint=1,0.98,0.66
+scatter 4000553,4000552 40 26 24 10 size=1.2,2 keep=1.4 apart=0.6 block=no tint=1,0.98,0.66
+scatter elm 6 0 -10 44 beyond=24 keep=3 apart=8 size=0.5,0.65 tint=0.74,0.5,0.8
+scatter shrub 8 0 -10 40 beyond=20 keep=2.6 apart=3 size=0.3,0.5
+grass 4 2 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=mud,path patch=6,0.66 tint=1.6,1.25,0.62
+grass 3 1.4 frames=0,1,8,10,11 bare=path patch=6,0.35 tint=1.75,1.4,0.7
+place entrance 4 -30 -4
+place packmaster 5.8 -18 -15
+place estrella -8.6 -6.2 75
+place tomas 0 5.4 182
+place bishop 2.6 7.6 205 body=2.3,0.8
+place b2 -6.4 9.6 130 body=2.3,0.8
+place b3 8.4 5 280 body=2.3,0.8
+place perched 6.2 13 200
+place perched2 7.2 12.8 205
+foe foe1 -2.4 5.8 170
+foe foe2 2.2 4 195
+foe foe3 -3.6 3.4 150
+foe foe4 4.6 2.6 215
+foe foe5 -3.4 8 165
+fight 0 2 10
+thing fence -9.2 -1.4 1.2 kind=look

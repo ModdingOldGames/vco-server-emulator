@@ -157,6 +157,7 @@ public sealed partial class ClientSession
         if (AtSea) return new("sea");
         if (ship == null)
             return Character.Fleet!.Count >= Yard.Rules.FleetMax ? new("place", "", Character.Fleet.Count, Yard.Rules.FleetMax) : new("buy");
+        if (place != Character.ActiveShip && UnderWay(ship)) return new("way");
         return place != Character.ActiveShip && !DockedHere(ship) ? new("port") : new("upgrade");
     }
 
@@ -373,12 +374,13 @@ public sealed partial class ClientSession
             "order" => $"The ship of grade {Roman(verdict.Want)} comes first.",
             "missing" => verdict.Missing switch
             {
-                "silver" => $"You need {verdict.Want} silver coins for this ship. You have {verdict.Have}.",
+                "silver" => $"You need {verdict.Want:N0} silver coins for this ship. You have {verdict.Have:N0}.",
                 "timber" or "metal" => Material(verdict.Missing),
                 _ => $"You need {QuestSkillName(NeedsOf(line, grade).Find(need => !need.Met)?.Skill ?? "")} level {verdict.Want} for this ship. You have {verdict.Have}.",
             },
             "place" => "You have no free place in your fleet. The Shipyard Master in the port buys ships.",
             "port" => "Your company ship is in another port. Bring her here first.",
+            "way" => "Your company ship is still under way. Wait until she is in.",
             "sea" => "Your company ship is at sea. Bring her here first.",
             "closed" => "This ship cannot be ordered yet.",
             "own" or "top" or "had" => "You already have this ship.",

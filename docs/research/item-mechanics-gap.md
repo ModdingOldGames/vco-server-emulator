@@ -195,6 +195,8 @@ The ship-stats agent put data in place for six mechanics and flagged one price. 
 - **Character procs and minor stats:** PalsyRate, OnUSShot1Rate, HPReduceRate, AddFightRate, AddWardRatio, BdSkillHap,
   DoubleDamage0, AddDamageScope0, AdjRenewHp/SpSpeed, and the Crystal Shoe move speed. They are in the 0.70 template, but
   we have no period numbers for how they trigger.
+  - Built 2026-12-28 under names of our own, for the finds of the expeditions: critical, damage, reduction, parry and HP / SP
+    recovery of worn gear (docs/buffs.md "Effects of worn gear"). The original articles still do not carry them.
 - **Fishing BaitLevel / FishingScore and AdjBaseSailors.** (AddStallBuyMax/SellMax: built 2026-12-25 for the ten Eloquence outfits.)
 
 ## Later systems (BBO, not 0.70: not added)

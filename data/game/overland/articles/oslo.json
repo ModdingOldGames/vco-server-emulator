@@ -1,0 +1,136 @@
+{
+  "Note": "Articles of the country behind Oslo, all our own (reborn additions, docs/design/expeditions.md 6). Like: the 0.70 article whose values it takes; Set lays ours over them.",
+  "Articles": {
+    "OVR11501": {
+      "Name": "Log-Driver's Axe",
+      "Like": "IDName00000459",
+      "Note": "A long birch handle, black with tar below, and a spike at the back for hooking floating logs. The iron rings rattle when there's timber about.",
+      "Set": {
+        "NeedSkillLevel": 54,
+        "Binding": 1,
+        "AddAT": 111,
+        "AddHitRatio": 30,
+        "AddMaxHP": 300,
+        "AddCritical": 3
+      }
+    },
+    "OVR11502": {
+      "Name": "Mine Guard's Falchion",
+      "Like": "IDName00000412",
+      "Note": "Broad, plain and well kept. A small K has been scratched into the guard, and nobody has polished it out.",
+      "Set": {
+        "NeedSkillLevel": 54,
+        "Binding": 1,
+        "AddAT": 100,
+        "AddMaxHP": 300,
+        "AddReduction": 3
+      }
+    },
+    "OVR11503": {
+      "Name": "Fell Traveller's Coat",
+      "Like": "IDName00000703",
+      "Note": "Two layers of wool, felted by snow, sweat and more snow. It stands up by itself, which is useful if one can't.",
+      "Set": {
+        "NeedSkillLevel": 54,
+        "Binding": 1,
+        "AddDF": 87,
+        "AddDodgeRatio": 31,
+        "AddMaxHP": 265,
+        "AddAT": 11
+      }
+    },
+    "OVR11504": {
+      "Name": "Silver Miner's Hood",
+      "Like": "OVR475",
+      "Note": "Stiff black felt, tall and round, because stones fall on the just and the unjust. In front there's a holder for a small lamp.",
+      "Set": {
+        "NeedSkillLevel": 54,
+        "Binding": 1,
+        "AddDF": 33,
+        "AddMaxHP": 315
+      }
+    },
+    "OVR11505": {
+      "Name": "Recipe: Porridge for Six",
+      "Photo": 190130,
+      "Price": 1650,
+      "Note": "Flour, water, salt, and honey if somebody's got some. One pot, one spoon. The spoon goes round to the left.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11506": {
+      "Name": "Recipe: Tar Burner's Beer",
+      "Photo": 190130,
+      "Price": 1650,
+      "Note": "Beer and honey, warmed on the side the wind isn't blowing from. It takes half a night. So does everything else there.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11510": {
+      "Name": "A Fiddle Peg",
+      "Photo": 191296,
+      "Price": 120,
+      "Note": "Made of plum wood. Turned by a hair's breadth, it's right. It has been right ever since.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11511": {
+      "Name": "A Spoon with a Star",
+      "Photo": 190419,
+      "Price": 60,
+      "Note": "Quite new. Nobody has said who carved it.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11512": {
+      "Name": "Porridge for Six",
+      "Photo": 170211,
+      "Price": 1080,
+      "Heal": 1080,
+      "Note": "Leave the last bit for your neighbour, and don't mention it.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR11513": {
+      "Name": "Tar Burner's Beer",
+      "Photo": 170213,
+      "Price": 1620,
+      "Sp": 324,
+      "Note": "It tastes of smoke. That can't be helped, and nobody has tried.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

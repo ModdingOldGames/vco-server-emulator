@@ -88,7 +88,7 @@ public sealed partial class ClientSession
             // sailors are the Docker's and the Tavern Keeper's (gnnpc001 / gnnpc009, ClientSession.TownServices.cs), the dock the
             // Docker's. The trade window holds the ships for sale on its ship tab.
             (DialogueEntry.Option, ShipyardOption.Buy, "Buy cannons, ammunition and ships"),
-            (DialogueEntry.Option, ShipyardOption.Repair, ShipRepairCost > 0 ? $"Repair hull and sail ({ShipRepairCost} silver)" : "Repair hull and sail"),
+            (DialogueEntry.Option, ShipyardOption.Repair, ShipRepairCost > 0 ? $"Repair hull and sail ({ShipRepairCost:N0} silver)" : "Repair hull and sail"),
             (DialogueEntry.Option, ShipyardOption.Rename, rules.RenamePrice > 0 ? $"Rename the ship ({rules.RenamePrice} gold)" : "Rename the ship"),
             (DialogueEntry.Option, FleetOption.Menu, "Rebuild and refit"),
             (DialogueEntry.Option, FleetOption.Sell, "Sell a ship"),
@@ -517,7 +517,7 @@ public sealed partial class ClientSession
         SetShipHull(ShipHullMax);
         SetShipSail(FleetSailMax);
         RepairShipArms();
-        SystemMessage(cost > 0 ? $"Your ship has been repaired for {cost} silver coins." : "Your ship has been repaired free of charge.");
+        SystemMessage(cost > 0 ? $"Your ship has been repaired for {cost:N0} silver coins." : "Your ship has been repaired free of charge.");
         Save();
         Log.Info(Tag, $"{Name} repairs the ship for {cost}");
     }
@@ -540,7 +540,7 @@ public sealed partial class ClientSession
         if (paid > 0) SetMoney(Money - paid);
         SetShipHull(Math.Max(ShipHull, target));
         if (ShipSail < FleetSailMax / 4) SetShipSail(FleetSailMax / 4);
-        SystemMessage($"You cannot pay a full repair, so the shipyard patched the hull for {paid} silver coins. Have her properly repaired when you can.");
+        SystemMessage($"You cannot pay a full repair, so the shipyard patched the hull for {paid:N0} silver coins. Have her properly repaired when you can.");
         Save();
         Log.Info(Tag, $"{Name} gets an emergency repair for {paid}");
     }

@@ -82,7 +82,7 @@ public sealed partial class ClientSession
                 missing++;
                 continue;
             }
-            if (MoveGear(view, slot, mainHand: !pieces.Any(piece => MayPair(piece, item))) && Bags[ViewId.Equipped].Values.Any(stack => stack.Name == item)) worn++;
+            if (MoveGear(view, slot, hand: pieces.Any(piece => piece != item && MayPair(piece, item)) ? 0 : 1) && Bags[ViewId.Equipped].Values.Any(stack => stack.Name == item)) worn++;
         }
         Log.Info(Tag, $"{Name} wears outfit {suit}: {worn} piece(s), {missing} missing");
         return missing > 0 ? $"Outfit {suit + 1}: {worn} piece(s) put on, {missing} not in your bags." : $"Outfit {suit + 1}: {worn} piece(s) put on.";

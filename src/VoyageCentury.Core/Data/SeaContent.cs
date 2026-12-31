@@ -28,19 +28,30 @@ public sealed class SeaAiRules
     public float SteerSeconds { get; set; } = 1.5f;
     /// <summary>Back home after a broken-off chase, a ship is repaired to full after this many seconds.</summary>
     public int RepairAtHomeSeconds { get; set; } = 20;
-    /// <summary>Turn rate of NPC ships (tenths of a degree per second; players' ships turn at 150-240).</summary>
-    public int TurnRate { get; set; } = 180;
+    /// <summary>Rate of turn of NPC ships by rank (tenths of a degree per second, first entry = rank 1), measured on BBO
+    /// (docs/bbo-sea-1229.md): Armed ships 60 / 60 / 60 / 70 / 70 / 70 at ranks 1-6 and 80 at rank 8, Raiding ships 60 to 100
+    /// at ranks 1-5, named captains (bosses) 90 to 140 at ranks 4-10. Ranks not seen take their neighbour's [estimate].</summary>
+    public List<int> ArmedTurnRates { get; set; } = [60, 60, 60, 70, 70, 70, 70, 80, 80, 80];
+    public List<int> RaidingTurnRates { get; set; } = [60, 70, 80, 90, 100, 100, 100, 100, 100, 100];
+    public List<int> BossTurnRates { get; set; } = [90, 90, 90, 90, 100, 110, 120, 130, 140, 140];
+    /// <summary>Every other ship (merchants, smugglers, navy, defenders): BBO's Smuggling ship and flagships turn at 60-70.</summary>
+    public int TurnRate { get; set; } = 60;
+
+    /// <summary>Rate of turn of a ship with a whole hull (tenths of a degree per second).</summary>
+    public int TurnTenths(SeaNpcDefinition ship)
+    {
+        List<int> rates = ship.Boss ? BossTurnRates : ship.Kind == "Raiding" ? RaidingTurnRates : ship.Kind == "Armed" ? ArmedTurnRates : [];
+        return rates.Count == 0 ? TurnRate : rates[Math.Clamp(ship.Rank - 1, 0, rates.Count - 1)];
+    }
+
     public float RamReach { get; set; } = 12f;
     /// <summary>Open water an NPC ship keeps between her hull and another (SeaWorld.Hulls.cs) [estimate].</summary>
     public float KeepClearDistance { get; set; } = 4f;
     public int RamSeconds { get; set; } = 20;
-    /// <summary>Ram damage: hull per rank level of the rammer x speed factor, recoil a tenth.</summary>
-    public int RamHullPerLevel { get; set; } = 3;
-    /// <summary>Ramming is a charge (SeaWorld.Ram.cs): from RamReach the rammer gathers way at RamChargeSpeedPercent of her
+    /// <summary>Ramming is a charge (SeaWorld.Ram.cs): from RamReach the rammer sails at RamChargeSpeedPercent of her
     /// speed over RamAccelerationSeconds, strikes when her track point is RamContactDistance from the target's and breaks
     /// off after RamChargeSeconds without contact [estimate, as PvpRules].</summary>
-    public int RamChargeSpeedPercent { get; set; } = 160;
-    public int RamTurnPercent { get; set; } = 200;
+    public int RamChargeSpeedPercent { get; set; } = 100;
     public float RamAccelerationSeconds { get; set; } = 0.8f;
     public float RamContactDistance { get; set; } = 7f;
     public float RamChargeSeconds { get; set; } = 10f;
@@ -124,6 +135,9 @@ public sealed class EncounterRules
     /// above the attacks' own 2.5: a group of 1-3 raiders or smugglers used to bring 1.14 raiders a time, one ship comes now, so
     /// no task takes longer than it did [server].</summary>
     public double QuestShipChancePercentPer100Units { get; set; } = 3;
+    /// <summary>Such a ship is sighted at the latest after this long under way in her waters, whatever the dice say (0 = dice only).
+    /// The dice go by distance, and on the world map a ship makes a fraction of the units she makes offshore [server].</summary>
+    public int QuestShipSureSeconds { get; set; } = 600;
     /// <summary>Attackers are never of a higher rank than the captain's ship level (a starter ship counts as 1), whatever the
     /// region's lowest rank and the goods aboard (BBO; owner's decision 2026-12-25).</summary>
     public bool RankCappedByShip { get; set; } = true;
@@ -406,6 +420,23 @@ public sealed class SeaLootDrop
     public int Photo { get; set; }
 }
 
+/// <summary>What the wreck of any pirate ship of a rank can give besides its silver (seacombat.json Finds; DROP-03): round shot
+/// always, now and then other shot, a gun, a figurehead, a plate of armour, a hook or thrower, a kit. Shot and its amounts at
+/// ranks 1-6 as on BBO (202 wrecks, docs/bbo-sea-1229.md); the rest rarer than there, so that what a shop pays for it stays
+/// below the ship's own silver (docs/sea-combat.md section 6).</summary>
+public sealed class SeaFinds
+{
+    public int Rank { get; set; }
+    public int ShotMin { get; set; }
+    public int ShotMax { get; set; }
+    public List<string> Guns { get; set; } = [];
+    public double GunPercent { get; set; }
+    public double FigureheadPercent { get; set; }
+    public double ArmourPercent { get; set; }
+    public double FittingPercent { get; set; }
+    public double KitPercent { get; set; }
+}
+
 /// <summary>seacombat.json: NPC ship AI, encounters, the pirate ladder, battlefield regions, sea instances and loot.</summary>
 public sealed class SeaCombatData
 {
@@ -413,6 +444,12 @@ public sealed class SeaCombatData
     public EncounterRules Encounters { get; set; } = new();
     public List<PirateRank> Ranks { get; set; } = [];
     public List<PirateKind> Kinds { get; set; } = [];
+    public List<SeaFinds> Finds { get; set; } = [];
+    /// <summary>Chances of the other shot of a wreck: armour piercing, canister or chain, a quality kind (BBO: 39 %, 20 % and 7 %
+    /// of 202 wrecks).</summary>
+    public double PiercingPercent { get; set; } = 35;
+    public double CanisterPercent { get; set; } = 15;
+    public double QualityShotPercent { get; set; } = 5;
     public ShipGrade Elite { get; set; } = new() { HullPercent = 200, CannonsPercent = 150, SailorsPercent = 150, GoldPercent = 300, HitBonus = 5, ExperiencePercent = 300 };
     public ShipGrade Boss { get; set; } = new() { HullPercent = 600, CannonsPercent = 200, SailorsPercent = 300, GoldPercent = 1000, HitBonus = 10, ExperiencePercent = 1000 };
     public List<SeaRegion> Regions { get; set; } = [];
@@ -447,6 +484,9 @@ public sealed class SeaCombatData
     public Dictionary<string, List<SeaLootDrop>> Loot { get; set; } = [];
     /// <summary>Chance (percent) that a sunk Raiding or Armed ship yields materials of its level (cloth).</summary>
     public int MaterialPercent { get; set; } = 30;
+    /// <summary>[OpenVCO] Chance (percent) that a named ship whose captain has a drawing gives it up while a task asks for that
+    /// drawing (owner 2026-12-29); without the task it is one of ten to twelve at DrawingDrops.ChancePercent.</summary>
+    public int QuestDrawingPercent { get; set; } = 30;
     /// <summary>Sea Battle experience for a sinking: the ship's hull x this / 100 (elite and boss grades multiply it).</summary>
     public int SinkExperiencePercentOfHull { get; set; } = 50;
     /// <summary>Protecting Flag items (SeaProtect buff, client Suspend.ini/suspend_goods.ini: "will not be robbed by NPC

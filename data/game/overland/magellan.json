@@ -1,0 +1,2504 @@
+{
+  "Key": "magellan",
+  "Name": "The Steppe behind the Huts",
+  "Region": "i",
+  "Level": 108,
+  "Waymaster": {
+    "Name": "Evaristo",
+    "Model": 3201059,
+    "Scene": 1603004,
+    "X": 44,
+    "Y": 5.46,
+    "Z": -10,
+    "Facing": 1800,
+    "Greeting": "I keep the weather book. - He turns a page back, and then another one. - West. West. West, with hail. There are ships out there that have been waiting for five weeks. They need water, wood, something green, and news. For a fee you can go and see what you find.",
+    "Rules": [
+      "The woman over there knows the way. She told us her name, and it isn't for the road. She's going there anyway. You may carry.",
+      "After every stop she'll ask you: on, or back to the huts? What you've earned by then is paid out, whichever you say. When there's a rest, she decides about that.",
+      "If there's a number beside an answer, that's how often it comes off. The rest is up to your hands.",
+      "If nobody's left standing, she brings you back here, and that road is over. I write it down under Weather.",
+      "And the same first mile again teaches you a quarter of what it did, until you've been to the end of a road. After that it all counts again."
+    ]
+  },
+  "Packmaster": {
+    "Name": "The Woman Who Knows the Way",
+    "Model": 3202034,
+    "Greeting": "I'm going there anyway. You may carry. - She's got a long, narrow bundle on her back, and that isn't what she means. - We'll stop when I'm tired. I'm not often tired."
+  },
+  "Pieces": [
+    {
+      "Item": "OVR14601",
+      "Kind": "weapon",
+      "From": "the hollow by the shore, the kelp bay and the beach with the bones"
+    },
+    {
+      "Item": "OVR14602",
+      "Kind": "weapon",
+      "From": "the anchor beach and the camp of the Mutineer"
+    },
+    {
+      "Item": "OVR14603",
+      "Kind": "clothes",
+      "From": "the pole on the hill and the cloak maker's tent"
+    },
+    {
+      "Item": "OVR14604",
+      "Kind": "hat",
+      "From": "the town of the four ships and the engraver's camp"
+    },
+    {
+      "Item": "OVR14605",
+      "Kind": "recipe",
+      "From": "the fire in the canoe and the bay of the birds"
+    },
+    {
+      "Item": "OVR14606",
+      "Kind": "recipe",
+      "From": "the camp of the sick"
+    }
+  ],
+  "Goods": [],
+  "Stops": [
+    {
+      "Key": "magellan-share",
+      "Name": "Whose Shall This Be?",
+      "Kind": "fight",
+      "Twist": "deserters are sharing out their loot by the custom of the sea: one points, and a blindfolded man calls the names; whoever knows the custom answers for him out of the dark",
+      "Map": 1995601,
+      "Landform": "hollow by the shore with a driftwood fire",
+      "Hearsay": "Somebody's lit a fire in a hollow by the shore. A voice is calling out names there, one after another. It sounds like a church.",
+      "Piece": "OVR14602",
+      "Arrive": "- She's stopped, and she's holding one hand flat. - Men, she says. - No boat, no ship, and a great many things. They haven't carried them far. - She sits down with her back to the wind. This part is yours.",
+      "People": [
+        {
+          "Id": "wessel",
+          "Name": "Wessel the Sailmaker",
+          "Title": "Is Lying on His Stomach",
+          "Model": 3205050,
+          "Page": "wessel"
+        },
+        {
+          "Id": "caller",
+          "Name": "The One Who Points",
+          "Title": "Is Being Very Fair",
+          "Model": 3205069,
+          "Page": "caller",
+          "When": "gang=there"
+        },
+        {
+          "Id": "blind",
+          "Name": "The Blindfolded One",
+          "Title": "It's His Big Day",
+          "Model": 3205066,
+          "Page": "blind",
+          "When": "gang=there"
+        }
+      ],
+      "Things": {
+        "heaps": "heaps"
+      },
+      "Talk": [
+        {
+          "Id": "wessel",
+          "Who": "wessel",
+          "Says": "Not so loud. That's my sea chest, and the cook's clock, and the carpenter's ham. They ran from the ship in the night. Now they're sharing it out as one shares meat at sea: one points, and asks whose it shall be. One's blindfolded, and he says a name. So nobody can say that he's been cheated. - He sighs. - I taught them that. The long one's Jochem. He never gets anything.",
+          "Instead": [
+            {
+              "When": "share-over",
+              "Says": "- He's counting his needles, and he's got to the end. - All there, he says. - They'd even wiped them."
+            }
+          ],
+          "Do": {
+            "Learn": "share-custom"
+          }
+        },
+        {
+          "Id": "heaps",
+          "Says": "Four heaps on a sail, as like as four eggs. There's half a ham on each of two of them. On the other two there's one boot each. Somebody's been thinking about this for a long time."
+        },
+        {
+          "Id": "blind",
+          "Who": "blind",
+          "Says": "- He's got a neckcloth tied over his eyes, and his chin in the air. - I can't see a thing, he says proudly. - Ask anybody."
+        },
+        {
+          "Id": "caller",
+          "Who": "caller",
+          "Says": "- He's standing over the first heap, with one finger out, and he hasn't seen you. - Whose shall this be? - The blindfolded man thinks about it. The fire crackles. Behind you it's quite dark. -",
+          "Answers": [
+            {
+              "Text": "- Call out of the dark: Jochem's! -",
+              "To": "jochem",
+              "When": "share-custom"
+            },
+            {
+              "Text": "- Call out of the dark: Wessel's! -",
+              "To": "name",
+              "Check": {
+                "Skills": [
+                  "SKILL_SPEECHCRAFT"
+                ],
+                "Help": [
+                  {
+                    "When": "share-custom",
+                    "Add": 10,
+                    "Say": "you know how it goes"
+                  }
+                ]
+              },
+              "Else": "no"
+            },
+            {
+              "Text": "- Draw. -",
+              "To": "draw"
+            },
+            {
+              "Text": "- Go away quietly. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "jochem",
+          "Who": "caller",
+          "Says": "- Jochem's. And the next one is Jochem's, and the third one, too. After the fourth it's very quiet. - I didn't say that! says the blindfolded man. - It's been said, says Jochem, who's never had so much in his life. - They argue until the fire has burnt down. Then three of them walk off in three directions, and Jochem in a fourth. The heaps stay where they are. One doesn't take what one hasn't been given. -",
+          "Do": {
+            "Learn": "share-over",
+            "Set": {
+              "gang": "gone"
+            },
+            "End": "jochem"
+          }
+        },
+        {
+          "Id": "name",
+          "Who": "caller",
+          "Says": "- Wessel's. - The finger stays in the air. - We haven't got a Wessel. - We've got his chest, says somebody. - They look at the chest. They look into the dark. Then all four take a step back, quite politely, as if the master of the house had come in. -",
+          "Do": {
+            "Learn": "share-over",
+            "Set": {
+              "gang": "gone"
+            },
+            "End": "wessel"
+          }
+        },
+        {
+          "Id": "no",
+          "Who": "caller",
+          "Says": "- The wind blows it to pieces. - Who was that? he says, and picks a burning stick out of the fire. - Blind man, was that you?",
+          "Answers": [
+            {
+              "Text": "- Draw. -",
+              "To": "draw"
+            },
+            {
+              "Text": "- Lie down flat, and crawl back. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "draw",
+          "Who": "caller",
+          "Says": "- He sees you, and points at you. It's still the same finger. - And whose shall that be? - The blindfolded man pulls the cloth off his eyes. - Mine, he says.",
+          "Do": {
+            "Set": {
+              "gang": "gone"
+            },
+            "Fight": "fire"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "wessel",
+          "Says": "- He walks from heap to heap, and puts the two boots side by side. - It was very well done, he says. - It just wasn't theirs.",
+          "Do": {
+            "Learn": "share-over",
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "fire": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "The One Who Points",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "caller"
+            },
+            {
+              "Name": "The Blindfolded One",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "blind",
+              "Level": -1,
+              "Hit": 80
+            }
+          ],
+          "More": [
+            {
+              "Name": "Deserter",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Jochem",
+              "Kin": "Thief",
+              "Model": 3205054,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "jochem": {
+          "Pay": 100,
+          "Say": "One of them came back afterwards, and asked me for his boot. I hadn't got it. I showed him which way the ships are."
+        },
+        "wessel": {
+          "Pay": 100,
+          "Say": "They'll be frightened of that name for a while. He's a small man. It doesn't matter, they've never looked at him."
+        },
+        "won": {
+          "Pay": 100,
+          "Say": "The sailmaker gave me a needle. It's a good one. I didn't ask whose it had been."
+        }
+      }
+    },
+    {
+      "Key": "magellan-anchor",
+      "Name": "The Second-Hand Anchor",
+      "Kind": "fight",
+      "Twist": "a gang cuts ships' cables at night and sells them their own anchors; their own boat is hanging on a rope they've tried their knife on, and they've sold their own anchor as well",
+      "Map": 1995602,
+      "Landform": "shingle beach with a row of anchors",
+      "Hearsay": "There's a beach over there where one can buy anchors. The ships that need one are mostly lying right in front of it.",
+      "Piece": "OVR14601",
+      "Arrive": "- She looks at the row of iron on the shingle, and then at the ship outside, which hasn't got any. Then she looks at the row again. She doesn't say anything. One understands her. -",
+      "People": [
+        {
+          "Id": "mate",
+          "Name": "Mate Hollis",
+          "Title": "Knows That One",
+          "Model": 3205048,
+          "Page": "mate"
+        },
+        {
+          "Id": "dealer",
+          "Name": "The Anchor Dealer",
+          "Title": "Has Just Found Them",
+          "Model": 3205068,
+          "Page": "dealer",
+          "When": "gang=there"
+        },
+        {
+          "Id": "second",
+          "Name": "The One with the Knife",
+          "Title": "Is Whistling",
+          "Model": 3205069,
+          "Page": "second",
+          "When": "gang=there"
+        }
+      ],
+      "Things": {
+        "stumps": "stumps",
+        "rope": "rope"
+      },
+      "Talk": [
+        {
+          "Id": "mate",
+          "Who": "mate",
+          "Says": "The third from the left is ours. I've been sick beside it for two years. Last night it was on the bottom, with our cable on it. This morning it costs eighty in silver. - He breathes out. - They say that they've found it. They knew where to look.",
+          "Instead": [
+            {
+              "When": "anchor-over",
+              "Says": "- He's got one hand on the anchor, as other people have it on a dog. - No, he says. - I'm not letting go of it. Not tonight."
+            }
+          ]
+        },
+        {
+          "Id": "stumps",
+          "Says": "Six anchors, and a yard of cable is still hanging from each ring. A cable that's rubbed through on a rock ends in a beard. These end like a loaf that somebody's sliced."
+        },
+        {
+          "Id": "rope",
+          "Says": "Their boat is lying in the shallows, on a rope tied to a stake. In the middle of the rope there's a cut, quite clean, and more than halfway through. Somebody's got a new knife, and he's tried it on the first rope he saw. There's no anchor in the boat.",
+          "Do": {
+            "Learn": "anchor-rope"
+          }
+        },
+        {
+          "Id": "second",
+          "Who": "second",
+          "Says": "Sharp, he says, and shows you his knife. - One hardly has to press."
+        },
+        {
+          "Id": "dealer",
+          "Who": "dealer",
+          "Says": "Second-hand, but hardly any wear on it. - He pats the iron. - Eighty. A new one would have to come from Europe, and you'd need an anchor while you were waiting for it.",
+          "Answers": [
+            {
+              "Text": "Eighty, but I'll pay on board. Bring it out.",
+              "To": "row",
+              "When": "anchor-rope"
+            },
+            {
+              "Text": "That's been cut. Look at the end.",
+              "To": "cut",
+              "Check": {
+                "Skills": [
+                  "SKILL_SHIPBUILDING"
+                ]
+              },
+              "Else": "no"
+            },
+            {
+              "Text": "- Pay the eighty. -",
+              "To": "pay",
+              "Silver": 80
+            },
+            {
+              "Text": "- Draw. -",
+              "To": "draw"
+            },
+            {
+              "Text": "I'll think about it.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "row",
+          "Who": "dealer",
+          "Says": "- They all get into the boat, because it's heavy, and because none of them would leave the others alone with the silver. Then a gust comes down from the hills. The rope makes a small noise. - They're twenty yards out. They're fifty yards out. - The anchor! shouts the one with the knife. - Do you know what that costs? shouts the dealer. -",
+          "Do": {
+            "Learn": "anchor-over",
+            "Set": {
+              "gang": "gone"
+            },
+            "End": "row"
+          }
+        },
+        {
+          "Id": "cut",
+          "Who": "mate",
+          "Says": "- You hold up one end after another. Six ships, and one rock, with a very straight edge. Outside somebody's lowering a boat, and then a second one. The dealer looks at them. - Take it, he says. - It's been lying in my way.",
+          "Do": {
+            "Learn": "anchor-over",
+            "Set": {
+              "gang": "gone"
+            },
+            "End": "cut"
+          }
+        },
+        {
+          "Id": "no",
+          "Who": "dealer",
+          "Says": "Rocks, he says. - There are some very sharp ones here. - Behind him somebody's stopped whistling.",
+          "Answers": [
+            {
+              "Text": "- Pay the eighty. -",
+              "To": "pay",
+              "Silver": 80
+            },
+            {
+              "Text": "- Draw. -",
+              "To": "draw"
+            },
+            {
+              "Text": "- Step back. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "pay",
+          "Who": "dealer",
+          "Says": "- He counts it twice. - A pleasure, he says. - And mind the ground out there. One loses them so easily.",
+          "Do": {
+            "Learn": "anchor-over",
+            "End": "paid"
+          }
+        },
+        {
+          "Id": "draw",
+          "Who": "dealer",
+          "Says": "- He looks for something to hold on to. An anchor is good for a lot of things, but one can't swing it. - Then he draws, too. -",
+          "Do": {
+            "Set": {
+              "gang": "gone"
+            },
+            "Fight": "beach"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "mate",
+          "Says": "- Hollis sits down on the third from the left. - Now I've got to get it back on board, he says. - I'd forgotten that part.",
+          "Do": {
+            "Learn": "anchor-over",
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "beach": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "The Anchor Dealer",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "dealer"
+            },
+            {
+              "Name": "The One with the Knife",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "second",
+              "Level": -1,
+              "Attack": 110
+            }
+          ],
+          "More": [
+            {
+              "Name": "Man from the Boat",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Man from the Boat",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "row": {
+          "Pay": 100,
+          "Say": "They did throw it out in the end. By then they were beside the ship. She's hanging on it now, and so are they."
+        },
+        "cut": {
+          "Pay": 100,
+          "Say": "Six ships came for six anchors. They were all looking at the ends of their ropes."
+        },
+        "paid": {
+          "Pay": 60,
+          "Say": "It was only one night until the next one. They'll be sitting there again, and it'll be the third from the left."
+        },
+        "won": {
+          "Pay": 100,
+          "Say": "It took nine men to carry it down. I went ahead, and moved a stone out of the way."
+        }
+      }
+    },
+    {
+      "Key": "magellan-kelp",
+      "Name": "The Brown Meadow",
+      "Kind": "fight",
+      "Twist": "the robbers follow by boat; whoever has watched the shell gatherer knows where the kelp holds a boat, and those who wade ashore come one by one",
+      "Map": 1995603,
+      "Landform": "shore path beside a bay full of kelp",
+      "Hearsay": "There's a path along a bay. The water is brown there, and it doesn't move like water. A boat has been going up and down behind it since the morning.",
+      "Piece": "OVR14602",
+      "Arrive": "- She points with her chin. Out there a boat is rowing, just as fast as you're walking. When you stop, it stops as well. - They've been doing that since the last bend, she says. - They think we haven't noticed.",
+      "People": [
+        {
+          "Id": "gatherer",
+          "Name": "The Shell Gatherer",
+          "Title": "Is Up to Her Knees in the Sea",
+          "Model": 3202026,
+          "Page": "gatherer"
+        },
+        {
+          "Id": "leader",
+          "Name": "The Man in the Bows",
+          "Title": "Is Shouting",
+          "Model": 3205067,
+          "Page": "leader",
+          "When": "boat=out"
+        }
+      ],
+      "Things": {
+        "kelp": "kelp",
+        "canoe": "canoe"
+      },
+      "Talk": [
+        {
+          "Id": "gatherer",
+          "Who": "gatherer",
+          "Says": "- She doesn't know your words, and she doesn't need them. She points to the brown water, and draws a wide curve in the air. Then she points to the boat, draws a straight line, and lets it stop, very suddenly. She laughs without a sound, and goes on picking limpets off the stones. -",
+          "Instead": [
+            {
+              "When": "kelp-over",
+              "Says": "- She's paddling along the edge of the meadow. Now and then she bends down, and takes something out of the water. She holds up a hat, looks at it, and puts it on. -"
+            }
+          ],
+          "Do": {
+            "Learn": "kelp-round"
+          }
+        },
+        {
+          "Id": "kelp",
+          "Says": "Leaves as long as a mast are lying on the water, one on top of the other, all combed the same way by the tide. They grow up from the bottom on stalks as thick as a thumb. A gull is walking about on them."
+        },
+        {
+          "Id": "canoe",
+          "Says": "A canoe made of bark, sewn together, and as light as a basket. There's not one brown leaf on her paddle."
+        },
+        {
+          "Id": "leader",
+          "Who": "leader",
+          "Says": "- He's standing up in the boat, with his hands to his mouth. - You there! Wait! You're being robbed! - One has to give him that he's polite about it. He just hasn't found out yet how to get to you. -",
+          "Answers": [
+            {
+              "Text": "Come straight in! It's shortest here!",
+              "To": "straight",
+              "When": "kelp-round"
+            },
+            {
+              "Text": "There's a channel! Left of the gull!",
+              "To": "gull",
+              "Check": {
+                "Skills": [
+                  "SKILL_NAVIGATE"
+                ]
+              },
+              "Else": "no"
+            },
+            {
+              "Text": "- Wait for them on the beach. -",
+              "To": "wait"
+            },
+            {
+              "Text": "- Walk on. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "straight",
+          "Who": "leader",
+          "Says": "- They row as if there were a prize for it. Then the oars go in, and don't come out again. The boat turns round once, and stands still. Somebody's pulling, and somebody else is pulling against him. The man in the bows has got a leaf round his neck. - How did you mean that, straight in? he shouts.",
+          "Do": {
+            "Learn": "kelp-over",
+            "Set": {
+              "boat": "stuck"
+            },
+            "End": "stuck"
+          }
+        },
+        {
+          "Id": "gull",
+          "Who": "leader",
+          "Says": "- He steers for the gull. It looks at him for a while, and walks a little to the right. He corrects his course. By the time they notice that a gull isn't a sea mark, they're standing in the middle of the meadow, and it's settled on their mast. -",
+          "Do": {
+            "Learn": "kelp-over",
+            "Set": {
+              "boat": "stuck"
+            },
+            "End": "stuck"
+          }
+        },
+        {
+          "Id": "no",
+          "Who": "leader",
+          "Says": "- He looks at the water on the left, and he looks at you. - There isn't one, he shouts. - But thank you. We'll walk. - They're climbing over the side.",
+          "Answers": [
+            {
+              "Text": "- Wait for them. -",
+              "To": "wait"
+            },
+            {
+              "Text": "- Go on, and quickly. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "wait",
+          "Who": "leader",
+          "Says": "- The boat gets as far as the brown water, and no further. So they jump. It takes them a long time. The first one is standing in front of you, wet up to his ears, and all by himself. He turns round to look for the others. - One moment, he says.",
+          "Do": {
+            "Set": {
+              "boat": "stuck"
+            },
+            "Fight": "shore"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "gatherer",
+          "Says": "- She's looked on, with her basket on her hip. She gives each of them a limpet, as one does with children who've fallen into the water. Then she points to the boat, and to herself, and raises her eyebrows. Nobody objects. -",
+          "Do": {
+            "Learn": "kelp-over",
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "shore": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "The Wet One",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe0",
+              "Attack": 80
+            }
+          ],
+          "More": [
+            {
+              "Name": "The Next One",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "The Last One",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "foe2",
+              "Level": -1,
+              "Attack": 80
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "stuck": {
+          "Pay": 100,
+          "Say": "They threw everything overboard, to get lighter. When the tide lifted them, they'd nothing left but the oars. She'd been round the edge, and collected it."
+        },
+        "won": {
+          "Pay": 100,
+          "Say": "She kept the boat. She said it's too heavy, and one can't see where one's going in it. It burns well."
+        }
+      }
+    },
+    {
+      "Key": "magellan-bread",
+      "Name": "Short Allowance",
+      "Kind": "fight",
+      "Map": 1995604,
+      "Landform": "camp of the sick in the lee of a hill",
+      "Hearsay": "A ship has put its sick ashore over there. Her bread has gone bad, they say. I've seen the gulls. They don't believe it.",
+      "Piece": "OVR14606",
+      "Arrive": "- She stops beside the man who's lying nearest, and looks at his hands, and at his mouth. Then she goes away, without a word, to where something green is growing between the stones. -",
+      "People": [
+        {
+          "Id": "boy",
+          "Name": "Ship's Boy",
+          "Title": "Isn't Allowed to Talk to You",
+          "Model": 3205003,
+          "Page": "boy"
+        },
+        {
+          "Id": "steward",
+          "Name": "The Steward",
+          "Title": "Has Got a Book",
+          "Model": 3205049,
+          "Page": "steward",
+          "When": "gang=there"
+        }
+      ],
+      "Things": {
+        "cask": "cask",
+        "book": "book"
+      },
+      "Talk": [
+        {
+          "Id": "boy",
+          "Who": "boy",
+          "Says": "He's had all the bread written off, nine casks. Weevils, it says in the log. Now it's here, and they can buy it from him, with their wages. Jonas signed for three weeks' pay, for two biscuits. - He looks at the sail that they're lying under. - Jonas doesn't sign any more.",
+          "Instead": [
+            {
+              "When": "bread-over",
+              "Says": "- He's going from one to the next with a bucket of water and a basket. He breaks each biscuit into small pieces first. Nobody had to tell him that. -"
+            }
+          ]
+        },
+        {
+          "Id": "cask",
+          "Says": "Somebody's painted a cross on the lid, for spoilt. Below it the bread is lying in rows, pale and dry. You break a biscuit in half, and knock it on the rim. Nothing falls out.",
+          "Do": {
+            "Learn": "bread-good"
+          }
+        },
+        {
+          "Id": "book",
+          "Says": "Names, and after each name a number of weeks. The names are in many different hands, and they get shakier towards the bottom. After some of them it says: settled. There are as many stones on the hill."
+        },
+        {
+          "Id": "steward",
+          "Who": "steward",
+          "Says": "Spoilt goods, he says. - By rights it ought to go into the sea. I'm being kind to them. - A pistol is lying on his book, just as somebody else would put a stone there, because of the wind.",
+          "Answers": [
+            {
+              "Text": "- Take a biscuit, and eat it where they can all see. -",
+              "To": "eat",
+              "When": "bread-good"
+            },
+            {
+              "Text": "- Buy all of it. -",
+              "To": "pay",
+              "Silver": 150
+            },
+            {
+              "Text": "Those people need bread, not a book.",
+              "To": "tell",
+              "Check": {
+                "Skills": [
+                  "SKILL_LEECHCRAFT"
+                ],
+                "Help": [
+                  {
+                    "When": "bread-good",
+                    "Add": 10,
+                    "Say": "you've tried the bread"
+                  }
+                ]
+              },
+              "Else": "no"
+            },
+            {
+              "Text": "- Draw. -",
+              "To": "draw"
+            },
+            {
+              "Text": "- Say nothing, and go. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "eat",
+          "Who": "steward",
+          "Says": "- It cracks. They hear it under the sail. One of them sits up, and then another. Those who can stand get to their feet. They've got sticks to walk with. - It's spoilt, says the steward. - Nobody answers. They're coming slowly, because they can't come any faster. He looks at the pistol. It's got one ball in it. - Then he puts it down.",
+          "Do": {
+            "Learn": "bread-over",
+            "Set": {
+              "gang": "gone"
+            },
+            "End": "eat"
+          }
+        },
+        {
+          "Id": "tell",
+          "Who": "steward",
+          "Says": "- You go from one to the next, and you say aloud what each of them has, and how long he's still got. You don't raise your voice. The steward is looking at his book. At the fourth he shuts it. - I only wrote it down, he says. - And he pushes the first cask over to the boy with his foot.",
+          "Do": {
+            "Learn": "bread-over",
+            "Set": {
+              "gang": "gone"
+            },
+            "End": "eat"
+          }
+        },
+        {
+          "Id": "no",
+          "Who": "steward",
+          "Says": "I didn't make them ill, he says. - And his hand is lying on the pistol now.",
+          "Answers": [
+            {
+              "Text": "- Buy all of it. -",
+              "To": "pay",
+              "Silver": 150
+            },
+            {
+              "Text": "- Draw. -",
+              "To": "draw"
+            },
+            {
+              "Text": "- Go. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "pay",
+          "Who": "steward",
+          "Says": "- He counts it, and gives you a receipt. The boy has the first cask open before he's signed it. -",
+          "Do": {
+            "Learn": "bread-over",
+            "End": "paid"
+          }
+        },
+        {
+          "Id": "draw",
+          "Who": "steward",
+          "Says": "- He takes the pistol off the book. The wind begins to turn the pages. -",
+          "Do": {
+            "Set": {
+              "gang": "gone"
+            },
+            "Fight": "camp"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "boy",
+          "Says": "- He's holding the book, and doesn't know where to put it. One of the sick men stretches out his hand. He tears out his page first, and then all the others, and they go into the fire under the kettle. -",
+          "Do": {
+            "Learn": "bread-over",
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "camp": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "The Steward",
+              "Kin": "Pirate Sharp Shooter",
+              "Model": 3205049,
+              "Place": "steward",
+              "Shoots": true
+            },
+            {
+              "Name": "His Helper",
+              "Kin": "Thief",
+              "Model": 3205054,
+              "Place": "foe1",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "His Helper",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe2",
+              "Level": -1
+            },
+            {
+              "Name": "His Helper",
+              "Kin": "Thief",
+              "Model": 3205050,
+              "Place": "foe3",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "eat": {
+          "Pay": 100,
+          "Say": "I put leaves in front of them. They looked at me as if I'd brought them grass. So I ate some first. Then they ate."
+        },
+        "paid": {
+          "Pay": 60,
+          "Say": "They've got bread now. He's got a book with an empty page in it. I put leaves beside the bread."
+        },
+        "won": {
+          "Pay": 100,
+          "Say": "There's a tree with bark that bites the tongue. I boiled some for them. They made faces. That's how one knows that they'll live."
+        }
+      },
+      "Mood": "serious",
+      "NotNextTo": [
+        "magellan-wind"
+      ]
+    },
+    {
+      "Key": "magellan-pole",
+      "Name": "Somebody Has Lost This",
+      "Kind": "people",
+      "OnlyHere": "In 1670 an English captain set up a pole with a white cloth on a hill at Port Desire, and left beads, a looking-glass, a knife, a hook and a hatchet as an invitation to the people of the country; nobody took any of it (Narborough, 1694). At the same harbour the crew found a model of their ship made of rushes and painted red (Wood, 1694)",
+      "Map": 1995605,
+      "Landform": "bare hill with a pole and gifts on it",
+      "Hearsay": "An officer is lying behind a hill over there. He's been lying there for twelve days, and he's looking through a telescope at his own shirt.",
+      "Piece": "OVR14603",
+      "Arrive": "- On the hill there's a pole with a white cloth on it. She looks at it for a while. Then she looks at the man who's lying in the grass, and thinks that nobody can see him. - Ask him what he's lost, she says.",
+      "People": [
+        {
+          "Id": "officer",
+          "Name": "Lieutenant Penrose",
+          "Title": "Can't Be Seen",
+          "Model": 3201045,
+          "Page": "officer"
+        },
+        {
+          "Id": "keeper",
+          "Name": "The Man at the Pole",
+          "Title": "Is Looking After It",
+          "Model": 3202023,
+          "Page": "keeper"
+        }
+      ],
+      "Things": {
+        "gifts": "gifts",
+        "ship": "ship"
+      },
+      "Talk": [
+        {
+          "Id": "officer",
+          "Who": "officer",
+          "Says": "Get down! You'll frighten them. - He gives you the telescope. - A knife, a hatchet, a looking-glass, beads. All as my orders say: hang it up, withdraw, win them over. Twelve days! They come every morning, they look at it, and they don't take a thing. Now they've even put a hedge round it. What do they want?",
+          "Instead": [
+            {
+              "When": "pole-over",
+              "Says": "- He's got the white cloth round his neck, and a cloak round his shoulders. - One simply has to hand it over, he says, as if he'd just invented that. -"
+            }
+          ],
+          "Do": {
+            "Learn": "pole-gifts"
+          },
+          "Answers": [
+            {
+              "Text": "They think you've lost it. Go and fetch it.",
+              "To": "fetch",
+              "When": "pole-keeper"
+            },
+            {
+              "Text": "Go over there yourself. Just walk.",
+              "To": "fetch",
+              "Check": {
+                "Skills": [
+                  "SKILL_SPEECHCRAFT"
+                ],
+                "Help": [
+                  {
+                    "When": "pole-ship",
+                    "Add": 10,
+                    "Say": "you've seen the little ship"
+                  }
+                ]
+              },
+              "Else": "no"
+            },
+            {
+              "Text": "- Give him back the telescope. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "gifts",
+          "Says": "Everything's there. Somebody's put a piece of hide over the beads, because of the rain. The looking-glass has been turned round, so that the birds don't fly into it. The knife has been greased."
+        },
+        {
+          "Id": "ship",
+          "Says": "A ship as long as your arm, made of rushes, with three masts and everything that belongs on them. It's painted red. It's standing where one would see it from the water. So whoever's looking for his things knows that he's in the right place.",
+          "Do": {
+            "Learn": "pole-ship"
+          }
+        },
+        {
+          "Id": "keeper",
+          "Who": "keeper",
+          "Says": "- He gets up, and steps aside, so that you can see that nothing's missing. He points to each thing, and then he says something. The woman hears him out. - He's asking if you've met somebody who's cold, she says. - He's lost his shirt as well.",
+          "Instead": [
+            {
+              "When": "pole-over",
+              "Says": "- He's sitting by the hedge, and cutting a strip of hide with the new knife. The little ship is standing beside him. He's giving it one more rope. -"
+            }
+          ],
+          "Do": {
+            "Learn": "pole-keeper"
+          },
+          "Answers": [
+            {
+              "Text": "- Point to the man in the grass. -",
+              "To": "fetch",
+              "When": "pole-gifts"
+            },
+            {
+              "Text": "- Nod, and take it all. -",
+              "To": "take"
+            },
+            {
+              "Text": "- Shake your head. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "no",
+          "Who": "officer",
+          "Says": "Walk over there? he says. - There's nothing about that in my orders."
+        },
+        {
+          "Id": "fetch",
+          "Who": "keeper",
+          "Says": "- The lieutenant is standing in front of him, red up to his ears. The man puts the knife into his hand, and the hatchet, and the looking-glass, and each time he waits until the lieutenant has nodded. At the end he ties the white cloth round his neck, against the wind. - So, says the woman. - Now you can give him something.",
+          "Do": {
+            "Learn": "pole-over",
+            "Set": {
+              "gifts": "gone"
+            },
+            "End": "given"
+          }
+        },
+        {
+          "Id": "take",
+          "Who": "keeper",
+          "Says": "- He gives you everything, piece by piece, and is clearly glad to have it off his hands. Then he tells you something, for quite a long time, and shakes his head over it. - That one should look after one's things, says the woman. - Behind the hill somebody's groaning. -",
+          "Do": {
+            "Learn": "pole-over",
+            "Set": {
+              "gifts": "gone"
+            },
+            "End": "taken"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "given": {
+          "Pay": 100,
+          "Say": "He gave him the knife. The other one took off his cloak, and gave him that. The lieutenant thinks that he's made a good bargain with a knife. So he has."
+        },
+        "taken": {
+          "Pay": 60,
+          "Say": "You've put it all back into his boat. I saw it. He'll hang it up again tomorrow, and they'll have to begin again from the beginning."
+        }
+      }
+    },
+    {
+      "Key": "magellan-cloak",
+      "Name": "The Fur Goes Inside",
+      "Kind": "people",
+      "Map": 1995606,
+      "Landform": "hide tent on the open steppe",
+      "Hearsay": "There's a tent out there where somebody's sewing cloaks. A merchant has come to buy some. They've been standing face to face since noon, and each of them is sorry for the other one.",
+      "Piece": "OVR14603",
+      "Arrive": "- She goes straight up to the tent, and takes the long bundle off her back. The two women put it between them. One of them counts something along it with her finger. It isn't about you. -",
+      "People": [
+        {
+          "Id": "maker",
+          "Name": "The Cloak Maker",
+          "Title": "Is Looking at His Coat",
+          "Model": 3202025,
+          "Page": "maker"
+        },
+        {
+          "Id": "pell",
+          "Name": "Mr Pell",
+          "Title": "Is Looking at Her Cloak",
+          "Model": 3201064,
+          "Page": "pell"
+        }
+      ],
+      "Things": {
+        "cloak": "cloak",
+        "coat": "coat"
+      },
+      "Talk": [
+        {
+          "Id": "pell",
+          "Who": "pell",
+          "Says": "Beautiful skins, and she wears them inside out! - He strokes his own collar. - Beaver. The fur goes outside, so that one can see what it cost. I'd take forty, but she'd have to turn them round. I've told her so. I've told her loudly.",
+          "Instead": [
+            {
+              "When": "cloak-over",
+              "Says": "- He's pulled the cloak up to his ears, and there's not much of him left to be seen. - One can't see what it costs, he says from inside. - But one notices."
+            }
+          ],
+          "Do": {
+            "Learn": "cloak-pell"
+          }
+        },
+        {
+          "Id": "maker",
+          "Who": "maker",
+          "Says": "- She walks round Mr Pell once, and lifts the tail of his coat. Then she says something, and the woman says it after her, only shorter. - He's got it on the wrong way round. Has he nobody at home who tells him?",
+          "Instead": [
+            {
+              "When": "cloak-over",
+              "Says": "- She's got her needle in her mouth, and she's holding the beaver coat up against the light, by one sleeve. She's turned it round. - Now it's a coat, says the woman."
+            }
+          ],
+          "Do": {
+            "Learn": "cloak-maker"
+          }
+        },
+        {
+          "Id": "cloak",
+          "Says": "The skins of thirteen young guanacos. The outside is painted, with rows of small lines and crosses in ochre, black and white. You look for a seam, and find it only with your fingernail. You hold your hand behind it, against the wind. There's no wind there.",
+          "Do": {
+            "Learn": "cloak-wind"
+          }
+        },
+        {
+          "Id": "coat",
+          "Says": "London cloth, and beaver round the collar and the cuffs. The fur is wet, and it's lying flat on the side the wind comes from. Mr Pell is trembling a little. He does it with dignity."
+        },
+        {
+          "Id": "pack",
+          "Who": "pack",
+          "Says": "- She's put the bundle on her back again. It looks just as it did before. - You talk to him, she says. - She's got work to do.",
+          "Answers": [
+            {
+              "Text": "Mr Pell, change coats. For one pipe.",
+              "To": "pipe",
+              "When": "cloak-pell&cloak-wind"
+            },
+            {
+              "Text": "- Turn his coat round, and hold it out to him. -",
+              "To": "turn",
+              "Check": {
+                "Skills": [
+                  "SKILL_HAND"
+                ],
+                "Help": [
+                  {
+                    "When": "cloak-maker",
+                    "Add": 10,
+                    "Say": "you know how she sees it"
+                  }
+                ]
+              },
+              "Else": "no"
+            },
+            {
+              "Text": "Then everybody stays as he is.",
+              "To": "stay"
+            }
+          ]
+        },
+        {
+          "Id": "pipe",
+          "Who": "pell",
+          "Says": "- He's only doing it so as not to be rude, he says. He gets into the cloak, and lights his pipe. Halfway through he's stopped talking. Then he goes and stands in the wind, and turns round slowly. - And the painting? he asks. - That's for the others, says the woman. The fur is for you.",
+          "Do": {
+            "Learn": "cloak-over",
+            "Set": {
+              "coat": "changed"
+            },
+            "Feel": [
+              {
+                "Effect": "ROAD_WARM",
+                "Why": "from a cloak with the fur inside"
+              }
+            ],
+            "End": "pipe"
+          }
+        },
+        {
+          "Id": "turn",
+          "Who": "pell",
+          "Says": "- You turn the sleeves, and there it is, with the lining outside, all in green silk. The cloak maker claps her hands once. Mr Pell gets in, and is silent for a while. - My tailor, he says then, has been cheating me for years.",
+          "Do": {
+            "Learn": "cloak-over",
+            "End": "turn"
+          }
+        },
+        {
+          "Id": "no",
+          "Who": "pell",
+          "Says": "- You've turned one sleeve, and now one is right and one is left, and neither of them knows it. - Give it here, says Mr Pell. -",
+          "Answers": [
+            {
+              "Text": "Then change with her. For one pipe.",
+              "To": "pipe",
+              "When": "cloak-wind"
+            },
+            {
+              "Text": "- Leave it as it is. -",
+              "To": "stay"
+            }
+          ]
+        },
+        {
+          "Id": "stay",
+          "Who": "maker",
+          "Says": "- They bow to each other. He goes off with his collar up, into the wind. She looks after him. - He'll come again, says the woman. - It gets colder.",
+          "Do": {
+            "Learn": "cloak-over",
+            "End": "stay"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "pipe": {
+          "Pay": 100,
+          "Say": "He took one, not forty. He says he'll have to explain it to the others first. That can take a few years."
+        },
+        "turn": {
+          "Pay": 100,
+          "Say": "He's walking about at the huts with the green silk outside. People ask what it cost. He's happy."
+        },
+        "stay": {
+          "Pay": 60,
+          "Say": "She'd have made him one. She'd already begun to look at how wide he is."
+        }
+      }
+    },
+    {
+      "Key": "magellan-giants",
+      "Name": "How Tall Would You Like Him?",
+      "Kind": "people",
+      "Map": 1995607,
+      "Landform": "draughtsman's camp on the steppe",
+      "Hearsay": "A man with an easel is sitting out there. It's his third sheet that the wind has taken today. The other one, who's standing for him, fetches them back every time.",
+      "Piece": "OVR14604",
+      "Arrive": "- She says a word to the man who's standing there, and he says two to her. She sits down beside his dog, and scratches it behind the ears. - He's been standing since the morning, she says. - He wants to know when it's the dog's turn.",
+      "People": [
+        {
+          "Id": "maarten",
+          "Name": "Maarten the Engraver",
+          "Title": "Has Got an Order",
+          "Model": 3201063,
+          "Page": "maarten"
+        },
+        {
+          "Id": "sitter",
+          "Name": "The Man Who's Standing",
+          "Title": "Has a Dog",
+          "Model": 3202042,
+          "Page": "sitter"
+        },
+        {
+          "Id": "dog",
+          "Name": "The Dog",
+          "Title": "Is Waiting for Its Turn",
+          "Model": 3324131,
+          "Page": "dog"
+        }
+      ],
+      "Things": {
+        "sheet": "sheet",
+        "letter": "letter"
+      },
+      "Talk": [
+        {
+          "Id": "maarten",
+          "Who": "maarten",
+          "Says": "Giants! It's all ordered, and half of it is paid for. Twice as tall as a sailor, it says in every book. And now I'm here, and I hold up my pencil, and measure. He's as tall as you are.",
+          "Instead": [
+            {
+              "When": "giants-over",
+              "Says": "- He's drawing a paw. - Nobody's ordered this, he says. - Please don't disturb me."
+            }
+          ]
+        },
+        {
+          "Id": "letter",
+          "Says": "A letter from a bookseller. We need the giants by spring. If they turn out to be smaller, we ask you to draw them from nearer by. Below that, in the same hand: The dogs, too, if there are any. Large."
+        },
+        {
+          "Id": "sheet",
+          "Says": "A man in a cloak, with all his folds, and with tired feet. It's a good picture. Beside him there's a thin line for the sailor who's still to come. It ends at his knee.",
+          "Do": {
+            "Learn": "giants-line"
+          }
+        },
+        {
+          "Id": "sitter",
+          "Who": "sitter",
+          "Says": "- He looks at the line on the sheet, down by his knee, and measures it off on his own leg. He looks at the man with the pencil. Then he says something. - Why does he want to be so small? asks the woman.",
+          "Instead": [
+            {
+              "When": "giants-over",
+              "Says": "- He's sitting in the grass, and holding the dog's head, so that it's looking to the left. He's very strict about it. -"
+            }
+          ],
+          "Do": {
+            "Learn": "giants-small"
+          },
+          "Answers": [
+            {
+              "Text": "- Look round for the draughtsman. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "pack",
+          "Who": "pack",
+          "Says": "He'll go on standing, she says. - But then it's the dog's turn.",
+          "Answers": [
+            {
+              "Text": "Maarten, draw yourself beside him. Small.",
+              "To": "small",
+              "When": "giants-small"
+            },
+            {
+              "Text": "Put him in front, and me a long way back.",
+              "To": "far",
+              "Check": {
+                "Skills": [
+                  "SKILL_SHOT"
+                ],
+                "Help": [
+                  {
+                    "When": "giants-line",
+                    "Add": 10,
+                    "Say": "you've seen how the sheet is laid out"
+                  }
+                ]
+              },
+              "Else": "no"
+            },
+            {
+              "Text": "Draw what's standing there.",
+              "To": "true"
+            },
+            {
+              "Text": "- Say nothing. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "dog",
+          "Who": "dog",
+          "Says": "It's lying in the grass, and hasn't taken its eyes off the pencil since this morning."
+        },
+        {
+          "Id": "small",
+          "Who": "maarten",
+          "Says": "- He looks at his order. He looks at the thin line. - I was told how tall he has to be, he says slowly. - Nobody's said how tall I am. - It takes him an hour. At the end there's a man of the usual size on the sheet, and beside him a very small draughtsman, with a very small pencil.",
+          "Do": {
+            "Learn": "giants-over",
+            "Set": {
+              "sheet": "done"
+            },
+            "Feel": [
+              {
+                "Effect": "ROAD_BOLD",
+                "Why": "from the smallest draughtsman in the world"
+              }
+            ],
+            "End": "small"
+          }
+        },
+        {
+          "Id": "far",
+          "Who": "maarten",
+          "Says": "- The man takes three steps forward, and you take sixty back. - Further! shouts Maarten. - Now you fit under his arm! - Not one line of it is a lie. It's only that nobody will ask where you were standing.",
+          "Do": {
+            "Learn": "giants-over",
+            "Set": {
+              "sheet": "done"
+            },
+            "End": "far"
+          }
+        },
+        {
+          "Id": "no",
+          "Who": "maarten",
+          "Says": "- He tries it. Now the man is tall, and the hill behind him is, too, and so is the dog. - It looks as if I were lying down, he says.",
+          "Answers": [
+            {
+              "Text": "Then draw what's standing there.",
+              "To": "true"
+            },
+            {
+              "Text": "- Leave him to it. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "true",
+          "Who": "maarten",
+          "Says": "- He rubs out the line, and writes underneath: Of ordinary height. - That's cost me the second half, he says. Then he looks at the sheet for some time. - It's the best thing I've done here.",
+          "Do": {
+            "Learn": "giants-over",
+            "Set": {
+              "sheet": "done"
+            },
+            "End": "true"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "small": {
+          "Pay": 100,
+          "Say": "The book will be sold, and people will say: such giants! Somebody will say: what a small Dutchman. But nobody listens to him."
+        },
+        "far": {
+          "Pay": 100,
+          "Say": "The man has kept the first sheet, the one with the tired feet. He says that it's a good likeness of them."
+        },
+        "true": {
+          "Pay": 100,
+          "Say": "The dog got a whole sheet to itself. It's as big in the picture as it is out here. Nobody's going to believe that one."
+        }
+      }
+    },
+    {
+      "Key": "magellan-birds",
+      "Name": "There Are No Birds Here",
+      "Kind": "people",
+      "Map": 1995608,
+      "Landform": "bay full of burrows and braying",
+      "Hearsay": "There's a bay over there that brays, all night. Three sailors were sent there to salt penguins. They've been there for three weeks, and they haven't used any salt.",
+      "Piece": "OVR14605",
+      "Arrive": "- It smells of fish, and it sounds like four hundred donkeys. She has to come quite close to your ear. - They'll tell you that there's nothing here, she says.",
+      "People": [
+        {
+          "Id": "gillespie",
+          "Name": "Mate Gillespie",
+          "Title": "Hasn't Seen Anything",
+          "Model": 3201054,
+          "Page": "gillespie"
+        },
+        {
+          "Id": "joost",
+          "Name": "Joost",
+          "Title": "Is Treading Carefully",
+          "Model": 3201082,
+          "Page": "joost"
+        }
+      ],
+      "Things": {
+        "report": "report",
+        "bunk": "bunk"
+      },
+      "Talk": [
+        {
+          "Id": "gillespie",
+          "Who": "gillespie",
+          "Says": "Birds? - He has to shout. - What birds? - Something's walked in front of him, and stopped, and is looking up at him. He waits until it's gone by. - Three thousand, it says in the order, salted. They don't run away, you see. They come out to look who it is. One could do three hundred in half an hour. - He looks at his club. There's washing hanging on it. - So there aren't any.",
+          "Instead": [
+            {
+              "When": "birds-over",
+              "Says": "No birds, says Gillespie, and lifts his foot, because somebody wants to get past. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "- Take the report, and sign it: None seen. -",
+              "To": "none"
+            },
+            {
+              "Text": "- Write: Seen, 3,000. Taken, none. -",
+              "To": "true"
+            },
+            {
+              "Text": "What does the ship need? Birds, or something to eat?",
+              "To": "fish",
+              "Check": {
+                "Skills": [
+                  "SKILL_HALIEUTICS"
+                ],
+                "Help": [
+                  {
+                    "When": "birds-cook",
+                    "Add": 10,
+                    "Say": "you know what the crew is short of"
+                  }
+                ]
+              },
+              "Else": "no"
+            },
+            {
+              "Text": "- Shake your head, and go. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "joost",
+          "Who": "joost",
+          "Says": "Mind the hole! That's Number Forty. - He's stepping from tussock to tussock, like a man in a flower bed. - The first day we'd got the clubs, and they came to meet us. All in a row, in their good coats. The mate said: tomorrow. - He scratches his head. - On board they've got sixty people, and salt pork from last year. I know that. I cook for them.",
+          "Instead": [
+            {
+              "When": "birds-over",
+              "Says": "Number Forty's got two eggs, says Joost. - I don't know that, of course."
+            }
+          ],
+          "Do": {
+            "Learn": "birds-cook"
+          }
+        },
+        {
+          "Id": "report",
+          "Says": "To the Captain. Have searched the bay. No birds seen, and none heard. The noise at night is the wind. - Below that there's a line for the signature of a second witness. On the paper there's a wet footprint with three toes."
+        },
+        {
+          "Id": "bunk",
+          "Says": "A hut made of oars and a sail, with three bunks. Under the middle one somebody's dug a hole, a deep one. It wasn't a sailor. A blanket has been hung in front of it, against the draught."
+        },
+        {
+          "Id": "none",
+          "Who": "gillespie",
+          "Says": "- You sign. Something's standing on your foot, and is reading along. - I thank you, says Gillespie, and salutes. He isn't quite looking at you as he does it. -",
+          "Do": {
+            "Learn": "birds-over",
+            "End": "none"
+          }
+        },
+        {
+          "Id": "true",
+          "Who": "gillespie",
+          "Says": "- He reads it. He reads it again. - That's mutiny, he says. - It's arithmetic, says Joost. - Gillespie folds the sheet very small, and very carefully. - Well, he says, he can come and see for himself. Let him bring his own club.",
+          "Do": {
+            "Learn": "birds-over",
+            "End": "true"
+          }
+        },
+        {
+          "Id": "fish",
+          "Who": "joost",
+          "Says": "- You follow the birds down to the water. That's what they come back from every evening, fat and content: a whole bay full of small silver fish. A sail for a net, four oars, and by dark there are three casks. - Now we've even used the salt, says Joost.",
+          "Do": {
+            "Learn": "birds-over",
+            "Set": {
+              "casks": "full"
+            },
+            "Feel": [
+              {
+                "Effect": "ROAD_FED",
+                "Why": "from the bay where there are no birds"
+              }
+            ],
+            "End": "fish"
+          }
+        },
+        {
+          "Id": "no",
+          "Who": "gillespie",
+          "Says": "We've tried that, he says. - With a hook. They were quicker than we were. I mean, somebody was. -",
+          "Answers": [
+            {
+              "Text": "- Sign: None seen. -",
+              "To": "none"
+            },
+            {
+              "Text": "- Write: Seen, 3,000. Taken, none. -",
+              "To": "true"
+            },
+            {
+              "Text": "- Go on. -",
+              "To": "leave"
+            }
+          ]
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "none": {
+          "Pay": 80,
+          "Say": "Three weeks among them, and they've written that there's nobody there. I've heard that before from your ships. This time it was kindly meant."
+        },
+        "true": {
+          "Pay": 100,
+          "Say": "The captain came himself. He stood there for a long time. Then he asked which one was Number Forty."
+        },
+        "fish": {
+          "Pay": 100,
+          "Say": "They've got fish on board now. The birds looked on. There was enough, and they didn't say anything about it either."
+        }
+      }
+    },
+    {
+      "Key": "magellan-wind",
+      "Name": "The Wind Was Fair",
+      "Kind": "find",
+      "Map": 1995609,
+      "Landform": "bay with what is left of a town",
+      "Hearsay": "There's a bay with a good landing place. Ships go past it. Whoever's been ashore there talks less afterwards, for a day or so.",
+      "Piece": "none",
+      "Arrive": "- She takes the bundle off her back, and puts it down at the edge of the grass. She stays there, too. - You can go, she says. - I've been.",
+      "People": [],
+      "Things": {
+        "posts": "posts",
+        "field": "field",
+        "shells": "shells",
+        "bench": "bench"
+      },
+      "Talk": [
+        {
+          "Id": "posts",
+          "Says": "The stumps of a fence, in a square, much too large. Somebody had a town in mind, with streets, a church, and room for more. There are four doorsteps. Grass is growing on the inside of three of them."
+        },
+        {
+          "Id": "field",
+          "Says": "One can still see the furrows, when the light is low. They're very straight. Somebody who knew how did that, and sowed wheat in them. It came up. It never got ripe. He dug them over again the next year."
+        },
+        {
+          "Id": "shells",
+          "Says": "Mussel shells, a bank of them, as long as a house. At the bottom they've been thrown down anyhow. Further up they're lying in rows, one inside the other. By then there was time for that, and there weren't many people."
+        },
+        {
+          "Id": "bench",
+          "Says": "A log on the headland, facing the water. There's a hollow in it, and it's been worn smooth. From here one sees every sail, half a day before it's there.",
+          "Instead": [
+            {
+              "When": "wind-over",
+              "Says": "The log. From here one sees every sail, half a day before it's there."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "- Sit down. -",
+              "To": "sit",
+              "When": "!wind-over"
+            },
+            {
+              "Text": "- Go back to the path. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "sit",
+          "Says": "At the huts they tell it in a few words. There were three hundred of them, and nobody came. In the third year a ship did. Not twenty of them were left. One went on board. Two of the crew were walking along the beach, to tell the others to hurry. Then the wind turned fair. One waits for that for weeks here. The ship sailed.",
+          "Answers": [
+            {
+              "Text": "- Clear the grass from one of the doorsteps. -",
+              "To": "step"
+            },
+            {
+              "Text": "- Stay until the light has gone from the furrows. -",
+              "To": "stay"
+            },
+            {
+              "Text": "- Get up, and go. -",
+              "To": "go"
+            }
+          ]
+        },
+        {
+          "Id": "step",
+          "Says": "It comes away in one piece, like a mat. The stone underneath is worn in the middle, just a little. Three years aren't long. So many feet, all the same.",
+          "Do": {
+            "Learn": "wind-over",
+            "Set": {
+              "step": "clear"
+            },
+            "End": "step"
+          }
+        },
+        {
+          "Id": "stay",
+          "Says": "The furrows get deeper as the sun goes down, and for a while the field looks as if it had been dug this morning. Then it's grass again. Out on the water a sail goes by, with a fair wind.",
+          "Do": {
+            "Learn": "wind-over",
+            "End": "stay"
+          }
+        },
+        {
+          "Id": "go",
+          "Says": "On the way back you walk along the beach. One can walk well there. It's further than one thinks.",
+          "Do": {
+            "Learn": "wind-over",
+            "End": "go"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "step": {
+          "Pay": 100,
+          "Say": "- She's got her bundle on her back again. She looks at your hands, and at the earth on them. - Good, she says."
+        },
+        "stay": {
+          "Pay": 100,
+          "Say": "- She's waited, and hasn't asked why it took so long. She's walking slowly today, and she doesn't usually."
+        },
+        "go": {
+          "Pay": 80,
+          "Say": "- She doesn't ask anything. After a mile she says: It still blows from there, now and then."
+        }
+      },
+      "Mood": "serious"
+    },
+    {
+      "Key": "magellan-nails",
+      "Name": "A Ship Made of Nails",
+      "Kind": "find",
+      "Map": 1995610,
+      "Landform": "tidal flat with the traces of a burnt ship",
+      "Hearsay": "There's a ship lying on the flats over there. You can walk through her. Don't wear your good shoes.",
+      "Piece": "none",
+      "Arrive": "- She stops at the edge of the shingle. There's nothing there but flat, dark sand, and the water a long way out. - You're standing in front of her, she says.",
+      "People": [],
+      "Things": {
+        "nails": "nails",
+        "stones": "stones",
+        "row": "row"
+      },
+      "Talk": [
+        {
+          "Id": "pack",
+          "Who": "pack",
+          "Says": "What do you see?",
+          "Answers": [
+            {
+              "Text": "Which way is it from here?",
+              "To": "way"
+            },
+            {
+              "Text": "- Look at the sand again. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "way",
+          "Who": "pack",
+          "Says": "- Where to? she asks. - Back to the ships, you say. - What do you want there? - You think about it. They're waiting for the wind. - They'll still be doing that tomorrow, she says. - Look at this one first. It's the only one here that's arrived."
+        },
+        {
+          "Id": "nails",
+          "Says": "Nails. Rusty points stick out of the sand, a hand's breadth apart, and they run off in a long curve. Over there a second curve is coming towards the first one. Where they meet, there are three bolts, as thick as a thumb. All the wood is gone. The nails have stayed where they were.",
+          "Answers": [
+            {
+              "Text": "- Pace her out, from the bolts to the end. -",
+              "To": "pace",
+              "Check": {
+                "Skills": [
+                  "SKILL_SHIPBUILDING"
+                ],
+                "Help": [
+                  {
+                    "When": "nails-stones",
+                    "Add": 10,
+                    "Say": "you know which way she was lying"
+                  }
+                ]
+              },
+              "Else": "lost",
+              "When": "!nails-over"
+            },
+            {
+              "Text": "- Walk slowly round her. -",
+              "To": "round",
+              "When": "!nails-over"
+            },
+            {
+              "Text": "- Step back. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "stones",
+          "Says": "Ballast, in a long heap, right in the middle. Every ship carries that in her belly, and nobody sees it, as long as all goes well. The stones on one side are black, and they've cracked. She was lying on her side when it happened.",
+          "Do": {
+            "Learn": "nails-stones"
+          }
+        },
+        {
+          "Id": "row",
+          "Says": "On a flat stone above the tide mark there are nails laid out in a row, by their length. Somebody has picked them out of the ashes, and hammered them straight, one by one. There was a second ship, and she needed nails. The bent ones that are left are really very bent."
+        },
+        {
+          "Id": "pace",
+          "Says": "Thirty-two paces. You can tell where the mast stood, and where the hearth was, and how she was lying: with her clean side up. They'd hauled her ashore to burn the weed and the worm off her, with dry grass. That's how it's done. It wasn't the first time they'd done it. The wind must have got up.",
+          "Do": {
+            "Learn": "nails-over",
+            "Feel": [
+              {
+                "Effect": "ROAD_CLEAR",
+                "Why": "from a ship that one can only see by thinking"
+              }
+            ],
+            "End": "pace"
+          }
+        },
+        {
+          "Id": "lost",
+          "Says": "You count, and lose count, and you're standing somewhere in the hold. Or beside it. It's a strange feeling, to have walked through a ship's side.",
+          "Answers": [
+            {
+              "Text": "- Walk slowly round her instead. -",
+              "To": "round"
+            },
+            {
+              "Text": "- Leave her in peace. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "round",
+          "Says": "You go along the outside, where the water would be. At the stern there's a gap in the row, just wide enough for a man. Somebody's taken a few nails out there, a long time afterwards, so that one can go on board without hurting oneself.",
+          "Do": {
+            "Learn": "nails-over",
+            "End": "round"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "pace": {
+          "Pay": 100,
+          "Say": "Your people walk along her and count. Mine go in at the back, and sit down in her. One's out of the wind there. I don't know why."
+        },
+        "round": {
+          "Pay": 100,
+          "Say": "You found the door. Most of them step over the side."
+        }
+      }
+    },
+    {
+      "Key": "magellan-cock",
+      "Name": "Who Tied the Weathercock?",
+      "Kind": "riddle",
+      "Map": 1995611,
+      "Landform": "town of driftwood and sails, with one street",
+      "Hearsay": "Four ships have waited for the wind so long that they've become a town. The weathercock says west. My hair says something else.",
+      "Piece": "OVR14604",
+      "Arrive": "- She holds her face up, and shuts her eyes. Her hair is blowing the wrong way. - East, she says. - Since the day before yesterday. - On its pole over the street the weathercock is pointing west, and it isn't moving at all.",
+      "People": [
+        {
+          "Id": "mayor",
+          "Name": "The Mayor",
+          "Title": "Used to Be Third Mate",
+          "Model": 3201071,
+          "Page": "mayor"
+        },
+        {
+          "Id": "baker",
+          "Name": "The Baker",
+          "Title": "Has Got Regular Customers",
+          "Model": 3201020,
+          "Page": "baker"
+        },
+        {
+          "Id": "sail",
+          "Name": "The Sailmaker",
+          "Title": "Is Hanging Curtains",
+          "Model": 3201057,
+          "Page": "sail"
+        },
+        {
+          "Id": "carpenter",
+          "Name": "The Carpenter",
+          "Title": "Is Building a Seventh House",
+          "Model": 3201005,
+          "Page": "carpenter"
+        }
+      ],
+      "Things": {
+        "cock": "cock",
+        "sacks": "sacks",
+        "awning": "awning",
+        "plumb": "plumb"
+      },
+      "Talk": [
+        {
+          "Id": "mayor",
+          "Who": "mayor",
+          "Says": "If I say that the wind has turned, there'll be no town by tonight, he says. - Somebody's painted a number on every door. - It's been tied. One of us doesn't want to go. I'd like to know who, before I ring the bell.",
+          "Instead": [
+            {
+              "When": "cock-over",
+              "Says": "- He's put on his old cap. - Third mate, he says. - It was a very nice town."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "It was the baker.",
+              "To": "wrong",
+              "When": "cock-knot"
+            },
+            {
+              "Text": "It was the sailmaker.",
+              "To": "wrong",
+              "When": "cock-knot"
+            },
+            {
+              "Text": "It was the carpenter.",
+              "To": "right",
+              "When": "cock-knot"
+            },
+            {
+              "Text": "It was you.",
+              "To": "wrong",
+              "When": "cock-knot"
+            },
+            {
+              "Text": "Cut it loose, and don't ask.",
+              "To": "loose"
+            },
+            {
+              "Text": "I'll look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "cock",
+          "Says": "You've climbed up on a barrel. The bird's leg is tied to the pole with brown cord. It goes round to the left, twice. Both ends have been bound with thread, very neatly, so that they don't fray. Whoever does that can't help it.",
+          "Do": {
+            "Learn": "cock-knot"
+          }
+        },
+        {
+          "Id": "sacks",
+          "Says": "The baker's flour sacks are tied with brown cord, round to the left, twice. The ends hang down like a goat's beard."
+        },
+        {
+          "Id": "awning",
+          "Says": "The sail over the tavern is tied down with brown cord. Every end has been bound with thread, as neatly as on a flagship. The cord goes round to the right, each time."
+        },
+        {
+          "Id": "plumb",
+          "Says": "A plumb line is hanging from the roof beam of the seventh house. Brown cord. It goes round to the left, twice, and both ends have been bound with thread."
+        },
+        {
+          "Id": "baker",
+          "Who": "baker",
+          "Says": "Here they say good morning to me, he says. - On board they say: Is that all? - He looks up at the bird. - West. Thank God.",
+          "Instead": [
+            {
+              "When": "cock-over",
+              "Says": "They're going to call me Baker on board, too, he says."
+            }
+          ]
+        },
+        {
+          "Id": "sail",
+          "Who": "sail",
+          "Says": "Curtains! Thirty years of sails, and nobody's ever asked me for a hem.",
+          "Instead": [
+            {
+              "When": "cock-over",
+              "Says": "The captain doesn't know yet that he's got curtains, he says."
+            }
+          ]
+        },
+        {
+          "Id": "carpenter",
+          "Who": "carpenter",
+          "Says": "- He's planing a doorstep, left-handed. - My ship sailed from here in the spring, he says. - The wind had turned in the night. I was up in the wood, looking for a spar. - He runs his thumb along the edge. - Nobody had counted.",
+          "Instead": [
+            {
+              "When": "cock-over",
+              "Says": "- He's sitting on his tool chest, with his cap on. - They've got my name down twice, he says. - To be on the safe side."
+            }
+          ]
+        },
+        {
+          "Id": "wrong",
+          "Who": "mayor",
+          "Says": "- It takes an hour, and then the whole street is shouting. - It wasn't him, says the mayor. - We'll cut the bird loose now, and nobody's to say a word about it.",
+          "Do": {
+            "Learn": "cock-over",
+            "Set": {
+              "cock": "free"
+            },
+            "End": "wrong"
+          }
+        },
+        {
+          "Id": "loose",
+          "Who": "mayor",
+          "Says": "- He climbs up himself. The bird turns round once, and then it's pointing east. - So it wasn't any of us, says the mayor, and he puts the cord into his pocket.",
+          "Do": {
+            "Learn": "cock-over",
+            "Set": {
+              "cock": "free"
+            },
+            "End": "wrong"
+          }
+        },
+        {
+          "Id": "right",
+          "Who": "carpenter",
+          "Says": "- He puts down his plane, and doesn't deny it. - When the wind is fair, they go within the hour, he says. - I only wanted somebody to count first. - The mayor looks at him. Then he rings the bell, and reads out a hundred and sixty names. At each of them he waits until somebody's said: Here.",
+          "Do": {
+            "Learn": "cock-over",
+            "Set": {
+              "cock": "free"
+            },
+            "End": "right"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "right": {
+          "Pay": 100,
+          "Say": "They were all there, and one more. Four ships wanted to have him. The street is empty now."
+        },
+        "wrong": {
+          "Pay": 60,
+          "Say": "They sailed in the morning, in a hurry. I went to look. He was standing on the beach. So I shouted, until one of them came back."
+        }
+      }
+    },
+    {
+      "Key": "magellan-fire",
+      "Name": "You Put It Out Every Night?",
+      "Kind": "rest",
+      "Map": 1995612,
+      "Landform": "inlet with a bark canoe drawn up",
+      "Hearsay": "There's an inlet with a canoe in it, and smoke is coming out of the canoe. That's as it should be.",
+      "Piece": "OVR14605",
+      "Arrive": "- She goes down to the canoe, and lays the long bundle across the old woman's knees. The old woman unties one end, looks inside, and ties it up again. She nods. That's all. - Sit down, says the woman who knows the way. - It'll take a while.",
+      "People": [
+        {
+          "Id": "grandmother",
+          "Name": "The Old Woman",
+          "Title": "Has a Fire",
+          "Model": 3202025,
+          "Page": "grandmother"
+        },
+        {
+          "Id": "daughter",
+          "Name": "Her Daughter",
+          "Title": "Knows Some Ship's Words",
+          "Model": 3202026,
+          "Page": "daughter"
+        },
+        {
+          "Id": "cook",
+          "Name": "Cook Hobbs",
+          "Title": "Has Come for Fire Again",
+          "Model": 3201020,
+          "Page": "cook"
+        }
+      ],
+      "Things": {
+        "canoe": "canoe",
+        "pot": "pot"
+      },
+      "Talk": [
+        {
+          "Id": "cook",
+          "Who": "cook",
+          "Says": "I come over every morning, he says. - He's got a bucket with sand in it on his knees. - My tinder is wet, my wood is wet, and I'm wet. At eight in the evening they put my fire out. It's an order, because of the powder. And so I row across, and ask for a new one.",
+          "Instead": [
+            {
+              "When": "fire-over",
+              "Says": "- He's asleep, sitting up, with both hands round the bucket. Something's glowing in it. -"
+            }
+          ],
+          "Do": {
+            "Learn": "fire-cook"
+          }
+        },
+        {
+          "Id": "daughter",
+          "Who": "daughter",
+          "Says": "Mother doesn't believe him, she says. - Her ship's words have come from four different ships, and each has left her a different accent. - She thinks I've got it wrong. She's asked me three times: Every night?"
+        },
+        {
+          "Id": "grandmother",
+          "Who": "grandmother",
+          "Says": "- She points at the cook, and at the fire, and blows across her flat hand. Then she asks something. She's really worried. - She wants to know, says the daughter, what it had done.",
+          "Instead": [
+            {
+              "When": "fire-over",
+              "Says": "- She's put two sticks on, without looking, as one pulls up a blanket. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "How old is that one?",
+              "To": "old"
+            },
+            {
+              "Text": "- Sit down by the fire. -",
+              "To": "rest"
+            },
+            {
+              "Text": "- Go back up the bank. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "old",
+          "Who": "grandmother",
+          "Says": "- She has to think. - It was my mother's, says the daughter. - No, it was her mother's. It's been in five canoes. When a new one's finished, it moves in first, and then we do. - The old woman says something else. - It's been wet twice. She doesn't like to talk about that.",
+          "Answers": [
+            {
+              "Text": "- Sit down by the fire. -",
+              "To": "rest"
+            },
+            {
+              "Text": "Give the cook a piece that lasts.",
+              "To": "shell",
+              "When": "fire-cook"
+            },
+            {
+              "Text": "- Go back up the bank. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "canoe",
+          "Says": "Bark, sewn with whale sinew, and as long as four men lying down. In the middle there's a bed of clay and sand, and the fire is lying in it, small and red. All round it there's a place for everybody. One can see who sleeps where."
+        },
+        {
+          "Id": "pot",
+          "Says": "Mussels, on flat stones, right in the embers. They open one after another, with a small sigh. Whoever is sitting nearest gets the next one. Hobbs has moved up three times."
+        },
+        {
+          "Id": "rest",
+          "Who": "daughter",
+          "Says": "- The mussels go round, and then the children go to sleep, all in a heap. Nobody says that it's late. The wind is going over the inlet, high up, and has got nothing to do with you. When you wake up, the fire is lying there just as before. Somebody's been up. Nobody mentions it. -",
+          "Do": {
+            "Learn": "fire-over",
+            "Feel": [
+              {
+                "Effect": "ROAD_RESTED",
+                "Why": "from a fire that has never been put out"
+              }
+            ],
+            "End": "rest"
+          }
+        },
+        {
+          "Id": "shell",
+          "Who": "grandmother",
+          "Says": "- She picks out a piece as big as a fist, from quite deep down, and packs it in ash and moss, between two shells. She ties it up, and gives it to the cook with both hands. Then she tells him something, slowly, and he nods at every word. - What did she say? he asks. - That it's called nothing, says the daughter, and that it doesn't like to be alone.",
+          "Do": {
+            "Learn": "fire-over",
+            "Feel": [
+              {
+                "Effect": "ROAD_WARM",
+                "Why": "from a fire that has moved house five times"
+              }
+            ],
+            "End": "shell"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "rest": {
+          "Pay": 100,
+          "Say": "You snore. The old woman said so. She said that it kept the fire company."
+        },
+        "shell": {
+          "Pay": 100,
+          "Say": "He keeps it under his bunk now, in the bucket. At eight in the evening he puts out the other one. Orders are orders."
+        }
+      }
+    },
+    {
+      "Key": "magellan-mutineer",
+      "Name": "The Mutineer",
+      "Kind": "last",
+      "Twist": "his men vote on every order; whoever has read their articles asks for a vote, and they vote against going on fighting",
+      "Map": 1995621,
+      "Landform": "beach camp round a ship's boat stood on end",
+      "Hearsay": "",
+      "Piece": "OVR14601",
+      "Arrive": "- The long bundle isn't on her back any more. You didn't see when she put it down. - There's a man over there who took a ship away from somebody, she says. - Then the others took her away from him. Now he's got a boat. They raise their hands there, all the time. I thought at first that they were greeting me.",
+      "People": [
+        {
+          "Id": "clerk",
+          "Name": "The Man with the Slate",
+          "Title": "Counts the Hands",
+          "Model": 3201082,
+          "Page": "clerk"
+        },
+        {
+          "Id": "mutineer",
+          "Name": "The Mutineer",
+          "Title": "Used to Be First Mate",
+          "Model": 3205180,
+          "Page": "mutineer",
+          "When": "fight=off"
+        }
+      ],
+      "Things": {
+        "articles": "articles",
+        "hat": "hat"
+      },
+      "Talk": [
+        {
+          "Id": "clerk",
+          "Who": "clerk",
+          "Says": "No enemies, please. We're in the middle of voting on dinner. - He looks at you more closely, and then at the others. - Since we got rid of the captain, everything's put to the vote. Getting up. Rowing. He was so proud of that. He's lost every one since Tuesday.",
+          "Instead": [
+            {
+              "When": "mutineer-over",
+              "Says": "- He's wiping his slate. - He got one vote, he says. - He always did."
+            }
+          ]
+        },
+        {
+          "Id": "articles",
+          "Says": "The articles, on a plank, signed in a circle, so that nobody's name stands first. One: Every man has a vote. Two: No order without a vote. Three: Anybody who's present can ask for one, at any time. The rest is about rum.",
+          "Do": {
+            "Learn": "mutineer-articles"
+          }
+        },
+        {
+          "Id": "hat",
+          "Says": "A hat full of white pebbles and black ones. There's one that's red. Somebody's scratched on it: Captain's vote. It counts as one."
+        },
+        {
+          "Id": "mutineer",
+          "Who": "mutineer",
+          "Says": "Visitors! - He's got a pistol in each hand, and a third one in his belt. - Men! At them! - The men look at one another. - Is that a proposal? asks somebody. -",
+          "Instead": [
+            {
+              "When": "share-over",
+              "Says": "Visitors! - He's got a pistol in each hand, and a third one in his belt. - Men! At them! - Nobody moves. At the back somebody whispers: That's the voice from the dark. - Is that a proposal? asks somebody else. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Article three. I ask for a vote.",
+              "To": "vote",
+              "When": "mutineer-articles"
+            },
+            {
+              "Text": "- Draw. -",
+              "To": "fight"
+            },
+            {
+              "Text": "- Greet them, and go. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "vote",
+          "Who": "mutineer",
+          "Says": "- They sit down for it. It's explained to him that the visitor is present. - Who's for fighting? - One hand goes up, with a pistol in it. - Who's against? - The man with the slate counts them twice, because he enjoys it so much. - Carried, he says. We're not fighting. - I am! says the Mutineer.",
+          "Do": {
+            "Fight": "alone"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "mutineer",
+          "Says": "- You've drawn, and that shortens the debate. Two of them come along, because their hands happened to be up anyway. -",
+          "Do": {
+            "Fight": "camp"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "clerk",
+          "Says": "- The Mutineer is sitting in the sand. - I resign, he says. - That has to be voted on, says the man with the slate. - They do. It's the first time in weeks that he's won.",
+          "Do": {
+            "Learn": "mutineer-over",
+            "End": "treasure"
+          }
+        }
+      ],
+      "Fights": {
+        "alone": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              70,
+              40
+            ],
+            "Spots": [
+              "shot1",
+              "shot2",
+              "shot3"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "He's aiming at the ground! Get off that spot!",
+            "Says": "He empties both pistols, and the sand jumps."
+          },
+          "Foes": [
+            {
+              "Name": "The Mutineer",
+              "Model": 3205180,
+              "Place": "mutineer",
+              "Boss": true
+            }
+          ],
+          "More": []
+        },
+        "camp": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "shot1",
+              "shot2",
+              "shot3",
+              "shot4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "He's aiming at the ground! Get off that spot!",
+            "Says": "He empties both pistols, and the sand jumps."
+          },
+          "Foes": [
+            {
+              "Name": "The Mutineer",
+              "Model": 3205180,
+              "Place": "mutineer",
+              "Boss": true
+            },
+            {
+              "Name": "Man with His Hand Up",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe1",
+              "Level": -2
+            }
+          ],
+          "More": [
+            {
+              "Name": "Man with His Hand Up",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe2",
+              "Level": -2
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "They've voted to go home. All of them were for it. Then they voted on who'd tell them so at home. They're still sitting there."
+        }
+      }
+    },
+    {
+      "Key": "magellan-bones",
+      "Name": "The Bone Golem",
+      "Kind": "last",
+      "Map": 1995622,
+      "Landform": "beach full of whale bones at low tide",
+      "Hearsay": "",
+      "Piece": "OVR14602",
+      "Arrive": "- There's nothing on her back any more but the wind. She doesn't say where the bundle is, and one can see that it's in the right place. - Every night when the water goes out, it tries, she says. - It gets as far as the stones. Then the tide comes and brings it back.",
+      "People": [
+        {
+          "Id": "dirck",
+          "Name": "Old Dirck",
+          "Title": "Used to Boil Blubber",
+          "Model": 3205050,
+          "Page": "dirck"
+        },
+        {
+          "Id": "golem",
+          "Name": "The Bone Golem",
+          "Model": 3205080,
+          "Page": "golem",
+          "When": "fight=off"
+        }
+      ],
+      "Things": {
+        "skull": "skull",
+        "tracks": "tracks"
+      },
+      "Talk": [
+        {
+          "Id": "dirck",
+          "Who": "dirck",
+          "Says": "I cooked that one, says Dirck. - He means the whole beach. - Forty years ago. Ninety barrels. We left the bones lying where they were, one does. - He's got a rope over his shoulder, and his trousers rolled up. - It only wants to go in. I've pulled, and I've pushed. But when it's tired, it goes for whoever's standing nearest.",
+          "Instead": [
+            {
+              "When": "bones-over",
+              "Says": "- He's coiled up the rope, and put it down on the sand, and he's looking out to where the water is getting dark. - Ninety barrels, he says to it. - I'm sorry about that."
+            }
+          ]
+        },
+        {
+          "Id": "skull",
+          "Says": "The skull is lying higher up in the grass, as large as a cottage, with the front of it towards the sea. It hasn't come along. There are marks in the sand round about it. The others have tried to take it with them."
+        },
+        {
+          "Id": "tracks",
+          "Says": "A furrow, as if somebody had dragged a boat. It leads down to the water. Beside it there's another one, and another one, a whole beach full of them. Each is a little longer than the one before."
+        },
+        {
+          "Id": "golem",
+          "Who": "golem",
+          "Says": "- Ribs, taller than a man, get up out of the sand and lean against one another. A back is putting itself together, one piece after another, out of what's lying about. It's got no head. It's turned towards the sea all the same. Then it notices that you're standing in the way. -",
+          "Answers": [
+            {
+              "Text": "- Draw, and keep it busy until the water comes. -",
+              "To": "fight"
+            },
+            {
+              "Text": "- Step out of its way. -",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Who": "golem",
+          "Says": "- Out by the stones the tide has turned. It's coming in, quite flat, and in no hurry. -",
+          "Do": {
+            "Set": {
+              "tide": "coming"
+            },
+            "Fight": "beach"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "dirck",
+          "Says": "- The water is up to its knees, and then it's under it. All at once it's got no weight any more. Dirck lets go of the rope. The ribs open, one after another, and something large and light goes out over the stones, against the tide. Nobody's pulled it. -",
+          "Do": {
+            "Learn": "bones-over",
+            "Set": {
+              "tide": "in"
+            },
+            "End": "treasure"
+          }
+        }
+      ],
+      "Fights": {
+        "beach": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "rib1",
+              "rib2",
+              "rib3",
+              "rib4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "The ribs! Get out from under them!",
+            "Says": "It falls forward on its ribs, and they go into the sand like a fence."
+          },
+          "Foes": [
+            {
+              "Name": "The Bone Golem",
+              "Model": 3205080,
+              "Place": "golem",
+              "Boss": true
+            }
+          ],
+          "More": []
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "In the morning I looked along the beach. Nothing's come back. Only the skull is still up there, and it's looking. That's all right. Somebody has to see to it that they arrive."
+        }
+      }
+    }
+  ]
+}

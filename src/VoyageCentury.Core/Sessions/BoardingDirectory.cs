@@ -248,6 +248,7 @@ public sealed partial class BoardingDirectory
             Finish(encounter);
             return null;
         }
+        player.DrawWeapons();
         player.SeaEvent(npc.Definition.Id, "Boarding", encounter.Id, mine.Index, playerAttacks ? 1 : 0, npc.Definition.Name);
         player.SystemMessage(playerAttacks
             ? $"Your crew swarms over the rail of the {npc.Definition.Name}! Defeat their captain, smash their steering wheel, or cut the hooks to break away."
@@ -695,7 +696,7 @@ public sealed partial class BoardingDirectory
             }
             _context.World.FaceDeckActor(sailor, state, aim.X, aim.Z, copy);
             if (now < state.NextAttackAt) continue;
-            state.NextAttackAt = now + Math.Max(500, combat.MonsterAttackMilliseconds);
+            state.NextAttackAt = CombatRules.NextBlowAt(state.NextAttackAt, now, CombatRules.MonsterBlowPace(combat, Math.Max(500, combat.MonsterAttackMilliseconds)));
             side.Attacks++;
             if (captain != null)
             {
@@ -919,6 +920,7 @@ public sealed partial class BoardingDirectory
             if (!p.InWorld) continue;
             bool won = winner == side.Index, lost = loser == side.Index;
             p.SystemMessage(text, SystemMessageKind.System);
+            if (won && !quick) p.Deed("boarding");
             if (!quick) p.SystemMessage(won ? "Victory! You go back aboard in a few seconds."
                 : lost && outcome == BoardingOutcome.CaptainDefeated ? "Defeat. Your ship is sunk: you are taken back to port in a few seconds."
                 : lost ? "Defeat. You are taken back to sea in a few seconds." : "You go back aboard in a few seconds.",

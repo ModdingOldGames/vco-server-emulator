@@ -1,0 +1,25 @@
+area,location,key,value,client070,period,bbo,class,source,reason,decided
+overland,data/game/overland/articles/jejudo.json,Articles.OVR13901.Set.NeedSkillLevel,90,-,-,-,reborn-addition,docs/design/expeditions.md,"the level of the city in the plan (90)",2026-12-28
+overland,data/game/overland/articles/jejudo.json,Articles.OVR13902.Set.NeedSkillLevel,90,-,-,-,reborn-addition,docs/design/expeditions.md,"the level of the city in the plan (90)",2026-12-28
+overland,data/game/overland/articles/jejudo.json,Articles.OVR13903.Set.NeedSkillLevel,90,-,-,-,reborn-addition,docs/design/expeditions.md,"the level of the city in the plan (90)",2026-12-28
+overland,data/game/overland/articles/jejudo.json,Articles.OVR13904.Price,2550,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/jejudo.json,Articles.OVR13905.Price,2550,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/jejudo.json,Articles.OVR13906.Set.NeedSkillLevel,90,-,-,-,reborn-addition,docs/design/expeditions.md,"the level of the city in the plan (90)",2026-12-28
+overland,data/game/overland/articles/jejudo.json,Articles.OVR13910.Price,120,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/jejudo.json,Articles.OVR13911.Price,245,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/jejudo.json,Articles.OVR13912.Price,2700,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/jejudo.json,Articles.OVR13912.Sp,540,-,-,-,reborn-addition,docs/design/expeditions.md,"a small help on the road, below the shops' own of this level",2026-12-28
+overland,data/game/overland/articles/jejudo.json,Articles.OVR13913.Price,1800,-,-,-,reborn-addition,docs/design/expeditions.md,"price in line with the goods and recipes of the same region",2026-12-28
+overland,data/game/overland/articles/jejudo.json,Articles.OVR13913.Heal,1800,-,-,-,reborn-addition,docs/design/expeditions.md,"a small help on the road, below the shops' own of this level",2026-12-28
+overland,data/game/overland/recipes/jejudo.json,{Name=OVR13912}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"two for one round of work, as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/jejudo.json,{Name=OVR13912}.Seconds,3,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/jejudo.json,{Name=OVR13912}.SkillLevel,35,-,-,-,reborn-addition,docs/design/expeditions.md,"below the level of the city, so that the finder can use it",2026-12-28
+overland,data/game/overland/recipes/jejudo.json,{Name=OVR13912}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/jejudo.json,{Name=OVR13912}.Ingredients{Name=IDName00003418}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-28
+overland,data/game/overland/recipes/jejudo.json,{Name=OVR13912}.Ingredients{Name=IDName00003440}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-28
+overland,data/game/overland/recipes/jejudo.json,{Name=OVR13913}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"two for one round of work, as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/jejudo.json,{Name=OVR13913}.Seconds,3,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/jejudo.json,{Name=OVR13913}.SkillLevel,35,-,-,-,reborn-addition,docs/design/expeditions.md,"below the level of the city, so that the finder can use it",2026-12-28
+overland,data/game/overland/recipes/jejudo.json,{Name=OVR13913}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as with the recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/jejudo.json,{Name=OVR13913}.Ingredients{Name=IDName00003411}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-28
+overland,data/game/overland/recipes/jejudo.json,{Name=OVR13913}.Ingredients{Name=IDName00003422}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"costs less to make than the finished article sells for",2026-12-28

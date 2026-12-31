@@ -1,0 +1,50 @@
+[
+  {
+    "Name": "OVR11412",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 170211,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 20,
+    "Ingredients": [
+      {
+        "Name": "IDName00003413",
+        "Amount": 2,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003434",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR11405",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): shipwreck pancake of Hamburg"
+  },
+  {
+    "Name": "OVR11413",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 170213,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 20,
+    "Ingredients": [
+      {
+        "Name": "IDName00003475",
+        "Amount": 2,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003434",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR11406",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): tea for a flood of Hamburg"
+  }
+]

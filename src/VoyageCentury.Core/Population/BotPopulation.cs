@@ -99,6 +99,13 @@ public sealed class BotPopulation : IAsyncDisposable
             Log.Info(Tag, $"{changed} bot(s) in another profession's outfit changed clothes");
             context.Accounts.Save();
         }
+        // bots from before the achievements get their marks, without the pay
+        int credited = _store.Bots.Count(bot => Record(bot) is { } record && Simulator.CreditOldDeeds(bot, record));
+        if (credited > 0)
+        {
+            Log.Info(Tag, $"the achievements of {credited} bot(s) counted from their saves");
+            context.Accounts.Save();
+        }
         Stalls = new StallVisits(context, World, Simulator, Progress, _settings);
         // the market model runs on the simulation clock and asks the population who is a bot and what bots want
         Economy.MarketLedger market = Economy.MarketLedger.Of(context);
@@ -129,6 +136,9 @@ public sealed class BotPopulation : IAsyncDisposable
     public IReadOnlyList<PopulationBot> Bots => _store.Bots;
 
     public PopulationBot? Bot(string name) => _byName.GetValueOrDefault(name);
+
+    /// <summary>A full bot's big achievement, for its history: it tells of it later (BotStories).</summary>
+    public void NoteAchievement(string name, string achievement) => Bot(name)?.Note(BotStories.AchievementNote + achievement, Now);
 
     public static BotPopulation? Find(ServerContext context) => Instances.TryGetValue(context, out BotPopulation? population) ? population : null;
 
@@ -227,6 +237,7 @@ public sealed class BotPopulation : IAsyncDisposable
                 {
                     lock (_context.World.Sync)
                     {
+                        using WorldHealth.Hold hold = _context.World.Health.Enter("population warm-up");
                         long now = Now;
                         for (int step = 0; step < 48 && t < now; step++, t += 1800) Simulator.Run(bot, record!, t, random!);
                         if (t >= now)
@@ -276,6 +287,7 @@ public sealed class BotPopulation : IAsyncDisposable
             if (token.IsCancellationRequested) return;
             lock (_context.World.Sync)
             {
+                using WorldHealth.Hold hold = _context.World.Health.Enter("population catch-up");
                 CharacterRecord? record = Record(bot);
                 if (record == null) continue;
                 if (now - bot.Clock > cap) bot.Clock = now - cap;
@@ -307,6 +319,7 @@ public sealed class BotPopulation : IAsyncDisposable
                             lastSave = GameClock.TickCount64;
                             Save();
                         }
+                        ReportHealthIfDue();
                     }
                     catch (Exception exception) when (exception is not OperationCanceledException)
                     {
@@ -326,11 +339,16 @@ public sealed class BotPopulation : IAsyncDisposable
             {
                 while (await timer.WaitForNextTickAsync(token))
                 {
+                    string holder = _context.World.Health.Holder;
                     long start = Stopwatch.GetTimestamp();
                     lock (_context.World.Sync) { }
                     double waited = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
                     Health.AddLockWait(waited);
-                    if (waited > 100) Log.Info(Tag, $"world lock wait {waited:F0} ms");
+                    if (waited > 100)
+                    {
+                        _context.World.Health.Waited(holder, waited);
+                        Log.Info(Tag, $"world lock wait {waited:F0} ms ({(holder.Length > 0 ? holder : "other")})");
+                    }
                 }
             }
             catch (OperationCanceledException)
@@ -513,30 +531,30 @@ public sealed class BotPopulation : IAsyncDisposable
         }
         var actions = new List<Action>();
         long start = Stopwatch.GetTimestamp();
+        long now;
+        PopulationBot[] bots;
         lock (_context.World.Sync)
         {
-            long now = Now;
+            using WorldHealth.Hold hold = _context.World.Health.Enter("population tick");
+            now = Now;
             DiscardLeftEphemerals();
             Simulator.OnlineCount = _store.Bots.Count(b => b.Online && !b.Ephemeral);
             Simulator.CapFrom = now - 600;
             UpdateFriendKept(now);
-            foreach (PopulationBot bot in _store.Bots)
-            {
-                bool kept = FriendKept(bot);
-                // far from its session end while kept, so it does not start a "logging off" idle spell
-                if (kept) bot.SessionEnd = Math.Max(bot.SessionEnd, now + 7200);
-                if (bot.Tier != BotTier.Abstract)
-                {
-                    bot.Clock = now;
-                    continue;
-                }
-                CharacterRecord? record = Record(bot);
-                if (record == null) continue;
-                Simulator.Run(bot, record, now, new Random(bot.Seed ^ (int)now), pinned: kept);
-            }
-            Stalls.Visit(_store.Bots, Record, now, Math.Max(100, _settings.TickMilliseconds) / 1000.0, _random);
-            Economy.MarketLedger.Of(_context).TickIfDue();
-            if (Host != null) Lod(now, actions);
+            bots = [.. _store.Bots];
+        }
+        RunBots(bots, now, friends: true);
+        lock (_context.World.Sync)
+        {
+            using WorldHealth.Hold hold = _context.World.Health.Enter("population tick");
+            using (_context.World.Health.Enter("population tick: stalls"))
+                Stalls.Visit(_store.Bots, Record, now, Math.Max(100, _settings.TickMilliseconds) / 1000.0, _random);
+            using (_context.World.Health.Enter("population tick: market"))
+                Economy.MarketLedger.Of(_context).TickIfDue();
+            using (_context.World.Health.Enter("population tick: promotions"))
+                if (Host != null) Lod(now, actions);
+            _fullNow = _store.Bots.Count(b => b.Tier is BotTier.Full or BotTier.Promoting);
+            _sessionsNow = _context.World.Sessions.Count;
         }
         double tickTook = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         Health.AddSimTick(tickTook);
@@ -554,6 +572,44 @@ public sealed class BotPopulation : IAsyncDisposable
         }
     }
 
+    /// <summary>
+    /// The abstract timelines of one tick, in slices: at most <see cref="PopulationSettings.TickSliceMilliseconds"/> under the world
+    /// lock at a time, then the lock is free for commands, fights and the world tick. Every bot of the list runs once a tick, in the
+    /// same order and at the same moment as in one hold, so none is left behind; a bot that left the population meanwhile is skipped.
+    /// </summary>
+    private void RunBots(PopulationBot[] bots, long now, bool friends)
+    {
+        int slice = _settings.TickSliceMilliseconds;
+        int next = 0;
+        while (next < bots.Length)
+        {
+            lock (_context.World.Sync)
+            {
+                using WorldHealth.Hold hold = _context.World.Health.Enter("population tick: bots");
+                long started = Stopwatch.GetTimestamp();
+                do
+                {
+                    PopulationBot bot = bots[next++];
+                    if (!_byName.TryGetValue(bot.Name, out PopulationBot? same) || !ReferenceEquals(same, bot)) continue;
+                    bool kept = friends && FriendKept(bot);
+                    // far from its session end while kept, so it does not start a "logging off" idle spell
+                    if (kept) bot.SessionEnd = Math.Max(bot.SessionEnd, now + 7200);
+                    if (bot.Tier != BotTier.Abstract)
+                    {
+                        if (friends) bot.Clock = now;
+                        continue;
+                    }
+                    CharacterRecord? record = Record(bot);
+                    if (record == null) continue;
+                    long one = Stopwatch.GetTimestamp();
+                    Simulator.Run(bot, record, now, new Random(bot.Seed ^ (int)now), pinned: kept);
+                    CountBot(bot, Stopwatch.GetElapsedTime(one).TotalMilliseconds, Simulator.LastSteps);
+                }
+                while (next < bots.Length && (slice <= 0 || Stopwatch.GetElapsedTime(started).TotalMilliseconds < slice));
+            }
+        }
+    }
+
     /// <summary>Tests: runs the abstract timelines over <paramref name="span"/> of simulated time in steps (no full bots).</summary>
     public void Advance(TimeSpan span, TimeSpan? step = null)
     {
@@ -563,19 +619,83 @@ public sealed class BotPopulation : IAsyncDisposable
         {
             Interlocked.Add(ref _offset, Math.Min(stride, seconds - done));
             var watch = Stopwatch.StartNew();
+            long now;
+            PopulationBot[] bots;
             lock (_context.World.Sync)
             {
-                long now = Now;
+                now = Now;
                 DiscardLeftEphemerals();
                 Simulator.OnlineCount = _store.Bots.Count(b => b.Online && !b.Ephemeral);
                 Simulator.CapFrom = now - stride - 600;
-                foreach (PopulationBot bot in _store.Bots.Where(b => b.Tier == BotTier.Abstract))
-                    if (Record(bot) is { } record) Simulator.Run(bot, record, now, new Random(bot.Seed ^ (int)now));
+                bots = [.. _store.Bots];
+            }
+            RunBots(bots, now, friends: false);
+            lock (_context.World.Sync)
+            {
                 Stalls.Visit(_store.Bots, Record, now, Math.Min(stride, seconds - done), _random);
                 Economy.MarketLedger.Of(_context).TickIfDue();
             }
             Health.AddSimTick(watch.Elapsed.TotalMilliseconds);
         }
+    }
+
+    // ------------------------------------------------------------------ health line
+
+    private int _fullNow, _sessionsNow;
+    private readonly Dictionary<PopulationBot, double> _botMilliseconds = [];
+    private int _gaveUp;
+    private long _healthAt = GameClock.TickCount64;
+    private TimeSpan _cpuAt = Process.GetCurrentProcess().TotalProcessorTime;
+    private int _gc0 = GC.CollectionCount(0), _gc1 = GC.CollectionCount(1), _gc2 = GC.CollectionCount(2);
+    private TimeSpan _gcPause = GC.GetTotalPauseDuration();
+    private readonly MachineLoad _machine = new();
+
+    /// <summary>Health line: one bot's share of a tick (under the world lock, called by Tick).</summary>
+    private void CountBot(PopulationBot bot, double milliseconds, int steps)
+    {
+        _botMilliseconds[bot] = _botMilliseconds.GetValueOrDefault(bot) + milliseconds;
+        if (steps >= 400) _gaveUp++;
+    }
+
+    /// <summary>
+    /// Once a minute one line "Population health" in the log: what held the world lock and for how long, who waited for it,
+    /// the slowest bots by kind of play (never by name), and the process: processor, garbage collection, memory. A player's log
+    /// then shows a slow server, and where it is slow.
+    /// </summary>
+    private void ReportHealthIfDue()
+    {
+        long tick = GameClock.TickCount64;
+        double seconds = (tick - _healthAt) / 1000.0;
+        if (seconds < 60) return;
+        _healthAt = tick;
+        string slowest;
+        int gaveUp;
+        lock (_context.World.Sync)
+        {
+            slowest = string.Join(", ", _botMilliseconds.OrderByDescending(p => p.Value).Take(3)
+                .Select(p => $"{p.Key.Persona}/{p.Key.Activity?.Kind ?? "-"} {p.Value / 1000:0.00} s"));
+            _botMilliseconds.Clear();
+            gaveUp = _gaveUp;
+            _gaveUp = 0;
+        }
+        (string held, string waits, int waitCount, double waitMost, string allocated) = _context.World.Health.TakeMinute();
+        (int logLines, double logMost, double logFileMost, double logTotal) = Log.TakeLockedMinute();
+        TimeSpan cpu = Process.GetCurrentProcess().TotalProcessorTime;
+        double cpuPercent = (cpu - _cpuAt).TotalSeconds / Math.Max(1, seconds) * 100;
+        _cpuAt = cpu;
+        int gc0 = GC.CollectionCount(0), gc1 = GC.CollectionCount(1), gc2 = GC.CollectionCount(2);
+        TimeSpan pause = GC.GetTotalPauseDuration();
+        GCMemoryInfo memory = GC.GetGCMemoryInfo();
+        double free = Math.Max(0, memory.TotalAvailableMemoryBytes - memory.MemoryLoadBytes) / 1073741824.0;
+        Log.Info(Tag, $"health {seconds:F0} s: held {held}; waits over 100 ms {waitCount} (most {waitMost:F0} ms) {waits}; "
+            + $"slowest bots {slowest}; {gaveUp} runs at the 400-step end; {_fullNow} full bots, {_sessionsNow} sessions; "
+            + $"processor {cpuPercent:F0} % of one core ({Environment.ProcessorCount} cores); "
+            + $"gc {gc0 - _gc0}/{gc1 - _gc1}/{gc2 - _gc2}, pauses {(pause - _gcPause).TotalMilliseconds:F0} ms; heap {GC.GetTotalMemory(false) / 1048576.0:F0} MB; "
+            // allocations per named hold only: the process-wide total (GC.GetTotalAllocatedBytes) stood still for minutes in the
+            // third test build and went negative or below the holds' own sums in server speed 4, so it is left out
+            + $"allocated under the lock: {(allocated.Length > 0 ? allocated : "none over 1 MB")}; "
+            + $"log under the lock {logLines} lines, {logTotal:F0} ms, longest {logMost:F1} ms (file {logFileMost:F1} ms); machine processor {_machine.Percent():F0} % of all cores, free {free:F1} GB");
+        (_gc0, _gc1, _gc2, _gcPause) = (gc0, gc1, gc2, pause);
     }
 
     private static bool IsReal(ClientSession session) => session.InWorld && !session.IsBot;
@@ -641,7 +761,7 @@ public sealed class BotPopulation : IAsyncDisposable
         foreach (PopulationBot bot in _store.Bots)
         {
             // ephemeral characters are promoted only by whoever made them (crowd, PvP); back in the abstract tier they are discarded
-            if (bot.Tier != BotTier.Abstract || bot.Ephemeral || !bot.Online || bot.Activity == null || bot.Activity.Kind == ActivitySimulator.Offline) continue;
+            if (bot.Tier != BotTier.Abstract || bot.Ephemeral || !bot.Online || bot.Activity == null || bot.Activity.Kind == ActivitySimulator.Offline || ActivitySimulator.IsAway(bot.Activity)) continue;
             CharacterRecord? record = Record(bot);
             if (record == null) continue;
             (int scene, float x, _, float z) = Simulator.Location(bot, record, now);
@@ -887,25 +1007,10 @@ public sealed class BotPopulation : IAsyncDisposable
         bot.Note("back to the abstract tier", now);
     }
 
-    /// <summary>A party bot that could not reach its leader's scene by itself within FollowSummonSeconds is brought there. A fight she
-    /// was left behind in does not start the wait anew: among the skeletons of a maze it never ended (Soldier96, 2026-12-26). With
-    /// every ship on her own (OceanMode 1) she keeps to herself while he is at sea, and comes ashore after him.</summary>
+    /// <summary>A party bot that could not reach its leader's scene by itself within FollowSummonSeconds is brought there (PartyFetch.Late).</summary>
     private void Summon(PopulationBot bot, ClientSession session, long tick)
     {
-        ClientSession leader = session.Team!.Leader;
-        if (leader == session || leader.Imprisoned || session.Imprisoned || session.PartyHold || session.Hp <= 0 || session.SeaSunk ||
-            (session.Team.OceanMode == 1 && leader.AtSea) ||
-            leader.Scene == session.Scene && leader.Copy == session.Copy && leader.AtSea == session.AtSea || leader.Mover == null)
-        {
-            bot.LeaderApartSince = 0;
-            return;
-        }
-        if (bot.LeaderApartSince == 0) bot.LeaderApartSince = tick;
-        if (tick - bot.LeaderApartSince < _settings.FollowSummonSeconds * 1000L) return;
-        bot.LeaderApartSince = 0;
-        session.StopAutoAttack();
-        bool there = PlaceNear(session, leader);
-        Log.Info(Tag, $"{bot.Name} {(there ? "catches up with" : "cannot get to")} {leader.Name} in scene {leader.Scene}");
+        bot.LeaderApartSince = PartyFetch.Late(session, bot.LeaderApartSince, tick, _settings.FollowSummonSeconds);
     }
 
     /// <summary>
@@ -918,31 +1023,23 @@ public sealed class BotPopulation : IAsyncDisposable
     {
         lock (_context.World.Sync)
         {
-            ClientSession? session = _context.World.FindPlayer(botName);
-            if (session is not { InWorld: true, IsBot: true, Mover: not null }) return "gone";
-            if (session.Team?.Leader is not { InWorld: true, Mover: not null } leader || leader == session) return "not in a party";
-            if (leader.Imprisoned || session.Imprisoned) return "prison";
-            if (leader.Scene == session.Scene && leader.Copy == session.Copy && leader.AtSea == session.AtSea)
-            {
-                (float lx, float lz) = leader.Mover.Now();
-                (float bx, float bz) = session.Mover.Now();
-                float near = leader.OnOcean ? 5f : 12f;
-                if ((lx - bx) * (lx - bx) + (lz - bz) * (lz - bz) <= near * near) return "near";
-            }
-            if (!PlaceNear(session, leader)) return "cannot enter";
-            if (Bot(botName) is { } bot) bot.LeaderApartSince = 0;
-            Log.Info(Tag, $"{botName} is summoned to {leader.Name} in scene {leader.Scene}");
-            return "placed";
+            string result = PartyFetch.Now(_context.World, botName);
+            if (result == "placed" && Bot(botName) is { } bot) bot.LeaderApartSince = 0;
+            return result;
         }
     }
 
-    /// <summary>What outfit piece of its profession a playing bot would buy now, by the rule of the simulated captains, and who sells it.</summary>
+    /// <summary>What outfit piece of its profession, or which of the smiths' additional weapons, a playing bot would buy now, by the rule of the simulated captains, and who sells it.</summary>
     public OpenVCO.Bots.Behaviours.OutfitWish? NextOutfit(string botName)
     {
         lock (_context.World.Sync)
         {
             if (_context.Data.Outfits is not { } outfits || Bot(botName) is not { } bot || Record(bot) is not { } record) return null;
-            return Simulator.OutfitWanted(bot, record) is { } piece && piece.Price <= record.Money ? new(piece.Item, piece.Price, outfits.MerchantsOf(piece.Item)) : null;
+            List<OpenVCO.Bots.Behaviours.OutfitWish> wishes = Simulator.OutfitsWanted(bot, record).Where(piece => piece.Price <= record.Money)
+                .Select(piece => new OpenVCO.Bots.Behaviours.OutfitWish(piece.Item, piece.Price, outfits.MerchantsOf(piece.Item))).ToList();
+            // what this city sells comes before what it does not: a bot never sails for its clothes or weapon
+            int here = _context.World.FindPlayer(botName)?.Scene ?? record.Scene;
+            return wishes.Find(wish => wish.Vendors.Any(npc => _context.Data.Npcs.TryGetValue(npc, out NpcDefinition? merchant) && merchant.Scene / 1000 == here / 1000)) ?? wishes.FirstOrDefault();
         }
     }
 
@@ -989,15 +1086,19 @@ public sealed class BotPopulation : IAsyncDisposable
             }
             else if (session.Scene != leader.Scene || session.Copy != leader.Copy || session.AtSea != leader.AtSea)
             {
-                // Use normal admission. Manually copying an ID bypassed level, floor and arena rules.
-                if (directory.Copy(leader.Copy)?.Managed == true || directory.Copy(session.Copy)?.Managed == true) return false;
-                if (!directory.Admit(session, leader.Scene))
+                // an expedition takes its captain's party along, on the way out and home
+                if (!OverlandDirectory.Of(session.Context).Follow(session, leader))
                 {
-                    leader.SystemMessage($"{session.Name} cannot enter this floor. Check entry requirements.");
-                    return false;
+                    // Use normal admission. Manually copying an ID bypassed level, floor and arena rules.
+                    if (directory.Copy(leader.Copy)?.Managed == true || directory.Copy(session.Copy)?.Managed == true) return false;
+                    if (!directory.Admit(session, leader.Scene))
+                    {
+                        leader.SystemMessage($"{session.Name} cannot enter this floor. Check entry requirements.");
+                        return false;
+                    }
+                    session.ForceLand = !leader.AtSea;
+                    session.Travel(leader.Scene);
                 }
-                session.ForceLand = !leader.AtSea;
-                session.Travel(leader.Scene);
             }
             if (session.Copy != leader.Copy || session.Scene != leader.Scene || session.AtSea != leader.AtSea) return false;
         }
@@ -1084,7 +1185,7 @@ public sealed class BotPopulation : IAsyncDisposable
         {
             if (!_sceneKinds!.TryGetValue(player.Scene, out GeneratedContent.SceneSummary? summary) || summary.Kind is not ("city" or "dock" or "suburb")) continue;
             (int level, int range) = LevelBand(player.Character);
-            int present = sessions.Count(s => s.IsBot && s.InWorld && s.Scene == player.Scene && Math.Abs(Progress.TotalLevel(s.Character) - level) <= range)
+            int present = sessions.Count(s => s.IsBot && s.InWorld && s.Scene == player.Scene && CountsForBand(Bot(s.Name), s.Character, level, range))
                 + _store.Bots.Count(b => b.Ephemeral && b.Tier == BotTier.Promoting && b.CrowdFor.Equals(player.Name, StringComparison.OrdinalIgnoreCase))
                 + _crowdPending.GetValueOrDefault(player.Name);
             for (int i = present; i < min; i++)
@@ -1092,16 +1193,34 @@ public sealed class BotPopulation : IAsyncDisposable
                 _crowdPending[player.Name] = _crowdPending.GetValueOrDefault(player.Name) + 1;
                 int target = Math.Max(1, level + _random.Next(-range, range + 1));
                 string name = player.Name;
-                _ = Task.Run(() => GrowEphemeral(name, target, _stopping.Token));
+                // a crowd bot of this band that walked off from another town comes again before a new one is grown
+                ReservedCrowd? kept = TakeReserved(level, range);
+                _ = Task.Run(() => GrowEphemeral(name, target, _stopping.Token, kept, (level, range)));
             }
         }
     }
 
     /// <summary>A player's total level and the crowd's level band around it.</summary>
-    public (int Level, int Range) LevelBand(CharacterRecord character)
+    public (int Level, int Range) LevelBand(CharacterRecord character) => LevelBand(Progress.TotalLevel(character));
+
+    /// <summary>The crowd's level band around a total level.</summary>
+    public (int Level, int Range) LevelBand(int level) => (level, Math.Max(3, (int)Math.Round(level * Math.Max(0, _settings.CrowdLevelRange))));
+
+    /// <summary>
+    /// Whether a bot counts for the crowd of a band: its total level is in the band, or (Crowd world, 2026-12-30) it is a crowd
+    /// bot whose whole head start ran out below the level it was grown for and that aim is in the band. Such a bot is no
+    /// wasted grow: it counts for the captain it was grown for and comes again from the reserve for one of the same strength,
+    /// with the level it earned. Bots below the band for any other reason stay out.
+    /// </summary>
+    private bool CountsForBand(PopulationBot? bot, CharacterRecord character, int level, int range) =>
+        Math.Abs(Progress.TotalLevel(character) - level) <= range
+        || bot is { Ephemeral: true, CrowdSpent: true } && Math.Abs(bot.CrowdAim - level) <= range;
+
+    /// <summary>Under the world lock, after a head start of a new crowd bot: what it aimed at and whether the head start ran out below it.</summary>
+    private void MarkGrown(PopulationBot bot, CharacterRecord record, int target)
     {
-        int level = Progress.TotalLevel(character);
-        return (level, Math.Max(3, (int)Math.Round(level * Math.Max(0, _settings.CrowdLevelRange))));
+        bot.CrowdAim = target;
+        bot.CrowdSpent = Progress.TotalLevel(record) < target;
     }
 
     /// <summary>
@@ -1109,20 +1228,51 @@ public sealed class BotPopulation : IAsyncDisposable
     /// &lt;paramref name="target"/&gt; (it learns, gears up from shops and earns like any population bot, so its kit fits its
     /// level), then sends it into the player's scene for the crowd. Runs off the world lock except for each simulated day.
     /// </summary>
-    private void GrowEphemeral(string playerName, int target, CancellationToken token)
+    private void GrowEphemeral(string playerName, int target, CancellationToken token, ReservedCrowd? kept = null, (int Level, int Range)? band = null)
     {
         PopulationBot? bot = null;
         CharacterRecord? record = null;
-        bool placed = false;
+        bool placed = false, gated = false;
+        var grown = new StrongBox<int>();
+        var growWatch = Stopwatch.StartNew();
+        int bornLevel = -1;
         try
         {
-            lock (_context.World.Sync) bot = ReserveEphemeral(out record);
-            if (bot == null || record == null) return;
+            Random random = new(kept != null ? kept.Bot.Seed ^ (int)Now : 0);
+            if (kept != null)
+            {
+                (bot, record) = (kept.Bot, kept.Record);
+                lock (_context.World.Sync) _byName[bot.Name] = bot;
+            }
+            else
+            {
+                // one crowd bot grows at a time, paced (CrowdGrowShare of one core): a strong captain's five kept one core
+                // full for minutes in the third test build and the collector stopped the world for seconds a minute
+                kept = WaitForTurn(band, token, out gated);
+                if (kept != null)
+                {
+                    (bot, record) = (kept.Bot, kept.Record);
+                    random = new Random(kept.Bot.Seed ^ (int)Now);
+                    lock (_context.World.Sync) _byName[bot.Name] = bot;
+                }
+                else
+                {
+                    lock (_context.World.Sync) bot = ReserveEphemeral(out record);
+                    if (bot == null || record == null) return;
+                    random = new Random(bot.Seed);
+                }
+            }
             bot.CrowdFor = playerName;
             int startLevel;
             lock (_context.World.Sync) startLevel = Progress.TotalLevel(record);
-            var random = new Random(bot.Seed);
-            if (!GrowTo(bot, record, target, random, token)) return;
+            bornLevel = startLevel;
+            if (kept == null && !GrowTo(bot, record, target, random, token, paced: true, steps: grown)) return;
+            if (kept == null) lock (_context.World.Sync) MarkGrown(bot, record, target);
+            if (gated)
+            {
+                _crowdGrowGate.Release();
+                gated = false;
+            }
             var actions = new List<Action>();
             lock (_context.World.Sync)
             {
@@ -1143,7 +1293,9 @@ public sealed class BotPopulation : IAsyncDisposable
                 bot.Errand = HangAroundErrand;
                 bot.HangAnchor = (scene, arrival.Anchor.X, arrival.Anchor.Z);
                 bot.HangRadius = arrival.Radius;
-                bot.Note($"made for {playerName}'s crowd (level {Progress.TotalLevel(record)}, target {target}, born {startLevel}): {arrival.What}", now);
+                bot.Note(kept != null
+                    ? $"came again for {playerName}'s crowd (level {Progress.TotalLevel(record)}): {arrival.What}"
+                    : $"made for {playerName}'s crowd (level {Progress.TotalLevel(record)}, target {target}, born {startLevel}): {arrival.What}", now);
                 _store.Bots.Add(bot);
                 placed = true;
                 Promote(bot, now, actions, tick);
@@ -1156,6 +1308,7 @@ public sealed class BotPopulation : IAsyncDisposable
         }
         finally
         {
+            if (gated) _crowdGrowGate.Release();
             lock (_context.World.Sync)
             {
                 if (_crowdPending.TryGetValue(playerName, out int pending)) 
@@ -1164,6 +1317,9 @@ public sealed class BotPopulation : IAsyncDisposable
                     else _crowdPending[playerName] = pending - 1;
                 }
                 if (bot != null && !placed) Forget(bot);
+                // one line per crowd grow (Crowd world): what it aimed at, what it reached, how long it took, where it came from
+                if (bot != null && record != null)
+                    Log.Info(Tag, $"crowd grow for {playerName}: {bot.Name} {(kept != null ? "from the reserve" : "new")}, target {target}, born {bornLevel}, reached {Progress.TotalLevel(record)}, {grown.Value} steps, {growWatch.Elapsed.TotalSeconds:F1} s, {(bot.CrowdSpent ? $"head start spent below {bot.CrowdAim}, " : "")}{(placed ? "placed" : "not placed")}");
             }
         }
     }
@@ -1174,34 +1330,49 @@ public sealed class BotPopulation : IAsyncDisposable
     /// (it learns, gears up from shops and earns like any population bot, so its kit fits its level); trims an overshoot back.
     /// Runs off the world lock except for each simulated day. False when cancelled.
     /// </summary>
-    private bool GrowTo(PopulationBot bot, CharacterRecord record, int target, Random random, CancellationToken token)
+    private bool GrowTo(PopulationBot bot, CharacterRecord record, int target, Random random, CancellationToken token, GrowTrace? trace = null,
+        bool paced = false, StrongBox<int>? steps = null)
     {
-        long start = Now - Math.Max(1, _settings.EphemeralHeadStartDaysMax) * 86400L;
+        double share = Math.Clamp(_settings.CrowdGrowShare, 0.01, 1);
+        long heldMs = 0;
+        long fixedNow = trace?.Until ?? 0;
+        long start = (fixedNow > 0 ? fixedNow : Now) - Math.Max(1, _settings.EphemeralHeadStartDaysMax) * 86400L;
         bot.Clock = start;
         long t = start + 1800;
+        // the same steps as one simulated day per hold, but at most TickSliceMilliseconds of them under the world lock at a time
+        // (server speed 4: a hold of a day took up to 0.75 s while a strong player changed towns); 0 = a day per hold
+        int slice = trace?.SliceMilliseconds ?? _settings.TickSliceMilliseconds;
+        var watch = new Stopwatch();
         while (!token.IsCancellationRequested)
         {
             lock (_context.World.Sync)
             {
-                long now = Now;
+                using WorldHealth.Hold hold = _context.World.Health.Enter("population crowd");
+                if (trace != null) trace.Holds++;
+                long now = fixedNow > 0 ? fixedNow : Now;
                 bool quiet = Simulator.Quiet;
                 Simulator.Quiet = true;
+                watch.Restart();
                 try
                 {
                     // 30-minute steps while far from the target, 5-minute ones near it (early levels come fast)
-                    for (int step = 0; step < 48 && t < now && Progress.TotalLevel(record) < target; step++)
+                    for (int step = 0; step < 48 && t < now && Progress.TotalLevel(record) < target && (slice <= 0 || step == 0 || watch.ElapsedMilliseconds < slice); step++)
                     {
                         Simulator.Run(bot, record, t, random, pinned: true);
+                        trace?.Steps.Add(t);
+                        if (steps != null) steps.Value++;
                         t += target - Progress.TotalLevel(record) > 8 ? 1800 : 300;
                     }
                 }
                 finally
                 {
                     Simulator.Quiet = quiet;
+                    heldMs = watch.ElapsedMilliseconds;
                 }
                 if (t >= now || Progress.TotalLevel(record) >= target) break;
             }
-            Thread.Sleep(1);
+            // paced: rest so that the growing takes about CrowdGrowShare of one core (the steps and their order stay the same)
+            Thread.Sleep(paced ? (int)Math.Max(1, heldMs * (1 / share - 1)) : 1);
         }
         if (token.IsCancellationRequested) return false;
         lock (_context.World.Sync)
@@ -1215,6 +1386,39 @@ public sealed class BotPopulation : IAsyncDisposable
             }
         }
         return true;
+    }
+
+    /// <summary>What a grown head start did (tests): the simulated step times in order, the number of world-lock holds, and the
+    /// fixed clock and slice it ran with.</summary>
+    public sealed class GrowTrace
+    {
+        public long Until { get; init; }
+        public int SliceMilliseconds { get; init; }
+        public List<long> Steps { get; } = [];
+        public int Holds { get; set; }
+    }
+
+    /// <summary>
+    /// Tests: grows one ephemeral crowd character to &lt;paramref name="target"/&gt; like a crowd bot, on a fixed clock
+    /// (&lt;paramref name="until"/&gt;) and with the given slice (0 = a simulated day per hold), then forgets it. It is never placed,
+    /// so it never enters the world.
+    /// </summary>
+    public (CharacterRecord Record, GrowTrace Trace) GrowSample(int target, int sliceMilliseconds, long until)
+    {
+        PopulationBot? bot;
+        CharacterRecord? record;
+        lock (_context.World.Sync) bot = ReserveEphemeral(out record);
+        if (bot == null || record == null) throw new InvalidOperationException("no ephemeral character could be made");
+        var trace = new GrowTrace { Until = until, SliceMilliseconds = sliceMilliseconds };
+        try
+        {
+            GrowTo(bot, record, target, new Random(bot.Seed), CancellationToken.None, trace);
+            return (record, trace);
+        }
+        finally
+        {
+            lock (_context.World.Sync) Forget(bot);
+        }
     }
 
     /// <summary>Errand of the ephemeral fighters made for instanced PvP (ArenaDirectory.Bots.cs): FullBotHost gives them only
@@ -1351,8 +1555,191 @@ public sealed class BotPopulation : IAsyncDisposable
         foreach (PopulationBot bot in _store.Bots.Where(b => b.Ephemeral && b.Tier == BotTier.Abstract).ToList())
         {
             _store.Bots.Remove(bot);
+            // CrowdFor, not the errand: Resume (the demote) has cleared the errand by the time the bot is discarded
+            if (bot.CrowdFor.Length > 0 && _settings.CrowdReserveMinutes > 0 && Record(bot) is { } record)
+            {
+                // a crowd bot that walked off waits, out of the world and not simulated, for another crowd of its band
+                if (_byName.TryGetValue(bot.Name, out PopulationBot? known) && ReferenceEquals(known, bot)) _byName.Remove(bot.Name);
+                _crowdReserve.Add(new ReservedCrowd(bot, record, Now));
+                Log.Info(Tag, $"ephemeral {bot.Name} left and waits for another crowd");
+                continue;
+            }
             Forget(bot);
             Log.Info(Tag, $"ephemeral {bot.Name} left");
+        }
+        TrimReserve();
+    }
+
+    /// <summary>
+    /// Tests: grows one crowd character, lets it walk off (as a demoted crowd bot does) and takes it back from the reserve for
+    /// a crowd of its band. Gives whether the same character came back (not a copy), whether it was out of the world and of the
+    /// name lookup while it waited, and the silver of all characters before it walked off and after it came back.
+    /// </summary>
+    public (bool Same, bool HiddenWhileWaiting, long SilverBefore, long SilverAfter) ReserveRoundTrip(int target, long until)
+    {
+        PopulationBot? bot;
+        CharacterRecord? record;
+        lock (_context.World.Sync) bot = ReserveEphemeral(out record);
+        if (bot == null || record == null) throw new InvalidOperationException("no ephemeral character could be made");
+        GrowTo(bot, record, target, new Random(bot.Seed), CancellationToken.None, new GrowTrace { Until = until });
+        lock (_context.World.Sync)
+        {
+            long Silver() => _context.Accounts.AllCharacters().Sum(c => (long)c.Money + c.Bank);
+            // walks off the way a demoted crowd bot does: Resume clears its errand and puts it back to the abstract tier
+            bot.CrowdFor = "test";
+            bot.Errand = HangAroundErrand;
+            _store.Bots.Add(bot);
+            Resume(bot, Now);
+            long before = Silver();
+            DiscardLeftEphemerals();
+            bool hidden = Bot(bot.Name) == null && !_store.Bots.Contains(bot) && _context.World.FindPlayer(bot.Name) == null;
+            ReservedCrowd? kept = TakeReserved(Progress.TotalLevel(record), 0);
+            bool same = kept != null && ReferenceEquals(kept.Bot, bot) && ReferenceEquals(kept.Record, record) && ReferenceEquals(Record(bot), record);
+            long after = Silver();
+            Forget(bot);
+            return (same, hidden, before, after);
+        }
+    }
+
+    /// <summary>
+    /// Tests (Crowd world, 2026-12-30): grows one crowd character for a captain of total level <paramref name="captain"/> like a
+    /// crowd bot (on a fixed clock, unpaced) and gives the level it reached, whether its head start ran out below that, whether it
+    /// counts for that captain's crowd and for one of total level <paramref name="other"/>, how many crowd bots that captain would
+    /// still be missing with <paramref name="min"/> of them and with one fewer round him, and, after it walked off, whether it
+    /// comes again from the reserve for the other captain (taken first) and for one of the same strength.
+    /// </summary>
+    public (int Reached, bool Spent, bool CountsForHim, bool CountsForOther, int MissingWithAll, int MissingWithOneFewer, bool ComesForOther, bool ComesForHim)
+        SpentCrowdSample(int captain, int other, int min, long until)
+    {
+        PopulationBot? bot;
+        CharacterRecord? record;
+        lock (_context.World.Sync) bot = ReserveEphemeral(out record);
+        if (bot == null || record == null) throw new InvalidOperationException("no ephemeral character could be made");
+        GrowTo(bot, record, captain, new Random(bot.Seed), CancellationToken.None, new GrowTrace { Until = until });
+        lock (_context.World.Sync)
+        {
+            MarkGrown(bot, record, captain);
+            (int hl, int hr) = LevelBand(captain);
+            (int ol, int orange) = LevelBand(other);
+            bool forHim = CountsForBand(bot, record, hl, hr), forOther = CountsForBand(bot, record, ol, orange);
+            // the same count TopUpEphemeralCrowds makes for the bots in his scene
+            int Missing(int round) => Math.Max(0, min - Enumerable.Repeat(record, round).Count(c => CountsForBand(bot, c, hl, hr)));
+            int all = Missing(min), fewer = Missing(min - 1);
+            // walks off the way a demoted crowd bot does
+            bot.CrowdFor = "test";
+            bot.Errand = HangAroundErrand;
+            _store.Bots.Add(bot);
+            Resume(bot, Now);
+            DiscardLeftEphemerals();
+            ReservedCrowd? forOtherKept = TakeReserved(ol, orange);
+            ReservedCrowd? forHimKept = TakeReserved(hl, hr);
+            Forget(bot);
+            return (Progress.TotalLevel(record), bot.CrowdSpent, forHim, forOther, all, fewer,
+                forOtherKept != null && ReferenceEquals(forOtherKept.Bot, bot), forHimKept != null && ReferenceEquals(forHimKept.Bot, bot));
+        }
+    }
+
+    /// <summary>A crowd bot out of the world between two crowds: the same character and record, never a copy, so whatever it
+    /// owns is in the world once; forgotten (as before) after CrowdReserveMinutes or beyond CrowdReserveMax.</summary>
+    private sealed record ReservedCrowd(PopulationBot Bot, CharacterRecord Record, long Since);
+
+    private readonly List<ReservedCrowd> _crowdReserve = [];
+    private readonly SemaphoreSlim _crowdGrowGate = new(1, 1);
+
+    /// <summary>How often a crowd bot waiting for its turn to grow looks into the reserve.</summary>
+    private const int ReserveLookMilliseconds = 500;
+
+    /// <summary>
+    /// Waits for the turn to grow (one at a time, <see cref="_crowdGrowGate"/>). A crowd bot of the band that walks off from
+    /// another town while this one waits comes instead and needs no turn: a paced head start to a strong captain's level holds
+    /// the turn for minutes (Crowd third: a reserved bot waited from 16:21:30 while the next town got a new one at 16:23:33).
+    /// Gives the reserved bot, or null with <paramref name="gated"/> true once the turn is this one's.
+    /// </summary>
+    private ReservedCrowd? WaitForTurn((int Level, int Range)? band, CancellationToken token, out bool gated)
+    {
+        gated = false;
+        ReservedCrowd? kept = null;
+        while (true)
+        {
+            if (band is { } b) lock (_context.World.Sync) kept = TakeReserved(b.Level, b.Range);
+            if (kept != null) return kept;
+            if (_crowdGrowGate.Wait(ReserveLookMilliseconds, token)) break;
+        }
+        gated = true;
+        // the turn came: one that walked off at the last moment still comes before a new one is grown
+        if (band is { } c) lock (_context.World.Sync) kept = TakeReserved(c.Level, c.Range);
+        if (kept == null) return null;
+        _crowdGrowGate.Release();
+        gated = false;
+        return kept;
+    }
+
+    /// <summary>
+    /// Tests: while another crowd bot holds the turn to grow, one of the band walks off; the waiting one takes it from the
+    /// reserve without waiting for the turn. Gives whether the same character was taken, whether the turn was still held by
+    /// the other then, and how long the waiting one waited.
+    /// </summary>
+    public (bool Same, bool TurnStillHeld, long WaitedMs) ReserveTakenWhileWaitingForTurn(int target, long until)
+    {
+        PopulationBot? bot;
+        CharacterRecord? record;
+        lock (_context.World.Sync) bot = ReserveEphemeral(out record);
+        if (bot == null || record == null) throw new InvalidOperationException("no ephemeral character could be made");
+        GrowTo(bot, record, target, new Random(bot.Seed), CancellationToken.None, new GrowTrace { Until = until });
+        int level;
+        lock (_context.World.Sync) level = Progress.TotalLevel(record);
+        _crowdGrowGate.Wait(); // another crowd bot is growing
+        try
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+            var watch = Stopwatch.StartNew();
+            bool gated = false;
+            Task<ReservedCrowd?> waiting = Task.Run(() =>
+            {
+                ReservedCrowd? taken = WaitForTurn((level, 0), timeout.Token, out bool g);
+                gated = g;
+                return taken;
+            });
+            Thread.Sleep(3 * ReserveLookMilliseconds); // it waits for its turn
+            lock (_context.World.Sync)
+            {
+                // walks off the way a demoted crowd bot does
+                bot.CrowdFor = "test";
+                bot.Errand = HangAroundErrand;
+                _store.Bots.Add(bot);
+                Resume(bot, Now);
+                DiscardLeftEphemerals();
+            }
+            ReservedCrowd? kept = waiting.GetAwaiter().GetResult();
+            long waited = watch.ElapsedMilliseconds;
+            bool held = _crowdGrowGate.CurrentCount == 0 && !gated;
+            return (kept != null && ReferenceEquals(kept.Bot, bot) && ReferenceEquals(kept.Record, record), held, waited);
+        }
+        finally
+        {
+            _crowdGrowGate.Release();
+            lock (_context.World.Sync) Forget(bot);
+        }
+    }
+
+    /// <summary>Under the world lock: a reserved crowd bot whose total level is in the band, taken out of the reserve.</summary>
+    private ReservedCrowd? TakeReserved(int level, int range)
+    {
+        TrimReserve();
+        int index = _crowdReserve.FindIndex(r => CountsForBand(r.Bot, r.Record, level, range));
+        if (index < 0) return null;
+        ReservedCrowd kept = _crowdReserve[index];
+        _crowdReserve.RemoveAt(index);
+        return kept;
+    }
+
+    private void TrimReserve()
+    {
+        long now = Now, keep = Math.Max(0, _settings.CrowdReserveMinutes) * 60L;
+        while (_crowdReserve.Count > 0 && (_crowdReserve.Count > Math.Max(0, _settings.CrowdReserveMax) || now - _crowdReserve[0].Since > keep))
+        {
+            Forget(_crowdReserve[0].Bot);
+            _crowdReserve.RemoveAt(0);
         }
     }
 
@@ -1495,38 +1882,65 @@ public sealed class BotPopulation : IAsyncDisposable
 
     private static PopulationStore Load(string path) => SaveFiles.Load<PopulationStore>(path, EmulatorSettings.Json, Tag) ?? new PopulationStore();
 
-    private void SaveStore()
+    /// <summary>The population as the text of its file, under the world lock (a consistent copy of this moment).</summary>
+    private (long Number, string Text) PopulationText()
     {
         // auction lots listed, sold and paid by the simulation (saved here, not on each change)
         Systems070Directory.Of(_context).Flush();
-        try
+        var persistent = new PopulationStore
         {
-            var persistent = new PopulationStore
+            Bots = _store.Bots.Where(b => !b.Ephemeral).ToList(),
+            NextIndex = _store.NextIndex,
+            // pruned: expired memories and those of bots no longer in the population are dropped
+            Acquaintances = OpenVCO.Bots.Behaviours.Acquaintances.Export(name => _byName.TryGetValue(name, out PopulationBot? b) && !b.Ephemeral),
+        };
+        return (++_populationCaptured, JsonSerializer.Serialize(persistent, EmulatorSettings.Json));
+    }
+
+    /// <summary>Writes a text of <see cref="PopulationText"/>, never an older one over a newer.</summary>
+    private void WritePopulation((long Number, string Text) text)
+    {
+        lock (_populationWriteGate)
+        {
+            if (text.Number <= _populationWritten) return;
+            try
             {
-                Bots = _store.Bots.Where(b => !b.Ephemeral).ToList(),
-                NextIndex = _store.NextIndex,
-                // pruned: expired memories and those of bots no longer in the population are dropped
-                Acquaintances = OpenVCO.Bots.Behaviours.Acquaintances.Export(name => _byName.TryGetValue(name, out PopulationBot? b) && !b.Ephemeral),
-            };
-            AtomicFile.WriteAllText(_path, JsonSerializer.Serialize(persistent, EmulatorSettings.Json));
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            Log.Error(Tag, $"Save failed: {exception.Message}");
+                AtomicFile.WriteAllText(_path, text.Text);
+                _populationWritten = text.Number;
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                Log.Error(Tag, $"Save failed: {exception.Message}");
+            }
         }
     }
+
+    private readonly object _populationWriteGate = new();
+    private long _populationCaptured, _populationWritten;
+
+    private void SaveStore() => WritePopulation(PopulationText());
 
     /// <summary>Saves the population state and the account store (the bots' characters live there).</summary>
     public void Save()
     {
         long start = Stopwatch.GetTimestamp();
+        (long, string) population;
+        AccountRepository.Snapshot accounts;
+        // the copy of this moment under the lock; the disk afterwards, while the world goes on
+        long locked;
         lock (_context.World.Sync)
         {
-            SaveStore();
-            _context.Accounts.Flush();
+            locked = Stopwatch.GetTimestamp();
+            using WorldHealth.Hold hold = _context.World.Health.Enter("population save");
+            population = PopulationText();
+            accounts = _context.Accounts.Capture();
         }
+        // the wait for the lock apart from the copy under it: in the third test build the wait (another hold) was all of it
+        double waited = Stopwatch.GetElapsedTime(start, locked).TotalMilliseconds, copied = Stopwatch.GetElapsedTime(locked).TotalMilliseconds;
+        WritePopulation(population);
+        _context.Accounts.Write(accounts);
         double took = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
-        if (took > 50) Log.Info(Tag, $"save took {took:F0} ms");
+        if (took > 50) Log.Info(Tag, $"save took {took:F0} ms (waited {waited:F0} ms for the world lock, {copied:F0} ms under it, then the disk)");
     }
 
     public IEnumerable<string> Describe(int most = 40)

@@ -1,0 +1,150 @@
+# Bordeaux 11, The Cask from Up the River: five casks on two beams under an open shed, the one with the star too short for them
+use ../pieces.txt
+use pieces.txt
+trail 1992111 bordeaux-cask
+title The Shed on the Quay
+size 48 48
+seed 6263
+climate biscay
+hour 17.4
+haze 0.22
+music 1010_1.ogg
+sound SE4048 6 16 40
+sound SE4055 -8 6 40
+hills 0.35 11
+hump 0 57 47 -7
+level 0 5 8 soft=3
+far 8
+layer meadow SCENE/green_wns.bmp metres=6
+layer turf SCENE/mahs027.bmp metres=5 patch=9,0.22
+layer yard SCENE/JQ005.bmp metres=3
+layer path SCENE/di01.bmp metres=4
+spot yard 0 5 7.5
+path 3 : -6 -36 | -5 -19 | -2 -9 | 0 -2 | 0 3
+bounds : -22 -23 | 22 -23 | 22 13 | 0 14 | -22 13
+set river 0 3 turn=0
+  box SCENE/water2.bmp 0 -2.3 60 240 0.05 95 metres=11 tint=0.72,0.7,0.55 block=no
+end
+set casks 0 6.4 turn=0
+  box SCENE/wood_c0.bmp 0 0.02 -0.45 8.6 0.3 0.14 tint=0.55,0.66,0.7
+  box SCENE/wood_c0.bmp 0 0.02 0.45 8.6 0.3 0.14 tint=0.55,0.66,0.7
+  lathe SCENE/wood_c0.bmp -3.4 0.32 -0.62 sides=16 metres=0.9 lie=yes tint=0.3,0.36,0.38 : 0 0.05 | 0.32 0.05 | 0.344 0 | 0.399 0.325 | 0.42 0.65 | 0.399 0.975 | 0.344 1.3 | 0.32 1.25 | 0 1.25
+  lathe SCENE/JQ004.bmp -3.4 0.364 -0.542 sides=16 lie=yes metres=1 tint=0.35,0.33,0.32 block=no : 0.346 0 | 0.376 0 | 0.381 0.055 | 0.346 0.055
+  lathe SCENE/JQ004.bmp -3.4 0.334 -0.36 sides=16 lie=yes metres=1 tint=0.35,0.33,0.32 block=no : 0.376 0 | 0.406 0 | 0.411 0.055 | 0.376 0.055
+  lathe SCENE/JQ004.bmp -3.4 0.32 0.342 sides=16 lie=yes metres=1 tint=0.35,0.33,0.32 block=no : 0.39 0 | 0.42 0 | 0.425 0.055 | 0.39 0.055
+  lathe SCENE/JQ004.bmp -3.4 0.347 0.524 sides=16 lie=yes metres=1 tint=0.35,0.33,0.32 block=no : 0.363 0 | 0.393 0 | 0.398 0.055 | 0.363 0.055
+  box SCENE/ays004.bmp -3.5 0.56 -0.59 0.02 0.24 0.028 turn=90 lean=0 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp -3.3 0.56 -0.59 0.02 0.24 0.028 turn=90 lean=0 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp -3.5 0.56 -0.59 0.02 0.2 0.028 turn=90 lean=90 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp -3.53 0.8 -0.59 0.02 0.26 0.028 turn=90 lean=90 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp -3.53 0.8 -0.59 0.02 0.08 0.028 turn=90 lean=0 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp -3.45 0.8 -0.59 0.02 0.08 0.028 turn=90 lean=0 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp -3.35 0.8 -0.59 0.02 0.08 0.028 turn=90 lean=0 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp -3.27 0.8 -0.59 0.02 0.08 0.028 turn=90 lean=0 tint=1.6,1.58,1.5 block=no
+  lathe SCENE/wood_c0.bmp -1.7 0.32 -0.62 sides=16 metres=0.9 lie=yes tint=0.5,0.6,0.64 : 0 0.05 | 0.32 0.05 | 0.344 0 | 0.399 0.325 | 0.42 0.65 | 0.399 0.975 | 0.344 1.3 | 0.32 1.25 | 0 1.25
+  lathe SCENE/JQ004.bmp -1.7 0.364 -0.542 sides=16 lie=yes metres=1 tint=0.35,0.33,0.32 block=no : 0.346 0 | 0.376 0 | 0.381 0.055 | 0.346 0.055
+  lathe SCENE/JQ004.bmp -1.7 0.334 -0.36 sides=16 lie=yes metres=1 tint=0.35,0.33,0.32 block=no : 0.376 0 | 0.406 0 | 0.411 0.055 | 0.376 0.055
+  lathe SCENE/JQ004.bmp -1.7 0.32 0.342 sides=16 lie=yes metres=1 tint=0.35,0.33,0.32 block=no : 0.39 0 | 0.42 0 | 0.425 0.055 | 0.39 0.055
+  lathe SCENE/JQ004.bmp -1.7 0.347 0.524 sides=16 lie=yes metres=1 tint=0.35,0.33,0.32 block=no : 0.363 0 | 0.393 0 | 0.398 0.055 | 0.363 0.055
+  box SCENE/ays004.bmp -1.7 0.54 -0.59 0.02 0.22 0.028 turn=90 lean=0 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp -1.7 0.54 -0.59 0.02 0.09 0.028 turn=90 lean=90 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp -1.7 0.62 -0.59 0.02 0.07 0.028 turn=90 lean=90 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp -1.7 0.76 -0.59 0.02 0.092 0.028 turn=90 lean=-49.399 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp -1.77 0.82 -0.59 0.02 0.099 0.028 turn=90 lean=45 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp -1.7 0.89 -0.59 0.02 0.099 0.028 turn=90 lean=135 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp -1.63 0.82 -0.59 0.02 0.092 0.028 turn=90 lean=-130.601 tint=1.6,1.58,1.5 block=no
+  lathe SCENE/JQ004.bmp -1.7 -0.02 -0.8 sides=10 metres=1 tint=0.35,0.1,0.12 block=no : 0.3 0 | 0.24 0.03 | 0 0.035
+  lathe SCENE/wood_c0.bmp 0 0.32 -0.62 sides=16 metres=0.9 lie=yes tint=0.75,0.9,0.95 : 0 0.05 | 0.32 0.05 | 0.344 0 | 0.399 0.325 | 0.42 0.65 | 0.399 0.975 | 0.344 1.3 | 0.32 1.25 | 0 1.25
+  lathe SCENE/JQ004.bmp 0 0.364 -0.542 sides=16 lie=yes metres=1 tint=0.6,0.58,0.56 block=no : 0.346 0 | 0.376 0 | 0.381 0.055 | 0.346 0.055
+  lathe SCENE/JQ004.bmp 0 0.334 -0.36 sides=16 lie=yes metres=1 tint=0.6,0.58,0.56 block=no : 0.376 0 | 0.406 0 | 0.411 0.055 | 0.376 0.055
+  lathe SCENE/JQ004.bmp 0 0.32 0.342 sides=16 lie=yes metres=1 tint=0.6,0.58,0.56 block=no : 0.39 0 | 0.42 0 | 0.425 0.055 | 0.39 0.055
+  lathe SCENE/JQ004.bmp 0 0.347 0.524 sides=16 lie=yes metres=1 tint=0.6,0.58,0.56 block=no : 0.363 0 | 0.393 0 | 0.398 0.055 | 0.363 0.055
+  box SCENE/ays004.bmp -0.17 0.72 -0.59 0.02 0.153 0.028 turn=90 lean=58.392 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp -0.04 0.8 -0.59 0.02 0.161 0.028 turn=90 lean=119.745 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp -0.17 0.72 -0.59 0.02 0.153 0.028 turn=90 lean=121.608 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp -0.04 0.64 -0.59 0.02 0.161 0.028 turn=90 lean=60.255 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp 0.1 0.72 -0.59 0.02 0.113 0.028 turn=90 lean=45 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp 0.1 0.72 -0.59 0.02 0.113 0.028 turn=90 lean=135 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp 0.18 0.64 -0.59 0.02 0.16 0.028 turn=90 lean=0 tint=1.6,1.58,1.5 block=no
+  lathe SCENE/wood_c0.bmp 1.7 0.32 -0.62 sides=16 metres=0.9 lie=yes tint=0.42,0.5,0.53 : 0 0.05 | 0.32 0.05 | 0.344 0 | 0.399 0.245 | 0.42 0.49 | 0.399 0.735 | 0.344 0.98 | 0.32 0.93 | 0 0.93
+  lathe SCENE/JQ004.bmp 1.7 0.364 -0.561 sides=16 lie=yes metres=1 tint=0.6,0.58,0.56 block=no : 0.346 0 | 0.376 0 | 0.381 0.055 | 0.346 0.055
+  lathe SCENE/JQ004.bmp 1.7 0.334 -0.424 sides=16 lie=yes metres=1 tint=0.6,0.58,0.56 block=no : 0.376 0 | 0.406 0 | 0.411 0.055 | 0.376 0.055
+  lathe SCENE/JQ004.bmp 1.7 0.32 0.105 sides=16 lie=yes metres=1 tint=0.6,0.58,0.56 block=no : 0.39 0 | 0.42 0 | 0.425 0.055 | 0.39 0.055
+  lathe SCENE/JQ004.bmp 1.7 0.347 0.242 sides=16 lie=yes metres=1 tint=0.6,0.58,0.56 block=no : 0.363 0 | 0.393 0 | 0.398 0.055 | 0.363 0.055
+  box SCENE/ays004.bmp 1.7 0.89 -0.59 0.02 0.326 0.028 turn=90 lean=162.121 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp 1.8 0.58 -0.59 0.02 0.322 0.028 turn=90 lean=-53.842 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp 1.54 0.77 -0.59 0.02 0.32 0.028 turn=90 lean=90 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp 1.86 0.77 -0.59 0.02 0.322 0.028 turn=90 lean=-126.158 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp 1.6 0.58 -0.59 0.02 0.326 0.028 turn=90 lean=17.879 tint=1.6,1.58,1.5 block=no
+  box SCENE/wood_c0.bmp 1.7 0.3 0.36 0.3 0.12 0.2 tint=0.8,0.95,1 block=no lean=-12
+  lathe SCENE/wood_c0.bmp 3.4 0.32 -0.62 sides=16 metres=0.9 lie=yes tint=0.55,0.66,0.7 : 0 0.05 | 0.32 0.05 | 0.344 0 | 0.399 0.325 | 0.42 0.65 | 0.399 0.975 | 0.344 1.3 | 0.32 1.25 | 0 1.25
+  lathe SCENE/JQ004.bmp 3.4 0.364 -0.542 sides=16 lie=yes metres=1 tint=0.35,0.33,0.32 block=no : 0.346 0 | 0.376 0 | 0.381 0.055 | 0.346 0.055
+  lathe SCENE/JQ004.bmp 3.4 0.334 -0.36 sides=16 lie=yes metres=1 tint=0.35,0.33,0.32 block=no : 0.376 0 | 0.406 0 | 0.411 0.055 | 0.376 0.055
+  lathe SCENE/JQ004.bmp 3.4 0.32 0.342 sides=16 lie=yes metres=1 tint=0.35,0.33,0.32 block=no : 0.39 0 | 0.42 0 | 0.425 0.055 | 0.39 0.055
+  lathe SCENE/JQ004.bmp 3.4 0.347 0.524 sides=16 lie=yes metres=1 tint=0.35,0.33,0.32 block=no : 0.363 0 | 0.393 0 | 0.398 0.055 | 0.363 0.055
+  box SCENE/ays004.bmp 3.26 0.62 -0.59 0.02 0.28 0.028 turn=90 lean=90 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp 3.26 0.62 -0.59 0.02 0.117 0.028 turn=90 lean=30.964 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp 3.54 0.62 -0.59 0.02 0.117 0.028 turn=90 lean=-30.964 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp 3.32 0.72 -0.59 0.02 0.122 0.028 turn=90 lean=9.462 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp 3.48 0.72 -0.59 0.02 0.122 0.028 turn=90 lean=-9.462 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp 3.34 0.84 -0.59 0.02 0.12 0.028 turn=90 lean=90 tint=1.6,1.58,1.5 block=no
+  box SCENE/ays004.bmp 3.4 0.62 -0.59 0.02 0.07 0.028 turn=90 lean=180 tint=1.6,1.58,1.5 block=no
+end
+set shed 0 6.4 turn=0
+  box SCENE/wood_c0.bmp -5.2 -0.4 2.6 0.22 4.6 0.22 tint=0.55,0.66,0.7
+  box SCENE/wood_c0.bmp -5.2 -0.4 -2.4 0.22 4 0.22 tint=0.55,0.66,0.7
+  box SCENE/wood_c0.bmp 0 -0.4 2.6 0.22 4.6 0.22 tint=0.55,0.66,0.7
+  box SCENE/wood_c0.bmp 5.2 -0.4 2.6 0.22 4.6 0.22 tint=0.55,0.66,0.7
+  box SCENE/wood_c0.bmp 5.2 -0.4 -2.4 0.22 4 0.22 tint=0.55,0.66,0.7
+  box SCENE/wood_c0.bmp 0 4.05 2.6 11 0.2 0.2 tint=0.55,0.66,0.7 block=no
+  box SCENE/wood_c0.bmp 0 3.45 -2.4 11 0.2 0.2 tint=0.55,0.66,0.7 block=no
+  box SCENE/008.bmp 0 3.85 0.1 11.6 0.12 6.2 lean=-6.8 metres=1.8 block=no
+  box SCENE/wood3.bmp -5.25 -0.2 1.1 0.1 3.4 2.8 metres=2 tint=0.8,0.75,0.7
+  box SCENE/JQ004.bmp -5.17 1.45 1.1 0.04 0.05 1.12 tint=0.75,0.74,0.75 block=no
+  box SCENE/JQ004.bmp -5.12 1.38 0.55 0.1 0.14 0.03 tint=0.75,0.74,0.75 block=no
+  box SCENE/JQ004.bmp -5.12 1.38 1.65 0.1 0.14 0.03 tint=0.75,0.74,0.75 block=no
+end
+set more 7.4 8.6 turn=20
+  lathe SCENE/wood_c0.bmp 0 -0.05 0 sides=16 metres=0.9 tint=0.55,0.66,0.7 : 0.328 0 | 0.38 0.263 | 0.4 0.525 | 0.38 0.788 | 0.328 1.05 | 0.304 1.05 | 0.304 1 | 0 1
+  lathe SCENE/JQ004.bmp 0 0.034 0 sides=16 metres=1 tint=0.35,0.33,0.32 block=no : 0.328 0 | 0.363 0 | 0.363 0.055 | 0.328 0.055
+  lathe SCENE/JQ004.bmp 0 0.181 0 sides=16 metres=1 tint=0.35,0.33,0.32 block=no : 0.356 0 | 0.391 0 | 0.391 0.055 | 0.356 0.055
+  lathe SCENE/JQ004.bmp 0 0.727 0 sides=16 metres=1 tint=0.35,0.33,0.32 block=no : 0.36 0 | 0.395 0 | 0.395 0.055 | 0.36 0.055
+  lathe SCENE/JQ004.bmp 0 0.874 0 sides=16 metres=1 tint=0.35,0.33,0.32 block=no : 0.332 0 | 0.367 0 | 0.367 0.055 | 0.332 0.055
+  lathe SCENE/wood_c0.bmp 1 -0.05 0.3 sides=16 metres=0.9 tint=0.55,0.66,0.7 : 0.328 0 | 0.38 0.263 | 0.4 0.525 | 0.38 0.788 | 0.328 1.05 | 0.304 1.05 | 0.304 1 | 0 1
+  lathe SCENE/JQ004.bmp 1 0.034 0.3 sides=16 metres=1 tint=0.35,0.33,0.32 block=no : 0.328 0 | 0.363 0 | 0.363 0.055 | 0.328 0.055
+  lathe SCENE/JQ004.bmp 1 0.181 0.3 sides=16 metres=1 tint=0.35,0.33,0.32 block=no : 0.356 0 | 0.391 0 | 0.391 0.055 | 0.356 0.055
+  lathe SCENE/JQ004.bmp 1 0.727 0.3 sides=16 metres=1 tint=0.35,0.33,0.32 block=no : 0.36 0 | 0.395 0 | 0.395 0.055 | 0.36 0.055
+  lathe SCENE/JQ004.bmp 1 0.874 0.3 sides=16 metres=1 tint=0.35,0.33,0.32 block=no : 0.332 0 | 0.367 0 | 0.367 0.055 | 0.332 0.055
+  lathe SCENE/wood_c0.bmp 0.4 -0.05 -0.9 sides=16 metres=0.9 tint=0.55,0.66,0.7 : 0.328 0 | 0.38 0.263 | 0.4 0.525 | 0.38 0.788 | 0.328 1.05 | 0.304 1.05 | 0.304 1 | 0 1
+  lathe SCENE/JQ004.bmp 0.4 0.034 -0.9 sides=16 metres=1 tint=0.35,0.33,0.32 block=no : 0.328 0 | 0.363 0 | 0.363 0.055 | 0.328 0.055
+  lathe SCENE/JQ004.bmp 0.4 0.181 -0.9 sides=16 metres=1 tint=0.35,0.33,0.32 block=no : 0.356 0 | 0.391 0 | 0.391 0.055 | 0.356 0.055
+  lathe SCENE/JQ004.bmp 0.4 0.727 -0.9 sides=16 metres=1 tint=0.35,0.33,0.32 block=no : 0.36 0 | 0.395 0 | 0.395 0.055 | 0.36 0.055
+  lathe SCENE/JQ004.bmp 0.4 0.874 -0.9 sides=16 metres=1 tint=0.35,0.33,0.32 block=no : 0.332 0 | 0.367 0 | 0.367 0.055 | 0.332 0.055
+end
+set desk 3.2 1.6 turn=-20
+  box SCENE/wood_c0.bmp 0 0.7 0 1.1 0.06 0.7 tint=0.55,0.66,0.7
+  box SCENE/wood_c0.bmp -0.45 -0.05 -0.28 0.07 0.76 0.07 tint=0.55,0.66,0.7 block=no
+  box SCENE/wood_c0.bmp 0.45 -0.05 -0.28 0.07 0.76 0.07 tint=0.55,0.66,0.7 block=no
+  box SCENE/wood_c0.bmp -0.45 -0.05 0.28 0.07 0.76 0.07 tint=0.55,0.66,0.7 block=no
+  box SCENE/wood_c0.bmp 0.45 -0.05 0.28 0.07 0.76 0.07 tint=0.55,0.66,0.7 block=no
+  box SCENE/ays004.bmp -0.2 0.765 0 0.22 0.008 0.3 turn=0 tint=1.4,1.38,1.3 block=no
+  box SCENE/ays004.bmp -0.02 0.765 0.02 0.22 0.008 0.3 turn=14 tint=1.4,1.38,1.3 block=no
+  box SCENE/ays004.bmp 0.16 0.765 0.04 0.22 0.008 0.3 turn=28 tint=1.4,1.38,1.3 block=no
+end
+rocks SCENE/JQ008.bmp 20 0.2 0.6 0 12 20 keep=1.6 metres=1.6
+prop leafy -14 2 scale=0.7
+prop 4001130 -8 3.4 turn=40
+scatter oak,leafy 22 0 -6 50 beyond=22 keep=5 apart=6 steep=0.9 size=0.5,0.85
+scatter low-thicket,shrub 10 0 -8 24 beyond=11 keep=3.5 apart=4 size=0.35,0.7
+scatter 4000553,4000548 40 0 -6 20 beyond=9 keep=2 apart=1 size=0.45,0.8 block=no
+grass 4 2 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,yard patch=6,0.6 tint=0.95,1.08,0.78
+place entrance -5 -19 10
+place packmaster -2.6 -11 40
+place esteve 1.2 1 200
+place naudet -2.2 1.6 160
+thing tower -3.4 4.9 0.8 kind=look
+thing key -1.7 4.9 0.8 kind=look
+thing fish 0 4.9 0.8 kind=look
+thing star 1.7 4.9 0.8 kind=look
+thing bell 3.4 4.9 0.8 kind=look
+thing iron -4.6 8.6 0.9 kind=look

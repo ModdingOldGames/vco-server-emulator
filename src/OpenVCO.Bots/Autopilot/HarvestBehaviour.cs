@@ -5,6 +5,7 @@ using System.Linq;
 using OpenVCO.Bots.Behaviours;
 using OpenVCO.Bots.Knowledge;
 using OpenVCO.Bots.Navigation;
+using OpenVCO.Bots.Perception;
 using OpenVCO.Client;
 using OpenVCO.Protocol;
 
@@ -108,13 +109,20 @@ namespace OpenVCO.Bots.Autopilot
         /// (seeds stay in the bag for the next sowing).</summary>
         private bool IsHarvest(string item) => _node != null && (_node.Yields.Any(y => y.Item == item) || _node.Skill == "SKILL_PLANTING" && Crops070.IsCrop(item));
 
-        private int HarvestInBag(BotContext c) => c.See.BagAndMaterials.Where(slot => IsHarvest(slot.Name)).Sum(slot => slot.Amount);
+        /// <summary>The harvest carried: in the bag, and the catch in the ship's hold (its Article page; fish already in the bag of an
+        /// older save count too).</summary>
+        private IEnumerable<ItemSlot> HarvestStacks(BotContext c) => c.See.BagAndMaterials.Concat(c.See.ShipArticle).Where(slot => IsHarvest(slot.Name));
+
+        private int HarvestInBag(BotContext c) => HarvestStacks(c).Sum(slot => slot.Amount);
 
         /// <summary>Time to store: the bag is nearly full, the harvest carried reached StoreAt, or the load nears the run limit
         /// (the server makes a character past 90 % of its load walk, so the way to the warehouse would crawl).</summary>
         private bool Full(BotContext c, int harvest)
             => c.See.ArticleFree <= _s.FreeSlots || _s.StoreAt > 0 && harvest >= _s.StoreAt
-               || harvest > 0 && _s.LoadPercent > 0 && UnloadBehaviour.Share(c) * 100f >= _s.LoadPercent;
+               || harvest > 0 && _s.LoadPercent > 0 && UnloadBehaviour.Share(c) * 100f >= _s.LoadPercent
+               // a fishing ground: the catch fills the ship's hold, by load or by the slots of its Article page
+               || harvest > 0 && _node != null && SeaNode(c, _node)
+                  && (c.See.ShipArticleFree <= 0 || c.See.HoldShare * 100f >= (_s.LoadPercent > 0 ? _s.LoadPercent : 95));
 
         private bool StorageOpen(BotContext c) => c.World.View(ViewId.Warehouse) != null;
 
@@ -228,7 +236,7 @@ namespace OpenVCO.Bots.Autopilot
             if (!StorageOpen(c)) { Set(c, Stage.ToStore, ""); _storeOpenedAt = 0; return BehaviourResult.Running; }
             if (c.Time < _next) return BehaviourResult.Running;
             _next = c.Time + 0.4;
-            var stack = c.See.BagAndMaterials.FirstOrDefault(slot => IsHarvest(slot.Name));
+            var stack = HarvestStacks(c).FirstOrDefault();
             if (stack != null)
             {
                 if (c.Time - _storeOpenedAt > 30) return End(c, (_s.SharedStorage ? "The shared storage" : "The warehouse") + " is full");

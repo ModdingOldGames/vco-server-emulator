@@ -1,0 +1,131 @@
+# Semarang 4: a forest road between straight teak trees, a low cart that has lost its trunk, the trunk lying across, oxen standing in a row, a cut rope
+use ../pieces.txt
+use pieces.txt
+trail 1994304 semarang-teak
+title The Cut Rope
+size 60 60 60 60
+seed 9104
+climate java
+hour 12.6
+haze 0.55
+music 1035_1.ogg
+state fight off|on|won
+state gang there|gone
+sound SE4058 0 6 60
+hills 0.2 12
+hump -30 26 22 6
+hump 30 30 22 6
+far 10
+level 0 0 9 soft=6
+layer meadow SCENE/kxj021.bmp metres=6
+layer lush SCENE/ays001.bmp metres=7 patch=10,0.35
+layer turf SCENE/mahs027.bmp metres=6 patch=9,0.3
+layer earth SCENE/dlbl011.bmp metres=6 patch=8,0.3
+layer path SCENE/di01.bmp metres=4
+grass 4 2 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,earth patch=7,0.7 tint=0.92,1.02,0.62
+path 3.8 : 4 -44 | 3 -28 | 1 -14 | 0 -4 | -1 4 | -6 14 | -12 28
+set trunk -4.6 5 turn=0
+  lathe SCENE/br018.bmp 0 0.16 0 sides=14 lie=yes turn=62 metres=1.6 rough=0.02 tint=0.72,0.58,0.44 : 0 0 | 0.5 0.02 | 0.48 3 | 0.44 6.6 | 0 6.62
+  lathe SCENE/ays029.bmp -0.02 0.2 -0.01 sides=14 lie=yes turn=62 metres=0.8 tint=0.96,0.74,0.5 block=no : 0.44 -0.01 | 0.2 -0.012 | 0 -0.014
+  lathe SCENE/ays031.bmp 1.413 0.12 0.751 sides=12 lie=yes turn=62 metres=0.5 tint=0.94,0.8,0.56 block=no : 0.5 0 | 0.53 0.03 | 0.53 0.08 | 0.5 0.1
+  lathe SCENE/ays031.bmp 3.885 0.12 2.066 sides=12 lie=yes turn=62 metres=0.5 tint=0.94,0.8,0.56 block=no : 0.5 0 | 0.53 0.03 | 0.53 0.08 | 0.5 0.1
+end
+set stone -2.6 6.2 turn=20
+  box SCENE/JQ015.bmp 0 -0.2 0 0.7 0.45 0.5 turn=0.665 lean=-7.223 rough=0.056 metres=3
+  box SCENE/JQ015.bmp 0.293 -0.2 0.173 0.386 0.299 0.276 turn=36.911 lean=7.662 rough=0.056 metres=3  block=no
+  box SCENE/JQ015.bmp -0.094 -0.2 -0.19 0.378 0.224 0.27 turn=38.816 lean=2.994 rough=0.056 metres=3  block=no
+  box SCENE/JQ015.bmp -0.292 -0.2 0.026 0.43 0.212 0.307 turn=84.994 lean=-8.82 rough=0.056 metres=3  block=no
+end
+set cart -4.4 7.8 turn=-40
+  box SCENE/ays029.bmp 0 0.66 0 1.6 0.1 3.4 metres=1.4 tint=0.64,0.52,0.42
+  box SCENE/ays029.bmp -0.76 0.74 0 0.06 0.36 3.4 metres=1.4 tint=0.6,0.48,0.38 block=no
+  box SCENE/ays029.bmp 0.76 0.74 0 0.06 0.36 3.4 metres=1.4 tint=0.6,0.48,0.38 block=no
+  box SCENE/br018.bmp -0.94 0.57 0.67 0.09 0.1 0.26 lean=90 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.94 0.788 0.627 0.09 0.1 0.26 lean=67.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.94 0.973 0.503 0.09 0.1 0.26 lean=45 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.94 1.097 0.318 0.09 0.1 0.26 lean=22.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.94 1.14 0.1 0.09 0.1 0.26 lean=0 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.94 1.097 -0.118 0.09 0.1 0.26 lean=-22.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.94 0.973 -0.303 0.09 0.1 0.26 lean=-45 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.94 0.788 -0.427 0.09 0.1 0.26 lean=-67.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.94 0.57 -0.47 0.09 0.1 0.26 lean=-90 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.94 0.352 -0.427 0.09 0.1 0.26 lean=-112.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.94 0.167 -0.303 0.09 0.1 0.26 lean=-135 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.94 0.043 -0.118 0.09 0.1 0.26 lean=-157.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.94 0 0.1 0.09 0.1 0.26 lean=-180 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.94 0.043 0.318 0.09 0.1 0.26 lean=-202.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.94 0.167 0.503 0.09 0.1 0.26 lean=-225 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.94 0.352 0.627 0.09 0.1 0.26 lean=-247.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp -0.94 0.06 0.1 0.05 1.12 0.07 lean=0 metres=1 tint=0.6,0.49,0.4 block=no
+  box SCENE/br018.bmp -0.94 0.224 -0.296 0.05 1.12 0.07 lean=45 metres=1 tint=0.6,0.49,0.4 block=no
+  box SCENE/br018.bmp -0.94 0.62 -0.46 0.05 1.12 0.07 lean=90 metres=1 tint=0.6,0.49,0.4 block=no
+  box SCENE/br018.bmp -0.94 1.016 -0.296 0.05 1.12 0.07 lean=135 metres=1 tint=0.6,0.49,0.4 block=no
+  lathe SCENE/br018.bmp -1.06 0.52 0.1 sides=9 lie=yes turn=90 metres=1 tint=0.5,0.4,0.32 block=no : 0 0 | 0.1 0 | 0.1 0.24 | 0 0.24
+  box SCENE/br018.bmp 0.94 0.57 0.67 0.09 0.1 0.26 lean=90 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.94 0.788 0.627 0.09 0.1 0.26 lean=67.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.94 0.973 0.503 0.09 0.1 0.26 lean=45 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.94 1.097 0.318 0.09 0.1 0.26 lean=22.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.94 1.14 0.1 0.09 0.1 0.26 lean=0 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.94 1.097 -0.118 0.09 0.1 0.26 lean=-22.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.94 0.973 -0.303 0.09 0.1 0.26 lean=-45 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.94 0.788 -0.427 0.09 0.1 0.26 lean=-67.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.94 0.57 -0.47 0.09 0.1 0.26 lean=-90 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.94 0.352 -0.427 0.09 0.1 0.26 lean=-112.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.94 0.167 -0.303 0.09 0.1 0.26 lean=-135 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.94 0.043 -0.118 0.09 0.1 0.26 lean=-157.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.94 0 0.1 0.09 0.1 0.26 lean=-180 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.94 0.043 0.318 0.09 0.1 0.26 lean=-202.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.94 0.167 0.503 0.09 0.1 0.26 lean=-225 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.94 0.352 0.627 0.09 0.1 0.26 lean=-247.5 metres=1 tint=0.52,0.42,0.34 block=no
+  box SCENE/br018.bmp 0.94 0.06 0.1 0.05 1.12 0.07 lean=0 metres=1 tint=0.6,0.49,0.4 block=no
+  box SCENE/br018.bmp 0.94 0.224 -0.296 0.05 1.12 0.07 lean=45 metres=1 tint=0.6,0.49,0.4 block=no
+  box SCENE/br018.bmp 0.94 0.62 -0.46 0.05 1.12 0.07 lean=90 metres=1 tint=0.6,0.49,0.4 block=no
+  box SCENE/br018.bmp 0.94 1.016 -0.296 0.05 1.12 0.07 lean=135 metres=1 tint=0.6,0.49,0.4 block=no
+  lathe SCENE/br018.bmp 0.82 0.52 0.1 sides=9 lie=yes turn=90 metres=1 tint=0.5,0.4,0.32 block=no : 0 0 | 0.1 0 | 0.1 0.24 | 0 0.24
+  lathe SCENE/br018.bmp -0.3 0.6 -1.7 sides=7 lie=yes turn=180 metres=1 tint=0.62,0.5,0.4 block=no : 0.05 0 | 0.045 2 | 0 2
+  lathe SCENE/br018.bmp 0.3 0.6 -1.7 sides=7 lie=yes turn=180 metres=1 tint=0.62,0.5,0.4 block=no : 0.05 0 | 0.045 2 | 0 2
+end
+set rope -1.2 2.6 turn=0
+  box SCENE/ays031.bmp -0.8 0 0 0.2 0.06 0.06 turn=-46 metres=0.6 tint=0.96,0.82,0.58 block=no
+  box SCENE/ays031.bmp -0.63 0 0.143 0.2 0.06 0.06 turn=-20.865 metres=0.6 tint=0.96,0.82,0.58 block=no
+  box SCENE/ays031.bmp -0.46 0 0.129 0.2 0.06 0.06 turn=27.071 metres=0.6 tint=0.96,0.82,0.58 block=no
+  box SCENE/ays031.bmp -0.29 0 -0.025 0.2 0.06 0.06 turn=45.424 metres=0.6 tint=0.96,0.82,0.58 block=no
+  box SCENE/ays031.bmp -0.12 0 -0.152 0.2 0.06 0.06 turn=14.137 metres=0.6 tint=0.96,0.82,0.58 block=no
+  box SCENE/ays031.bmp 0.05 0 -0.113 0.2 0.06 0.06 turn=-32.599 metres=0.6 tint=0.96,0.82,0.58 block=no
+  box SCENE/ays031.bmp 0.22 0 0.05 0.2 0.06 0.06 turn=-43.711 metres=0.6 tint=0.96,0.82,0.58 block=no
+  box SCENE/ays031.bmp 0.39 0 0.158 0.2 0.06 0.06 turn=-7.055 metres=0.6 tint=0.96,0.82,0.58 block=no
+  box SCENE/ays031.bmp 0.56 0 0.094 0.2 0.06 0.06 turn=37.31 metres=0.6 tint=0.96,0.82,0.58 block=no
+  box SCENE/ays031.bmp 0.73 0 -0.073 0.2 0.06 0.06 turn=40.903 metres=0.6 tint=0.96,0.82,0.58 block=no
+  box SCENE/ays031.bmp 0.86 0 0.1 0.06 0.05 0.16 turn=30 metres=0.4 tint=1.2,1.08,0.8 block=no
+end
+set lever 2.6 4.4 turn=0
+  lathe SCENE/br018.bmp -1.4 0 0.3 sides=8 lie=yes turn=74 metres=1.2 tint=0.4,0.3,0.24 block=no : 0.07 0 | 0.06 2.8 | 0 2.8
+end
+set poles 3.8 -1.2 turn=20
+  lathe SCENE/br018.bmp -1.2 0 0 sides=7 lie=yes turn=88 metres=1.2 tint=0.66,0.54,0.42 block=no : 0.06 0 | 0.05 2.5 | 0 2.5
+  lathe SCENE/br018.bmp -1.2 0 0.14 sides=7 lie=yes turn=88 metres=1.2 tint=0.66,0.54,0.42 block=no : 0.06 0 | 0.05 2.5 | 0 2.5
+  lathe SCENE/br018.bmp -1.2 0.1 0.08 sides=7 lie=yes turn=88 metres=1.2 tint=0.66,0.54,0.42 block=no : 0.06 0 | 0.05 2.5 | 0 2.5
+end
+prop jungle-low -9 1 scale=0.38 turn=0
+prop jungle-low 8 7 scale=0.4 turn=60
+prop jungle-low 10 -3 scale=0.38 turn=120
+prop jungle-low -10 12 scale=0.4 turn=200
+prop jungle-low 2 12 scale=0.4 turn=20
+prop jungle-low 6 15 scale=0.38 turn=80
+prop jungle-low -8 -7 scale=0.4 turn=160
+scatter jungle-low 42 0 2 42 beyond=13 keep=5 apart=4.2 size=0.3,0.44
+scatter tuft,fan-palm 40 0 0 36 beyond=9 keep=3 apart=2 size=0.6,1.4 block=no
+place entrance 3 -20 -6
+place packmaster -1.8 -8.6 20
+place carter -2.2 4 160
+place mate -.4 5.4 190
+place leader 3 3 210
+place ox1 -8.2 -1.8 24 body=2.3,0.8
+place ox2 -6.2 -2.6 24 body=2.3,0.8
+place ox3 -9.2 -4.6 24 body=2.3,0.8
+place ox4 -7.2 -5.4 24 body=2.3,0.8
+place foe1 5 .6 230
+place foe2 .6 2.4 190
+place foe3 6 4 220
+thing rope -.8 1.4 1 kind=look
+fight 1 -4 8

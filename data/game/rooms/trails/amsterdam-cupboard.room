@@ -1,0 +1,54 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1992212 amsterdam-cupboard trail
+place entrance 2 -0.02 -17 -6 0
+place packmaster -2.4 -0.03 -4.6 30 0
+place neeltje -1.2 -0.05 4 170 0
+trigger bed use 1.2 -0.05 6.2 1.3 - - keep - - look -
+trigger drawer use 2.6 -0.05 5.6 1.1 - - keep - - look -
+block box 0 8 5 0.175 0 -0.95 2.75 -
+block box -5 5.6 0.175 2.5 0 -0.95 2.75 -
+block box 5 5.6 0.175 2.5 0 -0.95 2.75 -
+block box -4.1 3.2 0.9 0.175 0 -0.95 2.75 -
+block box 4.1 3.2 0.9 0.175 0 -0.95 2.75 -
+block box 1.2 7.62 1.25 0.25 0 -0.55 0.57 -
+block box -1.6 6 0.75 0.45 0 0.17 0.74 -
+block block -3.3 4.7 0.25 0.25 0 -0.55 0.95 -
+block box -3.4 -6.6 0.06 0.06 0 -0.788 2.012 -
+block box 5.6 1.4 0.06 0.06 180 -0.85 1.95 -
+block lathe -5.8 2 0.438 0.438 0 -0.58 0.92 -
+block lathe -5.8 2 0.438 0.438 30 -0.58 0.92 -
+block lathe -5.8 2 0.438 0.438 60 -0.58 0.92 -
+block box -15 8 4.5 3 70 -0.97 2.23 -
+block lathe 22 34 2.975 2.975 200 -1.084 2.016 -
+block lathe 22 34 2.975 2.975 230 -1.084 2.016 -
+block lathe 22 34 2.975 2.975 260 -1.084 2.016 -
+block lathe -9 -5 0.501 0.501 0 -0.81 2.495 -
+block lathe -9 -5 0.501 0.501 30 -0.81 2.495 -
+block lathe -9 -5 0.501 0.501 60 -0.81 2.495 -
+block lathe 9 -6 0.501 0.501 70 -0.77 2.535 -
+block lathe 9 -6 0.501 0.501 100 -0.77 2.535 -
+block lathe 9 -6 0.501 0.501 130 -0.77 2.535 -
+block lathe 13 -1 0.501 0.501 140 -0.8 2.505 -
+block lathe 13 -1 0.501 0.501 170 -0.8 2.505 -
+block lathe 13 -1 0.501 0.501 200 -0.8 2.505 -
+block lathe -12 -9 0.501 0.501 210 -0.79 2.515 -
+block lathe -12 -9 0.501 0.501 240 -0.79 2.515 -
+block lathe -12 -9 0.501 0.501 270 -0.79 2.515 -
+block 4000617 7.6 4 0.807 0.834 90 -0.05 0.662 -
+block oak -57.108 14.603 0.271 0.271 0 0.326 3.826 -
+block leafy 34.189 26.882 0.258 0.258 0 -0.477 3.023 -
+block leafy -42.025 37.612 0.313 0.313 0 -0.412 3.088 -
+block oak 37.296 -10.212 0.278 0.278 0 -0.453 3.047 -
+block oak 0.983 51.14 0.244 0.244 0 -0.039 3.461 -
+block oak 24.423 -42.218 0.188 0.188 0 -0.326 3.174 -
+block oak 3.499 -45.277 0.276 0.276 0 -0.277 3.223 -
+block leafy 33.051 -50.102 0.328 0.328 0 -0.135 3.365 -
+block oak -25.45 -17.368 0.238 0.238 0 -0.494 3.006 -
+block oak 33.373 42.874 0.273 0.273 0 -0.355 3.145 -
+block oak 19.503 -32.217 0.259 0.259 0 -0.468 3.032 -
+block oak 30.171 -17.452 0.293 0.293 0 -0.532 2.968 -
+block oak 29.005 11.422 0.207 0.207 0 -0.515 2.985 -
+block leafy -3.92 -56.274 0.234 0.234 0 0.286 3.786 -
+block oak 16.263 30.291 0.215 0.215 0 -0.49 3.01 -
+block oak -4.283 39.892 0.208 0.208 0 -0.426 3.074 -
+ground -22 -22 0.5 89 89 7ZpNjuY0EIbtJFJvkIYdYjXcg5G4BBfgFixYsONoXKOPwHIWLQbFrp/3raokLZAQQq6e6fZ8cZ6Uy/UX9xyttd6m6M9Suny1bWvb+a3NPzCBCXM8ZnS4sqXH9N71o+3YTrKzBTqvd7/fHuzoLS+g7w4+zltA5XnjuA7rtwljqfqoZJi+6/JQY7AUW6NP7oYXwUZsC9bYVOoR3E/FjGs7VIE3tPGxTTAtFcCnFU6F5xfuPJPlZgCrxkEh2sOp8CCPy2AN30cGb2aKcbcYwjfPwdMvx2e+f+4443tvewZPW/QKDAqTKaKF0dvacWyP4KHAtPJcUjaF2hjBxzlbwG4KMDIofM7ACUFOU+iDpsbDUX3zkDwfam7BThHUpog+jjiHAnqGmFAlQjBECH0D9rgIFrwEW1RduLHP5HgV+1sGxL1Vru1y4cYF19GeV7cLsO5nAhduCeRudjAGm8IAIT4q55GcOP9KbBiD3MJ0Hm4MYPuUZsKeTF/Uv5T//NO5NARPN04zE1i+eURCfroAo+v6VHwe5z+IEiiXIxkTmKPCUrqZHiop7t+0MzlM3/veAhgrJK2OMy4aWR/oZu67p4r3g7kqUqrWa7tZ4soUWLFzXePneY3vU+O5NMnGtWNxSkqPM4jccnKr+KAlEziLr0TQY90cHxBiVL9wIRb1jA624L1TcK3Zhc7hE02oQ+ONTXGF9jVfPBjI7sabpoorVcLmXUy0DODedkRw1g67B0xkUeO2ncn4GhzsTVhPTYVQ33Y2FRWYwqJLMwEJJK2QG7etqNHo/PZPpWHPX2kOJVor3laA0VExD5XMyfUQzV13zOMK1opaYH1xvhVDsGDozAIM2T+qCnch2Xt1MoZkpNl4QxkpbJC40utpg8pKp7vvwCm9zvc8bVDT8vKLXA0u+ofRq3uzXi64h4dW3GKGmIOeVWmUruseFG1tIHs21nu1CECeTk+95Hq7jhpptq+th9sMcVGTZfusLlFNZiPAFXuHugCjkUM9DSmTg2Toe7O13EtUPQA/yj4eCe2+tvipwkRgAI933toSmIRvwaJdOBjRZaSk8g6wv4MnMPQDIQs+WkJiO6xAIxq6Y7ij/x0wqIyHK2n3Rl0W8Kfvn8GFk2Qsgz+1mitpDkiRUgX0aOGfwa4yHtRQQ3cN/vGbGzCsOBSV+C9tN07yk8ZB5bD/BLb0P7wi+PEv37b2EynsKltE9xIMueLcvMfIi1wD5zQNOQj87Q6MbqGWxHMhAs9u7V5lsUSMYoFw/sBX2KHxncoTa8melVP9dEFQqcQt7hO9moLcll//LMhtOx9UVkvkHkDbQw0ZOeearzvgcP1ZYfjQu06LmWEq7PfvwHq+mCq19yIcjD2lzpJs55bmUOqz/jKOL8zc7VsRqd5LIJwTAQ8PUksg55HlSRxzPa+BiYfGFDpK1gnTFEjecjSnA6s+XaCwv+6BdVnkqbxtnu/l7E4OBgswrKjaPTGDeBIdYsKNpDIkKOQWlsDl2+9b4D7e0PCLjdm8kcoy24Pq0sYBzJurDkdg9y4/FuX8aOCyHpofY2uIjZ/MhkNXPP2uwToBwHbyl72BVtHvwNMWBPYzoneDgRxaAyCHdAVgMsWVW9AMDWiIPfc0AnOy0AgJScQG5hP0O5fovllfLRaxZ8ZUBGaoyMAEJ4UkJi0NhgA3sn5qQFGmRsk1fr48DGPoJMzzEBp03imaguaeJjidY9foixEybfUd2HKtuyu2ubhyimX3OYg4zrlVReDyL3+mgblEenIgnV1d1zh3c+4J1BmpjZLOpO97ziqWLFmyZMmSJUuWLFmyZMmSJUuWLFmyZMmSJUuWLFmyZMmS/658eZIXm/q6hv/f4a97Nazm/jx+fnUOP+/tOx1+aF/LhLcfbO7bx3bk4Z8f2/FZhh9ag+Efc2hOh8PfcLgXw999+PJF/0fH68ubD199+G/b9x8OH8P0Lw==

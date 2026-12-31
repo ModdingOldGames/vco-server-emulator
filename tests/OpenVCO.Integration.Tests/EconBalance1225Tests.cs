@@ -17,11 +17,13 @@ public sealed class EconBalance1225Tests
     public void Potions_and_ship_parts_succeed_at_sixty_percent_at_every_skill()
     {
         RecipeBook book = RecipeBook.For(_fixture.Server!.Context.Settings);
-        List<RecipeDefinition> flat = book.All.Where(r => r.FlatSuccess).ToList();
+        List<RecipeDefinition> all = book.All.Where(r => r.FlatSuccess).ToList();
+        // the potions and foods one learns on an expedition follow the same rule; every other one is an older recipe
+        List<RecipeDefinition> flat = all.Where(r => !System.Text.RegularExpressions.Regex.IsMatch(r.Name, "^OVR1[0-9]{3,4}$")).ToList();
         Assert.Equal(15, flat.Count(r => r.Category == "SKILL_ALCHEMY"));
         Assert.Equal(98, flat.Count(r => r.Category == "SKILL_SHIPBUILDING"));
         Assert.Equal(113, flat.Count);
-        foreach (RecipeDefinition recipe in flat)
+        foreach (RecipeDefinition recipe in all)
         {
             Assert.All(new[] { recipe.SkillLevel, recipe.SkillLevel + 5, 120 }, level => Assert.Equal(60, book.Chance(recipe, level)));
             Assert.Equal(70, book.Chance(recipe, 120, 10)); // the craft's success stunt still counts

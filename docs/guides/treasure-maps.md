@@ -27,15 +27,20 @@ random kind.
 <!-- gen:treasure-sources -->
 | Source | Chance | Pieces |
 |---|---|---|
-| Land monsters (not guardians or summoned adds) | 1 % a kill | 1, into the spoils window |
+| Land monsters below level 60 | 1 % a kill | 4 of one kind |
+| Land monsters of level 60 and up | 4.4 % a kill | 4 of one kind |
+| Bewitched Mummy, Giant Arm Mummy, Dry Mummy, Stinky Mummy | 2 % a kill | 4 of one kind |
+| Black Spider, Skeletal Knight, Minotaur | 4.4 % a kill | 4 of one kind |
 | NPC ships sunk or boarded | 3 % | 1 |
 | Flashing places at sea (87) | always, then the place rests 24 h for you | 1-3 |
 | Drifters (break them up) | 40 % | 1 |
 | Wreckage Drifters (break them up) | 100 % | 1-3 |
 <!-- /gen -->
 
-- **Land monsters** of level 5 and up *(est.)* drop a piece into the spoils window with the rest of the loot. Treasure
-  guardians, summoned adds and chests never do.
+- **Land monsters** drop four pieces of one kind into the spoils window with the rest of the loot, the strong ones more
+  often (as measured on the live BBO server). Treasure guardians, summoned adds and chests never do.
+  The autopilot takes the pieces whatever its two weight settings say. Treasure map pieces that would go to a bot go to the team's
+  captain instead, whatever the loot rule, as long as he is in the same area.
 - **Flashing places** are spots on the sea that flash twice in quick succession (a discovery sparkle flashes once). Stop
   near one and send out your sailors as you would for a discovery (Discovery on the world map; in an offshore area, where
   most flashing places are, type `/explore`): they bring back 1-3 pieces and that place then rests for 24 hours for you.
@@ -118,7 +123,7 @@ A map you buy or receive from someone else gets its treasure and place the first
 ## 4. Searching and digging
 
 Go to the area the map shows (cities, ports, docks, suburbs, islands, caves and dungeons all over the world) and use
-**Explore** on foot (the magnifier search in the On Land actions, or type `/explore`). Each try costs **20 SP**, so bring SP potions or rest between tries.
+**Explore** on foot (the magnifier search in the On Land actions, or type `/explore`). A click on the magnifier searches at once where you stand. Each try costs **20 SP**, so bring SP potions or rest between tries.
 
 | Answer | Meaning |
 |---|---|
@@ -206,7 +211,7 @@ ordinary discoveries, **every** art treasure you hand in is paid, even a second 
   can still lead to a low treasure.
 - **Guardians** wait at more than half of the places, and some places are deep in dungeons.
 - **SP.** Every Explore costs 20 SP; searching blindly is slow.
-- **Bag space.** A full bag stops pieces, maps and treasures from reaching you.
+- **Bag space.** A full bag stops pieces, maps and treasures from reaching you. You are told when that happens.
 
 ## Tips
 

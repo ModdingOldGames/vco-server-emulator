@@ -1,0 +1,55 @@
+[
+  {
+    "Name": "OVR14312",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 191702,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 8,
+    "Ingredients": [
+      {
+        "Name": "IDName00003424",
+        "Amount": 2,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003433",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR14305",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): boucan pork of Tortue"
+  },
+  {
+    "Name": "OVR14313",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 191702,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 8,
+    "Ingredients": [
+      {
+        "Name": "IDName00003428",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003421",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003435",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR14306",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): crab with lemon of Tortue"
+  }
+]

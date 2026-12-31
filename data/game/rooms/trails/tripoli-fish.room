@@ -1,0 +1,36 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1992809 tripoli-fish trail
+state floor copy clear|sand
+place entrance 3.2 -0.06 -18 350 0
+place packmaster 4.8 -0.008 -9 330 0
+trigger floor use 0 0 -2 1.4 - - keep - - look -
+trigger gap use 5.9 0 3.6 1.2 - - keep - - look -
+trigger broom use -4.9 0 -3 1.1 - - keep - - look -
+block box -6.2 4.2 1.8 0.35 90 -0.9 1.5 -
+block box -6.2 -0.8 1.6 0.35 90 -0.9 1.1 -
+block box -6 1.6 0.8 0.2 90 -0.9 2.1 -
+block lathe 7.6 -3 0.394 0.394 0 -0.8 0.8 -
+block lathe 7.6 -3 0.394 0.394 30 -0.8 0.8 -
+block lathe 7.6 -3 0.394 0.394 60 -0.8 0.8 -
+block lathe 10.834 -1.224 0.42 1.1 70 -0.55 0.79 -
+block 4000553 -11.849 -17.046 0.235 0.259 180.36 0 0.615 -
+block 4000553 20.675 20.094 0.157 0.173 276.268 -3.972 -3.562 -
+block 4000553 2.811 16.339 0.185 0.205 343.543 -1.906 -1.421 -
+block 4000553 4.059 26.419 0.173 0.191 175.945 -4.966 -4.514 -
+block 4000553 25.038 16.001 0.158 0.175 26.876 -1.91 -1.495 -
+block 4000553 22.377 8.167 0.215 0.237 354.303 0 0.562 -
+block 4000553 5.164 14.539 0.238 0.263 49.571 -1.204 -0.581 -
+block 4000553 14.303 -10.683 0.217 0.239 125.531 0 0.567 -
+block 4000553 11.21 -20.928 0.171 0.188 293.894 0 0.447 -
+block 4000553 9.746 -6.342 0.233 0.257 2.859 0 0.61 -
+block palm -8.097 4.741 0.238 0.238 0 -0.5 3 -
+block palm -9.859 4.912 0.238 0.238 0 -0.5 3 -
+block palm 33.054 -12.211 0.19 0.19 0 -0.5 3 -
+block palm 33.785 -13.421 0.19 0.19 0 -0.5 3 -
+block palm 19.115 -30.055 0.197 0.197 0 -0.5 3 -
+block palm 20.548 -30.358 0.197 0.197 0 -0.5 3 -
+block palm -31.132 -8.433 0.205 0.205 0 -0.5 3 -
+block palm -30.634 -6.993 0.205 0.205 0 -0.5 3 -
+block palm 3.28 -51.284 0.185 0.185 0 0.247 3.747 -
+block palm 3.399 -52.655 0.185 0.185 0 0.247 3.747 -
+ground -24 -24 0.5 97 97 7VtNbiNFFK6qrv/+d5ASB2ynmQEPijISQuxmC5yGBXMAxAU4A2vEBRA7FiyGU8wBkDjALAZ9Vd22M8Q/mXZF4+h9aUdtf+/Vq3o/dj23m7H7gOPBGWecCyEYjnvpH2KCZxxmGGNCSHH08R/WgBQpDGS8NyDYAxiQ7KQNIMjHN5DxjJ20Ac6TG3hMhZzGwMkXMmXp40+iWzFOkESPIMarEJxojB82BEkMnHoIHqDMUofg5MsM46f8uAxl1iPVx2XvIB56jxQG1k+S7FhQAyJ2mugvExgI4R1K7fgGCAQCgUA4fVzy86Tjf+q5WyQc/5OJZq5NuIZ5o5lpp+kMsM8ty7uE4zM25x+zDxXOpx0/M5O0Bpy7/N8uc3MTfZ+x7tQr3dWtKzG4OoMjim29ShOu5Qh2gN6Zm4cLGWG/jxYjdnr9Tlqsuc35YSjIHKJ3bi6kkFLiBQhlWRZ7PQ4x0XOy7w6G0WO3JsQ+PSH4uWuklFrqKKgyFWSxWMituH7W/fCQYOIQPV47KbXWsBYa4UwphclgrpjGigs9YHRFmCs7UI93VXgy+DIIKnxlgFZV3+Yi4vDvctv02u6jYEvG5girx1QyLBXrHM1Nu4u4lpBUwcMZphJ8qeV4btZdBlf1CY0wQpSHa5W9G0dxs+5i3TkOXWRwc8i18dy0m8SLq7EJDusSEIUvcTaWazs71M3wPVNMjDiprdzTJ+Cef7lXz3Ux+zZLRPbfdISKupt7+tOv4H7/+au9eteqz68gGDNMQxhCW7kfX74BN/nht3168kYZhSLpBbXW2mptIWjUVu6PvyL3z5/86916+to5o8w6way23lprBTfGmG3c638jd3V+tkdP3+TOGYP3ESSY1NZ6QAuuHLCFe/GFM4y9mLHld7v17HWdO+OwHiSY1t76oii8lplyeb6Ve/7ts1d/L79p/dn3u/X8TZ3nzimlMIjW2kOu8liqK/Md3Mtny18O0PPXbV4iDApu0Np6XxVVVWCpeVmO5+xN2S8hCmIiTVVFX5bH4GbTukScs4wxKa33RdU0g2A9nmsWixrmTJwJItU0TWUhaMp6PHcx+6wtSzzJuJAQrKpJU3jNmHJ5PZ6bL5YwtyHYhJmEisRMxnJXs2Vbl+VasKqaSVPEpeb1eG6+6Nq6Lp0x8KW1vmqCYJgJBMdyl7Np2yIiCtmgEavJpBoEy/HcZIaqwIF3W2w3fFGEI3d5OLAdwV8VCqmqVrvaA/V2b5gJBAKBQCAQCAQCgUAgEAgEAoFAIBAIBAKBQLgX4i+jNu+OOvL4w88mU1lY3TiW2sDmT06Pi3i7GP6lMrC6JS3ZfWPpvEMgED48vD0AZi3+ms4f/7l95/xqy+t3nY+19b7nKX1ySI0Q3r4X/gM=

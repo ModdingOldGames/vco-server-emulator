@@ -1,0 +1,160 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1993306 basra-tide trail
+state fight copy off|on|won
+state tide copy high|low
+place entrance -2 -0.06 -23 5 0
+place packmaster -4.6 -0.1 -11 35 0
+place sabah 4.2 -0.1 4.4 230 0
+place sarhan 0.2 -0.1 5.6 180 0
+place sarhan 0.2 -0.1 5.6 180 0
+place m1 -2.2 -0.1 4.8 130 0
+place m2 -2.4 -0.1 2.4 60 0
+place m3 2.2 -0.1 1.9 300 0
+place foe2 -3.6 -0.1 5.6 150 0
+place foe3 3.4 -0.1 7.4 195 0
+place foe4 -6 -0.1 5 140 0
+place foe5 6.8 -0.1 3 240 0
+trigger dish use 0 -0.1 1.2 0.9 - - keep - - look -
+trigger boats use -3 -0.15 8 1 - - keep - - look -
+block block 8.4 1.2 1.4 1.9 300 -0.6 2.3 -
+block rock 20.558 3.549 0.429 0.429 0 -0.54 0.46 -
+block rock 13.37 23.583 0.38 0.38 0 -0.422 0.522 -
+block palm -10.365 7.125 0.3 0.3 0 -0.52 2.98 -
+block palm -8.91 5.431 0.3 0.3 0 -0.52 2.98 -
+block palm 12.299 9.089 0.31 0.31 0 -0.924 2.576 -
+block palm 11.065 7.139 0.31 0.31 0 -0.924 2.576 -
+block palm -11.474 2.854 0.26 0.26 0 -0.52 2.98 -
+block palm -13.34 3.365 0.26 0.26 0 -0.52 2.98 -
+block palm 14.924 1.411 0.275 0.275 0 -0.54 2.96 -
+block palm 14.864 3.457 0.275 0.275 0 -0.54 2.96 -
+block palm -12.295 -4.704 0.25 0.25 0 -0.6 2.9 -
+block palm -10.532 -4.108 0.25 0.25 0 -0.6 2.9 -
+block palm 11.548 -5.967 0.25 0.25 0 -0.55 2.95 -
+block palm 12.633 -7.479 0.25 0.25 0 -0.55 2.95 -
+block palm 35.076 -12.842 0.293 0.293 0 -0.527 2.973 -
+block palm 37.05 -13.774 0.293 0.293 0 -0.527 2.973 -
+block palm 5.773 -31.914 0.211 0.211 0 -0.463 3.037 -
+block palm 7.083 -32.778 0.211 0.211 0 -0.463 3.037 -
+block palm -31.272 -40.912 0.215 0.215 0 -0.458 3.042 -
+block palm -31.874 -42.397 0.215 0.215 0 -0.458 3.042 -
+block palm -27.923 21.065 0.246 0.246 0 -1.5 2 -
+block palm -27.955 19.233 0.246 0.246 0 -1.5 2 -
+block palm -18.006 -56.613 0.291 0.291 0 -0.249 3.251 -
+block palm -17.79 -54.454 0.291 0.291 0 -0.249 3.251 -
+block palm -44.802 -14.258 0.295 0.295 0 -0.5 3 -
+block palm -44.947 -16.452 0.295 0.295 0 -0.5 3 -
+block palm 44.95 -31.448 0.25 0.25 0 -0.5 3 -
+block palm 44.708 -33.295 0.25 0.25 0 -0.5 3 -
+block palm -40.247 -10.612 0.287 0.287 0 -0.535 2.965 -
+block palm -42.376 -10.793 0.287 0.287 0 -0.535 2.965 -
+block palm 53.962 5.071 0.227 0.227 0 -0.172 3.328 -
+block palm 55.004 3.745 0.227 0.227 0 -0.172 3.328 -
+block palm 34.583 8.557 0.187 0.187 0 -1.394 2.106 -
+block palm 33.295 9.092 0.187 0.187 0 -1.394 2.106 -
+block palm 25.124 -37.161 0.218 0.218 0 -0.463 3.037 -
+block palm 26.185 -38.393 0.218 0.218 0 -0.463 3.037 -
+block palm 31.773 -7.596 0.257 0.257 0 -0.527 2.973 -
+block palm 31.297 -9.447 0.257 0.257 0 -0.527 2.973 -
+block palm 26.664 32.616 0.293 0.293 0 -0.514 2.986 -
+block palm 28.402 33.928 0.293 0.293 0 -0.514 2.986 -
+block palm -41.07 -23.189 0.29 0.29 0 -0.477 3.023 -
+block palm -38.929 -23.474 0.29 0.29 0 -0.477 3.023 -
+block palm 43.183 -8.717 0.198 0.198 0 -0.532 2.968 -
+block palm 42.321 -9.915 0.198 0.198 0 -0.532 2.968 -
+block palm 26.721 8.687 0.184 0.184 0 -1.48 2.02 -
+block palm 25.368 8.493 0.184 0.184 0 -1.48 2.02 -
+block closed -19.75 13.75 2.5 5 0 -3.86 -0.355 tide=high
+block closed -14 13.75 0.25 5 0 -3.325 -0.365 tide=high
+block closed 23 14 0.25 5.25 0 -3.39 -0.355 tide=high
+block closed -25 14 2.25 4.75 0 -3.855 -0.55 tide=high
+block closed -15.75 14 1 4.75 0 -3.775 -0.53 tide=high
+block closed -11 14 2.25 4.75 0 -3.695 -0.355 tide=high
+block closed 10 14 1.25 4.75 0 -3.935 -0.355 tide=high
+block closed 17.75 14 4.5 4.75 0 -3.775 -0.44 tide=high
+block closed 25.5 14 1.75 4.75 0 -3.81 -0.53 tide=high
+block closed 0 14 8.25 4.25 0 -3.86 -0.46 tide=high
+block closed 12.25 14.25 0.5 4.5 0 -3.9 -0.46 tide=high
+block closed -7.25 18.75 1 0 0 -1.965 -0.36 tide=high
+block closed -24.25 19.25 2.5 0 0 -1.975 -0.355 tide=high
+block closed -18.25 19.25 0.5 0 0 -1.955 -0.355 tide=high
+block closed 27.25 19.25 0 0 0 -1.955 -0.355 tide=high
+block closed -1.5 14.25 4.25 0.5 0 -3.84 -1.76 tide=low
+block closed -17.75 14.5 4.5 0.25 0 -3.86 -1.605 tide=low
+block closed -8 14.5 1.75 0.25 0 -3.69 -1.785 tide=low
+block closed 6.5 14.75 3.25 0.5 0 -3.86 -1.85 tide=low
+block closed 26.5 15 0.75 0.75 0 -3.805 -1.88 tide=low
+block closed -25 15 2.25 0.25 0 -3.815 -1.78 tide=low
+block closed -11.5 15 1.25 0.25 0 -3.585 -1.575 tide=low
+block closed 17.75 15.25 7.5 0.5 0 -3.89 -1.51 tide=low
+block closed -20.5 15.25 1.75 0 0 -3.71 -1.735 tide=low
+block closed -15.5 15.25 2.25 0 0 -3.72 -1.54 tide=low
+block closed -8.5 15.25 1.25 0 0 -3.545 -1.805 tide=low
+block closed -4.5 15.25 1.25 0 0 -3.65 -1.71 tide=low
+block closed 2.75 15.25 0 0 0 -3.52 -1.92 tide=low
+block closed -26.25 15.75 1 0 0 -3.605 -1.945 tide=low
+block closed -12.5 15.75 0.75 0 0 -3.19 -1.445 tide=low
+block closed 8.25 15.75 1.5 0 0 -3.575 -1.705 tide=low
+block closed 17.75 16.25 6 0 0 -3.425 -1.37 tide=low
+block closed -26 12.75 1.25 1.5 0 -3.855 -1.565 tide=low
+block closed -18.25 12.5 1.5 1.25 0 -3.86 -1.57 tide=low
+block closed 11 12.5 1.25 1.25 0 -3.935 -1.555 tide=low
+block closed 19 12.75 0.75 1.5 0 -3.775 -1.54 tide=low
+block closed 26.5 12.5 0.75 1.25 0 -3.81 -1.545 tide=low
+block closed -23.75 13 0.5 1.25 0 -3.73 -1.585 tide=low
+block closed -20.75 12.75 0.5 1 0 -3.67 -1.54 tide=low
+block closed -15.75 12.75 0.5 1 0 -3.71 -1.565 tide=low
+block closed -9.25 12.75 1.5 1 0 -3.695 -1.55 tide=low
+block closed -2.75 12.5 2 0.75 0 -3.785 -1.54 tide=low
+block closed 4.5 12.5 1.75 0.75 0 -3.805 -1.58 tide=low
+block closed 8.75 12.75 0.5 1 0 -3.78 -1.54 tide=low
+block closed 13.25 13 0.5 1.25 0 -3.755 -1.53 tide=low
+block closed 17.25 13 0.5 1.25 0 -3.71 -1.58 tide=low
+block closed 21 13 0.75 1.25 0 -3.725 -1.545 tide=low
+block closed 24.75 13 0.5 1.25 0 -3.675 -1.555 tide=low
+block closed -22.25 13 0.5 0.75 0 -3.485 -1.62 tide=low
+block closed -14.75 13 0 0.75 0 -3.425 -1.615 tide=low
+block closed -11.5 13.25 0.25 1 0 -3.51 -1.595 tide=low
+block closed -6.25 12.75 1 0.5 0 -3.475 -1.56 tide=low
+block closed 0 12.75 0.25 0.5 0 -3.515 -1.585 tide=low
+block closed 2 12.75 0.25 0.5 0 -3.515 -1.59 tide=low
+block closed 7.25 13 0.5 0.75 0 -3.63 -1.685 tide=low
+block closed 14.25 13.25 0 1 0 -3.43 -1.59 tide=low
+block closed 16 13.25 0.25 1 0 -3.47 -1.565 tide=low
+block closed 23 13.25 0.75 1 0 -3.435 -1.565 tide=low
+block closed -14 13.25 0.25 0.5 0 -3.325 -1.55 tide=low
+block closed -12.5 13.5 0.25 0.75 0 -3.35 -1.565 tide=low
+block closed 1 13 0.25 0.25 0 -3.36 -1.665 tide=low
+block closed 15 13.5 0.25 0.75 0 -3.36 -1.625 tide=low
+block closed -13.25 13.5 0 0.25 0 -3.23 -1.595 tide=low
+block closed -6.75 13.75 0.5 0 0 -3.525 -1.83 tide=low
+block closed 4.75 13.75 1.5 0 0 -3.855 -2.095 tide=low
+block closed -22.75 14.25 0 0 0 -3.49 -1.89 tide=low
+block closed -10.5 14.25 0.25 0 0 -3.64 -1.98 tide=low
+block closed 11.25 14.25 1 0 0 -3.935 -2.24 tide=low
+block closed -18.25 16 0 0.75 0 -3.725 -1.635 tide=low
+block closed -6.5 15.5 0.25 0.25 0 -3.335 -1.565 tide=low
+block closed -0.25 15.25 2.5 0 0 -3.67 -1.665 tide=low
+block closed -21.75 15.75 3 0 0 -3.58 -1.625 tide=low
+block closed -16.25 15.75 1.5 0 0 -3.59 -1.615 tide=low
+block closed -9.25 15.75 2 0 0 -3.405 -1.65 tide=low
+block closed -2.75 15.75 3 0 0 -3.515 -1.57 tide=low
+block closed 4 15.75 2.25 0 0 -3.535 -1.59 tide=low
+block closed -25 16.25 2.25 0 0 -3.445 -1.54 tide=low
+block closed -19.75 16.25 1 0 0 -3.42 -1.605 tide=low
+block closed -16.5 16.25 1.25 0 0 -3.43 -1.555 tide=low
+block closed -9.25 16.25 1.5 0 0 -3.225 -1.54 tide=low
+block closed -2.5 16.25 1.75 0 0 -3.31 -1.57 tide=low
+block closed 4.75 16.25 2 0 0 -3.335 -1.54 tide=low
+block closed 9.75 16.25 1.5 0 0 -3.455 -1.56 tide=low
+block closed 26 16.25 1.25 0 0 -3.385 -1.605 tide=low
+block closed -25.75 16.75 1.5 0 0 -3.25 -1.555 tide=low
+block closed -19.25 16.75 0.5 0 0 -3.225 -1.545 tide=low
+block closed -17.25 16.75 0.5 0 0 -3.225 -1.565 tide=low
+block closed 11 16.75 1.25 0 0 -3.22 -1.555 tide=low
+block closed 19.25 16.75 0.5 0 0 -3.16 -1.545 tide=low
+block closed 26.75 16.75 0.5 0 0 -3.195 -1.565 tide=low
+block closed -6 11.75 0.75 0 0 -3.06 -1.395 tide=low
+block closed 4.5 11.25 1.25 0 0 -3.075 -1.41 tide=low
+block closed 2 11.75 0.25 0 0 -3.1 -1.415 tide=low
+block closed 7 11.75 0.25 0 0 -3.12 -1.49 tide=low
+ground -29 -29 0.5 117 117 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

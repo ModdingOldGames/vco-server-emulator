@@ -17,6 +17,7 @@ public sealed partial class ClientSession
         if (!RoomFile.IsRoom(scene)) return null;
         bool stays = Rooms.Get(scene) != null && (OpensRooms || IsBot) && !(login && RoomCatalog.Private(scene));
         if (stays) return null;
+        if (OverlandBook.IsTrail(scene) && (Overland.Book.Trip(Character.Overland?.Trip ?? "") ?? Overland.Book.TripOf(scene)) is { } trip && Context.Data.Scenes.Exists(trip.Waymaster.Scene)) return WaymasterPlace(trip);
         return RoomCatalog.Load(Context.Settings).Of(scene)?.Way is { } way && Context.Data.Scenes.Exists(way.Scene)
             ? (way.Scene, new Vector3(way.X, way.Y, way.Z)) : (WorldSettings.StartScene, StartPosition);
     }
@@ -87,7 +88,7 @@ public sealed partial class ClientSession
         if (find.Silver > 0)
         {
             SetMoney(Money + find.Silver);
-            SystemMessage($"You find {find.Silver} silver coins.");
+            SystemMessage($"You find {find.Silver:N0} silver coins.");
         }
         foreach (LootDrop item in find.Items)
             if (GiveItem(item.Item, Math.Max(1, item.Amount))) SystemMessage($"You find {Context.Data.NameOf(item.Item)}.");

@@ -7,7 +7,7 @@ namespace VoyageCentury.Core.Sessions;
 /// <summary>
 /// Which cells an article fits, for the green light on them while it is dragged (BBO shows one [owner's decision 2026-12-26]).
 /// Property FitCells: "E" for the character's cells or "S" for the ship's, then the cells in the order they are tried, then
-/// ":" and the kind for tools of which only one is worn ("E9,4:SKILL_SEWING"). The rules are MoveGear's and FitShipArm's.
+/// ":" and the kind for articles of which only one is worn ("E9,4:SKILL_SEWING", "S7,8,9:MINE"). The rules are MoveGear's and FitShipArm's.
 /// </summary>
 public sealed partial class ClientSession
 {
@@ -15,8 +15,8 @@ public sealed partial class ClientSession
 
     public static string FitCells(string name) => FitCellsByName.GetOrAdd(name, static article =>
     {
-        if (SeaWeapons.Mine(article) != null) return "S" + MineSlot;
-        if (FishingNet(article)) return "S" + NetSlot;
+        if (AuxiliaryKindOf(article) is > 0 and int aboard)
+            return $"S{ThrowerSlot},{NetSlot},{MineSlot}:" + (aboard == MineSlot ? "MINE" : aboard == NetSlot ? "NET" : "THROWER");
         switch (ItemCatalog.Text(article, "GoodsType"))
         {
             case FigureheadGoodsType: return "S" + FigureheadSlot;

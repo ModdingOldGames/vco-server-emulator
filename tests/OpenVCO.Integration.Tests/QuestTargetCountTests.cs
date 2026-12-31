@@ -104,13 +104,36 @@ public sealed class QuestTargetCountTests(ServerFixture fixture, ITestOutputHelp
             var row = new QuestProgress { Id = raid.Id, Terms = QuestProgress.CurrentTerms, Count = 10, Counts = new() { ["Viking"] = 10 } };
             s!.Character.Quests.Add(row);
             // the log's links: the Lords are nobody's "Viking"
-            var hunts = (System.Collections.IEnumerable)typeof(ClientSession).GetMethod("JournalHunts", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(s, [raid, row])!;
-            JsonElement[] links = JsonSerializer.SerializeToElement(hunts.Cast<object>().ToArray()).EnumerateArray().ToArray();
-            HashSet<(int, float, float)> Spots(string name) => links.Single(l => l.GetProperty("Name").GetString() == name).GetProperty("Spots").EnumerateArray()
-                .Select(p => (p.GetProperty("Scene").GetInt32(), p.GetProperty("X").GetSingle(), p.GetProperty("Z").GetSingle())).ToHashSet();
-            HashSet<(int, float, float)> Homes(Func<string, bool> name) => Context.Data.Monsters.Values.Where(m => m.Scene > 0 && m.Bounty == null && name(m.Name)).Select(m => (m.Scene, m.X, m.Z)).ToHashSet();
-            Assert.Equal(Homes(n => n == "Viking Lord"), Spots("Viking Lord"));
-            Assert.Equal(Homes(n => n.Contains("Viking") && n != "Viking Lord"), Spots("Viking"));
+            HashSet<(int, float, float)> Spots(string name)
+            {
+                var hunts = (System.Collections.IEnumerable)typeof(ClientSession).GetMethod("JournalHunts", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!.Invoke(s, [raid, row])!;
+                return JsonSerializer.SerializeToElement(hunts.Cast<object>().ToArray()).EnumerateArray().Single(l => l.GetProperty("Name").GetString() == name).GetProperty("Spots").EnumerateArray()
+                    .Select(p => (p.GetProperty("Scene").GetInt32(), p.GetProperty("X").GetSingle(), p.GetProperty("Z").GetSingle())).ToHashSet();
+            }
+            HashSet<(int, float, float)> Homes(Func<MonsterDefinition, bool> which) => Context.Data.Monsters.Values.Where(m => m.Scene > 0 && m.Bounty == null && which(m)).Select(m => (m.Scene, m.X, m.Z)).ToHashSet();
+            // "Viking" are all the ordinary ones, in five suburbs; not the guards of a treasure, not the strong one who is back after
+            // twenty minutes, not the weak one who counts for 1060 alone
+            bool Ordinary(MonsterDefinition m) => m.Name is "Viking Swordsman" or "Viking Axeman" or "Viking Gunner" && m.SummonedBy.Length == 0;
+            HashSet<(int, float, float)> all = Homes(Ordinary), alone = [(1007999, 61, 75), (1007999, 40, 75), (1007999, 61, 54), (1007999, 61, 96), (1007999, 82, 82)];
+            Assert.Equal([1001999, 1003999, 1004999, 1007999, 1035999], all.Select(p => p.Item1).Distinct().Order());
+            Assert.ProperSuperset(alone, all);
+            // the five of London stand alone; everywhere else at least two more join in (ClientSession.VoyageLog.cs: near his own level a
+            // captain is led to where one or two attack, from fifteen below his reach on to all of them)
+            float sight = Context.Data.Rules.Combat.AggroRadius;
+            int Beside(MonsterDefinition m) => Context.Data.Monsters.InScene(m.Scene).Count(o => o.Id != m.Id && o.Aggressive && o.SummonedBy.Length == 0 && QuestAudit.Far(o.X, o.Z, m.X, m.Z) < sight);
+            Assert.Equal(alone, Homes(m => Ordinary(m) && Beside(m) == 0));
+            Assert.Equal(alone, Homes(m => Ordinary(m) && Beside(m) <= 1));
+            foreach ((int skill, HashSet<(int, float, float)> led) in new[] { (1, alone), (62, alone), (71, alone), (72, all), (100, all) })
+            {
+                Research070Helpers.SetSkill(Context, s, "SKILL_SWORD", skill);
+                Assert.Equal(Homes(m => m.Name == "Viking Lord"), Spots("Viking Lord"));
+                Assert.Equal(led, Spots("Viking"));
+            }
+            var audit = new QuestAudit(Context, s);
+            MonsterDefinition single = Context.Data.Monsters.Values.First(m => Ordinary(m) && Beside(m) == 0), group = Context.Data.Monsters.Values.Where(Ordinary).MaxBy(Beside)!;
+            foreach (int level in new[] { 62, 72 })
+                output.WriteLine($"a captain of {level} in ordinary gear wins {audit.WinsInOrdinaryGear(single, level)} % against one, {audit.WinsInOrdinaryGear(group, level)} % where {Beside(group)} more join in");
+            Assert.True(audit.WinsInOrdinaryGear(single, 62) > audit.WinsInOrdinaryGear(group, 62));
             s.OnMonsterKilled(lord.Id);
             Assert.Equal(raid.Count, row.Count);
             Assert.Equal(1, row.Counts["Viking Lord"]);

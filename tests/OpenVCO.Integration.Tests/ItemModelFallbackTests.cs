@@ -49,6 +49,12 @@ public sealed class ItemModelFallbackTests
         Assert.Equal(4997003, ItemModelFallbacks.CarriedColour(4995003, 2));
     }
 
+    [Theory]
+    [InlineData(4998194, 3205096)] // a tame animal of ours: the zebra
+    [InlineData(4998901, 3300028)] // a wild one: the wolf
+    [InlineData(4998121, 4998121)] // a pack is never sent
+    public void An_animal_of_ours_is_sent_as_a_070_animal(int model, int expected) => Assert.Equal(expected, Table.For(model));
+
     [Fact]
     public void Looks_are_rewritten_with_their_dyes_and_nothing_else()
     {

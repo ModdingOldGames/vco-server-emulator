@@ -52,6 +52,27 @@ public sealed class TranslatorTests
         Assert.Equal("Bringt mir ein Stück Hammelfleisch.", de.Translate("Bring me 1 Mutton."));
     }
 
+    /// <summary>The line of a trade route was left English when its last part, itself a line with a name, had more than 40 letters
+    /// (Codex, 2026-12-30: "asking for the quest Delicious Orange Juice").</summary>
+    [Fact]
+    public void The_line_of_a_trade_route_names_a_quest_of_any_length()
+    {
+        const string name = "Delicious Orange Juice", longName = "Rare Snakes - The Discovery of the Bushmaster and of others";
+        Translator de = German();
+        de.AddTable(new Dictionary<string, string>
+        {
+            ["Stop {0}/{1} {2}: {3}"] = "Halt {0}/{1} {2}: {3}",
+            ["asking for the quest {0}"] = "Annahme der Quest: {0}",
+            ["handing in {0}"] = "Abgabe: {0}",
+            ["Genoa"] = "Genua",
+            [HiddenKey.Late(name)] = "Köstlicher Orangensaft",
+            [HiddenKey.Late(longName)] = "Seltene Schlangen",
+        });
+        Assert.Equal("Halt 1/2 Genua: Annahme der Quest: Köstlicher Orangensaft", de.Translate("Stop 1/2 Genoa: asking for the quest " + name));
+        Assert.Equal("Halt 1/2 Genua: Abgabe: Seltene Schlangen", de.Translate("Stop 1/2 Genoa: handing in " + longName));
+        Assert.Equal("Abgabe: Seltene Schlangen", de.Translate("handing in " + longName));
+    }
+
     [Fact]
     public void Templates_fill_their_holes_and_translate_names_in_them()
     {

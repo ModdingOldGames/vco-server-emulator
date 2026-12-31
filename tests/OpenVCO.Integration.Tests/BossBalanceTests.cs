@@ -135,9 +135,10 @@ public sealed class BossBalanceTests
         }
     }
 
-    /// <summary>Owner rule (2026-12-23): Lizard man Lens and Barbarian chieftain Patty are the level-120 set's test. A full party in the
-    /// Storm-Coast set clears them (the test above); the same party in the best gear up to level 111 does not clear both cleanly on
-    /// every seed (very hard), so the set is the way and not a luxury.</summary>
+    /// <summary>Owner rule (2026-12-23), limit set with the owner's yes to the middle way (2026-12-28: Lens calls 6 lizards; 2026-12-29: Patty 206,000
+    /// HP): a full party of level-111 characters (no profession route yet) in the best gear up to level 111 clears each boss in at least
+    /// 8 of 10 seeds, with at least one death in at least 6 of them; level-120 characters in the Storm-Coast set clear them cleanly in at
+    /// least 8 of 10 (live monster pace, no recovery in the fight, as the server).</summary>
     [Client070InstallFact]
     public async Task Lens_and_Patty_are_very_hard_in_the_111_gear()
     {
@@ -145,22 +146,63 @@ public sealed class BossBalanceTests
         try
         {
             for (int i = 0; i < Roles.Length; i++) clients.Add(await JoinAsync($"boss111party{i}"));
-            List<SimFighter> party = clients.Select((c, i) => OnServer(c, s => BuildFighter(s, Roles[i].Role, Roles[i].Route, Roles[i].Weapon, 111))).ToList();
             GameData data = Context.Data;
-            int clean = 0, fights = 0;
-            foreach (MonsterDefinition boss in FloorBosses(data).Where(b => b.Scene is 1601021 or 1601022))
+            var faults = new List<string>();
+            foreach (int gear in new[] { 111, 120 })
             {
-                BossRule? rule = data.Research070.Boss(boss.Boss);
-                List<MonsterDefinition> adds = rule == null ? [] : data.Monsters.Values.Where(m => m.SummonedBy == rule.Key && m.Scene == boss.Scene).OrderBy(m => m.Id).ToList();
-                foreach (int seed in new[] { 1, 2, 3 })
+                List<SimFighter> party = clients.Select((c, i) => OnServer(c, s => BuildFighter(s, Roles[i].Role, gear == 111 ? 0 : Roles[i].Route, Roles[i].Weapon, gear, level: gear == 111 ? 111 : 120))).ToList();
+                foreach (MonsterDefinition boss in FloorBosses(data).Where(b => b.Scene is 1601021 or 1601022))
                 {
-                    SimResult result = new BossFightSim(data.Rules.Combat, data.Rules.Character, seed).Run(boss, rule, adds, party.Select(f => f.Fresh()).ToList());
-                    _output.WriteLine($"111 gear, {boss.Name}, seed {seed}: {result}");
-                    if (result.Cleared && result.Deaths == 0) clean++;
-                    fights++;
+                    BossRule? rule = data.Research070.Boss(boss.Boss);
+                    List<MonsterDefinition> adds = rule == null ? [] : data.Monsters.Values.Where(m => m.SummonedBy == rule.Key && m.Scene == boss.Scene).OrderBy(m => m.Id).ToList();
+                    int cleared = 0, clean = 0, bloody = 0;
+                    for (int seed = 1; seed <= 10; seed++)
+                    {
+                        SimResult result = new BossFightSim(data.Rules.Combat, data.Rules.Character, seed).Run(boss, rule, adds, party.Select(f => f.Fresh()).ToList());
+                        _output.WriteLine($"{gear} gear, {boss.Name}, seed {seed}: {result}");
+                        if (result.Cleared) cleared++;
+                        if (result.Cleared && result.Deaths == 0) clean++;
+                        if (result.Deaths > 0) bloody++;
+                    }
+                    if (gear == 111 && (cleared < 8 || bloody < 6)) faults.Add($"111 gear, {boss.Name}: cleared {cleared} of 10, deaths in {bloody}");
+                    if (gear == 120 && clean < 8) faults.Add($"120 gear, {boss.Name}: clean {clean} of 10");
                 }
             }
-            Assert.True(clean < fights, $"the 111 gear clears Lens and Patty cleanly {clean} of {fights} times");
+            Assert.True(faults.Count == 0, string.Join("\n", faults));
+        }
+        finally
+        {
+            foreach (GameClient client in clients) client.Dispose();
+        }
+    }
+
+    /// <summary>Prints how parties of three to five fare against Lizard man Lens from the island's entry level on (OPENVCO_LENS=1); it checks nothing.</summary>
+    [Client070InstallFact]
+    public async Task Lens_by_party_and_level()
+    {
+        if (Environment.GetEnvironmentVariable("OPENVCO_LENS") != "1") return;
+        var clients = new List<GameClient>();
+        try
+        {
+            for (int i = 0; i < Roles.Length; i++) clients.Add(await JoinAsync($"lensparty{i}"));
+            GameData data = Context.Data;
+            MonsterDefinition lens = FloorBosses(data).Single(b => b.Scene == 1601021);
+            BossRule? rule = data.Research070.Boss(lens.Boss);
+            List<MonsterDefinition> adds = rule == null ? [] : data.Monsters.Values.Where(m => m.SummonedBy == rule.Key && m.Scene == lens.Scene).OrderBy(m => m.Id).ToList();
+            foreach ((int men, int level) in new[] { (5, 91), (5, 95), (5, 100), (5, 105), (4, 100), (4, 105), (4, 111), (4, 120), (3, 111), (3, 120), (1, 120) })
+            {
+                List<SimFighter> party = clients.Select((c, i) => OnServer(c, s => BuildFighter(s, Roles[i].Role, level == 120 ? Roles[i].Route : 0, Roles[i].Weapon, level, level: level))).ToList();
+                // three: tank, gun and healer; four: a sword more
+                int[] who = men switch { 5 => [0, 1, 2, 3, 4], 4 => [0, 1, 3, 4], 3 => [0, 3, 4], _ => [1] };
+                int won = 0, deaths = 0;
+                for (int seed = 1; seed <= 20; seed++)
+                {
+                    SimResult r = new BossFightSim(data.Rules.Combat, data.Rules.Character, seed).Run(lens, rule, adds, who.Select(i => party[i].Fresh()).ToList());
+                    if (r.Cleared) won++;
+                    deaths += r.Deaths;
+                }
+                _output.WriteLine($"{men} of level {level}: {won} of 20 won, {deaths / 20.0:0.0} deaths a fight");
+            }
         }
         finally
         {

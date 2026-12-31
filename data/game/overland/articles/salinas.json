@@ -1,0 +1,177 @@
+{
+  "Articles": {
+    "OVR14501": {
+      "Name": "The Gun That Misses Exactly",
+      "Like": "IDName00003583",
+      "Note": "A long gun with a stock bleached by the sun, and a band of straw round it. Nobody's ever been hit with it. That took a great deal of practice.",
+      "Set": {
+        "NeedSkillLevel": 104,
+        "Binding": 1,
+        "LongGun": 1,
+        "AddAT": 366,
+        "AddHitRatio": 61,
+        "AddMaxHP": 520,
+        "AddCritical": 1
+      }
+    },
+    "OVR14502": {
+      "Name": "The Sword That Would Draw",
+      "Like": "IDName00000385",
+      "Note": "One of the guards of the salt pans oiled his every evening. The others used to laugh at him.",
+      "Set": {
+        "NeedSkillLevel": 104,
+        "Binding": 1,
+        "AddAT": 274,
+        "AddDamagePercent": 1,
+        "AddHitRatio": 61,
+        "AddMaxHP": 520
+      }
+    },
+    "OVR14503": {
+      "Name": "The Dyer's Cotton",
+      "Like": "IDName00000756",
+      "Note": "Pale cotton, and at the neck one purple thread. It was sewn in at eight in the morning. By which clock, it doesn't say.",
+      "Set": {
+        "NeedSkillLevel": 104,
+        "Binding": 1,
+        "AddDF": 260,
+        "AddMaxHP": 1800,
+        "AddDodgeRatio": 94,
+        "AddAT": 11
+      }
+    },
+    "OVR14504": {
+      "Name": "The Straw-Weaver's Hat",
+      "Like": "OVR475",
+      "Note": "So fine that one takes it for cloth. The ends of the straw were never trimmed, because a ship was leaving. That's how they're worn now.",
+      "Set": {
+        "NeedSkillLevel": 104,
+        "Binding": 1,
+        "AddDF": 90,
+        "AddMaxHP": 2150,
+        "AddDodgeRatio": 7
+      }
+    },
+    "OVR14505": {
+      "Name": "Recipe: Cacao with Maize",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Roast, peel, grind, and stir with maize flour until it's thick. Turn the heap every other day. If somebody's lying on it, wake him first.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14506": {
+      "Name": "Recipe: Fish with Banana",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Fish, green bananas, salt, one pot. Tie the spoon to your wrist. Tie the pot to something, too.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14510": {
+      "Name": "Skein of Purple Thread",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "It smells faintly of the sea, and it never quite stops. It weighs what it weighs. It depends when one asks.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14511": {
+      "Name": "Splinter of Holy Wood",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "From a branch that lay down by itself, many years ago, and nobody noticed. Lemon, pepper, and a church at Easter.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14512": {
+      "Name": "Cacao with Maize",
+      "Photo": 191702,
+      "Price": 200,
+      "Heal": 200,
+      "Note": "As thick as porridge, and dark. It makes one warm from the inside, and there's no need to lie down on it.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR14513": {
+      "Name": "Fish with Banana",
+      "Photo": 191702,
+      "Price": 300,
+      "Sp": 60,
+      "Note": "One eats it out of a bowl that one doesn't put down.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR14514": {
+      "Name": "Lump of Tar",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "Black, and hard when it's cool. In the sun it remembers that it was once something else. Ships are made tight with it.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14515": {
+      "Name": "A Very Small Pair of Scales",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "Brass, and quite exact. It was made for weighing what dries on a shirt. It's never been used for anything since.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR14516": {
+      "Name": "Claw of a Mangrove Crab",
+      "Photo": 192326,
+      "Price": 120,
+      "Note": "It was shed, and lay in front of the door. It's still held up a little, as if there was one more question.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    }
+  }
+}

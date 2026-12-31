@@ -362,6 +362,61 @@ public sealed class SeaTransitionTests
             "a click on the Go ashore gate did not land at Athens Port");
     }
 
+    /// <summary>Codex, 2026-12-29: from rest at (330, 340), her bow to the north, the gate at (370, 280) took 40.6 s.</summary>
+    [ClientInstallFact]
+    public async Task A_gate_behind_the_ship_is_reached_in_half_the_time()
+    {
+        (GameClient client, SceneLink ashore, ClientSession session) = await AtGateAsync("itseagate");
+        using GameClient _ = client;
+        lock (Context.World.Sync) Assert.Equal(0, session.Mover!.HeadingNow());
+        DateTime start = DateTime.UtcNow;
+        client.Interact(ashore.Id);
+        Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == AthensPort, TimeSpan.FromSeconds(60)), "did not land at Athens Port");
+        double took = (DateTime.UtcNow - start).TotalSeconds;
+        _output.WriteLine($"ashore after {took:F1} s");
+        Assert.InRange(took, 8.0, 25.0);
+    }
+
+    /// <summary>The faster turn beside land is for peace: under fire she turns at her own rate from the next chord on.</summary>
+    [ClientInstallFact]
+    public async Task A_fight_ends_the_fast_turn_beside_land()
+    {
+        (GameClient client, SceneLink ashore, ClientSession session) = await AtGateAsync("itseagate2");
+        using GameClient _ = client;
+        int own;
+        lock (Context.World.Sync) own = session.ShipTurnRate;
+        client.Interact(ashore.Id);
+        int peace = await FastestTurnAsync(4);
+        lock (Context.World.Sync) session.MarkAttacked();
+        await Pump(client, 1000);
+        int fight = await FastestTurnAsync(4);
+        _output.WriteLine($"own rate {own}, in peace {peace}, under fire {fight}");
+        Assert.InRange(peace, own * 3 / 2, own * 2);
+        Assert.InRange(fight, 1, own);
+
+        async Task<int> FastestTurnAsync(double seconds)
+        {
+            int most = 0;
+            DateTime end = DateTime.UtcNow.AddSeconds(seconds);
+            while (DateTime.UtcNow < end)
+            {
+                await Pump(client, 100);
+                lock (Context.World.Sync) most = Math.Max(most, Math.Abs(session.Mover?.Turn ?? 0));
+            }
+            return most;
+        }
+    }
+
+    private async Task<(GameClient Client, SceneLink Ashore, ClientSession Session)> AtGateAsync(string account)
+    {
+        SceneLink ashore = SceneLinks.Load(Context.Settings).InScene(AthensOffshore).First(link => !link.Sail && link.TargetScene == AthensPort);
+        GameClient client = await JoinAsync(account);
+        await ShipToAsync(client, AthensOffshore);
+        await TeleportAsync(client, 330f, 340f);
+        await Pump(client, 1300);
+        lock (Context.World.Sync) return (client, ashore, Context.World.Sessions.First(s => s.Name.Equals(account, StringComparison.OrdinalIgnoreCase)));
+    }
+
     /// <summary>Every offshore scene with a way ashore has a pier at its "MEN" dock door label, with main water in front.</summary>
     [ClientInstallFact]
     public void Every_offshore_scene_has_a_pier_at_its_dock_door()

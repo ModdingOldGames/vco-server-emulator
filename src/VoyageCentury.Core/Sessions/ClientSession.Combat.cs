@@ -10,7 +10,7 @@ public sealed partial class ClientSession
 {
     private static readonly string[] StatProperties = ["MaxHP", "MaxSP", "AT", "DF", "HitRatio", "DodgeRatio", "Level",
         // the 0.70 character sheet ([Role] RoleAttrib0-15 of interface_main.ini), appended to properties.json
-        "WorkLevel", "WorkExp", "WorkExpMax", "DoubleDamage", "DoubleDamage0_", "AddDamageScope", "AddDamageSco0_", "Ward", "SkillHap", "Physique", "Response", "Backbone"];
+        "WorkLevel", "WorkExp", "WorkExpMax", "DoubleDamage", "DoubleDamage0_", "AddDamageScope", "AddDamageSco0_", "GearReduction", "Ward", "SkillHap", "Physique", "Response", "Backbone"];
 
     private static readonly string[] StatStates = ["IsUSSword3", "IsUSFalchion3", "IsUSAxe3"];
 
@@ -47,7 +47,7 @@ public sealed partial class ClientSession
     /// <summary>
     /// Natural recovery, run every RegenerationSeconds: the larger of HpRegenerationPercentPerSecond of max HP and a flat 1 HP every
     /// HpRegenerationMilliseconds (SP alike), twice BBO's rate (docs/research/bbo-deep/land.md), RestRegenerationPercent of
-    /// that while sitting; Restore (US_HAND3, +25 % a level) and recovery buffs speed it up. Fractions carry over to the next
+    /// that while sitting; Restore (US_HAND3, +25 % a level), recovery buffs and worn gear speed it up. Fractions carry over to the next
     /// tick (CharacterRules.HpPerTick; the permille share when neither rule is set).
     /// </summary>
     public void Regenerate()
@@ -59,14 +59,14 @@ public sealed partial class ClientSession
         int restPercent = Resting ? Math.Max(100, rules.RestRegenerationPercent) : 100;
         if (Hp < MaxHp)
         {
-            double speed = (100 + 25 * UniqueSkillLevel("US_HAND3")) / 100.0 * (100 + BuffEffect("HpRegenPercent")) / 100.0;
+            double speed = (100 + 25 * UniqueSkillLevel("US_HAND3")) / 100.0 * (100 + BuffEffect("HpRegenPercent") + GearEffect(GearEffects.HpRecovery)) / 100.0;
             int gain = Carry(ref _hpRegenCarry, rules.HpPerTick(MaxHp) * restPercent / 100.0 * speed);
             if (gain > 0) SetHp(Hp + gain);
         }
         else _hpRegenCarry = 0;
         if (Sp < MaxSp)
         {
-            double speed = (100 + BuffEffect("SpRegenPercent")) / 100.0;
+            double speed = (100 + BuffEffect("SpRegenPercent") + GearEffect(GearEffects.SpRecovery)) / 100.0;
             int gain = Carry(ref _spRegenCarry, rules.SpPerTick(MaxSp) * restPercent / 100.0 * speed);
             if (gain > 0) SetSp(Sp + gain);
         }
@@ -84,6 +84,7 @@ public sealed partial class ClientSession
     {
         _combatUntil = GameClock.TickCount64 + Math.Max(0, Rule.Character.CombatRegenPauseSeconds) * 1000L;
         StopSmoking();
+        BreakOffCraft("fight");
         SwiftStrideFightBegins();
     }
 
@@ -183,13 +184,26 @@ public sealed partial class ClientSession
         SystemMessage($"Your reputation falls by {lost}.");
     }
 
+    /// <summary>What the worn gear gives of a stat, with crafted bonuses, without broken pieces; the attack and hit of a second weapon belong to
+    /// its own blows (ClientSession.DualWield.cs).</summary>
     private int WornSum(string property)
     {
         if (Character.Bags == null || !Character.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn)) return 0;
         return StatGear(worn)
             .Where(item => DurabilityMax(item.Name) <= 0 || Durability(item) > 0)
-            .Sum(item => ItemCatalog.Number(item.Name, property) + (item.Bonus?.GetValueOrDefault(property) ?? 0));
+            .Sum(item => ItemCatalog.Number(item.Name, property) + (item.Bonus?.GetValueOrDefault(property) ?? 0))
+            - (property is "AddAT" or "AddHitRatio" ? HandStat(OffHandWeapon, property) : 0); // each weapon's attack and hit count in its own blows
     }
+
+    /// <summary>What the worn gear gives of one of the six percent effects (Data/GearEffects.cs), under its ceiling. A broken
+    /// piece gives none.</summary>
+    public int GearEffect(string effect) => Rule.Combat.GearEffect(effect, WornSum(effect));
+
+    /// <summary>Damage Bonus of ordinary blows, percent: buffs and worn gear. Special skills and extra blows get neither.</summary>
+    private int DamageBonus => BuffEffect("DamagePercent") + GearEffect(GearEffects.Damage);
+
+    /// <summary>An ordinary blow with the Damage Bonus.</summary>
+    private int WithDamageBonus(int dealt) => DamageBonus is not 0 and var bonus ? Math.Max(1, dealt * (100 + bonus) / 100) : dealt;
 
     private void ComputeStats()
     {
@@ -221,39 +235,41 @@ public sealed partial class ClientSession
         // BBO live: the weapon skill adds no attack at levels 1-11 (CombatRuleSet.SkillAttack).
         int attack = combat.BaseAttack + combat.SkillAttack(skill) + WornSum("AddAT");
         int plain = attack;
-        if (StateActive("IsUSSword3")) attack = CombatRules.Raised(attack, combat.LaunchStabGain(UniqueSkillLevel("US_SWORD3"), WorkStuntLevel("WORK_USKILL_XLCS") > 0));
+        if (StateActive("IsUSSword3")) attack = CombatRules.Raised(attack, StanceGain("SKILL_SWORD", combat.LaunchStabGain(UniqueSkillLevel("US_SWORD3"), WorkStuntLevel("WORK_USKILL_XLCS") > 0)));
 
         // Armor Knowledge: the gun stance's defence coefficient becomes at least 0.5 / 0.75 / 1.0 (StanceDefenceCoefficient).
         int stancePenalty = (int)Math.Round(StanceDefenceCoefficient(fight) * 100) - 100;
         bool pair = OffHandWeapon != null;
-        if (pair) stancePenalty = Math.Min(0, stancePenalty); // no falchion bonus beside a second weapon
+        if (pair) stancePenalty = (stancePenalty + (int)Math.Round(StanceDefenceCoefficient(OffHandSkill) * 100) - 100) / 2; // the mean of both hands
         int percent = 100 + stancePenalty + combat.DefencePromotionPercentPerLevel * UniqueSkillLevel("US_HAND2");
         int flat = 0;
         if (StateActive("IsUSAxe3"))
         {
-            percent -= Math.Min(0, stancePenalty);
-            flat = combat.DefensiveStanceDefencePerLevel * Math.Max(0, UniqueSkillLevel("US_AXE3") - 1);
+            percent -= StanceGain("SKILL_AXE", Math.Min(0, stancePenalty));
+            flat = StanceGain("SKILL_AXE", combat.DefensiveStanceDefencePerLevel * Math.Max(0, UniqueSkillLevel("US_AXE3") - 1));
         }
         int hit = combat.BaseHitRatio + skill + combat.HitBonus.GetValueOrDefault(fight) + WornSum("AddHitRatio");
         if (StateActive("IsUSFalchion3"))
         {
             // Enhanced Fury Slash halves the defence Fury Slash costs.
             percent -= combat.DebuffPercentPerLevel * UniqueSkillLevel("US_FALCHION3") / (WorkStuntLevel("WORK_USKILL_KK") > 0 ? 2 : 1);
-            hit += combat.BuffPercentPerLevel * UniqueSkillLevel("US_FALCHION3");
+            hit += StanceGain("SKILL_FALCHION", combat.BuffPercentPerLevel * UniqueSkillLevel("US_FALCHION3"));
         }
         int defence = WornSum("AddDF") + (fight == BareHands ? bare / 2 : 0);
 
         // Buffs (docs/buffs.md): flat points, then percentages.
-        MaxHp = Math.Max(1, (MaxHp + BuffEffect("MaxHP")) * (100 + BuffEffect("MaxHPPercent")) / 100);
+        MaxHp = Math.Max(1, (MaxHp + BuffEffect("MaxHP")) * (100 + BuffPercent("MaxHP", MaxHp)) / 100);
         MaxSp = Math.Max(1, (MaxSp + BuffEffect("MaxSP")) * (100 + BuffEffect("MaxSPPercent")) / 100);
         attack = (attack + BuffEffect("AT")) * (100 + BuffEffect("ATPercent")) / 100;
         _plainAttack = Math.Max(1, (plain + BuffEffect("AT")) * (100 + BuffEffect("ATPercent")) / 100);
-        hit = (hit + BuffEffect("Hit")) * (100 + BuffEffect("HitPercent")) / 100;
+        hit = (hit + BuffEffect("Hit")) * (100 + BuffPercent("Hit", hit)) / 100;
         // Dodge grows with the fighting skill in hand, not with Bare-handed Fighting (BBO live: 5 from the dress + the
         // sword / axe / falchion / gun level at every level change, whatever her Bare-handed level; docs/research/bbo-deep/land.md)
-        int dodge = (skill + WornSum("AddDodgeRatio") + BuffEffect("Dodge")) * (100 + BuffEffect("DodgePercent")) / 100;
+        int nimble = skill + WornSum("AddDodgeRatio");
+        int dodge = (nimble + BuffEffect("Dodge")) * (100 + BuffPercent("Dodge", nimble)) / 100;
         if (pair) defence = defence * combat.PairArmourPercent / 100;
-        int defended = (defence * Math.Max(0, percent) / 100 + flat + BuffEffect("DF")) * (100 + BuffEffect("DFPercent")) / 100;
+        int guarded = defence * Math.Max(0, percent) / 100 + flat;
+        int defended = (guarded + BuffEffect("DF")) * (100 + BuffPercent("DF", guarded)) / 100;
 
         Properties["MaxHP"] = MaxHp;
         Properties["MaxSP"] = MaxSp;
@@ -275,13 +291,16 @@ public sealed partial class ClientSession
         Properties["WorkLevel"] = workLevel;
         Properties["WorkExp"] = (int)Math.Min(int.MaxValue, workExp);
         Properties["WorkExpMax"] = (int)Math.Min(int.MaxValue, workNext);
-        Properties["DoubleDamage"] = Math.Max(0, (fight == "SKILL_SWORD" ? passive * UniqueSkillLevel("US_SWORD2") : 0) + BuffEffect("CritPercent"));
+        Properties["DoubleDamage"] = Math.Max(0, (fight == "SKILL_SWORD" ? passive * UniqueSkillLevel("US_SWORD2") : 0) + BuffEffect("CritPercent") + GearEffect(GearEffects.Critical));
         Properties["DoubleDamage0_"] = 0;
-        Properties["AddDamageScope"] = Math.Max(0, BuffEffect("DamagePercent"));
-        Properties["AddDamageSco0_"] = ward > 0 ? 100 - BlockTakenPercent() : 0;
+        Properties["AddDamageScope"] = Math.Max(0, DamageBonus);
+        int reduction = GearEffect(GearEffects.Reduction);
+        Properties["AddDamageSco0_"] = ward > 0 ? 100 - BlockTakenPercent() : reduction;
+        // beside an axe's Block the row shows the Block; its tooltip names the gear's share
+        Properties["GearReduction"] = reduction;
         // these five are unsigned on the wire: a gun's hit bonus is -17, so below Shooting 17 Technique read 4294967283
         // (Soldier96 2026-12-26, UI-11). Display only: HitRatio above already keeps its own floor.
-        Properties["Ward"] = Math.Max(0, ward + BuffEffect("Parry"));
+        Properties["Ward"] = Math.Max(0, ward + BuffEffect("Parry") + GearEffect(GearEffects.Parry));
         Properties["SkillHap"] = Math.Max(0, skill + combat.HitBonus.GetValueOrDefault(fight) + BuffEffect("Technique"));
         Properties["Physique"] = Math.Max(0, bare + BuffEffect("Physique"));
         Properties["Response"] = Math.Max(0, Math.Max(0, dodge) + BuffEffect("Reaction"));
@@ -296,7 +315,7 @@ public sealed partial class ClientSession
     public int StrikeAttack => _offHandBlow ? OffHandAttack() : StateActive("IsUSSword3") ? Math.Min(_plainAttack, Properties.Int("AT")) : Properties.Int("AT");
 
     /// <summary>The damage of an ordinary blow against a defence (Launch Stab: CombatRules.RaisedDamage).</summary>
-    private int BlowDamage(int defence, int percent = 100, bool player = false) => CombatRules.RaisedDamage(Rule.Combat, _offHandBlow ? StrikeAttack : Properties.Int("AT"), StrikeAttack, defence, PairPercent(percent, player));
+    private int BlowDamage(int defence, int percent = 100, bool player = false) => CombatRules.RaisedDamage(Rule.Combat, _offHandBlow ? StrikeAttack : Properties.Int("AT"), StrikeAttack, defence, OwnPercent(PairPercent(percent, player)));
 
     private int MonsterDefence(MonsterDefinition monster, MonsterState state)
         => CombatRules.Reduced(monster.Defence, state.WeakenedBy("DF"));
@@ -315,9 +334,12 @@ public sealed partial class ClientSession
         if (Boarding.Friendly(this, monster) || !MaySee(monster)) return;
         long now = GameClock.TickCount64;
         if (now < _nextAttackAt || Stunned) return;
-        // the loaded pistol of the off hand takes the place of this swing (ClientSession.DualWield.cs)
-        if (TryOffHandShot(monster, state, 0)) return;
         CombatRuleSet rules = Rule.Combat;
+        // the loaded pistol of the off hand takes the place of this swing (ClientSession.DualWield.cs)
+        (float px, float pz) = Mover.Now();
+        float distance = AttackReach > rules.MeleeReach ? MathF.Sqrt((state.X - px) * (state.X - px) + (state.Z - pz) * (state.Z - pz)) : 0;
+        if (TryOffHandShot(monster, state, distance) || TryOffHandCut(monster, state, distance)) return;
+        CountMainBlow();
         string fight = FightingSkill();
         _nextAttackAt = now + StanceDelay(rules.AttackMilliseconds.GetValueOrDefault(fight) * 100 / Math.Max(25, 100 + BuffEffect("AttackSpeedPercent")));
         bool hits = HolyGunBlow || CombatRules.Hits(rules, Properties.Int("HitRatio"), MonsterDodge(monster, state));
@@ -339,7 +361,7 @@ public sealed partial class ClientSession
         WearWeapon();
         // Combo Hit: the damage built up by the blows before (ClientSession.LandStunts.cs).
         int dealt = BlowDamage(MonsterDefence(monster, state)) + ComboHit();
-        if (BuffEffect("DamagePercent") != 0) dealt = Math.Max(1, dealt * (100 + BuffEffect("DamagePercent")) / 100);
+        dealt = WithDamageBonus(dealt);
         uint colour = 0xffff00;
         if (criticalStab || RollCritical())
         {
@@ -372,7 +394,9 @@ public sealed partial class ClientSession
     public void TakeMonsterHit(MonsterDefinition monster, MonsterState state)
     {
         if (Mover == null || Hp <= 0 || AtSea || Scene != monster.Scene) return;
-        if (GameClock.TickCount64 < state.StunnedUntil || !Context.World.CanStrike(monster, state, this)) return;
+        if (GameClock.TickCount64 < state.StunnedUntil) return;
+        bool shot = !Context.World.CanStrike(monster, state, this);
+        if (shot && !Context.World.CanShoot(monster, state, this)) return;
         if (state.TargetsPet && PetTakesMonsterHit(monster, state)) return;
         CombatRuleSet rules = Rule.Combat;
         MarkAttacked();
@@ -380,12 +404,14 @@ public sealed partial class ClientSession
         Send(swing, "(monster swings)");
         if (monster.Bounty?.Holder == this) Bounties.Engage(monster);
         ToWitnesses(monster, swing, "(monster swings)");
+        Retort(monster);
         if (!CombatRules.Hits(rules, MonsterHit(monster, state), Properties.Int("DodgeRatio")))
         {
             Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, "Miss", 0xffffff), "(miss)");
             return;
         }
         int taken = CombatRules.Damage(rules, monster.Attack, Math.Max(0, Properties.Int("DF") - BossDefenceLoss));
+        if (shot) taken = Math.Max(1, taken * monster.ShotPercent / 100);
         // Execute (research: Patty kills a target below 4,000 HP with one blow).
         if (Context.Data.Research070.Boss(monster.Boss) is { ExecuteBelowHp: > 0 } executor && Hp < executor.ExecuteBelowHp) taken = Math.Max(taken, Hp);
         taken = DefendBlow(taken, out bool parried);
@@ -401,7 +427,6 @@ public sealed partial class ClientSession
         Send(ChatPackets.FloatingText(ProtocolConstants.SelfObjectId, $"-{taken}", 0xff0000, hit, state.X, GroundAt(state.X, state.Z, monster.Y), state.Z), "(damage number)");
         ToOthers(ChatPackets.Effect(ObjectId, hit, state.X, GroundAt(state.X, state.Z, monster.Y), state.Z), "(wound)");
         if (taken > 0) MarkInCombat();
-        if (taken > 0) WorkGoesOn();
         if (Hp - taken > 0)
         {
             SetHp(Hp - taken);
@@ -444,8 +469,8 @@ public sealed partial class ClientSession
         return Math.Max(1, taken * Math.Clamp(rules.ParryDamagePercent, 0, 100) / 100);
     }
 
-    /// <summary>The chance (percent) that a blow is parried for half damage: the parry rating of buffs and Swordplay, capped.</summary>
-    public int ParryChance => Math.Clamp(BuffEffect("Parry"), 0, Math.Clamp(Rule.Combat.ParryCapPercent, 0, 100));
+    /// <summary>The chance (percent) that a blow is parried for half damage: the parry rating of buffs, Swordplay and worn gear, capped.</summary>
+    public int ParryChance => Math.Clamp(BuffEffect("Parry") + GearEffect(GearEffects.Parry), 0, Math.Clamp(Rule.Combat.ParryCapPercent, 0, 100));
 
     private void ShowMiss(int objectId)
     {
@@ -471,18 +496,27 @@ public sealed partial class ClientSession
 
     /// <summary>Fighting experience into the weapon skill; Bare-handed Fighting gains BareHandedSharePercent of it at the same
     /// time (tristansguide ~1.6x [high]). A pet adds nothing here: under the IGG pet rules the pet earns its own EXP and the
-    /// owner gets the experience of the monsters it kills (docs/pets.md).</summary>
-    private void GainFightExperience(long amount)
+    /// owner gets the experience of the monsters it kills (docs/pets.md). Weapons of two schools share it (PairExperience).</summary>
+    /// <param name="amount">Before the level gap.</param>
+    /// <param name="worth">What the whole enemy pays for its kill, for the safeguard of a pair.</param>
+    /// <param name="gapLevel">The monster's level, 0 where the level gap does not count.</param>
+    /// <param name="share">Percent of the amount that is his (a teammate's).</param>
+    private void GainFightExperience(long amount, double worth, int gapLevel = 0, int share = 100)
     {
         if (amount <= 0) return;
         SkillRules rules = Rule.Skills;
-        string fight = BlowSkill;
+        int Gap(string skill) => gapLevel == 0 ? 100 : rules.LevelGapPercent(SkillLevel(skill), gapLevel);
+        bool pair = SharesExperience;
+        // the bare hands learn once, as beside the main weapon alone
+        string fight = pair ? FightingSkill() : BlowSkill;
+        long whole = amount * share * Gap(fight) / 10000;
         // fighting experience does not count toward the vocation again: kills pay it directly (CreditKill)
         _fightExperience = true;
         try
         {
-            GainSkillExperience(fight, amount);
-            if (fight != BareHands) GainSkillExperience(BareHands, amount * rules.BareHandedSharePercent / 100);
+            if (pair) PairExperience(amount * share / 100, worth, Gap);
+            else GainSkillExperience(fight, whole);
+            if (fight != BareHands) GainSkillExperience(BareHands, whole * rules.BareHandedSharePercent / 100);
         }
         finally
         {
@@ -503,16 +537,26 @@ public sealed partial class ClientSession
     /// </summary>
     private int LevelGapPercent(MonsterDefinition monster)
     {
-        if (monster.Guard || monster.Bounty != null || Boarding.ActorOf(monster) != null) return 100;
-        int level = SkillLevel(BlowSkill), percent = Rule.Skills.LevelGapPercent(level, monster.Level);
-        if (percent < 100 && _levelGapTold.Add(monster.Scene))
+        int gapLevel = GapLevel(monster);
+        if (gapLevel == 0) return 100;
+        int level = SkillLevel(BlowSkill), percent = Rule.Skills.LevelGapPercent(level, gapLevel);
+        if (SharesExperience) TellPairGap(monster);
+        else if (percent < 100 && _levelGapTold.Add(monster.Scene))
             SystemMessage($"The {monster.Name} is {level - Math.Max(1, monster.Level)} levels below your weapon skill and gives only {percent} % of its experience. Silver, spoils and quests stay the same.");
         return percent;
     }
 
+    /// <summary>The level the level gap counts from, 0 where it does not count.</summary>
+    private int GapLevel(MonsterDefinition monster)
+        => monster.Guard || monster.Bounty != null || Boarding.ActorOf(monster) != null ? 0 : Math.Max(1, monster.Level);
+
+    /// <summary>What a monster pays for its kill; one without a KillExp pays by the damage (HitExperience).</summary>
+    private double KillWorth(MonsterDefinition monster)
+        => monster.KillExp > 0 ? monster.KillExp : (double)monster.Hp * (monster.Level + 1) * Rule.Skills.CombatExperiencePerDamage;
+
     /// <summary>Vocation experience of a kill (VocationRules.KillShare: 40 % of KillExp [BBO live]), with a chat line and one floating sum for a run of kills.</summary>
     public void GainKillVocation(MonsterDefinition monster, int share = 100, int of = 100)
-        => GainVocationExperience(VocationRule.KillShare(monster.KillExp, Character.PaidWeapon(FightingSkill()), Character.PaidRoute) * share / of, kill: true);
+        => GainVocationExperience(VocationRule.KillShare(monster, Character.PaidWeapon(FightingSkill()), Character.PaidRoute) * share / of, kill: true);
 
     /// <summary>The kill of a monster credited to this player: silver, kill EXP (teammates in the scene get PartyExperiencePercent
     /// of it each, 17173 2005-07-23 [high]), spoils, quest and event kills.</summary>
@@ -522,7 +566,7 @@ public sealed partial class ClientSession
         if (gold > 0)
         {
             recipient.SetMoney(recipient.Money + gold);
-            recipient.SystemMessage($"You defeated the {monster.Name} and found {gold} silver coins.");
+            recipient.SystemMessage($"You defeated the {monster.Name} and found {gold:N0} silver coins.");
         }
         else
         {
@@ -531,14 +575,14 @@ public sealed partial class ClientSession
         if (experience && monster.KillExp > 0)
         {
             int own = LevelGapPercent(monster);
-            GainFightExperience((long)monster.KillExp * own / 100);
+            GainFightExperience(monster.KillExp, monster.KillExp, GapLevel(monster));
             GainKillVocation(monster, own);
             if (party.Count > 1)
                 foreach (ClientSession mate in party.Where(m => m != this))
                 {
                     // each by the level of his own weapon
                     int share = Rule.Skills.PartyExperiencePercent * mate.LevelGapPercent(monster);
-                    mate.GainFightExperience((long)monster.KillExp * share / 10000);
+                    mate.GainFightExperience(monster.KillExp, monster.KillExp, mate.GapLevel(monster), Rule.Skills.PartyExperiencePercent);
                     // teammates get the same share of the kill's vocation experience as of its kill EXP [server]
                     mate.GainKillVocation(monster, share, 10000);
                 }
@@ -575,9 +619,14 @@ public sealed partial class ClientSession
             experience = false;
             OffendGuards(monster);
         }
+        if (monster.OnlyCopy != 0) experience = false; // an expedition pays by the stop, not by the blow
         // The killing blow pays the kill's EXP only (CreditKill), not a share of the HP it took as well (BBO live: the
         // lethal hit's counter rose by exactly 2 x the 0.70 KillExp, the BBO kill value; docs/research/bbo-deep/land.md).
-        if (experience && !claimed) GainFightExperience(BlowExperience(monster, dealt, state.Hp, Rule.Skills.CombatExperiencePerDamage) * LevelGapPercent(monster) / 100);
+        if (experience && !claimed)
+        {
+            LevelGapPercent(monster); // says it once
+            GainFightExperience(BlowExperience(monster, dealt, state.Hp, Rule.Skills.CombatExperiencePerDamage), KillWorth(monster), GapLevel(monster));
+        }
         state.Hp -= dealt;
         if (dealt > 0) MarkInCombat();
         List<ClientSession> everyone = [this, .. Others().Where(other => other.MaySee(monster))];
@@ -606,6 +655,12 @@ public sealed partial class ClientSession
             Boarding.ActorDown(monster, Copy, experience ? this : null);
             return true;
         }
+        if (monster.OnlyCopy != 0)
+        {
+            Context.World.ScheduleRespawn(monster, Copy); // the corpse fades; nothing returns inside a copy
+            Overland.Down(monster);
+            return true;
+        }
         ClientSession credited = claimed && state.Owner is { } owner ? owner : this;
         if (credited != this) SystemMessage($"The {monster.Name} falls, but {credited.Name} claimed it first.");
         var party = credited.PartyRecipients();
@@ -619,11 +674,13 @@ public sealed partial class ClientSession
         if (recipient != credited) recipient.Save();
         if (monster.Bounty is { } bounty)
         {
+            foreach (ClientSession mate in party) mate.DeedKill(monster, party.Count);
             Bounties.TargetDown(bounty);
             return false;
         }
         foreach (var mate in party)
         {
+            mate.DeedKill(monster, party.Count);
             mate.OnMonsterKilled(monster.Id);
             mate.OnEventMonsterKilled(monster);
         }

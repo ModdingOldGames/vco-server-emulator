@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Makes the small outdoor maps of the Overland Expeditions from their recipes, without Unity (docs/design/expedition-writing.md).
+       dotnet run -c Release (in this folder) -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <RootNamespace>OpenVCO.Trails</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/OpenVCO.Formats/OpenVCO.Formats.csproj" />
+    <ProjectReference Include="../../src/VoyageCentury.Core/VoyageCentury.Core.csproj" />
+  </ItemGroup>
+
+</Project>

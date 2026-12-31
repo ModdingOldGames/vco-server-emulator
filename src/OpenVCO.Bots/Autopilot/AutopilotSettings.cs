@@ -203,7 +203,7 @@ namespace OpenVCO.Bots.Autopilot
     public sealed class PickUpSettings
     {
         /// <summary>"Weight Warning Line": take nothing once the load reaches LoadLine (percent of the most carried; 0.70 used
-        /// a load value).</summary>
+        /// a load value). Treasure map pieces are taken all the same (Looting.Reason).</summary>
         public bool LoadCheck { get; set; }
         public int LoadLine { get; set; } = 90;
         /// <summary>"Loot Everything Except White Gear": leave equipment (ItemType 10) of QualityLevel 0 or 1.</summary>
@@ -212,7 +212,8 @@ namespace OpenVCO.Bots.Autopilot
         public bool SkipGreen { get; set; }
         /// <summary>"Loot Everything Except Purple Gear": QualityLevel 3.</summary>
         public bool SkipPurple { get; set; }
-        /// <summary>"Don't pick up the items that are heavy": leave anything with a weight (0.70: Weight above 0).</summary>
+        /// <summary>"Don't pick up the items that are heavy": leave anything with a weight (0.70: Weight above 0) but
+        /// treasure map pieces.</summary>
         public bool SkipHeavy { get; set; }
         /// <summary>0.70 COLLECTMODE (safe mode, on by default, no control in the 0.70 window): leave equipment when the gear bag
         /// has 2 or fewer free slots and ItemType 12 goods when the article bag has 4 or fewer.</summary>
@@ -249,6 +250,15 @@ namespace OpenVCO.Bots.Autopilot
         public List<TradeRoute> Routes { get; set; } = new List<TradeRoute>();
         /// <summary>Prices seen at markets: "port|goods" -> buy / sell price and when.</summary>
         public List<PriceNote> Prices { get; set; } = new List<PriceNote>();
+
+        /// <summary>Brings saved routes to the six New World ports up to date (RouteStop.Upgrade). Prices noted for the six
+        /// together say nothing about any one of them and go.</summary>
+        public void Upgrade()
+        {
+            foreach (TradeRoute route in Routes)
+                foreach (RouteStop stop in route.Stops) stop.Upgrade();
+            Prices.RemoveAll(note => note.Port == Knowledge.WorldAtlas.NewWorldGroup);
+        }
 
         public SupplyRule Rule(SupplyKind kind)
         {

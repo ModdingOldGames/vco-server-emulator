@@ -187,6 +187,24 @@ public sealed partial class Generator
         ["IDName_XDJ001017"] = "Vice Admiral Command Sword Drawing",
         ["IDName_XDJ001019"] = "Command Officer Falchion Drawing",
         ["IDName_XDJ001027"] = "Vice Admiral Command Falchion Drawing",
+        // the smiths' additional weapons (data/game/weapon-vendors.json): the namelist calls them "(Old)"
+        ["ZZB005044"] = "Pig Iron Long Blade",
+        ["ZZB005045"] = "Bronze Long Blade",
+        ["ZZB005048"] = "Gold Long Blade",
+        ["ZZB005049"] = "Purple Gold Long Blade",
+        ["ZZB005128"] = "Pig Iron Giant Sword",
+        ["ZZB005129"] = "Bronze Giant Sword",
+        ["ZZB005132"] = "Gold Giant Sword",
+        ["ZZB005133"] = "Purple Gold Giant Sword",
+        ["ZZB005212"] = "Hunter's Gun",
+        ["ZZB005213"] = "Dragon Long Spear",
+        ["ZZB005216"] = "Trace Long Spear",
+        ["ZZB005217"] = "Dark Gold Rifle",
+        ["ZZB005254"] = "Pig Iron Axe",
+        ["ZZB005296"] = "Pig Iron Broad Axe",
+        ["ZZB005297"] = "Bronze Broad Axe",
+        ["ZZB005300"] = "Gold Broad Axe",
+        ["ZZB005301"] = "Purple Broad Axe",
     };
 
     private static SortedDictionary<string, string> Renamed(SortedDictionary<string, string> names)

@@ -1,0 +1,2859 @@
+{
+  "Key": "bordeaux",
+  "Name": "The Country behind Bordeaux",
+  "Region": "c",
+  "Level": 36,
+  "Waymaster": {
+    "Name": "Dame Roque",
+    "Model": 3201068,
+    "Scene": 1010001,
+    "X": 24.8,
+    "Y": 13.8,
+    "Z": 52,
+    "Facing": 900,
+    "Greeting": "You've come up with the tide, like everybody. The tide stops here. From now on it's boots.",
+    "Rules": [
+      "Colin goes with the loads. After every stop he'll ask you: on, or home? What you've earned by then is yours, whichever you say.",
+      "Where the road forks, he tells you what he's heard about both ways. He hears a good deal. It isn't always the good part.",
+      "If there's a number beside an answer, that's how often it comes off. I've had it checked. It's the only thing out there that has been.",
+      "If nobody's left standing, he brings you back, and that road is over. He's very careful with people who can't object.",
+      "And it's no use walking the same first mile every day. What you've settled once teaches you a quarter, until you've been to the end of a road. Then it all counts again."
+    ]
+  },
+  "Packmaster": {
+    "Name": "Colin",
+    "Model": 3201025,
+    "Greeting": "All tied down, and I've checked it twice. Shall we?"
+  },
+  "Stops": [
+    {
+      "Key": "bordeaux-our-legs",
+      "Name": "They Have Our Legs",
+      "Kind": "fight",
+      "Twist": "the thieves also took the stilts, cannot walk on them and sit on an island; the rushes show the firm way, or the bell wether is whistled over and they wade after it",
+      "Map": 1992101,
+      "Landform": "flooded heath",
+      "Hearsay": "Two shepherds at the edge of the water, on their own feet. I've never seen that before.",
+      "Piece": "OVR11103",
+      "Arrive": "That isn't a lake. That's the heath, in the wet half of the year. One crosses it on stilts, or one stays where one is.",
+      "People": [
+        {
+          "Id": "pey",
+          "Name": "Pey",
+          "Title": "Shepherd",
+          "Model": 3201024,
+          "Page": "pey"
+        },
+        {
+          "Id": "marticot",
+          "Name": "Marticot",
+          "Title": "Shepherd",
+          "Model": 3201015,
+          "Page": "marticot",
+          "Pose": "sit"
+        },
+        {
+          "Id": "thief",
+          "Name": "The Man on the Dry Bit",
+          "Model": 3205066,
+          "Page": "thief",
+          "When": "fight=off"
+        }
+      ],
+      "Things": {
+        "stilts": "stilts",
+        "rushes": "rushes"
+      },
+      "Talk": [
+        {
+          "Id": "pey",
+          "Who": "pey",
+          "Says": "They took the sheep, and that happens. Then they took our stilts, so that we couldn't go after them. Forty sheep, and all our legs.",
+          "Instead": [
+            {
+              "When": "legs-over",
+              "Says": "I'm half as tall again as I was this morning. It does one good."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Can they walk on them?",
+              "To": "canthey",
+              "When": "!legs-over"
+            },
+            {
+              "Text": "I'll wade.",
+              "To": "wade",
+              "When": "!legs-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "canthey",
+          "Who": "pey",
+          "Says": "One of them tried. That's his hat, over there."
+        },
+        {
+          "Id": "marticot",
+          "Who": "marticot",
+          "Says": "My old wether's out there behind the reeds, with the bell on. He comes when I whistle, and the others come when he comes. Only then I'd have forty sheep here, and three men, and I'm sixty-eight.",
+          "Instead": [
+            {
+              "When": "legs-over",
+              "Says": "He came straight to me. He's never liked them, he says. He says it with the bell."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Whistle. I'll stand beside you.",
+              "To": "whistle",
+              "When": "!legs-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "thief",
+          "Who": "thief",
+          "Says": "It's very comfortable here. - He is standing on one foot. There isn't room for the other. - It was bigger yesterday, this island.",
+          "Answers": [
+            {
+              "Text": "Leave the stilts and the sheep, and I'll show you the way out.",
+              "To": "out",
+              "When": "legs-rushes"
+            },
+            {
+              "Text": "Stay there. I'm coming.",
+              "To": "wade"
+            },
+            {
+              "Text": "Then enjoy it.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "stilts",
+          "Says": "Four poles, stuck in the mud in a row like a gate without a fence. The straps have been tied by somebody who has only ever tied sacks."
+        },
+        {
+          "Id": "rushes",
+          "Says": "Rushes, right across the water, in two sorts. One stands up straight. The other leans.",
+          "Instead": [
+            {
+              "When": "legs-rushes",
+              "Says": "Where the straight ones stand, one can walk. One gets no wetter than the ankles."
+            },
+            {
+              "When": "legs-mud",
+              "Says": "They all look straight to you now. That was the trouble."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Go where the straight ones stand.",
+              "To": "firm",
+              "When": "!legs-rushes&!legs-mud&!legs-over",
+              "Else": "mud",
+              "Check": {
+                "Skills": [
+                  "SKILL_PLANTING"
+                ],
+                "Hard": "easy"
+              }
+            },
+            {
+              "Text": "Stay on the bank.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "firm",
+          "Says": "It holds. There's a firm way right across to the island, and nobody on the island knows it.",
+          "Do": {
+            "Learn": "legs-rushes"
+          }
+        },
+        {
+          "Id": "mud",
+          "Says": "They were the other sort. It takes you to the hip, and it doesn't give you back at once.",
+          "Do": {
+            "Learn": "legs-mud",
+            "Hurt": 5,
+            "Feel": [
+              {
+                "Effect": "ROAD_CHILLED",
+                "Why": "from the flooded heath behind Bordeaux"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "out",
+          "Who": "thief",
+          "Says": "You'd do that? - The three of them look at the water, and at each other's boots. Then they come across behind you, each with a hand on the belt of the one in front, like children out for a walk.",
+          "Do": {
+            "Learn": "legs-over",
+            "End": "shown"
+          }
+        },
+        {
+          "Id": "whistle",
+          "Who": "marticot",
+          "Says": "He puts two fingers in his mouth. Out in the reeds a bell begins to ring, and it's coming this way, and forty others with it. And behind them, up to the hips and swearing, come three men who'd only just got dry.",
+          "Do": {
+            "Fight": "wet"
+          }
+        },
+        {
+          "Id": "wade",
+          "Says": "The water is cold and has no opinion of you. On the island three men stand up. That makes it rather full.",
+          "Do": {
+            "Fight": "dry"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "pey",
+          "Says": "He had mine on upside down. - He unties the straps, and shakes his head at the knots for longer than he did at the man.",
+          "Do": {
+            "Learn": "legs-over",
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "dry": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Sheep Thief",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe1"
+            },
+            {
+              "Name": "Thief in One Boot",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "foe2",
+              "Level": -1
+            },
+            {
+              "Name": "Thief without a Hat",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe3",
+              "Level": -1,
+              "Hit": 90
+            }
+          ],
+          "More": [
+            {
+              "Name": "Sheep Thief",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe4",
+              "Level": -1
+            },
+            {
+              "Name": "Sheep Thief",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "foe5",
+              "Level": -1
+            }
+          ]
+        },
+        "wet": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Wet Sheep Thief",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "wet1",
+              "Hp": 85,
+              "Hit": 85
+            },
+            {
+              "Name": "Thief in One Boot",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "wet2",
+              "Level": -1,
+              "Hp": 80,
+              "Hit": 85
+            },
+            {
+              "Name": "Thief without a Hat",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "wet3",
+              "Level": -1,
+              "Hp": 80,
+              "Hit": 80
+            }
+          ],
+          "More": [
+            {
+              "Name": "Wet Sheep Thief",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "wet4",
+              "Level": -1
+            },
+            {
+              "Name": "Wet Sheep Thief",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "wet5",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "won": {
+          "Pay": 100,
+          "Say": "The two of them strap on their stilts and go off across the water with their sheep. From up there Marticot says thank you. One has to lean back to see it."
+        },
+        "shown": {
+          "Pay": 100,
+          "Say": "The sheep come home, and so do the stilts. \"Should we have told them that it's only knee-deep on the left?\" asks Marticot. Pey thinks about it until they're out of sight."
+        }
+      }
+    },
+    {
+      "Key": "bordeaux-chimney",
+      "Name": "The Chimney in the Sand",
+      "Kind": "fight",
+      "Twist": "they live in a buried house and have only the chimney for a door; a wet sail over it keeps one below and half blinds another, or their landlady asks for the rent",
+      "Map": 1992102,
+      "Landform": "dune",
+      "Hearsay": "Smoke out of a sand hill. Sand doesn't burn. I've tried.",
+      "Piece": "OVR11105",
+      "Arrive": "That's a chimney. So there's a hearth under it, and a floor, and a door. Only you'd have to dig for a month to get to the door.",
+      "People": [
+        {
+          "Id": "lafon",
+          "Name": "Widow Lafon",
+          "Model": 3201076,
+          "Page": "lafon"
+        }
+      ],
+      "Things": {
+        "chimney": "chimney",
+        "sail": "sail"
+      },
+      "Talk": [
+        {
+          "Id": "lafon",
+          "Who": "lafon",
+          "Says": "That's my house. I left when the sand was at the window, and they moved in. I can hear them down there, quarrelling about my spoons.",
+          "Instead": [
+            {
+              "When": "chimney-over",
+              "Says": "A hook. Now I can put a pot on again and call it supper."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "What would you like to have back?",
+              "To": "hook",
+              "When": "!chimney-over"
+            },
+            {
+              "Text": "Call down that you've come about the rent.",
+              "To": "rent",
+              "When": "!chimney-over",
+              "Else": "norent",
+              "Check": {
+                "Skills": [
+                  "SKILL_SPEECHCRAFT"
+                ],
+                "Help": [
+                  {
+                    "When": "chimney-hook",
+                    "Add": 10,
+                    "Say": "You know what she wants from them"
+                  }
+                ]
+              }
+            },
+            {
+              "Text": "I'll drop a stone on their pot.",
+              "To": "stone",
+              "When": "!chimney-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "hook",
+          "Who": "lafon",
+          "Says": "The pot hook. It's hanging in the chimney. Where I live now there's a nail. One can't keep house round a nail.",
+          "Do": {
+            "Learn": "chimney-hook"
+          }
+        },
+        {
+          "Id": "chimney",
+          "Says": "Three feet of brick, and the top of a ladder. It smells of mutton, and of boots that have been put too near the fire.",
+          "Instead": [
+            {
+              "When": "chimney-over",
+              "Says": "It doesn't smoke any more. A gull has sat down on it, to be warm for as long as it lasts."
+            }
+          ]
+        },
+        {
+          "Id": "sail",
+          "Says": "A piece of old sail with bricks sewn into the hem. She used to put it over the chimney when it rained. Beside it stands the rain barrel, full.",
+          "Answers": [
+            {
+              "Text": "Wet it, and sew it tight round the chimney.",
+              "To": "smoke",
+              "When": "!chimney-over",
+              "Else": "slips",
+              "Check": {
+                "Skills": [
+                  "SKILL_SEWING"
+                ],
+                "Hard": "easy"
+              }
+            },
+            {
+              "Text": "Leave it.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "smoke",
+          "Says": "First somebody coughs. Then everybody coughs. When they come up the ladder, one has stayed below with his head in the water jar, and another is holding his sword like a candle.",
+          "Do": {
+            "Learn": "chimney-smoke",
+            "Fight": "thieves"
+          }
+        },
+        {
+          "Id": "slips",
+          "Says": "It holds for a moment. Then it falls in, and by the sound of it into the soup. They come up very fast, and very much awake.",
+          "Do": {
+            "Fight": "thieves"
+          }
+        },
+        {
+          "Id": "stone",
+          "Says": "It rings. - Who's there? - Nobody answers, and they seem to know who that is.",
+          "Do": {
+            "Fight": "thieves"
+          }
+        },
+        {
+          "Id": "rent",
+          "Who": "lafon",
+          "Says": "Two years and a quarter, gentlemen! And the chimney not swept once! - Below, it goes quiet. - I told you it was somebody's, a voice says. - Then the ladder creaks, and a hand comes up out of the chimney. In it are a purse, four spoons and the hook.",
+          "Do": {
+            "Learn": "chimney-over",
+            "End": "rent"
+          }
+        },
+        {
+          "Id": "norent",
+          "Who": "lafon",
+          "Says": "They want to know how much. She tells them. - It's quiet down there, while they work it out. Then there are boots on the ladder.",
+          "Do": {
+            "Fight": "thieves"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "lafon",
+          "Says": "Mind the third rung, it was loose in my husband's time. - She reaches down the chimney up to the shoulder, feels about, and comes out black, with an iron hook as long as her arm.",
+          "Do": {
+            "Learn": "chimney-over",
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "thieves": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Man out of the Chimney",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe1"
+            },
+            {
+              "Name": "Man out of the Chimney",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe2",
+              "Level": -1,
+              "Unless": "chimney-smoke"
+            },
+            {
+              "Name": "Man with Smoke in His Eyes",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe2",
+              "Level": -1,
+              "Hp": 80,
+              "Hit": 75,
+              "Unless": "!chimney-smoke"
+            },
+            {
+              "Name": "Man with a Spoon in His Belt",
+              "Kin": "Thief",
+              "Model": 3205051,
+              "Place": "foe3",
+              "Level": -1,
+              "Unless": "chimney-smoke"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Man out of the Chimney",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe4",
+              "Level": -1
+            },
+            {
+              "Name": "Man out of the Chimney",
+              "Kin": "Thief",
+              "Model": 3205051,
+              "Place": "foe5",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "won": {
+          "Pay": 100,
+          "Say": "She carries the hook home over her shoulder. \"That's the house,\" she says. \"The other thing was only walls.\" She leaves those to the sand."
+        },
+        "rent": {
+          "Pay": 100,
+          "Say": "They move out the same night, very quietly, as people do who owe something. One of them has washed up."
+        }
+      }
+    },
+    {
+      "Key": "bordeaux-wave",
+      "Name": "The Wave That Runs Uphill",
+      "Kind": "fight",
+      "Twist": "the skipper waits for the river's wave; whoever knows of it can have the thieves load their own boat, and two of them go upstream with it, or the barge is floated out of their reach",
+      "Map": 1992103,
+      "Landform": "river bank",
+      "Hearsay": "A wine barge on the mud, down on the Dordogne, and three men helping who weren't asked.",
+      "Piece": "OVR11104",
+      "Arrive": "The river's running out. In a while it'll think better of it. I shouldn't stand too near the edge. But then I never do.",
+      "People": [
+        {
+          "Id": "combet",
+          "Name": "Combet",
+          "Title": "Skipper",
+          "Model": 3201077,
+          "Page": "combet"
+        },
+        {
+          "Id": "scarf",
+          "Name": "The Man in the Red Scarf",
+          "Model": 3205070,
+          "Page": "scarf",
+          "When": "fight=off"
+        }
+      ],
+      "Things": {
+        "post": "post",
+        "boat": "boat"
+      },
+      "Talk": [
+        {
+          "Id": "combet",
+          "Who": "combet",
+          "Says": "Thirty casks, and they want the lot. - He isn't looking at them. He's looking at the sky, where there's a very thin moon, and his lips are moving.",
+          "Instead": [
+            {
+              "When": "wave-over",
+              "Says": "It does that. People come from the town to look at it. They stand in the wrong place."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "What are you waiting for?",
+              "To": "waiting",
+              "When": "!wave-over"
+            },
+            {
+              "Text": "Give me the long rope. We'll have her afloat when it comes.",
+              "To": "afloat",
+              "When": "wave-told&!wave-over",
+              "Else": "wrongrope",
+              "Check": {
+                "Skills": [
+                  "SKILL_NAVIGATE"
+                ]
+              }
+            },
+            {
+              "Text": "Get behind me.",
+              "To": "fight",
+              "When": "!wave-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "waiting",
+          "Who": "combet",
+          "Says": "The river. It comes back twice a day, and at this moon it comes back standing up. - He loosens a rope without looking at it. - I haven't told them. They haven't asked.",
+          "Do": {
+            "Learn": "wave-told"
+          }
+        },
+        {
+          "Id": "scarf",
+          "Who": "scarf",
+          "Says": "We're lightening him. He's stuck, the poor man. Take thirty casks off him, and he'll float like a duck.",
+          "Answers": [
+            {
+              "Text": "Then do it properly. Into your boat with them.",
+              "To": "load",
+              "When": "wave-told"
+            },
+            {
+              "Text": "Put them back.",
+              "To": "fight"
+            },
+            {
+              "Text": "I see.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "post",
+          "Says": "A post in the mud, with a notch for every high water. The highest is well above your head. A bird has built its nest above that. It must have asked somebody."
+        },
+        {
+          "Id": "boat",
+          "Says": "Their boat lies right at the bottom of the bank, tied to a root with a neat little bow."
+        },
+        {
+          "Id": "load",
+          "Who": "scarf",
+          "Says": "Now that's a sensible person. - Ten casks go down the bank, and two men with them, to stow them. Then it comes round the bend: a step in the water, from one bank to the other, white along the top, walking upstream. It takes the boat along under its arm.",
+          "Do": {
+            "Learn": "wave-gone",
+            "Set": {
+              "boat": "gone",
+              "barge": "afloat"
+            },
+            "Fight": "thieves"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "scarf",
+          "Says": "He takes off the scarf and folds it. It seems to be a good one.",
+          "Do": {
+            "Fight": "thieves"
+          }
+        },
+        {
+          "Id": "afloat",
+          "Who": "combet",
+          "Says": "Now! - Round the bend comes a step in the water, from bank to bank, and walks upstream. The barge groans, lifts, and swings out on the long rope into the middle of the river, with all thirty casks and nobody near her.",
+          "Do": {
+            "Learn": "wave-over",
+            "Set": {
+              "barge": "afloat"
+            },
+            "End": "afloat"
+          }
+        },
+        {
+          "Id": "wrongrope",
+          "Who": "combet",
+          "Says": "Not that one! - That one was holding the plank, and on the plank stood the man in the red scarf. He comes up out of the mud with a new view of you.",
+          "Do": {
+            "Fight": "thieves"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "combet",
+          "Says": "He hasn't turned round once. - Now, he says. - Round the bend comes a step in the water, from bank to bank, and walks upstream. It picks up the barge the way one picks up a child who's fallen asleep.",
+          "Instead": [
+            {
+              "When": "wave-gone",
+              "Says": "Ten casks and two men, gone up the river backwards. They'll stop at the next village. Everything stops at the next village. My cousin lives there, he's got a boathook."
+            }
+          ],
+          "Do": {
+            "Learn": "wave-over",
+            "Set": {
+              "barge": "afloat"
+            },
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "thieves": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "The Man in the Red Scarf",
+              "Kin": "Thief",
+              "Model": 3205070,
+              "Place": "foe1",
+              "Hp": 110
+            },
+            {
+              "Name": "River Thief",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe2",
+              "Level": -1,
+              "Unless": "wave-gone"
+            },
+            {
+              "Name": "River Thief",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "foe3",
+              "Level": -1,
+              "Unless": "wave-gone"
+            }
+          ],
+          "More": [
+            {
+              "Name": "River Thief",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe4",
+              "Level": -1
+            },
+            {
+              "Name": "River Thief",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "foe5",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "won": {
+          "Pay": 100,
+          "Say": "Combet lifts his cap to the river and puts it on again. Then he fills you a cup from the cask that leaks. There's always one that leaks."
+        },
+        "afloat": {
+          "Pay": 100,
+          "Say": "Three men stand on the bank with their arms still out. \"It does that,\" Combet tells them, quite kindly."
+        }
+      }
+    },
+    {
+      "Key": "bordeaux-regiment",
+      "Name": "The Rest of the Regiment",
+      "Kind": "fight",
+      "Map": 1992104,
+      "Landform": "windmill",
+      "Hearsay": "A mill that isn't turning, and there's wind. And somebody has posted a sentry.",
+      "Piece": "OVR11106",
+      "Arrive": "Soldiers. Nobody's paid them off, so they haven't stopped. - That one's got a musket. Stay close to him, or a long way off. Nothing in between.",
+      "People": [
+        {
+          "Id": "vidal",
+          "Name": "Corporal Vidal",
+          "Model": 3205050,
+          "Page": "vidal",
+          "When": "fight=off"
+        },
+        {
+          "Id": "after",
+          "Name": "Vidal",
+          "Model": 3205050,
+          "Page": "after",
+          "When": "fight=won",
+          "Pose": "sit",
+          "Place": "after"
+        },
+        {
+          "Id": "peyronne",
+          "Name": "Peyronne",
+          "Title": "Miller",
+          "Model": 3201027,
+          "Page": "peyronne"
+        }
+      ],
+      "Things": {
+        "slate": "slate",
+        "sacks": "sacks"
+      },
+      "Talk": [
+        {
+          "Id": "vidal",
+          "Who": "vidal",
+          "Says": "The second company is holding this mill. What there is of the second company. We hold it until we're relieved.",
+          "Instead": [
+            {
+              "When": "regiment-over",
+              "Says": "There used to be a trumpet, too. I can't say I miss it."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Relieved by whom?",
+              "To": "third",
+              "When": "!regiment-over"
+            },
+            {
+              "Text": "That's seed corn you're eating, Corporal.",
+              "To": "signed",
+              "When": "!regiment-over"
+            },
+            {
+              "Text": "Second company! Dismissed!",
+              "To": "dismissed",
+              "When": "!regiment-over",
+              "Else": "authority",
+              "Check": {
+                "Skills": [
+                  "SKILL_SPEECHCRAFT"
+                ],
+                "Help": [
+                  {
+                    "When": "regiment-slate",
+                    "Add": 10,
+                    "Say": "You know how long he has been waiting for it"
+                  }
+                ]
+              }
+            },
+            {
+              "Text": "Out of the mill, all of you.",
+              "To": "fight",
+              "When": "!regiment-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "third",
+          "Who": "vidal",
+          "Says": "By the third. - He thinks. - There was a third."
+        },
+        {
+          "Id": "signed",
+          "Who": "vidal",
+          "Says": "We sign for it. - He shows you the book. Every sack is in it, in a very clear hand, with the date and his name. - It's all in order."
+        },
+        {
+          "Id": "peyronne",
+          "Who": "peyronne",
+          "Says": "What they eat now I ought to sow in October. He signs for it! I've a whole drawer full of his name.",
+          "Instead": [
+            {
+              "When": "regiment-over",
+              "Says": "The lower field, that's all it will do for. I like the lower field."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Does he know that the siege is over?",
+              "To": "siege",
+              "When": "!regiment-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "siege",
+          "Who": "peyronne",
+          "Says": "I told him. He asked who'd told me."
+        },
+        {
+          "Id": "slate",
+          "Says": "A slate by the door. ARREARS OF PAY, and under that nineteen months, added up afresh every Sunday. At the bottom, quite small: Whom do I give this to?",
+          "Do": {
+            "Learn": "regiment-slate"
+          }
+        },
+        {
+          "Id": "sacks",
+          "Says": "SEED, it says on them. They've been opened along the seam, stitch by stitch, so that the sacks can be used again."
+        },
+        {
+          "Id": "dismissed",
+          "Who": "vidal",
+          "Says": "Say that again, please. - You say it again. Two men lay down their swords, carefully, as if they were somebody else's. The corporal stays where he is. - And I? - You too, Corporal. - He sits down on the step, all at once, like something that's been cut from a string.",
+          "Do": {
+            "Learn": "regiment-over",
+            "End": "home"
+          }
+        },
+        {
+          "Id": "authority",
+          "Who": "vidal",
+          "Says": "By whose authority? - He waits. One can see that he'd have liked there to be one. - To arms, then.",
+          "Do": {
+            "Fight": "company"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "vidal",
+          "Says": "So it's an attack. - He sounds almost relieved. - Second company, to arms!",
+          "Do": {
+            "Fight": "company"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "after",
+          "Says": "Was that the enemy? - No, says the miller. That was the end of it. - He nods, and lays the musket on the ground, with the lock turned away from the wet.",
+          "Do": {
+            "Learn": "regiment-over",
+            "End": "won"
+          }
+        },
+        {
+          "Id": "after",
+          "Who": "after",
+          "Says": "I've lost, haven't I? Good. Then it's over."
+        }
+      ],
+      "Fights": {
+        "company": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Corporal Vidal",
+              "Kin": "Tomb Raider Musketeer",
+              "Model": 3205050,
+              "Place": "foe1",
+              "Shoots": true
+            },
+            {
+              "Name": "Soldier of the Second",
+              "Kin": "Pirate Swordsman",
+              "Model": 3205054,
+              "Place": "foe2",
+              "Level": -1,
+              "Hp": 90
+            },
+            {
+              "Name": "Soldier of the Second",
+              "Kin": "Pirate Swordsman",
+              "Model": 3205049,
+              "Place": "foe3",
+              "Level": -1,
+              "Hp": 90
+            }
+          ],
+          "More": [
+            {
+              "Name": "Soldier of the Second",
+              "Kin": "Pirate Swordsman",
+              "Model": 3205054,
+              "Place": "foe4",
+              "Level": -1
+            },
+            {
+              "Name": "Soldier of the Second",
+              "Kin": "Pirate Swordsman",
+              "Model": 3205049,
+              "Place": "foe5",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "home": {
+          "Pay": 100,
+          "Say": "In the evening the sails are turning. The two men have gone home, and the corporal doesn't know where to put his hands. \"Here,\" says the miller, and gives him a sack."
+        },
+        "won": {
+          "Pay": 100,
+          "Say": "Peyronne gives him back his slate. She has written something under the sum: Received."
+        }
+      }
+    },
+    {
+      "Key": "bordeaux-pepper",
+      "Name": "Pepper in the Soup",
+      "Kind": "people",
+      "OnlyHere": "the wreck of the Portuguese ships from India on the coast of the Medoc, whose pepper covered the beach",
+      "Map": 1992105,
+      "Landform": "fishing village by the dunes",
+      "Hearsay": "A poor village by the sea. Can you smell it? Pepper. Last year they couldn't pay for salt.",
+      "Piece": "OVR11105",
+      "Arrive": "It's been in the wind since the wreck last winter. A great ship, from India. Ask them about it, and they'll tell you about the weather.",
+      "People": [
+        {
+          "Id": "sarrau",
+          "Name": "Lieutenant Sarrau",
+          "Model": 3201043,
+          "Page": "sarrau"
+        },
+        {
+          "Id": "mariotte",
+          "Name": "Mariotte",
+          "Model": 3201026,
+          "Page": "mariotte"
+        },
+        {
+          "Id": "hen",
+          "Name": "A Hen",
+          "Model": 3300022,
+          "Page": "hen"
+        }
+      ],
+      "Things": {
+        "graves": "graves",
+        "loft": "loft"
+      },
+      "Talk": [
+        {
+          "Id": "sarrau",
+          "Who": "sarrau",
+          "Says": "Cabbage, with pepper. At the next house it was beans, with pepper. I've asked them all what the sea washed up. Planks, they say. - His eyes are streaming.",
+          "Instead": [
+            {
+              "When": "pepper-over",
+              "Says": "I shall need a clean page. No. I shall leave it as it is."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "What are you looking for?",
+              "To": "list",
+              "When": "!pepper-over"
+            },
+            {
+              "Text": "It's for the chest. The whole coast has a cough.",
+              "To": "cough",
+              "When": "!pepper-over",
+              "Else": "sneeze",
+              "Check": {
+                "Skills": [
+                  "SKILL_LEECHCRAFT"
+                ]
+              }
+            },
+            {
+              "Text": "Come outside, Lieutenant. There's something that isn't on your list.",
+              "To": "outside",
+              "When": "pepper-list&pepper-graves&!pepper-over"
+            },
+            {
+              "Text": "Have you looked in the loft?",
+              "To": "told",
+              "When": "!pepper-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "list",
+          "Who": "sarrau",
+          "Says": "Four hundred sacks of pepper. Cinnamon. Cut stones, sewn into somebody's coat. It belongs to a duke by right. - It's a long list. There is a space beside every line for how much was found.",
+          "Do": {
+            "Learn": "pepper-list"
+          }
+        },
+        {
+          "Id": "mariotte",
+          "Who": "mariotte",
+          "Says": "Planks. And a good deal of weather. Will you have some? - She has already put the bowl down. It takes your breath away.",
+          "Instead": [
+            {
+              "When": "pepper-over",
+              "Says": "There's still some soup."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Who are the people behind your house?",
+              "To": "people",
+              "When": "pepper-graves&!pepper-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "people",
+          "Who": "mariotte",
+          "Says": "They came in for three days. - She wipes the table where it's clean. - Some had nothing left on them when we got there. Some had nothing left when we went. I'm not going to tell you which."
+        },
+        {
+          "Id": "graves",
+          "Says": "Thirty-one mounds behind the last house, out of the wind. There are no names. On each one lies something, so that one can tell them apart: a shell, a buckle, a child's shoe.",
+          "Do": {
+            "Learn": "pepper-graves"
+          }
+        },
+        {
+          "Id": "loft",
+          "Says": "Something black is trickling out of the hatch of the loft, a grain at a time."
+        },
+        {
+          "Id": "hen",
+          "Who": "hen",
+          "Says": "It looks at the small black heap under the loft, with one eye. It has tried it once."
+        },
+        {
+          "Id": "cough",
+          "Who": "sarrau",
+          "Says": "For the chest. - He thinks about it, and coughs. It's quite convincing. - Then I can hardly take it away from them. - He writes: Found, one remedy.",
+          "Do": {
+            "Learn": "pepper-over",
+            "End": "cough"
+          }
+        },
+        {
+          "Id": "sneeze",
+          "Who": "sarrau",
+          "Says": "He means to answer. He sneezes instead, so hard that something gives way up in the loft. It comes down on all of you, black and quiet, for quite some time.",
+          "Do": {
+            "Learn": "pepper-over",
+            "Hurt": 4,
+            "Feel": [
+              {
+                "Effect": "ROAD_SMARTING",
+                "Why": "from the pepper out of Mariotte's loft"
+              }
+            ],
+            "End": "loft"
+          }
+        },
+        {
+          "Id": "told",
+          "Who": "mariotte",
+          "Says": "She doesn't look at you. She fetches the ladder herself, so that nobody can say it had to be fetched.",
+          "Do": {
+            "Learn": "pepper-over",
+            "End": "loft"
+          }
+        },
+        {
+          "Id": "outside",
+          "Who": "sarrau",
+          "Says": "He stands there with his list. After a while he takes off his hat, and the wind turns the pages for him. - Nobody told me, he says. - Nobody has asked, says Mariotte.",
+          "Do": {
+            "Learn": "pepper-over",
+            "End": "counted"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "counted": {
+          "Pay": 100,
+          "Say": "At the foot of the list, where there's no line for it, he writes: thirty-one persons. Then he goes back the way he came. He hasn't looked in the loft, and he doesn't mention it."
+        },
+        "cough": {
+          "Pay": 100,
+          "Say": "He leaves with a handkerchief to his face. In the evening Mariotte goes behind the last house with a rake, and puts right what the wind has done. You don't go after her."
+        },
+        "loft": {
+          "Pay": 80,
+          "Say": "Nine sacks leave on a handcart, and every one is entered. The cart goes past the last house. Nobody looks round."
+        }
+      }
+    },
+    {
+      "Key": "bordeaux-church-moves",
+      "Name": "The Church Moves Again",
+      "Kind": "people",
+      "Map": 1992106,
+      "Landform": "edge of the dunes",
+      "Hearsay": "They're moving a church. Again. The sand's coming for it, and sand is quicker than a church.",
+      "Piece": "OVR11103",
+      "Arrive": "My grandmother was christened in it. Over there, where the gulls are. It's come a good way since then.",
+      "People": [
+        {
+          "Id": "tauzin",
+          "Name": "Master Tauzin",
+          "Title": "Mason",
+          "Model": 3201005,
+          "Page": "tauzin"
+        },
+        {
+          "Id": "ysabe",
+          "Name": "Ysabe",
+          "Model": 3201066,
+          "Page": "ysabe"
+        }
+      ],
+      "Things": {
+        "step": "step",
+        "arch": "arch"
+      },
+      "Talk": [
+        {
+          "Id": "tauzin",
+          "Who": "tauzin",
+          "Says": "Four hundred and six stones, all numbered, and one of them's still lying here. I can't very well lift a doorstep while somebody's sweeping it.",
+          "Instead": [
+            {
+              "When": "church-over",
+              "Says": "People think it's the walls. It's the order. Anybody can carry walls."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Then lift it while she watches. In one piece.",
+              "To": "lifted",
+              "When": "!church-over",
+              "Else": "cracked",
+              "Check": {
+                "Skills": [
+                  "SKILL_MINING"
+                ],
+                "Help": [
+                  {
+                    "When": "church-old",
+                    "Add": 10,
+                    "Say": "You have seen that it has been lifted before"
+                  }
+                ]
+              }
+            },
+            {
+              "Text": "Cut a new one, and leave her this.",
+              "To": "left",
+              "When": "!church-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "ysabe",
+          "Who": "ysabe",
+          "Says": "The sand comes every night, and every morning I sweep it off. My mother did it before me. - She sweeps. There isn't a wall left on any side of her.",
+          "Instead": [
+            {
+              "When": "church-over",
+              "Says": "There's sand here too. It only has further to come."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "There's no church behind it any more, Ysabe.",
+              "To": "behind",
+              "When": "!church-over"
+            },
+            {
+              "Text": "It has two old numbers on it, Ysabe. Low down.",
+              "To": "numbers",
+              "When": "church-old&!church-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "behind",
+          "Who": "ysabe",
+          "Says": "I can see that. But everybody who's lying under there was carried out over this step. If they should look for the door, I want it to be clean."
+        },
+        {
+          "Id": "step",
+          "Says": "A step of grey stone, hollowed out by feet, and clean as a plate. Low down, where no broom gets to, there's an old number in it, and next to it an older one. Each time it's a ONE.",
+          "Do": {
+            "Learn": "church-old"
+          }
+        },
+        {
+          "Id": "arch",
+          "Says": "An arch, up to its shoulders in sand. Inside there's more sand, quite smooth, with the tracks of one bird."
+        },
+        {
+          "Id": "numbers",
+          "Who": "ysabe",
+          "Says": "She bends down, and that takes a while. - One, she says. And one. So it always went first. - She looks at the broom. - And I thought I was holding it here.",
+          "Answers": [
+            {
+              "Text": "Then it ought to go first this time as well.",
+              "To": "first"
+            }
+          ]
+        },
+        {
+          "Id": "first",
+          "Who": "tauzin",
+          "Says": "First? It's the last. - He looks at the two numbers, and rubs his neck. - Then the others will have to wait. - The step goes up on the cart, and Ysabe walks behind it with the broom.",
+          "Do": {
+            "Learn": "church-over",
+            "End": "first"
+          }
+        },
+        {
+          "Id": "lifted",
+          "Who": "tauzin",
+          "Says": "It comes up in one piece, with a sort of sigh. Under it the sand is white, and has never been walked on. - Ysabe sweeps that, too. Then she looks for something else to sweep, and there stands the cart.",
+          "Do": {
+            "Learn": "church-over",
+            "End": "first"
+          }
+        },
+        {
+          "Id": "cracked",
+          "Who": "tauzin",
+          "Says": "There's a sound like a knuckle, and then there are two. - Nobody says anything. Ysabe holds her broom against the one half, and against the other. - That one goes with you, she says. This one stays.",
+          "Do": {
+            "Learn": "church-over",
+            "End": "half"
+          }
+        },
+        {
+          "Id": "left",
+          "Who": "tauzin",
+          "Says": "A new one. With an edge on it. - He shrugs. - They'll trip over it for thirty years, and then it'll be a good step.",
+          "Do": {
+            "Learn": "church-over",
+            "End": "left"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "first": {
+          "Pay": 100,
+          "Say": "In the new place it is laid before anything else, in the middle of a field: a step, and no church. Ysabe goes over it, turns round, and sweeps."
+        },
+        "half": {
+          "Pay": 60,
+          "Say": "Now half of the step is in the new place, and half in the old one. Whoever asks the way to the church is asked in return which half he means."
+        },
+        "left": {
+          "Pay": 80,
+          "Say": "The cart leaves without it. Next morning it has been swept, out there, in front of nothing at all. The sand has come a hand's breadth nearer, and has been told so."
+        }
+      }
+    },
+    {
+      "Key": "bordeaux-low-door",
+      "Name": "The Beam and the Low Door",
+      "Kind": "people",
+      "Map": 1992107,
+      "Landform": "village church",
+      "Hearsay": "A village church with a crack in its roof. They've sent for the best carpenter there is. He's been standing outside since morning.",
+      "Piece": "OVR11101",
+      "Arrive": "That's Ramon. If your roof's coming down, you send for him. If it isn't, you don't greet him. I've asked why. Nobody could tell me.",
+      "People": [
+        {
+          "Id": "ramon",
+          "Name": "Ramon",
+          "Title": "Carpenter",
+          "Model": 3201013,
+          "Page": "ramon"
+        },
+        {
+          "Id": "dupouy",
+          "Name": "Master Dupouy",
+          "Title": "Churchwarden",
+          "Model": 3201031,
+          "Page": "dupouy"
+        }
+      ],
+      "Things": {
+        "lowdoor": "lowdoor",
+        "roof": "roof",
+        "beam": "beam"
+      },
+      "Talk": [
+        {
+          "Id": "ramon",
+          "Who": "ramon",
+          "Says": "Oak, twenty-six feet. The door I'm allowed is as high as my chest. I measured both of them last night, and neither has changed its mind.",
+          "Instead": [
+            {
+              "When": "door-over",
+              "Says": "The roof will hold. I've put my mark where one can't see it from below. It's enough that it's there."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "What is it you want, Ramon?",
+              "To": "want",
+              "When": "!door-over"
+            },
+            {
+              "Text": "Could you cut it in two, and join it inside?",
+              "To": "joined",
+              "When": "!door-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "want",
+          "Who": "ramon",
+          "Says": "Paid by the foot, like anybody. - He turns the chisel over in his hand. - And to go out by the door I came in by. That isn't in the price. I only mention it because you asked."
+        },
+        {
+          "Id": "joined",
+          "Who": "ramon",
+          "Says": "A long joint, two wedges, two pegs. - He does it on the grass, and afterwards you can't find the place. - It'll hold. Not as long. I'll tell him so, and he'll nod.",
+          "Do": {
+            "Learn": "door-over",
+            "Set": {
+              "beam": "in"
+            },
+            "End": "joined"
+          }
+        },
+        {
+          "Id": "dupouy",
+          "Who": "dupouy",
+          "Says": "It isn't I who say so. His people have their door, and their place at the back, and their own holy water. It was like that before there was a roof.",
+          "Instead": [
+            {
+              "When": "door-over",
+              "Says": "My father would have known what to do. He'd have done nothing."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Why have they?",
+              "To": "why",
+              "When": "!door-over"
+            },
+            {
+              "Text": "That roof won't see another storm. Look at the dust.",
+              "To": "great",
+              "When": "!door-over&!door-refused",
+              "Else": "refused",
+              "Check": {
+                "Skills": [
+                  "SKILL_LUMBER"
+                ],
+                "Help": [
+                  {
+                    "When": "door-crack",
+                    "Add": 10,
+                    "Say": "You have seen the crack"
+                  }
+                ]
+              }
+            },
+            {
+              "Text": "Then let the beam in by the great door.",
+              "To": "beamonly",
+              "When": "!door-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "why",
+          "Who": "dupouy",
+          "Says": "Everybody knows why. - He opens his mouth to tell you, and shuts it again. - My father would have known."
+        },
+        {
+          "Id": "lowdoor",
+          "Says": "It is cut into the side wall, chest high. The step is worn hollow. A great many people have bent their heads here, for longer than anybody has known why."
+        },
+        {
+          "Id": "roof",
+          "Says": "Through the window in the side wall one sees the great beam. One could put a hand into the crack. On the benches below lies fine yellow dust, and it is this morning's.",
+          "Do": {
+            "Learn": "door-crack"
+          }
+        },
+        {
+          "Id": "beam",
+          "Says": "Every edge is planed, even those that will lie inside the wall. On the upper side, where only the pigeons go, he has cut a small leaf."
+        },
+        {
+          "Id": "great",
+          "Who": "dupouy",
+          "Says": "He looks at the dust on his sleeve. Then he takes the big key from his belt. - Ramon. This way. - Both leaves? says Ramon. - Both.",
+          "Do": {
+            "Learn": "door-over",
+            "Set": {
+              "beam": "in",
+              "door": "open"
+            },
+            "End": "great"
+          }
+        },
+        {
+          "Id": "refused",
+          "Who": "dupouy",
+          "Says": "It has held for two hundred years. - Something small falls on his hat. He takes it off and looks inside, as if it had come from there.",
+          "Do": {
+            "Learn": "door-refused"
+          }
+        },
+        {
+          "Id": "beamonly",
+          "Who": "dupouy",
+          "Says": "The beam? Of course the beam. Nobody has ever said anything against a beam. - Eight men carry it in by the great door, with their hats off. Ramon goes round the corner, bends his head, and meets it inside.",
+          "Do": {
+            "Learn": "door-over",
+            "Set": {
+              "beam": "in"
+            },
+            "End": "beam"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "great": {
+          "Pay": 100,
+          "Say": "It takes until evening. Then he sweeps up his shavings and goes out by the great door, his tools on his shoulder. He doesn't hurry. Behind him stands the warden with the key, and doesn't know whether to lock it."
+        },
+        "beam": {
+          "Pay": 80,
+          "Say": "The roof is sound. In the evening Ramon comes out by the low door, and straightens his back on the other side. He has had practice."
+        },
+        "joined": {
+          "Pay": 80,
+          "Say": "On Sunday they'll all sit under it. His people will stand at the back, under the end that he looked at twice."
+        }
+      }
+    },
+    {
+      "Key": "bordeaux-own-grapes",
+      "Name": "A Thief in His Own Vineyard",
+      "Kind": "people",
+      "Map": 1992108,
+      "Landform": "vineyard at night",
+      "Hearsay": "A light in the vines, and somebody singing. That'll be the guard. He sings so that he needn't catch anybody.",
+      "Piece": "OVR11102",
+      "Arrive": "The harvest hasn't been cried yet. Until it is, nobody picks a grape. Not even his own. His own least of all.",
+      "People": [
+        {
+          "Id": "blaise",
+          "Name": "Blaise",
+          "Title": "Vine Grower",
+          "Model": 3201054,
+          "Page": "blaise"
+        },
+        {
+          "Id": "gaston",
+          "Name": "Gaston",
+          "Title": "Guard of the Vines",
+          "Model": 3201056,
+          "Page": "gaston"
+        }
+      ],
+      "Things": {
+        "basket": "basket",
+        "board": "board"
+      },
+      "Talk": [
+        {
+          "Id": "blaise",
+          "Who": "blaise",
+          "Says": "I planted them, I pruned them, and tonight I'm stealing them. They're ready. Tomorrow it'll rain, and then I'll have forty bunches of water.",
+          "Instead": [
+            {
+              "When": "grapes-over",
+              "Says": "I've never been robbed by anybody so careful."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Then we'll hang them back on.",
+              "To": "hang",
+              "When": "!grapes-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "gaston",
+          "Who": "gaston",
+          "Says": "I can't see him. I've been not seeing him since ten o'clock, and it's hard work. He's dropped the bucket twice. But at dawn the bailiff walks the rows, and he sees everything.",
+          "Instead": [
+            {
+              "When": "grapes-over",
+              "Says": "I shall sing something else tomorrow. I don't think I can listen to that one any more."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Taste one. That's ripe, whatever the board says.",
+              "To": "cried",
+              "When": "!grapes-over&!grapes-sour",
+              "Else": "sour",
+              "Check": {
+                "Skills": [
+                  "SKILL_PLANTING"
+                ]
+              }
+            },
+            {
+              "Text": "Then do your duty.",
+              "To": "duty",
+              "When": "!grapes-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "basket",
+          "Says": "Forty bunches, side by side, like cats asleep. Every one has been cut with a knife, a finger above the knot, as it should be."
+        },
+        {
+          "Id": "board",
+          "Says": "NO PICKING BEFORE THE DAY IS CRIED. THE DAY WILL BE: and then a space. Somebody has written in it with chalk: soon."
+        },
+        {
+          "Id": "cried",
+          "Who": "gaston",
+          "Says": "He chews. He looks up at the clouds. Then he hands you the lantern and runs, and after a while the big bell starts up in the village, and one shutter after another. - Cried, he says, when he can. I'll explain it to them once they're awake.",
+          "Do": {
+            "Learn": "grapes-over",
+            "End": "cried"
+          }
+        },
+        {
+          "Id": "sour",
+          "Who": "gaston",
+          "Says": "That one was from the shady side. His mouth closes, and it's some time before it opens again. - Thursday, he says.",
+          "Do": {
+            "Learn": "grapes-sour"
+          }
+        },
+        {
+          "Id": "hang",
+          "Who": "blaise",
+          "Says": "Back on? - It can be done with thread. Gaston holds the lantern until he can't bear to watch your knots any longer, and then there are three of you. Forty bunches. Two won't be tied, and have to be eaten.",
+          "Do": {
+            "Learn": "grapes-over",
+            "Set": {
+              "basket": "empty"
+            },
+            "End": "hung",
+            "Feel": [
+              {
+                "Effect": "ROAD_FED",
+                "Why": "from two bunches that wouldn't be tied back on, in Blaise's vineyard"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "duty",
+          "Who": "gaston",
+          "Says": "Blaise. In the name of... stand still, I've got to do this properly. - Where do you want me? - There, by the post. You've robbed yourself. That's five livres. - Blaise turns out his pockets. He's got three.",
+          "Do": {
+            "Learn": "grapes-over",
+            "End": "fined"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "cried": {
+          "Pay": 100,
+          "Say": "By first light the whole village is picking, half of it in nightcaps. The bailiff arrives in the middle of it all, and somebody hands him a basket."
+        },
+        "hung": {
+          "Pay": 80,
+          "Say": "At dawn the bailiff walks along the rows, and stops, and stands there for some time. \"What a year,\" he says. \"I've never seen them hang so evenly.\""
+        },
+        "fined": {
+          "Pay": 60,
+          "Say": "Gaston lends him the other two. Half of every fine goes to the guard, that's the law, and in the evening he brings it round, in a jug."
+        }
+      }
+    },
+    {
+      "Key": "bordeaux-ballast-garden",
+      "Name": "The Garden Nobody Planted",
+      "Kind": "find",
+      "Map": 1992109,
+      "Landform": "river bank with ballast",
+      "Hearsay": "There's a garden on the river bank that nobody planted. I couldn't tell you what's in it. Nor could the garden.",
+      "Unknown": true,
+      "Piece": "OVR11104",
+      "Arrive": "This is where they tip out the stones, the ships that come for wine. They bring stones, they take wine, and they think we don't notice.",
+      "People": [],
+      "Things": {
+        "heap": "heap",
+        "bed": "bed",
+        "post": "post",
+        "rare": "rare"
+      },
+      "Talk": [
+        {
+          "Id": "heap",
+          "Says": "Stones from everywhere but here: black slate, red granite, flints like loaves, a lump of coral with a hole in it. Somebody has sorted them by colour, then by size, and in the end by what they'd be good to sit on."
+        },
+        {
+          "Id": "bed",
+          "Says": "Between the stones things have come up that must have travelled with them. Each has a slip of wood. FROM THE SHIP WITH THE BLUE STERN. The next one: DO NOT EAT. And the next: DO NOT EAT THIS EITHER."
+        },
+        {
+          "Id": "post",
+          "Says": "A porter's shoulder pad hangs on the post. In it are a trowel, a heel of bread and a stump of chalk. It looks like somebody who has a quarter of an hour a day."
+        },
+        {
+          "Id": "rare",
+          "Says": "In the middle one plant stands by itself, with a ring of white stones round it and a string round the stones. Its slip is blank. He hasn't found out yet which ship it came with.",
+          "Instead": [
+            {
+              "When": "garden-over",
+              "Says": "It doesn't seem to mind the string."
+            },
+            {
+              "When": "garden-stung",
+              "Says": "Your fingers are still burning. It must be something very rare."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Have a close look at the leaves.",
+              "To": "nettle",
+              "When": "!garden-over&!garden-stung",
+              "Else": "stung",
+              "Check": {
+                "Skills": [
+                  "SKILL_PLANTING"
+                ],
+                "Hard": "easy"
+              }
+            },
+            {
+              "Text": "Straighten the string, and go on.",
+              "To": "tidy",
+              "When": "!garden-over"
+            },
+            {
+              "Text": "Step back.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "nettle",
+          "Says": "It's a nettle. It's an ordinary nettle, they grow along every ditch from here to the town gate. It is the only thing in the whole garden that comes from here.",
+          "Answers": [
+            {
+              "Text": "Write on the slip: FROM HERE.",
+              "To": "here"
+            },
+            {
+              "Text": "Leave the slip blank.",
+              "To": "blank"
+            }
+          ]
+        },
+        {
+          "Id": "stung",
+          "Says": "You take a leaf between two fingers, and give it back at once.",
+          "Do": {
+            "Hurt": 4,
+            "Learn": "garden-stung"
+          }
+        },
+        {
+          "Id": "here",
+          "Says": "FROM HERE. It looks well, among all the others. It looks as if it had come a long way to be able to say so.",
+          "Do": {
+            "Learn": "garden-over",
+            "End": "here"
+          }
+        },
+        {
+          "Id": "blank",
+          "Says": "You put the chalk back beside the bread. He'll find out by himself, one evening, in his quarter of an hour. It would be a pity to be told.",
+          "Do": {
+            "Learn": "garden-over",
+            "End": "here"
+          }
+        },
+        {
+          "Id": "tidy",
+          "Says": "The string had come off one of the stones. Now it goes all the way round again.",
+          "Do": {
+            "Learn": "garden-over",
+            "End": "tidy"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "here": {
+          "Pay": 100,
+          "Say": "On the edge of the heap lies a red stone with a slip of its own: TWO OF THESE. TAKE ONE.",
+          "Goods": [
+            {
+              "Item": "OVR11110",
+              "Amount": 1
+            }
+          ]
+        },
+        "tidy": {
+          "Pay": 80,
+          "Say": "On the post the shoulder pad turns a little in the wind, as if somebody had nodded."
+        }
+      }
+    },
+    {
+      "Key": "bordeaux-beams",
+      "Name": "Answers under the Beams",
+      "Kind": "find",
+      "Map": 1992110,
+      "Landform": "tower yard",
+      "Hearsay": "There's a learned man's tower up there. The roof is off, and his wisdom's lying in the yard.",
+      "Piece": "OVR11106",
+      "Arrive": "He's had it painted on the beams, to have something to look at when he leans back. Now they're down for the painter. So one sees the other side as well.",
+      "People": [],
+      "Things": {
+        "beam1": "beam1",
+        "beam2": "beam2",
+        "beam3": "beam3",
+        "beam4": "beam4",
+        "door": "door",
+        "paint": "paint"
+      },
+      "Talk": [
+        {
+          "Id": "beam1",
+          "Says": "In front, in black, in Latin: ALL IS DUST. Behind, where one only gets to with a ladder, in charcoal and a round hand: I know. Who do you think takes it away?",
+          "Do": {
+            "Learn": "beams-read"
+          }
+        },
+        {
+          "Id": "beam2",
+          "Says": "In front: THE WISE MAN NEEDS NOTHING. Behind: He needs his collar by Sunday, and he needs it white.",
+          "Do": {
+            "Learn": "beams-read"
+          }
+        },
+        {
+          "Id": "beam3",
+          "Says": "In front: I WILL NOT JUDGE. Behind: Then who said the soup was thin?",
+          "Do": {
+            "Learn": "beams-read"
+          }
+        },
+        {
+          "Id": "beam4",
+          "Says": "In front: WHO KNOWS WHETHER WE ARE AWAKE? Behind: I have been since four. - Under that somebody has written in ink, in a small, learned hand: What do you do at four? The rest of the beam is empty.",
+          "Do": {
+            "Learn": "beams-four"
+          }
+        },
+        {
+          "Id": "door",
+          "Says": "A note is pinned to the tower door. To the painter: The fronts afresh, in black. The backs are not to be painted, not to be washed, and not to be mentioned."
+        },
+        {
+          "Id": "paint",
+          "Says": "A pot of black, a jug of skimmed milk to bind it, and a piece of charcoal on a string. The painter has gone to dinner. The sky is the colour of slate, and charcoal can't stand rain.",
+          "Instead": [
+            {
+              "When": "beams-over",
+              "Says": "The painter's jug is a little emptier. He'll think it was the cat."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Brush the milk over the charcoal, so that it holds.",
+              "To": "fixed",
+              "When": "beams-read&!beams-over",
+              "Else": "smeared",
+              "Check": {
+                "Skills": [
+                  "SKILL_ALCHEMY"
+                ]
+              }
+            },
+            {
+              "Text": "Hang the charcoal on the fourth beam.",
+              "To": "hang",
+              "When": "beams-four&!beams-over"
+            },
+            {
+              "Text": "Turn the beams over, writing side down.",
+              "To": "turned",
+              "When": "!beams-over"
+            },
+            {
+              "Text": "Leave it.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "fixed",
+          "Says": "One goes over it once, lightly, and not a second time. It dries without a shine. A few drops fall and run off, over who takes it away and since four.",
+          "Do": {
+            "Learn": "beams-over",
+            "Feel": [
+              {
+                "Effect": "ROAD_CLEAR",
+                "Why": "from the backs of four painted beams"
+              }
+            ],
+            "End": "kept"
+          }
+        },
+        {
+          "Id": "smeared",
+          "Says": "Once would have been enough. On the fourth beam it now says: I have been. That's true as well.",
+          "Do": {
+            "Learn": "beams-over",
+            "End": "smeared"
+          }
+        },
+        {
+          "Id": "hang",
+          "Says": "Right under the question, with the string over a nail. Whoever dusts here next will have it in her hand before she has thought about it.",
+          "Do": {
+            "Learn": "beams-over",
+            "Feel": [
+              {
+                "Effect": "ROAD_CLEAR",
+                "Why": "from the backs of four painted beams"
+              }
+            ],
+            "End": "asked"
+          }
+        },
+        {
+          "Id": "turned",
+          "Says": "They are heavy, for sentences. Now the learned side has the rain, and it's used to being looked at from below.",
+          "Do": {
+            "Learn": "beams-over",
+            "End": "turned"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "kept": {
+          "Pay": 100,
+          "Say": "Nobody will notice but the two of them, and neither will mention it."
+        },
+        "asked": {
+          "Pay": 100,
+          "Say": "At the well an old woman is drawing water. She looks at you, and at the fourth beam, and goes on drawing water until you've gone."
+        },
+        "turned": {
+          "Pay": 80,
+          "Say": "It rains for an hour. What is written in charcoal stays dry. What is written in oils was meant for eternity, and will have to see how it manages."
+        },
+        "smeared": {
+          "Pay": 60,
+          "Say": "The master will see it. He'll see that somebody meant well, and he'll know that it wasn't her."
+        }
+      }
+    },
+    {
+      "Key": "bordeaux-cask",
+      "Name": "The Cask from Up the River",
+      "Kind": "riddle",
+      "Map": 1992111,
+      "Landform": "wine shed on the bank",
+      "Hearsay": "Somebody's sent his wine down the river too early. They're standing round five casks and being polite.",
+      "Piece": "OVR11102",
+      "Arrive": "Wine from up the river has to wait till Christmas, so that ours gets sold first. And it has to come in casks of another size. Somebody has got round both.",
+      "People": [
+        {
+          "Id": "esteve",
+          "Name": "Master Esteve",
+          "Title": "Cask Gauger",
+          "Model": 3201033,
+          "Page": "esteve"
+        },
+        {
+          "Id": "naudet",
+          "Name": "Naudet",
+          "Title": "Boatman",
+          "Model": 3201078,
+          "Page": "naudet"
+        }
+      ],
+      "Things": {
+        "tower": "tower",
+        "key": "key",
+        "fish": "fish",
+        "star": "star",
+        "bell": "bell",
+        "iron": "iron"
+      },
+      "Talk": [
+        {
+          "Id": "esteve",
+          "Who": "esteve",
+          "Says": "Five casks, five bills, all in order. And one of them is from up the river, in one of our coats. I could draw all five bungs, and then I'd have four merchants to pay.",
+          "Instead": [
+            {
+              "When": "cask-over",
+              "Says": "Do you know what the trouble is with an honest cask? It looks exactly like the other kind."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "What makes a cask one of yours?",
+              "To": "yours",
+              "When": "!cask-over"
+            },
+            {
+              "Text": "I can't see anything wrong with them.",
+              "To": "none",
+              "When": "!cask-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "yours",
+          "Who": "esteve",
+          "Says": "The measure. It's hanging on the wall there."
+        },
+        {
+          "Id": "naudet",
+          "Who": "naudet",
+          "Says": "I only bring them down. - He is looking at the ducks on the river with great attention.",
+          "Instead": [
+            {
+              "When": "cask-over",
+              "Says": "A wedge. He'd told me nobody ever looks underneath."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Who buys wine at this time of year?",
+              "To": "buyer"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "buyer",
+          "Who": "naudet",
+          "Says": "There's one up in the old cellar who buys it sour. Sour, by the cartload! He puts it right, he says. He's given me a jug for my sister's wedding.",
+          "Do": {
+            "Learn": "bordeaux-sour",
+            "Remember": "bordeaux-sour"
+          }
+        },
+        {
+          "Id": "iron",
+          "Says": "An iron bar with a nail at either end. ONE CASK OF BORDEAUX, LYING DOWN. It is as long as the two beams under the casks are apart, and a hand's breadth over."
+        },
+        {
+          "Id": "tower",
+          "Says": "Chalk mark: a tower. Black with damp, cobwebs between the hoops. It lies across both beams, and sticks out by a hand's breadth.",
+          "Answers": [
+            {
+              "Text": "This one, Master Esteve.",
+              "To": "wrong",
+              "When": "!cask-over"
+            },
+            {
+              "Text": "Go on.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "key",
+          "Says": "Chalk mark: a key. It leaks, and two wasps are busy with that. A hand's breadth sticks out behind.",
+          "Answers": [
+            {
+              "Text": "This one, Master Esteve.",
+              "To": "wrong",
+              "When": "!cask-over"
+            },
+            {
+              "Text": "Go on.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "fish",
+          "Says": "Chalk mark: a fish. New hoops, not a scratch. If a cask can look guilty, this one does. A hand's breadth sticks out.",
+          "Answers": [
+            {
+              "Text": "This one, Master Esteve.",
+              "To": "wrong",
+              "When": "!cask-over"
+            },
+            {
+              "Text": "Go on.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "star",
+          "Says": "Chalk mark: a star. A plain, dull cask that one looks past. The second beam doesn't quite get to it. Between the two somebody has pushed a wedge.",
+          "Answers": [
+            {
+              "Text": "This one, Master Esteve.",
+              "To": "right",
+              "When": "!cask-over"
+            },
+            {
+              "Text": "Go on.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "bell",
+          "Says": "Chalk mark: a bell. It sounds fuller than the others. A hand's breadth of it sticks out.",
+          "Answers": [
+            {
+              "Text": "This one, Master Esteve.",
+              "To": "wrong",
+              "When": "!cask-over"
+            },
+            {
+              "Text": "Go on.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "right",
+          "Who": "esteve",
+          "Says": "He kneels down, which he hasn't done for some time, and pulls out the wedge. The cask drops off the beam with a bump. - Too short. New hoops, new chalk, a new head at each end. But nobody has ever put any length on a cask.",
+          "Do": {
+            "Learn": "cask-over",
+            "End": "right"
+          }
+        },
+        {
+          "Id": "wrong",
+          "Who": "esteve",
+          "Says": "He draws the bung, tastes, and shuts his eyes. - That's one of ours. That's very much one of ours. - He gets out his purse. - I'd thought so as well, this morning.",
+          "Do": {
+            "Learn": "cask-over",
+            "End": "wrong"
+          }
+        },
+        {
+          "Id": "none",
+          "Who": "esteve",
+          "Says": "Nothing wrong. - He looks at you, and at the casks, and at the sun, which is going down. - Then I'll write: examined by daylight.",
+          "Do": {
+            "Learn": "cask-over",
+            "End": "none"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "right": {
+          "Pay": 100,
+          "Say": "The cask with the star is sealed until Christmas. \"It's my brother's wine,\" says Naudet. \"It's good.\" The gauger sniffs at it. \"It'll be better in January,\" he says."
+        },
+        "wrong": {
+          "Pay": 60,
+          "Say": "Four casks go on board, and so does a fifth. Naudet rolls that one himself, and whistles."
+        },
+        "none": {
+          "Pay": 80,
+          "Say": "All five go on board. Out on the river it's getting dark, and by now nobody can tell one cask from another."
+        }
+      }
+    },
+    {
+      "Key": "bordeaux-down-for-supper",
+      "Name": "Down for Supper",
+      "Kind": "rest",
+      "Map": 1992112,
+      "Landform": "heath at dusk",
+      "Hearsay": "A shepherd's fire, out on the heath. She's been up on her stilts since sunrise. In the evening she comes down.",
+      "Piece": "OVR11103",
+      "Arrive": "She'll have seen us two hours ago. From up there one sees everything coming, and has time to get used to it.",
+      "People": [
+        {
+          "Id": "catheline",
+          "Name": "Catheline",
+          "Title": "Shepherd",
+          "Model": 3201030,
+          "Page": "catheline",
+          "Pose": "sit"
+        },
+        {
+          "Id": "dog",
+          "Name": "Her Dog",
+          "Model": 3324133,
+          "Page": "dog"
+        }
+      ],
+      "Things": {
+        "stilts": "stilts"
+      },
+      "Talk": [
+        {
+          "Id": "catheline",
+          "Who": "catheline",
+          "Says": "Sit down, there's porridge. All day long I look at people's hats. In the evening I like to see what's underneath. - Beside her lies a grey stocking. It goes on for some time.",
+          "Instead": [
+            {
+              "When": "supper-over",
+              "Says": "Go on, sleep. The sheep do, too, only they don't admit it."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "What does one see from up there?",
+              "To": "sea",
+              "When": "!supper-over"
+            },
+            {
+              "Text": "Whom is that stocking for?",
+              "To": "stocking",
+              "When": "!supper-over"
+            },
+            {
+              "Text": "Are there wolves out here?",
+              "To": "wolf"
+            },
+            {
+              "Text": "Good night.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "wolf",
+          "Who": "catheline",
+          "Says": "One. White, down at the buried farm. I've watched it from above for years. It sees nothing on the side where the sea is. It always turns round the other way.",
+          "Do": {
+            "Learn": "bordeaux-wolf"
+          }
+        },
+        {
+          "Id": "stilts",
+          "Says": "Two poles, leaning against the pine, with a step on each and straps gone black with wear. The steps are as high as your belt. Next to them leans a long staff, for sitting on."
+        },
+        {
+          "Id": "dog",
+          "Who": "dog",
+          "Says": "It wags its tail, once, so as not to make a habit of it."
+        },
+        {
+          "Id": "sea",
+          "Who": "catheline",
+          "Says": "One leans back on the staff, and that makes three legs, and then one sits like a lady. Heath. Water. Heath. And right at the back a line, quite straight. That's the sea. I've never been there. I've seen it every day.",
+          "Do": {
+            "Learn": "supper-over",
+            "Heal": 60,
+            "Feel": [
+              {
+                "Effect": "ROAD_RESTED",
+                "Why": "from a night at Catheline's fire on the heath"
+              }
+            ],
+            "End": "sat"
+          }
+        },
+        {
+          "Id": "stocking",
+          "Who": "catheline",
+          "Says": "I have to watch the sheep, so I knit without looking. The heel should have come yesterday. - She holds it up. It would fit a heron. - You're welcome to it. The nights are cold down here.",
+          "Do": {
+            "Learn": "supper-over",
+            "Heal": 60,
+            "Feel": [
+              {
+                "Effect": "ROAD_WARM",
+                "Why": "from a stocking that would fit a heron"
+              }
+            ],
+            "End": "stocking"
+          }
+        }
+      ],
+      "Fights": {},
+      "Ends": {
+        "sat": {
+          "Pay": 100,
+          "Say": "She lies down by the fire, as long as she is, and is asleep at once. In the morning the poles are gone from the pine. Far out on the heath somebody very tall raises an arm."
+        },
+        "stocking": {
+          "Pay": 100,
+          "Say": "It goes round you twice. In the morning she's up again, a long way off, very small and very tall, and her elbows are moving. That'll be the other one.",
+          "Goods": [
+            {
+              "Item": "OVR11111",
+              "Amount": 1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "Key": "bordeaux-cellar-poisoner",
+      "Name": "The Cellar Poisoner",
+      "Kind": "last",
+      "Twist": "he burns sulphur, and whoever drowns the wicks first meets it once instead of three times; his own lead has lamed his hand",
+      "Map": 1992121,
+      "Landform": "walled wine yard by night",
+      "Hearsay": "",
+      "Piece": "OVR11102",
+      "Arrive": "Blue light in the old cellar yard. That's sulphur, for cleaning casks. Keep your head up. The fumes like to lie low.",
+      "People": [
+        {
+          "Id": "gaudin",
+          "Name": "Master Gaudin",
+          "Title": "Improver of Wines",
+          "Model": 3300048,
+          "Page": "gaudin",
+          "When": "fight=off"
+        },
+        {
+          "Id": "beaten",
+          "Name": "Master Gaudin",
+          "Title": "Improver of Wines",
+          "Model": 3300048,
+          "Page": "beaten",
+          "When": "fight=won",
+          "Place": "gaudin",
+          "Pose": "sit"
+        }
+      ],
+      "Things": {
+        "wicks": "wicks",
+        "names": "names"
+      },
+      "Talk": [
+        {
+          "Id": "gaudin",
+          "Who": "gaudin",
+          "Says": "This was vinegar on Monday. Now taste it. Sweet as an excuse! One spoonful to the cask, the ash of lead, it doesn't hurt anybody. They all come back.",
+          "Answers": [
+            {
+              "Text": "After you.",
+              "To": "first"
+            },
+            {
+              "Text": "Naudet's sister is getting married, I hear.",
+              "To": "jug",
+              "When": "bordeaux-sour"
+            },
+            {
+              "Text": "What are the crosses on the wall?",
+              "To": "crosses",
+              "When": "cellar-names"
+            },
+            {
+              "Text": "Nobody's going to taste it any more.",
+              "To": "fight",
+              "When": "!cellar-wet"
+            },
+            {
+              "Text": "Nobody's going to taste it any more.",
+              "To": "fightwet",
+              "When": "cellar-wet"
+            },
+            {
+              "Text": "I'm not thirsty.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "first",
+          "Who": "gaudin",
+          "Says": "He lifts the cup, looks into it, and sets it down. - I've had mine today. - His hand hangs from the wrist like a glove from a peg. - That's the damp down here.",
+          "Do": {
+            "Learn": "cellar-hand"
+          },
+          "Answers": [
+            {
+              "Text": "That's the spoon.",
+              "To": "fight",
+              "When": "!cellar-wet"
+            },
+            {
+              "Text": "That's the spoon.",
+              "To": "fightwet",
+              "When": "cellar-wet"
+            }
+          ]
+        },
+        {
+          "Id": "crosses",
+          "Who": "gaudin",
+          "Says": "Customers who haven't ordered again. - He looks along the wall. - Older people, mostly. I always put it down to that.",
+          "Answers": [
+            {
+              "Text": "You can stop putting it down.",
+              "To": "fight",
+              "When": "!cellar-wet"
+            },
+            {
+              "Text": "You can stop putting it down.",
+              "To": "fightwet",
+              "When": "cellar-wet"
+            },
+            {
+              "Text": "I see.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "jug",
+          "Who": "gaudin",
+          "Says": "On Saturday. I gave him a jug for it, the best there is. - He is quite pleased with himself. - Four spoons.",
+          "Do": {
+            "Learn": "cellar-jug"
+          },
+          "Answers": [
+            {
+              "Text": "Four spoons.",
+              "To": "fight",
+              "When": "!cellar-wet"
+            },
+            {
+              "Text": "Four spoons.",
+              "To": "fightwet",
+              "When": "cellar-wet"
+            }
+          ]
+        },
+        {
+          "Id": "wicks",
+          "Says": "Strips of linen dipped in sulphur, a whole bundle of them. One is enough to clean a cask. With this many one could clean out a cellar, and everybody in it.",
+          "Instead": [
+            {
+              "When": "cellar-wet",
+              "Says": "They're lying in the water butt and hissing at each other."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Into the water butt with them.",
+              "To": "wet",
+              "When": "!cellar-wet"
+            },
+            {
+              "Text": "Leave them.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "wet",
+          "Says": "They hiss a little, and sulk. One he has in his pocket. There's nothing to be done about that.",
+          "Do": {
+            "Learn": "cellar-wet",
+            "Set": {
+              "wicks": "wet"
+            }
+          }
+        },
+        {
+          "Id": "names",
+          "Says": "On the wall is a list of inns, in chalk, with the number of casks. After some of the names there's a small cross.",
+          "Do": {
+            "Learn": "cellar-names"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "gaudin",
+          "Says": "You'd have liked it. Everybody does. - He takes the lantern down from its hook, and holds it to the bundle of wicks.",
+          "Do": {
+            "Fight": "fumes"
+          }
+        },
+        {
+          "Id": "fightwet",
+          "Who": "gaudin",
+          "Says": "You'd have liked it. Everybody does. - He holds the lantern where the wicks used to be. Then he feels in his pocket.",
+          "Do": {
+            "Fight": "wet"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "beaten",
+          "Says": "It was only a spoonful. - His hand lies beside him and doesn't do what he wants. - I had one myself, every evening. So that nobody could say I'd sell what I wouldn't drink.",
+          "Instead": [
+            {
+              "When": "cellar-jug",
+              "Says": "It was only a spoonful. - His hand lies beside him and doesn't do what he wants. - Naudet's jug. It's still standing by the gate, he forgot it. Pour it out. Not into the river."
+            }
+          ],
+          "Do": {
+            "End": "treasure"
+          }
+        },
+        {
+          "Id": "beaten",
+          "Who": "beaten",
+          "Says": "My father sold good wine. Nobody bought it."
+        }
+      ],
+      "Fights": {
+        "fumes": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "fumes1",
+              "fumes2",
+              "fumes3",
+              "fumes4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "The sulphur! Get to where you can see your feet!",
+            "Says": "A blue flame runs along the ground, and it isn't in any hurry."
+          },
+          "Foes": [
+            {
+              "Name": "Master Gaudin",
+              "Kin": "Thief",
+              "Model": 3300048,
+              "Place": "gaudin",
+              "Boss": true,
+              "Unless": "cellar-hand"
+            },
+            {
+              "Name": "Master Gaudin",
+              "Kin": "Thief",
+              "Model": 3300048,
+              "Place": "gaudin",
+              "Boss": true,
+              "Hp": 88,
+              "Unless": "!cellar-hand"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Cellarman",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Cellarman",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        },
+        "wet": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              50
+            ],
+            "Spots": [
+              "fumes1",
+              "fumes2",
+              "fumes3",
+              "fumes4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "The sulphur! Get to where you can see your feet!",
+            "Says": "A blue flame runs along the ground, and it isn't in any hurry."
+          },
+          "Foes": [
+            {
+              "Name": "Master Gaudin",
+              "Kin": "Thief",
+              "Model": 3300048,
+              "Place": "gaudin",
+              "Boss": true,
+              "Unless": "cellar-hand"
+            },
+            {
+              "Name": "Master Gaudin",
+              "Kin": "Thief",
+              "Model": 3300048,
+              "Place": "gaudin",
+              "Boss": true,
+              "Hp": 88,
+              "Unless": "!cellar-hand"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Cellarman",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Cellarman",
+              "Kin": "Thief",
+              "Model": 3205067,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "His chest stands behind the last cask. Colin won't touch it until he's knocked out every bung in the yard. It runs for a long time, and it smells very sweet."
+        }
+      }
+    },
+    {
+      "Key": "bordeaux-dune-wolf",
+      "Name": "The Dune Wolf",
+      "Kind": "last",
+      "Map": 1992122,
+      "Landform": "buried farm",
+      "Hearsay": "",
+      "Piece": "OVR11103",
+      "Arrive": "That's a roof. There was a farm under it when I was a boy. - Keep an eye on the slope behind it. When that moves, you move.",
+      "People": [
+        {
+          "Id": "wolf",
+          "Name": "The Dune Wolf",
+          "Model": 3300033,
+          "Page": "wolf",
+          "When": "fight=off"
+        }
+      ],
+      "Things": {
+        "room": "room",
+        "cartwheel": "cartwheel"
+      },
+      "Talk": [
+        {
+          "Id": "wolf",
+          "Who": "wolf",
+          "Says": "It lies in front of the door, the colour of the sand, with its head on the step, like a dog that has been told to wait. Then it gets up, and it isn't a dog.",
+          "Answers": [
+            {
+              "Text": "Go round, and come from the side of the sea.",
+              "To": "sea",
+              "When": "bordeaux-wolf"
+            },
+            {
+              "Text": "Go up to the door.",
+              "To": "fight"
+            },
+            {
+              "Text": "Not today.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "room",
+          "Says": "Through a hole in the roof one can see into a room. A table, two benches, sand up to the seats. All round the table there's a path, trodden quite firm, by four feet."
+        },
+        {
+          "Id": "cartwheel",
+          "Says": "A cartwheel sticks out of the sand, and the shaft of a cart. They'd got as far as the gate, then. It must have been too heavy."
+        },
+        {
+          "Id": "sea",
+          "Who": "wolf",
+          "Says": "It turns round to look for you, and it turns the wrong way, just as she said. By the time it has found you, you're standing in its yard.",
+          "Do": {
+            "Learn": "wolf-blind"
+          },
+          "Answers": [
+            {
+              "Text": "Now.",
+              "To": "fight"
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Who": "wolf",
+          "Says": "It doesn't growl. Behind it a little sand runs down the slope, and stops again, as if it wanted to hear how this goes on.",
+          "Do": {
+            "Fight": "wolf"
+          }
+        },
+        {
+          "Id": "won",
+          "Says": "It lies as it lay before, with its head on the step. The sand has already begun to cover it up, and takes its time.",
+          "Do": {
+            "End": "treasure"
+          }
+        }
+      ],
+      "Fights": {
+        "wolf": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              80,
+              55,
+              30
+            ],
+            "Spots": [
+              "slope1",
+              "slope2",
+              "slope3",
+              "slope4",
+              "slope5"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "The slope! Out from under it!",
+            "Says": "Above you something begins to whisper."
+          },
+          "Foes": [
+            {
+              "Name": "The Dune Wolf",
+              "Model": 3300033,
+              "Place": "wolf",
+              "Boss": true,
+              "Unless": "wolf-blind"
+            },
+            {
+              "Name": "The Dune Wolf",
+              "Model": 3300033,
+              "Place": "wolf",
+              "Boss": true,
+              "Hp": 88,
+              "Unless": "!wolf-blind"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Grey Wolf",
+              "Model": 3300028,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Grey Wolf",
+              "Model": 3300028,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "Under the table stands a chest with a family's best things in it, packed for a journey. When we go, Colin shuts the door behind us. There's only sand on either side of it."
+        }
+      }
+    }
+  ],
+  "Pieces": [
+    {
+      "Item": "OVR11101",
+      "Kind": "weapon",
+      "From": "the church with the low door"
+    },
+    {
+      "Item": "OVR11102",
+      "Kind": "weapon",
+      "From": "the vineyards and the old cellar"
+    },
+    {
+      "Item": "OVR11103",
+      "Kind": "clothes",
+      "From": "the heath and the moving dunes"
+    },
+    {
+      "Item": "OVR11104",
+      "Kind": "hat",
+      "From": "the river and its banks"
+    },
+    {
+      "Item": "OVR11105",
+      "Kind": "recipe",
+      "From": "the village that smells of pepper"
+    },
+    {
+      "Item": "OVR11106",
+      "Kind": "recipe",
+      "From": "the mill and the tower"
+    }
+  ],
+  "Goods": []
+}

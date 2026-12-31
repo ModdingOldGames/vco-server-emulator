@@ -123,7 +123,8 @@ Storms drift over the world map as black clouds with lightning, above a dark pat
 - **Damage:** every 10 s under sail your hull loses 4% and your sails 6% of their maximum, and a sailor may be wounded *(est.)*. A damaged ship can sink.
 - **Drop anchor:** stop the ship and she takes only 30% of that, nobody is hurt, and she cannot sink.
 - **Escape:** hold one course (within 30°) for 2 minutes, wait 5 minutes at anchor, or press Leave after 30 s. You come back to the same place on the chart, and storms leave you alone for 2 minutes.
-- **Reward:** Voyage EXP is doubled while you sail through a storm, even without provisions *(guide)*, for 2 minutes in every 40. After that you earn the usual rate. At anchor in a storm you earn none.
+- **Reward:** Voyage EXP is doubled while you sail through a storm, even without provisions *(guide)*, for 2 minutes in every 40. After that you earn the usual rate. At anchor in a storm you earn none. The extra EXP is paid when you are out of the storm.
+- **Sea Mermaid:** right-click her in your bag and she goes up at the bow. Pirates on the high seas and storms then leave your ship alone. In a group, every captain needs one. Right-click again to take her down. She is never used up. There is no time limit. A storm in which she was up at any time, even for a moment, brings no extra Voyage EXP and does not count as a storm you came through.
 
 Figureheads with storm resistance soften the damage.
 

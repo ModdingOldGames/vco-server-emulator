@@ -73,6 +73,17 @@ namespace OpenVCO.Bots
         /// <summary>Shared perception: body, surroundings, inventory, skills, whispers, questions and notices.</summary>
         public BotPerception See { get; }
 
+        /// <summary>Hunts monsters that look like people too, of its own accord (server setting Population.HuntPeopleShapedMonsters). It fights them in
+        /// any case for its captain and when they attack it.</summary>
+        public bool HuntsPeopleShaped { get; set; }
+
+        /// <summary>Level of both weapon skills from which it takes a second weapon out of the bag: bots at 40 (rules.json Combat.OffHandBotSkillLevel), a
+        /// player's autopilot as early as the player himself may (Combat.OffHandSkillLevel).</summary>
+        public int SecondWeaponFrom { get; set; } = 40;
+
+        /// <summary>Whether this bot would choose such a monster as its prey by itself.</summary>
+        public bool Hunts(Entity monster) => HuntsPeopleShaped || monster.Category == EntityCategory.Monster;
+
         /// <summary>Path-following and cross-scene travel.</summary>
         public Navigator Nav { get; }
 
@@ -85,8 +96,14 @@ namespace OpenVCO.Bots
         /// <summary>The persona this bot plays, when it was created from one.</summary>
         public Personas.Persona? Persona { get; set; }
 
-        /// <summary>Longest chat line the server accepts (longer lines are cut); the outbox wraps at this length.</summary>
-        public const int ChatLineLength = 64;
+        /// <summary>Longest chat line the server accepts from a player (longer lines are cut), and from a bot's account.</summary>
+        public const int ChatLineLength = 64, WholeLineLength = 240;
+
+        /// <summary>
+        /// The outbox splits longer texts between words into several lines of this length. A bot of the runner sends whole
+        /// lines: a part of a sentence is in no language table, so the player would read it in English.
+        /// </summary>
+        public int LineLength { get; set; } = ChatLineLength;
 
         /// <summary>Seconds between two whispers / two "say" lines (the server refuses faster chat).</summary>
         public const double WhisperInterval = 1.15, SayInterval = 2.1;
@@ -177,13 +194,13 @@ namespace OpenVCO.Bots
             }
         }
 
-        private static IEnumerable<string> Wrap(string text)
+        private IEnumerable<string> Wrap(string text)
         {
             text = text.Replace('\n', ' ').Trim();
-            while (text.Length > ChatLineLength)
+            while (text.Length > LineLength)
             {
-                int cut = text.LastIndexOf(' ', ChatLineLength);
-                if (cut < ChatLineLength / 2) cut = ChatLineLength;
+                int cut = text.LastIndexOf(' ', LineLength);
+                if (cut < LineLength / 2) cut = LineLength;
                 yield return text.Substring(0, cut).TrimEnd();
                 text = text.Substring(cut).TrimStart();
             }
@@ -208,7 +225,7 @@ namespace OpenVCO.Bots
 
         /// <summary>Team leader the bot follows and fights for (set when it joins a team; null = not in a party).</summary>
         public string? PartyLeader { get; set; }
-        /// <summary>Party order "stay": hold this spot (still defends itself and the party in reach).</summary>
+        /// <summary>Party order "stay": hold this spot, strike back at what attacks it within reach, go after nobody.</summary>
         public bool PartyStay { get; set; }
         /// <summary>Monster the leader told the party to attack (0 = pick the leader's target).</summary>
         public int PartyTarget { get; set; }

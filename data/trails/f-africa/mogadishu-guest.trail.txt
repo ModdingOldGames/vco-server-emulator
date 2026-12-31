@@ -1,0 +1,163 @@
+use ../pieces.txt
+use pieces.txt
+trail 1993701 mogadishu-guest
+title The Beach of the Covered Dishes
+size 52 52
+seed 7101
+climate senegal
+hour 9
+haze 0.16
+music 1013_1.ogg
+sound SE4052 0 24 60
+# morning: a ship at anchor, rowing boats drawn up, two covered dishes on a mat before a hungry merchant, three heaps of goods with mats over them, white houses on the slope
+hills 0.35 11
+slope 180 5
+far 3
+level 0 3 9 soft=5
+layer sand SCENE/ays004.bmp metres=5
+layer earth SCENE/dlbl011.bmp metres=6 patch=10,0.2
+layer path SCENE/di01.bmp metres=4
+path 3 : -4 -34 | -3 -20 | -1 -9 | 0 0
+bounds : -25 -25 | 25 -25 | 25 14 | -25 14
+set sea 0 14.4 turn=0
+  box SCENE/water.bmp 0 -1.55 60 260 1.2 120 metres=9 tint=0.7,1.0,1.05 block=no
+end
+set ship 12 74 turn=14
+  box SCENE/br018.bmp 0 -0.4 0 19.5 3.3 4.5 rough=0.2 metres=5 tint=0.7,0.5,0.38 block=no
+  box SCENE/br018.bmp -7.88 2.55 0 4.88 2.55 4.05 metres=5 tint=0.8,0.58,0.42 block=no
+  box SCENE/br018.bmp 8.25 2.55 0 3 1.2 3.75 metres=5 tint=0.8,0.58,0.42 block=no
+  box SCENE/br018.bmp -6 0 0 0.38 14.25 0.38 tint=0.8,0.6,0.45 block=no
+  box SCENE/assd004.bmp -6 4.5 0 4.8 4.05 0.19 metres=6 tint=1.35,1.3,1.15 block=no
+  box SCENE/assd004.bmp -6 9.15 0 3.6 3 0.19 metres=6 tint=1.35,1.3,1.15 block=no
+  box SCENE/br018.bmp 0 0 0 0.38 18 0.38 tint=0.8,0.6,0.45 block=no
+  box SCENE/assd004.bmp 0 4.5 0 5.55 5.25 0.19 metres=6 tint=1.35,1.3,1.15 block=no
+  box SCENE/assd004.bmp 0 10.35 0 3.6 4.5 0.19 metres=6 tint=1.35,1.3,1.15 block=no
+  box SCENE/br018.bmp 6 0 0 0.38 15 0.38 tint=0.8,0.6,0.45 block=no
+  box SCENE/assd004.bmp 6 4.5 0 4.95 4.2 0.19 metres=6 tint=1.35,1.3,1.15 block=no
+  box SCENE/assd004.bmp 6 9.3 0 3.6 3.3 0.19 metres=6 tint=1.35,1.3,1.15 block=no
+  box SCENE/br018.bmp 11.63 3.3 0 4.5 0.3 0.3 tint=0.8,0.6,0.45 block=no
+end
+set boat1 -8.4 10.4 turn=18
+  box SCENE/br018.bmp -0.55 -0.05 0 0.09 0.75 3.6 tint=0.9,0.8,0.65 metres=2
+  box SCENE/br018.bmp -0.36 0.05 2.6 0.09 0.75 1.8 turn=14 tint=0.9,0.8,0.65 metres=2
+  box SCENE/br018.bmp -0.36 0.05 -2.6 0.09 0.75 1.8 turn=-14 tint=0.9,0.8,0.65 metres=2
+  box SCENE/br018.bmp 0.55 -0.05 0 0.09 0.75 3.6 tint=0.9,0.8,0.65 metres=2
+  box SCENE/br018.bmp 0.36 0.05 2.6 0.09 0.75 1.8 turn=-14 tint=0.9,0.8,0.65 metres=2
+  box SCENE/br018.bmp 0.36 0.05 -2.6 0.09 0.75 1.8 turn=14 tint=0.9,0.8,0.65 metres=2
+  box SCENE/br018.bmp 0 0 0 1 0.12 5.6 tint=0.9,0.8,0.65 metres=2
+  box SCENE/br018.bmp 0 0.3 3.9 0.12 0.75 1.4 lean=-14 tint=0.9,0.8,0.65 metres=2 block=no
+  box SCENE/br018.bmp 0 0.3 -3.9 0.12 0.75 1.4 lean=14 tint=0.9,0.8,0.65 metres=2 block=no
+  box SCENE/br018.bmp 0 0.5 -1.2 1.05 0.05 0.25 tint=0.9,0.8,0.65 block=no
+  box SCENE/br018.bmp 0 0.5 0.2 1.05 0.05 0.25 tint=0.9,0.8,0.65 block=no
+  box SCENE/br018.bmp 0 0.5 1.5 1.05 0.05 0.25 tint=0.9,0.8,0.65 block=no
+end
+set boat2 7.6 10.8 turn=-14
+  box SCENE/br018.bmp -0.52 -0.05 0 0.09 0.75 3.42 tint=0.9,0.8,0.65 metres=2
+  box SCENE/br018.bmp -0.34 0.05 2.47 0.09 0.75 1.71 turn=14 tint=0.9,0.8,0.65 metres=2
+  box SCENE/br018.bmp -0.34 0.05 -2.47 0.09 0.75 1.71 turn=-14 tint=0.9,0.8,0.65 metres=2
+  box SCENE/br018.bmp 0.52 -0.05 0 0.09 0.75 3.42 tint=0.9,0.8,0.65 metres=2
+  box SCENE/br018.bmp 0.34 0.05 2.47 0.09 0.75 1.71 turn=-14 tint=0.9,0.8,0.65 metres=2
+  box SCENE/br018.bmp 0.34 0.05 -2.47 0.09 0.75 1.71 turn=14 tint=0.9,0.8,0.65 metres=2
+  box SCENE/br018.bmp 0 0 0 0.95 0.12 5.32 tint=0.9,0.8,0.65 metres=2
+  box SCENE/br018.bmp 0 0.3 3.7 0.12 0.75 1.33 lean=-14 tint=0.9,0.8,0.65 metres=2 block=no
+  box SCENE/br018.bmp 0 0.3 -3.7 0.12 0.75 1.33 lean=14 tint=0.9,0.8,0.65 metres=2 block=no
+  box SCENE/br018.bmp 0 0.5 -1.14 1 0.05 0.25 tint=0.9,0.8,0.65 block=no
+  box SCENE/br018.bmp 0 0.5 0.19 1 0.05 0.25 tint=0.9,0.8,0.65 block=no
+  box SCENE/br018.bmp 0 0.5 1.42 1 0.05 0.25 tint=0.9,0.8,0.65 block=no
+end
+set dishes 0 1.6 turn=0
+  box SCENE/assd006.bmp 0 0.02 0 2.6 0.03 1.5 turn=4 metres=1.2 tint=1.1,1.0,0.75 block=no
+  lathe SCENE/br018.bmp -0.6 0.05 -0.1 sides=16 metres=0.5 tint=0.95,0.68,0.45 block=no : 0.14 0 | 0.34 0.11 | 0.38 0.2 | 0.32 0.16 | 0 0.11
+  lathe SCENE/assd006.bmp -0.6 0.23 -0.1 sides=16 metres=0.5 tint=1.25,0.7,0.4 block=no : 0.39 0 | 0.28 0.16 | 0.09 0.31 | 0.05 0.38 | 0 0.4
+  lathe SCENE/br018.bmp 0.65 0.05 0 sides=16 metres=0.5 tint=0.95,0.68,0.45 block=no : 0.13 0 | 0.32 0.11 | 0.35 0.18 | 0.29 0.15 | 0 0.11
+  lathe SCENE/assd006.bmp 0.65 0.22 0 sides=16 metres=0.5 tint=1.2,1.05,0.7 block=no : 0.36 0 | 0.25 0.15 | 0.08 0.28 | 0.04 0.35 | 0 0.37
+end
+set bales -7.4 1.6 turn=12
+  box SCENE/assd004.bmp -0.5 0 0 1 0.55 0.65 turn=4 rough=0.05 metres=1 tint=1.1,0.98,0.75 block=no
+  box SCENE/assd006.bmp -0.5 -0.01 0 0.05 0.58 0.68 turn=4 tint=0.55,0.42,0.3 block=no
+  box SCENE/assd004.bmp 0.55 0 0.1 1 0.55 0.65 turn=-8 rough=0.05 metres=1 tint=1.2,0.85,0.55 block=no
+  box SCENE/assd006.bmp 0.55 -0.01 0.1 0.05 0.58 0.68 turn=-8 tint=0.55,0.42,0.3 block=no
+  box SCENE/assd004.bmp 0 0.55 0 1 0.55 0.65 turn=0 rough=0.05 metres=1 tint=0.9,1,0.85 block=no
+  box SCENE/assd006.bmp 0 0.54 0 0.05 0.58 0.68 turn=0 tint=0.55,0.42,0.3 block=no
+  box SCENE/assd004.bmp 1.4 0 -1.1 1 0.55 0.65 turn=13 rough=0.05 metres=1 tint=1.1,0.98,0.75 block=no
+  box SCENE/assd006.bmp 1.4 -0.01 -1.1 0.05 0.58 0.68 turn=13 tint=0.55,0.42,0.3 block=no
+  box SCENE/assd004.bmp 2.45 0 -1 1 0.55 0.65 turn=-8 rough=0.05 metres=1 tint=1.2,0.85,0.55 block=no
+  box SCENE/assd006.bmp 2.45 -0.01 -1 0.05 0.58 0.68 turn=-8 tint=0.55,0.42,0.3 block=no
+  box SCENE/assd004.bmp 1.9 0.55 -1.1 1 0.55 0.65 turn=11 rough=0.05 metres=1 tint=0.9,1,0.85 block=no
+  box SCENE/assd006.bmp 1.9 0.54 -1.1 0.05 0.58 0.68 turn=11 tint=0.55,0.42,0.3 block=no
+  box SCENE/assd004.bmp -1 0 -2.3 1 0.55 0.65 turn=22 rough=0.05 metres=1 tint=1.1,0.98,0.75 block=no
+  box SCENE/assd006.bmp -1 -0.01 -2.3 0.05 0.58 0.68 turn=22 tint=0.55,0.42,0.3 block=no
+  box SCENE/assd004.bmp 0.05 0 -2.2 1 0.55 0.65 turn=-8 rough=0.05 metres=1 tint=1.2,0.85,0.55 block=no
+  box SCENE/assd006.bmp 0.05 -0.01 -2.2 0.05 0.58 0.68 turn=-8 tint=0.55,0.42,0.3 block=no
+  box SCENE/assd004.bmp -0.5 0.55 -2.3 1 0.55 0.65 turn=22 rough=0.05 metres=1 tint=0.9,1,0.85 block=no
+  box SCENE/assd006.bmp -0.5 0.54 -2.3 0.05 0.58 0.68 turn=22 tint=0.55,0.42,0.3 block=no
+  lathe SCENE/assd006.bmp 0 1.1 0 sides=10 metres=0.3 tint=0.8,0.62,0.4 block=no : 0.08 0 | 0.24 0.07 | 0.27 0.16 | 0.2 0.14 | 0 0.07
+end
+set town 2 -37 turn=180
+  box SCENE/assd004.bmp -13 -0.4 0 7 8.4 7 metres=4 tint=1.6,1.56,1.45
+  box SCENE/assd004.bmp -16.38 7.95 0 0.26 0.5 7.06 metres=4 tint=1.6,1.56,1.45 block=no
+  box SCENE/assd004.bmp -9.62 7.95 0 0.26 0.5 7.06 metres=4 tint=1.6,1.56,1.45 block=no
+  box SCENE/assd004.bmp -13 7.95 -3.38 7.06 0.5 0.26 metres=4 tint=1.6,1.56,1.45 block=no
+  box SCENE/assd004.bmp -13 7.95 3.38 7.06 0.5 0.26 metres=4 tint=1.6,1.56,1.45 block=no
+  arch SCENE/assd004.bmp SCENE/night.bmp -15.1 2.9 -3.52 0.5 0.8 0.12 stones=0.1 turn=180
+  arch SCENE/assd004.bmp SCENE/night.bmp -15.1 5.4 -3.52 0.5 0.8 0.12 stones=0.1 turn=180
+  arch SCENE/assd004.bmp SCENE/night.bmp -10.9 2.9 -3.52 0.5 0.8 0.12 stones=0.1 turn=180
+  arch SCENE/assd004.bmp SCENE/night.bmp -10.9 5.4 -3.52 0.5 0.8 0.12 stones=0.1 turn=180
+  box SCENE/assd004.bmp -5 -0.4 2 6.4 6.9 6.4 metres=4 tint=1.45,1.4,1.28
+  box SCENE/assd004.bmp -8.08 6.45 2 0.26 0.5 6.46 metres=4 tint=1.45,1.4,1.28 block=no
+  box SCENE/assd004.bmp -1.92 6.45 2 0.26 0.5 6.46 metres=4 tint=1.45,1.4,1.28 block=no
+  box SCENE/assd004.bmp -5 6.45 -1.08 6.46 0.5 0.26 metres=4 tint=1.45,1.4,1.28 block=no
+  box SCENE/assd004.bmp -5 6.45 5.08 6.46 0.5 0.26 metres=4 tint=1.45,1.4,1.28 block=no
+  arch SCENE/assd004.bmp SCENE/night.bmp -6.92 2.9 -1.22 0.5 0.8 0.12 stones=0.1 turn=180
+  arch SCENE/assd004.bmp SCENE/night.bmp -6.92 5.4 -1.22 0.5 0.8 0.12 stones=0.1 turn=180
+  arch SCENE/assd004.bmp SCENE/night.bmp -3.08 2.9 -1.22 0.5 0.8 0.12 stones=0.1 turn=180
+  arch SCENE/assd004.bmp SCENE/night.bmp -3.08 5.4 -1.22 0.5 0.8 0.12 stones=0.1 turn=180
+  box SCENE/assd004.bmp 2.4 -0.4 -1 7.4 10 7.4 metres=4 tint=1.6,1.56,1.45
+  box SCENE/assd004.bmp -1.18 9.55 -1 0.26 0.5 7.46 metres=4 tint=1.6,1.56,1.45 block=no
+  box SCENE/assd004.bmp 5.98 9.55 -1 0.26 0.5 7.46 metres=4 tint=1.6,1.56,1.45 block=no
+  box SCENE/assd004.bmp 2.4 9.55 -4.58 7.46 0.5 0.26 metres=4 tint=1.6,1.56,1.45 block=no
+  box SCENE/assd004.bmp 2.4 9.55 2.58 7.46 0.5 0.26 metres=4 tint=1.6,1.56,1.45 block=no
+  arch SCENE/assd004.bmp SCENE/night.bmp 0.18 2.9 -4.72 0.5 0.8 0.12 stones=0.1 turn=180
+  arch SCENE/assd004.bmp SCENE/night.bmp 0.18 5.4 -4.72 0.5 0.8 0.12 stones=0.1 turn=180
+  arch SCENE/assd004.bmp SCENE/night.bmp 4.62 2.9 -4.72 0.5 0.8 0.12 stones=0.1 turn=180
+  arch SCENE/assd004.bmp SCENE/night.bmp 4.62 5.4 -4.72 0.5 0.8 0.12 stones=0.1 turn=180
+  box SCENE/assd004.bmp 10.6 -0.4 2 6.4 7.4 6.4 metres=4 tint=1.45,1.4,1.28
+  box SCENE/assd004.bmp 7.52 6.95 2 0.26 0.5 6.46 metres=4 tint=1.45,1.4,1.28 block=no
+  box SCENE/assd004.bmp 13.68 6.95 2 0.26 0.5 6.46 metres=4 tint=1.45,1.4,1.28 block=no
+  box SCENE/assd004.bmp 10.6 6.95 -1.08 6.46 0.5 0.26 metres=4 tint=1.45,1.4,1.28 block=no
+  box SCENE/assd004.bmp 10.6 6.95 5.08 6.46 0.5 0.26 metres=4 tint=1.45,1.4,1.28 block=no
+  arch SCENE/assd004.bmp SCENE/night.bmp 8.68 2.9 -1.22 0.5 0.8 0.12 stones=0.1 turn=180
+  arch SCENE/assd004.bmp SCENE/night.bmp 8.68 5.4 -1.22 0.5 0.8 0.12 stones=0.1 turn=180
+  arch SCENE/assd004.bmp SCENE/night.bmp 12.52 2.9 -1.22 0.5 0.8 0.12 stones=0.1 turn=180
+  arch SCENE/assd004.bmp SCENE/night.bmp 12.52 5.4 -1.22 0.5 0.8 0.12 stones=0.1 turn=180
+  box SCENE/assd004.bmp 18 -0.4 0 7 9 7 metres=4 tint=1.6,1.56,1.45
+  box SCENE/assd004.bmp 14.62 8.55 0 0.26 0.5 7.06 metres=4 tint=1.6,1.56,1.45 block=no
+  box SCENE/assd004.bmp 21.38 8.55 0 0.26 0.5 7.06 metres=4 tint=1.6,1.56,1.45 block=no
+  box SCENE/assd004.bmp 18 8.55 -3.38 7.06 0.5 0.26 metres=4 tint=1.6,1.56,1.45 block=no
+  box SCENE/assd004.bmp 18 8.55 3.38 7.06 0.5 0.26 metres=4 tint=1.6,1.56,1.45 block=no
+  arch SCENE/assd004.bmp SCENE/night.bmp 15.9 2.9 -3.52 0.5 0.8 0.12 stones=0.1 turn=180
+  arch SCENE/assd004.bmp SCENE/night.bmp 15.9 5.4 -3.52 0.5 0.8 0.12 stones=0.1 turn=180
+  arch SCENE/assd004.bmp SCENE/night.bmp 20.1 2.9 -3.52 0.5 0.8 0.12 stones=0.1 turn=180
+  arch SCENE/assd004.bmp SCENE/night.bmp 20.1 5.4 -3.52 0.5 0.8 0.12 stones=0.1 turn=180
+  box SCENE/assd004.bmp -21 -0.4 3 7 6.8 7 metres=4 tint=1.45,1.4,1.28
+  box SCENE/assd004.bmp -24.38 6.35 3 0.26 0.5 7.06 metres=4 tint=1.45,1.4,1.28 block=no
+  box SCENE/assd004.bmp -17.62 6.35 3 0.26 0.5 7.06 metres=4 tint=1.45,1.4,1.28 block=no
+  box SCENE/assd004.bmp -21 6.35 -0.38 7.06 0.5 0.26 metres=4 tint=1.45,1.4,1.28 block=no
+  box SCENE/assd004.bmp -21 6.35 6.38 7.06 0.5 0.26 metres=4 tint=1.45,1.4,1.28 block=no
+  arch SCENE/assd004.bmp SCENE/night.bmp -23.1 2.9 -0.52 0.5 0.8 0.12 stones=0.1 turn=180
+  arch SCENE/assd004.bmp SCENE/night.bmp -18.9 2.9 -0.52 0.5 0.8 0.12 stones=0.1 turn=180
+end
+prop palm -15 -8 scale=0.62
+prop palm -12.6 -10.4 scale=0.5
+prop palm 15 -9 scale=0.58
+prop palm 17.4 -4 scale=0.46
+scatter tuft 40 0 -10 20 keep=2 apart=1.4 size=1,1.7 tint=1.5,1.25,0.75 block=no
+rocks SCENE/JQ015.bmp 14 0.12 0.5 0 0 22 beyond=8 keep=1.6 metres=1.4 tint=1.3,1.2,1.05
+place entrance -3.2 -21 8
+place packmaster -4.6 -10 20
+place rustam 0 3.6 180
+place abukar -2.6 2.8 140
+place omar 2.7 2.8 220
+thing full -0.6 0.4 0.8 kind=look
+thing lemon 0.9 0.4 0.8 kind=look
+thing bales -5 -0.6 1.4 kind=look

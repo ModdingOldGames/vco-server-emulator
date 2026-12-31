@@ -28,6 +28,11 @@ if [ -f "$ROOT/data/game/generated/article-skills.json" ]; then
   cp "$ROOT/data/game/generated/article-skills.json" "$UNITY/Assets/StreamingAssets/OpenVCO/"
 fi
 
+# The rooms of the land expeditions: the client's build stops when its map files (not in git) are not exactly these.
+if [ -d "$UNITY/Assets/OpenVCO/Editor" ]; then
+  for f in "$ROOT"/data/trails/*/*.trail.txt; do basename "$f" .trail.txt; done | LC_ALL=C sort > "$UNITY/Assets/OpenVCO/Editor/trail-rooms.txt"
+fi
+
 # The list of the townsfolk's voices (docs/voices.md); the clips themselves lie in the client only.
 mkdir -p "$UNITY/Assets/StreamingAssets/OpenVCO/voices"
 cp "$ROOT/data/voices/voices.csv" "$UNITY/Assets/StreamingAssets/OpenVCO/voices/"
@@ -39,7 +44,7 @@ I18N="$UNITY/Assets/StreamingAssets/OpenVCO/i18n"
 for lang in de fr es tr zh; do
   mkdir -p "$I18N/$lang"
   rm -f "$I18N/$lang"/*.json
-  for f in client-ui company-quests names system strings-by-english hover-by-english goods; do
+  for f in client-ui company-quests achievements overland-english overland-names names system strings-by-english hover-by-english goods; do
     [ -f "$ROOT/data/i18n/$lang/$f.json" ] && cp "$ROOT/data/i18n/$lang/$f.json" "$I18N/$lang/" || true
   done
   for f in strings names; do
@@ -50,4 +55,6 @@ for lang in de fr es tr zh; do
     fi
   done
 done
+# The names of the quests for the trade route window; their keys are hashes, no text of the original game.
+"$(command -v python3 >/dev/null 2>&1 && python3 -c '' 2>/dev/null && echo python3 || echo python)" "$ROOT/tools/i18n/quest_names.py" "$I18N"
 echo "translations synced to $I18N"

@@ -1,0 +1,39 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1996714 h-like-rain trail
+place entrance 3 0.07 -20 -4 0
+place packmaster 4.6 0.052 -10.6 -15 0
+trigger voice use 1.2 -0.05 9.4 1.2 - - keep - - look -
+trigger trays use -3.4 -0.05 8.8 1.1 - - keep - - look -
+trigger leaves use 2.8 -0.05 4.7 1 - - keep - - look -
+block box 0 12.6 5.8 0.15 180 -0.95 2.95 -
+block box -5.7 8.8 3.8 0.15 90 -0.95 2.95 -
+block box 5.7 8.8 3.8 0.15 90 -0.95 2.95 -
+block block -3.7 10.9 1.4 0.5 0 -0.55 2.55 -
+block block -0.4 11.2 1.4 0.5 0 -0.55 2.55 -
+block block 3.5 10.9 1.4 0.5 0 -0.55 2.55 -
+block block -4.8 7.4 1.4 0.5 90 -0.55 2.55 -
+block block 4.8 7.6 1.4 0.5 90 -0.55 2.55 -
+block camphor -9.4 3 0.24 0.24 0 -0.55 2.95 -
+block camphor -10.4 7.4 0.24 0.24 0 -0.55 2.95 -
+block camphor 9.6 4 0.24 0.24 0 -0.55 2.95 -
+block camphor 10.6 8.4 0.24 0.24 0 -0.55 2.95 -
+block pine-cloud -41.261 0.708 0.331 0.331 0 -0.027 3.473 -
+block pine-cloud 23.791 -9.356 0.331 0.331 0 -0.511 2.989 -
+block pine-cloud 42.09 16.202 0.428 0.428 0 -0.026 3.474 -
+block pine-cloud -42.055 -16.882 0.326 0.326 0 -0.199 3.301 -
+block pine-cloud -7.756 -38.092 0.371 0.371 0 -0.538 2.962 -
+block pine-cloud -17.331 34.537 0.441 0.441 0 -0.503 2.997 -
+block pine-cloud 10.387 -13.468 0.362 0.362 0 -0.51 2.99 -
+block pine-cloud 34.728 -4.109 0.438 0.438 0 -0.534 2.966 -
+block camphor -31.507 -3.982 0.316 0.316 0 -0.522 2.978 -
+block camphor 28.49 1.536 0.258 0.258 0 -0.461 3.039 -
+block camphor 15.997 38.669 0.331 0.331 0 -0.576 2.924 -
+block camphor 25.621 32.23 0.327 0.327 0 -0.564 2.936 -
+block camphor 19.986 -21.708 0.327 0.327 0 -0.5 3 -
+block camphor -26.73 -24.543 0.247 0.247 0 -0.606 2.894 -
+block camphor 20.102 2.734 0.356 0.356 0 -0.505 2.995 -
+block camphor 31.295 -16.499 0.265 0.265 0 -0.521 2.979 -
+block camphor 19.548 26.104 0.256 0.256 0 -0.439 3.061 -
+block camphor 25.321 14.576 0.25 0.25 0 -0.478 3.022 -
+block closed 3.75 6.5 0 0.25 0 -1.05 0.55 -
+ground -24 -24 0.5 97 97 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

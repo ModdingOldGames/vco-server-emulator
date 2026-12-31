@@ -198,6 +198,7 @@ namespace OpenVCO.Bots.Personas
             // a heavy bag (the server makes it walk) is dealt with by every persona unless a GM errand holds the bot
             brain.Add(new UnloadBehaviour(), persona.Weights.TryGetValue("Unload", out double unload) ? unload : 1.0);
             brain.Add(new RepairBehaviour(), persona.Weight("Repair"));
+            if (!persona.Weights.ContainsKey("Repair")) brain.Add(new RepairBehaviour { WreckOnly = true }, 0.8);
             brain.Add(new ShipRebuildBehaviour(persona.Key), persona.Weight("Rebuild"));
             // its profession's outfit, where the server sells them; a GM errand sets "Outfit" to 0
             brain.Add(new OutfitBehaviour(), persona.Weights.TryGetValue("Outfit", out double outfit) ? outfit : 1.0);

@@ -1,0 +1,258 @@
+use ../pieces.txt
+use pieces.txt
+trail 1993708 mogadishu-thorns
+title The Thorn Fence
+size 60 60
+seed 7108
+climate senegal
+hour 20.2
+haze 0.18
+tint 1.45,1.6,1.95
+music 1013_1.ogg
+sound SE4058 0 6 60
+state fight off|on|won
+# night: a ring of thorn bushes round a camp, one bush missing, a fire that is far too bright, green eyes beyond the fence
+hills 0.5 13
+far 6
+level 0 5 13 soft=6
+layer dry SCENE/mahs027.bmp metres=5
+layer earth SCENE/dlbl011.bmp metres=6 patch=8,0.4
+layer path SCENE/di01.bmp metres=4
+path 3 : 4 -38 | 3 -24 | 0 -12 | 0 -3
+set thorn0 1.13 15.33 turn=7
+  prop shrub 0 0 scale=0.62 tint=0.8,0.68,0.5 block=no
+  box SCENE/br018.bmp -0.8 0.05 -0.2 0.05 1.5 0.05 turn=0 lean=38 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp -0.3 0.05 0.2 0.05 1.5 0.05 turn=77 lean=16 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.2 0.05 -0.2 0.05 1.5 0.05 turn=154 lean=-6 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.7 0.05 0.2 0.05 1.5 0.05 turn=231 lean=-28 tint=0.85,0.72,0.58 block=no
+  block 0 0 2.2 1.1 1.4
+end
+set thorn1 3.33 14.79 turn=21
+  prop broom 0 0 scale=1.2999999999999998 tint=0.8,0.68,0.5 block=no
+  box SCENE/br018.bmp -0.8 0.05 -0.2 0.05 1.5 0.05 turn=20 lean=38 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp -0.3 0.05 0.2 0.05 1.5 0.05 turn=97 lean=16 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.2 0.05 -0.2 0.05 1.5 0.05 turn=174 lean=-6 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.7 0.05 0.2 0.05 1.5 0.05 turn=251 lean=-28 tint=0.85,0.72,0.58 block=no
+  block 0 0 2.2 1.1 1.4
+end
+set thorn2 5.34 13.74 turn=35
+  prop broom 0 0 scale=1.15 tint=0.8,0.68,0.5 block=no
+  box SCENE/br018.bmp -0.8 0.05 -0.2 0.05 1.5 0.05 turn=40 lean=38 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp -0.3 0.05 0.2 0.05 1.5 0.05 turn=117 lean=16 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.2 0.05 -0.2 0.05 1.5 0.05 turn=194 lean=-6 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.7 0.05 0.2 0.05 1.5 0.05 turn=271 lean=-28 tint=0.85,0.72,0.58 block=no
+  block 0 0 2.2 1.1 1.4
+end
+set thorn3 7.04 12.23 turn=48
+  prop shrub 0 0 scale=0.62 tint=0.8,0.68,0.5 block=no
+  box SCENE/br018.bmp -0.8 0.05 -0.2 0.05 1.5 0.05 turn=60 lean=38 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp -0.3 0.05 0.2 0.05 1.5 0.05 turn=137 lean=16 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.2 0.05 -0.2 0.05 1.5 0.05 turn=214 lean=-6 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.7 0.05 0.2 0.05 1.5 0.05 turn=291 lean=-28 tint=0.85,0.72,0.58 block=no
+  block 0 0 2.2 1.1 1.4
+end
+set thorn4 8.32 10.37 turn=62
+  prop broom 0 0 scale=1.15 tint=0.8,0.68,0.5 block=no
+  box SCENE/br018.bmp -0.8 0.05 -0.2 0.05 1.5 0.05 turn=80 lean=38 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp -0.3 0.05 0.2 0.05 1.5 0.05 turn=157 lean=16 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.2 0.05 -0.2 0.05 1.5 0.05 turn=234 lean=-6 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.7 0.05 0.2 0.05 1.5 0.05 turn=311 lean=-28 tint=0.85,0.72,0.58 block=no
+  block 0 0 2.2 1.1 1.4
+end
+set thorn5 9.13 8.25 turn=76
+  prop broom 0 0 scale=1.2999999999999998 tint=0.8,0.68,0.5 block=no
+  box SCENE/br018.bmp -0.8 0.05 -0.2 0.05 1.5 0.05 turn=100 lean=38 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp -0.3 0.05 0.2 0.05 1.5 0.05 turn=177 lean=16 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.2 0.05 -0.2 0.05 1.5 0.05 turn=254 lean=-6 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.7 0.05 0.2 0.05 1.5 0.05 turn=331 lean=-28 tint=0.85,0.72,0.58 block=no
+  block 0 0 2.2 1.1 1.4
+end
+set thorn6 9.4 6 turn=90
+  prop shrub 0 0 scale=0.62 tint=0.8,0.68,0.5 block=no
+  box SCENE/br018.bmp -0.8 0.05 -0.2 0.05 1.5 0.05 turn=120 lean=38 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp -0.3 0.05 0.2 0.05 1.5 0.05 turn=197 lean=16 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.2 0.05 -0.2 0.05 1.5 0.05 turn=274 lean=-6 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.7 0.05 0.2 0.05 1.5 0.05 turn=351 lean=-28 tint=0.85,0.72,0.58 block=no
+  block 0 0 2.2 1.1 1.4
+end
+set thorn7 9.13 3.75 turn=104
+  prop broom 0 0 scale=1.2999999999999998 tint=0.8,0.68,0.5 block=no
+  box SCENE/br018.bmp -0.8 0.05 -0.2 0.05 1.5 0.05 turn=140 lean=38 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp -0.3 0.05 0.2 0.05 1.5 0.05 turn=217 lean=16 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.2 0.05 -0.2 0.05 1.5 0.05 turn=294 lean=-6 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.7 0.05 0.2 0.05 1.5 0.05 turn=11 lean=-28 tint=0.85,0.72,0.58 block=no
+  block 0 0 2.2 1.1 1.4
+end
+set thorn8 8.32 1.63 turn=118
+  prop broom 0 0 scale=1.15 tint=0.8,0.68,0.5 block=no
+  box SCENE/br018.bmp -0.8 0.05 -0.2 0.05 1.5 0.05 turn=160 lean=38 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp -0.3 0.05 0.2 0.05 1.5 0.05 turn=237 lean=16 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.2 0.05 -0.2 0.05 1.5 0.05 turn=314 lean=-6 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.7 0.05 0.2 0.05 1.5 0.05 turn=31 lean=-28 tint=0.85,0.72,0.58 block=no
+  block 0 0 2.2 1.1 1.4
+end
+set thorn9 7.04 -0.23 turn=132
+  prop shrub 0 0 scale=0.62 tint=0.8,0.68,0.5 block=no
+  box SCENE/br018.bmp -0.8 0.05 -0.2 0.05 1.5 0.05 turn=180 lean=38 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp -0.3 0.05 0.2 0.05 1.5 0.05 turn=257 lean=16 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.2 0.05 -0.2 0.05 1.5 0.05 turn=334 lean=-6 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.7 0.05 0.2 0.05 1.5 0.05 turn=51 lean=-28 tint=0.85,0.72,0.58 block=no
+  block 0 0 2.2 1.1 1.4
+end
+set thorn10 5.34 -1.74 turn=145
+  prop broom 0 0 scale=1.15 tint=0.8,0.68,0.5 block=no
+  box SCENE/br018.bmp -0.8 0.05 -0.2 0.05 1.5 0.05 turn=200 lean=38 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp -0.3 0.05 0.2 0.05 1.5 0.05 turn=277 lean=16 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.2 0.05 -0.2 0.05 1.5 0.05 turn=354 lean=-6 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.7 0.05 0.2 0.05 1.5 0.05 turn=71 lean=-28 tint=0.85,0.72,0.58 block=no
+  block 0 0 2.2 1.1 1.4
+end
+set thorn11 3.34 -2.79 turn=159
+  prop broom 0 0 scale=1.2999999999999998 tint=0.8,0.68,0.5 block=no
+  box SCENE/br018.bmp -0.8 0.05 -0.2 0.05 1.5 0.05 turn=220 lean=38 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp -0.3 0.05 0.2 0.05 1.5 0.05 turn=297 lean=16 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.2 0.05 -0.2 0.05 1.5 0.05 turn=14 lean=-6 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.7 0.05 0.2 0.05 1.5 0.05 turn=91 lean=-28 tint=0.85,0.72,0.58 block=no
+  block 0 0 2.2 1.1 1.4
+end
+set thorn14 -3.33 -2.79 turn=201
+  prop broom 0 0 scale=1.15 tint=0.8,0.68,0.5 block=no
+  box SCENE/br018.bmp -0.8 0.05 -0.2 0.05 1.5 0.05 turn=280 lean=38 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp -0.3 0.05 0.2 0.05 1.5 0.05 turn=357 lean=16 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.2 0.05 -0.2 0.05 1.5 0.05 turn=74 lean=-6 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.7 0.05 0.2 0.05 1.5 0.05 turn=151 lean=-28 tint=0.85,0.72,0.58 block=no
+  block 0 0 2.2 1.1 1.4
+end
+set thorn15 -5.34 -1.74 turn=215
+  prop shrub 0 0 scale=0.62 tint=0.8,0.68,0.5 block=no
+  box SCENE/br018.bmp -0.8 0.05 -0.2 0.05 1.5 0.05 turn=300 lean=38 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp -0.3 0.05 0.2 0.05 1.5 0.05 turn=17 lean=16 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.2 0.05 -0.2 0.05 1.5 0.05 turn=94 lean=-6 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.7 0.05 0.2 0.05 1.5 0.05 turn=171 lean=-28 tint=0.85,0.72,0.58 block=no
+  block 0 0 2.2 1.1 1.4
+end
+set thorn16 -7.03 -0.24 turn=228
+  prop broom 0 0 scale=1.15 tint=0.8,0.68,0.5 block=no
+  box SCENE/br018.bmp -0.8 0.05 -0.2 0.05 1.5 0.05 turn=320 lean=38 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp -0.3 0.05 0.2 0.05 1.5 0.05 turn=37 lean=16 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.2 0.05 -0.2 0.05 1.5 0.05 turn=114 lean=-6 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.7 0.05 0.2 0.05 1.5 0.05 turn=191 lean=-28 tint=0.85,0.72,0.58 block=no
+  block 0 0 2.2 1.1 1.4
+end
+set thorn17 -8.32 1.63 turn=242
+  prop broom 0 0 scale=1.2999999999999998 tint=0.8,0.68,0.5 block=no
+  box SCENE/br018.bmp -0.8 0.05 -0.2 0.05 1.5 0.05 turn=340 lean=38 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp -0.3 0.05 0.2 0.05 1.5 0.05 turn=57 lean=16 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.2 0.05 -0.2 0.05 1.5 0.05 turn=134 lean=-6 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.7 0.05 0.2 0.05 1.5 0.05 turn=211 lean=-28 tint=0.85,0.72,0.58 block=no
+  block 0 0 2.2 1.1 1.4
+end
+set thorn18 -9.13 3.75 turn=256
+  prop shrub 0 0 scale=0.62 tint=0.8,0.68,0.5 block=no
+  box SCENE/br018.bmp -0.8 0.05 -0.2 0.05 1.5 0.05 turn=0 lean=38 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp -0.3 0.05 0.2 0.05 1.5 0.05 turn=77 lean=16 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.2 0.05 -0.2 0.05 1.5 0.05 turn=154 lean=-6 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.7 0.05 0.2 0.05 1.5 0.05 turn=231 lean=-28 tint=0.85,0.72,0.58 block=no
+  block 0 0 2.2 1.1 1.4
+end
+set thorn19 -9.4 6 turn=270
+  prop broom 0 0 scale=1.2999999999999998 tint=0.8,0.68,0.5 block=no
+  box SCENE/br018.bmp -0.8 0.05 -0.2 0.05 1.5 0.05 turn=20 lean=38 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp -0.3 0.05 0.2 0.05 1.5 0.05 turn=97 lean=16 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.2 0.05 -0.2 0.05 1.5 0.05 turn=174 lean=-6 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.7 0.05 0.2 0.05 1.5 0.05 turn=251 lean=-28 tint=0.85,0.72,0.58 block=no
+  block 0 0 2.2 1.1 1.4
+end
+set thorn20 -9.13 8.25 turn=284
+  prop broom 0 0 scale=1.15 tint=0.8,0.68,0.5 block=no
+  box SCENE/br018.bmp -0.8 0.05 -0.2 0.05 1.5 0.05 turn=40 lean=38 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp -0.3 0.05 0.2 0.05 1.5 0.05 turn=117 lean=16 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.2 0.05 -0.2 0.05 1.5 0.05 turn=194 lean=-6 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.7 0.05 0.2 0.05 1.5 0.05 turn=271 lean=-28 tint=0.85,0.72,0.58 block=no
+  block 0 0 2.2 1.1 1.4
+end
+set thorn21 -8.32 10.37 turn=298
+  prop shrub 0 0 scale=0.62 tint=0.8,0.68,0.5 block=no
+  box SCENE/br018.bmp -0.8 0.05 -0.2 0.05 1.5 0.05 turn=60 lean=38 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp -0.3 0.05 0.2 0.05 1.5 0.05 turn=137 lean=16 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.2 0.05 -0.2 0.05 1.5 0.05 turn=214 lean=-6 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.7 0.05 0.2 0.05 1.5 0.05 turn=291 lean=-28 tint=0.85,0.72,0.58 block=no
+  block 0 0 2.2 1.1 1.4
+end
+set thorn22 -7.04 12.23 turn=312
+  prop broom 0 0 scale=1.15 tint=0.8,0.68,0.5 block=no
+  box SCENE/br018.bmp -0.8 0.05 -0.2 0.05 1.5 0.05 turn=80 lean=38 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp -0.3 0.05 0.2 0.05 1.5 0.05 turn=157 lean=16 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.2 0.05 -0.2 0.05 1.5 0.05 turn=234 lean=-6 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.7 0.05 0.2 0.05 1.5 0.05 turn=311 lean=-28 tint=0.85,0.72,0.58 block=no
+  block 0 0 2.2 1.1 1.4
+end
+set thorn23 -5.34 13.73 turn=325
+  prop broom 0 0 scale=1.2999999999999998 tint=0.8,0.68,0.5 block=no
+  box SCENE/br018.bmp -0.8 0.05 -0.2 0.05 1.5 0.05 turn=100 lean=38 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp -0.3 0.05 0.2 0.05 1.5 0.05 turn=177 lean=16 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.2 0.05 -0.2 0.05 1.5 0.05 turn=254 lean=-6 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.7 0.05 0.2 0.05 1.5 0.05 turn=331 lean=-28 tint=0.85,0.72,0.58 block=no
+  block 0 0 2.2 1.1 1.4
+end
+set thorn24 -3.34 14.79 turn=339
+  prop shrub 0 0 scale=0.62 tint=0.8,0.68,0.5 block=no
+  box SCENE/br018.bmp -0.8 0.05 -0.2 0.05 1.5 0.05 turn=120 lean=38 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp -0.3 0.05 0.2 0.05 1.5 0.05 turn=197 lean=16 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.2 0.05 -0.2 0.05 1.5 0.05 turn=274 lean=-6 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.7 0.05 0.2 0.05 1.5 0.05 turn=351 lean=-28 tint=0.85,0.72,0.58 block=no
+  block 0 0 2.2 1.1 1.4
+end
+set thorn25 -1.14 15.33 turn=353
+  prop broom 0 0 scale=1.2999999999999998 tint=0.8,0.68,0.5 block=no
+  box SCENE/br018.bmp -0.8 0.05 -0.2 0.05 1.5 0.05 turn=140 lean=38 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp -0.3 0.05 0.2 0.05 1.5 0.05 turn=217 lean=16 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.2 0.05 -0.2 0.05 1.5 0.05 turn=294 lean=-6 tint=0.85,0.72,0.58 block=no
+  box SCENE/br018.bmp 0.7 0.05 0.2 0.05 1.5 0.05 turn=11 lean=-28 tint=0.85,0.72,0.58 block=no
+  block 0 0 2.2 1.1 1.4
+end
+path 2.5 : 0 -4 | 0.1 0 | -0.6 3 | -2.6 5.6
+set bigfire -3.6 7 turn=0
+  box SCENE/JQ015.bmp 0 -0.05 0.55 0.26 0.22 0.2 turn=0 rough=0.03 block=no
+  box SCENE/JQ015.bmp 0.43 -0.05 0.34 0.26 0.22 0.2 turn=50 rough=0.03 block=no
+  box SCENE/JQ015.bmp 0.54 -0.05 -0.12 0.26 0.22 0.2 turn=100 rough=0.03 block=no
+  box SCENE/JQ015.bmp 0.24 -0.05 -0.5 0.26 0.22 0.2 turn=150 rough=0.03 block=no
+  box SCENE/JQ015.bmp -0.24 -0.05 -0.49 0.26 0.22 0.2 turn=200 rough=0.03 block=no
+  box SCENE/JQ015.bmp -0.54 -0.05 -0.12 0.26 0.22 0.2 turn=250 rough=0.03 block=no
+  box SCENE/JQ015.bmp -0.43 -0.05 0.35 0.26 0.22 0.2 turn=300 rough=0.03 block=no
+  prop 4000628 0 0 scale=0.7 block=no
+  lamp flames 0 0.12 0 0.6 1
+  lamp flames 0.14 0.1 0.08 0.4 1
+  lamp fire 0 0.8 0 13 2
+  lamp smoke 0 0.9 0 0.9 0.4
+end
+set house 4.6 11.6 turn=20
+  lathe SCENE/assd006.bmp 0 -0.05 0 sides=14 metres=1.6 rough=0.04 tint=1.0,0.88,0.62 : 1.71 0 | 1.67 0.72 | 1.3 1.3 | 0.72 1.62 | 0 1.73
+  lathe SCENE/assd006.bmp 0 0.5 0 sides=14 metres=0.8 tint=0.6,0.48,0.32 block=no : 1.69 0 | 1.73 0.03 | 1.69 0.07
+  lathe SCENE/assd006.bmp 0 1.03 0 sides=14 metres=0.8 tint=0.6,0.48,0.32 block=no : 1.53 0 | 1.57 0.03 | 1.49 0.07
+  arch SCENE/assd006.bmp SCENE/night.bmp 0 -0.05 -1.64 0.85 1.15 0.2 stones=0.1 turn=180
+end
+set eyes 11.8 -5 turn=0
+  lathe SCENE/dd025.bmp -0.13 0.62 0 sides=8 metres=0.3 tint=0.7,2.6,0.8 glow=1 block=no : 0.03 0 | 0.07 0.05 | 0.07 0.09 | 0 0.14
+  lathe SCENE/dd025.bmp 0.13 0.62 0 sides=8 metres=0.3 tint=0.7,2.6,0.8 glow=1 block=no : 0.03 0 | 0.07 0.05 | 0.07 0.09 | 0 0.14
+  lathe SCENE/dd025.bmp 2.27 0.6 -1.4 sides=8 metres=0.3 tint=0.7,2.6,0.8 glow=1 block=no : 0.03 0 | 0.07 0.05 | 0.07 0.09 | 0 0.14
+  lathe SCENE/dd025.bmp 2.53 0.6 -1.4 sides=8 metres=0.3 tint=0.7,2.6,0.8 glow=1 block=no : 0.03 0 | 0.07 0.05 | 0.07 0.09 | 0 0.14
+  lathe SCENE/dd025.bmp 4.07 0.66 0.8 sides=8 metres=0.3 tint=0.7,2.6,0.8 glow=1 block=no : 0.03 0 | 0.07 0.05 | 0.07 0.09 | 0 0.14
+  lathe SCENE/dd025.bmp 4.33 0.66 0.8 sides=8 metres=0.3 tint=0.7,2.6,0.8 glow=1 block=no : 0.03 0 | 0.07 0.05 | 0.07 0.09 | 0 0.14
+end
+scatter acacia 8 0 0 34 beyond=21 keep=8 apart=8 size=0.3,0.46 tint=0.85,0.85,0.6
+scatter tuft 50 0 0 28 beyond=11 keep=2 apart=1.4 size=1,1.9 tint=1.5,1.25,0.75 block=no
+rocks SCENE/JQ015.bmp 16 0.15 0.8 0 0 28 beyond=13 keep=2 metres=1.4 tint=1.2,1.05,0.9
+place entrance 3.4 -25 -6
+place packmaster 4.6 -14 340
+place ambaro 1.8 1.6 175
+place liban -5 4.6 150
+place beast 3.6 6.6 210 body=2.4,1.2
+foe foe1 0 -6.6 0
+foe foe2 -4.4 -6 25
+foe foe3 4.6 -6.4 335
+foe foe4 -2.4 -9.4 10
+foe foe5 2.6 -9.6 350
+thing gap 0 -2.4 1.2 kind=look
+thing eyes 8.6 -5.6 1.3 kind=look
+fight 0 -6 7.4

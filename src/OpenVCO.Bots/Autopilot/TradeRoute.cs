@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using OpenVCO.Bots.Knowledge;
 
 namespace OpenVCO.Bots.Autopilot
 {
@@ -42,12 +43,29 @@ namespace OpenVCO.Bots.Autopilot
     /// <summary>A port the route calls at, with its orders (done in the order: deliver, sell, accept, buy).</summary>
     public sealed class RouteStop
     {
-        /// <summary>The port id (scene / 1000) of the market.</summary>
+        /// <summary>The port (WorldAtlas.PortOf) of the market.</summary>
         public int Port { get; set; }
         public string Name { get; set; } = "";
         public List<RouteOrder> Orders { get; set; } = new List<RouteOrder>();
         /// <summary>Repair the hull at the shipyard here when it is below this percentage (0 = never).</summary>
         public int RepairBelow { get; set; }
+
+        /// <summary>Stops saved before 2026-12-27 have the scene group for all six New World ports; the name says which one was
+        /// chosen, and one without a known name goes to Cruz. True when the stop changed.</summary>
+        public bool Upgrade()
+        {
+            if (Port != WorldAtlas.NewWorldGroup) return false;
+            Port = Name switch
+            {
+                "Seward" => 1603001,
+                "Salinas" => 1603003,
+                "Magellan Supply Station" => 1603004,
+                "San Francisco" => 1603011,
+                "San Diego" => 1603012,
+                _ => 1603002,
+            };
+            return true;
+        }
     }
 
     /// <summary>

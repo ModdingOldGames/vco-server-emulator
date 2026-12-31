@@ -136,8 +136,27 @@ public sealed class PlayerTextLanguageTests(ServerFixture fixture, ITestOutputHe
             output.WriteLine(language + " " + rows.Count);
         }
         Report(new { totals, leaves, rows }, "i18n-probe.json");
-        var left = rows.Where(r => r.Left.Length > 0 && !Allowed(r.Language, r.Left)).ToList();
+        List<string> waiting = RoadsNotTranslated();
+        var left = rows.Where(r => r.Left.Length > 0 && !Allowed(r.Language, r.Left) && !waiting.Any(w => r.English.Contains(w, StringComparison.OrdinalIgnoreCase))).ToList();
+        output.WriteLine(rows.Count(r => r.Left.Length > 0) - left.Count + " wait for the translation of their road, or are allowed");
         Assert.True(left.Count == 0, left.Count + " texts with English left:\n" + string.Join("\n", left.Take(40).Select(r => $"{r.Language} {r.Area} {r.At} [{r.Left}]: {r.English} => {r.Got}")));
+    }
+
+    /// <summary>Names of the overland roads whose texts are not settled yet (SETTLED_ROADS in tools/i18n/extract.py): they are written in English
+    /// first and translated when they no longer change. Before a release every road that opens belongs in that list.</summary>
+    static List<string> RoadsNotTranslated()
+    {
+        string root = TestEnvironment.RepositoryRoot, folder = Path.Combine(root, "data", "game", "overland");
+        var settled = Regex.Matches(Regex.Match(File.ReadAllText(Path.Combine(root, "tools", "i18n", "extract.py")), @"SETTLED_ROADS = \[(.*?)\]", RegexOptions.Singleline).Groups[1].Value, "'([^']+)'").Select(m => m.Groups[1].Value).ToHashSet();
+        var names = new HashSet<string>();
+        foreach (string file in new[] { folder, Path.Combine(folder, "articles"), Path.Combine(folder, "recipes") }.SelectMany(d => Directory.GetFiles(d, "*.json")))
+        {
+            string road = Path.GetFileNameWithoutExtension(file);
+            if (road is "rules" or "effects" || road.StartsWith("athens") || settled.Contains(road)) continue;
+            foreach (Match m in Regex.Matches(File.ReadAllText(file), "\"(Name|Title|Note|Greeting|Landform|OnlyHere|Hearsay|Arrive|Text|Why)\": \"((?:[^\"\\\\]|\\\\.)*)\""))
+                if (JsonNode.Parse("\"" + m.Groups[2].Value + "\"")!.ToString() is { Length: > 3 } text && !text.StartsWith("IDName") && !text.StartsWith("OVR")) names.Add(text);
+        }
+        return names.ToList();
     }
 
     /// <summary>The description of an article as the client's tooltip looks it up (ItemTips.Rich): the raw piece between two
@@ -289,8 +308,8 @@ public sealed class PlayerTextLanguageTests(ServerFixture fixture, ITestOutputHe
             "Your ship cannot carry 2 x Falconet: load 299/300. Unload some cargo first.",
             "land arena cup 1 is under way: final Ana - Ben",
             "team sea arena cup 1 is under way: semi-final Ana - Ben, Cem - Dan",
-            "Pig Iron (2000 silver, you have 1)",
-            "Level 1 Timber (2000 silver, you have 2)",
+            "Pig Iron (2,000 silver, you have 1)",
+            "Level 1 Timber (2,000 silver, you have 2)",
             "You send 1 sailor to explore. Keep the ship still.",
             "You send 3 sailors to explore. Keep the ship still.",
             "Discovery! Statue of Laocoon (grade 5, relic). Statue of Laocoon added to your bag. Take it to an identifier such as Pascal in Athens City. Choose Findings Authentication for silver and reputation.",
@@ -415,7 +434,7 @@ public sealed class PlayerTextLanguageTests(ServerFixture fixture, ITestOutputHe
     }
 
     /// <summary>The launcher is in English only, so the guide names its option as it stands there, in every language.</summary>
-    private const string LauncherOption = "Profession outfits in shops";
+    private const string LauncherOption = "More outfits and weapons in shops";
 
     /// <summary>Four English words in a row that the translation still has: the test for long texts, where single words can be alike.</summary>
     private static string Phrase(string english, string got)

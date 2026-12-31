@@ -45,11 +45,12 @@ override). Client install: `-ClientPath`, else `ClientPath` of the player's open
 (next to the player in an installed game, else `%USERPROFILE%\AppData\LocalLow\DefaultCompany\OpenVCO2007Client`), else
 the config. The same openvco.json is passed as `--local-cheats-file`: its `EnableCheats` (the client's "Enable cheats
 (local game only)") gives the players on this computer the GM commands while it is on (docs/gm-commands.md), and its `OutfitVendors` (the
-launcher's "Profession outfits in shops", read at the start) puts those on the shelves (docs/outfit-vendors.md). It
+launcher's "More outfits and weapons in shops", read at the start) puts profession outfits and more weapons on the shelves (docs/outfit-vendors.md). It
 refuses to start a second copy
 when 3000 is taken. "Ready" comes within seconds; the population warms up behind it (docs/bots.md). Stop: Ctrl+C, `quit`,
 closing the window (SIGHUP/SIGTERM handlers wait up to 4.5 s for the save) or `Stop-Server.cmd`, which sets the named
 event `OpenVCO.Server.Stop.<list port>` the server waits on (clean stop with saves, then waits for the exit).
+The server window does not select text with the mouse (QuickEdit is off while it runs, so a click cannot stop the world; the old mode comes back when it ends): copy text by the window menu, Edit, Mark, then Enter. The log file (`logs/emulator.log`) holds the same lines.
 
 ### In-process (library call)
 
@@ -102,6 +103,11 @@ place, one writer at a time.
   log 2026-12-26: 26 failed saves in 40 seconds). The new version then stays beside it (`guilds.json.<number>.new`, with a
   list `<number>.save` that marks it complete) and takes its place when the file is free, tried once a second. Nothing is lost
   meanwhile: a start after a crash or a normal stop reads the newer version.
+- **Going back to an older program:** don't. An older one does not know what a newer one has saved and drops it, for example the
+  equipment of docked ships. Each account carries the number of the program that saved it (`AccountRecord.SaveVersion`), and a server
+  that finds a higher number than its own does not start: "This world was saved by a newer version of the game." Servers from
+  before 2026-12-27 do not look at the number. For them the first start of a newer one leaves a copy beside the store,
+  `accounts.json.pre-shipgear.bak`; it is made once and never written over.
 - **Files of one moment.** The auction house and fleets (`systems070.json`), the guilds, the colonies and the crops join the characters'
   file (`AccountRepository.Join`) and are always written with it, under one list. After a crash of the server all of them are new or all
   are old, so an article is either in a bag or in the auction house. The write waits until the running change is finished
@@ -122,8 +128,9 @@ place, one writer at a time.
   `Server\data` of the installation (server only: `data`) copy the whole folder somewhere first. Rename `systems070.json` to
   `systems070.json.aside`, rename `systems070.json.unreadable-date` to `systems070.json`, start again. What was put up for auction
   in between is only in the `.aside` file. Nothing missing: move the copy elsewhere.
-- **Not covered:** `market.json` and `population.json` are written on their own and more rarely; a crash can cost the last
-  minutes of them. A power cut can cost what Windows had not put on the disk yet.
+- **Not covered:** `population.json` is written on its own and more rarely; a crash can cost the last minutes of it. `market.json`
+  (price history, no silver or articles) goes with the characters at most every ten seconds, like `ground-items.json` with every
+  change. A power cut can cost what Windows had not put on the disk yet.
 - To delete a world by hand, delete the `.new` and `.save` files with it.
 
 ### Which path Unity uses
@@ -210,6 +217,10 @@ loop after `Pump()`, so brains need no locking.
 
     dotnet test tests/OpenVCO.Protocol.Tests
     dotnet test tests/OpenVCO.Integration.Tests      (needs the client install; skipped otherwise)
+
+**Set `VCO_CLIENT_PATH` for a full run, also when the tests find the install by themselves.** A few tests read the variable directly:
+`ItemPictureTests.Discovered_articles_show_the_picture_of_their_entry_in_the_catalogue` fails without it with
+"Value cannot be null. (Parameter 'paths')". That is the missing setting, not a fault in the code.
 
 The integration tests find the client via `VCO_CLIENT_PATH`, `../Voyage Century Online 0.70/voyage`,
 `../Voyage Century Online/voyage` or `../voyage`. They are written for 0.70: against beta 1.21 about 30 tests of 0.70 content

@@ -16,6 +16,8 @@ Numbers that no source gives are marked **estimate**.
 | Selling a ship | There is no ship sale or trade-in in 0.70 (no NPC menu entry, no window, no formatstring) | npc_menu/*.ini, NpcMenuStr.ini |
 | Selling a ship here | Ours (owner's decision 2026-12-26): the Shipyard Boss buys a docked ship for 20 % of the silver spent on her. Materials and ships received for free bring nothing; never the flagship, only in the port where she lies. Old saves do not say that a captain's first ship was free: she may bring up to 200 silver too much | ClientSession.ShipSale.cs, Data/ShipSale.cs |
 | Dock | The Docker (gnnpc001.ini -40001 "Dock", NpcTxt00000028) keeps the other ships; dlgDock shows "Current Ship" and the docked ships, "Take out Ship"; a ship is taken out in the port where she was left | DlgDock.xml, NpcTxt00000009, formatstring [shipplace] "X is located at Y" |
+| Equipment of a docked ship | 0.70: not recorded. BBO: each ship keeps her own ("Fittings followed their own hulls", field notes of 24 December 2026, London; armour, hook, figurehead, net and guns also on 21 December, Athens); crew, cabin goods and ammunition go with the captain; crew over the berths of the new ship is lost | BBO live [high] |
+| Equipment of a docked ship here | As BBO (owner's decision 2026-12-27): figurehead, armour, ram, hook, thrower, net and mines stay on her like her cannons. Before, one set was shared by all ships. Old saves: the set stays on the ship in use. Ours: a piece of a ship docked in the same port can be brought to the ship in use, and a sold ship gives everything back | ClientSession.ShipGear.cs, Persistence/ShipGear.cs |
 | Rebuild | dlgShipRebuild: class radios Battle / Merchant / Adventure, 3D model (current / after), up to five ships, "Requirement for reconstruction", "Rebuild Effect" | DlgShipRebuild.xml |
 | Rebuild requirement | Silver, timber and metal of three levels, the mast and helm of the new level, Voyage (and Eloquence / Sea Battle) skill, and the ship attribute of the new ship's class: Structure (merchant), Maneuverability (adventure), Military Equipment (warship) | IGG aid=1073/1074 (2009), 17173 / Tristan 2007 |
 | Rebuild ports | Levels 1: Athens, Beirut, Alexander, Istanbul (and any yard for level 1); 2 Genoa; 3-4 Algiers; 5-6 Seville; 7-8 Hamburg, Tortue; 9 Muscat, Seoul, Tortue; 10 Beijing, Seoul, Zhigu, Tortue, Ulleung, Jejudo | sfvc table, swichblade levels by port, igg-site ship_rebuild |
@@ -47,10 +49,21 @@ Numbers that no source gives are marked **estimate**.
 - Cannon and armour slots follow ships.json per class (CannonsPerSide; armour, two cannon, three assistant, figurehead
   and ram cells on the Ship Property sheet).
 
+### A ship brought from another port (2026-12-28)
+
+0.70 has the field Pierage in the dock view, but no source gives a fee (**unknown**). BBO asks it for a ship that lies in
+another port and brings her at once: 10,000 x level x level shown (levels 1, 2, 3, 4 and 10), 90,000 really paid once for a
+level 3 ship (Athens to London). Ours (owner's decision): the same fee, by the same rule at the levels BBO did not show; a
+level 0 starter ship costs 10,000. She does not arrive at once but needs the sailing time of the measured way
+(`sea-distances.json`) with her own sails, a full crew and an empty hold, also while the captain is offline. One ship at a
+time, no calling back, no refund, nothing lost. Company ships the same way. Simulated captains do not use it. If the clock
+is set back, she never needs longer than the whole trip. All 50 ports have measured ways to each other; the three colony
+places lie on no chart, so a ship is neither brought there nor from there, and the order is refused without payment. Code:
+`ClientSession.ShipVoyage.cs`.
+
 ### Not fixed (open)
 
 - **Figurehead upgrade** (dlgShipDecorate): RebuildStatuary is still a stub.
-- **Pierage**: the dock view sends Pierage 0. 0.70 has the field, but no source gives a fee (**unknown**).
 - **ShipServiceCommands** still registers stub commands that FleetCommands overrides (dead code).
 - Rebuild silver per level and material counts come from the sfvc table; level 10's 45,000,000 silver is that table's
   figure and has no second source.

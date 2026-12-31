@@ -34,6 +34,8 @@ public sealed class RoomPerson
     public int Model { get; set; }
     public string Name { get; set; } = "";
     public string Greeting { get; set; } = "Good day.";
+    /// <summary>What one of our own animals carries, 0 to 4 (OwnAnimals).</summary>
+    public int PackLoad { get; set; }
     /// <summary>He is there only while these states hold for the player who looks: "trench=2|3".</summary>
     public string When { get; set; } = "";
 }
@@ -233,9 +235,11 @@ public sealed class RoomCatalog
                 if (room.Place(person.Place) is not { } place) { Log.Warn("Rooms", $"{entry.Name}: {person.Name}: there is no place \"{person.Place}\""); continue; }
                 int id = person.Id > 0 ? person.Id : next++;
                 if (npcs.ContainsKey(id)) { Log.Warn("Rooms", $"{entry.Name}: {person.Name}: number {id} is taken"); continue; }
+                string load = OwnAnimals.Wrong(person.Model, person.PackLoad);
+                if (load.Length > 0) Log.Warn("Rooms", $"{entry.Name}: {person.Name}: {load}; it stands there without");
                 npcs[id] = new NpcDefinition
                 {
-                    Id = id, Scene = room.Scene, Model = person.Model, Name = person.Name, Greeting = person.Greeting, X = place.X, Y = place.Y, Z = place.Z,
+                    PackLoad = load.Length > 0 ? 0 : person.PackLoad, Id = id, Scene = room.Scene, Model = person.Model, Name = person.Name, Greeting = person.Greeting, X = place.X, Y = place.Y, Z = place.Z,
                     Facing = (int)(((place.Facing % 360) + 360) % 360 * 10), Room = entry.Room, When = RoomWhen.Parse(person.When),
                 };
             }

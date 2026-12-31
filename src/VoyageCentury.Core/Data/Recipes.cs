@@ -103,12 +103,6 @@ public sealed class RecipeRules
     /// "Foundry or Ship-building"; BBO: the worn hammer loses 1 DFG with a figurehead). Mining (smelting) and timber felling (processing) name no tool.</summary>
     public List<string> ToolSkills { get; set; } = ["SKILL_FOUNDRY", "SKILL_SHIPBUILDING", "SKILL_SEWING", "SKILL_ALCHEMY"];
 
-    /// <summary>Crafted gear bonus: per this many skill levels above the recipe's, one more point may roll onto the article's
-    /// main stat (weapons AddAT, clothes and hats AddDF), up to &lt;see cref="BonusMax"/&gt; (ru-forum 2007-06/07: "the higher the
-    /// producer's level, the higher the bonuses", "+20 attack" seen [low-medium]; the step is an estimate).</summary>
-    public int BonusLevelsPerPoint { get; set; } = 3;
-    public int BonusMax { get; set; } = 20;
-
     /// <summary>
     /// The Compose timer by the worker's level in the craft skill (index 0 = level 1; the last entry holds above): BBO
     /// (BBO live, checkpoint 20261221T1420Z, docs/research/bbo-deep/econ.md) sent MakingItemTimer 10000, 5000 and 3000 ms at
@@ -195,14 +189,18 @@ public sealed class RecipeBook
     /// The drawing a sunk ship yields, if any: each drop of its name ("ship:") or, for a pirate of the ladder that is no traffic,
     /// of its rank ("rank:") rolls its chance once and gives one drawing of its list (a drawing still gating recipes). Woniu
     /// captain pages (c)2008 and the 52pk 2007 boss table name the drawings; the rates are estimates on the slow side.
+    /// A drawing of a named ship's list that an open task still asks for comes at <paramref name="wantedPercent"/> instead of its
+    /// share of the list (owner 2026-12-29).
     /// </summary>
-    public string? RollSeaDrawing(string shipName, int rank, bool traffic, Random random)
+    public string? RollSeaDrawing(string shipName, int rank, bool traffic, Random random, Func<string, bool>? wanted = null, int wantedPercent = 0)
     {
+        string? asked = wanted == null || wantedPercent <= 0 ? null : DrawingDrops.Where(d => d.Target == "ship:" + shipName).SelectMany(d => d.Drawings).FirstOrDefault(d => IsDrawing(d) && wanted(d));
+        if (asked != null && random.Next(100) < wantedPercent) return asked;
         foreach (DrawingDrop drop in DrawingDrops)
         {
             bool mine = drop.Target == "ship:" + shipName || !traffic && rank > 0 && drop.Target == "rank:" + rank;
             if (!mine || random.Next(100) >= Math.Clamp(drop.ChancePercent, 0, 100)) continue;
-            List<string> live = drop.Drawings.Where(IsDrawing).ToList();
+            List<string> live = drop.Drawings.Where(d => d != asked && IsDrawing(d)).ToList();
             if (live.Count > 0) return live[random.Next(live.Count)];
         }
         return null;
@@ -279,7 +277,7 @@ public sealed class RecipeBook
                     any = true;
                 }
                 if (any) { sold++; continue; }
-                if (!first || elsewhere?.Contains(drawing) == true || DrawingSources.ContainsKey(drawing)) continue;
+                if (!first || elsewhere?.Contains(drawing) == true || _fromTheRoad.Contains(drawing) || DrawingSources.ContainsKey(drawing)) continue;
                 dropped++;
                 DrawingBases.Remove(drawing);
                 foreach (RecipeDefinition recipe in TaughtBy(drawing).ToList())
@@ -290,8 +288,8 @@ public sealed class RecipeBook
         }
     }
 
-    /// <summary>Articles a player can get without a shop: quest rewards, monster loot tables, the sea's named loot tables and the
-    /// trade captains' command-weapon drawings (SeaWorld.CaptainDrawing: IDName_XDJ001009-1048).</summary>
+    /// <summary>Articles a player can get without a shop: quest rewards, monster loot tables, the sea's named loot tables, the finds of
+    /// the open overland expeditions and the trade captains' command-weapon drawings (SeaWorld.CaptainDrawing: IDName_XDJ001009-1048).</summary>
     public static HashSet<string> ObtainableElsewhere(EmulatorSettings settings)
     {
         var set = new HashSet<string>(StringComparer.Ordinal);
@@ -301,6 +299,7 @@ public sealed class RecipeBook
             foreach (LootDrop drop in table) set.Add(drop.Item);
         foreach (List<SeaLootDrop> table in SeaContent.Load(settings).Loot.Values)
             foreach (SeaLootDrop drop in table) set.Add(drop.Item);
+        foreach (OverlandTrip trip in OverlandBook.For(settings).Trips.Where(t => t.Open)) set.UnionWith(trip.Finds());
         for (int n = 1009; n <= 1048; n++) set.Add($"IDName_XDJ00{n}");
         return set;
     }
@@ -313,6 +312,11 @@ public sealed class RecipeBook
         {
             if (_current != null) return _current;
             _current = Read(settings.Resolve("data\\game\\recipes.json"), Path.Combine(GeneratedContent.Folder(settings), "recipes.json"));
+            _current = _current.With(ReadHand(settings.Resolve("data\\game\\overland-recipes.json")).All);
+            // each city of the expeditions brings its own file
+            string cities = settings.Resolve(Path.Combine("data", "game", "overland", "recipes"));
+            if (Directory.Exists(cities))
+                foreach (string file in Directory.GetFiles(cities, "*.json").Order(StringComparer.Ordinal)) _current = _current.With(ReadHand(file).All);
             Dictionary<string, int> decided = GeneratedContent.DecidedPictures(settings);
             foreach (var recipe in _current.All)
                 if (decided.TryGetValue(recipe.Name, out int photo)) recipe.Photo = photo;
@@ -363,6 +367,24 @@ public sealed class RecipeBook
             return hand;
         }
     }
+
+    /// <summary>The recipes the overland expeditions bring home (data/game/overland-recipes.json), laid over the others. Their
+    /// drawings are found on the road only: no shop, no quest and no chance find of the population has them.</summary>
+    private RecipeBook With(IReadOnlyList<RecipeDefinition> road)
+    {
+        var added = road.Where(recipe => !ByName.ContainsKey(recipe.Name)).ToList();
+        if (added.Count == 0) return this;
+        var book = new RecipeBook([.. All, .. added], Rules) { DrawingBases = DrawingBases, DrawingSources = DrawingSources, DrawingDrops = DrawingDrops };
+        book.SetFamilies(Families.ToDictionary(family => family.Key, family => family.Value));
+        foreach (RecipeDefinition recipe in added.Where(recipe => recipe.Drawing.Length > 0))
+        {
+            book.DrawingBases[recipe.Drawing] = recipe.Name;
+            book._fromTheRoad.Add(recipe.Drawing);
+        }
+        return book;
+    }
+
+    private readonly HashSet<string> _fromTheRoad = new(StringComparer.Ordinal);
 
     private static RecipeBook ReadHand(string path)
     {

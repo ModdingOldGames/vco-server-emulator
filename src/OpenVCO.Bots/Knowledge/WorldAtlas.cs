@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using OpenVCO.Bots.Util;
 using OpenVCO.Formats.Misc;
+using OpenVCO.Formats.Scenes;
 
 namespace OpenVCO.Bots.Knowledge
 {
@@ -213,6 +214,9 @@ namespace OpenVCO.Bots.Knowledge
     {
         public string Place { get; set; } = "";
         public List<int> Groups { get; } = new List<int>();
+        /// <summary>The port's own scenes where it shares its group with others (New World), else empty.</summary>
+        public List<int> Scenes { get; } = new List<int>();
+        public bool Is(int port) => Scenes.Count > 0 ? Scenes.Contains(port) : Groups.Contains(port);
         /// <summary>World map the position is on (1000001 west: Europe, Africa, Atlantic; 1000003 east: Asia, Pacific). On the
         /// west map +X is west and -Z is north (London lies at larger X and smaller Z than Athens).</summary>
         public int Map { get; set; }
@@ -283,6 +287,8 @@ namespace OpenVCO.Bots.Knowledge
             if (!Directory.Exists(generated)) generated = Path.Combine(dataFolder, "generated");
             atlas.LoadScenes(Path.Combine(generated, "scenes.json"));
             atlas.LoadLinks(Path.Combine(dataFolder, "scenelinks.json"), Path.Combine(generated, "scenelinks.json"));
+            atlas.LoadRooms(Path.Combine(dataFolder, "rooms"));
+            atlas.LoadFloors(Path.Combine(dataFolder, "instances.json"));
             atlas.LoadNpcs(Path.Combine(dataFolder, "npcs.json"), Path.Combine(generated, "npcs.json"));
             atlas.LoadBoards(Path.Combine(dataFolder, "bounty-boards.json"));
             atlas.LoadNpcNames(Path.Combine(dataFolder, NpcNameTable.FileName));
@@ -326,6 +332,8 @@ namespace OpenVCO.Bots.Knowledge
         public static SceneKind GuessKind(int scene)
         {
             if (scene / 1000 == 1000) return SceneKind.Ocean;
+            // the rooms of our own are numbered one after the other: 1990003 is a house, no sea
+            if (RoomFile.IsRoom(scene)) return SceneKind.Interior;
             switch (scene % 1000)
             {
                 case 1: return SceneKind.City;
@@ -400,8 +408,15 @@ namespace OpenVCO.Bots.Knowledge
 
         public string NameOf(int scene) => Scenes.TryGetValue(scene, out AtlasScene? info) && info.Name.Length > 0 ? info.Name : scene.ToString();
 
-        /// <summary>The port/place group of a scene (Athens = 1024).</summary>
-        public static int PortOf(int scene) => scene / 1000;
+        /// <summary>The scene group the six New World ports share: each scene of it is a port of its own.</summary>
+        public const int NewWorldGroup = 1603;
+
+        /// <summary>The port of a scene: its scene group (Athens = 1024), in the New World the scene itself (Seward = 1603001).</summary>
+        /// A room of our own belongs to the port its door is in (the Astrolabe Society's house: Lisbon).
+        public static int PortOf(int scene) => scene / 1000 == NewWorldGroup ? scene
+            : RoomFile.IsRoom(scene) && RoomDoors.TryGetValue(scene, out int door) ? PortOf(door) : scene / 1000;
+
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<int, int> RoomDoors = new System.Collections.Concurrent.ConcurrentDictionary<int, int>();
 
         public IEnumerable<AtlasNpc> NpcsIn(int scene) => Npcs.Where(npc => npc.Scene == scene);
 
@@ -435,6 +450,7 @@ namespace OpenVCO.Bots.Knowledge
                     if (link.TargetScene <= 0 || seen.Contains(link.TargetScene)) continue;
                     if (!allowSea && (link.Sail || IsSeaKind(KindOf(link.TargetScene)))) continue;
                     if (avoid != null && avoid(link.TargetScene)) continue;
+                    if (ClosedFloor(scene, link.TargetScene, to)) continue;
                     seen.Add(link.TargetScene);
                     previous[link.TargetScene] = link;
                     if (link.TargetScene == to) return Build(from, to, previous);
@@ -442,6 +458,30 @@ namespace OpenVCO.Bots.Knowledge
                 }
             }
             return null;
+        }
+
+        /// <summary>A team instance is entered on its first floor and never crossed to somewhere else: its other gates let nobody in, and
+        /// deeper floors are no way out (Cruz to the Rain Forest Relic led through Grave City).</summary>
+        private bool ClosedFloor(int scene, int target, int to)
+        {
+            if (!_floors.TryGetValue(target, out var floor) || floor.Index == 0) return false;
+            if (!_floors.TryGetValue(scene, out var here) || here.Instance != floor.Instance) return true;
+            return floor.Index > here.Index && !(_floors.TryGetValue(to, out var goal) && goal.Instance == floor.Instance);
+        }
+
+        private readonly Dictionary<int, (string Instance, int Index)> _floors = new Dictionary<int, (string Instance, int Index)>();
+
+        private void LoadFloors(string path)
+        {
+            if (!File.Exists(path)) return;
+            foreach (object? item in Items(Read(path), "Instances"))
+            {
+                // the shared floors are open dungeons too, and where every floor has its own door outside (Hurricane Island) that is the way
+                if (!(item is Dictionary<string, object?> instance) || instance.Bool("SharedFloors")) continue;
+                List<int> floors = MiniJson.AsList(instance.Get("Floors")).OfType<double>().Select(scene => (int)scene).ToList();
+                if (!Links.Any(link => floors.Contains(link.Scene) && floors.Contains(link.TargetScene))) continue;
+                for (int i = 0; i < floors.Count; i++) _floors[floors[i]] = (instance.Str("Key"), i);
+            }
         }
 
         private static List<RouteStep> Build(int from, int to, Dictionary<int, AtlasLink> previous)
@@ -580,6 +620,55 @@ namespace OpenVCO.Bots.Knowledge
                 if (hand.Any(h => h.Scene == link.Scene && Distance(h.X, h.Z, link.X, link.Z) <= SameLinkSpot)) continue;
                 Links.Add(link);
                 ids.Add(link.Id);
+            }
+        }
+
+        /// <summary>First id of the doors and exits of rooms (server RoomCatalog.FirstLink).</summary>
+        public const int FirstRoomLink = 880000;
+
+        /// <summary>
+        /// The doors and exits of the rooms of our own (data/game/rooms), numbered as the server numbers them (RoomCatalog.AddLinks:
+        /// by room, the door before the exits). Without them no way led to the people of a company's house.
+        /// </summary>
+        private void LoadRooms(string folder)
+        {
+            string list = Path.Combine(folder, "rooms.json");
+            if (!File.Exists(list)) return;
+            var files = new Dictionary<int, RoomFile>();
+            foreach (string path in Directory.GetFiles(folder, "*" + RoomFile.Extension, SearchOption.AllDirectories))
+                try { RoomFile file = RoomFile.Parse(File.ReadAllLines(path)); files[file.Room] = file; }
+                catch (Exception e) when (e is FormatException || e is IOException || e is UnauthorizedAccessException) { Problems.Add(path + ": " + e.Message); }
+            var entries = new SortedDictionary<int, Dictionary<string, object?>>();
+            foreach (object? item in Items(Read(list), "Rooms"))
+                if (item is Dictionary<string, object?> entry && !entries.ContainsKey(entry.Int("Room"))) entries[entry.Int("Room")] = entry;
+            int id = FirstRoomLink;
+            foreach (KeyValuePair<int, Dictionary<string, object?>> pair in entries)
+            {
+                if (!files.TryGetValue(pair.Key, out RoomFile? room) || room.IsCamp) continue;
+                var door = pair.Value.Get("Door") as Dictionary<string, object?>;
+                var way = pair.Value.Get("Outside") as Dictionary<string, object?> ?? door;
+                var exits = pair.Value.Get("Exits") as Dictionary<string, object?>;
+                if (door != null)
+                {
+                    AtlasLink link = ToLink(door);
+                    link.Id = id++;
+                    link.TargetScene = pair.Key;
+                    if (room.Place("entrance") is { } entrance) (link.TargetX, link.TargetZ) = (entrance.X, entrance.Z);
+                    if (link.Name.Length == 0) link.Name = pair.Value.Str("Name");
+                    Links.Add(link);
+                    RoomDoors[pair.Key] = link.Scene;
+                }
+                foreach (RoomPlace exit in room.Places.Where(p => p.IsExit))
+                {
+                    var to = exits?.Get(exit.Name) as Dictionary<string, object?> ?? way;
+                    var link = new AtlasLink { Id = id++, Scene = pair.Key, Name = "Exit", X = exit.X, Z = exit.Z, Radius = exit.Radius };
+                    if (to == null) continue;
+                    link.TargetScene = to.Int("Scene");
+                    link.TargetX = (float)to.Num("X");
+                    link.TargetZ = (float)to.Num("Z");
+                    Links.Add(link);
+                }
+                if (!Scenes.ContainsKey(pair.Key)) Scenes[pair.Key] = new AtlasScene { Id = pair.Key, Name = pair.Value.Str("Name"), Kind = SceneKind.Interior };
             }
         }
 
@@ -892,6 +981,7 @@ namespace OpenVCO.Bots.Knowledge
                 if (!(item is Dictionary<string, object?> p)) continue;
                 var market = new AtlasMarket { Place = p.Str("Place"), Map = p.Int("Map"), X = (float)p.Num("X"), Z = (float)p.Num("Z") };
                 foreach (object? g in MiniJson.AsList(p.Get("Groups"))) if (g is double d) market.Groups.Add((int)d);
+                foreach (object? s in MiniJson.AsList(p.Get("Scenes"))) if (s is double d) market.Scenes.Add((int)d);
                 if (p.Get("Produces") is Dictionary<string, object?> produces)
                     foreach (KeyValuePair<string, object?> good in produces)
                         if (good.Value is double price) market.Produces[good.Key] = (int)price;
@@ -900,7 +990,7 @@ namespace OpenVCO.Bots.Knowledge
         }
 
         /// <summary>The market of a port group (Athens = 1024), null when the port has no trader.</summary>
-        public AtlasMarket? MarketOf(int port) => Markets.FirstOrDefault(m => m.Groups.Contains(port));
+        public AtlasMarket? MarketOf(int port) => Markets.FirstOrDefault(m => m.Is(port));
 
         /// <summary>Every item key with this display name (several articles share a name: the namelist repeats them).</summary>
         public IReadOnlyList<string> KeysNamed(string shown)

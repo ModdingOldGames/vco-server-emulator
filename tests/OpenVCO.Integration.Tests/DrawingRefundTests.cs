@@ -211,7 +211,7 @@ public sealed class DrawingRefundTests(ServerFixture fixture, ITestOutputHelper 
         }
         var (client, said) = await JoinAsync(account);
         using (client)
-            Assert.True(await client.PumpUntilAsync(() => { lock (said) return said.Any(n => n.Contains("(3)", StringComparison.Ordinal) && n.Contains("83287", StringComparison.Ordinal)) && said.Any(n => n.Contains("(7 drawings)", StringComparison.Ordinal)); }, TimeSpan.FromSeconds(10)));
+            Assert.True(await client.PumpUntilAsync(() => { lock (said) return said.Any(n => n.Contains("(3)", StringComparison.Ordinal) && n.Contains("83,287", StringComparison.Ordinal)) && said.Any(n => n.Contains("(7 drawings)", StringComparison.Ordinal)); }, TimeSpan.FromSeconds(10)));
         await LeftAsync(account);
         lock (context.World.Sync) Assert.Equal((0, 0), (context.Accounts.FindCharacter(account)!.RefundedPieces, context.Accounts.FindCharacter(account)!.KeptDrawings));
     }

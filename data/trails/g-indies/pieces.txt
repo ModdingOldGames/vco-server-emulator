@@ -1,0 +1,22 @@
+# Region G, India and the islands: plants cut out of the scenes of the 0.70 client (named, never copied).
+# The broad trees come from the coast of Bombay and are very light (4 to 40 triangles), so a wood of them costs nothing.
+piece mango       scene/048/999/tree.gm -429.58 43 52         13.97 19.9 13.7   folders=SCENE/048/999;SCENE/048/001;SCENE trunk=0.6 sink=0.5
+piece mango-low   scene/048/999/tree.gm -381.27 35.82 103.96  13.72 13.16 13.79 folders=SCENE/048/999;SCENE/048/001;SCENE trunk=0.5 sink=0.4
+piece mango-pair  scene/048/999/tree.gm -371.84 39.69 174.44  12.68 17.32 10.14 folders=SCENE/048/999;SCENE/048/001;SCENE trunk=0.5 sink=0.5
+piece thorn       scene/048/999/tree.gm -429.55 41.26 107.91  12.16 13.72 11.31 folders=SCENE/048/999;SCENE/048/001;SCENE trunk=0.3 sink=0.4
+piece scrub       scene/048/999/tree.gm -380.98 36.01 102     10.07 9.83 13.38  folders=SCENE/048/999;SCENE/048/001;SCENE trunk=0.3 sink=0.4
+piece toddy-palm  scene/048/002/tree.gm 22.1 13.4 109.83      11.01 19.78 13.97 folders=SCENE/048/002;SCENE/048/001;SCENE trunk=0.4 sink=0.3
+piece bamboo      scene/048/002/tree.gm -60.49 17.15 90.29    8.27 10.23 13.22  folders=SCENE/048/002;SCENE/048/001;SCENE trunk=0.8 sink=0.2
+piece cycad       scene/048/002/tree.gm -29.15 11.88 98.95    4.65 3.16 4.67    folders=SCENE/048/002;SCENE/048/001;SCENE sink=0.1
+piece palm        scene/038/002/tree.gm 39.96 9.7 45.33     15.92 20.86 17.04  folders=SCENE/038/002;SCENE/038/001;SCENE trunk=0.5 sink=0.3
+piece palm-low    scene/038/002/tree.gm 11.6 5.71 97.93     5.22 9.97 4.91     folders=SCENE/038/002;SCENE/038/001;SCENE trunk=0.3 sink=0.2
+piece greenbush   scene/038/002/tree.gm -31.61 3.44 93.05   1.87 2.08 1.82     folders=SCENE/038/002;SCENE/038/001;SCENE sink=0.05
+piece tuft        scene/038/002/small.gm -41.41 2.68 71.26  0.78 0.43 0.7      folders=SCENE/038/002;SCENE/038/001;SCENE trunk=0.01 sink=0.02
+piece jungle      scene/041/999/tree.gm -2.92 34.29 -24.32    22.78 43.03 22.84  folders=SCENE/041/999;SCENE/041/001;SCENE trunk=0.9 sink=0.5
+piece jungle-low  scene/040/999/tree.gm 44.4 14.6 -37.75      23.84 27.4 22.06   folders=SCENE/040/999;SCENE/040/001;SCENE trunk=0.8 sink=0.4
+piece shade-tree  scene/039/002/tree.gm 39.22 14.78 13.72     23.72 23.66 23.04  folders=SCENE/039/002;SCENE/039/001;SCENE trunk=1.0 sink=0.3
+piece banana      scene/039/002/tree.gm -62.45 7.97 27.87     4.24 4.35 4.09     folders=SCENE/039/002;SCENE/039/001;SCENE trunk=0.2 sink=0.1
+piece fan-palm    scene/039/002/tree.gm -32.93 5.73 24.75     2.53 1.65 3.67     folders=SCENE/039/002;SCENE/039/001;SCENE trunk=0.05 sink=0.05
+piece thicket-low scene/039/002/tree.gm -42.09 5.92 -63.35    5.8 3.66 5.99      folders=SCENE/039/002;SCENE/039/001;SCENE sink=0.1
+piece crown       scene/012/999/tree.gm 114.4 17.2 169.53     17.37 8.6 17.37    folders=SCENE/012/999;SCENE/012/001;SCENE trunk=0.01 sink=0
+piece palm-pair   scene/038/002/tree.gm 46.89 7.7 60.33     11.3 15.26 13.63   folders=SCENE/038/002;SCENE/038/001;SCENE trunk=0.4 sink=0.3

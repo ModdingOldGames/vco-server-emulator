@@ -135,7 +135,7 @@ public sealed class BoatRaceDirectory
         if (own + points > MaxPointsPerRace) return $"You can support with {MaxPointsPerRace - own} more points in this race.";
         int chips = Math.Min(points, session.OwnedAnywhereOf(ChipItem));
         long silver = (long)(points - chips) * SilverPerPoint;
-        if (session.Money < silver) return $"{points} points cost {silver} silver coins ({SilverPerPoint} a point).";
+        if (session.Money < silver) return $"{points} points cost {silver:N0} silver coins ({SilverPerPoint} a point).";
         if (chips > 0) session.TakeOwnedAnywhere(ChipItem, chips);
         if (silver > 0) session.SetMoney(session.Money - silver);
         Bet? bet = Bets.FirstOrDefault(b => b.Lane == lane && b.Player.Equals(session.Name, StringComparison.OrdinalIgnoreCase));
@@ -145,7 +145,7 @@ public sealed class BoatRaceDirectory
         session.Save();
         Log.Info("BoatRace", $"{session.Name} supports boat {lane + 1} with {points} points (race {Race})");
         foreach (ClientSession watcher in _watchers.Where(w => w.InWorld).ToList()) SendFunds(watcher);
-        return $"You support {Boats[lane].Name} (sea-route {lane + 1}) with {points} points" + (silver > 0 ? $" ({silver} silver coins)." : ".");
+        return $"You support {Boats[lane].Name} (sea-route {lane + 1}) with {points} points" + (silver > 0 ? $" ({silver:N0} silver coins)." : ".");
     }
 
     // ---------------------------------------------------------------- schedule
@@ -228,10 +228,11 @@ public sealed class BoatRaceDirectory
             var record = online?.Character ?? _context.Accounts.FindCharacter(bet.Player);
             if (record == null) continue;
             record.BoatRaceWinnings += silver;
+            Data.AchievementMeasures.Count(record, "race");
             if (online != null)
             {
                 online.SetMoney(online.Money + silver);
-                online.SystemMessage($"{won.Name} wins the boat race! Your {bet.Points} points return {silver} silver coins.", SystemMessageKind.System);
+                online.SystemMessage($"{won.Name} wins the boat race! Your {bet.Points} points return {silver:N0} silver coins.", SystemMessageKind.System);
                 online.Save();
             }
             else record.Bank = (int)Math.Min(int.MaxValue, (long)record.Bank + silver);
@@ -321,7 +322,7 @@ public sealed class BoatRaceDirectory
         string boats = string.Join(", ", Boats.Select(b => $"{b.Lane}) {b.Name} x{Number(b.Odds)}"));
         return State switch
         {
-            Phase.Betting => $"Boat race {Race}: support a boat in the next {SecondsLeft} s (csGuessWinShip <sea-route 0-7> <points, {PointStep}s; {SilverPerPoint} silver a point>): {boats}.",
+            Phase.Betting => $"Boat race {Race}: support a boat in the next {SecondsLeft} s (csGuessWinShip <sea-route 0-7> <points, {PointStep}s; {SilverPerPoint:N0} silver a point>): {boats}.",
             Phase.Racing => $"Boat race {Race} is on: " + string.Join(", ", Boats.OrderByDescending(b => b.Position).Select(b => $"{b.Name} {(int)b.Position}/{Course}")),
             _ => $"Boat race {Race}: {Boats[Winner].Name} won. The next race opens in {SecondsLeft} s.",
         };

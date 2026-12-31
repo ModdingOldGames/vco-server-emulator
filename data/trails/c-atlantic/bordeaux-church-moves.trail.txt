@@ -1,0 +1,87 @@
+# Bordeaux 6, The Church Moves Again: what the sand has left of a church, a swept step, and the last cart
+use ../pieces.txt
+use pieces.txt
+trail 1992106 bordeaux-church-moves
+title The Church and the Sand
+size 52 52
+seed 6229
+climate biscay
+hour 7.6
+haze 0.3
+music 1010_1.ogg
+sound SE4052 -20 16 60
+sound SE4055 6 8 40
+hills 0.4 12
+hump -9 22 24 6.2
+hump -26 6 20 5
+hump 17 24 16 3
+level 0 3 6 soft=4
+far 6
+layer sand SCENE/assd004.bmp metres=6
+layer ripple SCENE/ays004.bmp metres=3.5 patch=11,0.45
+layer turf SCENE/mahs027.bmp metres=5 patch=9,0.16
+layer path SCENE/assd004.bmp metres=4
+layer yard SCENE/JQ005.bmp metres=3
+spot yard 2 2 6
+path 3 : 8 -38 | 6 -21 | 3 -10 | 0 -3 | 0 3
+set step 0 4.8 turn=0
+  box SCENE/JQ009.bmp 0 -0.14 0 2.4 0.34 0.8 rough=0.02 metres=2 block=no
+  box SCENE/JQ009.bmp 0 0.19 0.02 0.95 0.025 0.6 metres=2 tint=1.25,1.22,1.15 block=no
+  relief SCENE/JQ009.bmp 0.78 -0.12 -0.42 0.5 0.3 thick=0.05 turn=180 metres=2 words=I_I at=-0.09,0.2 high=0.12 : 0 0.01 0.01 0.01 0.01 0.01 0.1
+end
+set church -6.6 10.6 turn=150
+  arch SCENE/024/001/kxj030.bmp SCENE/assd004.bmp 0 -1.5 0 1.9 2.7 0.7 stones=0.4 tint=1.5,1.45,1.32
+  box SCENE/024/001/kxj030.bmp -1.9 -1 0 1.6 2.6 0.8 metres=3 rough=0.1 tint=1.5,1.45,1.32
+  box SCENE/024/001/kxj030.bmp 1.8 -1 0 1.4 2.1 0.8 metres=3 rough=0.12 tint=1.5,1.45,1.32
+  box SCENE/024/001/kxj030.bmp 3.6 -1 -0.3 0.9 1.5 0.7 metres=3 rough=0.14 tint=1.5,1.45,1.32
+  box SCENE/024/001/kxj030.bmp -3.4 -1 -1.6 0.8 1.9 2.6 metres=3 rough=0.12 tint=1.5,1.45,1.32
+end
+set outline 0 8 turn=0
+  box SCENE/024/001/kxj030.bmp -2.6 -0.35 -2.4 0.9 0.5 0.7 rough=0.08 metres=2.5 turn=0 tint=1.5,1.45,1.32
+  box SCENE/024/001/kxj030.bmp 2.7 -0.35 -2.5 0.9 0.5 0.7 rough=0.08 metres=2.5 turn=3 tint=1.5,1.45,1.32
+  box SCENE/024/001/kxj030.bmp -2.8 -0.35 0.3 0.5 0.5 1.3 rough=0.08 metres=2.5 turn=6 tint=1.5,1.45,1.32
+  box SCENE/024/001/kxj030.bmp 2.9 -0.35 0.9 0.5 0.5 1.5 rough=0.08 metres=2.5 turn=9 tint=1.5,1.45,1.32
+  box SCENE/024/001/kxj030.bmp -1.2 -0.35 3.6 1.7 0.5 0.5 rough=0.08 metres=2.5 turn=12 tint=1.5,1.45,1.32
+  box SCENE/024/001/kxj030.bmp 1.6 -0.35 3.9 1.2 0.5 0.5 rough=0.08 metres=2.5 turn=15 tint=1.5,1.45,1.32
+end
+set cart 5.6 3.4 turn=-35
+  lathe SCENE/wood_c0.bmp -0.95 -0.02 0 sides=18 lie=yes turn=90 metres=1 tint=0.45,0.54,0.58 block=no : 0.62 0 | 0.62 0.09 | 0.5 0.09 | 0.5 0 | 0.62 0
+  lathe SCENE/wood_c0.bmp -0.98 0.46 0 sides=10 lie=yes turn=90 metres=1 tint=0.45,0.54,0.58 block=no : 0 0 | 0.13 0 | 0.13 0.18 | 0 0.18
+  box SCENE/wood_c0.bmp -0.905 0.05 0 0.05 1.1 0.07 lean=0 tint=0.45,0.54,0.58 block=no
+  box SCENE/wood_c0.bmp -0.905 0.211 -0.389 0.05 1.1 0.07 lean=45 tint=0.45,0.54,0.58 block=no
+  box SCENE/wood_c0.bmp -0.905 0.6 -0.55 0.05 1.1 0.07 lean=90 tint=0.45,0.54,0.58 block=no
+  box SCENE/wood_c0.bmp -0.905 0.989 -0.389 0.05 1.1 0.07 lean=135 tint=0.45,0.54,0.58 block=no
+  lathe SCENE/wood_c0.bmp 0.86 -0.02 0 sides=18 lie=yes turn=90 metres=1 tint=0.45,0.54,0.58 block=no : 0.62 0 | 0.62 0.09 | 0.5 0.09 | 0.5 0 | 0.62 0
+  lathe SCENE/wood_c0.bmp 0.83 0.46 0 sides=10 lie=yes turn=90 metres=1 tint=0.45,0.54,0.58 block=no : 0 0 | 0.13 0 | 0.13 0.18 | 0 0.18
+  box SCENE/wood_c0.bmp 0.905 0.05 0 0.05 1.1 0.07 lean=0 tint=0.45,0.54,0.58 block=no
+  box SCENE/wood_c0.bmp 0.905 0.211 -0.389 0.05 1.1 0.07 lean=45 tint=0.45,0.54,0.58 block=no
+  box SCENE/wood_c0.bmp 0.905 0.6 -0.55 0.05 1.1 0.07 lean=90 tint=0.45,0.54,0.58 block=no
+  box SCENE/wood_c0.bmp 0.905 0.989 -0.389 0.05 1.1 0.07 lean=135 tint=0.45,0.54,0.58 block=no
+  box SCENE/wood_c0.bmp 0 0.72 0 1.5 0.1 2.9 tint=0.55,0.66,0.7
+  box SCENE/wood_c0.bmp -0.72 0.8 0 0.06 0.28 2.8 tint=0.6,0.72,0.76 block=no
+  box SCENE/wood_c0.bmp 0.72 0.8 0 0.06 0.28 2.8 tint=0.6,0.72,0.76 block=no
+  box SCENE/wood_c0.bmp -0.5 0.74 1.4 0.08 2 0.08 lean=97 tint=0.55,0.66,0.7 block=no
+  box SCENE/wood_c0.bmp 0.5 0.74 1.4 0.08 2 0.08 lean=97 tint=0.55,0.66,0.7 block=no
+  box SCENE/JQ009.bmp -0.02 0.82 -0.95 0.95 0.42 0.6 rough=0.03 metres=2 turn=-5 block=no
+  box SCENE/JQ009.bmp 0.05 0.82 -0.2 0.95 0.42 0.6 rough=0.03 metres=2 turn=1 block=no
+  box SCENE/JQ009.bmp -0.05 0.82 0.6 0.95 0.42 0.6 rough=0.03 metres=2 turn=7 block=no
+end
+set stones 3.4 7.4 turn=20
+  box SCENE/JQ009.bmp 0 -0.05 0 0.9 0.42 0.55 rough=0.03 metres=2
+  box SCENE/JQ009.bmp 0.1 0.37 0.03 0.8 0.4 0.5 rough=0.03 metres=2 turn=14
+  box SCENE/JQ009.bmp 1.2 -0.05 0.2 0.8 0.42 0.6 rough=0.03 metres=2 turn=-20
+end
+prop 4000254 -8.6 2.6 turn=170
+prop 4000254 -9.9 4 turn=160 up=-0.45
+prop 4000254 -7.2 0.6 turn=185 up=-0.2
+scatter pine,pine-tall 5 0 0 30 beyond=17 keep=5 apart=6 size=0.45,0.7
+scatter pine,pine-tall,pine-broad 22 14 -14 50 beyond=27 keep=4 apart=5 steep=0.9 size=0.5,0.9
+scatter broom,shrub 18 0 0 30 beyond=11 keep=3 apart=2.4 size=0.4,0.8
+scatter 4000553,4000549 34 0 0 26 beyond=7 keep=2.5 apart=1 size=0.4,0.8 block=no
+grass 4 1.7 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,ripple,yard patch=4,0.4 tint=1.1,1.0,0.66
+place entrance 6 -21 -12
+place packmaster 0.6 -12 40
+place tauzin 2.4 3 200
+place ysabe -1.2 3.4 160
+thing step 0.2 3.9 1.1 kind=look
+thing arch -5.6 8 1.5 kind=look

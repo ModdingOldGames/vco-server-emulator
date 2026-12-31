@@ -16,6 +16,7 @@ public static class GameTables
         new("Index", PropertyType.U16),
         new("Kind", PropertyType.U32),
         new("Name", PropertyType.String),
+        new("Photo", PropertyType.U32), // ours: the picture of an article none is left of (0 for a skill or a command)
     ]);
 
     public static readonly TableDefinition Friends = new(29, "Friends",

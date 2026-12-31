@@ -1,0 +1,55 @@
+[
+  {
+    "Name": "OVR14412",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 191702,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 8,
+    "Ingredients": [
+      {
+        "Name": "OVR14410",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003435",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR14405",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): chocolate for people of Cruz"
+  },
+  {
+    "Name": "OVR14413",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 191702,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 8,
+    "Ingredients": [
+      {
+        "Name": "OVR14411",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003472",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003434",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR14406",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): red almonds of Cruz"
+  }
+]

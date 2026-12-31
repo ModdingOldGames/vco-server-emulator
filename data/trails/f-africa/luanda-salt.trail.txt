@@ -1,0 +1,111 @@
+use ../pieces.txt
+use pieces.txt
+trail 1993812 luanda-salt
+title The Hut in the Rain
+size 48 48
+seed 8112
+climate senegal
+hour 18
+haze 0.62
+music 1013_1.ogg
+sound SE4055 0 6 70
+state boat right|over
+tint 0.92,0.96,1.05
+# evening under heavy cloud: one long hut by the road, its door wide open; inside bars of white salt lie bedded in grass by a small light; behind it an old dugout; puddles everywhere
+hills 0.4 12
+far 9
+level 0 5 10 soft=5
+layer dry SCENE/sea/sqz013.bmp metres=9
+layer leaf SCENE/003/001/ssaqqq112.bmp metres=8 patch=9,0.45
+layer earth SCENE/dlbl011.bmp metres=6 patch=9,0.35
+layer path SCENE/di01.bmp metres=4
+spot earth 0 3.4 7 share=1
+path 3.2 : -7 -32 | -5 -19 | -2 -8 | 0 0 | 6 2 | 16 1 | 34 -3
+set hut 0 6.6 turn=0
+  box SCENE/dd025.bmp 0 -0.2 2 8 2.5 0.2 metres=3 tint=1.0,0.85,0.7
+  box SCENE/dd025.bmp -3.9 -0.2 0 0.2 2.5 4 metres=3 tint=1.0,0.85,0.7
+  box SCENE/dd025.bmp -2.75 -0.2 -1.9 2.4 2.5 0.2 metres=3 tint=1.0,0.85,0.7
+  box SCENE/br018.bmp -1.5 -0.2 -1.92 0.12 2.4 0.24 tint=0.9,0.8,0.65
+  box SCENE/br018.bmp -4.2 -0.2 -3.05 0.11 2.3 0.11 tint=0.9,0.8,0.65
+  box SCENE/br018.bmp -2.1 -0.2 -3.05 0.11 2.3 0.11 tint=0.9,0.8,0.65
+  box SCENE/dd025.bmp 3.9 -0.2 0 0.2 2.5 4 metres=3 tint=1.0,0.85,0.7
+  box SCENE/dd025.bmp 2.75 -0.2 -1.9 2.4 2.5 0.2 metres=3 tint=1.0,0.85,0.7
+  box SCENE/br018.bmp 1.5 -0.2 -1.92 0.12 2.4 0.24 tint=0.9,0.8,0.65
+  box SCENE/br018.bmp 4.2 -0.2 -3.05 0.11 2.3 0.11 tint=0.9,0.8,0.65
+  box SCENE/br018.bmp 2.1 -0.2 -3.05 0.11 2.3 0.11 tint=0.9,0.8,0.65
+  box SCENE/dd025.bmp 0 2.0 -1.9 3.2 0.3 0.2 metres=3 tint=0.95,0.8,0.65 block=no
+  box SCENE/ays031.bmp 0 2.95 -1.72 9.4 0.24 3.9 lean=-20 metres=2.4 tint=0.8,0.72,0.56 block=no
+  box SCENE/ays031.bmp 0 2.95 1.55 9.4 0.24 3.6 lean=22 metres=2.4 tint=0.8,0.72,0.56 block=no
+  box SCENE/ays031.bmp 0 0 0.6 4.6 0.14 2.2 rough=0.05 metres=1.6 tint=1.3,1.1,0.7 block=no
+  box SCENE/assd004.bmp -1.5 0.14 0.6 0.44 0.22 1.1 rough=0.03 turn=-3 metres=1 tint=1.95,1.97,2.0 block=no
+  box SCENE/assd004.bmp -0.75 0.14 0.6 0.44 0.22 1.1 rough=0.03 turn=0 metres=1 tint=1.7,1.72,1.78 block=no
+  box SCENE/assd004.bmp 0 0.14 0.6 0.44 0.22 1.1 rough=0.03 turn=3 metres=1 tint=1.95,1.97,2.0 block=no
+  box SCENE/assd004.bmp 0.75 0.14 0.6 0.44 0.22 1.1 rough=0.03 turn=-3 metres=1 tint=1.95,1.97,2.0 block=no
+  box SCENE/assd004.bmp 1.5 0.14 0.6 0.44 0.22 1.1 rough=0.03 turn=0 metres=1 tint=1.95,1.97,2.0 block=no
+  box SCENE/assd004.bmp -1.13 0.38 0.6 0.44 0.22 1.1 rough=0.03 turn=3 metres=1 tint=1.7,1.72,1.78 block=no
+  box SCENE/assd004.bmp -0.38 0.38 0.6 0.44 0.22 1.1 rough=0.03 turn=-3 metres=1 tint=1.95,1.97,2.0 block=no
+  box SCENE/assd004.bmp 0.37 0.38 0.6 0.44 0.22 1.1 rough=0.03 turn=0 metres=1 tint=1.95,1.97,2.0 block=no
+  box SCENE/assd004.bmp 1.12 0.38 0.6 0.44 0.22 1.1 rough=0.03 turn=3 metres=1 tint=1.95,1.97,2.0 block=no
+  box SCENE/assd004.bmp -0.76 0.62 0.6 0.44 0.22 1.1 rough=0.03 turn=-3 metres=1 tint=1.7,1.72,1.78 block=no
+  box SCENE/assd004.bmp -0.01 0.62 0.6 0.44 0.22 1.1 rough=0.03 turn=0 metres=1 tint=1.95,1.97,2.0 block=no
+  box SCENE/assd004.bmp 0.74 0.62 0.6 0.44 0.22 1.1 rough=0.03 turn=3 metres=1 tint=1.95,1.97,2.0 block=no
+  box SCENE/assd006.bmp -1.5 0.13 0.35 0.47 0.25 0.09 tint=0.9,0.75,0.45 block=no
+  box SCENE/assd006.bmp -0.75 0.13 0.35 0.47 0.25 0.09 tint=0.9,0.75,0.45 block=no
+  box SCENE/assd006.bmp 0 0.13 0.35 0.47 0.25 0.09 tint=0.9,0.75,0.45 block=no
+  box SCENE/assd006.bmp 0.75 0.13 0.35 0.47 0.25 0.09 tint=0.9,0.75,0.45 block=no
+  box SCENE/assd006.bmp 1.5 0.13 0.35 0.47 0.25 0.09 tint=0.9,0.75,0.45 block=no
+  lathe SCENE/dd025.bmp 2.6 0.02 1 sides=9 metres=0.4 tint=1,0.6,0.4 block=no : 0.08 0 | 0.13 0.05 | 0 0.03
+  lamp flames 2.6 0.1 1 0.22 1
+  lamp fire 2.3 1.1 0.7 5 1.1
+  block 0 0.6 7 2.6 2
+end
+set puddles 0 0 turn=0
+  lathe SCENE/water.bmp -2.6 0.015 1.6 sides=13 metres=3 rough=0.0 tint=1.3,1.15,1.05 block=no : 0.7 0 | 0 0.006
+  lathe SCENE/water.bmp 1.4 0.015 0.6 sides=13 metres=3 rough=0.0 tint=1.3,1.15,1.05 block=no : 1 0 | 0 0.006
+  lathe SCENE/water.bmp 3.8 0.015 1.9 sides=13 metres=3 rough=0.0 tint=1.3,1.15,1.05 block=no : 0.6 0 | 0 0.006
+  lathe SCENE/water.bmp -4.6 0.015 -1.6 sides=13 metres=3 rough=0.0 tint=1.3,1.15,1.05 block=no : 0.9 0 | 0 0.006
+  lathe SCENE/water.bmp 0.4 0.015 -3.4 sides=13 metres=3 rough=0.0 tint=1.3,1.15,1.05 block=no : 0.6 0 | 0 0.006
+end
+set boatright 7.4 7.2 turn=25
+  box SCENE/br018.bmp -0.42 0 0 0.09 0.5 4.4 metres=2 tint=0.6,0.45,0.34 when=boat=right
+  box SCENE/br018.bmp 0.42 0 0 0.09 0.5 4.4 metres=2 tint=0.6,0.45,0.34 when=boat=right
+  box SCENE/br018.bmp 0 0 0 0.85 0.09 4.6 metres=2 tint=0.5,0.38,0.28 block=no when=boat=right
+  lathe SCENE/br018.bmp 0 -0.02 -2.2 sides=9 metres=1 tint=0.6,0.45,0.34 block=no when=boat=right : 0.42 0 | 0.46 0.5 | 0.36 0.5 | 0 0.1
+  lathe SCENE/br018.bmp 0 -0.02 2.2 sides=9 metres=1 tint=0.6,0.45,0.34 block=no when=boat=right : 0.42 0 | 0.46 0.5 | 0.36 0.5 | 0 0.1
+end
+set boatover -6.4 3.4 turn=60
+  rock SCENE/JQ015.bmp -0.4 -1.6 0.3 flat=0.9 turn=0 block=no when=boat=over
+  rock SCENE/JQ015.bmp 0.4 -1.6 0.3 flat=0.9 turn=50 block=no when=boat=over
+  rock SCENE/JQ015.bmp -0.4 1.6 0.3 flat=0.9 turn=100 block=no when=boat=over
+  rock SCENE/JQ015.bmp 0.4 1.6 0.3 flat=0.9 turn=150 block=no when=boat=over
+  lathe SCENE/br018.bmp 0 0.12 0 sides=12 lie=yes metres=2 tint=0.6,0.45,0.34 when=boat=over : 0 -2.6 | 0.35 -2.3 | 0.5 -1.4 | 0.52 1.4 | 0.35 2.3 | 0 2.6
+end
+set loads -3 5 turn=0
+  lathe SCENE/ays031.bmp -0.4 0 0 sides=10 rough=0.03 metres=0.9 tint=1.15,1.05,0.82 turn=100 lie=yes block=no : 0 -0.4 | 0.2 -0.4 | 0.27 -0.32 | 0.25 -0.18 | 0.28 0 | 0.25 0.18 | 0.27 0.32 | 0.2 0.4 | 0 0.4
+  lathe SCENE/assd006.bmp -0.58 0 0.03 sides=10 metres=0.2 tint=0.5,0.38,0.25 turn=100 lie=yes block=no : 0.23 -0.018 | 0.26 0 | 0.23 0.018
+  lathe SCENE/assd006.bmp -0.53 0 0.02 sides=10 metres=0.2 tint=0.5,0.38,0.25 turn=100 lie=yes block=no : 0.23 -0.018 | 0.26 0 | 0.23 0.018
+  lathe SCENE/assd006.bmp -0.22 0 -0.03 sides=10 metres=0.2 tint=0.5,0.38,0.25 turn=100 lie=yes block=no : 0.23 -0.018 | 0.26 0 | 0.23 0.018
+  lathe SCENE/assd006.bmp -0.17 0 -0.04 sides=10 metres=0.2 tint=0.5,0.38,0.25 turn=100 lie=yes block=no : 0.23 -0.018 | 0.26 0 | 0.23 0.018
+  lathe SCENE/assd004.bmp -0.79 0 0.07 sides=10 metres=0.3 tint=0.5,0.42,0.33 turn=100 lie=yes block=no : 0 -0.012 | 0.16 -0.012 | 0.16 0.012 | 0 0.012
+  lathe SCENE/assd004.bmp -0.01 0 -0.07 sides=10 metres=0.3 tint=0.5,0.42,0.33 turn=100 lie=yes block=no : 0 -0.012 | 0.16 -0.012 | 0.16 0.012 | 0 0.012
+  box SCENE/assd006.bmp -0.4 0.54 0 0.66 0.03 0.03 turn=10 metres=0.2 tint=0.5,0.38,0.25 block=no
+  lathe SCENE/assd006.bmp -0.4 0.55 0 sides=7 metres=0.2 tint=0.5,0.38,0.25 block=no : 0.045 0 | 0.055 0.03 | 0 0.06
+end
+prop banana -7.6 9.4 scale=0.85
+prop banana 10.6 11.4 scale=0.8
+prop shade-tree -13 6 scale=0.5
+prop jungle 12.6 -7 scale=0.46 turn=70 tint=0.7,0.82,0.66
+scatter jungle,jungle-low 12 0 0 36 beyond=14 keep=4 apart=6 size=0.34,0.52 tint=0.75,0.85,0.7
+scatter oil-palms 5 0 0 34 beyond=14 keep=4 apart=9 size=0.3,0.42
+scatter thicket-low 28 0 0 30 beyond=12 keep=2.6 apart=2.4 size=0.45,0.9
+scatter fan-palm 17 0 0 29 beyond=11 keep=2.2 apart=2 size=0.7,1.2
+scatter 4002484 7 0 0 28 beyond=12 keep=2.5 apart=3 size=0.9,1.4 block=no
+scatter tuft 28 0 0 28 beyond=10 keep=1.8 apart=1.4 size=1.2,2 tint=1,1,0.8 block=no
+place entrance -5.6 -19 12
+place packmaster -6.6 -8 45
+place nkanga 0 4.4 180
+place malemba -1.7 3.9 175
+place bumba 1.7 3.9 190
+thing salt 0 3 0.8 kind=look
+thing eaves -3.3 2.9 1 kind=look
+thing boat 5.9 5.2 1.1 kind=look

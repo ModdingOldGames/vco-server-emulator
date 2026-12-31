@@ -18,7 +18,7 @@ public sealed partial class ClientSession
     private BountyDirectory Bounties => BountyDirectory.Of(Context);
 
     /// <summary>Whether this session may see, strike or be struck by the monster (private bounty targets).</summary>
-    public bool MaySee(MonsterDefinition monster) => monster.Bounty == null || monster.Bounty.Sees(this);
+    public bool MaySee(MonsterDefinition monster) => (monster.OnlyCopy == 0 || monster.OnlyCopy == Copy) && (monster.Bounty == null || monster.Bounty.Sees(this));
 
     // ---------------------------------------------------------------- strength
 
@@ -198,8 +198,8 @@ public sealed partial class ClientSession
         SetMoney(Money + silver);
         if (sheet.Experience > 0) GainQuestExperience(sheet.Skill, sheet.Experience);
         SystemMessage(sheet.Kind == "craft"
-            ? $"Order filled: {ItemName(sheet.Item)} x {sheet.Amount}. You receive {silver} silver coins and {sheet.Experience} experience."
-            : $"Bounty paid: {sheet.Name}. You receive {silver} silver coins and {sheet.Experience} experience.", SystemMessageKind.Gain);
+            ? $"Order filled: {ItemName(sheet.Item)} x {sheet.Amount}. You receive {silver:N0} silver coins and {sheet.Experience} experience."
+            : $"Bounty paid: {sheet.Name}. You receive {silver:N0} silver coins and {sheet.Experience} experience.", SystemMessageKind.Gain);
         Bounties.Measure(this);
         Bounties.Fill(this, log, sheets, board.Scene, sheet.Slot);
         Save();
@@ -312,7 +312,7 @@ public sealed partial class ClientSession
             Description = craft ? string.Format(b.Story, b.Amount, item) : b.Story,
             Objective = ready ? $"Claim your reward at the board in {city}." : craft ? $"Bring {b.Amount} x {item} to the board in {city}. Bought ones count too."
                 : b.Kind == "sea" ? $"Sink the ship of {b.Name}." : $"Defeat {b.Name}.",
-            Reward = $"{b.Silver} silver coins, {b.Experience} experience in {Context.Data.NameOf(b.Skill)}", MinLevel = 0, Date = "",
+            Reward = $"{b.Silver:N0} silver coins, {b.Experience} experience in {Context.Data.NameOf(b.Skill)}", MinLevel = 0, Date = "",
             Steps = Array.Empty<string>(), Amount = craft ? Math.Min(b.Amount, Owned(b.Item)) : ready ? 1 : 0, Goal = craft ? b.Amount : 1, Ready = ready, Abandon = true,
             Hunts = craft || ready ? [] : new[] { new JournalHunt(b.Name, 0, 1, [new JournalSpot(b.Scene, b.X, b.Z)]) }, ReturnTo = boardId,
             Codex = "bounty-boards", CodexTitle = "Bounty boards",

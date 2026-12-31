@@ -196,7 +196,7 @@ public sealed partial class ClientSession
         IEnumerable<string> worn = (Character.Bags?.GetValueOrDefault(ViewId.Equipped)?.Values.Select(item => item.Name) ?? [])
             .Concat([Character.ShipRam, Character.ShipHook, Character.ShipThrower, Character.ShipNet?.Name ?? ""]);
         // a pair asks for a level in both weapon skills
-        if (level < Rule.Combat.OffHandSkillLevel && OffHandWeapon is { } pistol && (skill == Shooting || skill == FightingSkill()))
+        if (level < Rule.Combat.OffHandSkillLevel && OffHandWeapon is { } pistol && (skill == OffHandSkill || skill == FightingSkill()))
         {
             SystemMessage($"Take off the {Context.Data.NameOf(pistol.Name)} first: it needs {Context.Data.NameOf(skill)} Level {Rule.Combat.OffHandSkillLevel}.", SystemMessageKind.Prompt);
             return true;

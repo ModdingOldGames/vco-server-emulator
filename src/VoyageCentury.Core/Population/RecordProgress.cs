@@ -144,28 +144,30 @@ public sealed class RecordProgress
     public string FightSkill(CharacterRecord record)
     {
         if (record.Bags != null && record.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn))
-            foreach (ItemStack item in ClientSession.StatGear(worn))
-                if (ItemCatalog.Number(item.Name, "Kind") is >= 5 and <= 8 && ItemCatalog.Text(item.Name, "NeedSkill") is { Length: > 0 } skill)
-                    return skill;
+            if (ClientSession.MainWeapon(worn) is { } item && ItemCatalog.Number(item.Name, "Kind") is >= 5 and <= 8 && ItemCatalog.Text(item.Name, "NeedSkill") is { Length: > 0 } skill)
+                return skill;
         return new[] { "SKILL_SWORD", "SKILL_FALCHION", "SKILL_AXE", "SKILL_SHOT" }.Where(key => SkillLevel(record, key) > 0)
             .OrderByDescending(key => SkillLevel(record, key)).FirstOrDefault() ?? "SKILL_HAND";
     }
 
+    /// <summary>What a worn copy gives: the article's value and the copy's own points, as ClientSession.WornSum counts them.</summary>
+    private static int Worth(ItemStack item, string stat) => ItemCatalog.Number(item.Name, stat) + (item.Bonus?.GetValueOrDefault(stat) ?? 0);
+
     /// <summary>Attack of the worn weapon (0 bare-handed).</summary>
     public int WeaponAttack(CharacterRecord record)
         => record.Bags != null && record.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn)
-            ? ClientSession.StatGear(worn).Where(item => ItemCatalog.Number(item.Name, "Kind") is >= 5 and <= 8).Select(item => ItemCatalog.Number(item.Name, "AddAT")).DefaultIfEmpty(0).Max()
+            ? worn.Where(pair => pair.Key != ViewId.OffHandSlot && ItemCatalog.Number(pair.Value.Name, "Kind") is >= 5 and <= 8).Select(pair => Worth(pair.Value, "AddAT")).DefaultIfEmpty(0).Max()
             : 0;
 
     /// <summary>The worn articles' AddDF (ClientSession.ComputeStats' WornSum("AddDF")).</summary>
     public int WornDefence(CharacterRecord record)
         => record.Bags != null && record.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn)
-            ? ClientSession.StatGear(worn).Sum(item => ItemCatalog.Number(item.Name, "AddDF"))
+            ? ClientSession.StatGear(worn).Sum(item => Worth(item, "AddDF"))
             : 0;
 
     public string? WornWeapon(CharacterRecord record)
         => record.Bags != null && record.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn)
-            ? ClientSession.StatGear(worn).FirstOrDefault(item => ItemCatalog.Number(item.Name, "Kind") is >= 5 and <= 8)?.Name
+            ? worn.Where(pair => pair.Key != ViewId.OffHandSlot && ItemCatalog.Number(pair.Value.Name, "Kind") is >= 5 and <= 8).OrderBy(pair => pair.Key).FirstOrDefault().Value?.Name
             : null;
 
     /// <summary>Gear class of a wearable as ClientSession.MoveGear sorts it: 1 weapon hand (weapons and gathering tools),
@@ -182,7 +184,7 @@ public sealed class RecordProgress
     /// <summary>Defence (AddDF) of the worn article of a gear class, 0 when none is worn.</summary>
     public int WornDefence(CharacterRecord record, int gearClass)
         => record.Bags != null && record.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn)
-            ? worn.Values.Where(item => GearClass(item.Name) == gearClass).Select(item => ItemCatalog.Number(item.Name, "AddDF")).DefaultIfEmpty(0).Max()
+            ? worn.Values.Where(item => GearClass(item.Name) == gearClass).Select(item => Worth(item, "AddDF")).DefaultIfEmpty(0).Max()
             : 0;
 
     /// <summary>
@@ -199,7 +201,7 @@ public sealed class RecordProgress
         Dictionary<int, ItemStack> worn = record.Bags![ViewId.Equipped];
         int gear = GearClass(item);
         var removed = new List<string>();
-        // a pistol in the off hand stays beside a new blade it may be paired with
+        // what the off hand holds stays beside a new blade it may be paired with
         foreach (int slot in worn.Where(pair => gear != 0 && GearClass(pair.Value.Name) == gear && !(pair.Key == ViewId.OffHandSlot && MayHoldPair(record, item, pair.Value.Name)))
             .Select(pair => pair.Key).ToList())
         {
@@ -221,10 +223,10 @@ public sealed class RecordProgress
     /// <summary>These two may be worn as a pair, and the record has both skills at the level a pair asks for.</summary>
     public bool MayHoldPair(CharacterRecord record, string main, string off)
         => ClientSession.MayPair(main, off) && SkillLevel(record, ItemCatalog.Text(main, "NeedSkill")) >= _data.Rules.Combat.OffHandSkillLevel
-            && SkillLevel(record, "SKILL_SHOT") >= _data.Rules.Combat.OffHandSkillLevel;
+            && SkillLevel(record, ItemCatalog.Text(off, "NeedSkill")) >= _data.Rules.Combat.OffHandSkillLevel;
 
-    /// <summary>Puts a pistol into the off hand beside the worn sword or falchion, as ClientSession.MoveGear does for a player.
-    /// False when the two are no pair or a skill is too low; <paramref name="removed"/> is the pistol it replaces.</summary>
+    /// <summary>Puts a one-handed weapon into the off hand beside the worn one, as ClientSession.MoveGear does for a player.
+    /// False when the two are no pair or a skill is too low; <paramref name="removed"/> is what it replaces.</summary>
     public bool WearOffHand(CharacterRecord record, string item, ItemStack? copy, out string? removed)
     {
         removed = null;
@@ -349,7 +351,9 @@ public sealed class RecordProgress
         if (record.Warehouse.Values.FirstOrDefault(s => s.Name == stack.Name && s.Found == stack.Found) is { } same) same.Amount += stack.Amount;
         else
         {
-            int free = Enumerable.Range(1, _data.Rules.Economy.WarehouseSlots).FirstOrDefault(slot => !record.Warehouse.ContainsKey(slot));
+            int Free() => Enumerable.Range(1, WarehouseSpace.Slots(record, _data.Rules.Economy)).FirstOrDefault(slot => !record.Warehouse.ContainsKey(slot));
+            int free = Free();
+            if (free == 0 && WarehouseSpace.BotBuys(record, _data.Rules.Economy)) free = Free();
             if (free == 0) return false;
             record.Warehouse[free] = stack;
         }

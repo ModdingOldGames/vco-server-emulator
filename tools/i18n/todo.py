@@ -90,9 +90,17 @@ def done(lang, client):
         have.setdefault('clienttext', {}).update({k: v for k, v in zh.items() if official.has_cjk(v)})
     return have
 
+# The client reads these of ours (tools/sync-unity.sh, Loc.TableFiles); the server reads every table.
+CLIENT = ('client-ui', 'names', 'system', 'strings-by-english', 'company-quests', 'overland-names', 'achievements')
+
 def missing(lang, client):
     en, have = used(english(client)), done(lang, client)
     out = {}
+    # a text is looked up by its English in every table that is loaded: what another table has is not missing (the 604 names of
+    # the expeditions' articles are in overland-names and company-quests, and were counted as untranslated 'strings')
+    # (overland-english is the list of what stays English on purpose, no translation)
+    flat = {n: set(t) for n, t in have.items() if n not in KEYED and n != 'overland-english'}
+    client_has, server_has = set().union(*(flat.get(n, set()) for n in CLIENT)), set().union(*flat.values()) if flat else set()
     for name, cat in en.items():
         got = have.get(name, {})
         if name in KEYED:
@@ -102,9 +110,10 @@ def missing(lang, client):
                 if not v or not re.search('[A-Za-z]', v) or k in got: continue
                 by_text.setdefault(v, []).append(k)
             hand = have.get(name + '-by-english', {})
-            out[name] = {t: '' for t in by_text if t not in hand}
+            out[name] = {t: '' for t in by_text if t not in hand and not (name == 'strings' and t in client_has)}
         else:
-            out[name] = {k: '' for k in cat if k not in got}
+            elsewhere = client_has if name == 'client-ui' else server_has
+            out[name] = {k: '' for k in cat if k not in got and k not in elsewhere}
     return en, have, out
 
 def words(s): return len(re.findall(r"\w+", s))
@@ -119,9 +128,9 @@ def cmd_stats(a):
         for name, cat in en.items():
             if name in KEYED:
                 hand = have.get(name + '-by-english', {})
-                n = sum(1 for k, v in cat.items() if k in have.get(name, {}) or v in hand)
+                n = sum(1 for k, v in cat.items() if k in have.get(name, {}) or v in hand or name == 'strings' and v and v not in miss[name])
             else:
-                n = sum(1 for k in cat if k in have.get(name, {}))
+                n = len(cat) - len(miss[name])
             rows.setdefault(name, {})[lang] = (n, len(cat))
             totals[lang][0] += n; totals[lang][1] += len(cat)
     for name in sorted(rows):
@@ -196,7 +205,7 @@ def cmd_merge(a):
         current = read(path)
         current.update(table)
         with open(path, 'w', encoding='utf-8', newline='\n') as out:
-            json.dump(dict(sorted(current.items())), out, ensure_ascii=False, indent=1); out.write('\n')
+            json.dump(current, out, ensure_ascii=False, indent=1); out.write('\n')
         print(f'{a.lang}/{file}.json: +{len(table)} -> {len(current)}')
     print(f'{bad} entries refused (placeholders differ), {empty} left untranslated')
 

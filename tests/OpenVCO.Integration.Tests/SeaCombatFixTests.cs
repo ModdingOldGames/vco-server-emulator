@@ -237,6 +237,11 @@ public sealed class SeaCombatFixTests
         {
             OnServer(() =>
             {
+                // at the broadside stand-off she lies across the line of sight (spawned, her stern pointed at the captain and
+                // half a turn at 6 degrees a second took the time meant for closing in)
+                (float px, float pz) = pirate.Position;
+                (float mx, float mz) = session.Mover!.Now();
+                pirate.PlaceAt(px, pz, ShipManeuver.Tenths(Math.Atan2(mx - px, mz - pz) + Math.PI / 2));
                 session.SetShipHull(session.ShipHullMax);
                 pirate.Definition.Ai = "Hunter";
                 pirate.Definition.FleePercent = 0;

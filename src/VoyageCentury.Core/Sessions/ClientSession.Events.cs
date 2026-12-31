@@ -98,7 +98,8 @@ public sealed partial class ClientSession
         if (turnIn.Party > 0 && (Team == null || Team.Members.Count != turnIn.Party || Team.Members.Any(m => m.Scene != Scene)))
             return $"Come back with your party of {turnIn.Party}.";
         foreach ((string item, int count) in turnIn.Needs)
-            if (OwnedAnywhereOf(item) < count) return $"Bring me {count} {Context.Data.NameOf(item)} (you have {OwnedAnywhereOf(item)}).";
+            // counted where it is taken from (TakeOwned: the bag, then the ship's pages): fish in the hold count too
+            if (Owned(item) < count) return $"Bring me {count} {Context.Data.NameOf(item)} (you have {Owned(item)}).";
         string year = GameClock.Now.ToString("yyyy");
         List<string> missing = turnIn.Kills.Where(k => Character.EventProgress.GetValueOrDefault($"kill:{definition.Key}:{k}") != year).ToList();
         if (missing.Count > 0)
@@ -123,7 +124,7 @@ public sealed partial class ClientSession
         if (turnIn.Silver > 0)
         {
             SetMoney(Money + turnIn.Silver);
-            said.Add($"{turnIn.Silver} silver coins");
+            said.Add($"{turnIn.Silver:N0} silver coins");
         }
         if (turnIn.Reputation > 0) GainReputation(turnIn.Reputation);
         foreach ((string skill, long amount) in turnIn.Experience) GainSkillExperience(skill, amount);
@@ -186,7 +187,7 @@ public sealed partial class ClientSession
         Save();
         foreach (ClientSession other in Context.World.Sessions.Where(s => s.InWorld).ToList())
             other.SystemMessage($"{Name} finishes the {definition.Title} in place {place}!", SystemMessageKind.System);
-        return $"You finish in place {place}!" + (prize > 0 ? $" Your prize: {prize} silver coins" : " No prize this time") + (item ? $" and a {Context.Data.NameOf(race.Item)}." : ".");
+        return $"You finish in place {place}!" + (prize > 0 ? $" Your prize: {prize:N0} silver coins" : " No prize this time") + (item ? $" and a {Context.Data.NameOf(race.Item)}." : ".");
     }
 
     /// <summary>Scene change hook: regatta checkpoints are passed by sailing into the checkpoint port; arriving at another

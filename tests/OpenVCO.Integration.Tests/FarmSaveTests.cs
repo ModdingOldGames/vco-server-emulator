@@ -193,10 +193,11 @@ public sealed class FarmSaveTests
             Assert.True(await other.PumpUntilAsync(() => farm.WaitsForOwner(crop), Wait), "the owner did not leave");
             double left = Age();
             await other.PumpUntilAsync(() => false, TimeSpan.FromSeconds(5));
-            Assert.InRange(Age() - left, 0, 2);
+            // the clock of a waiting plant is set back once a tick, so between two looks it may lie up to a tick lower
+            Assert.InRange(Age() - left, -1.2, 2);
 
             using GameClient back = await Join(server, Owner, heardOwner);
-            Assert.InRange(Age(), left - 0.1, left + 4);
+            Assert.InRange(Age(), left - 1.2, left + 4);
             Assert.True(await back.PumpUntilAsync(() => farm.Find(crop.Id) == null, TimeSpan.FromSeconds(40)), "it never withers");
             Assert.True(await back.PumpUntilAsync(() => { lock (heardOwner) return heardOwner.Any(t => t.Contains("withered: nobody harvested it")); }, Wait), "not told");
         }

@@ -1,0 +1,122 @@
+{
+  "Articles": {
+    "OVR1501": {
+      "Name": "Bridge Warden's Sword",
+      "Like": "IDName00000353",
+      "Note": "A plain straight sword with a notch in the guard, just wide enough for a coin. Nobody could say what it was for. Everybody paid.",
+      "Set": {
+        "Binding": 1,
+        "Level": 3,
+        "AddAT": 23,
+        "AddParry": 10,
+        "AddMaxHP": 150
+      }
+    },
+    "OVR1502": {
+      "Name": "Slate Splitter",
+      "Like": "IDName00000446",
+      "Note": "A broad iron, ground on one side, on an ash handle. It finds the place where a stone would like to come apart.",
+      "Set": {
+        "NeedSkillLevel": 24,
+        "Binding": 1,
+        "AddAT": 34,
+        "AddHitRatio": 15,
+        "AddMaxHP": 150,
+        "AddCritical": 5
+      }
+    },
+    "OVR1503": {
+      "Name": "Muleteer's Jacket",
+      "Like": "IDName00000677",
+      "Note": "Short, brown and thick, with a leather patch on the shoulder, on the side where the mule leans.",
+      "Set": {
+        "NeedSkillLevel": 24,
+        "Binding": 1,
+        "AddDF": 31,
+        "AddMaxHP": 105,
+        "AddAT": 11,
+        "AddDodgeRatio": 16
+      }
+    },
+    "OVR1504": {
+      "Name": "Slate Carrier's Ring",
+      "Like": "OVR472",
+      "Note": "A ring of blue and white cloth, wound for one head only. After a week it's yours. Until then it lets you know that it isn't.",
+      "Set": {
+        "NeedSkillLevel": 24,
+        "AddDF": 18,
+        "Binding": 1,
+        "AddMaxHP": 160
+      }
+    },
+    "OVR1505": {
+      "Name": "Recipe: Chestnut Bread",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Chestnut flour, water, a little honey, a hot stone. The paper is brown at the edges and smells of smoke.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1506": {
+      "Name": "Recipe: Lemon Peel in Sugar",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Boil it, pour the water away, boil it again. Whoever wrote this underlined \"again\" three times.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1510": {
+      "Name": "Smoked Chestnuts",
+      "Photo": 170401,
+      "Price": 60,
+      "Note": "Dried for two months over a slow fire. They click in the sack like small change.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR1511": {
+      "Name": "Chestnut Bread",
+      "Photo": 191623,
+      "Price": 240,
+      "Heal": 250,
+      "Note": "Flat, dark and a little sweet. It has fed whole valleys, and has never been asked to a wedding.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR1512": {
+      "Name": "Lemon Peel in Sugar",
+      "Photo": 170201,
+      "Price": 320,
+      "Sp": 85,
+      "Note": "Genoa sends it to courts, in boxes with gold paper. This is from the pot, and it's better.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

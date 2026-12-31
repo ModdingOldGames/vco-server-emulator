@@ -1,0 +1,52 @@
+area,location,key,value,client070,period,bbo,class,source,reason,decided
+overland,data/game/overland/articles/luanda.json,Articles.OVR12801.Set.NeedSkillLevel,66,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of Luanda asks for the level of the city",2026-12-28
+overland,data/game/overland/articles/luanda.json,Articles.OVR12802.Set.NeedSkillLevel,66,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of Luanda asks for the level of the city",2026-12-28
+overland,data/game/overland/articles/luanda.json,Articles.OVR12803.Set.NeedSkillLevel,66,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of Luanda asks for the level of the city",2026-12-28
+overland,data/game/overland/articles/luanda.json,Articles.OVR12804.Set.NeedSkillLevel,66,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of Luanda asks for the level of the city",2026-12-28
+overland,data/game/overland/articles/luanda.json,Articles.OVR12806.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"price of a recipe as in Athens",2026-12-28
+overland,data/game/overland/articles/luanda.json,Articles.OVR12807.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"price of a recipe as in Athens",2026-12-28
+overland,data/game/overland/articles/luanda.json,Articles.OVR12810.Price,60,-,-,-,reborn-addition,docs/design/expeditions.md,"three billets go into one portion of powder, so one is cheap",2026-12-28
+overland,data/game/overland/articles/luanda.json,Articles.OVR12811.Price,75,-,-,-,reborn-addition,docs/design/expeditions.md,"a gourd of oil that keeps, a little more than the butter of Mogadishu",2026-12-28
+overland,data/game/overland/articles/luanda.json,Articles.OVR12812.Price,90,-,-,-,reborn-addition,docs/design/expeditions.md,"less than half of the cotton fabric of 0.70 (197)",2026-12-28
+overland,data/game/overland/articles/luanda.json,Articles.OVR12813.Price,50,-,-,-,reborn-addition,docs/design/expeditions.md,"a chip only: less than the oil",2026-12-28
+overland,data/game/overland/articles/luanda.json,Articles.OVR12814.Price,100,-,-,-,reborn-addition,docs/design/expeditions.md,"two portions (200) cost a little less than their ingredients (206) at full success: no money machine",2026-12-28
+overland,data/game/overland/articles/luanda.json,Articles.OVR12814.Heal,750,-,-,-,reborn-addition,docs/design/expeditions.md,"a little more than the covered dish of Mogadishu (710), ten levels above it",2026-12-28
+overland,data/game/overland/articles/luanda.json,Articles.OVR12815.Price,230,-,-,-,reborn-addition,docs/design/expeditions.md,"less than its ingredients (255): no money machine",2026-12-28
+overland,data/game/overland/recipes/luanda.json,{Name=OVR12814}.SkillLevel,62,-,-,-,reborn-addition,docs/design/expeditions.md,"four below the level of the city, as in the other cities",2026-12-28
+overland,data/game/overland/recipes/luanda.json,{Name=OVR12814}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as all recipes of the expeditions",2026-12-28
+overland,data/game/overland/recipes/luanda.json,{Name=OVR12814}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"two portions of the fish, one of the powder",2026-12-28
+overland,data/game/overland/recipes/luanda.json,{Name=OVR12814}.Ingredients{Name=IDName00003422}.Amount,3,-,-,-,reborn-addition,docs/design/expeditions.md,"the ingredients cost at least as much as what comes out",2026-12-28
+overland,data/game/overland/recipes/luanda.json,{Name=OVR12814}.Ingredients{Name=OVR12811}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"the ingredients cost at least as much as what comes out",2026-12-28
+overland,data/game/overland/recipes/luanda.json,{Name=OVR12814}.Ingredients{Name=OVR12813}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"the ingredients cost at least as much as what comes out",2026-12-28
+overland,data/game/overland/recipes/luanda.json,{Name=OVR12815}.SkillLevel,62,-,-,-,reborn-addition,docs/design/expeditions.md,"four below the level of the city, as in the other cities",2026-12-28
+overland,data/game/overland/recipes/luanda.json,{Name=OVR12815}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as all recipes of the expeditions",2026-12-28
+overland,data/game/overland/recipes/luanda.json,{Name=OVR12815}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"two portions of the fish, one of the powder",2026-12-28
+overland,data/game/overland/recipes/luanda.json,{Name=OVR12815}.Ingredients{Name=OVR12810}.Amount,3,-,-,-,reborn-addition,docs/design/expeditions.md,"the ingredients cost at least as much as what comes out",2026-12-28
+overland,data/game/overland/recipes/luanda.json,{Name=OVR12815}.Ingredients{Name=OVR12811}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"the ingredients cost at least as much as what comes out",2026-12-28
+overland,data/game/overland/luanda.json,Goods{Item=IDName00003422}.ChancePercent,25,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Mogadishu, by price",2026-12-28
+overland,data/game/overland/luanda.json,Goods{Item=IDName00003422}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Mogadishu, by price",2026-12-28
+overland,data/game/overland/luanda.json,Goods{Item=IDName00003422}.AmountMax,4,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Mogadishu, by price",2026-12-28
+overland,data/game/overland/luanda.json,Goods{Item=IDName00003440}.ChancePercent,15,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Mogadishu, by price",2026-12-28
+overland,data/game/overland/luanda.json,Goods{Item=IDName00003440}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Mogadishu, by price",2026-12-28
+overland,data/game/overland/luanda.json,Goods{Item=IDName00003440}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Mogadishu, by price",2026-12-28
+overland,data/game/overland/luanda.json,Goods{Item=IDName00003421}.ChancePercent,15,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Mogadishu, by price",2026-12-28
+overland,data/game/overland/luanda.json,Goods{Item=IDName00003421}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Mogadishu, by price",2026-12-28
+overland,data/game/overland/luanda.json,Goods{Item=IDName00003421}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Mogadishu, by price",2026-12-28
+overland,data/game/overland/luanda.json,Goods{Item=IDName00003468}.ChancePercent,8,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Mogadishu, by price",2026-12-28
+overland,data/game/overland/luanda.json,Goods{Item=IDName00003468}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Mogadishu, by price",2026-12-28
+overland,data/game/overland/luanda.json,Goods{Item=IDName00003468}.AmountMax,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Mogadishu, by price",2026-12-28
+overland,data/game/overland/luanda.json,Goods{Item=IDName00003455}.ChancePercent,10,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Mogadishu, by price",2026-12-28
+overland,data/game/overland/luanda.json,Goods{Item=IDName00003455}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Mogadishu, by price",2026-12-28
+overland,data/game/overland/luanda.json,Goods{Item=IDName00003455}.AmountMax,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Mogadishu, by price",2026-12-28
+overland,data/game/overland/luanda.json,Goods{Item=OVR12810}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Mogadishu, by price",2026-12-28
+overland,data/game/overland/luanda.json,Goods{Item=OVR12810}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Mogadishu, by price",2026-12-28
+overland,data/game/overland/luanda.json,Goods{Item=OVR12810}.AmountMax,3,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Mogadishu, by price",2026-12-28
+overland,data/game/overland/luanda.json,Goods{Item=OVR12811}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Mogadishu, by price",2026-12-28
+overland,data/game/overland/luanda.json,Goods{Item=OVR12811}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Mogadishu, by price",2026-12-28
+overland,data/game/overland/luanda.json,Goods{Item=OVR12811}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Mogadishu, by price",2026-12-28
+overland,data/game/overland/luanda.json,Goods{Item=OVR12812}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Mogadishu, by price",2026-12-28
+overland,data/game/overland/luanda.json,Goods{Item=OVR12812}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Mogadishu, by price",2026-12-28
+overland,data/game/overland/luanda.json,Goods{Item=OVR12812}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Mogadishu, by price",2026-12-28
+overland,data/game/overland/luanda.json,Goods{Item=OVR12813}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Mogadishu, by price",2026-12-28
+overland,data/game/overland/luanda.json,Goods{Item=OVR12813}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Mogadishu, by price",2026-12-28
+overland,data/game/overland/luanda.json,Goods{Item=OVR12813}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Mogadishu, by price",2026-12-28

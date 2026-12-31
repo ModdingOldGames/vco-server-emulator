@@ -123,6 +123,22 @@ public sealed class SeaBalanceTests
         return (100 * won / duels, won == 0 ? 0 : (double)seconds / won, won == 0 ? 0 : (double)experience / won);
     }
 
+    /// <summary>One ram: a blow worth her 100 SP on a ship of the level, never the whole fight; and no ram, however big the rammer,
+    /// takes more than half of a captain's whole hull.</summary>
+    [Fact]
+    public void A_ram_is_a_strong_blow_but_sinks_no_whole_ship()
+    {
+        foreach (ShipClass own in _ships.Classes.Where(c => c.Hull > 0))
+        {
+            Assert.InRange(CombatRules.RamHull(22f, own.Hull), 1, own.Hull / 5);
+            for (int level = 1; level <= 130; level++)
+                Assert.InRange(CombatRules.RamOnCaptain(CombatRules.NpcRamHull(13f, 20_000, level), own.Hull), 1, own.Hull / 2);
+        }
+        // the raiders measured on BBO at ranks 1-3 strike by the plain rule; a big hull of a high rank is held back by her level
+        Assert.Equal(CombatRules.RamHull(9f, 1001), CombatRules.NpcRamHull(9f, 1001, 25));
+        Assert.True(CombatRules.NpcRamHull(11f, 7085, 75) < CombatRules.RamHull(11f, 7085) / 2);
+    }
+
     /// <summary>Sea Battle experience per minute of fighting per rank (index 0 = rank 1): the warship level that meets the rank
     /// without cargo, made unsinkable so that every fight runs to its end, mean of the Smuggling, Raiding and Armed ships (each
     /// the experience of its won fights over their seconds), on the ladder before its hull and sails came down to BBO's

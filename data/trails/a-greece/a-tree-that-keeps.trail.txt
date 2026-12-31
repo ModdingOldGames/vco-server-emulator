@@ -1,0 +1,82 @@
+# Region A, shared, The Tree That Keeps Things: one old tree on a rise by the road, rags on it, late afternoon
+use ../pieces.txt
+trail 1996013 a-tree-that-keeps
+title The Tree with the Rags
+size 48 48
+seed 7027
+climate mediterranean
+hour 17.2
+haze 0.2
+music 1006_1.ogg
+sound SE4055 2 8 40
+hills 0.3 10
+hump 0 7 18 3.4
+far 26
+level 0 6.6 5.5 soft=4
+layer turf SCENE/mahs027.bmp metres=5
+layer earth SCENE/JQ005.bmp metres=2.6 patch=8,0.35
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.75,1.15 side=yes
+path 3 : 8 -28 | 6 -19 | 3 -10 | 0.6 -2 | 0 3
+path 2.6 : 3 -10 | -6 -9 | -15 -11 | -28 -12
+prop leafy 2 6.3 scale=1.05 tint=0.98,0.98,0.82
+set rags 0 8.15 turn=0
+  box SCENE/br023.bmp 0.76 1.00 0.00 0.1 0.30 0.02 turn=0 metres=0.6 tint=1.3,0.5,0.45 block=no
+  box SCENE/br023.bmp -0.55 2.10 0.51 0.1 0.59 0.02 turn=47 metres=0.6 tint=0.6,0.75,1.5 block=no
+  box SCENE/br023.bmp 0.07 1.80 -0.76 0.1 0.58 0.02 turn=94 metres=0.6 tint=1.6,1.5,1.3 block=no
+  box SCENE/br023.bmp 0.46 1.50 0.59 0.1 0.57 0.02 turn=141 metres=0.6 tint=1.5,1.2,0.5 block=no
+  box SCENE/br023.bmp -0.74 1.20 -0.14 0.1 0.56 0.02 turn=188 metres=0.6 tint=0.7,1.1,0.7 block=no
+  box SCENE/br023.bmp 0.63 2.30 -0.41 0.1 0.55 0.02 turn=235 metres=0.6 tint=1.3,0.5,0.45 block=no
+  box SCENE/br023.bmp -0.19 2.00 0.73 0.1 0.54 0.02 turn=282 metres=0.6 tint=0.6,0.75,1.5 block=no
+  box SCENE/br023.bmp -0.35 1.70 -0.68 0.1 0.53 0.02 turn=329 metres=0.6 tint=1.6,1.5,1.3 block=no
+  box SCENE/br023.bmp 0.72 1.40 0.26 0.1 0.52 0.02 turn=16 metres=0.6 tint=1.5,1.2,0.5 block=no
+  box SCENE/br023.bmp -0.70 1.10 0.30 0.1 0.51 0.02 turn=63 metres=0.6 tint=0.7,1.1,0.7 block=no
+  box SCENE/br023.bmp 0.31 2.20 -0.69 0.1 0.50 0.02 turn=110 metres=0.6 tint=1.3,0.5,0.45 block=no
+  box SCENE/br023.bmp 0.23 1.90 0.72 0.1 0.49 0.02 turn=157 metres=0.6 tint=0.6,0.75,1.5 block=no
+  box SCENE/br023.bmp -0.66 1.60 -0.38 0.1 0.48 0.02 turn=204 metres=0.6 tint=1.6,1.5,1.3 block=no
+  box SCENE/br023.bmp 0.74 1.30 -0.18 0.1 0.47 0.02 turn=251 metres=0.6 tint=1.5,1.2,0.5 block=no
+  box SCENE/wood_c0.bmp 3.6 -0.3 2.2 0.14 2.5 0.14 tint=0.6,0.76,0.82
+  box SCENE/br016.bmp 1.80 2.08 1.10 0.04 0.04 4.22 turn=59 tint=1.3,1.1,0.8 block=no
+  box SCENE/br023.bmp 0.45 1.71 0.28 0.1 0.39 0.02 turn=267 metres=0.6 tint=0.6,0.75,1.5 block=no
+  box SCENE/br023.bmp 0.83 1.72 0.51 0.1 0.38 0.02 turn=314 metres=0.6 tint=1.6,1.5,1.3 block=no
+  box SCENE/br023.bmp 1.21 1.73 0.74 0.1 0.37 0.02 turn=1 metres=0.6 tint=1.5,1.2,0.5 block=no
+  box SCENE/br023.bmp 1.59 1.74 0.97 0.1 0.36 0.02 turn=48 metres=0.6 tint=0.7,1.1,0.7 block=no
+  box SCENE/br023.bmp 1.97 1.75 1.20 0.1 0.35 0.02 turn=95 metres=0.6 tint=1.3,0.5,0.45 block=no
+  box SCENE/br023.bmp 2.35 1.76 1.43 0.1 0.34 0.02 turn=142 metres=0.6 tint=0.6,0.75,1.5 block=no
+  box SCENE/br023.bmp 2.72 1.77 1.67 0.1 0.33 0.02 turn=189 metres=0.6 tint=1.6,1.5,1.3 block=no
+  box SCENE/br023.bmp 3.10 1.78 1.90 0.1 0.32 0.02 turn=236 metres=0.6 tint=1.5,1.2,0.5 block=no
+  box SCENE/wood_c0.bmp -3.4 -0.3 2.6 0.14 2.5 0.14 tint=0.6,0.76,0.82
+  box SCENE/br016.bmp -1.70 2.08 1.30 0.04 0.04 4.28 turn=-53 tint=1.3,1.1,0.8 block=no
+  box SCENE/br023.bmp -0.43 1.61 0.33 0.1 0.49 0.02 turn=127 metres=0.6 tint=0.6,0.75,1.5 block=no
+  box SCENE/br023.bmp -0.78 1.62 0.60 0.1 0.48 0.02 turn=174 metres=0.6 tint=1.6,1.5,1.3 block=no
+  box SCENE/br023.bmp -1.14 1.63 0.87 0.1 0.47 0.02 turn=221 metres=0.6 tint=1.5,1.2,0.5 block=no
+  box SCENE/br023.bmp -1.50 1.64 1.15 0.1 0.46 0.02 turn=268 metres=0.6 tint=0.7,1.1,0.7 block=no
+  box SCENE/br023.bmp -1.86 1.65 1.42 0.1 0.45 0.02 turn=315 metres=0.6 tint=1.3,0.5,0.45 block=no
+  box SCENE/br023.bmp -2.22 1.66 1.69 0.1 0.44 0.02 turn=2 metres=0.6 tint=0.6,0.75,1.5 block=no
+  box SCENE/br023.bmp -2.57 1.67 1.97 0.1 0.43 0.02 turn=49 metres=0.6 tint=1.6,1.5,1.3 block=no
+  box SCENE/br023.bmp -2.93 1.68 2.24 0.1 0.42 0.02 turn=96 metres=0.6 tint=1.5,1.2,0.5 block=no
+end
+set hollow 0 7.44 turn=180
+  arch SCENE/ays030.bmp SCENE/night.bmp 0 0.7 0 0.3 0.5 0.05 stones=0.07 tint=0.5,0.5,0.5
+end
+set bench 3 5.6 turn=230
+  box SCENE/JQ004.bmp 0 0.34 0 1.9 0.14 0.5 rough=0.03 metres=2
+  box SCENE/JQ004.bmp -0.6 -0.1 0 0.3 0.46 0.4 rough=0.03 metres=2 block=no
+  box SCENE/JQ004.bmp 0.6 -0.1 0 0.3 0.46 0.4 rough=0.03 metres=2 block=no
+end
+set bough -3.4 9.4 turn=70
+  lathe SCENE/ays030.bmp 0 0.3 -1.5 sides=9 metres=1 lie=yes tint=0.8,0.75,0.65 : 0 0 | 0.17 0 | 0.1 3 | 0 3
+end
+prop 4000554 4.6 8.8
+rocks SCENE/JQ008.bmp 24 0.3 1.2 0 0 25 keep=1 metres=1.6
+rocks SCENE/JQ008.bmp 8 1.3 2.6 0 0 34 beyond=17 keep=3 metres=2.5
+scatter broom,shrub 22 0 0 26 beyond=10 keep=3 apart=2.5 size=0.5,1
+scatter pine,pine-tall,pine-broad 26 0 0 60 beyond=26 keep=4 apart=5 steep=0.8 size=0.6,1.05
+scatter 4000553,4000548,4000549 70 0 0 24 keep=2 apart=1 size=0.45,0.85 block=no
+grass 4 1.6 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,earth,cliff patch=6,0.6 tint=1.1,1.03,0.8
+place entrance 5.6 -18 -14
+place packmaster 5 -7.6 330
+thing tree 1.6 6.4 1.3 kind=look
+thing hollow -0.4 6.8 1 kind=look
+thing bench 2.4 4.6 1.2 kind=look
+thing bough -3.4 8 1.3 kind=look

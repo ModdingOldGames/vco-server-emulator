@@ -1,0 +1,164 @@
+{
+  "Articles": {
+    "OVR12801": {
+      "Name": "The Copper Road Sword",
+      "Like": "ZZB005104",
+      "Note": "Iron, with a band of red copper let into the blade. The copper's from the far end of the road, the iron's from the middle, and it's been carried by people who went the whole way.",
+      "Set": {
+        "Level": 5,
+        "NeedSkillLevel": 66,
+        "Binding": 1,
+        "AddAT": 110,
+        "AddHitRatio": 35,
+        "AddCritical": 3,
+        "AddMaxHP": 350
+      }
+    },
+    "OVR12802": {
+      "Name": "The Ferryman's Axe",
+      "Like": "ZZB005272",
+      "Note": "For planks, posts, and whatever comes up between them. The handle's black from thirty years of wet hands.",
+      "Set": {
+        "Level": 5,
+        "NeedSkillLevel": 66,
+        "Binding": 1,
+        "AddAT": 141,
+        "AddHitRatio": 35,
+        "AddMaxHP": 350,
+        "AddReduction": 2
+      }
+    },
+    "OVR12803": {
+      "Name": "The Raffia Cloth",
+      "Like": "OVR425",
+      "Note": "Woven from palm leaves, thread by thread, and then beaten till it's as soft as velvet. The pattern goes on at the back, where nobody sees it.",
+      "Set": {
+        "Level": 5,
+        "NeedSkillLevel": 66,
+        "Binding": 1,
+        "AddDF": 117,
+        "AddMaxHP": 315,
+        "AddAT": 11,
+        "AddDodgeRatio": 36
+      }
+    },
+    "OVR12804": {
+      "Name": "The Schoolmaster's Cap",
+      "Like": "OVR473",
+      "Note": "Knotted out of fine leaf thread, without one seam, from the crown to the rim. There's room in it for a head, and for one page in advance.",
+      "Set": {
+        "Level": 5,
+        "NeedSkillLevel": 66,
+        "Binding": 1,
+        "AddDF": 38,
+        "AddMaxHP": 370
+      }
+    },
+    "OVR12806": {
+      "Name": "Recipe: Fish in Palm Oil",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Three fish, red oil, and a chip off the salt bar. It says: as much salt as you'd pay for it. So it's a recipe for honest people.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12807": {
+      "Name": "Recipe: Red Camwood Powder",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Rub the wood on a wet stone till your arms are red. Then you've got the powder, and people can see how you came by it.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12810": {
+      "Name": "Billet of Camwood",
+      "Photo": 0,
+      "Price": 60,
+      "Note": "Heartwood, dark red, and much heavier than it looks. Everything that you've touched since then is red as well.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12811": {
+      "Name": "Gourd of Palm Oil",
+      "Photo": 0,
+      "Price": 75,
+      "Note": "Red as a sunset, and in the cool of the morning as stiff as butter. The gourd doesn't leak. Somebody's looked into it.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12812": {
+      "Name": "Piece of Raffia Weave",
+      "Photo": 0,
+      "Price": 90,
+      "Note": "As big as a kerchief. With a pile of them one can buy a goat, or sew a shirt. Most people decide on the goat.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12813": {
+      "Name": "Chip of Rock Salt",
+      "Photo": 0,
+      "Price": 50,
+      "Note": "Broken off a bar as long as an arm. Somebody carried it for thirty days, and only licked it once.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12814": {
+      "Name": "Fish in Palm Oil",
+      "Photo": 191623,
+      "Price": 100,
+      "Heal": 750,
+      "Note": "Red, hot and salty. Don't wear the good shirt. Whoever cooked it can tell by your shirt whether you liked it.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 5,
+        "UseCount": 1
+      }
+    },
+    "OVR12815": {
+      "Name": "Red Camwood Powder",
+      "Photo": 0,
+      "Price": 230,
+      "Note": "For skin, for cloth, and for days that matter. A pinch is enough for a face. The rest gets into everything by itself.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 5
+      }
+    }
+  }
+}

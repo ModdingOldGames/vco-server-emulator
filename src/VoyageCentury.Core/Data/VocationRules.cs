@@ -98,13 +98,21 @@ public sealed class VocationRules
     /// skill is one the profession is good at (the BBO gun kills of a Pirate were the base rate; the favoured rate is not
     /// measured yet).
     /// </summary>
-    public long KillShare(int killExp, string weaponSkill, int workRoute)
+    public long KillShare(int killExp, string weaponSkill, int workRoute) => KillShare(killExp, weaponSkill, workRoute, 100);
+
+    /// <summary>The same for a monster of the world: one that lives in a dungeon pays more (<see cref="DungeonVocation"/>).</summary>
+    public long KillShare(MonsterDefinition monster, string weaponSkill, int workRoute) => KillShare(monster.KillExp, weaponSkill, workRoute, monster.VocationPercent);
+
+    private long KillShare(int killExp, string weaponSkill, int workRoute, int percent)
     {
         if (killExp <= 0) return 0;
         int bonus = FavouredSkillBonusPercent != 0 && FavouredSkills.TryGetValue(workRoute, out List<string>? good) && good.Contains(weaponSkill)
             ? FavouredSkillBonusPercent : 0;
-        return (long)killExp * Math.Max(0, KillPercent) * (100 + bonus) / 10000;
+        return (long)killExp * Math.Max(0, KillPercent) * (100 + bonus) * Math.Max(0, percent) / 1000000;
     }
+
+    /// <summary>What the monsters of the dungeons pay of the vocation experience of a kill.</summary>
+    public DungeonVocation Dungeons { get; set; } = new();
 
     /// <summary>
     /// The vocation experience of a character that had none yet (records from before the vocation system): all the skill

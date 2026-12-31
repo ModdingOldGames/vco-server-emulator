@@ -1,0 +1,131 @@
+# Tripoli 21, The Well Keeper: a stone well among dunes with a loosened rim, a cut rope, seven empty bowls turned towards it
+use ../pieces.txt
+use pieces.txt
+trail 1992821 tripoli-well
+title The Well in the Sand
+size 80 80
+seed 8121
+climate north-africa
+hour 15.4
+haze 0.18
+tint tint=0.92,0.8,0.64
+music 1006_1.ogg
+sound SE4055 0 0 40
+state seat there|gone
+state fight off|on|won
+hills 0.3 14
+far 9
+level 0 3 13 soft=6
+hump -19 14 12 5
+hump 20 18 13 6
+hump 0 28 12 4
+hump 0 7.6 2.1 -7
+layer sand SCENE/assd004.bmp metres=6
+layer ripple SCENE/ays004.bmp metres=3.5 patch=11,0.45
+layer path SCENE/di01.bmp metres=4
+layer stone SCENE/JQ004.bmp metres=4
+spot stone 0 6 6 share=0.9
+path 3.8 : 3 -50 | 3 -32 | 1 -18 | 0 -6
+set well 0 1 turn=0
+  box SCENE/JQ004.bmp 0 -0.35 8.35 0.86 0.95 0.6 turn=0 lean=-2 rough=0.07 metres=1.4 tint=1.35,1.18,0.92
+  box SCENE/JQ005.bmp 0 -3.2 8.02 0.7 3.3 0.1 turn=0 metres=1.5 tint=0.4,0.34,0.27 block=no
+  box SCENE/JQ004.bmp 0.759 -0.35 8.177 0.86 1.09 0.6 turn=25.714 lean=0 rough=0.07 metres=1.4 tint=1.35,1.18,0.92
+  box SCENE/JQ005.bmp 0.616 -3.2 7.879 0.7 3.3 0.1 turn=25.714 metres=1.5 tint=0.4,0.34,0.27 block=no
+  box SCENE/JQ004.bmp 1.368 -0.35 7.691 0.86 1.02 0.6 turn=51.429 lean=2 rough=0.07 metres=1.4 tint=1.35,1.18,0.92
+  box SCENE/JQ005.bmp 1.11 -3.2 7.485 0.7 3.3 0.1 turn=51.429 metres=1.5 tint=0.4,0.34,0.27 block=no
+  box SCENE/JQ004.bmp 1.706 -0.35 6.989 0.86 0.95 0.6 turn=77.143 lean=-1 rough=0.07 metres=1.4 tint=1.35,1.18,0.92
+  box SCENE/JQ005.bmp 1.384 -3.2 6.916 0.7 3.3 0.1 turn=77.143 metres=1.5 tint=0.4,0.34,0.27 block=no
+  box SCENE/JQ004.bmp 1.706 -0.35 6.211 0.86 1.09 0.6 turn=102.857 lean=1 rough=0.07 metres=1.4 tint=1.35,1.18,0.92
+  box SCENE/JQ005.bmp 1.384 -3.2 6.284 0.7 3.3 0.1 turn=102.857 metres=1.5 tint=0.4,0.34,0.27 block=no
+  box SCENE/JQ004.bmp 1.368 -0.35 5.509 0.86 1.02 0.6 turn=128.571 lean=-2 rough=0.07 metres=1.4 tint=1.35,1.18,0.92
+  box SCENE/JQ005.bmp 1.11 -3.2 5.715 0.7 3.3 0.1 turn=128.571 metres=1.5 tint=0.4,0.34,0.27 block=no
+  box SCENE/JQ004.bmp 0.759 -0.35 5.023 0.86 0.95 0.6 turn=154.286 lean=0 rough=0.07 metres=1.4 tint=1.35,1.18,0.92
+  box SCENE/JQ005.bmp 0.616 -3.2 5.321 0.7 3.3 0.1 turn=154.286 metres=1.5 tint=0.4,0.34,0.27 block=no
+  box SCENE/JQ004.bmp 0 -0.35 4.85 0.86 1.09 0.6 turn=180 lean=2 rough=0.07 metres=1.4 tint=1.35,1.18,0.92 when=seat=there block=no
+  box SCENE/JQ005.bmp 0 -3.2 5.18 0.7 3.3 0.1 turn=180 metres=1.5 tint=0.4,0.34,0.27 block=no
+  box SCENE/JQ004.bmp -0.759 -0.35 5.023 0.86 1.02 0.6 turn=205.714 lean=-1 rough=0.07 metres=1.4 tint=1.35,1.18,0.92 when=seat=there block=no
+  box SCENE/JQ005.bmp -0.616 -3.2 5.321 0.7 3.3 0.1 turn=205.714 metres=1.5 tint=0.4,0.34,0.27 block=no
+  box SCENE/JQ004.bmp -1.368 -0.35 5.509 0.86 0.95 0.6 turn=231.429 lean=1 rough=0.07 metres=1.4 tint=1.35,1.18,0.92
+  box SCENE/JQ005.bmp -1.11 -3.2 5.715 0.7 3.3 0.1 turn=231.429 metres=1.5 tint=0.4,0.34,0.27 block=no
+  box SCENE/JQ004.bmp -1.706 -0.35 6.211 0.86 1.09 0.6 turn=257.143 lean=-2 rough=0.07 metres=1.4 tint=1.35,1.18,0.92
+  box SCENE/JQ005.bmp -1.384 -3.2 6.284 0.7 3.3 0.1 turn=257.143 metres=1.5 tint=0.4,0.34,0.27 block=no
+  box SCENE/JQ004.bmp -1.706 -0.35 6.989 0.86 1.02 0.6 turn=282.857 lean=0 rough=0.07 metres=1.4 tint=1.35,1.18,0.92
+  box SCENE/JQ005.bmp -1.384 -3.2 6.916 0.7 3.3 0.1 turn=282.857 metres=1.5 tint=0.4,0.34,0.27 block=no
+  box SCENE/JQ004.bmp -1.368 -0.35 7.691 0.86 0.95 0.6 turn=308.571 lean=2 rough=0.07 metres=1.4 tint=1.35,1.18,0.92
+  box SCENE/JQ005.bmp -1.11 -3.2 7.485 0.7 3.3 0.1 turn=308.571 metres=1.5 tint=0.4,0.34,0.27 block=no
+  box SCENE/JQ004.bmp -0.759 -0.35 8.177 0.86 1.09 0.6 turn=334.286 lean=-1 rough=0.07 metres=1.4 tint=1.35,1.18,0.92
+  box SCENE/JQ005.bmp -0.616 -3.2 7.879 0.7 3.3 0.1 turn=334.286 metres=1.5 tint=0.4,0.34,0.27 block=no
+end
+set beam 0 1 turn=0
+  box SCENE/ays030.bmp -2.3 -0.2 6.6 0.24 3.4 0.24 metres=1 tint=1.05,0.9,0.75
+  box SCENE/ays030.bmp 2.3 -0.2 6.6 0.24 3.4 0.24 metres=1 tint=1.05,0.9,0.75
+  box SCENE/ays030.bmp 0 3 6.6 5 0.2 0.2 metres=1 tint=1.05,0.9,0.75 block=no
+  lathe SCENE/ays030.bmp -0.3 2.5 6.6 sides=12 lie=yes turn=90 metres=0.5 block=no : 0 0 | 0.3 0 | 0.22 0.06 | 0.22 0.14 | 0.3 0.2 | 0 0.2
+  box SCENE/br016.bmp 0 0.1 6.36 0.05 2.5 0.05 metres=0.3 tint=1.4,1.15,0.75 block=no
+end
+set rope 3.2 4.6 turn=0
+  lathe SCENE/br016.bmp 0 0 0 sides=14 metres=0.3 tint=1.4,1.15,0.75 block=no : 0.3 0 | 0.42 0 | 0.42 0.08 | 0.3 0.08
+  lathe SCENE/br016.bmp 0 0.07 0 sides=14 metres=0.3 tint=1.4,1.15,0.75 block=no : 0.27 0 | 0.39 0 | 0.39 0.08 | 0.27 0.08
+  lathe SCENE/br016.bmp 0 0.14 0 sides=14 metres=0.3 tint=1.4,1.15,0.75 block=no : 0.24 0 | 0.36 0 | 0.36 0.08 | 0.24 0.08
+  lathe SCENE/br016.bmp 0 0.21 0 sides=14 metres=0.3 tint=1.4,1.15,0.75 block=no : 0.21 0 | 0.33 0 | 0.33 0.08 | 0.21 0.08
+  box SCENE/ays030.bmp -0.9 0 0.4 0.5 0.45 0.4 metres=0.8 tint=1.0,0.85,0.7
+  box SCENE/JQ009.bmp 1 0.02 0.3 0.07 0.07 1.6 turn=60 metres=0.5 tint=0.4,0.4,0.42 block=no
+end
+set bowls 0 0 turn=0
+  lathe SCENE/assd004.bmp -1.773 0 3.653 sides=10 metres=0.4 tint=0.95,0.62,0.42 block=no : 0.07 0 | 0.13 0.03 | 0.19 0.13 | 0.17 0.13 | 0.1 0.05 | 0 0.045
+  lathe SCENE/assd004.bmp -3.395 0 4.579 sides=10 metres=0.4 tint=0.95,0.62,0.42 block=no : 0.07 0 | 0.13 0.03 | 0.19 0.13 | 0.17 0.13 | 0.1 0.05 | 0 0.045
+  lathe SCENE/assd004.bmp -4.465 0 6.027 sides=10 metres=0.4 tint=0.95,0.62,0.42 block=no : 0.07 0 | 0.13 0.03 | 0.19 0.13 | 0.17 0.13 | 0.1 0.05 | 0 0.045
+  lathe SCENE/assd004.bmp -4.797 0 7.747 sides=10 metres=0.4 tint=0.95,0.62,0.42 block=no : 0.07 0 | 0.13 0.03 | 0.19 0.13 | 0.17 0.13 | 0.1 0.05 | 0 0.045
+  lathe SCENE/assd004.bmp -4.334 0 9.441 sides=10 metres=0.4 tint=0.95,0.62,0.42 block=no : 0.07 0 | 0.13 0.03 | 0.19 0.13 | 0.17 0.13 | 0.1 0.05 | 0 0.045
+  lathe SCENE/assd004.bmp -3.157 0 10.817 sides=10 metres=0.4 tint=0.95,0.62,0.42 block=no : 0.07 0 | 0.13 0.03 | 0.19 0.13 | 0.17 0.13 | 0.1 0.05 | 0 0.045
+  lathe SCENE/assd004.bmp -1.468 0 11.637 sides=10 metres=0.4 tint=0.95,0.62,0.42 block=no : 0.07 0 | 0.13 0.03 | 0.19 0.13 | 0.17 0.13 | 0.1 0.05 | 0 0.045
+end
+set folk 0 0 turn=0
+  lathe SCENE/026/001/y002.bmp -7.4 0 9.6 sides=10 metres=0.8 tint=0.6,0.75,0.95 block=no when=fight=won : 0.27 0 | 0.25 0.35 | 0.21 0.736 | 0.24 1.058 | 0.23 1.214 | 0.09 1.306 | 0 1.316
+  lathe SCENE/ays022.bmp -7.4 1.27 9.6 sides=9 metres=0.6 tint=0.75,0.55,0.42 block=no when=fight=won : 0.05 0 | 0.1 0.06 | 0.11 0.15 | 0.05 0.25 | 0 0.26
+  lathe SCENE/026/001/y002.bmp -7.4 1.398 9.6 sides=9 metres=0.4 tint=1.4,1.3,1.1 block=no when=fight=won : 0.1 0 | 0.15 0.05 | 0.14 0.13 | 0 0.18
+  box SCENE/026/001/y002.bmp -7.66 0.57 9.6 0.1 0.57 0.13 lean=6 metres=0.6 tint=0.6,0.75,0.95 block=no when=fight=won
+  box SCENE/026/001/y002.bmp -7.14 0.57 9.6 0.1 0.57 0.13 lean=-6 metres=0.6 tint=0.6,0.75,0.95 block=no when=fight=won
+  lathe SCENE/026/001/y002.bmp -6.4 0 11 sides=10 metres=0.8 tint=1.3,1.2,1.0 block=no when=fight=won : 0.27 0 | 0.25 0.35 | 0.21 0.776 | 0.24 1.115 | 0.23 1.28 | 0.09 1.377 | 0 1.387
+  lathe SCENE/ays022.bmp -6.4 1.339 11 sides=9 metres=0.6 tint=0.75,0.55,0.42 block=no when=fight=won : 0.05 0 | 0.1 0.06 | 0.11 0.15 | 0.05 0.25 | 0 0.26
+  lathe SCENE/026/001/y002.bmp -6.4 1.474 11 sides=9 metres=0.4 tint=1.4,1.3,1.1 block=no when=fight=won : 0.1 0 | 0.15 0.05 | 0.14 0.13 | 0 0.18
+  box SCENE/026/001/y002.bmp -6.66 0.601 11 0.1 0.601 0.13 lean=6 metres=0.6 tint=1.3,1.2,1.0 block=no when=fight=won
+  box SCENE/026/001/y002.bmp -6.14 0.601 11 0.1 0.601 0.13 lean=-6 metres=0.6 tint=1.3,1.2,1.0 block=no when=fight=won
+  lathe SCENE/026/001/y002.bmp -5 0 12 sides=10 metres=0.8 tint=1.1,0.5,0.4 block=no when=fight=won : 0.27 0 | 0.25 0.35 | 0.21 0.816 | 0.24 1.173 | 0.23 1.346 | 0.09 1.448 | 0 1.459
+  lathe SCENE/ays022.bmp -5 1.408 12 sides=9 metres=0.6 tint=0.75,0.55,0.42 block=no when=fight=won : 0.05 0 | 0.1 0.06 | 0.11 0.15 | 0.05 0.25 | 0 0.26
+  lathe SCENE/026/001/y002.bmp -5 1.55 12 sides=9 metres=0.4 tint=1.4,1.3,1.1 block=no when=fight=won : 0.1 0 | 0.15 0.05 | 0.14 0.13 | 0 0.18
+  box SCENE/026/001/y002.bmp -5.26 0.632 12 0.1 0.632 0.13 lean=6 metres=0.6 tint=1.1,0.5,0.4 block=no when=fight=won
+  box SCENE/026/001/y002.bmp -4.74 0.632 12 0.1 0.632 0.13 lean=-6 metres=0.6 tint=1.1,0.5,0.4 block=no when=fight=won
+  lathe SCENE/026/001/y002.bmp 7.2 0 10 sides=10 metres=0.8 tint=1.2,0.95,0.55 block=no when=fight=won : 0.27 0 | 0.25 0.35 | 0.21 0.736 | 0.24 1.058 | 0.23 1.214 | 0.09 1.306 | 0 1.316
+  lathe SCENE/ays022.bmp 7.2 1.27 10 sides=9 metres=0.6 tint=0.75,0.55,0.42 block=no when=fight=won : 0.05 0 | 0.1 0.06 | 0.11 0.15 | 0.05 0.25 | 0 0.26
+  lathe SCENE/026/001/y002.bmp 7.2 1.398 10 sides=9 metres=0.4 tint=1.4,1.3,1.1 block=no when=fight=won : 0.1 0 | 0.15 0.05 | 0.14 0.13 | 0 0.18
+  box SCENE/026/001/y002.bmp 6.94 0.57 10 0.1 0.57 0.13 lean=6 metres=0.6 tint=1.2,0.95,0.55 block=no when=fight=won
+  box SCENE/026/001/y002.bmp 7.46 0.57 10 0.1 0.57 0.13 lean=-6 metres=0.6 tint=1.2,0.95,0.55 block=no when=fight=won
+  lathe SCENE/026/001/y002.bmp 6 0 11.6 sides=10 metres=0.8 tint=0.55,0.5,0.7 block=no when=fight=won : 0.27 0 | 0.25 0.35 | 0.21 0.776 | 0.24 1.115 | 0.23 1.28 | 0.09 1.377 | 0 1.387
+  lathe SCENE/ays022.bmp 6 1.339 11.6 sides=9 metres=0.6 tint=0.75,0.55,0.42 block=no when=fight=won : 0.05 0 | 0.1 0.06 | 0.11 0.15 | 0.05 0.25 | 0 0.26
+  lathe SCENE/026/001/y002.bmp 6 1.474 11.6 sides=9 metres=0.4 tint=1.4,1.3,1.1 block=no when=fight=won : 0.1 0 | 0.15 0.05 | 0.14 0.13 | 0 0.18
+  box SCENE/026/001/y002.bmp 5.74 0.601 11.6 0.1 0.601 0.13 lean=6 metres=0.6 tint=0.55,0.5,0.7 block=no when=fight=won
+  box SCENE/026/001/y002.bmp 6.26 0.601 11.6 0.1 0.601 0.13 lean=-6 metres=0.6 tint=0.55,0.5,0.7 block=no when=fight=won
+  lathe SCENE/026/001/y002.bmp 4.4 0 12.4 sides=10 metres=0.8 tint=1.35,1.3,1.15 block=no when=fight=won : 0.27 0 | 0.25 0.35 | 0.21 0.816 | 0.24 1.173 | 0.23 1.346 | 0.09 1.448 | 0 1.459
+  lathe SCENE/ays022.bmp 4.4 1.408 12.4 sides=9 metres=0.6 tint=0.75,0.55,0.42 block=no when=fight=won : 0.05 0 | 0.1 0.06 | 0.11 0.15 | 0.05 0.25 | 0 0.26
+  lathe SCENE/026/001/y002.bmp 4.4 1.55 12.4 sides=9 metres=0.4 tint=1.4,1.3,1.1 block=no when=fight=won : 0.1 0 | 0.15 0.05 | 0.14 0.13 | 0 0.18
+  box SCENE/026/001/y002.bmp 4.14 0.632 12.4 0.1 0.632 0.13 lean=6 metres=0.6 tint=1.35,1.3,1.15 block=no when=fight=won
+  box SCENE/026/001/y002.bmp 4.66 0.632 12.4 0.1 0.632 0.13 lean=-6 metres=0.6 tint=1.35,1.3,1.15 block=no when=fight=won
+end
+rocks SCENE/JQ004.bmp 26 0.2 0.6 0 3 24 keep=1 metres=1.4 tint=1.3,1.12,0.88
+scatter broom,4000553 20 0 0 34 beyond=14 keep=3 apart=2.5 size=0.4,0.8
+scatter palm-low 5 -2 22 16 beyond=7 keep=4 apart=4 size=0.6,0.9
+fight 0 0 10
+danger edge1 -3.6 3.6 2.6 stones
+danger edge2 3.8 2.6 2.6 stones
+danger edge3 -3.4 -2.8 2.6 stones
+danger edge4 3.4 -3.4 2.6 stones
+place entrance 2.8 -33 356
+place packmaster .6 -20 20
+place sallam 0 4.0 180
+foe sallam 0 4.0 180
+foe foe1 -5.4 5.6 150
+foe foe2 5.4 5.6 210
+thing rope 3.4 5.2 1.0 kind=look
+thing edge 2.6 7.6 1.0 kind=look
+thing bowls -4.2 5.6 1.1 kind=look

@@ -112,7 +112,7 @@ public sealed class GmErrandTests
 
         attacker.Say("/money 3000000");
         await Pump(attacker);
-        attacker.Say("/cmd Colony siege " + colony.Name);
+        Assert.Equal("Declaring a siege costs 1,000,000 silver coins. Do you pay?", await attacker.PayAsync(() => attacker.Say("/cmd Colony siege " + colony.Name)));
         Assert.True(await attacker.PumpUntilAsync(() => Heard(attacker, "lays siege to " + colony.Name), Wait), "siege not declared");
         Assert.Equal(attackers, colony.Besieger);
         string[] days = Enum.GetNames<DayOfWeek>();

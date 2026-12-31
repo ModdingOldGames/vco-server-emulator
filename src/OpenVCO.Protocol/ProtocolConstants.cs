@@ -165,6 +165,8 @@ namespace OpenVCO.Protocol
         SharedStorage = 16,
         SailHighSea = 17,
         SailOffshore = 18,
+        /// <summary>The Stable Keeper's animals (server feature, docs/design/packanimal.md).</summary>
+        Stable = 19,
         Guild = 200,
     }
 
@@ -215,6 +217,9 @@ namespace OpenVCO.Protocol
         public const int Provision = 24;
         public const int Warehouse = 26;
         public const int KeepingBox = 30;
+        /// <summary>What lies on the pack animal, and the packs it wears (1 saddle, 2 side packs, 3 top roll) [server feature].</summary>
+        public const int PackGoods = 31;
+        public const int PackWorn = 32;
 
         /// <summary>Slots of a bag tab (Equipment, Articles, Items) of a new character; what a character has now is
         /// BagSpace.Capacity on the server and the view's Capacity on the client.</summary>

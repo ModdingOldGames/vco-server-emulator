@@ -197,13 +197,13 @@ public sealed class LocalCheatsTests
         Assert.True(await player.PumpUntilAsync(() => Count(player, "Silver set to 424242") >= 1, Wait), "switch on: refused");
         Assert.Equal(424242, Money("localplayer"));
 
-        using GameClient bot = await Join("botcheats1"); // a bot account on the same machine: never
+        using GameClient bot = await Join(server.Context.Settings.Bots.AccountPrefix + "cheats1"); // a bot account on the same machine: never
         bot.Say("/money 1");
         Assert.True(await bot.PumpUntilAsync(() => Count(bot, CommandRouter.NotAllowed) >= 1, Wait), "bot not refused");
 
         Switch(switchFile, false, 3); // and off again
         player.Say("/money 5");
         Assert.True(await player.PumpUntilAsync(() => Count(player, CommandRouter.NotAllowed) >= 2, Wait), "switch off again: not refused");
-        Assert.Equal(424242, Money("localplayer"));
+        Assert.True(Money("localplayer") >= 424242, "the refused command changed the silver"); // the achievement for a full purse may pay meanwhile
     }
 }

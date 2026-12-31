@@ -1,0 +1,62 @@
+# b-roofless-chapel
+use ../pieces.txt
+use pieces.txt
+trail 1996115 b-roofless-chapel
+title The Roofless Chapel
+size 48 48
+seed 8515
+climate mediterranean
+hour 19.6
+haze 0.2
+music 1006_1.ogg
+sound SE4058 0 8 40
+hills 0.5 13
+hump 0 9 26 2.6
+far 11
+level 0 9 9 soft=5
+layer turf SCENE/1037002002.bmp metres=5 tint=1,1,0.9
+layer mud SCENE/JQ005.bmp metres=3 patch=8,0.22 tint=0.75,0.66,0.52
+layer path SCENE/di01.bmp metres=4 tint=0.95,0.88,0.75
+layer floor SCENE/JQ009.bmp metres=2 tint=1,0.96,0.9
+spot floor 0 10 4.6 share=0.75
+path 3 : 5 -34 | 4 -22 | 1 -11 | 0 0 | 0 9
+set chapel 0 10 turn=180
+  box SCENE/n03S035.bmp -3.6 -0.5 0 0.7 4 10 metres=2.4 tint=1.4,1.3,1.12
+  box SCENE/n03S035.bmp 3.6 -0.5 1.2 0.7 3.1 7.6 metres=2.4 tint=1.4,1.3,1.12
+  box SCENE/br017.bmp 3.6 -0.5 -3.8 0.7 1.8 2.4 metres=1.8 tint=1.2,1.12,1
+  box SCENE/n03S035.bmp 0 -0.5 -5 7.9 4.9 0.7 metres=2.4 tint=1.4,1.3,1.12
+  box SCENE/n03S035.bmp 0 4.4 -5 4.6 1.2 0.68 metres=2.4 tint=1.4,1.3,1.12 block=no
+  box SCENE/n03S035.bmp -2.5 -0.5 5 2.9 4.6 0.7 metres=2.4 tint=1.45,1.35,1.15
+  box SCENE/n03S035.bmp 2.5 -0.5 5 2.9 4.6 0.7 metres=2.4 tint=1.45,1.35,1.15
+  box SCENE/n03S035.bmp 0 3 5 2.2 1.1 0.7 metres=2.4 tint=1.45,1.35,1.15 block=no
+  box SCENE/JQ009.bmp 0 2.75 5.02 2.4 0.3 0.8 metres=1.6 tint=1.3,1.25,1.1 block=no
+  box SCENE/n03S035.bmp -0.75 4.1 5 0.45 1.7 0.65 metres=2 tint=1.45,1.35,1.15 block=no
+  box SCENE/n03S035.bmp 0.75 4.1 5 0.45 1.7 0.65 metres=2 tint=1.45,1.35,1.15 block=no
+  box SCENE/n03S035.bmp 0 5.7 5 2 0.4 0.66 metres=2 tint=1.45,1.35,1.15 block=no
+  arch SCENE/JQ009.bmp SCENE/night.bmp 0 1.9 -4.62 0.9 1.5 0.12 stones=0.16 tint=2.4,2.2,2.6 glow=0.2
+  box SCENE/JQ009.bmp 0 -0.1 -3.9 2.2 1.05 0.9 metres=1.6 tint=1.3,1.25,1.12
+  box SCENE/JQ009.bmp 0 -0.15 -3.6 3.4 0.32 2 metres=1.6 tint=1.2,1.15,1.05 block=no
+  box SCENE/JQ009.bmp -2.7 0 1 0.5 0.45 3 metres=1.6 tint=1.2,1.15,1.05
+end
+set fire 1.1 6.8 turn=0
+  box SCENE/treepi.bmp 0 0 0 0.12 0.12 0.9 turn=0 metres=0.6 tint=0.5,0.4,0.32 block=no
+  box SCENE/treepi.bmp 0 0 0 0.12 0.12 0.9 turn=60 metres=0.6 tint=0.5,0.4,0.32 block=no
+  box SCENE/treepi.bmp 0 0 0 0.12 0.12 0.9 turn=120 metres=0.6 tint=0.5,0.4,0.32 block=no
+  box SCENE/JQ008.bmp 0 -0.03 0.62 0.26 0.2 0.22 turn=0 rough=0.05 block=no
+  box SCENE/JQ008.bmp 0.49 -0.03 0.39 0.26 0.2 0.22 turn=50 rough=0.05 block=no
+  box SCENE/JQ008.bmp 0.6 -0.03 -0.14 0.26 0.2 0.22 turn=100 rough=0.05 block=no
+  box SCENE/JQ008.bmp 0.26 -0.03 -0.56 0.26 0.2 0.22 turn=150 rough=0.05 block=no
+  box SCENE/JQ008.bmp -0.27 -0.03 -0.56 0.26 0.2 0.22 turn=200 rough=0.05 block=no
+  box SCENE/JQ008.bmp -0.61 -0.03 -0.13 0.26 0.2 0.22 turn=250 rough=0.05 block=no
+  box SCENE/JQ008.bmp -0.48 -0.03 0.39 0.26 0.2 0.22 turn=300 rough=0.05 block=no
+  lamp flames 0 0.1 0 1 1
+  lamp fire 0 0.7 0 9 1.2
+end
+rocks SCENE/JQ008.bmp 24 0.25 0.9 0 8 16 beyond=6.5 keep=1 metres=1.6 tint=1.15,1.1,1
+scatter leafy 7 0 0 34 beyond=15 keep=4 apart=7 size=0.35,0.55 tint=0.9,0.92,0.75
+scatter elm 6 0 0 36 beyond=20 keep=3 apart=5 size=0.7,1.1 tint=0.7,0.62,0.54
+scatter shrub,broom 24 0 4 24 beyond=9 keep=2.6 apart=1.8 size=0.4,0.9
+grass 4 2 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=mud,path,floor patch=6,0.66
+grass 3 1.4 frames=0,1,8,10,11 bare=path patch=6,0.35 tint=1.1,1.05,0.7
+place entrance 4.4 -21 -8
+place packmaster 2.4 4.4 200

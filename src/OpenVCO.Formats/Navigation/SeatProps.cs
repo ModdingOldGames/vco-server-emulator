@@ -122,6 +122,8 @@ namespace OpenVCO.Formats.Navigation
             new SeatProp("log", "bench", "scene/701/003/1702003.gm", "SCENE/701;SCENE", new Vector3(1.5045f, 10.6218f, -12.6060f), new Vector3(0.336f, 0.336f, 1.946f), 90, 1.3f, 0.33f, 0f, -0.55f, 0.55f),
             // goods and stone of the quays and squares
             new SeatProp("crate", "stool", "scene/012/001/1012001.gm", "SCENE/012/001;SCENE", new Vector3(21.3265f, -1.6629f, 132.1089f), new Vector3(0.658f, 0.515f, 0.712f), 0, 0.95f, 0.515f, 0.12f, 0f),
+            // the same crate as somebody's table: the client puts a meal on it, and it has no place to sit
+            new SeatProp("crate-meal", "stool", "scene/012/001/1012001.gm", "SCENE/012/001;SCENE", new Vector3(21.3265f, -1.6629f, 132.1089f), new Vector3(0.658f, 0.515f, 0.712f), 0, 0.95f, 0.515f, 0.12f),
             new SeatProp("crate-small", "stool", "scene/053/002/small.gm", "SCENE/053/001", new Vector3(0.6381f, 2.1937f, 26.2256f), new Vector3(0.454f, 0.454f, 0.454f), 0, 1.05f, 0.454f, 0.03f, 0f),
             new SeatProp("crate-long", "bench", "scene/038/002/small.gm", "SCENE/038/001", new Vector3(5.1936f, 2.4327f, 58.0180f), new Vector3(1.565f, 0.485f, 0.663f), 0, 1f, 0.485f, 0.12f, -0.38f, 0.38f),
             new SeatProp("barrel", "stool", "scene/034/002/smallmodel.gm", "SCENE/034/001;SCENE", new Vector3(-43.9334f, 11.6282f, -152.6461f), new Vector3(0.438f, 0.573f, 0.439f), 0, 0.9f, 0.57f, 0f, 0f),

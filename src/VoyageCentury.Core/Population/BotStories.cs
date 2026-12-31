@@ -10,6 +10,8 @@ namespace VoyageCentury.Core.Population;
 /// </summary>
 public static class BotStories
 {
+    public const string AchievementNote = "achieved ";
+
     private static readonly (Regex Pattern, Func<Match, string?> Line)[] Rules =
     [
         (new Regex(@"^sells (\d+) (.+) in (.+): profit (-?\d+)$"), m => long.Parse(m.Groups[4].Value, CultureInfo.InvariantCulture) > 0
@@ -29,6 +31,7 @@ public static class BotStories
         (new Regex(@"^rebuilt the .+ into a (.+) \(level \d+\) in (.+) for \d+ silver$"), m => $"voyage|had my ship rebuilt into a {m.Groups[1].Value} in {m.Groups[2].Value}"),
         (new Regex(@"^bought a ship of level \d+$"), _ => "voyage|bought a new ship"),
         (new Regex(@"^joined the guild (.+)$"), m => $"|joined {m.Groups[1].Value}"),
+        (new Regex("^" + AchievementNote + "(.+)$"), m => $"deed|got the achievement '{m.Groups[1].Value}'"),
         (new Regex(@"^became a (.+)$"), m => $"|became a {m.Groups[1].Value} lately"),
     ];
 

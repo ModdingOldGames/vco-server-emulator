@@ -1,0 +1,186 @@
+# Bombay 12: a rest house cut into a dark rock, stone beds inside, over the entrance channels no wider than a hand running down to two tanks; fields waiting, a great cloud; afterwards water runs down everything
+use ../pieces.txt
+use pieces.txt
+trail 1994012 bombay-rain
+title The Stone House before the Rain
+size 48 48 48 48
+seed 5212
+climate bombay
+hour 14.2
+haze 0.75
+music 1006_1.ogg
+state water dry|runs
+wade water runs
+weather rain 0.7 when=water=runs
+sound SE4055 0 0 80
+hills 0.24 7
+quarry 15 7 2 open=180 wide=130 ledge=2 fall=0.05
+level 0 5.5 5 soft=2
+hump 4.6 -1.6 2 -0.2
+hump 5.9 -2.4 1.6 -0.18
+hump -4.4 0.6 1.8 -0.2
+hump -5.6 -.4 1.9 -0.19
+hump -5 -7 2.2 -0.2
+hump 6.6 -9 2.4 -0.22
+far 11
+shadow 0.25
+tint 0.6,0.64,0.7
+layer dry SCENE/mahs027.bmp metres=6
+layer green SCENE/green_wns.bmp metres=6 patch=11,0.3
+layer earth SCENE/JQ005.bmp metres=6 patch=8,0.5
+layer cliff SCENE/JQ015.bmp metres=6 slope=0.75,1.15 side=yes
+layer path SCENE/di01.bmp metres=4
+grass 4 1.5 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,cliff,earth patch=7,0.7 tint=1.02,1,0.62
+path 3 : 5 -40 | 4 -24 | 2 -12 | 0 -3
+set cave 0 8.6 turn=0
+  box SCENE/JQ015.bmp -7.6 -0.6 1.6 6 6 7 rough=0.2 metres=4 tint=0.72,0.7,0.66 turn=6
+  box SCENE/JQ015.bmp 7.6 -0.6 1.6 6 6 7 rough=0.2 metres=4 tint=0.64,0.62,0.6 turn=-5
+  box SCENE/JQ015.bmp 0 3.3 2 11 2.9 7 rough=0.2 metres=4 tint=0.72,0.7,0.66 block=no turn=1
+  box SCENE/JQ015.bmp 0 -0.6 5.8 14 5 1.6 rough=0.2 metres=4 tint=0.36,0.34,0.32
+  box SCENE/JQ015.bmp -3 5.6 3 8 1.6 6 rough=0.2 metres=4 tint=0.72,0.7,0.66 turn=9 block=no
+  box SCENE/JQ015.bmp 5 5.4 3.4 8 1.9 6 rough=0.2 metres=4 tint=0.62,0.6,0.58 turn=-12 block=no
+  box SCENE/JQ009.bmp -3.1 -0.2 -0.7 0.7 3.5 0.7 rough=0.02 metres=2.4 tint=0.62,0.59,0.55
+  box SCENE/JQ009.bmp -3.1 3 -0.7 1.1 0.4 1 metres=2.4 tint=0.62,0.59,0.55 block=no
+  box SCENE/JQ009.bmp 0 -0.2 -0.7 0.7 3.5 0.7 rough=0.02 metres=2.4 tint=0.62,0.59,0.55
+  box SCENE/JQ009.bmp 0 3 -0.7 1.1 0.4 1 metres=2.4 tint=0.62,0.59,0.55 block=no
+  box SCENE/JQ009.bmp 3.1 -0.2 -0.7 0.7 3.5 0.7 rough=0.02 metres=2.4 tint=0.62,0.59,0.55
+  box SCENE/JQ009.bmp 3.1 3 -0.7 1.1 0.4 1 metres=2.4 tint=0.62,0.59,0.55 block=no
+  box SCENE/JQ009.bmp 0 3.3 -1.2 10 0.35 0.7 rough=0.03 metres=2.4 tint=0.66,0.63,0.58 block=no
+  box SCENE/JQ009.bmp -4 -0.1 3 1.1 0.62 2.4 rough=0.02 metres=2.4 tint=0.58,0.55,0.52
+  box SCENE/JQ009.bmp 4 -0.1 3 1.1 0.62 2.4 rough=0.02 metres=2.4 tint=0.58,0.55,0.52
+  box SCENE/JQ009.bmp 0 -0.1 4.5 2.6 0.62 1 rough=0.02 metres=2.4 tint=0.58,0.55,0.52
+  box SCENE/JQ009.bmp 0 -0.42 -2.6 8.6 0.24 0.46 metres=2.4 rough=0.02 tint=0.7,0.67,0.62 block=no
+  box SCENE/JQ009.bmp 0 -0.33 -2.18 8.3 0.24 0.46 metres=2.4 rough=0.02 tint=0.7,0.67,0.62 block=no
+  box SCENE/JQ009.bmp 0 -0.24 -1.76 8 0.24 0.46 metres=2.4 rough=0.02 tint=0.7,0.67,0.62 block=no
+  box SCENE/JQ009.bmp 0 -0.15 -1.34 7.7 0.24 0.46 metres=2.4 rough=0.02 tint=0.7,0.67,0.62 block=no
+end
+set chdry 0 8.6 turn=0
+  box SCENE/JQ004.bmp -1.2 3.72 -1.66 8.4 0.13 0.1 metres=1 tint=0.2,0.18,0.15 block=no
+  box SCENE/JQ004.bmp 5.4 3.1 -2.05 0.16 0.7 0.1 metres=1 tint=0.2,0.18,0.15 block=no
+  box SCENE/JQ004.bmp 5.6 0.42 -2.12 0.16 2.75 0.1 metres=1 tint=0.2,0.18,0.15 block=no
+  box SCENE/JQ004.bmp 3.4 4.3 -1.75 0.12 0.7 0.1 metres=1 tint=0.2,0.18,0.15 block=no
+  box SCENE/JQ004.bmp -3 4.2 -1.75 0.12 0.6 0.1 metres=1 tint=0.2,0.18,0.15 block=no
+end
+set chwet 0 8.6 turn=0 when=water=runs
+  box SCENE/water2.bmp -1.2 3.72 -1.66 8.4 0.13 0.1 metres=3 tint=1.5,1.55,1.6 block=no
+  box SCENE/water2.bmp 5.4 3.1 -2.05 0.16 0.7 0.1 metres=3 tint=1.5,1.55,1.6 block=no
+  box SCENE/water2.bmp 5.6 0.42 -2.12 0.16 2.75 0.1 metres=3 tint=1.5,1.55,1.6 block=no
+  box SCENE/water2.bmp 3.4 4.3 -1.75 0.12 0.7 0.1 metres=3 tint=1.5,1.55,1.6 block=no
+  box SCENE/water2.bmp -3 4.2 -1.75 0.12 0.6 0.1 metres=3 tint=1.5,1.55,1.6 block=no
+  lamp smoke 5.6 0.3 -2.4 0.6 0.4
+end
+set tank1 6.4 5 turn=0
+  box SCENE/JQ009.bmp 0 -0.3 0 3.2 0.8 2.2 metres=2.4 rough=0.03 tint=0.68,0.65,0.6
+end
+set tank2 9.4 3.4 turn=20
+  box SCENE/JQ009.bmp 0 -0.3 0 3.2 0.8 2.2 metres=2.4 rough=0.03 tint=0.68,0.65,0.6
+end
+set t1dry 6.4 5 turn=0 when=water=dry
+  box SCENE/JQ004.bmp 0 0.44 0 2.7 0.07 1.7 metres=1 tint=0.2,0.18,0.15 block=no
+  box SCENE/ays031.bmp -1.197 0.5 0.139 0.2 0.02 0.1 turn=105.335 metres=0.6 tint=0.8,0.62,0.4 block=no
+  box SCENE/ays031.bmp -0.387 0.5 -0.165 0.2 0.02 0.1 turn=112.485 metres=0.6 tint=0.8,0.62,0.4 block=no
+  box SCENE/ays031.bmp -1.177 0.5 -0.489 0.2 0.02 0.1 turn=38.73 metres=0.6 tint=0.8,0.62,0.4 block=no
+  box SCENE/ays031.bmp -0.554 0.5 -0.501 0.2 0.02 0.1 turn=70.747 metres=0.6 tint=0.8,0.62,0.4 block=no
+  box SCENE/ays031.bmp 0.753 0.5 -0.488 0.2 0.02 0.1 turn=173.841 metres=0.6 tint=0.8,0.62,0.4 block=no
+  box SCENE/ays031.bmp 1.021 0.5 -0.698 0.2 0.02 0.1 turn=26.465 metres=0.6 tint=0.8,0.62,0.4 block=no
+  box SCENE/ays031.bmp -0.891 0.5 0.643 0.2 0.02 0.1 turn=36.974 metres=0.6 tint=0.8,0.62,0.4 block=no
+  box SCENE/ays031.bmp -0.41 0.5 0.361 0.2 0.02 0.1 turn=114.307 metres=0.6 tint=0.8,0.62,0.4 block=no
+  box SCENE/ays031.bmp -1.011 0.5 0.017 0.2 0.02 0.1 turn=126.498 metres=0.6 tint=0.8,0.62,0.4 block=no
+  box SCENE/ays031.bmp -0.159 0.5 0.677 0.2 0.02 0.1 turn=85.932 metres=0.6 tint=0.8,0.62,0.4 block=no
+  box SCENE/ays031.bmp 0.331 0.5 0.095 0.2 0.02 0.1 turn=18.989 metres=0.6 tint=0.8,0.62,0.4 block=no
+  box SCENE/ays031.bmp -1.027 0.5 0.247 0.2 0.02 0.1 turn=163.242 metres=0.6 tint=0.8,0.62,0.4 block=no
+  box SCENE/ays031.bmp -0.568 0.5 0.287 0.2 0.02 0.1 turn=119.623 metres=0.6 tint=0.8,0.62,0.4 block=no
+  box SCENE/ays031.bmp -0.155 0.5 0.432 0.2 0.02 0.1 turn=71.999 metres=0.6 tint=0.8,0.62,0.4 block=no
+  box SCENE/ays031.bmp 0.423 0.5 -0.35 0.2 0.02 0.1 turn=13.728 metres=0.6 tint=0.8,0.62,0.4 block=no
+  box SCENE/ays031.bmp 0.792 0.5 -0.541 0.2 0.02 0.1 turn=147.845 metres=0.6 tint=0.8,0.62,0.4 block=no
+  box SCENE/ays031.bmp 0.321 0.5 -0.665 0.2 0.02 0.1 turn=37.39 metres=0.6 tint=0.8,0.62,0.4 block=no
+  box SCENE/ays031.bmp -0.763 0.5 -0.1 0.2 0.02 0.1 turn=173.001 metres=0.6 tint=0.8,0.62,0.4 block=no
+  box SCENE/ays031.bmp 0.073 0.5 0.433 0.2 0.02 0.1 turn=88.396 metres=0.6 tint=0.8,0.62,0.4 block=no
+  box SCENE/ays031.bmp 0.602 0.5 -0.039 0.2 0.02 0.1 turn=4.335 metres=0.6 tint=0.8,0.62,0.4 block=no
+  box SCENE/ays031.bmp 0.704 0.5 -0.457 0.2 0.02 0.1 turn=166.95 metres=0.6 tint=0.8,0.62,0.4 block=no
+  box SCENE/ays031.bmp 0.086 0.5 -0.686 0.2 0.02 0.1 turn=108.455 metres=0.6 tint=0.8,0.62,0.4 block=no
+  box SCENE/ays031.bmp 0.373 0.5 0.027 0.2 0.02 0.1 turn=39.037 metres=0.6 tint=0.8,0.62,0.4 block=no
+  box SCENE/ays031.bmp 1.173 0.5 0.147 0.2 0.02 0.1 turn=42.692 metres=0.6 tint=0.8,0.62,0.4 block=no
+  box SCENE/ays031.bmp -0.516 0.5 -0.478 0.2 0.02 0.1 turn=167.825 metres=0.6 tint=0.8,0.62,0.4 block=no
+  box SCENE/ays031.bmp -0.714 0.5 -0.412 0.2 0.02 0.1 turn=83.252 metres=0.6 tint=0.8,0.62,0.4 block=no
+end
+set t1wet 6.4 5 turn=0 when=water=runs
+  box SCENE/water2.bmp 0 0.45 0 2.7 0.07 1.7 metres=4 tint=0.74,0.72,0.7 block=no
+end
+set t2wet 9.4 3.4 turn=20 when=water=runs
+  box SCENE/water2.bmp 0 0.45 0 2.7 0.07 1.7 metres=4 tint=0.74,0.72,0.7 block=no
+end
+set t2dry 9.4 3.4 turn=20 when=water=dry
+  box SCENE/JQ004.bmp 0 0.44 0 2.7 0.07 1.7 metres=1 tint=0.2,0.18,0.15 block=no
+end
+set brook 0 0 turn=0 when=water=runs
+  box SCENE/water2.bmp 0.5 -0.03 5.2 0.498 0.06 1.05 turn=131.643 rough=0.05 metres=5 tint=1,0.8,0.68 block=no
+  box SCENE/water2.bmp 1.223 -0.03 4.48 0.599 0.06 1.05 turn=141.558 rough=0.05 metres=5 tint=1,0.8,0.68 block=no
+  box SCENE/water2.bmp 1.571 -0.03 3.76 0.457 0.06 1.05 turn=168.679 rough=0.05 metres=5 tint=1,0.8,0.68 block=no
+  box SCENE/water2.bmp 1.6 -0.03 3.04 0.571 0.06 1.05 turn=-178.379 rough=0.05 metres=5 tint=1,0.8,0.68 block=no
+  box SCENE/water2.bmp 1.616 -0.03 2.32 0.464 0.06 1.05 turn=175.101 rough=0.05 metres=5 tint=1,0.8,0.68 block=no
+  box SCENE/water2.bmp 1.665 -0.03 1.6 0.537 0.06 1.05 turn=-178.124 rough=0.05 metres=5 tint=1,0.8,0.68 block=no
+  box SCENE/water2.bmp 1.457 -0.03 0.88 0.465 0.06 1.05 turn=-148.983 rough=0.05 metres=5 tint=1,0.8,0.68 block=no
+  box SCENE/water2.bmp 0.824 -0.03 0.16 0.613 0.06 1.05 turn=-132.527 rough=0.05 metres=5 tint=1,0.8,0.68 block=no
+  box SCENE/water2.bmp 0.053 -0.03 -0.56 0.577 0.06 1.05 turn=-136.53 rough=0.05 metres=5 tint=1,0.8,0.68 block=no
+  box SCENE/water2.bmp -0.427 -0.03 -1.28 0.369 0.06 1.05 turn=-159.226 rough=0.05 metres=5 tint=1,0.8,0.68 block=no
+  box SCENE/water2.bmp -0.549 -0.03 -2 0.653 0.06 1.05 turn=-177.333 rough=0.05 metres=5 tint=1,0.8,0.68 block=no
+  box SCENE/water2.bmp -0.597 -0.03 -2.72 0.475 0.06 1.05 turn=-172.661 rough=0.05 metres=5 tint=1,0.8,0.68 block=no
+  box SCENE/water2.bmp -0.709 -0.03 -3.44 0.594 0.06 1.05 turn=-173.554 rough=0.05 metres=5 tint=1,0.8,0.68 block=no
+  box SCENE/water2.bmp -0.639 -0.03 -4.16 0.558 0.06 1.05 turn=158.913 rough=0.05 metres=5 tint=1,0.8,0.68 block=no
+  box SCENE/water2.bmp -0.131 -0.03 -4.88 0.442 0.06 1.05 turn=135.292 rough=0.05 metres=5 tint=1,0.8,0.68 block=no
+  box SCENE/water2.bmp 0.643 -0.03 -5.6 0.502 0.06 1.05 turn=133.581 rough=0.05 metres=5 tint=1,0.8,0.68 block=no
+  box SCENE/water2.bmp 1.236 -0.03 -6.32 0.366 0.06 1.05 turn=150.835 rough=0.05 metres=5 tint=1,0.8,0.68 block=no
+  box SCENE/water2.bmp 1.461 -0.03 -7.04 0.357 0.06 1.05 turn=171.972 rough=0.05 metres=5 tint=1,0.8,0.68 block=no
+  box SCENE/water2.bmp 1.547 -0.03 -7.76 0.476 0.06 1.05 turn=170.748 rough=0.05 metres=5 tint=1,0.8,0.68 block=no
+  box SCENE/water2.bmp 1.706 -0.03 -8.48 0.471 0.06 1.05 turn=166.961 rough=0.05 metres=5 tint=1,0.8,0.68 block=no
+  box SCENE/water2.bmp 1.763 -0.03 -9.2 0.384 0.06 1.05 turn=-170.751 rough=0.05 metres=5 tint=1,0.8,0.68 block=no
+  box SCENE/water2.bmp 1.405 -0.03 -9.92 0.644 0.06 1.05 turn=-140.276 rough=0.05 metres=5 tint=1,0.8,0.68 block=no
+end
+set sheet 0 8.6 turn=0 when=water=runs
+  box SCENE/water2.bmp -2.8 -0.1 -3.033 0.788 0.22 0.5 rough=0.05 turn=23.839 metres=4 tint=1,0.8,0.68 block=no
+  box SCENE/water2.bmp -1.85 -0.1 -2.879 0.862 0.22 0.5 rough=0.05 turn=5.297 metres=4 tint=1,0.8,0.68 block=no
+  box SCENE/water2.bmp -0.9 -0.1 -2.882 0.87 0.22 0.5 rough=0.05 turn=18.991 metres=4 tint=1,0.8,0.68 block=no
+  box SCENE/water2.bmp 0.05 -0.1 -2.968 0.64 0.22 0.5 rough=0.05 turn=14.868 metres=4 tint=1,0.8,0.68 block=no
+  box SCENE/water2.bmp 1 -0.1 -2.86 0.788 0.22 0.5 rough=0.05 turn=3.076 metres=4 tint=1,0.8,0.68 block=no
+  box SCENE/water2.bmp 1.95 -0.1 -2.911 0.822 0.22 0.5 rough=0.05 turn=20.999 metres=4 tint=1,0.8,0.68 block=no
+  box SCENE/water2.bmp 2.9 -0.1 -2.902 0.673 0.22 0.5 rough=0.05 turn=16.727 metres=4 tint=1,0.8,0.68 block=no
+end
+set pud 0 4.4 turn=0 when=water=runs
+  box SCENE/water2.bmp 0 -0.11 -16 40 0.02 34 metres=6 tint=0.82,0.68,0.66 block=no
+end
+set lampin -2 11.6 turn=0
+  lamp fire 0 1.6 0 7 0.9
+end
+set packs -3.4 4.4 turn=20
+  lathe SCENE/assd004.bmp -0.473 0 0.172 sides=9 lie=yes turn=110 metres=0.8 rough=0.025 tint=0.74,0.71,0.64 block=no : 0.071 0 | 0.163 0.05 | 0.207 0.252 | 0.203 0.704 | 0.163 0.926 | 0.061 1.006
+  lathe SCENE/assd004.bmp -0.181 0 0.515 sides=9 lie=yes turn=80 metres=0.8 rough=0.025 tint=0.74,0.71,0.64 block=no : 0.067 0 | 0.152 0.05 | 0.194 0.244 | 0.19 0.684 | 0.152 0.899 | 0.057 0.977
+  lathe SCENE/assd004.bmp -0.146 0.3 0.725 sides=9 lie=yes turn=150 metres=0.8 rough=0.025 tint=0.74,0.71,0.64 block=no : 0.074 0 | 0.17 0.05 | 0.217 0.246 | 0.212 0.687 | 0.17 0.904 | 0.064 0.982
+end
+set plough -10 -6 turn=40
+  box SCENE/br018.bmp 0 0.1 0 0.14 0.14 2.6 lean=-9 block=no
+  box SCENE/br018.bmp 0 0 -1.2 0.12 0.9 0.12 lean=20 block=no
+  box SCENE/br018.bmp 0 0 -1 0.3 0.12 0.5 block=no
+end
+prop mango -13 2 scale=0.46 turn=30
+prop thorn 10 -3 scale=0.26 turn=0
+prop scrub -9 2 scale=0.3 turn=0
+prop toddy-palm 14 -8 scale=0.52 turn=0
+prop mango-low -15 -9 scale=0.44 turn=0
+scatter mango,mango-low,mango-pair 16 0 0 36 beyond=18 keep=4 apart=6 size=0.315,0.525
+scatter toddy-palm,palm 4 0 0 33 beyond=18 keep=4 apart=8 size=0.42,0.62
+scatter thorn,scrub 14 0 0 32 beyond=17 keep=3.4 apart=3 size=0.14,0.26 block=no
+scatter cycad,fan-palm 10 0 0 30 beyond=17 keep=3 apart=3 size=0.4,0.75
+scatter tuft 28 0 0 30 beyond=15 keep=2 apart=1.5 size=1.2,2 block=no
+place entrance 3.4 -17 -6
+place packmaster -.6 -6 20
+place ganu -1.6 9.8 40
+place sakhu 1.6 10.4 210
+place pedlar -2 6.4 175
+place soldier 3.4 8.8 190
+place ganu2 -2.2 .4 330
+place sakhu2 -3.4 2 80
+place pedlar2 2.6 .2 20
+place soldier2 3.6 2.4 300
+thing channel 3.9 5.4 1.2 kind=look
+thing step 0 5.4 1.2 kind=look

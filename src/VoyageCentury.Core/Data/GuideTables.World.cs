@@ -125,8 +125,8 @@ public static partial class GuideTables
             if (drifters.Any(d => d.TelescopeChancePercent > 0 && Math.Clamp(d.TelescopeMaxLevel, 0, 9) >= level && key != ExpeditionRules.Compass))
                 where.Add("salvage from " + string.Join(" / ", drifters.Where(d => d.TelescopeChancePercent > 0 && d.TelescopeMaxLevel >= level).Select(d => context.Name(d.Name))));
             if (key == ExpeditionRules.Compass) where.Add("level 1 treasure (see Treasure maps)");
-            string note = key == ClientSession.PlainTelescope ? $"ship level 2, Maneuverability {ClientSession.PlainTelescopeManeuverability}"
-                : key == ExpeditionRules.Compass ? "Maneuverability 91; +50 % search chance" : "";
+            (int ship, int move) = ClientSession.TelescopeNeeds(key);
+            string note = key == ExpeditionRules.Compass ? "Maneuverability 91; +50 % search chance" : $"ship level {ship}, Maneuverability {move}";
             rows.Add([Link("item", key, context.Name(key)), level, Math.Min(10, level + 1), note, string.Join("; ", where)]);
         }
         return Table(["Telescope", "Level", "Sees up to grade", "Needs", "Where to get it"], rows);
@@ -169,12 +169,14 @@ public static partial class GuideTables
     {
         var book = TreasureBook.For(context.Settings);
         var r = book.Rules;
-        var rows = new List<object?[]>
-        {
-            new object?[] { r.LandPieceMinLevel > 0 ? $"Land monsters of level {r.LandPieceMinLevel} and up" : "Land monsters (not guardians or summoned adds)", $"{Cell(r.LandPieceDropPercent)} % a kill", "1, into the spoils window" },
+        List<object?[]> rows =
+        [
+            new object?[] { $"Land monsters below level {r.LandPieceHighLevel}", $"{Cell(r.LandPieceDropPercent)} % a kill", $"{r.LandPieceAmount} of one kind" },
+            new object?[] { $"Land monsters of level {r.LandPieceHighLevel} and up", $"{Cell(r.LandPieceHighPercent)} % a kill", $"{r.LandPieceAmount} of one kind" },
+            .. r.LandPieceKinds.Select(own => new object?[] { string.Join(", ", own.Names), $"{Cell(own.Percent)} % a kill", $"{r.LandPieceAmount} of one kind" }),
             new object?[] { "NPC ships sunk or boarded", $"{Cell(r.SeaPieceDropPercent)} %", "1" },
             new object?[] { $"Flashing places at sea ({book.PieceSpots.Count})", $"always, then the place rests {r.PieceSpotHours} h for you", "1-3" },
-        };
+        ];
         foreach (var d in r.Drifters)
             rows.Add([$"{context.Name(d.Name)} (break them up)", $"{d.PieceChancePercent} %", d.PiecesMin == d.PiecesMax ? Cell(d.PiecesMin) : $"{d.PiecesMin}-{d.PiecesMax}"]);
         return Table(["Source", "Chance", "Pieces"], rows);

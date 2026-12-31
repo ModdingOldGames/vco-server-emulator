@@ -76,7 +76,7 @@ public sealed class QuestDrawingRewardTests(ServerFixture fixture)
                 // taken before the change
                 s.Character.Quests.Add(new QuestProgress { Id = id, Date = "2026-12-20", Terms = QuestProgress.CurrentTerms });
                 foreach (QuestItem item in quest.Requires) Assert.True(s.GiveItem(item.Name, item.Amount), $"{id}: no room for {item.Name}");
-                s.OnNpcTalked(quest.ReturnTo);
+                s.HandInAndPay(quest);
                 Assert.True(s.QuestCompleted(id), $"{id} not handed in");
                 string[] hats = [FirstMateHat, CaptainHat, DeputyCaptainHat];
                 for (int i = 0; i < hats.Length; i++) Assert.Equal(before[i] + (hats[i] == reward ? 1 : 0), s.Owned(hats[i]));

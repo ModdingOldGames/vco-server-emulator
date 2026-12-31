@@ -145,6 +145,7 @@ public sealed class ShipSaleTests(ServerFixture fixture)
         string gun = On(captain, s =>
         {
             s.EnsureFleet();
+            s.Character.HasEveryAchievement(s.Context); // their silver would count as a payment
             s.SetMoney(1000);
             string cannon = s.SideCannon(0).Name;
             OwnedShip sold = Spare("Old Friend");

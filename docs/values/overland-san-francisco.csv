@@ -1,0 +1,52 @@
+area,location,key,value,client070,period,bbo,class,source,reason,decided
+overland,data/game/overland/articles/san-francisco.json,Articles.OVR14801.Set.NeedSkillLevel,114,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of San Francisco asks for the level of the city",2026-12-28
+overland,data/game/overland/articles/san-francisco.json,Articles.OVR14802.Set.NeedSkillLevel,114,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of San Francisco asks for the level of the city",2026-12-28
+overland,data/game/overland/articles/san-francisco.json,Articles.OVR14802.Set.LongGun,1,-,-,-,reborn-addition,docs/design/expeditions.md,"a long gun: held in both hands",2026-12-28
+overland,data/game/overland/articles/san-francisco.json,Articles.OVR14803.Set.NeedSkillLevel,114,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of San Francisco asks for the level of the city",2026-12-28
+overland,data/game/overland/articles/san-francisco.json,Articles.OVR14804.Set.NeedSkillLevel,114,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of San Francisco asks for the level of the city",2026-12-28
+overland,data/game/overland/articles/san-francisco.json,Articles.OVR14806.Price,2600,-,-,-,reborn-addition,docs/design/expeditions.md,"price of a recipe as in Athens",2026-12-28
+overland,data/game/overland/articles/san-francisco.json,Articles.OVR14807.Price,2600,-,-,-,reborn-addition,docs/design/expeditions.md,"price of a recipe as in Athens",2026-12-28
+overland,data/game/overland/articles/san-francisco.json,Articles.OVR14810.Price,90,-,-,-,reborn-addition,docs/design/expeditions.md,"lies about under every old tree",2026-12-28
+overland,data/game/overland/articles/san-francisco.json,Articles.OVR14811.Price,60,-,-,-,reborn-addition,docs/design/expeditions.md,"the cheapest find: chips",2026-12-28
+overland,data/game/overland/articles/san-francisco.json,Articles.OVR14812.Price,120,-,-,-,reborn-addition,docs/design/expeditions.md,"one root, five uses, so a little dearer",2026-12-28
+overland,data/game/overland/articles/san-francisco.json,Articles.OVR14813.Price,140,-,-,-,reborn-addition,docs/design/expeditions.md,"the dearest find that is eaten",2026-12-28
+overland,data/game/overland/articles/san-francisco.json,Articles.OVR14814.Price,560,-,-,-,reborn-addition,docs/design/expeditions.md,"less than its ingredients: no money machine",2026-12-28
+overland,data/game/overland/articles/san-francisco.json,Articles.OVR14815.Price,255,-,-,-,reborn-addition,docs/design/expeditions.md,"less than its ingredients: no money machine",2026-12-28
+overland,data/game/overland/articles/san-francisco.json,Articles.OVR14815.Heal,2280,-,-,-,reborn-addition,docs/design/expeditions.md,"food for the level of the city, in step with Beijing",2026-12-28
+overland,data/game/overland/recipes/san-francisco.json,{Name=OVR14814}.SkillLevel,32,-,-,-,reborn-addition,docs/design/expeditions.md,"as the recipes of Beijing",2026-12-28
+overland,data/game/overland/recipes/san-francisco.json,{Name=OVR14814}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as all recipes of the expeditions",2026-12-28
+overland,data/game/overland/recipes/san-francisco.json,{Name=OVR14814}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"one pot of dye, one fish",2026-12-28
+overland,data/game/overland/recipes/san-francisco.json,{Name=OVR14814}.Ingredients{Name=OVR14810}.Amount,5,-,-,-,reborn-addition,docs/design/expeditions.md,"the ingredients cost at least as much as what comes out",2026-12-28
+overland,data/game/overland/recipes/san-francisco.json,{Name=OVR14814}.Ingredients{Name=OVR14812}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"the ingredients cost at least as much as what comes out",2026-12-28
+overland,data/game/overland/recipes/san-francisco.json,{Name=OVR14815}.SkillLevel,32,-,-,-,reborn-addition,docs/design/expeditions.md,"as the recipes of Beijing",2026-12-28
+overland,data/game/overland/recipes/san-francisco.json,{Name=OVR14815}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as all recipes of the expeditions",2026-12-28
+overland,data/game/overland/recipes/san-francisco.json,{Name=OVR14815}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"one pot of dye, one fish",2026-12-28
+overland,data/game/overland/recipes/san-francisco.json,{Name=OVR14815}.Ingredients{Name=OVR14813}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"the ingredients cost at least as much as what comes out",2026-12-28
+overland,data/game/overland/recipes/san-francisco.json,{Name=OVR14815}.Ingredients{Name=OVR14811}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"the ingredients cost at least as much as what comes out",2026-12-28
+overland,data/game/overland/san-francisco.json,Goods{Item=IDName00003413}.ChancePercent,25,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Beijing, by price",2026-12-28
+overland,data/game/overland/san-francisco.json,Goods{Item=IDName00003413}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Beijing, by price",2026-12-28
+overland,data/game/overland/san-francisco.json,Goods{Item=IDName00003413}.AmountMax,4,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Beijing, by price",2026-12-28
+overland,data/game/overland/san-francisco.json,Goods{Item=IDName00003420}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Beijing, by price",2026-12-28
+overland,data/game/overland/san-francisco.json,Goods{Item=IDName00003420}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Beijing, by price",2026-12-28
+overland,data/game/overland/san-francisco.json,Goods{Item=IDName00003420}.AmountMax,4,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Beijing, by price",2026-12-28
+overland,data/game/overland/san-francisco.json,Goods{Item=IDName00003475}.ChancePercent,15,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Beijing, by price",2026-12-28
+overland,data/game/overland/san-francisco.json,Goods{Item=IDName00003475}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Beijing, by price",2026-12-28
+overland,data/game/overland/san-francisco.json,Goods{Item=IDName00003475}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Beijing, by price",2026-12-28
+overland,data/game/overland/san-francisco.json,Goods{Item=IDName00003459}.ChancePercent,10,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Beijing, by price",2026-12-28
+overland,data/game/overland/san-francisco.json,Goods{Item=IDName00003459}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Beijing, by price",2026-12-28
+overland,data/game/overland/san-francisco.json,Goods{Item=IDName00003459}.AmountMax,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Beijing, by price",2026-12-28
+overland,data/game/overland/san-francisco.json,Goods{Item=IDName00003464}.ChancePercent,6,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Beijing, by price",2026-12-28
+overland,data/game/overland/san-francisco.json,Goods{Item=IDName00003464}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Beijing, by price",2026-12-28
+overland,data/game/overland/san-francisco.json,Goods{Item=IDName00003464}.AmountMax,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Beijing, by price",2026-12-28
+overland,data/game/overland/san-francisco.json,Goods{Item=OVR14810}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Beijing, by price",2026-12-28
+overland,data/game/overland/san-francisco.json,Goods{Item=OVR14810}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Beijing, by price",2026-12-28
+overland,data/game/overland/san-francisco.json,Goods{Item=OVR14810}.AmountMax,3,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Beijing, by price",2026-12-28
+overland,data/game/overland/san-francisco.json,Goods{Item=OVR14811}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Beijing, by price",2026-12-28
+overland,data/game/overland/san-francisco.json,Goods{Item=OVR14811}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Beijing, by price",2026-12-28
+overland,data/game/overland/san-francisco.json,Goods{Item=OVR14811}.AmountMax,3,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Beijing, by price",2026-12-28
+overland,data/game/overland/san-francisco.json,Goods{Item=OVR14812}.ChancePercent,15,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Beijing, by price",2026-12-28
+overland,data/game/overland/san-francisco.json,Goods{Item=OVR14812}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Beijing, by price",2026-12-28
+overland,data/game/overland/san-francisco.json,Goods{Item=OVR14812}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Beijing, by price",2026-12-28
+overland,data/game/overland/san-francisco.json,Goods{Item=OVR14813}.ChancePercent,15,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Beijing, by price",2026-12-28
+overland,data/game/overland/san-francisco.json,Goods{Item=OVR14813}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Beijing, by price",2026-12-28
+overland,data/game/overland/san-francisco.json,Goods{Item=OVR14813}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the finds of Beijing, by price",2026-12-28

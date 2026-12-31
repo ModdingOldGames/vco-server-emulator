@@ -16,7 +16,7 @@ public sealed partial class ClientSession
     [
         "Name", "Model", "ActionSet", "Dead", "CollideRadius", "Face", "Photo", "BodyType", "Hair", "HairColor",
         "TexColor", "Hat", "CapColor", "LeftHand", "RightHand", "ArmToxicLevel", CharacterModels.Property, "HP", "MaxHP", "Level", "Title", "RatioHP", "RatioSP",
-        "OffHandBlow", "SelectState", "StallInfo", "TeamNum", "ConsName", "ConsFlag", "Notoriety", "Credit", "PKEnable", "LandProtect", "SeaProtect",
+        "OffHandBlow", "OffHandActionSet", WeaponsAwayProperty, "SelectState", "StallInfo", "TeamNum", "ConsName", "ConsFlag", "Notoriety", "Credit", "PKEnable", "LandProtect", "SeaProtect",
         // profession (route 1-5) and vocation level: shown when the mouse is over a player or playerbot (Soldier96 rc8 BOTS-01)
         "WorkType", "WorkLevel",
         SmokingProperty,
@@ -178,8 +178,10 @@ public sealed partial class ClientSession
         int scene = character.Scene != 0 && Context.Data.Scenes.Exists(character.Scene) ? character.Scene : WorldSettings.StartScene;
         // Instance copies, arena matches and colonies do not outlive a session: come back at the instance's entry.
         Vector3? battleExit = null;
+        // an overland expedition goes on at the stop it was at
+        if (ResumeOverland() is { } road) (scene, battleExit) = road;
         // a room of ours that is not there any more, that this client cannot open, or whose copy is gone: outside its door
-        if (OutsideOf(character.Scene, login: true) is { } door) (scene, battleExit) = (door.Scene, OnOpenGround(door.Scene, door.At));
+        else if (OutsideOf(character.Scene, login: true) is { } door) (scene, battleExit) = (door.Scene, OnOpenGround(door.Scene, door.At));
         // SEA-03: a relog inside an open-sea battle comes back on the High Seas where that battle began
         else if (scene == Sea.OpenSeaHost && character.SeaBattleReturn is { Length: 3 } back && Context.Data.Scenes.Exists((int)back[0]))
         {
@@ -212,6 +214,9 @@ public sealed partial class ClientSession
         AnnounceOverflow();
         AnnounceSlotNews();
         AnnounceStarterClothes();
+        OverlandResumed();
+        if (Character.Overland == null) ReturnPackAnimal(); // a run that ended while he was away
+        CreditOldDeeds();
         Log.Info(Tag, $"{Name} entered the world in scene {scene}{(persistent ? "" : " (not saved)")}");
     }
 
@@ -283,6 +288,7 @@ public sealed partial class ClientSession
         if (InWorld) LeaveScene();
 
         Scene = scene;
+        CalmUntil = GameClock.TickCount64 + 1000L * Rule.Combat.Follow.CalmSeconds;
         Copy = InstanceDirectory.Of(Context).CopyFor(this, scene);
         Send(ScenePackets.EnterScene(scene), $"(enter scene {scene})");
         RoomStates.Dress(this);
@@ -337,6 +343,8 @@ public sealed partial class ClientSession
             SendShortcuts(clear: false);
             SendSocialTables(clear: false);
             SendInventory();
+            SendPackViews();
+            SendPackState();
             SendSlotState();
             // The booth window (UILogic_Main dlgBooth) counts the stall entries of view 14 against StallSellMax/StallBuyMax
             // before it lets an article into a slot; without view 14 its refresh bails out, both limits stay 0 and every
@@ -345,8 +353,11 @@ public sealed partial class ClientSession
             SendDurability();
             SendProgress();
             OfferGuideTask();
+            AddVerneStories();
             SendMail();
             AnnounceDrawingRefund();
+            AnnounceShipGear();
+            TellIdleTelescope();
             SendRecipes();
             if (Character.Fleet != null) StowCannonsOverPorts(); // guns over the ports of a type that has fewer now
         }
@@ -364,6 +375,7 @@ public sealed partial class ClientSession
         TeamDirectory.Refresh(this);
         GuildDirectory.Refresh(this);
         ShowPet();
+        EnterWithPackTrain();
         SendSeaObjects();
         RefreshLoad();
         RefreshSupplies();
@@ -383,7 +395,7 @@ public sealed partial class ClientSession
     {
         get
         {
-            float speed = MathF.Max(1f, (WorldSettings.RunSpeed + BuffEffect("MoveSpeed") * 0.1f + BuffEffect("MoveSpeedHundredths") * 0.001f) * (100 + BuffEffect("MoveSpeedPercent")) / 100f);
+            float speed = MathF.Max(1f, (WorldSettings.RunSpeed + BuffEffect("MoveSpeed") * 0.1f + BuffEffect("MoveSpeedHundredths") * 0.001f) * (100 + BuffPercent("MoveSpeed", WorldSettings.RunSpeed, 0.1)) / 100f);
             return SwiftStrideApplies ? MathF.Max(speed, WorldSettings.RunSpeed * SwiftStrideFactor) : speed;
         }
     }
@@ -401,6 +413,16 @@ public sealed partial class ClientSession
         }
     }
 
+    /// <summary>Seconds this ship needs for a way on the charts, with whole sails and a full crew, as loaded now.</summary>
+    public double SailingSeconds(SeaDistances.Way way)
+        => SailingSeconds(way, ActiveShipType.Triangular + ActiveShipType.Square + ActiveShipType.Oar + BuffEffect("SailPower"), ShipLoad, ShipLoadMax);
+
+    private double SailingSeconds(SeaDistances.Way way, int propulsion, int load, int loadMax)
+    {
+        float speed = CombatRules.ShipSpeed(Sea.Data.Rules, WorldSettings.ShipSpeed, propulsion, 1f, 1, 1, 1000, 1000, load, loadMax, 1f);
+        return way.Ocean / WorldSettings.WorldMapCoordinateSpeed(speed) + way.Near / speed;
+    }
+
     private int SteeringTurnRate => OnOcean ? 0 : ShipTurnRate;
 
     public int ShipTurnRate => CombatRules.TurnRate(Sea.Data.Rules, ActiveShipType.Turning, ShipHull, ShipHullMax, ShipParts.TurnPercent(Yard.Rules, ActiveShip));
@@ -410,6 +432,7 @@ public sealed partial class ClientSession
     public void LeaveScene()
     {
         StopSmoking();
+        BreakOffCraft();
         StopAutoAttack();
         StopAutoGather();
         StopGroundPick();
@@ -469,7 +492,8 @@ public sealed partial class ClientSession
         if (SailByLink()) return;
         int target = Scene / 1000 * 1000 + (AtSea ? 1 : 3);
         ForceLand = false;
-        if (!Context.Data.Scenes.Exists(target))
+        // the harbour of a colony is a scene ..003 itself and has no way to sea: "Sail" loaded the same place again
+        if (target == Scene || !Context.Data.Scenes.Exists(target))
         {
             SystemMessage("There is nowhere to sail from here.");
             return;
@@ -500,7 +524,11 @@ public sealed partial class ClientSession
             stance, Mover.HeadingNow(), Mover.Heading, Mover.Turn), $"(player {Name} position)");
         other.Send(ScenePackets.ShowObject(ObjectId), $"(player {Name} visible)");
         if (AtSea) other.Send(ScenePackets.ObjectProperties(ObjectId, ShipRigging()), $"(ship of {Name} rigging)");
-        else ShowPetTo(other);
+        else
+        {
+            ShowPetTo(other);
+            ShowPackTo(other);
+        }
     }
 
     /// <summary>Open ocean (scene group 1000): the beta has separate ocean classes for ships there (object kinds 0x68-0x6a).</summary>
@@ -610,6 +638,7 @@ public sealed partial class ClientSession
         // skill used on the way left the player standing until the target moved or was clicked again. A capture begun on the
         // way is no pause of the attack: he must not move.
         if (AutoAttackTarget != 0 && !Capturing) _approachX = _approachZ = float.NaN;
+        if (attack && !AtSea) DrawWeapons(); // put away again in the middle of a fight: the next blow draws
         if (_offHandBlow) AnnounceOffHandBlow(attack);
         if ((faceAt ?? (attack ? CombatTargetAt() : null)) is { } target) Mover.Face(target.X, target.Z);
         int facing = Mover.HeadingNow();
@@ -708,7 +737,7 @@ public sealed partial class ClientSession
     {
         Send(ScenePackets.CreateObject(monster.Id, ObjectKind.Npc, monster.Model), note);
         // a city guard carries the long gun of its rules (CityGuards: the Dungeon Guards' musket), others by name
-        MonsterArms.Arms? arms = monster.Guard ? new(Rule.Pvp.GuardWeapon, Rule.Pvp.GuardActionSet) : MonsterArms.Of(monster.Bounty?.Kin ?? monster.Name);
+        MonsterArms.Arms? arms = monster.Guard ? new(Rule.Pvp.GuardWeapon, Rule.Pvp.GuardActionSet) : MonsterArms.Of(monster.Bounty?.Kin ?? (monster.Kin.Length > 0 ? monster.Kin : monster.Name));
         // a guard is talked to by an honest captain and fought by a marked one (ClientSession.Guards)
         int selectState = monster.Guard ? GuardSelectState(monster) : Boarding.SelectStateFor(this, monster);
         if (monster.Guard) GuardLookSent(monster, selectState);
@@ -759,10 +788,12 @@ public sealed partial class ClientSession
             ["RatioSP"] = 100,
             ["Level"] = 1,
         };
+        if (npc.PackLoad > 0) properties["PackLoad"] = npc.PackLoad;
         // a notice board is a thing: without health the client shows its name and no HP bar
         if (npc.Board.Length > 0) foreach (string health in new[] { "HP", "MaxHP", "RatioHP", "RatioSP" }) properties.Remove(health);
         Send(ScenePackets.ObjectProperties(npc.Id, properties), $"(props {npc.Name})");
-        Send(ScenePackets.PlaceObject(npc.Id, npc.X, npc.Y, npc.Z, orient: Math.Max(0, npc.Facing)), $"(place {npc.Name})");
+        // the seated loop is ActGroup code 105, as for a player who sits
+        Send(ScenePackets.PlaceObject(npc.Id, npc.X, npc.Y, npc.Z, action: npc.Sits ? Math.Max(0, Context.Data.Actions.IndexOf("105")) : 0, orient: Math.Max(0, npc.Facing)), $"(place {npc.Name})");
         Send(ScenePackets.ShowObject(npc.Id), $"(show {npc.Name})");
     }
 

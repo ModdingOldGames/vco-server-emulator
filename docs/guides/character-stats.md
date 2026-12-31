@@ -69,17 +69,42 @@ SP pays for active special skills (see [[guide:skills|Skills]]).
 | [[item:NEW_005\|Defence Liquid Medicine]] | 30 |  | over time |
 | [[item:NEW_006\|Speedup Liquid Medicine]] | 30 |  | over time |
 | [[item:NEW_007\|Taibao Pill of Life-prolonging]] | 60 |  | over time |
+| [[item:OVR1013\|Olive Soap]] |  | 60 | over time |
+| [[item:OVR1112\|Coffee with Cardamom]] |  | 60 | over time |
+| [[item:OVR11813\|Saffron Water]] |  | 60 | over time |
+| [[item:OVR11913\|Butter Couscous]] |  | 60 | over time |
+| [[item:OVR12012\|Pilgrim's Water Skin]] |  | 60 | over time |
+| [[item:OVR12112\|Ginger and Coffee Husks]] |  | 60 | over time |
+| [[item:OVR1213\|Mulberry Syrup]] |  | 60 | over time |
+| [[item:OVR12212\|Halwa with Rose Water]] |  | 60 | over time |
+| [[item:OVR12312\|Cream with Date Syrup]] |  | 60 | over time |
+| [[item:OVR1313\|Tamarind Water]] |  | 60 | over time |
+| [[item:OVR14313\|Crab with Lemon]] |  | 60 | over time |
+| [[item:OVR14412\|Chocolate for People]] |  | 60 | over time |
+| [[item:OVR14513\|Fish with Banana]] |  | 60 | over time |
+| [[item:OVR1411\|Flask of Clear Water]] |  | 80 | over time |
+| [[item:OVR1512\|Lemon Peel in Sugar]] |  | 85 | over time |
+| [[item:OVR1611\|Pair of Cork Soles]] |  | 85 | over time |
+| [[item:OVR1711\|Orange Blossom Loaf]] |  | 85 | over time |
+| [[item:OVR1811\|Candied Orange]] |  | 90 | over time |
+| [[item:OVR1912\|Gofio with Honey]] |  | 90 | over time |
+| [[item:OVR11011\|Molasses Cake]] |  | 95 | over time |
 | [[item:IDName00003649\|Low-Level Recovery Potion]] |  | 100 | over time |
 | [[item:NEW_008\|Taibao Pill of Life-recovery]] | 100 |  | over time |
 | [[item:IDName00003637\|Low-level Healing Potion]] | 150 |  | over time |
-| [[item:IDName00003651\|Secondary Recovery Potion]] |  | 300 | over time |
-| [[item:IDName00003639\|Secondary Healing Potion]] | 500 |  | over time |
-| [[item:IDName00003653\|High-level Recovery Potion]] |  | 600 | over time |
-| [[item:IDName00003641\|High-Level Healing Potion]] | 1,500 |  | over time |
-| [[item:IDName00013050\|Low-level Healing Potion (instant)]] | 100 |  | at once |
-| [[item:IDName00013051\|Secondary Healing Potion (instant)]] | 200 |  | at once |
-| [[item:IDName00013052\|High-level Healing Potion (instant)]] | 500 |  | at once |
-| [[item:DJ007040\|Christmas Cake]] | 1,500 |  | at once |
+| [[item:OVR1014\|Honey Cake]] | 200 |  | over time |
+| [[item:OVR11113\|Vintager's Cordial]] |  | 200 | over time |
+| [[item:OVR1113\|Iced Sherbet]] | 200 |  | over time |
+| [[item:OVR11812\|Date Bread]] | 200 |  | over time |
+| [[item:OVR11912\|Fig Cake]] | 200 |  | over time |
+| [[item:OVR12013\|Manna Bread]] | 200 |  | over time |
+| [[item:OVR12113\|Millet Porridge with Butter]] | 200 |  | over time |
+| [[item:OVR1212\|Carob Bread]] | 200 |  | over time |
+| [[item:OVR12213\|Boiled Dates]] | 200 |  | over time |
+| [[item:OVR12313\|Fish and Rice for Nine]] | 200 |  | over time |
+| [[item:OVR1312\|Beans from the Embers]] | 200 |  | over time |
+| [[item:OVR14312\|Boucan Pork]] | 200 |  | over time |
+| [[item:OVR14413\|Red Almonds]] | 200 |  | over time |
 <!-- /gen -->
 
 ## Attack
@@ -125,7 +150,8 @@ When you swing, your chance to hit is your hit rating minus the target's dodge, 
 The Practice skills are Muscle Promotion (Bare-handed), Timber Felling Practice, Mining practice and Planting Practice.
 Everything in your bag weighs something. Above 90 % of your load you can only walk, not run. Provisions and
 everything in your ship's cabin do not count. Trade goods you find on land weigh only 0.5 each, in your bag
-as in both storages.
+as in both storages. Only quest articles, drawings, recipes and the parts of monsters weigh nothing;
+a piece of a treasure map weighs 0.1.
 
 ## The other rows of the window
 
@@ -141,6 +167,11 @@ as in both storages.
 | Physique | Bare-handed Fighting level + buffs |
 | Reaction | your dodge rating + buffs |
 | Willpower | Medicine level + buffs |
+
+Rare gear can add to these rows: critical hits and damage of ordinary blows (not of special skills or extra
+blows), less damage taken, parry, and faster recovery of HP and SP outside a fight. All worn pieces together
+count at most 10 % each for critical hits, damage and damage taken, 15 % for parry and 50 % for each recovery.
+The weapon in your left hand gives none of these.
 
 Technique, Physique, Reaction and Willpower are shown for information; the numbers that count in a fight are attack,
 defence, hit, dodge, HP and the chances above.

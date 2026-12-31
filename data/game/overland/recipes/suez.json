@@ -1,0 +1,50 @@
+[
+  {
+    "Name": "OVR12012",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 191702,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 8,
+    "Ingredients": [
+      {
+        "Name": "OVR12010",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003437",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR12006",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): pilgrim's water skin of Suez"
+  },
+  {
+    "Name": "OVR12013",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 191702,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 8,
+    "Ingredients": [
+      {
+        "Name": "OVR12011",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003413",
+        "Amount": 2,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR12007",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): manna bread of Suez"
+  }
+]

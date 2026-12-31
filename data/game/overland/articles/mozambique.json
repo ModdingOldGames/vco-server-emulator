@@ -1,0 +1,164 @@
+{
+  "Articles": {
+    "OVR12901": {
+      "Name": "The Gold Washer's Axe",
+      "Like": "ZZB005272",
+      "Note": "For the bank, not for the gold. One opens the gravel with it, and the river does the rest. A little yellow's got stuck in the grain of the handle, and it isn't coming out.",
+      "Set": {
+        "Level": 5,
+        "NeedSkillLevel": 70,
+        "Binding": 1,
+        "AddAT": 143,
+        "AddCritical": 2,
+        "AddHitRatio": 42,
+        "AddMaxHP": 350
+      }
+    },
+    "OVR12902": {
+      "Name": "The Rope Cutter",
+      "Like": "ZZB005020",
+      "Note": "Short and broad, for coconut rope as thick as an arm. It takes one blow. Whoever needs two has to splice the end himself.",
+      "Set": {
+        "Level": 5,
+        "NeedSkillLevel": 70,
+        "Binding": 1,
+        "AddAT": 132,
+        "AddReduction": 3,
+        "AddMaxHP": 350,
+        "AddHitRatio": 35
+      }
+    },
+    "OVR12903": {
+      "Name": "The Wedding Guest's Cloth",
+      "Like": "OVR428",
+      "Note": "Cotton, washed thin, with a dark border. It's been worn at thirty weddings, and twice it was carried there on somebody's shoulders.",
+      "Set": {
+        "Level": 5,
+        "NeedSkillLevel": 70,
+        "Binding": 1,
+        "AddDF": 119,
+        "AddMaxHP": 315,
+        "AddDodgeRatio": 36,
+        "AddAT": 11
+      }
+    },
+    "OVR12904": {
+      "Name": "The Rope-Maker's Cap",
+      "Like": "OVR473",
+      "Note": "Stitched all over with little eyelets, and round it there's a coil of coconut rope. Others put a pen there. A rope-maker puts his next idea there.",
+      "Set": {
+        "Level": 5,
+        "NeedSkillLevel": 70,
+        "Binding": 1,
+        "AddDF": 40,
+        "AddMaxHP": 370
+      }
+    },
+    "OVR12906": {
+      "Name": "Recipe: Sour Fish",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Four fish, and two handfuls of tamarind. It says: taste it. If your ears move, it's ready.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12907": {
+      "Name": "Recipe: Dhow Rope",
+      "Photo": 190130,
+      "Price": 600,
+      "Note": "Soak the husks till they stink, beat them till they don't, and then roll the threads on your thigh. It's a short recipe, and a long summer.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12910": {
+      "Name": "Handful of Tamarind",
+      "Photo": 0,
+      "Price": 55,
+      "Note": "Brown pods, sticky inside, and very sour. The tree was asleep when they were picked up. Nobody told it.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12911": {
+      "Name": "Bundle of Coconut Fibre",
+      "Photo": 0,
+      "Price": 45,
+      "Note": "Beaten, washed and dried. It's still got sand in it. On this coast that's the sign that it's genuine.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12912": {
+      "Name": "Crumb of Grey Amber",
+      "Photo": 0,
+      "Price": 120,
+      "Note": "No bigger than a pea, and scraped off a plank. A cowshed, the sea, and an old church, one after the other.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12913": {
+      "Name": "Pinch of River Gold",
+      "Photo": 0,
+      "Price": 95,
+      "Note": "Washed out of the sand, in a quill with a plug of wax. The river gave it away, and somebody saw it happen.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 5
+      }
+    },
+    "OVR12914": {
+      "Name": "Sour Fish",
+      "Photo": 191623,
+      "Price": 105,
+      "Heal": 790,
+      "Note": "It pulls your whole face together, and lets it go again. After that one's awake, and one's had supper.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 5,
+        "UseCount": 1
+      }
+    },
+    "OVR12915": {
+      "Name": "Coil of Dhow Rope",
+      "Photo": 0,
+      "Price": 250,
+      "Note": "Coconut rope, three strands, laid by hand. It doesn't mind salt water. It holds planks together, and sails, and now and then a lion.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 11,
+        "GoodsType": "Material",
+        "Weight": 1,
+        "Level": 5
+      }
+    }
+  }
+}

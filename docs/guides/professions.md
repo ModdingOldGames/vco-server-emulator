@@ -61,6 +61,7 @@ Once you have a profession, every profession level counts (also the ones you rea
 |---|---|
 | EXP gained in any non-fighting skill (Voyage, Sea Battle, Eloquence, Medicine, gathering, crafting) | 74 % of that amount (good-at skills 124 %) |
 | A monster you kill | 30 % of its kill EXP (45 % with a weapon your profession is good at) |
+| A monster that lives in a dungeon | one and a half times that; strong ones and bosses twice. Not on Hurricane Island and in the Mayan ruins |
 | A monster a teammate within about 40 m kills | 30 % of the killer's profession share |
 | Quest rewards | as listed in the quest (the Mentor chain pays a lot) |
 
@@ -143,23 +144,25 @@ no longer be offered.
 | 8 | [[quest:747\|Collect Production Tools]] | Bring 1 Inferior Pickaxe, 1 Level 1 Mould, 1 Inferior Sewing Kit | 24,302 | 2,000 | one of Pig Iron Sword (Ordinary) or Pig Iron Falchion (Ordinary) or Basic Gun(Ordinary) |
 | 9 | [[quest:748\|Dangerous Freak]] | Raise Bare-handed Fighting to level 1 | 62,875 | 2,000 |  |
 | 10 | [[quest:749\|Defeat Depressed Poet]] | Defeat 1 Depressed Poet | 76,462 | 2,000 |  |
-| 11 | [[quest:750\|Businessman's First Try]] | Bring 5 Seafood | 33,764 | 2,000 | 20,000 Eloquence EXP; Pig Iron Badge(Ordinary) |
-| 12 | [[quest:751\|Prepare for Sailing]] | Bring 1000 Provision, with 50 sailors aboard | 37,373 | 2,000 | Sea Mermaid |
-| 13 | [[quest:752\|The First Order]] | Bring 10 Olive | 63,896 | 2,000 | 50,000 Eloquence EXP; one of Female Carol Robe (Ordinary) or Male Carol Robe (Ordinary) |
-| 14 | [[quest:753\|Hunger Threat]] | Bring 5 Wheat, 5 Mutton | 52,421 | 5,000 | 100,000 Eloquence EXP |
-| 15 | [[quest:754\|Business Knowledge]] | Raise Eloquence to level 2 | 35,892 | 5,000 | Bronze Ring(Ordinary) |
-| 16 | [[quest:755\|Finance Management]] | Keep at least 1 silver in the bank | 35,892 | 5,000 |  |
-| 17 | [[quest:756\|The King's Reward 1]] | Bring 400 Cannon Balls, 1 Ship Armour | 35,891 | 5,000 |  |
-| 18 | [[quest:757\|King's Reward 2]] | Defeat 10 Crete Peg Leg Armed Ship, 10 Crete Iron Fist Armed Ship | 71,445 | 5,000 |  |
-| 19 | [[quest:758\|Enhance Morale 1]] | Learn the special skill Grappling | 35,520 | 20,000 |  |
-| 20 | [[quest:759\|Enhance Morale 2]] | Bring 1 Grappling Hook | 35,520 | 20,000 | Bronze Pendant(Ordinary) |
-| 21 | [[quest:760\|Enhance Morale 3]] | Defeat 1 Crete Peg Leg Ship Captain, 1 Creten Iron Hand Ship Captain | 106,233 | 20,000 |  |
-| 22 | [[quest:761\|Genoa is seeking help 1]] | Defeat 10 Coyote, 10 Jackal, 10 Wild wolf | 140,770 | 20,000 |  |
-| 23 | [[quest:762\|Genoa is seeking help 2]] | Bring 1 Wolf Lord Fang | 174,747 | 20,000 | Bronze Badge(Ordinary) |
-| 24 | [[quest:763\|Take the First Action]] | Defeat 10 Steel Tooth Armed Ship, 10 Golden Eye Armed Ship | 173,901 | 20,000 |  |
-| 25 | [[quest:764\|Star Ocean]] | Bring 1 Ordinary letter paper | 55,424 | 20,000 |  |
-| 26 | [[quest:765\|Hunt Goat(Repeatable)]] | Defeat 20 Goat, 20 Bellwether | 34,640 | 0 |  |
-| 27 | [[quest:766\|Slay Pirates(Repeatable)]] | Defeat 10 Crete Peg Leg Armed Ship, 10 Crete Iron Fist Armed Ship | 69,279 | 0 |  |
+| 11 | [[quest:9640001\|The Honey Road]] | Go on the expedition The Honey Road | 7,000 | 2,000 |  |
+| 12 | [[quest:750\|Businessman's First Try]] | Bring 5 Seafood | 33,764 | 2,000 | 20,000 Eloquence EXP; Pig Iron Badge(Ordinary) |
+| 13 | [[quest:751\|Prepare for Sailing]] | Bring 1000 Provision, with 50 sailors aboard (a full crew, if your ship holds fewer) | 37,373 | 2,000 | Sea Mermaid |
+| 14 | [[quest:752\|The First Order]] | Bring 10 Olive | 63,896 | 2,000 | 50,000 Eloquence EXP; one of Female Carol Robe (Ordinary) or Male Carol Robe (Ordinary) |
+| 15 | [[quest:753\|Hunger Threat]] | Bring 5 Wheat, 5 Mutton | 52,421 | 5,000 | 100,000 Eloquence EXP |
+| 16 | [[quest:754\|Business Knowledge]] | Raise Eloquence to level 2 | 35,892 | 5,000 | Bronze Ring(Ordinary) |
+| 17 | [[quest:755\|Finance Management]] | Keep at least 1 silver in the bank | 35,892 | 5,000 |  |
+| 18 | [[quest:756\|The King's Reward 1]] | Bring 400 Cannon Balls, 1 Ship Armour | 35,891 | 5,000 |  |
+| 19 | [[quest:757\|King's Reward 2]] | Defeat 10 Crete Peg Leg Armed Ship, 10 Crete Iron Fist Armed Ship | 71,445 | 5,000 |  |
+| 20 | [[quest:758\|Enhance Morale 1]] | Learn the special skill Grappling | 35,520 | 20,000 |  |
+| 21 | [[quest:759\|Enhance Morale 2]] | Bring 1 Grappling Hook | 35,520 | 20,000 | Bronze Pendant(Ordinary) |
+| 22 | [[quest:760\|Enhance Morale 3]] | Defeat 1 Crete Peg Leg Ship Captain, 1 Creten Iron Hand Ship Captain | 106,233 | 20,000 |  |
+| 23 | [[quest:9640002\|Three at the Market]] | Hear the people of the three companies, then choose one of them or none | 30,000 | 20,000 |  |
+| 24 | [[quest:761\|Genoa is seeking help 1]] | Defeat 10 Coyote, 10 Jackal, 10 Wild wolf | 140,770 | 20,000 |  |
+| 25 | [[quest:762\|Genoa is seeking help 2]] | Bring 1 Wolf Lord Fang | 174,747 | 20,000 | Bronze Badge(Ordinary) |
+| 26 | [[quest:763\|Take the First Action]] | Defeat 10 Steel Tooth Armed Ship, 10 Golden Eye Armed Ship | 173,901 | 20,000 |  |
+| 27 | [[quest:764\|Star Ocean]] | Bring 1 Ordinary letter paper | 55,424 | 20,000 |  |
+| 28 | [[quest:765\|Hunt Goat(Repeatable)]] | Defeat 20 Goat, 20 Bellwether | 34,640 | 0 |  |
+| 29 | [[quest:766\|Slay Pirates(Repeatable)]] | Defeat 10 Crete Peg Leg Armed Ship, 10 Crete Iron Fist Armed Ship | 69,279 | 0 |  |
 <!-- /gen -->
 
 ### Tips for the chain
@@ -171,13 +174,15 @@ no longer be offered.
 - **Steps 7-8** (plants and tools): the Jute and Linen of step 7 grow wild in [[scene:1024999|Athens Suburb]]. Click a plant to pick it: on this task you need no skill and no hoe. The Linen a Trader sells is cloth and does not count. Then buy or make the tools.
 - **Steps 9-10**: step 9 asks for Bare-handed Fighting, which you already have, so it completes at once; then beat the [[monster:260|Depressed Poet]] in the suburb - he hits
   back hard, so bring potions.
-- **Steps 11-14** (first business and first voyage): buy goods, load 1,000 provisions and 50 sailors; [[quest:752|The First Order]] and [[quest:753|Hunger Threat]]
+- **Step 11**: a small expedition up the hill behind Athens, five stops long and free of charge. Kyriakos the Waymaster takes you. Verne pays the same however far you get. The main tasks go on without it.
+- **Steps 12-15** (first business and first voyage): buy goods, load 1,000 provisions and 50 sailors; [[quest:752|The First Order]] and [[quest:753|Hunger Threat]]
   send you to Istanbul and Alexandria by sea. Provisions and trade goods can be handed in over several trips.
-- **Steps 15-16**: reach Eloquence 2 and keep a little silver in the bank.
-- **Steps 17-21** (sea battle): buy cannon balls, armour and cannons from the Shipyard Boss, learn the Grappling
+- **Steps 16-17**: reach Eloquence 2 and keep a little silver in the bank.
+- **Steps 18-22** (sea battle): buy cannon balls, armour and cannons from the Shipyard Boss, learn the Grappling
   special skill of Sea Battle, buy a grappling hook, then sink Crete pirate ships and their captains.
-- **Steps 22-25**: the wolves near Genoa and their leader, more pirates, and a letter paper from the Alchemist.
-- **Steps 26-27**: extra goat and pirate hunts for profession EXP.
+- **Step 23**: three companies have sent somebody to Athens to look for captains. Hear all three in the city, then tell Verne which company you like, or that you stay your own captain.
+- **Steps 24-27**: the wolves near Genoa and their leader, more pirates, and a letter paper from the Alchemist.
+- **Steps 28-29**: extra goat and pirate hunts for profession EXP.
 
 ## Profession outfits from merchants
 
@@ -189,13 +194,20 @@ and quests offer you your own profession's pieces. If you wear a piece of anothe
 on until you take it off. [[npc:28047|Verne]] in Athens exchanges such pieces in your bag for your own
 profession's, of the same level and free of charge, but only once.
 
-If you would rather pay for them, switch on **Profession outfits in shops** in the launcher's Options and start the
+If you would rather pay for them, switch on **More outfits and weapons in shops** in the launcher's Options and start the
 game again. Merchants then sell them for silver, and other captains buy them too. The switch is off unless you choose
 it. What you bought stays yours if you switch it off again.
 
 London, Seville and Lisbon sell to the Royal Military Officer; Genoa, Venice and Beirut to the Imperial Guardian;
 Tortue, Algiers and Madeira to the Caribbean Pirate; Alexandria, Las Palmas and Athens to the Treasure Hunter;
 Amsterdam, Venice and Quanzhou to the Armed Businessman. Lisbon, Beirut, Madeira and Athens only have level 25 to 55.
+Athens also has level 25 and 35 for the four other professions. The merchants say whose outfits they have, and Verne
+knows all the shops.
+
+The same switch gives the smiths more weapons. Athens, Istanbul and Alexandria sell long blades, giant swords, long
+guns and axes of level 11 and 21. In thirty other cities the smith has one of these kinds, at level 51 and 61. All of
+them need both hands, except a few axes. They hit a little harder than the usual shop weapon and cost up to three
+times as much; quest weapons from level 21 on are better. The Codex names the shops of each.
 
 Clothes cost 154,200 silver at level 25, 393,000 at 35, 900,000 at 45, 2,700,000 at 55, 4,567,500 at 65, 6,750,000 at
 75 and 12,150,000 at 95; hats cost 903,000 at level 55 and 6,075,000 at 95. A merchant pays far less when you sell one

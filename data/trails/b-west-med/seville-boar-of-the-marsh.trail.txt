@@ -1,0 +1,98 @@
+# seville-boar-of-the-marsh
+use ../pieces.txt
+use pieces.txt
+trail 1991722 seville-boar-of-the-marsh
+title The King's Hunting Box
+size 80 80
+seed 7022
+climate mediterranean
+hour 7.6
+haze 0.36
+music 1006_1.ogg
+state fight off|on|won
+hills 0.15 12
+hump -60 42 20 -4
+hump -30 42 20 -4
+hump 0 42 20 -4
+hump 30 42 20 -4
+hump 60 42 20 -4
+hump -80 76 30 -7
+hump -40 76 30 -7
+hump 0 76 30 -7
+hump 40 76 30 -7
+hump 80 76 30 -7
+hump -17 12 7 -2.4
+hump 18 14 7 -2.4
+far 2
+level 0 3 14 soft=5
+layer turf SCENE/1037002002.bmp metres=5 tint=0.85,0.95,0.7
+layer mud SCENE/JQ005.bmp metres=3 patch=6,0.5 tint=0.72,0.62,0.5
+layer path SCENE/di01.bmp metres=4 tint=1.05,0.92,0.75
+layer cliff SCENE/JQ008.bmp metres=9 slope=0.7,1.15 side=yes
+path 3.6 : 2 -60 | 2 -34 | 0 -14 | 0 1
+set water 0 0 turn=0
+  box SCENE/water.bmp 0 -1.7 0 420 1.2 420 metres=9 tint=0.65,0.72,0.62 block=no
+end
+set box -8.6 8.6 turn=128
+  box SCENE/wood_c0.bmp -2.4 -0.4 -1.8 0.24 4.4 0.24 metres=0.8 tint=0.5,0.76,1.15
+  box SCENE/wood_c0.bmp 2.4 -0.4 -1.8 0.24 4.4 0.24 metres=0.8 tint=0.5,0.76,1.15
+  box SCENE/wood_c0.bmp -2.4 -0.4 1.8 0.24 4.4 0.24 metres=0.8 tint=0.5,0.76,1.15
+  box SCENE/wood_c0.bmp 2.4 -0.4 1.8 0.24 1.5 0.24 lean=14 metres=0.8 tint=0.5,0.76,1.15
+  box SCENE/wood_c0.bmp -0.4 0.9 0 4.4 0.12 3.8 lean=0 block=no metres=1.4 tint=0.6,0.9,1.34
+  box SCENE/wood_c0.bmp 0 0.9 -1.85 5 2.4 0.1 block=no metres=1.4 tint=0.53,0.78,1.15
+  box SCENE/wood_c0.bmp -2.45 0.9 -0.4 0.1 1.7 2.8 block=no metres=1.4 tint=0.53,0.78,1.15
+  box SCENE/wood_c0.bmp -0.6 3.9 0 4.4 0.14 4.4 lean=6 block=no metres=1.4 tint=0.5,0.63,0.8
+  box SCENE/n03S035.bmp 0 2.2 -1.78 1 1.05 0.03 block=no tint=1.5,0.45,0.35
+  box SCENE/n03S035.bmp 0 2.35 -1.75 0.5 0.62 0.02 block=no tint=1.9,1.5,0.6
+  box SCENE/wood_c0.bmp 1.4 0 2.6 0.28 0.06 1.9 turn=0 block=no metres=1.2 tint=0.53,0.78,1.15
+  box SCENE/wood_c0.bmp 1.75 0 3.1 0.28 0.06 1.7 turn=37 block=no metres=1.2 tint=0.53,0.78,1.15
+  box SCENE/wood_c0.bmp 2.1 0 2.6 0.28 0.06 1.5 turn=74 block=no metres=1.2 tint=0.53,0.78,1.15
+  box SCENE/wood_c0.bmp 2.45 0 3.1 0.28 0.06 1.3 turn=111 block=no metres=1.2 tint=0.53,0.78,1.15
+  box SCENE/wood_c0.bmp 3.4 0 0.6 0.1 0.8 0.1 lean=50 block=no tint=0.5,0.76,1.15
+end
+set trunk 7.8 6.6 turn=0
+  lathe SCENE/treepi.bmp 0 -0.3 0 sides=14 metres=1.6 tint=0.85,0.72,0.58 : 0.46 0 | 0.4 0.6 | 0.3 1.4 | 0.38 1.9 | 0.34 6.5 | 0.28 9.5 | 0 9.6
+  lathe SCENE/n03S036.bmp 0 0.65 0 sides=14 block=no metres=0.8 tint=1.2,0.95,0.68 : 0.42 0 | 0.34 0.5 | 0.36 0.7
+  box SCENE/night.bmp -0.32 0.72 -0.32 0.05 0.62 0.05 lean=-6 turn=30 block=no
+  box SCENE/night.bmp -0.1 0.72 -0.32 0.05 0.62 0.05 lean=-6 turn=30 block=no
+end
+prop pine-broad 10.6 9 scale=0.85 turn=30 tint=0.72,0.78,0.6
+set hollow 0 9 turn=0
+  lathe SCENE/di01.bmp 0 -0.06 0 sides=20 rough=0.08 block=no metres=2 tint=0.5,0.42,0.34 : 2.9 0 | 2.5 0.2 | 1.9 0.12 | 0 0.05
+  lathe SCENE/water.bmp 0.6 0.06 -1 sides=14 rough=0.1 block=no metres=1.4 tint=0.6,0.62,0.52 : 1.1 0 | 1 0.03 | 0 0.03
+end
+set pud0 -3.2 4.4 turn=0
+  lathe SCENE/water.bmp 0 -0.03 0 sides=14 rough=0.1 block=no metres=1.4 tint=0.62,0.7,0.58 : 1.3 0 | 1.2 0.05 | 0 0.06
+end
+set pud1 3.4 3.4 turn=40
+  lathe SCENE/water.bmp 0 -0.03 0 sides=14 rough=0.1 block=no metres=1.4 tint=0.62,0.7,0.58 : 1.3 0 | 1.2 0.05 | 0 0.06
+end
+set pud2 -2.8 -2 turn=80
+  lathe SCENE/water.bmp 0 -0.03 0 sides=14 rough=0.1 block=no metres=1.4 tint=0.62,0.7,0.58 : 1.3 0 | 1.2 0.05 | 0 0.06
+end
+set pud3 3 -2.8 turn=120
+  lathe SCENE/water.bmp 0 -0.03 0 sides=14 rough=0.1 block=no metres=1.4 tint=0.62,0.7,0.58 : 1.3 0 | 1.2 0.05 | 0 0.06
+end
+scatter 4000553,4000552 90 -15 13 7 size=1.2,2 keep=1.4 apart=0.6 block=no tint=1,0.98,0.66
+scatter 4000553,4000552 90 15 15 7 size=1.2,2 keep=1.4 apart=0.6 block=no tint=1,0.98,0.66
+scatter 4000553,4000552 120 0 20 8 size=1.2,2 keep=1.4 apart=0.6 block=no tint=1,0.98,0.66
+scatter 4000553,4000552 40 -16 -9 6 size=1.2,2 keep=1.4 apart=0.6 block=no tint=1,0.98,0.66
+scatter 4000553,4000552 40 16 -8 6 size=1.2,2 keep=1.4 apart=0.6 block=no tint=1,0.98,0.66
+scatter pine-broad 14 0 -4 46 beyond=21 keep=4 apart=8 size=0.65,1 tint=0.72,0.78,0.6
+scatter shrub,broom,thicket 18 0 0 38 beyond=22 keep=2.6 apart=2 size=0.35,0.7
+grass 4 2 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=mud,path patch=6,0.66
+grass 3 1.4 frames=0,1,8,10,11 bare=path patch=6,0.35 tint=1.1,1.05,0.7
+place entrance 2 -34 -2
+place packmaster 3.8 -20 -15
+place nuflo 4.6 4.4 205
+place elvira -6 5 125
+place boar 0 8.2 182
+foe foe1 -3.4 7.8 165
+foe foe2 3.6 6.8 200
+fight 0 2 10
+danger mud1 -3.2 4.4 2.6 flood
+danger mud2 3.4 3.4 2.6 flood
+danger mud3 -2.8 -2 2.6 flood
+danger mud4 3 -2.8 2.6 flood
+thing tusk 6.6 5 1.1 kind=look
+thing frogs 4.6 9.6 1.2 kind=look

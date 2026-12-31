@@ -1,0 +1,282 @@
+# Bombay 22: a brown river that has risen over its ford, reeds along the bank, stones in the water, a ferrymans hut with his boat upside down before the door, thunder light
+use ../pieces.txt
+use pieces.txt
+trail 1994022 bombay-tiger
+title The Ford in the First Floods
+size 80 80 80 80
+seed 5422
+climate bombay
+hour 15.4
+haze 0.62
+music 1035_1.ogg
+state fight off|on|won
+state calf there|gone
+sound SE4050 0 16 80
+sound SE4055 0 0 80
+hills 0.3 12
+hump -48 -20 26 5
+hump 46 -26 28 5
+hump -72 19 14 -1.5
+hump -60 20.253 14 -1.5
+hump -48 20.558 14 -1.5
+hump -36 19.684 14 -1.5
+hump -24 18.292 14 -1.5
+hump -12 17.436 14 -1.5
+hump 0 17.764 14 -1.5
+hump 12 19.027 14 -1.5
+hump 24 20.27 14 -1.5
+hump 36 20.552 14 -1.5
+hump 48 19.659 14 -1.5
+hump 60 18.268 14 -1.5
+hump 72 17.431 14 -1.5
+hump 0 52 34 4
+far 10
+level 0 0 11 soft=5
+shadow 0.35
+tint 0.8,0.8,0.8
+layer meadow SCENE/kxj021.bmp metres=6
+layer turf SCENE/mahs027.bmp metres=6 patch=11,0.25
+layer sand SCENE/ays004.bmp metres=5
+layer earth SCENE/dlbl011.bmp metres=6 patch=9,0.12
+layer path SCENE/di01.bmp metres=4
+spot sand -50 11 4.2 share=0.95
+spot sand -45 11.861 4.2 share=0.95
+spot sand -40 12.199 4.2 share=0.95
+spot sand -35 11.811 4.2 share=0.95
+spot sand -30 10.93 4.2 share=0.95
+spot sand -25 10.092 4.2 share=0.95
+spot sand -20 9.805 4.2 share=0.95
+spot sand -15 10.242 4.2 share=0.95
+spot sand -10 11.14 4.2 share=0.95
+spot sand -5 11.952 4.2 share=0.95
+spot sand 0 12.187 4.2 share=0.95
+spot sand 5 11.702 4.2 share=0.95
+spot sand 10 10.791 4.2 share=0.95
+spot sand 15 10.007 4.2 share=0.95
+spot sand 20 9.825 4.2 share=0.95
+spot sand 25 10.356 4.2 share=0.95
+spot sand 30 11.278 4.2 share=0.95
+spot sand 35 12.031 4.2 share=0.95
+spot sand 40 12.159 4.2 share=0.95
+spot sand 45 11.584 4.2 share=0.95
+spot sand 50 10.655 4.2 share=0.95
+spot sand -50 19 5.4 share=1
+spot sand -45 19 5.4 share=1
+spot sand -40 19 5.4 share=1
+spot sand -35 19 5.4 share=1
+spot sand -30 19 5.4 share=1
+spot sand -25 19 5.4 share=1
+spot sand -20 19 5.4 share=1
+spot sand -15 19 5.4 share=1
+spot sand -10 19 5.4 share=1
+spot sand -5 19 5.4 share=1
+spot sand 0 19 5.4 share=1
+spot sand 5 19 5.4 share=1
+spot sand 10 19 5.4 share=1
+spot sand 15 19 5.4 share=1
+spot sand 20 19 5.4 share=1
+spot sand 25 19 5.4 share=1
+spot sand 30 19 5.4 share=1
+spot sand 35 19 5.4 share=1
+spot sand 40 19 5.4 share=1
+spot sand 45 19 5.4 share=1
+spot sand 50 19 5.4 share=1
+spot sand 0 5 6 share=0.9
+grass 4 2.2 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,sand patch=7,0.7 tint=0.95,1.12,0.7
+path 3.4 : -8 -56 | -7 -40 | -4 -24 | -1 -12 | 0 0 | 1 9 | 2 20 | 4 32 | 6 56
+set river 0 0 turn=0
+  box SCENE/water2.bmp 0 -0.4 20 160 0.05 26 metres=9 tint=1.02,0.78,0.6 block=no
+end
+set st0 -3.4 14.5 turn=53
+  box SCENE/JQ015.bmp 0 -0.3 0 1.8 1.8 1.3 rough=0.13 metres=2.4 tint=0.62,0.58,0.54 block=no
+end
+set st1 -1.2 16.8 turn=106
+  box SCENE/JQ015.bmp 0 -0.3 0 2.1 1.5 1.3 rough=0.13 metres=2.4 tint=0.62,0.58,0.54 block=no
+end
+set st2 1.4 18.6 turn=159
+  box SCENE/JQ015.bmp 0 -0.3 0 1.5 1.8 1.3 rough=0.13 metres=2.4 tint=0.62,0.58,0.54 block=no
+end
+set st3 3.8 21 turn=212
+  box SCENE/JQ015.bmp 0 -0.3 0 1.8 1.5 1.3 rough=0.13 metres=2.4 tint=0.62,0.58,0.54 block=no
+end
+set st4 -9 16 turn=265
+  box SCENE/JQ015.bmp 0 -0.3 0 2.1 1.8 1.3 rough=0.13 metres=2.4 tint=0.62,0.58,0.54 block=no
+end
+set st5 9 15 turn=318
+  box SCENE/JQ015.bmp 0 -0.3 0 1.5 1.5 1.3 rough=0.13 metres=2.4 tint=0.62,0.58,0.54 block=no
+end
+set st6 13 19 turn=371
+  box SCENE/JQ015.bmp 0 -0.3 0 1.8 1.8 1.3 rough=0.13 metres=2.4 tint=0.62,0.58,0.54 block=no
+end
+set hut -13 -1.4 turn=75
+  box SCENE/dlbl011.bmp 0 -0.5 0 6.4 2.9 4.6 metres=3 tint=0.8,0.8,0.76
+  box SCENE/dlbl011.bmp 0 2.4 0 6.36 0.345 4.313 metres=3 tint=0.8,0.8,0.76 block=no
+  box SCENE/dlbl011.bmp 0 2.725 0 6.36 0.345 3.737 metres=3 tint=0.8,0.8,0.76 block=no
+  box SCENE/dlbl011.bmp 0 3.05 0 6.36 0.345 3.162 metres=3 tint=0.8,0.8,0.76 block=no
+  box SCENE/dlbl011.bmp 0 3.375 0 6.36 0.345 2.587 metres=3 tint=0.8,0.8,0.76 block=no
+  box SCENE/dlbl011.bmp 0 3.7 0 6.36 0.345 2.012 metres=3 tint=0.8,0.8,0.76 block=no
+  box SCENE/dlbl011.bmp 0 4.025 0 6.36 0.345 1.438 metres=3 tint=0.8,0.8,0.76 block=no
+  box SCENE/dlbl011.bmp 0 4.35 0 6.36 0.345 0.862 metres=3 tint=0.8,0.8,0.76 block=no
+  box SCENE/dlbl011.bmp 0 4.675 0 6.36 0.345 0.287 metres=3 tint=0.8,0.8,0.76 block=no
+  box SCENE/ays031.bmp 0 3.72 1.27 7 0.14 3.921 lean=48.504 metres=2 block=no tint=0.92,0.84,0.7
+  box SCENE/ays031.bmp 0 3.72 -1.27 7 0.14 3.921 lean=-48.504 metres=2 block=no tint=0.92,0.84,0.7
+  box SCENE/wood3.bmp -1.28 -0.05 2.32 0.95 1.9 0.08 metres=2 block=no tint=0.5,0.4,0.32
+  box SCENE/br018.bmp -1.28 1.85 2.33 1.2 0.14 0.12 tint=0.94,0.92,0.87 block=no
+  box SCENE/night.bmp 1.6 1 2.32 0.75 0.8 0.06 block=no glow=0.9 metres=0.8
+  box SCENE/br018.bmp 1.6 0.92 2.34 0.95 0.08 0.14 tint=0.94,0.92,0.87 block=no
+  box SCENE/br018.bmp 1.6 1.8 2.34 0.95 0.07 0.12 tint=0.94,0.92,0.87 block=no
+  box SCENE/wood3.bmp 1.05 1 2.35 0.3 0.8 0.05 block=no metres=2 tint=0.5,0.36,0.26
+  box SCENE/wood3.bmp 2.15 1 2.35 0.3 0.8 0.05 block=no metres=2 tint=0.5,0.36,0.26
+  box SCENE/br018.bmp 1.6 1 2.36 0.05 0.8 0.03 tint=0.94,0.92,0.87 block=no
+end
+set boat -7.6 -1.4 turn=18
+  lathe SCENE/ays029.bmp 0 -0.72 -2.5 sides=14 lie=yes metres=1.8 rough=0.02 tint=0.6,0.5,0.42 : 0.04 0 | 0.4 0.5 | 0.66 1.4 | 0.74 2.5 | 0.66 3.6 | 0.4 4.5 | 0.04 5
+  lathe SCENE/br018.bmp 0 0.6 -2.3 sides=6 lie=yes metres=1.4 tint=0.5,0.42,0.36 block=no : 0.05 0 | 0.06 2.3 | 0.05 4.6 | 0 4.6
+end
+set torch -9 -4 turn=0
+  box SCENE/br018.bmp 0 -0.3 0 0.12 2.3 0.12 tint=0.94,0.92,0.87
+  box SCENE/br018.bmp 0.2 1.95 0 0.5 0.06 0.06 tint=0.94,0.92,0.87 block=no
+  lathe SCENE/di03.bmp 0.4 1.6 0 sides=8 metres=1 tint=1,0.8,0.45 glow=1.4 block=no : 0 0 | 0.08 0.02 | 0.08 0.2 | 0 0.22
+  lathe SCENE/JQ004.bmp 0.4 1.8 0 sides=8 metres=1 tint=0.4,0.38,0.35 block=no : 0.12 0 | 0.03 0.1 | 0 0.1
+  lamp fire 0.4 1.9 0 10 1.5
+end
+set calf 7.4 8.6 turn=64 when=calf=there
+  lathe SCENE/JQ004.bmp 0 0 -0.55 sides=10 lie=yes metres=1 tint=0.3,0.27,0.25 block=no : 0.1 0 | 0.27 0.2 | 0.3 0.6 | 0.26 1 | 0.1 1.2
+  lathe SCENE/JQ004.bmp 0.1 0.02 0.6 sides=8 lie=yes turn=24 metres=1 tint=0.28,0.25,0.24 block=no : 0.12 0 | 0.13 0.25 | 0.08 0.5 | 0 0.52
+  lathe SCENE/JQ004.bmp -0.2 0.03 -0.35 sides=6 lie=yes turn=-80 metres=1 tint=0.26,0.24,0.22 block=no : 0.06 0 | 0.04 0.35 | 0.045 0.6 | 0 0.62
+  lathe SCENE/JQ004.bmp -0.24 0.03 0.3 sides=6 lie=yes turn=-80 metres=1 tint=0.26,0.24,0.22 block=no : 0.06 0 | 0.04 0.35 | 0.045 0.6 | 0 0.62
+  box SCENE/JQ004.bmp 0.34 0.16 0.72 0.05 0.05 0.2 turn=50 metres=1 tint=0.4,0.37,0.35 block=no
+end
+set prints 2.6 4.4 turn=0
+  lathe SCENE/JQ004.bmp -1.6 -0.005 0 sides=9 metres=1 tint=0.34,0.29,0.25 block=no : 0.1 0 | 0.09 0.012 | 0 0.012
+  lathe SCENE/JQ004.bmp -1.49 -0.005 -0.09 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp -1.49 -0.005 -0.03 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp -1.49 -0.005 0.03 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp -1.49 -0.005 0.09 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp -1.08 -0.005 0.44 sides=9 metres=1 tint=0.34,0.29,0.25 block=no : 0.1 0 | 0.09 0.012 | 0 0.012
+  lathe SCENE/JQ004.bmp -0.97 -0.005 0.35 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp -0.97 -0.005 0.41 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp -0.97 -0.005 0.47 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp -0.97 -0.005 0.53 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp -0.56 -0.005 0.4 sides=9 metres=1 tint=0.34,0.29,0.25 block=no : 0.1 0 | 0.09 0.012 | 0 0.012
+  lathe SCENE/JQ004.bmp -0.45 -0.005 0.31 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp -0.45 -0.005 0.37 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp -0.45 -0.005 0.43 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp -0.45 -0.005 0.49 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp -0.04 -0.005 0.84 sides=9 metres=1 tint=0.34,0.29,0.25 block=no : 0.1 0 | 0.09 0.012 | 0 0.012
+  lathe SCENE/JQ004.bmp 0.07 -0.005 0.75 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp 0.07 -0.005 0.81 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp 0.07 -0.005 0.87 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp 0.07 -0.005 0.93 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp 0.48 -0.005 0.8 sides=9 metres=1 tint=0.34,0.29,0.25 block=no : 0.1 0 | 0.09 0.012 | 0 0.012
+  lathe SCENE/JQ004.bmp 0.59 -0.005 0.71 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp 0.59 -0.005 0.77 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp 0.59 -0.005 0.83 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp 0.59 -0.005 0.89 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp 1 -0.005 1.24 sides=9 metres=1 tint=0.34,0.29,0.25 block=no : 0.1 0 | 0.09 0.012 | 0 0.012
+  lathe SCENE/JQ004.bmp 1.11 -0.005 1.15 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp 1.11 -0.005 1.21 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp 1.11 -0.005 1.27 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp 1.11 -0.005 1.33 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp 1.52 -0.005 1.2 sides=9 metres=1 tint=0.34,0.29,0.25 block=no : 0.1 0 | 0.09 0.012 | 0 0.012
+  lathe SCENE/JQ004.bmp 1.63 -0.005 1.11 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp 1.63 -0.005 1.17 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp 1.63 -0.005 1.23 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp 1.63 -0.005 1.29 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp 2.04 -0.005 1.64 sides=9 metres=1 tint=0.34,0.29,0.25 block=no : 0.1 0 | 0.09 0.012 | 0 0.012
+  lathe SCENE/JQ004.bmp 2.15 -0.005 1.55 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp 2.15 -0.005 1.61 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp 2.15 -0.005 1.67 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp 2.15 -0.005 1.73 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp 2.56 -0.005 1.6 sides=9 metres=1 tint=0.34,0.29,0.25 block=no : 0.1 0 | 0.09 0.012 | 0 0.012
+  lathe SCENE/JQ004.bmp 2.67 -0.005 1.51 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp 2.67 -0.005 1.57 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp 2.67 -0.005 1.63 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+  lathe SCENE/JQ004.bmp 2.67 -0.005 1.69 sides=6 metres=1 tint=0.34,0.29,0.25 block=no : 0.03 0 | 0 0.012
+end
+prop tuft -14.963 11.615 scale=3.334 turn=3 block=no tint=1,1.05,0.75
+prop tuft 4.334 10.68 scale=2.895 turn=209 block=no tint=1,1.05,0.75
+prop tuft 4.486 11.939 scale=2.578 turn=197 block=no tint=1,1.05,0.75
+prop tuft -3.196 9.954 scale=2.867 turn=75 block=no tint=1,1.05,0.75
+prop tuft -9.112 11.08 scale=3.182 turn=296 block=no tint=1,1.05,0.75
+prop tuft 10.446 11.875 scale=2.989 turn=239 block=no tint=1,1.05,0.75
+prop tuft -5.643 9.696 scale=3.857 turn=239 block=no tint=1,1.05,0.75
+prop tuft -8.846 10.937 scale=3.217 turn=192 block=no tint=1,1.05,0.75
+prop tuft -5.272 11.972 scale=3.267 turn=129 block=no tint=1,1.05,0.75
+prop tuft 8.553 10.285 scale=3.024 turn=100 block=no tint=1,1.05,0.75
+prop tuft -6.348 10.8 scale=2.5 turn=324 block=no tint=1,1.05,0.75
+prop tuft 9.464 11.156 scale=2.811 turn=1 block=no tint=1,1.05,0.75
+prop tuft -5.082 9.945 scale=2.928 turn=51 block=no tint=1,1.05,0.75
+prop tuft -3.503 12.569 scale=3.542 turn=183 block=no tint=1,1.05,0.75
+prop tuft -14.084 10.114 scale=2.304 turn=32 block=no tint=1,1.05,0.75
+prop tuft 12.084 11.285 scale=3.612 turn=88 block=no tint=1,1.05,0.75
+prop tuft 8.97 11.367 scale=3.3 turn=112 block=no tint=1,1.05,0.75
+prop tuft -9.89 12.521 scale=3.521 turn=311 block=no tint=1,1.05,0.75
+prop tuft 14.019 11.72 scale=3.084 turn=31 block=no tint=1,1.05,0.75
+prop tuft -5.556 12.25 scale=3.257 turn=320 block=no tint=1,1.05,0.75
+prop tuft 12.447 11.12 scale=3.301 turn=33 block=no tint=1,1.05,0.75
+prop tuft -11.718 11.386 scale=3.649 turn=295 block=no tint=1,1.05,0.75
+prop tuft 5.9 9.798 scale=2.709 turn=78 block=no tint=1,1.05,0.75
+prop tuft -4.298 10.974 scale=2.366 turn=359 block=no tint=1,1.05,0.75
+prop tuft -10.979 11.949 scale=3.96 turn=68 block=no tint=1,1.05,0.75
+prop tuft 12.259 10.289 scale=3.985 turn=174 block=no tint=1,1.05,0.75
+prop tuft -12.91 12.276 scale=2.382 turn=72 block=no tint=1,1.05,0.75
+prop tuft -12.495 10.767 scale=2.577 turn=172 block=no tint=1,1.05,0.75
+prop tuft -6.436 9.775 scale=3.048 turn=16 block=no tint=1,1.05,0.75
+prop tuft -8.413 10.902 scale=2.65 turn=240 block=no tint=1,1.05,0.75
+prop tuft -2.98 12.303 scale=2.664 turn=134 block=no tint=1,1.05,0.75
+prop tuft -9.351 11.968 scale=3.365 turn=360 block=no tint=1,1.05,0.75
+prop tuft -5.552 10.283 scale=2.882 turn=63 block=no tint=1,1.05,0.75
+prop tuft -7.029 11.743 scale=3.251 turn=251 block=no tint=1,1.05,0.75
+prop tuft 10.584 12.433 scale=3.616 turn=130 block=no tint=1,1.05,0.75
+prop tuft -11.334 12.104 scale=3.809 turn=89 block=no tint=1,1.05,0.75
+prop tuft 12.335 12.119 scale=2.42 turn=328 block=no tint=1,1.05,0.75
+prop tuft 13.803 10.411 scale=3.56 turn=151 block=no tint=1,1.05,0.75
+prop tuft -10.291 10.618 scale=3.514 turn=76 block=no tint=1,1.05,0.75
+prop tuft 13.651 11.043 scale=3.776 turn=4 block=no tint=1,1.05,0.75
+prop tuft -14.871 10.328 scale=2.755 turn=286 block=no tint=1,1.05,0.75
+prop tuft 5.88 11.783 scale=2.685 turn=56 block=no tint=1,1.05,0.75
+prop tuft 14.646 10.879 scale=2.671 turn=129 block=no tint=1,1.05,0.75
+prop tuft 5.023 11.346 scale=2.856 turn=122 block=no tint=1,1.05,0.75
+prop tuft 14.246 11.023 scale=2.506 turn=89 block=no tint=1,1.05,0.75
+prop tuft 14.455 12.267 scale=3.369 turn=152 block=no tint=1,1.05,0.75
+prop tuft -3.725 12.005 scale=2.63 turn=1 block=no tint=1,1.05,0.75
+prop tuft -12.418 11.339 scale=3.054 turn=128 block=no tint=1,1.05,0.75
+prop tuft 6.393 12.549 scale=3.009 turn=359 block=no tint=1,1.05,0.75
+prop tuft -11.793 10.838 scale=3.535 turn=85 block=no tint=1,1.05,0.75
+prop tuft -14.781 11.998 scale=3.686 turn=29 block=no tint=1,1.05,0.75
+prop tuft -5.097 12.499 scale=3.898 turn=264 block=no tint=1,1.05,0.75
+prop tuft -3.003 12.302 scale=3.468 turn=119 block=no tint=1,1.05,0.75
+prop tuft 10.156 9.487 scale=3.226 turn=289 block=no tint=1,1.05,0.75
+prop tuft -3.116 9.526 scale=2.924 turn=232 block=no tint=1,1.05,0.75
+prop tuft -5.106 10.109 scale=3.75 turn=42 block=no tint=1,1.05,0.75
+prop tuft 14.6 12.008 scale=2.368 turn=50 block=no tint=1,1.05,0.75
+prop tuft -2.512 10.051 scale=2.4 turn=210 block=no tint=1,1.05,0.75
+prop mango -17 -9 scale=0.5 turn=30
+prop bamboo 13 -1 scale=0.8 turn=0
+prop bamboo 16 3 scale=0.75 turn=70
+prop mango 18 -10 scale=0.52 turn=0
+prop toddy-palm -17 5 scale=0.6 turn=0
+prop mango -10 30 scale=0.55 turn=0
+prop mango-low 12 31 scale=0.55 turn=0
+prop shade-tree -17 -15 scale=0.4 turn=80
+prop mango 22 33 scale=0.5 turn=10
+prop mango-pair -24 32 scale=0.5 turn=40
+prop palm 28 30 scale=0.55 turn=0
+scatter mango,mango-low,mango-pair 22 0 -27 38 beyond=13 keep=4 apart=6 size=0.375,0.625
+scatter toddy-palm,palm 7 0 -27 35 beyond=13 keep=4 apart=8 size=0.42,0.62
+scatter thorn,scrub 24 0 -27 34 beyond=12 keep=3.4 apart=3 size=0.14,0.26 block=no
+scatter cycad,fan-palm 17 0 -27 32 beyond=12 keep=3 apart=3 size=0.4,0.75
+scatter tuft 48 0 -27 32 beyond=10 keep=2 apart=1.5 size=1.2,2 block=no
+place entrance -7 -34 8
+place packmaster -2 -21 -10
+place laxman -6.4 -5.6 60
+place tiger 1.6 8.2 190 body=2.3,0.7
+foe tiger 1.6 8.2 190
+danger flood1 -4 4 2.6 flood
+danger flood2 4 4 2.6 flood
+danger flood3 0 0 2.6 flood
+danger flood4 0 5.4 2.6 flood
+thing tracks 2.4 3.4 1.2 kind=look
+thing calf 7 7.4 1.2 kind=look
+fight 0 0 11

@@ -56,7 +56,7 @@ public sealed partial class SeaWorld
         if (!danger) return false;
 
         // the course on which she keeps the most water, turning as she can; or hove to
-        float way = Math.Max(1f, SpeedOf(ship.Definition) * 0.85f * ship.SpeedFactor), turn = Math.Clamp(Combat.Ai.TurnRate, 30, 1800);
+        float way = Math.Max(1f, SpeedOf(ship.Definition) * 0.85f * ship.SpeedFactor), turn = TurnRateOf(ship);
         bool across = near.Any(other => Gap(hull, x, z, heading, 0f, other, 0f) < 0f);
         const float Astern = 0.5f;
         float best = across ? float.MinValue : Score(null, 0f);

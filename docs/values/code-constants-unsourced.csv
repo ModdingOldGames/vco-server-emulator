@@ -35,7 +35,6 @@ src/VoyageCentury.Core/Data/ExpeditionRules.cs:17,ExpeditionRules.RescueKits,6,r
 src/VoyageCentury.Core/Data/Gameplay.cs:59,GatheringRules.LevelsPerMaterialLevel,10,skill levels per material grade,probably estimate
 src/VoyageCentury.Core/Data/Gameplay.cs:60,GatheringRules.BaseChancePercent,60,gathering success at the needed level,maybe the crafting rule of research rules_found (60 % at the recipe level) [medium]
 src/VoyageCentury.Core/Data/Gameplay.cs:61,GatheringRules.ChancePerLevelPercent,4,gathering success per level above,probably estimate
-src/VoyageCentury.Core/Data/Gameplay.cs:62,GatheringRules.MaxChancePercent,95,gathering success cap,maybe the crafting rule of research rules_found (cap 95 %) [medium]
 src/VoyageCentury.Core/Data/Gameplay.cs:85,GatheringRules.CooldownMilliseconds,12000,time between gathering strokes,maybe BBO 300 strokes an hour (docs/research/bbo-deep/econ.md)
 src/VoyageCentury.Core/Data/Gameplay.cs:159,MarketRules.SaturationPermillePerUnit,2,price move per unit sold or bought,probably estimate
 src/VoyageCentury.Core/Data/Gameplay.cs:160,MarketRules.SaturationMaxPercent,40,cap on saturation,probably estimate
@@ -82,7 +81,6 @@ src/VoyageCentury.Core/Data/GameRules.cs:296,CombatRuleSet.MonsterHitBase,85,mon
 src/VoyageCentury.Core/Data/GameRules.cs:297,CombatRuleSet.MonsterDodgeBase,5,monster base dodge,rules.json overrides; probably estimate (no rules.json Sources entry)
 src/VoyageCentury.Core/Data/GameRules.cs:298,CombatRuleSet.MonsterRatingPerTier,9,monster hit/dodge rating per tier,rules.json overrides; probably estimate (no rules.json Sources entry)
 src/VoyageCentury.Core/Data/GameRules.cs:400,EconomyRules.SilverCap,2100000000,most silver a character can hold,"maybe the 2,100,000,000 stall cap (research secA #3, 52pk 2008-01-29)"
-src/VoyageCentury.Core/Data/GameRules.cs:404,EconomyRules.WarehouseLoadLot,10,warehouse load lot (EconomyRules),rules.json overrides; probably estimate (no rules.json Sources entry)
 src/VoyageCentury.Core/Data/GameRules.cs:418,EconomyRules.TradePriceCapFactor,20,cap on trade price as a multiple of base,rules.json overrides; probably estimate (no rules.json Sources entry)
 src/VoyageCentury.Core/Data/GameRules.cs:419,EconomyRules.SellBackPercent,50,shop buy-back share of price,rules.json overrides; probably estimate (no rules.json Sources entry)
 src/VoyageCentury.Core/Data/GameRules.cs:420,EconomyRules.PirateReputationPerLevel,10,reputation per level for sinking pirates,rules.json overrides; probably estimate (no rules.json Sources entry)
@@ -116,11 +114,8 @@ src/VoyageCentury.Core/Data/SeaContent.cs:22,SeaAiRules.WanderPauseMaxSeconds,10
 src/VoyageCentury.Core/Data/SeaContent.cs:24,SeaAiRules.FleeHullPercent,20,Below this hull share the ship stops fighting and runs (bosses never run).,probably estimate; described in docs/sea-combat.md without a source
 src/VoyageCentury.Core/Data/SeaContent.cs:28,SeaAiRules.SteerSeconds,1.5,Seconds between two steering orders while chasing (a new order is sent sooner when the goal moved far).,probably estimate; described in docs/sea-combat.md without a source
 src/VoyageCentury.Core/Data/SeaContent.cs:30,SeaAiRules.RepairAtHomeSeconds,20,"Back home after a broken-off chase, a ship is repaired to full after this many seconds.",probably estimate; described in docs/sea-combat.md without a source
-src/VoyageCentury.Core/Data/SeaContent.cs:32,SeaAiRules.TurnRate,180,Turn rate of NPC ships (tenths of a degree per second; players' ships turn at 150-240).,probably estimate; described in docs/sea-combat.md without a source
 src/VoyageCentury.Core/Data/SeaContent.cs:33,SeaAiRules.RamReach,12,ram reach (SeaAiRules),probably estimate; described in docs/sea-combat.md without a source
 src/VoyageCentury.Core/Data/SeaContent.cs:36,SeaAiRules.RamSeconds,20,ram seconds (SeaAiRules),probably estimate; described in docs/sea-combat.md without a source
-src/VoyageCentury.Core/Data/SeaContent.cs:38,SeaAiRules.RamHullPerLevel,3,"Ram damage: hull per rank level of the rammer x speed factor, recoil a tenth.",probably estimate; described in docs/sea-combat.md without a source
-src/VoyageCentury.Core/Data/SeaContent.cs:43,SeaAiRules.RamTurnPercent,200,ram turn percent (SeaAiRules),probably estimate; described in docs/sea-combat.md without a source
 src/VoyageCentury.Core/Data/SeaContent.cs:47,SeaAiRules.BoardReach,14,board reach (SeaAiRules),probably estimate; described in docs/sea-combat.md without a source
 src/VoyageCentury.Core/Data/SeaContent.cs:52,SeaAiRules.BoardSeconds,30,board seconds (SeaAiRules),probably estimate; described in docs/sea-combat.md without a source
 src/VoyageCentury.Core/Data/SeaContent.cs:53,SeaAiRules.BoardingRounds,3,boarding rounds (SeaAiRules),probably estimate; described in docs/sea-combat.md without a source
@@ -178,7 +173,6 @@ src/VoyageCentury.Core/Data/SeaNpcs.cs:241,ShipRules.FullLoadSpeedFactor,0.5,ful
 src/VoyageCentury.Core/Data/SeaNpcs.cs:242,ShipRules.WreckedTurnFactor,0.7,wrecked turn factor (ShipRules),probably estimate (docs/sea-combat.md)
 src/VoyageCentury.Core/Data/SeaNpcs.cs:244,ShipRules.SailSlowdownPercent,66,Sail durability share (percent) below which the ship starts to slow down (see CombatRules.ShipSpeed).,probably estimate (docs/sea-combat.md)
 src/VoyageCentury.Core/Data/SeaNpcs.cs:246,ShipRules.FullSpeedCrewPercent,42,"Share of the crew limit (percent, plus one sailor) that sails the ship at full speed.",probably estimate (docs/sea-combat.md)
-src/VoyageCentury.Core/Data/SeaNpcs.cs:247,ShipRules.TurnRatePerPoint,30,turn rate per point (ShipRules),probably estimate (docs/sea-combat.md)
 src/VoyageCentury.Core/Data/SeaNpcs.cs:253,ShipRules.FireArcSlackDegrees,3,Degrees added to half a cannon's FireAngle when the server checks a player's broadside: the client's turning ship and the server's dead reckoning d...,probably estimate (docs/sea-combat.md)
 src/VoyageCentury.Core/Data/SeaNpcs.cs:268,ShipRules.CrewRecoveryCalmSeconds,20,No recovery at sea within this many seconds of being hit.,probably estimate (docs/sea-combat.md)
 src/VoyageCentury.Core/Data/SeaTraffic.cs:14,SeaTrafficRules.TickSeconds,5,How often each world map's traffic is topped up (seconds).,probably estimate
@@ -245,7 +239,6 @@ src/VoyageCentury.Core/Sessions/ClientSession.Discovery.cs:22,ClientSession.Iden
 src/VoyageCentury.Core/Sessions/ClientSession.Discovery.cs:25,ClientSession.ExploreCooldownMs,6000,explore cooldown ms (ClientSession),probably estimate
 src/VoyageCentury.Core/Sessions/ClientSession.Discovery.cs:28,ClientSession.GlintExploreRange,8,glint explore range (ClientSession),probably estimate
 src/VoyageCentury.Core/Sessions/ClientSession.Discovery.cs:29,ClientSession.GlintBurstMs,3500,glint burst ms (ClientSession),probably estimate
-src/VoyageCentury.Core/Sessions/ClientSession.Discovery.cs:104,ClientSession.PlainTelescopeManeuverability,11,plain telescope maneuverability (ClientSession),probably estimate
 src/VoyageCentury.Core/Sessions/ClientSession.ExplorationLog.cs:87,ClientSession.ExplorationPayout,18000,exploration payout (ClientSession),probably estimate
 src/VoyageCentury.Core/Sessions/ClientSession.FishingNet.cs:18,ClientSession.FishingNetIdleMilliseconds,150000,How long the net stays out after the last fishing attempt.,probably estimate
 src/VoyageCentury.Core/Sessions/ClientSession.Fleet.cs:58,ClientSession.DockSlots,8,dock slots,maybe the 0.70 client window layout
@@ -328,7 +321,6 @@ src/VoyageCentury.Core/Sessions/ClientSession.SeaWeapons.cs:463,thrower EXP,(amo
 src/VoyageCentury.Core/Sessions/ClientSession.Skills.cs:615,guard stance length,30 + 5 x level seconds,sea guard stance duration,"maybe 0.70 Suspend.ini, else estimate"
 src/VoyageCentury.Core/Sessions/ClientSession.Skills.cs:703,stunt proc chance,20 + 5 x level %,chance of a sea stunt effect (also line 720),probably estimate
 src/VoyageCentury.Core/Sessions/ClientSession.Skills.cs:779,weaken cap,90,most percent a weakening stunt takes off,probably estimate
-src/VoyageCentury.Core/Sessions/SeaWorld.Ai.cs:466,NPC ram damage,"RamHullPerLevel x level x (1 + speed / 10), at least 5",hull damage of an NPC ram (also SeaBattleSim.cs:123),probably estimate
 src/VoyageCentury.Core/Sessions/SeaWorld.Ai.cs:514,NPC boarding power,100 + 5 x Sea Battle level,defender strength in an NPC boarding,probably estimate
 src/VoyageCentury.Core/Sessions/SeaWorld.Ai.cs:518,NPC boarding losses,12-24 % a round,sailors lost per boarding round,probably estimate
 src/VoyageCentury.Core/Sessions/SeaWorld.Encounters.cs:464,no-cargo pirate rank,1 + Sea Battle / 12,rank of opportunist pirates (EncounterRules.NoCargoRankAboveShipTier comment: [server]),server choice

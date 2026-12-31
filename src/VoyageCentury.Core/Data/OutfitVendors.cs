@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using VoyageCentury.Core.Configuration;
 using VoyageCentury.Core.Logging;
 using VoyageCentury.Core.Protocol;
@@ -28,15 +29,39 @@ public sealed class OutfitVendors
 
     public IReadOnlyCollection<string> Items => _lineOf.Keys;
 
-    public bool Sells(string item) => _lineOf.ContainsKey(item);
+    private Dictionary<string, List<int>> _weapons = [];
+
+    /// <summary>The smiths' additional weapons (WeaponVendors.cs), sold at a dear price like the outfits.</summary>
+    public IReadOnlyCollection<string> Weapons => _weapons.Keys;
+
+    /// <summary>An outfit or a weapon that only these shelves have.</summary>
+    public bool Sells(string item) => _lineOf.ContainsKey(item) || _weapons.ContainsKey(item);
 
     /// <summary>The profession (CharacterRecord.WorkRoute 1-5) an outfit belongs to, 0 for any other article.</summary>
     public int RouteOf(string item) => _lineOf.TryGetValue(item, out OutfitLine? line) ? line.Route : 0;
 
-    /// <summary>The merchants who sell an outfit piece, by NPC id.</summary>
+    /// <summary>The merchants who sell an outfit piece or one of the weapons, by NPC id.</summary>
     public IReadOnlyList<int> MerchantsOf(string item)
-        => !_lineOf.TryGetValue(item, out OutfitLine? line) ? []
+        => _weapons.TryGetValue(item, out List<int>? smiths) ? smiths : !_lineOf.TryGetValue(item, out OutfitLine? line) ? []
             : line.Vendors.Where(v => OutfitVendorTable.LevelOf(item) is var level && level >= v.MinLevel && level <= v.MaxLevel).Select(v => v.Npc).ToList();
+
+    /// <summary>Whose outfits a merchant sells, the widest choice first; empty for any other person.</summary>
+    public IReadOnlyList<(OutfitLine Line, OutfitVendor Vendor)> At(int npc)
+        => Table.Lines.SelectMany(line => line.Vendors.Where(v => v.Npc == npc).Select(v => (line, v))).OrderByDescending(x => x.v.MaxLevel).ToList();
+
+    /// <summary>"Treasure Hunter (level 25-55), Caribbean Pirate (level 25-35)": whose outfits a merchant sells.</summary>
+    public string ProfessionsAt(int npc) => string.Join(", ", At(npc).Select(x => $"{x.Line.Profession} (level {x.Vendor.MinLevel}-{x.Vendor.MaxLevel})"));
+
+    /// <summary>"Tortue (Tailor, level 25-95), Madeira (Tailor, level 25-55)": who sells a profession's outfits, without one merchant.</summary>
+    public string ShopsOf(int route, int except = 0, bool levels = true)
+        => string.Join(", ", Table.Lines.Where(line => line.Route == route).SelectMany(line => line.Vendors).Where(v => v.Npc != except)
+            .Select(v => $"{v.City} ({v.Shop}{(levels ? $", level {v.MinLevel}-{v.MaxLevel}" : "")})"));
+
+    /// <summary>"Royal Military Officer: London (Items Store), Seville (Tailor); ...": all professions in one short list.</summary>
+    public string AllShops() => string.Join("; ", Table.Lines.Select(line => $"{line.Profession}: {ShopsOf(line.Route, levels: false)}"));
+
+    /// <summary>The merchant has every level of that profession's outfits, so no other shop has more.</summary>
+    public bool HasAll(int npc, int route) => At(npc).Any(x => x.Line.Route == route && x.Vendor.MaxLevel >= x.Line.Vendors.Max(v => v.MaxLevel) && x.Vendor.MinLevel <= x.Line.Vendors.Min(v => v.MinLevel));
 
     /// <summary>The shelves as they are written down, whether the setting is on or not.</summary>
     public static OutfitVendorTable Read(EmulatorSettings settings)
@@ -54,16 +79,20 @@ public sealed class OutfitVendors
             // an article this version of the game does not know stays off the shelves
             line.Items.RemoveAll(item => !items.Goods.ContainsKey(item) || ItemCatalog.Find(item) == null || table.PriceOf(item) <= 0);
             foreach (string item in line.Items) items.Goods[item].ShopPrice = table.PriceOf(item);
+            // nobody is sent to a merchant this version does not have
+            line.Vendors.RemoveAll(vendor => !npcs.TryGetValue(vendor.Npc, out NpcDefinition? there) || there.Shop == null);
             foreach (OutfitVendor vendor in line.Vendors)
             {
-                if (!npcs.TryGetValue(vendor.Npc, out NpcDefinition? npc) || npc.Shop == null) continue;
-                if (!npc.Shop.TryGetValue(ViewId.ShopEquip, out List<string>? shelf)) npc.Shop[ViewId.ShopEquip] = shelf = [];
+                NpcDefinition npc = npcs[vendor.Npc];
+                vendor.Shop = npc.Name;
+                vendor.City = vendor.Place.EndsWith(" " + npc.Name, StringComparison.Ordinal) ? vendor.Place[..^(npc.Name.Length + 1)] : vendor.Place;
+                if (!npc.Shop!.TryGetValue(ViewId.ShopEquip, out List<string>? shelf)) npc.Shop[ViewId.ShopEquip] = shelf = [];
                 shelf.AddRange(line.Items.Where(item => OutfitVendorTable.LevelOf(item) is var level && level >= vendor.MinLevel && level <= vendor.MaxLevel && !shelf.Contains(item)));
                 vendors++;
             }
         }
-        var shop = new OutfitVendors(table);
-        Log.Info("Content", $"profession outfits in shops: on, {shop.Items.Count} articles at {vendors} merchants");
+        var shop = new OutfitVendors(table) { _weapons = WeaponVendorTable.Read(settings).Install(npcs, items) };
+        Log.Info("Content", $"more outfits and weapons in shops: on, {shop.Items.Count} outfit articles at {vendors} merchants, {shop.Weapons.Count} weapons at {shop._weapons.Values.SelectMany(n => n).Distinct().Count()} smiths");
         return shop;
     }
 }
@@ -93,8 +122,13 @@ public sealed class OutfitLine
 public sealed class OutfitVendor
 {
     public int Npc { get; set; }
-    /// <summary>For the reader and the guide; the merchant is found by its id.</summary>
+    /// <summary>City and shop, "Tortue Tailor"; the merchant himself is found by his id.</summary>
     public string Place { get; set; } = "";
+    /// <summary>The two halves of Place, for what the merchants say.</summary>
+    [JsonIgnore] public string City { get; set; } = "";
+    [JsonIgnore] public string Shop { get; set; } = "";
     public int MinLevel { get; set; }
-    public int MaxLevel { get; set; }
+    public int MaxLevel { get; set; } = int.MaxValue;
+
+    public bool HasLevelOf(string item) => OutfitVendorTable.LevelOf(item) is var level && level >= MinLevel && level <= MaxLevel;
 }

@@ -58,9 +58,10 @@ public static class OwnedFullPrice
             .Concat((c.Parcels ?? []).Select(parcel => parcel.Item))
             .Concat(c.PetRoster ?? [])
             .Concat(StacksOf(c.Pet))
-            .Concat([c.ShipNet, c.ShipFigurehead, c.ShipArmour, c.ShipMine]);
+            .Concat([c.ShipNet, c.ShipFigurehead, c.ShipArmour, c.ShipMine])
+            .Concat((c.Fleet ?? []).SelectMany(ship => ship.Gear?.Stacks ?? []));
 
-    private static IEnumerable<ItemStack> StacksOf(PetRecord? pet)
+    internal static IEnumerable<ItemStack> StacksOf(PetRecord? pet)
         => pet == null ? [] : (pet.Equipment?.Values ?? Enumerable.Empty<ItemStack>()).Concat(pet.Bag?.Values ?? Enumerable.Empty<ItemStack>());
 
     private static int Mark(IEnumerable<ItemStack?>? stacks)
@@ -92,9 +93,13 @@ public sealed partial class AccountRecord : IJsonOnDeserializing
     /// <summary>Step of <see cref="OwnedFullPrice"/> the shared storage is at.</summary>
     public int FullPriceVersion { get; set; } = OwnedFullPrice.Current;
 
+    /// <summary>Step of <see cref="OwnedMadePieces"/> the shared storage is at.</summary>
+    public int MadePiecesVersion { get; set; } = OwnedMadePieces.Current;
+
     void IJsonOnDeserializing.OnDeserializing()
     {
         FullPriceVersion = 0;
+        MadePiecesVersion = 0;
         DrawingRefundVersion = 0;
         SaveVersion = 0;
     }

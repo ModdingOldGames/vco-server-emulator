@@ -1,0 +1,50 @@
+[
+  {
+    "Name": "OVR1911",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 191232,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 14,
+    "Ingredients": [
+      {
+        "Name": "OVR1910",
+        "Amount": 1,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003437",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR1905",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): dragon's blood salve of Las Palmas"
+  },
+  {
+    "Name": "OVR1912",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 191702,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 14,
+    "Ingredients": [
+      {
+        "Name": "IDName00003413",
+        "Amount": 2,
+        "Level": 1
+      },
+      {
+        "Name": "IDName00003440",
+        "Amount": 1,
+        "Level": 1
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR1906",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): gofio with honey of Las Palmas"
+  }
+]

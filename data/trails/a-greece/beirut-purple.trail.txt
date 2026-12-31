@@ -1,0 +1,698 @@
+# Beirut 10, The Hill Made of Shells: a white heap by the sea, a tub cut into the rock, a pool with snails
+use ../pieces.txt
+use pieces.txt
+trail 1991210 beirut-purple
+title The Hill Made of Shells
+size 52 52
+seed 7410
+climate east-mediterranean
+hour 16
+haze 0.16
+music 1006_1.ogg
+sound SE4052 20 18 80
+state wool none|purple
+hills 0.2 9
+hump -9 13 13 5.2
+hump -18 9 12 4.2
+hump -2 19 11 3.6
+far 8
+level 4 1 5 soft=4
+hump 34 24 18 -4
+layer turf SCENE/ylsd011.bmp metres=5 tint=1.1,1.02,0.76
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ008.bmp metres=6 slope=0.75,1.15 side=yes
+layer shells SCENE/602/201/hanghai2ayssnow006.bmp metres=2.4 tint=1.0,0.95,0.93
+layer grey SCENE/JQ004.bmp metres=2
+layer dark SCENE/JQ005.bmp metres=1.8
+spot shells -9 13 13 share=1
+spot shells -18 9 12 share=1
+spot shells -2 19 11 share=1
+spot shells -5 8 9 share=1
+spot shells 0 6 7 share=0.7
+spot grey -21 0.96 0.796 share=0.75
+spot grey -20.49 0.92 0.981 share=0.75
+spot grey -19.98 0.84 0.998 share=0.75
+spot grey -19.47 0.8 0.754 share=0.75
+spot grey -18.96 0.72 0.948 share=0.75
+spot grey -18.45 0.64 0.916 share=0.75
+spot grey -17.94 0.52 0.821 share=0.75
+spot grey -17.43 0.44 0.987 share=0.75
+spot grey -16.92 0.4 0.768 share=0.75
+spot grey -16.41 0.36 0.794 share=0.75
+spot grey -15.9 0.44 1.011 share=0.75
+spot grey -15.39 0.6 0.991 share=0.75
+spot grey -14.88 0.84 1.013 share=0.75
+spot grey -14.37 1.16 0.993 share=0.75
+spot grey -13.86 1.48 0.796 share=0.75
+spot grey -13.35 1.72 0.905 share=0.75
+spot grey -12.84 1.96 0.805 share=0.75
+spot grey -12.33 2.12 0.901 share=0.75
+spot grey -11.82 2.28 0.991 share=0.75
+spot grey -11.31 2.4 0.932 share=0.75
+spot grey -10.8 2.48 0.9 share=0.75
+spot grey -10.29 2.56 1.062 share=0.75
+spot grey -9.78 2.64 0.752 share=0.75
+spot grey -9.27 2.76 0.754 share=0.75
+spot grey -8.76 2.88 1.049 share=0.75
+spot grey -8.25 3.04 1.061 share=0.75
+spot grey -7.74 3.2 0.737 share=0.75
+spot grey -7.23 3.4 1.025 share=0.75
+spot grey -6.72 3.6 0.752 share=0.75
+spot grey -6.21 3.84 0.727 share=0.75
+spot grey -5.7 4.08 0.942 share=0.75
+spot grey -5.19 4.28 0.866 share=0.75
+spot grey -4.68 4.52 1.012 share=0.75
+spot grey -4.17 4.72 1.012 share=0.75
+spot grey -3.66 4.92 0.786 share=0.75
+spot grey -3.15 5.16 0.951 share=0.75
+spot grey -2.64 5.44 0.9 share=0.75
+spot grey -2.13 5.8 0.877 share=0.75
+spot grey -1.62 6.32 1.003 share=0.75
+spot grey -1.11 7 0.872 share=0.75
+spot grey -0.6 7.84 0.915 share=0.75
+spot grey -0.09 8.84 1.014 share=0.75
+spot grey 0.42 9.64 0.768 share=0.75
+spot grey 0.93 10.4 0.817 share=0.75
+spot dark -20 2.92 0.672 share=0.7
+spot dark -19.628 2.84 0.613 share=0.7
+spot dark -19.256 2.8 0.715 share=0.7
+spot dark -18.884 2.72 0.775 share=0.7
+spot dark -18.512 2.64 0.638 share=0.7
+spot dark -18.14 2.56 0.745 share=0.7
+spot dark -17.768 2.48 0.683 share=0.7
+spot dark -17.396 2.44 0.586 share=0.7
+spot dark -17.024 2.44 0.749 share=0.7
+spot dark -16.652 2.44 0.729 share=0.7
+spot dark -16.28 2.44 0.695 share=0.7
+spot dark -15.908 2.52 0.613 share=0.7
+spot dark -15.536 2.56 0.76 share=0.7
+spot dark -15.164 2.64 0.745 share=0.7
+spot dark -14.792 2.76 0.648 share=0.7
+spot dark -14.42 2.84 0.692 share=0.7
+spot dark -14.048 2.96 0.608 share=0.7
+spot dark -13.676 3.08 0.707 share=0.7
+spot dark -13.304 3.2 0.77 share=0.7
+spot dark -12.932 3.32 0.621 share=0.7
+spot dark -12.56 3.44 0.742 share=0.7
+spot dark -12.188 3.56 0.641 share=0.7
+spot dark -11.816 3.64 0.691 share=0.7
+spot dark -11.444 3.72 0.556 share=0.7
+spot dark -11.072 3.8 0.689 share=0.7
+spot dark -10.7 3.88 0.727 share=0.7
+spot dark -10.328 3.96 0.719 share=0.7
+spot dark -9.956 4.04 0.64 share=0.7
+spot dark -9.584 4.16 0.61 share=0.7
+spot dark -9.212 4.24 0.695 share=0.7
+spot dark -8.84 4.4 0.539 share=0.7
+spot dark -8.468 4.56 0.742 share=0.7
+spot dark -8.096 4.72 0.591 share=0.7
+spot dark -7.724 4.92 0.619 share=0.7
+spot dark -7.352 5.12 0.622 share=0.7
+spot dark -6.98 5.32 0.601 share=0.7
+spot dark -6.608 5.52 0.628 share=0.7
+spot dark -6.236 5.72 0.718 share=0.7
+spot dark -5.864 5.92 0.531 share=0.7
+spot dark -5.492 6.12 0.667 share=0.7
+spot dark -5.12 6.32 0.647 share=0.7
+spot dark -4.748 6.52 0.745 share=0.7
+spot dark -4.376 6.76 0.707 share=0.7
+spot dark -4.004 6.96 0.666 share=0.7
+spot dark -3.632 7.2 0.623 share=0.7
+spot dark -3.26 7.48 0.765 share=0.7
+spot dark -2.888 7.8 0.614 share=0.7
+spot dark -2.516 8.2 0.751 share=0.7
+spot dark -2.144 8.56 0.727 share=0.7
+spot grey -18 4.16 0.759 share=0.7
+spot grey -17.55 4.04 0.912 share=0.7
+spot grey -17.1 3.92 0.836 share=0.7
+spot grey -16.65 3.84 0.87 share=0.7
+spot grey -16.2 3.8 0.84 share=0.7
+spot grey -15.75 3.76 0.646 share=0.7
+spot grey -15.3 3.8 0.722 share=0.7
+spot grey -14.85 3.88 0.81 share=0.7
+spot grey -14.4 3.96 0.721 share=0.7
+spot grey -13.95 4.08 0.741 share=0.7
+spot grey -13.5 4.2 0.778 share=0.7
+spot grey -13.05 4.32 0.765 share=0.7
+spot grey -12.6 4.44 0.76 share=0.7
+spot grey -12.15 4.56 0.725 share=0.7
+spot grey -11.7 4.64 0.832 share=0.7
+spot grey -11.25 4.76 0.872 share=0.7
+spot grey -10.8 4.88 0.895 share=0.7
+spot grey -10.35 5 0.769 share=0.7
+spot grey -9.9 5.12 0.792 share=0.7
+spot grey -9.45 5.28 0.848 share=0.7
+spot grey -9 5.44 0.881 share=0.7
+spot grey -8.55 5.68 0.672 share=0.7
+spot grey -8.1 5.92 0.742 share=0.7
+spot grey -7.65 6.2 0.839 share=0.7
+spot grey -7.2 6.52 0.705 share=0.7
+spot grey -6.75 6.88 0.917 share=0.7
+spot grey -6.3 7.2 0.861 share=0.7
+spot grey -5.85 7.48 0.736 share=0.7
+spot grey -5.4 7.8 0.763 share=0.7
+spot grey -4.95 8.12 0.72 share=0.7
+spot grey -4.5 8.48 0.662 share=0.7
+spot grey -4.05 8.8 0.782 share=0.7
+spot grey -3.6 9.08 0.804 share=0.7
+spot grey -3.15 9.36 0.859 share=0.7
+spot dark -15 5.12 0.542 share=0.6
+spot dark -14.64 5.16 0.575 share=0.6
+spot dark -14.28 5.2 0.744 share=0.6
+spot dark -13.92 5.28 0.533 share=0.6
+spot dark -13.56 5.36 0.602 share=0.6
+spot dark -13.2 5.44 0.589 share=0.6
+spot dark -12.84 5.52 0.685 share=0.6
+spot dark -12.48 5.64 0.594 share=0.6
+spot dark -12.12 5.72 0.691 share=0.6
+spot dark -11.76 5.84 0.738 share=0.6
+spot dark -11.4 5.92 0.673 share=0.6
+spot dark -11.04 6 0.559 share=0.6
+spot dark -10.68 6.12 0.648 share=0.6
+spot dark -10.32 6.24 0.655 share=0.6
+spot dark -9.96 6.36 0.667 share=0.6
+spot dark -9.6 6.52 0.739 share=0.6
+spot dark -9.24 6.68 0.609 share=0.6
+spot dark -8.88 6.88 0.73 share=0.6
+spot dark -8.52 7.12 0.598 share=0.6
+spot dark -8.16 7.4 0.621 share=0.6
+spot dark -7.8 7.68 0.668 share=0.6
+spot dark -7.44 8.04 0.523 share=0.6
+spot dark -7.08 8.4 0.741 share=0.6
+spot dark -6.72 8.76 0.601 share=0.6
+spot dark -6.36 9.16 0.539 share=0.6
+spot dark -6 9.44 0.516 share=0.6
+spot dark -5.64 9.68 0.562 share=0.6
+spot dark -5.28 9.88 0.66 share=0.6
+path 3 : 0 -32 | 0 -19 | 1 -9 | 2 -1 | 1 4
+bounds : -24 -25 | 25 -25 | 25 9 | 16 16 | 4 24 | -24 24
+set strewn 0 0 turn=0
+  lathe SCENE/ays004.bmp -5.877 3.53 8.48 sides=5 lie=yes turn=185 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.057 0.028 | 0.04 0.074 | 0 0.137
+  lathe SCENE/ays004.bmp -11.632 1.521 2.84 sides=5 lie=yes turn=219 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.076 0.038 | 0.053 0.098 | 0 0.181
+  lathe SCENE/ays004.bmp -8.047 3.171 6.44 sides=5 lie=yes turn=276 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.113 0.056 | 0.079 0.146 | 0 0.27
+  lathe SCENE/ays004.bmp -9.224 1.601 3.72 sides=5 lie=yes turn=336 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.114 0.057 | 0.08 0.148 | 0 0.274
+  lathe SCENE/ays004.bmp -14.379 3.33 4.52 sides=5 lie=yes turn=151 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.067 0.034 | 0.047 0.088 | 0 0.162
+  lathe SCENE/ays004.bmp -18.453 1.49 1.36 sides=5 lie=yes turn=358 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.059 0.029 | 0.041 0.076 | 0 0.141
+  lathe SCENE/ays004.bmp -7.509 3.626 7.52 sides=5 lie=yes turn=58 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.054 0.027 | 0.038 0.07 | 0 0.13
+  lathe SCENE/ays004.bmp -7.916 1.584 4.2 sides=5 lie=yes turn=213 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.12 0.06 | 0.084 0.156 | 0 0.287
+  lathe SCENE/ays004.bmp -1.082 3.142 11.72 sides=5 lie=yes turn=41 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.123 0.061 | 0.086 0.159 | 0 0.294
+  lathe SCENE/ays004.bmp -1.731 1.585 8.16 sides=5 lie=yes turn=327 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.062 0.031 | 0.043 0.08 | 0 0.148
+  lathe SCENE/ays004.bmp -18.334 3.491 5.2 sides=5 lie=yes turn=173 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.059 0.029 | 0.041 0.076 | 0 0.141
+  lathe SCENE/ays004.bmp -2.731 1.496 6.68 sides=5 lie=yes turn=188 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.106 0.053 | 0.074 0.138 | 0 0.255
+  lathe SCENE/ays004.bmp -13.376 3.407 4.72 sides=5 lie=yes turn=227 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.062 0.031 | 0.043 0.08 | 0 0.148
+  lathe SCENE/ays004.bmp -18.931 1.602 1.6 sides=5 lie=yes turn=313 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.079 0.04 | 0.056 0.103 | 0 0.191
+  lathe SCENE/ays004.bmp -16.323 3.304 4.44 sides=5 lie=yes turn=3 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.114 0.057 | 0.08 0.148 | 0 0.274
+  lathe SCENE/ays004.bmp -7.955 1.518 4.12 sides=5 lie=yes turn=239 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.056 0.028 | 0.039 0.073 | 0 0.135
+  lathe SCENE/ays004.bmp -2.964 3.563 10.64 sides=5 lie=yes turn=134 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.059 0.029 | 0.041 0.076 | 0 0.141
+  lathe SCENE/ays004.bmp -1.872 1.379 7.32 sides=5 lie=yes turn=255 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.091 0.045 | 0.064 0.118 | 0 0.218
+  lathe SCENE/ays004.bmp -12.679 3.538 5 sides=5 lie=yes turn=32 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.075 0.037 | 0.052 0.097 | 0 0.18
+  lathe SCENE/ays004.bmp -10.916 1.286 2.72 sides=5 lie=yes turn=183 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.099 0.05 | 0.069 0.129 | 0 0.238
+  lathe SCENE/ays004.bmp -2.074 3.141 10.76 sides=5 lie=yes turn=95 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.052 0.026 | 0.036 0.068 | 0 0.125
+  lathe SCENE/ays004.bmp -15.071 1.331 1.6 sides=5 lie=yes turn=83 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.079 0.04 | 0.055 0.103 | 0 0.19
+  lathe SCENE/ays004.bmp -2.42 3.28 10.64 sides=5 lie=yes turn=358 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.051 0.026 | 0.036 0.067 | 0 0.123
+  lathe SCENE/ays004.bmp -11.298 1.801 3.28 sides=5 lie=yes turn=356 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.094 0.047 | 0.066 0.123 | 0 0.227
+  lathe SCENE/ays004.bmp -18.469 3.564 5.36 sides=5 lie=yes turn=59 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.123 0.062 | 0.086 0.161 | 0 0.296
+  lathe SCENE/ays004.bmp -11.655 1.239 2.48 sides=5 lie=yes turn=63 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.05 0.025 | 0.035 0.065 | 0 0.12
+  lathe SCENE/ays004.bmp -13.002 3.381 4.76 sides=5 lie=yes turn=144 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.054 0.027 | 0.038 0.07 | 0 0.13
+  lathe SCENE/ays004.bmp -15.409 1.848 2.4 sides=5 lie=yes turn=2 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.062 0.031 | 0.043 0.081 | 0 0.149
+  lathe SCENE/ays004.bmp -14.729 3.389 4.56 sides=5 lie=yes turn=66 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.07 0.035 | 0.049 0.091 | 0 0.168
+  lathe SCENE/ays004.bmp -14.725 1.331 1.68 sides=5 lie=yes turn=169 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.085 0.042 | 0.059 0.11 | 0 0.203
+  lathe SCENE/ays004.bmp -19.82 3.679 6.36 sides=5 lie=yes turn=148 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.118 0.059 | 0.083 0.154 | 0 0.284
+  lathe SCENE/ays004.bmp -14.117 1.826 2.6 sides=5 lie=yes turn=184 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.121 0.061 | 0.085 0.157 | 0 0.29
+  lathe SCENE/ays004.bmp -7.613 3.363 7 sides=5 lie=yes turn=105 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.067 0.033 | 0.047 0.087 | 0 0.16
+  lathe SCENE/ays004.bmp -5.492 1.5 4.8 sides=5 lie=yes turn=349 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.121 0.061 | 0.085 0.158 | 0 0.291
+  lathe SCENE/ays004.bmp -17.502 3.66 5.24 sides=5 lie=yes turn=17 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.079 0.04 | 0.055 0.103 | 0 0.19
+  lathe SCENE/ays004.bmp -3.37 1.517 6.12 sides=5 lie=yes turn=18 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.123 0.061 | 0.086 0.159 | 0 0.294
+  lathe SCENE/ays004.bmp -10.491 3.279 5.36 sides=5 lie=yes turn=357 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.101 0.05 | 0.071 0.131 | 0 0.242
+  lathe SCENE/ays004.bmp -16.588 1.171 0.8 sides=5 lie=yes turn=311 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.101 0.051 | 0.071 0.132 | 0 0.243
+  lathe SCENE/ays004.bmp -2.894 3.107 9.96 sides=5 lie=yes turn=72 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.066 0.033 | 0.046 0.086 | 0 0.158
+  lathe SCENE/ays004.bmp -2.879 1.683 7 sides=5 lie=yes turn=157 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.083 0.042 | 0.058 0.108 | 0 0.199
+  lathe SCENE/ays004.bmp -14.792 3.086 4.16 sides=5 lie=yes turn=190 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.09 0.045 | 0.063 0.118 | 0 0.217
+  lathe SCENE/ays004.bmp -5.062 1.455 4.96 sides=5 lie=yes turn=193 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.086 0.043 | 0.06 0.111 | 0 0.205
+  lathe SCENE/ays004.bmp -15.312 3.494 4.68 sides=5 lie=yes turn=123 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.068 0.034 | 0.048 0.088 | 0 0.163
+  lathe SCENE/ays004.bmp -8.284 1.754 4.32 sides=5 lie=yes turn=199 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.069 0.035 | 0.049 0.09 | 0 0.167
+  lathe SCENE/ays004.bmp -17.539 3.167 4.44 sides=5 lie=yes turn=68 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.076 0.038 | 0.053 0.098 | 0 0.181
+  lathe SCENE/ays004.bmp -18.486 1.367 1.12 sides=5 lie=yes turn=325 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.082 0.041 | 0.057 0.107 | 0 0.197
+  lathe SCENE/ays004.bmp -19.388 3.152 4.8 sides=5 lie=yes turn=268 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.083 0.041 | 0.058 0.107 | 0 0.198
+  lathe SCENE/ays004.bmp -12.581 1.193 2.12 sides=5 lie=yes turn=139 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.093 0.047 | 0.065 0.121 | 0 0.223
+  lathe SCENE/ays004.bmp -8.323 3.402 6.64 sides=5 lie=yes turn=211 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.076 0.038 | 0.053 0.099 | 0 0.183
+  lathe SCENE/ays004.bmp -0.868 1.502 9.04 sides=5 lie=yes turn=67 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.069 0.035 | 0.048 0.09 | 0 0.166
+  lathe SCENE/ays004.bmp -12.103 3.184 4.72 sides=5 lie=yes turn=148 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.093 0.046 | 0.065 0.12 | 0 0.222
+  lathe SCENE/ays004.bmp -5.456 1.515 4.92 sides=5 lie=yes turn=180 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.058 0.029 | 0.041 0.075 | 0 0.139
+  lathe SCENE/ays004.bmp -12.85 3.618 5.04 sides=5 lie=yes turn=202 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.082 0.041 | 0.057 0.106 | 0 0.196
+  lathe SCENE/ays004.bmp -9.877 1.613 3.52 sides=5 lie=yes turn=246 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.114 0.057 | 0.08 0.148 | 0 0.273
+  lathe SCENE/ays004.bmp -19.456 3.423 5.48 sides=5 lie=yes turn=174 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.088 0.044 | 0.062 0.114 | 0 0.211
+  lathe SCENE/ays004.bmp -1.858 1.871 8.68 sides=5 lie=yes turn=200 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.089 0.044 | 0.062 0.115 | 0 0.213
+  lathe SCENE/ays004.bmp -8.373 3.196 6.28 sides=5 lie=yes turn=139 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.11 0.055 | 0.077 0.143 | 0 0.264
+  lathe SCENE/ays004.bmp -5.266 1.264 4.44 sides=5 lie=yes turn=194 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.121 0.06 | 0.085 0.157 | 0 0.29
+  lathe SCENE/ays004.bmp -8.028 3.33 6.68 sides=5 lie=yes turn=91 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.116 0.058 | 0.081 0.151 | 0 0.278
+  lathe SCENE/ays004.bmp -7.804 1.665 4.36 sides=5 lie=yes turn=227 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.088 0.044 | 0.062 0.114 | 0 0.211
+  lathe SCENE/ays004.bmp -14.221 3.333 4.52 sides=5 lie=yes turn=316 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.095 0.048 | 0.067 0.124 | 0 0.229
+  lathe SCENE/ays004.bmp -4.3 1.6 5.68 sides=5 lie=yes turn=246 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.066 0.033 | 0.046 0.086 | 0 0.158
+  lathe SCENE/ays004.bmp -1.823 3.136 10.96 sides=5 lie=yes turn=147 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.077 0.039 | 0.054 0.1 | 0 0.185
+  lathe SCENE/ays004.bmp -3.821 1.489 5.76 sides=5 lie=yes turn=256 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.06 0.03 | 0.042 0.078 | 0 0.144
+  lathe SCENE/ays004.bmp -12.542 3.474 4.92 sides=5 lie=yes turn=173 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.123 0.062 | 0.086 0.16 | 0 0.296
+  lathe SCENE/ays004.bmp -8.177 1.656 4.2 sides=5 lie=yes turn=246 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.107 0.054 | 0.075 0.139 | 0 0.257
+  lathe SCENE/ays004.bmp -14.149 3.464 4.68 sides=5 lie=yes turn=185 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.055 0.027 | 0.038 0.071 | 0 0.132
+  lathe SCENE/ays004.bmp -0.851 1.316 8.6 sides=5 lie=yes turn=83 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.09 0.045 | 0.063 0.117 | 0 0.216
+  lathe SCENE/ays004.bmp -18.305 3.669 5.52 sides=5 lie=yes turn=127 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.094 0.047 | 0.066 0.122 | 0 0.226
+  lathe SCENE/ays004.bmp -17.352 1.737 1.84 sides=5 lie=yes turn=233 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.072 0.036 | 0.05 0.093 | 0 0.172
+  lathe SCENE/ays004.bmp -6.919 3.361 7.48 sides=5 lie=yes turn=84 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.051 0.025 | 0.035 0.066 | 0 0.121
+  lathe SCENE/ays004.bmp -8.115 1.217 3.56 sides=5 lie=yes turn=173 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.105 0.053 | 0.074 0.137 | 0 0.252
+  lathe SCENE/ays004.bmp -12.759 3.099 4.48 sides=5 lie=yes turn=360 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.071 0.036 | 0.05 0.093 | 0 0.171
+  lathe SCENE/ays004.bmp -4.615 1.745 5.72 sides=5 lie=yes turn=103 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.107 0.054 | 0.075 0.14 | 0 0.258
+  lathe SCENE/ays004.bmp -10.546 3.311 5.36 sides=5 lie=yes turn=18 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.1 0.05 | 0.07 0.13 | 0 0.24
+  lathe SCENE/ays004.bmp -19.649 1.464 1.44 sides=5 lie=yes turn=216 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.112 0.056 | 0.079 0.146 | 0 0.27
+  lathe SCENE/ays004.bmp -11.312 3.612 5.44 sides=5 lie=yes turn=225 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.075 0.038 | 0.053 0.098 | 0 0.181
+  lathe SCENE/ays004.bmp -9.289 1.59 3.72 sides=5 lie=yes turn=332 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.098 0.049 | 0.068 0.127 | 0 0.234
+  lathe SCENE/ays004.bmp -9.301 3.123 5.72 sides=5 lie=yes turn=175 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.065 0.032 | 0.045 0.084 | 0 0.155
+  lathe SCENE/ays004.bmp -14.218 1.655 2.32 sides=5 lie=yes turn=54 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.125 0.062 | 0.087 0.162 | 0 0.299
+  lathe SCENE/ays004.bmp -8.907 3.423 6.32 sides=5 lie=yes turn=18 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.104 0.052 | 0.073 0.136 | 0 0.251
+  lathe SCENE/ays004.bmp -3.737 1.532 5.92 sides=5 lie=yes turn=200 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.092 0.046 | 0.065 0.12 | 0 0.222
+  lathe SCENE/ays004.bmp -18.769 3.529 5.44 sides=5 lie=yes turn=56 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.063 0.031 | 0.044 0.081 | 0 0.15
+  lathe SCENE/ays004.bmp -13.419 1.606 2.48 sides=5 lie=yes turn=216 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.091 0.045 | 0.064 0.118 | 0 0.218
+  lathe SCENE/ays004.bmp -2.343 3.141 10.48 sides=5 lie=yes turn=216 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.076 0.038 | 0.053 0.099 | 0 0.183
+  lathe SCENE/ays004.bmp -1.522 1.39 7.88 sides=5 lie=yes turn=14 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.069 0.034 | 0.048 0.09 | 0 0.166
+  lathe SCENE/ays004.bmp -18.268 3.177 4.56 sides=5 lie=yes turn=253 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.112 0.056 | 0.079 0.146 | 0 0.269
+  lathe SCENE/ays004.bmp -3.569 1.61 6.24 sides=5 lie=yes turn=310 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.065 0.033 | 0.046 0.085 | 0 0.157
+  lathe SCENE/ays004.bmp -1.29 3.528 12.2 sides=5 lie=yes turn=188 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.051 0.026 | 0.036 0.066 | 0 0.122
+  lathe SCENE/ays004.bmp -11.488 1.675 3.08 sides=5 lie=yes turn=25 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.113 0.057 | 0.079 0.147 | 0 0.272
+  lathe SCENE/ays004.bmp -13.915 3.104 4.28 sides=5 lie=yes turn=223 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.077 0.039 | 0.054 0.1 | 0 0.185
+  lathe SCENE/ays004.bmp -1.62 1.473 7.96 sides=5 lie=yes turn=138 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.082 0.041 | 0.058 0.107 | 0 0.198
+  lathe SCENE/ays004.bmp -19.938 3.547 6.12 sides=5 lie=yes turn=51 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.059 0.03 | 0.042 0.077 | 0 0.142
+  lathe SCENE/ays004.bmp -1.695 1.375 7.56 sides=5 lie=yes turn=268 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.097 0.048 | 0.068 0.126 | 0 0.233
+  lathe SCENE/ays004.bmp -10.67 3.083 5.04 sides=5 lie=yes turn=251 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.116 0.058 | 0.081 0.15 | 0 0.278
+  lathe SCENE/ays004.bmp -13.858 1.483 2.2 sides=5 lie=yes turn=258 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.072 0.036 | 0.051 0.094 | 0 0.174
+  lathe SCENE/ays004.bmp -8.51 3.163 6.16 sides=5 lie=yes turn=221 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.109 0.054 | 0.076 0.141 | 0 0.261
+  lathe SCENE/ays004.bmp -14.791 1.603 2.16 sides=5 lie=yes turn=108 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.093 0.047 | 0.065 0.121 | 0 0.223
+  lathe SCENE/ays004.bmp -16.01 3.551 4.8 sides=5 lie=yes turn=309 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.101 0.051 | 0.071 0.131 | 0 0.243
+  lathe SCENE/ays004.bmp -12.438 1.58 2.72 sides=5 lie=yes turn=134 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.058 0.029 | 0.041 0.075 | 0 0.139
+  lathe SCENE/ays004.bmp -0.629 3.481 12.96 sides=5 lie=yes turn=113 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.078 0.039 | 0.055 0.102 | 0 0.188
+  lathe SCENE/ays004.bmp -2.81 1.666 7 sides=5 lie=yes turn=251 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.084 0.042 | 0.059 0.109 | 0 0.201
+  lathe SCENE/ays004.bmp -4.008 3.465 9.68 sides=5 lie=yes turn=287 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.071 0.036 | 0.05 0.092 | 0 0.171
+  lathe SCENE/ays004.bmp -0.456 1.839 10.16 sides=5 lie=yes turn=112 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.096 0.048 | 0.067 0.125 | 0 0.231
+  lathe SCENE/ays004.bmp -10.387 3.489 5.68 sides=5 lie=yes turn=228 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.076 0.038 | 0.054 0.099 | 0 0.184
+  lathe SCENE/ays004.bmp -19.763 1.228 1 sides=5 lie=yes turn=168 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.089 0.044 | 0.062 0.115 | 0 0.213
+  lathe SCENE/ays004.bmp -13.032 3.082 4.4 sides=5 lie=yes turn=276 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.071 0.035 | 0.049 0.092 | 0 0.17
+  lathe SCENE/ays004.bmp -6.932 1.316 4 sides=5 lie=yes turn=175 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.124 0.062 | 0.087 0.161 | 0 0.297
+  lathe SCENE/ays004.bmp -10.633 3.344 5.4 sides=5 lie=yes turn=239 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.077 0.039 | 0.054 0.101 | 0 0.186
+  lathe SCENE/ays004.bmp -11.642 1.597 2.92 sides=5 lie=yes turn=107 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.093 0.046 | 0.065 0.12 | 0 0.222
+  lathe SCENE/ays004.bmp -16.912 3.407 4.68 sides=5 lie=yes turn=292 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.111 0.056 | 0.078 0.145 | 0 0.267
+  lathe SCENE/ays004.bmp -8.85 1.462 3.68 sides=5 lie=yes turn=339 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.122 0.061 | 0.085 0.158 | 0 0.292
+  lathe SCENE/ays004.bmp -14.737 3.25 4.36 sides=5 lie=yes turn=210 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.106 0.053 | 0.074 0.138 | 0 0.254
+  lathe SCENE/ays004.bmp -14.523 1.421 1.92 sides=5 lie=yes turn=153 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.086 0.043 | 0.06 0.111 | 0 0.206
+  lathe SCENE/ays004.bmp -9.177 3.056 5.68 sides=5 lie=yes turn=179 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.061 0.03 | 0.043 0.079 | 0 0.146
+  lathe SCENE/ays004.bmp -9.496 1.616 3.68 sides=5 lie=yes turn=48 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.084 0.042 | 0.059 0.109 | 0 0.201
+  lathe SCENE/ays004.bmp -0.028 3.395 13.72 sides=5 lie=yes turn=144 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.105 0.053 | 0.074 0.137 | 0 0.252
+  lathe SCENE/ays004.bmp -19.789 1.398 1.36 sides=5 lie=yes turn=325 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.097 0.048 | 0.068 0.126 | 0 0.232
+  lathe SCENE/ays004.bmp -17.806 3.407 4.84 sides=5 lie=yes turn=7 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.123 0.061 | 0.086 0.159 | 0 0.294
+  lathe SCENE/ays004.bmp -19.111 1.782 1.92 sides=5 lie=yes turn=96 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.12 0.06 | 0.084 0.155 | 0 0.287
+  lathe SCENE/ays004.bmp -7.168 3.673 7.84 sides=5 lie=yes turn=96 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.08 0.04 | 0.056 0.105 | 0 0.193
+  lathe SCENE/ays004.bmp -12.421 1.368 2.44 sides=5 lie=yes turn=180 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.056 0.028 | 0.039 0.073 | 0 0.134
+  lathe SCENE/ays004.bmp -9.84 3.314 5.72 sides=5 lie=yes turn=113 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.057 0.029 | 0.04 0.075 | 0 0.138
+  lathe SCENE/ays004.bmp -6.347 1.63 4.72 sides=5 lie=yes turn=103 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.123 0.062 | 0.086 0.16 | 0 0.296
+  lathe SCENE/ays004.bmp -10.859 3.306 5.24 sides=5 lie=yes turn=3 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.09 0.045 | 0.063 0.117 | 0 0.217
+  lathe SCENE/ays004.bmp -6.545 1.418 4.32 sides=5 lie=yes turn=98 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.062 0.031 | 0.043 0.081 | 0 0.149
+  lathe SCENE/ays004.bmp -4.652 3.403 9.12 sides=5 lie=yes turn=95 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.056 0.028 | 0.039 0.073 | 0 0.134
+  lathe SCENE/ays004.bmp -4.802 1.69 5.56 sides=5 lie=yes turn=232 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.077 0.038 | 0.054 0.099 | 0 0.184
+  lathe SCENE/ays004.bmp -0.147 3.692 14.24 sides=5 lie=yes turn=182 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.102 0.051 | 0.071 0.132 | 0 0.244
+  lathe SCENE/ays004.bmp -2.339 1.384 6.8 sides=5 lie=yes turn=99 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.092 0.046 | 0.064 0.119 | 0 0.22
+  lathe SCENE/ays004.bmp -4.471 3.634 9.68 sides=5 lie=yes turn=119 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.06 0.03 | 0.042 0.078 | 0 0.144
+  lathe SCENE/ays004.bmp -7.543 1.522 4.24 sides=5 lie=yes turn=204 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.071 0.035 | 0.05 0.092 | 0 0.17
+  lathe SCENE/ays004.bmp -7.276 3.433 7.36 sides=5 lie=yes turn=56 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.073 0.037 | 0.051 0.095 | 0 0.175
+  lathe SCENE/ays004.bmp -1.31 1.666 8.84 sides=5 lie=yes turn=256 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.106 0.053 | 0.074 0.138 | 0 0.255
+  lathe SCENE/ays004.bmp -4.502 3.318 9.08 sides=5 lie=yes turn=177 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.082 0.041 | 0.058 0.107 | 0 0.197
+  lathe SCENE/ays004.bmp -19.017 1.442 1.32 sides=5 lie=yes turn=217 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.071 0.036 | 0.05 0.092 | 0 0.171
+  lathe SCENE/ays004.bmp -18.827 3.12 4.56 sides=5 lie=yes turn=349 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.077 0.039 | 0.054 0.101 | 0 0.186
+  lathe SCENE/ays004.bmp -1.762 1.343 7.4 sides=5 lie=yes turn=99 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.055 0.027 | 0.038 0.071 | 0 0.132
+  lathe SCENE/ays004.bmp -1.8 3.256 11.2 sides=5 lie=yes turn=240 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.051 0.026 | 0.036 0.067 | 0 0.123
+  lathe SCENE/ays004.bmp -15.244 1.397 1.64 sides=5 lie=yes turn=118 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.116 0.058 | 0.082 0.151 | 0 0.28
+  lathe SCENE/ays004.bmp -10.277 3.294 5.48 sides=5 lie=yes turn=71 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.08 0.04 | 0.056 0.104 | 0 0.192
+  lathe SCENE/ays004.bmp -18.065 1.716 1.76 sides=5 lie=yes turn=319 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.084 0.042 | 0.059 0.109 | 0 0.201
+  lathe SCENE/ays004.bmp -12.181 3.105 4.6 sides=5 lie=yes turn=61 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.05 0.025 | 0.035 0.065 | 0 0.121
+  lathe SCENE/ays004.bmp -8.22 1.728 4.32 sides=5 lie=yes turn=285 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.061 0.031 | 0.043 0.08 | 0 0.147
+  lathe SCENE/ays004.bmp -3.239 3.403 10.16 sides=5 lie=yes turn=49 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.078 0.039 | 0.055 0.101 | 0 0.187
+  lathe SCENE/ays004.bmp -13.998 1.337 1.92 sides=5 lie=yes turn=278 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.113 0.056 | 0.079 0.146 | 0 0.27
+  lathe SCENE/ays004.bmp -0.31 3.65 13.8 sides=5 lie=yes turn=118 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.107 0.054 | 0.075 0.14 | 0 0.258
+  lathe SCENE/ays004.bmp -1.283 1.298 7.96 sides=5 lie=yes turn=283 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.05 0.025 | 0.035 0.065 | 0 0.121
+  lathe SCENE/ays004.bmp -4.186 3.672 9.88 sides=5 lie=yes turn=164 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.122 0.061 | 0.086 0.159 | 0 0.294
+  lathe SCENE/ays004.bmp -8.368 1.591 4.04 sides=5 lie=yes turn=190 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.099 0.05 | 0.069 0.129 | 0 0.238
+  lathe SCENE/ays004.bmp -14.627 3.5 4.68 sides=5 lie=yes turn=7 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.094 0.047 | 0.065 0.122 | 0 0.224
+  lathe SCENE/ays004.bmp -8.64 1.534 3.88 sides=5 lie=yes turn=129 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.079 0.04 | 0.056 0.103 | 0 0.191
+  lathe SCENE/ays004.bmp -0.499 3.411 12.96 sides=5 lie=yes turn=270 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.11 0.055 | 0.077 0.143 | 0 0.264
+  lathe SCENE/ays004.bmp -5.36 1.505 4.92 sides=5 lie=yes turn=52 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.06 0.03 | 0.042 0.078 | 0 0.145
+  lathe SCENE/ays004.bmp -0.368 3.267 12.88 sides=5 lie=yes turn=328 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.12 0.06 | 0.084 0.156 | 0 0.288
+  lathe SCENE/ays004.bmp -12.895 1.343 2.24 sides=5 lie=yes turn=107 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.079 0.039 | 0.055 0.103 | 0 0.189
+  lathe SCENE/ays004.bmp -12.394 3.299 4.76 sides=5 lie=yes turn=88 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.072 0.036 | 0.051 0.094 | 0 0.174
+  lathe SCENE/ays004.bmp -16.851 1.599 1.64 sides=5 lie=yes turn=148 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.083 0.041 | 0.058 0.107 | 0 0.198
+  lathe SCENE/ays004.bmp -1.108 3.241 11.88 sides=5 lie=yes turn=210 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.092 0.046 | 0.065 0.12 | 0 0.222
+  lathe SCENE/ays004.bmp -19.398 1.512 1.52 sides=5 lie=yes turn=71 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.058 0.029 | 0.04 0.075 | 0 0.139
+  lathe SCENE/ays004.bmp -19.445 3.366 5.32 sides=5 lie=yes turn=320 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.072 0.036 | 0.05 0.093 | 0 0.172
+  lathe SCENE/ays004.bmp -16.237 1.626 1.76 sides=5 lie=yes turn=337 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.119 0.06 | 0.083 0.155 | 0 0.286
+  lathe SCENE/ays004.bmp -15.063 3.163 4.24 sides=5 lie=yes turn=34 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.08 0.04 | 0.056 0.104 | 0 0.192
+  lathe SCENE/ays004.bmp -13.382 1.462 2.28 sides=5 lie=yes turn=47 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.081 0.041 | 0.057 0.106 | 0 0.195
+  lathe SCENE/ays004.bmp -17.069 3.305 4.56 sides=5 lie=yes turn=107 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.124 0.062 | 0.087 0.161 | 0 0.297
+  lathe SCENE/ays004.bmp -13.416 1.262 2 sides=5 lie=yes turn=282 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.051 0.026 | 0.036 0.067 | 0 0.123
+  lathe SCENE/ays004.bmp -6.971 3.112 7 sides=5 lie=yes turn=49 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.066 0.033 | 0.046 0.086 | 0 0.158
+  lathe SCENE/ays004.bmp -15.724 1.476 1.64 sides=5 lie=yes turn=83 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.103 0.052 | 0.072 0.134 | 0 0.248
+  lathe SCENE/ays004.bmp -4.45 3.542 9.48 sides=5 lie=yes turn=291 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.103 0.052 | 0.072 0.134 | 0 0.248
+  lathe SCENE/ays004.bmp -10.301 1.626 3.4 sides=5 lie=yes turn=151 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.071 0.035 | 0.049 0.092 | 0 0.169
+  lathe SCENE/ays004.bmp -8.106 3.19 6.44 sides=5 lie=yes turn=182 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.08 0.04 | 0.056 0.104 | 0 0.191
+  lathe SCENE/ays004.bmp -7.241 1.848 4.84 sides=5 lie=yes turn=258 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.119 0.06 | 0.083 0.155 | 0 0.286
+  lathe SCENE/ays004.bmp -4.403 3.475 9.4 sides=5 lie=yes turn=15 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.091 0.045 | 0.063 0.118 | 0 0.217
+  lathe SCENE/ays004.bmp -9.978 1.493 3.32 sides=5 lie=yes turn=348 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.107 0.053 | 0.075 0.139 | 0 0.256
+  lathe SCENE/ays004.bmp -6.492 3.13 7.28 sides=5 lie=yes turn=160 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.111 0.055 | 0.078 0.144 | 0 0.266
+  lathe SCENE/ays004.bmp -8.249 1.598 4.08 sides=5 lie=yes turn=231 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.097 0.048 | 0.068 0.126 | 0 0.233
+  lathe SCENE/ays004.bmp -12.974 3.319 4.64 sides=5 lie=yes turn=360 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.125 0.062 | 0.087 0.162 | 0 0.3
+  lathe SCENE/ays004.bmp -4.803 1.871 5.84 sides=5 lie=yes turn=5 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.119 0.06 | 0.083 0.155 | 0 0.286
+  lathe SCENE/ays004.bmp -4.448 3.425 9.28 sides=5 lie=yes turn=167 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.088 0.044 | 0.061 0.114 | 0 0.21
+  lathe SCENE/ays004.bmp -3.709 1.332 5.48 sides=5 lie=yes turn=344 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.084 0.042 | 0.059 0.109 | 0 0.201
+  lathe SCENE/ays004.bmp -0.192 3.396 13.44 sides=5 lie=yes turn=90 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.088 0.044 | 0.062 0.115 | 0 0.212
+  lathe SCENE/ays004.bmp -13.899 1.714 2.52 sides=5 lie=yes turn=241 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.056 0.028 | 0.039 0.072 | 0 0.133
+  lathe SCENE/ays004.bmp -3.156 3.365 10.16 sides=5 lie=yes turn=304 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.052 0.026 | 0.037 0.068 | 0 0.126
+  lathe SCENE/ays004.bmp -10.25 1.484 3.24 sides=5 lie=yes turn=246 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.081 0.041 | 0.057 0.105 | 0 0.194
+  lathe SCENE/ays004.bmp -12.926 3.247 4.6 sides=5 lie=yes turn=126 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.08 0.04 | 0.056 0.103 | 0 0.191
+  lathe SCENE/ays004.bmp -12.351 1.363 2.4 sides=5 lie=yes turn=293 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.092 0.046 | 0.064 0.119 | 0 0.22
+  lathe SCENE/ays004.bmp -18.349 3.296 4.8 sides=5 lie=yes turn=3 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.112 0.056 | 0.078 0.145 | 0 0.268
+  lathe SCENE/ays004.bmp -12.462 1.695 2.84 sides=5 lie=yes turn=130 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.114 0.057 | 0.079 0.148 | 0 0.273
+  lathe SCENE/ays004.bmp -17.719 3.641 5.28 sides=5 lie=yes turn=290 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.059 0.029 | 0.041 0.076 | 0 0.141
+  lathe SCENE/ays004.bmp -19.665 1.233 1.04 sides=5 lie=yes turn=254 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.058 0.029 | 0.041 0.075 | 0 0.139
+  lathe SCENE/ays004.bmp -4.615 3.377 9.08 sides=5 lie=yes turn=84 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.088 0.044 | 0.061 0.114 | 0 0.211
+  lathe SCENE/ays004.bmp -17.798 1.641 1.6 sides=5 lie=yes turn=213 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.093 0.047 | 0.065 0.121 | 0 0.224
+  lathe SCENE/ays004.bmp -16.465 3.651 5 sides=5 lie=yes turn=181 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.081 0.041 | 0.057 0.106 | 0 0.195
+  lathe SCENE/ays004.bmp -11.099 1.491 3 sides=5 lie=yes turn=165 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.053 0.026 | 0.037 0.068 | 0 0.126
+  lathe SCENE/ays004.bmp -14.135 3.556 4.8 sides=5 lie=yes turn=315 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.078 0.039 | 0.054 0.101 | 0 0.187
+  lathe SCENE/ays004.bmp -10.29 1.274 2.96 sides=5 lie=yes turn=94 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.058 0.029 | 0.041 0.076 | 0 0.14
+  lathe SCENE/ays004.bmp -10.582 3.228 5.28 sides=5 lie=yes turn=89 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.062 0.031 | 0.043 0.08 | 0 0.148
+  lathe SCENE/ays004.bmp -6.123 1.642 4.84 sides=5 lie=yes turn=133 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.08 0.04 | 0.056 0.104 | 0 0.193
+  lathe SCENE/ays004.bmp -3.929 3.336 9.52 sides=5 lie=yes turn=76 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.057 0.029 | 0.04 0.075 | 0 0.138
+  lathe SCENE/ays004.bmp -17.411 1.303 1 sides=5 lie=yes turn=317 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.085 0.043 | 0.06 0.111 | 0 0.205
+  lathe SCENE/ays004.bmp -13.937 3.371 4.56 sides=5 lie=yes turn=216 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.1 0.05 | 0.07 0.13 | 0 0.239
+  lathe SCENE/ays004.bmp -0.372 1.308 9.16 sides=5 lie=yes turn=89 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.099 0.05 | 0.069 0.129 | 0 0.238
+  lathe SCENE/ays004.bmp -8.293 3.561 6.88 sides=5 lie=yes turn=193 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.051 0.026 | 0.036 0.067 | 0 0.123
+  lathe SCENE/ays004.bmp -8.326 1.616 4.12 sides=5 lie=yes turn=172 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.07 0.035 | 0.049 0.09 | 0 0.167
+  lathe SCENE/ays004.bmp -5.053 3.461 8.92 sides=5 lie=yes turn=53 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.101 0.05 | 0.07 0.131 | 0 0.241
+  lathe SCENE/ays004.bmp -18.775 1.529 1.44 sides=5 lie=yes turn=170 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.059 0.029 | 0.041 0.076 | 0 0.141
+  lathe SCENE/ays004.bmp -18.018 3.199 4.56 sides=5 lie=yes turn=148 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.08 0.04 | 0.056 0.103 | 0 0.191
+  lathe SCENE/ays004.bmp -9.746 1.242 3.04 sides=5 lie=yes turn=4 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.101 0.05 | 0.071 0.131 | 0 0.242
+  lathe SCENE/ays004.bmp -4.2 3.426 9.48 sides=5 lie=yes turn=78 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.098 0.049 | 0.069 0.127 | 0 0.235
+  lathe SCENE/ays004.bmp -17.849 1.247 0.88 sides=5 lie=yes turn=267 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.068 0.034 | 0.048 0.089 | 0 0.163
+  lathe SCENE/ays004.bmp -15.12 3.253 4.36 sides=5 lie=yes turn=117 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.072 0.036 | 0.051 0.094 | 0 0.174
+  lathe SCENE/ays004.bmp -14.389 1.511 2.12 sides=5 lie=yes turn=304 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.087 0.043 | 0.061 0.113 | 0 0.208
+  lathe SCENE/ays004.bmp -2.347 3.24 10.6 sides=5 lie=yes turn=191 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.103 0.052 | 0.072 0.134 | 0 0.248
+  lathe SCENE/ays004.bmp -18.21 1.497 1.36 sides=5 lie=yes turn=69 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.056 0.028 | 0.039 0.072 | 0 0.133
+  lathe SCENE/ays004.bmp -16.742 3.372 4.6 sides=5 lie=yes turn=37 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.108 0.054 | 0.076 0.141 | 0 0.26
+  lathe SCENE/ays004.bmp -2.719 1.771 7.36 sides=5 lie=yes turn=140 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.104 0.052 | 0.073 0.136 | 0 0.251
+  lathe SCENE/ays004.bmp -1.35 3.544 12.12 sides=5 lie=yes turn=168 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.095 0.048 | 0.067 0.124 | 0 0.229
+  lathe SCENE/ays004.bmp -8.031 1.202 3.56 sides=5 lie=yes turn=335 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.082 0.041 | 0.058 0.107 | 0 0.197
+  lathe SCENE/ays004.bmp -10.323 3.309 5.44 sides=5 lie=yes turn=185 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.125 0.062 | 0.087 0.162 | 0 0.3
+  lathe SCENE/ays004.bmp -13.216 1.524 2.44 sides=5 lie=yes turn=217 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.062 0.031 | 0.043 0.081 | 0 0.149
+  lathe SCENE/ays004.bmp -16.659 3.129 4.24 sides=5 lie=yes turn=328 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.09 0.045 | 0.063 0.117 | 0 0.217
+  lathe SCENE/ays004.bmp -17.43 1.685 1.68 sides=5 lie=yes turn=57 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.109 0.055 | 0.077 0.142 | 0 0.263
+  lathe SCENE/ays004.bmp -0.903 3.655 12.92 sides=5 lie=yes turn=260 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.075 0.038 | 0.053 0.098 | 0 0.18
+  lathe SCENE/ays004.bmp -17.283 1.575 1.52 sides=5 lie=yes turn=230 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.064 0.032 | 0.045 0.083 | 0 0.154
+  lathe SCENE/ays004.bmp -18.463 3.379 5 sides=5 lie=yes turn=234 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.092 0.046 | 0.064 0.119 | 0 0.22
+  lathe SCENE/ays004.bmp -4.857 1.708 5.56 sides=5 lie=yes turn=334 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.076 0.038 | 0.053 0.099 | 0 0.182
+  lathe SCENE/ays004.bmp -7.746 3.411 7 sides=5 lie=yes turn=200 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.11 0.055 | 0.077 0.143 | 0 0.264
+  lathe SCENE/ays004.bmp -0.395 1.187 8.88 sides=5 lie=yes turn=250 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.066 0.033 | 0.046 0.086 | 0 0.158
+  lathe SCENE/ays004.bmp -8.288 3.096 6.2 sides=5 lie=yes turn=272 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.067 0.034 | 0.047 0.087 | 0 0.161
+  lathe SCENE/ays004.bmp -3.725 1.431 5.72 sides=5 lie=yes turn=317 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.056 0.028 | 0.039 0.073 | 0 0.135
+  lathe SCENE/ays004.bmp -7.128 3.214 7.04 sides=5 lie=yes turn=286 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.121 0.061 | 0.085 0.157 | 0 0.291
+  lathe SCENE/ays004.bmp -6.167 1.494 4.56 sides=5 lie=yes turn=42 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.114 0.057 | 0.08 0.149 | 0 0.274
+  lathe SCENE/ays004.bmp -13.732 3.389 4.64 sides=5 lie=yes turn=191 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.097 0.048 | 0.068 0.126 | 0 0.233
+  lathe SCENE/ays004.bmp -12.431 1.603 2.76 sides=5 lie=yes turn=227 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.052 0.026 | 0.036 0.067 | 0 0.124
+  lathe SCENE/ays004.bmp -6.165 3.645 8.56 sides=5 lie=yes turn=152 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.054 0.027 | 0.038 0.07 | 0 0.129
+  lathe SCENE/ays004.bmp -14.629 1.589 2.16 sides=5 lie=yes turn=119 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.117 0.059 | 0.082 0.152 | 0 0.281
+  lathe SCENE/ays004.bmp -17.301 3.524 4.92 sides=5 lie=yes turn=2 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.111 0.056 | 0.078 0.145 | 0 0.267
+  lathe SCENE/ays004.bmp -2.394 1.286 6.52 sides=5 lie=yes turn=81 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.078 0.039 | 0.055 0.102 | 0 0.188
+  lathe SCENE/ays004.bmp -8.583 3.142 6.12 sides=5 lie=yes turn=69 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.061 0.03 | 0.043 0.079 | 0 0.146
+  lathe SCENE/ays004.bmp -9.832 1.617 3.56 sides=5 lie=yes turn=255 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.094 0.047 | 0.066 0.123 | 0 0.227
+  lathe SCENE/ays004.bmp -19.843 3.259 5.24 sides=5 lie=yes turn=13 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.063 0.032 | 0.044 0.082 | 0 0.152
+  lathe SCENE/ays004.bmp -9.928 1.929 3.92 sides=5 lie=yes turn=118 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.077 0.039 | 0.054 0.1 | 0 0.185
+  lathe SCENE/ays004.bmp -0.703 3.404 12.72 sides=5 lie=yes turn=67 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.059 0.029 | 0.041 0.076 | 0 0.141
+  lathe SCENE/ays004.bmp -5.162 1.519 5.04 sides=5 lie=yes turn=43 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.084 0.042 | 0.058 0.109 | 0 0.201
+  lathe SCENE/ays004.bmp -14.444 3.386 4.56 sides=5 lie=yes turn=49 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.072 0.036 | 0.05 0.093 | 0 0.172
+  lathe SCENE/ays004.bmp -12.446 1.339 2.36 sides=5 lie=yes turn=187 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.06 0.03 | 0.042 0.078 | 0 0.145
+  lathe SCENE/ays004.bmp -2.724 3.358 10.52 sides=5 lie=yes turn=258 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.057 0.029 | 0.04 0.074 | 0 0.137
+  lathe SCENE/ays004.bmp -7.453 1.689 4.52 sides=5 lie=yes turn=236 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.119 0.06 | 0.084 0.155 | 0 0.287
+  lathe SCENE/ays004.bmp -4.966 3.038 8.08 sides=5 lie=yes turn=325 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.121 0.061 | 0.085 0.157 | 0 0.29
+  lathe SCENE/ays004.bmp -12.211 1.523 2.68 sides=5 lie=yes turn=17 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.067 0.033 | 0.047 0.087 | 0 0.16
+  lathe SCENE/ays004.bmp -16.516 3.428 4.68 sides=5 lie=yes turn=311 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.093 0.047 | 0.065 0.121 | 0 0.223
+  lathe SCENE/ays004.bmp -6.892 1.467 4.32 sides=5 lie=yes turn=210 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.063 0.031 | 0.044 0.082 | 0 0.151
+  lathe SCENE/ays004.bmp -15.646 3.589 4.8 sides=5 lie=yes turn=117 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.123 0.062 | 0.086 0.16 | 0 0.296
+  lathe SCENE/ays004.bmp -18.402 1.333 1.04 sides=5 lie=yes turn=358 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.102 0.051 | 0.071 0.132 | 0 0.244
+  lathe SCENE/ays004.bmp -19.167 3.635 5.84 sides=5 lie=yes turn=3 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.113 0.056 | 0.079 0.146 | 0 0.27
+  lathe SCENE/ays004.bmp -8.097 1.696 4.32 sides=5 lie=yes turn=187 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.053 0.027 | 0.037 0.069 | 0 0.128
+  lathe SCENE/ays004.bmp -13.066 3.659 5.04 sides=5 lie=yes turn=245 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.098 0.049 | 0.068 0.127 | 0 0.234
+  lathe SCENE/ays004.bmp -8.732 1.474 3.72 sides=5 lie=yes turn=159 metres=0.3 tint=1.1,0.85,1.2 block=no : 0 0 | 0.12 0.06 | 0.084 0.156 | 0 0.288
+  lathe SCENE/ays004.bmp -8.421 3.212 6.32 sides=5 lie=yes turn=153 metres=0.3 tint=0.85,0.5,1.0 block=no : 0 0 | 0.062 0.031 | 0.043 0.08 | 0 0.149
+  lathe SCENE/ays004.bmp -17.58 1.302 0.96 sides=5 lie=yes turn=2 metres=0.3 tint=0.7,0.45,0.85 block=no : 0 0 | 0.081 0.04 | 0.056 0.105 | 0 0.193
+  lathe SCENE/ays004.bmp -16.371 2.196 2.8 sides=5 lie=yes turn=189 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.097 0.048 | 0.068 0.126 | 0 0.232
+  lathe SCENE/ays004.bmp -0.496 2.262 10.88 sides=5 lie=yes turn=339 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.115 0.057 | 0.08 0.149 | 0 0.276
+  lathe SCENE/ays004.bmp -12.987 0.836 1.4 sides=5 lie=yes turn=100 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.057 0.028 | 0.04 0.074 | 0 0.136
+  lathe SCENE/ays004.bmp -5.14 1.621 5.24 sides=5 lie=yes turn=181 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.085 0.042 | 0.059 0.11 | 0 0.203
+  lathe SCENE/ays004.bmp -3.77 0.481 3.4 sides=5 lie=yes turn=70 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.1 0.05 | 0.07 0.13 | 0 0.241
+  lathe SCENE/ays004.bmp -5.802 0.516 2.64 sides=5 lie=yes turn=298 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.087 0.044 | 0.061 0.114 | 0 0.21
+  lathe SCENE/ays004.bmp -6.469 0.937 3.44 sides=5 lie=yes turn=39 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.08 0.04 | 0.056 0.104 | 0 0.192
+  lathe SCENE/ays004.bmp -17.627 0.787 -0.04 sides=5 lie=yes turn=145 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.052 0.026 | 0.036 0.068 | 0 0.125
+  lathe SCENE/ays004.bmp -13.644 1.244 1.88 sides=5 lie=yes turn=311 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.091 0.046 | 0.064 0.119 | 0 0.219
+  lathe SCENE/ays004.bmp -8.077 0.659 2.52 sides=5 lie=yes turn=93 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.118 0.059 | 0.083 0.154 | 0 0.284
+  lathe SCENE/ays004.bmp -1.807 0.395 4.52 sides=5 lie=yes turn=254 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.071 0.035 | 0.049 0.092 | 0 0.169
+  lathe SCENE/ays004.bmp -10.229 3.267 5.48 sides=5 lie=yes turn=343 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.053 0.027 | 0.037 0.069 | 0 0.127
+  lathe SCENE/ays004.bmp -16.527 1.653 1.8 sides=5 lie=yes turn=122 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.075 0.038 | 0.053 0.098 | 0 0.181
+  lathe SCENE/ays004.bmp -2.774 1.067 5.6 sides=5 lie=yes turn=287 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.113 0.057 | 0.079 0.147 | 0 0.271
+  lathe SCENE/ays004.bmp -11.005 1.086 2.44 sides=5 lie=yes turn=358 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.094 0.047 | 0.066 0.122 | 0 0.225
+  lathe SCENE/ays004.bmp -8.851 0.951 2.88 sides=5 lie=yes turn=204 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.11 0.055 | 0.077 0.143 | 0 0.264
+  lathe SCENE/ays004.bmp -0.879 1.748 9.52 sides=5 lie=yes turn=7 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.101 0.05 | 0.07 0.131 | 0 0.241
+  lathe SCENE/ays004.bmp -12.934 0.642 1.04 sides=5 lie=yes turn=80 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.06 0.03 | 0.042 0.079 | 0 0.145
+  lathe SCENE/ays004.bmp -9.239 0.754 2.48 sides=5 lie=yes turn=124 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.064 0.032 | 0.045 0.084 | 0 0.155
+  lathe SCENE/ays004.bmp -19.391 1.532 1.52 sides=5 lie=yes turn=256 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.114 0.057 | 0.08 0.149 | 0 0.275
+  lathe SCENE/ays004.bmp -6.198 1.989 5.44 sides=5 lie=yes turn=213 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.09 0.045 | 0.063 0.117 | 0 0.217
+  lathe SCENE/ays004.bmp -17.78 2.483 3.2 sides=5 lie=yes turn=27 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.074 0.037 | 0.051 0.096 | 0 0.176
+  lathe SCENE/ays004.bmp -17.427 0.678 -0.28 sides=5 lie=yes turn=284 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.052 0.026 | 0.037 0.068 | 0 0.125
+  lathe SCENE/ays004.bmp -7.815 1.66 4.36 sides=5 lie=yes turn=327 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.081 0.04 | 0.057 0.105 | 0 0.194
+  lathe SCENE/ays004.bmp -3.629 0.623 3.92 sides=5 lie=yes turn=34 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.053 0.026 | 0.037 0.069 | 0 0.127
+  lathe SCENE/ays004.bmp -10.057 2.18 4.2 sides=5 lie=yes turn=115 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.09 0.045 | 0.063 0.117 | 0 0.215
+  lathe SCENE/ays004.bmp -2.49 1.238 6.32 sides=5 lie=yes turn=127 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.059 0.029 | 0.041 0.076 | 0 0.141
+  lathe SCENE/ays004.bmp -17.789 0.443 -0.96 sides=5 lie=yes turn=255 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.095 0.047 | 0.066 0.123 | 0 0.227
+  lathe SCENE/ays004.bmp -8.028 2.811 5.92 sides=5 lie=yes turn=223 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.081 0.04 | 0.057 0.105 | 0 0.194
+  lathe SCENE/ays004.bmp -10.092 1.061 2.68 sides=5 lie=yes turn=191 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.078 0.039 | 0.054 0.101 | 0 0.187
+  lathe SCENE/ays004.bmp -2.919 0.613 4.32 sides=5 lie=yes turn=26 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.082 0.041 | 0.058 0.107 | 0 0.197
+  lathe SCENE/ays004.bmp -18.77 2.788 3.84 sides=5 lie=yes turn=227 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.081 0.04 | 0.056 0.105 | 0 0.193
+  lathe SCENE/ays004.bmp -18.171 0.796 -0.12 sides=5 lie=yes turn=176 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.122 0.061 | 0.085 0.158 | 0 0.293
+  lathe SCENE/ays004.bmp -14.883 0.488 -0.32 sides=5 lie=yes turn=63 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.116 0.058 | 0.081 0.151 | 0 0.278
+  lathe SCENE/ays004.bmp -19.494 2.645 3.72 sides=5 lie=yes turn=342 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.062 0.031 | 0.043 0.08 | 0 0.148
+  lathe SCENE/ays004.bmp -10.272 0.953 2.44 sides=5 lie=yes turn=324 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.114 0.057 | 0.08 0.148 | 0 0.273
+  lathe SCENE/ays004.bmp -7.39 1.558 4.32 sides=5 lie=yes turn=49 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.088 0.044 | 0.062 0.115 | 0 0.212
+  lathe SCENE/ays004.bmp -7.996 0.869 2.96 sides=5 lie=yes turn=279 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.091 0.045 | 0.064 0.118 | 0 0.218
+  lathe SCENE/ays004.bmp -12.445 1.092 2 sides=5 lie=yes turn=194 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.114 0.057 | 0.08 0.148 | 0 0.273
+  lathe SCENE/ays004.bmp -10.745 2.24 4.04 sides=5 lie=yes turn=313 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.066 0.033 | 0.046 0.085 | 0 0.157
+  lathe SCENE/ays004.bmp -17.973 1.782 1.84 sides=5 lie=yes turn=157 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.109 0.054 | 0.076 0.141 | 0 0.261
+  lathe SCENE/ays004.bmp -13.536 1.363 2.08 sides=5 lie=yes turn=285 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.102 0.051 | 0.072 0.133 | 0 0.246
+  lathe SCENE/ays004.bmp -10.297 1.129 2.72 sides=5 lie=yes turn=130 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.11 0.055 | 0.077 0.142 | 0 0.263
+  lathe SCENE/ays004.bmp -17.413 2.863 3.88 sides=5 lie=yes turn=13 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.077 0.038 | 0.054 0.1 | 0 0.184
+  lathe SCENE/ays004.bmp -3.987 3.022 8.88 sides=5 lie=yes turn=123 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.111 0.055 | 0.078 0.144 | 0 0.266
+  lathe SCENE/ays004.bmp -8.512 0.374 1.84 sides=5 lie=yes turn=333 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.054 0.027 | 0.038 0.07 | 0 0.129
+  lathe SCENE/ays004.bmp -8.484 1.556 3.96 sides=5 lie=yes turn=187 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.104 0.052 | 0.073 0.136 | 0 0.25
+  lathe SCENE/ays004.bmp -16.882 2.608 3.48 sides=5 lie=yes turn=123 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.066 0.033 | 0.046 0.086 | 0 0.159
+  lathe SCENE/ays004.bmp -3.781 1.82 6.48 sides=5 lie=yes turn=165 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.084 0.042 | 0.059 0.109 | 0 0.201
+  lathe SCENE/ays004.bmp -7.184 1.474 4.24 sides=5 lie=yes turn=137 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.123 0.061 | 0.086 0.16 | 0 0.295
+  lathe SCENE/ays004.bmp -2.193 0.609 4.88 sides=5 lie=yes turn=54 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.071 0.035 | 0.05 0.092 | 0 0.17
+  lathe SCENE/ays004.bmp -17.603 3.767 5.48 sides=5 lie=yes turn=175 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.053 0.026 | 0.037 0.069 | 0 0.127
+  lathe SCENE/ays004.bmp -16.687 0.421 -0.88 sides=5 lie=yes turn=20 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.065 0.032 | 0.045 0.084 | 0 0.155
+  lathe SCENE/ays004.bmp -15.495 0.473 -0.56 sides=5 lie=yes turn=216 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.098 0.049 | 0.069 0.128 | 0 0.236
+  lathe SCENE/ays004.bmp -6.761 0.463 2.28 sides=5 lie=yes turn=283 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.09 0.045 | 0.063 0.117 | 0 0.215
+  lathe SCENE/ays004.bmp -4.498 0.416 2.88 sides=5 lie=yes turn=217 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.072 0.036 | 0.05 0.093 | 0 0.172
+  lathe SCENE/ays004.bmp -18.741 1.931 2.16 sides=5 lie=yes turn=131 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.113 0.057 | 0.079 0.147 | 0 0.272
+  lathe SCENE/ays004.bmp -18.299 1.486 1.32 sides=5 lie=yes turn=124 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.108 0.054 | 0.076 0.141 | 0 0.26
+  lathe SCENE/ays004.bmp -17.156 1.47 1.32 sides=5 lie=yes turn=169 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.092 0.046 | 0.065 0.12 | 0 0.221
+  lathe SCENE/ays004.bmp -11.286 0.548 1.44 sides=5 lie=yes turn=154 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.091 0.045 | 0.063 0.118 | 0 0.217
+  lathe SCENE/ays004.bmp -11.287 2.389 4 sides=5 lie=yes turn=333 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.092 0.046 | 0.064 0.12 | 0 0.221
+  lathe SCENE/ays004.bmp -5.183 1.932 5.8 sides=5 lie=yes turn=161 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.07 0.035 | 0.049 0.091 | 0 0.168
+  lathe SCENE/ays004.bmp -6.969 2.579 6.12 sides=5 lie=yes turn=356 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.086 0.043 | 0.06 0.112 | 0 0.206
+  lathe SCENE/ays004.bmp -11.573 0.466 1.16 sides=5 lie=yes turn=185 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.121 0.06 | 0.084 0.157 | 0 0.29
+  lathe SCENE/ays004.bmp -15.388 1.562 1.92 sides=5 lie=yes turn=62 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.093 0.046 | 0.065 0.121 | 0 0.223
+  lathe SCENE/ays004.bmp -14.219 1.533 2.2 sides=5 lie=yes turn=106 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.062 0.031 | 0.043 0.081 | 0 0.149
+  lathe SCENE/ays004.bmp -18.729 0.776 -0.12 sides=5 lie=yes turn=253 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.106 0.053 | 0.074 0.138 | 0 0.254
+  lathe SCENE/ays004.bmp -8.015 0.626 2.48 sides=5 lie=yes turn=297 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.082 0.041 | 0.057 0.106 | 0 0.196
+  lathe SCENE/ays004.bmp -3.306 2.524 8.56 sides=5 lie=yes turn=163 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.055 0.027 | 0.038 0.071 | 0 0.131
+  lathe SCENE/ays004.bmp -16.427 1.303 1.08 sides=5 lie=yes turn=111 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.12 0.06 | 0.084 0.156 | 0 0.289
+  lathe SCENE/ays004.bmp -13.182 0.81 1.28 sides=5 lie=yes turn=350 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.063 0.031 | 0.044 0.081 | 0 0.15
+  lathe SCENE/ays004.bmp -13.511 0.4 0 sides=5 lie=yes turn=76 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.098 0.049 | 0.069 0.128 | 0 0.235
+  lathe SCENE/ays004.bmp -10.786 0.427 1.4 sides=5 lie=yes turn=74 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.06 0.03 | 0.042 0.077 | 0 0.143
+  lathe SCENE/ays004.bmp -8.475 0.883 2.92 sides=5 lie=yes turn=290 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.055 0.027 | 0.038 0.071 | 0 0.132
+  lathe SCENE/ays004.bmp -14.333 1.458 2.04 sides=5 lie=yes turn=306 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.05 0.025 | 0.035 0.065 | 0 0.12
+  lathe SCENE/ays004.bmp -3.339 0.397 3.4 sides=5 lie=yes turn=104 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.108 0.054 | 0.075 0.14 | 0 0.258
+  lathe SCENE/ays004.bmp -11.941 2.058 3.44 sides=5 lie=yes turn=324 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.063 0.031 | 0.044 0.081 | 0 0.15
+  lathe SCENE/ays004.bmp -3.101 0.987 5.12 sides=5 lie=yes turn=205 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.122 0.061 | 0.086 0.159 | 0 0.294
+  lathe SCENE/ays004.bmp -9.811 0.801 2.36 sides=5 lie=yes turn=303 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.096 0.048 | 0.067 0.124 | 0 0.229
+  lathe SCENE/ays004.bmp -4.802 0.997 4.12 sides=5 lie=yes turn=176 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.116 0.058 | 0.081 0.151 | 0 0.278
+  lathe SCENE/ays004.bmp -13.237 1.979 3 sides=5 lie=yes turn=156 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.121 0.06 | 0.085 0.157 | 0 0.29
+  lathe SCENE/ays004.bmp -11.003 1.372 2.84 sides=5 lie=yes turn=256 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.085 0.042 | 0.059 0.11 | 0 0.203
+  lathe SCENE/ays004.bmp -13.61 2.562 3.64 sides=5 lie=yes turn=292 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.1 0.05 | 0.07 0.13 | 0 0.239
+  lathe SCENE/ays004.bmp -18.576 0.844 0.04 sides=5 lie=yes turn=162 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.101 0.05 | 0.07 0.131 | 0 0.241
+  lathe SCENE/ays004.bmp -6.693 2.128 5.48 sides=5 lie=yes turn=165 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.115 0.057 | 0.08 0.149 | 0 0.275
+  lathe SCENE/ays004.bmp -13.414 1.511 2.32 sides=5 lie=yes turn=3 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.112 0.056 | 0.079 0.146 | 0 0.269
+  lathe SCENE/ays004.bmp -9.005 1.031 3 sides=5 lie=yes turn=253 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.094 0.047 | 0.066 0.122 | 0 0.226
+  lathe SCENE/ays004.bmp -17.987 1.722 1.76 sides=5 lie=yes turn=230 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.112 0.056 | 0.078 0.146 | 0 0.269
+  lathe SCENE/ays004.bmp -15.748 0.464 -0.64 sides=5 lie=yes turn=294 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.121 0.061 | 0.085 0.158 | 0 0.291
+  lathe SCENE/ays004.bmp -14.015 1.456 2.12 sides=5 lie=yes turn=168 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.102 0.051 | 0.072 0.133 | 0 0.246
+  lathe SCENE/ays004.bmp -12.272 0.402 0.72 sides=5 lie=yes turn=150 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.086 0.043 | 0.06 0.112 | 0 0.207
+  lathe SCENE/ays004.bmp -11.86 1.871 3.2 sides=5 lie=yes turn=122 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.097 0.049 | 0.068 0.127 | 0 0.234
+  lathe SCENE/ays004.bmp -17.899 1.575 1.48 sides=5 lie=yes turn=297 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.103 0.052 | 0.072 0.134 | 0 0.247
+  lathe SCENE/ays004.bmp -19.431 0.836 0.12 sides=5 lie=yes turn=268 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.08 0.04 | 0.056 0.104 | 0 0.192
+  lathe SCENE/ays004.bmp -18.204 0.472 -0.88 sides=5 lie=yes turn=227 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.098 0.049 | 0.069 0.127 | 0 0.235
+  lathe SCENE/ays004.bmp -16.698 0.826 0.08 sides=5 lie=yes turn=157 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.112 0.056 | 0.079 0.146 | 0 0.27
+  lathe SCENE/ays004.bmp -8.763 3.09 5.92 sides=5 lie=yes turn=174 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.116 0.058 | 0.081 0.151 | 0 0.279
+  lathe SCENE/ays004.bmp -1.23 0.441 5.2 sides=5 lie=yes turn=180 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.078 0.039 | 0.055 0.102 | 0 0.188
+  lathe SCENE/ays004.bmp -6.771 3.344 7.52 sides=5 lie=yes turn=3 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.077 0.038 | 0.054 0.1 | 0 0.184
+  lathe SCENE/ays004.bmp -0.169 2.856 12.36 sides=5 lie=yes turn=137 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.109 0.054 | 0.076 0.142 | 0 0.262
+  lathe SCENE/ays004.bmp -16.605 0.889 0.2 sides=5 lie=yes turn=321 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.115 0.057 | 0.08 0.149 | 0 0.275
+  lathe SCENE/ays004.bmp -18.201 0.515 -0.72 sides=5 lie=yes turn=254 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.06 0.03 | 0.042 0.078 | 0 0.145
+  lathe SCENE/ays004.bmp -4.393 2.782 8 sides=5 lie=yes turn=79 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.099 0.049 | 0.069 0.128 | 0 0.237
+  lathe SCENE/ays004.bmp -2.212 2.081 8.76 sides=5 lie=yes turn=215 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.072 0.036 | 0.051 0.094 | 0 0.174
+  lathe SCENE/ays004.bmp -9.829 0.408 1.64 sides=5 lie=yes turn=125 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.068 0.034 | 0.048 0.089 | 0 0.164
+  lathe SCENE/ays004.bmp -15.548 1.723 2.16 sides=5 lie=yes turn=195 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.098 0.049 | 0.069 0.128 | 0 0.236
+  lathe SCENE/ays004.bmp -18.454 3.109 4.48 sides=5 lie=yes turn=12 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.068 0.034 | 0.048 0.089 | 0 0.164
+  lathe SCENE/ays004.bmp -5.803 1.137 4 sides=5 lie=yes turn=2 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.097 0.048 | 0.068 0.126 | 0 0.232
+  lathe SCENE/ays004.bmp -18.624 3.298 4.88 sides=5 lie=yes turn=21 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.094 0.047 | 0.066 0.122 | 0 0.226
+  lathe SCENE/ays004.bmp -1.474 0.528 5.28 sides=5 lie=yes turn=253 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.065 0.033 | 0.046 0.085 | 0 0.157
+  lathe SCENE/ays004.bmp -16.121 0.42 -0.84 sides=5 lie=yes turn=217 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.1 0.05 | 0.07 0.131 | 0 0.241
+  lathe SCENE/ays004.bmp -15.13 0.867 0.56 sides=5 lie=yes turn=55 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.089 0.045 | 0.063 0.116 | 0 0.214
+  lathe SCENE/ays004.bmp -17.114 1.386 1.2 sides=5 lie=yes turn=359 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.057 0.028 | 0.04 0.074 | 0 0.136
+  lathe SCENE/ays004.bmp -15.112 0.459 -0.44 sides=5 lie=yes turn=133 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.075 0.037 | 0.052 0.097 | 0 0.179
+  lathe SCENE/ays004.bmp -0.653 1.611 9.52 sides=5 lie=yes turn=183 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.086 0.043 | 0.06 0.111 | 0 0.205
+  lathe SCENE/ays004.bmp -5.476 1.046 3.96 sides=5 lie=yes turn=264 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.068 0.034 | 0.047 0.088 | 0 0.162
+  lathe SCENE/ays004.bmp -2.899 0.903 5.12 sides=5 lie=yes turn=123 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.067 0.033 | 0.047 0.087 | 0 0.161
+  lathe SCENE/ays004.bmp -13.43 1.647 2.56 sides=5 lie=yes turn=343 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.056 0.028 | 0.039 0.072 | 0 0.133
+  lathe SCENE/ays004.bmp -9.366 1.949 4.16 sides=5 lie=yes turn=233 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.062 0.031 | 0.043 0.081 | 0 0.149
+  lathe SCENE/ays004.bmp -9.361 1.452 3.48 sides=5 lie=yes turn=291 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.108 0.054 | 0.076 0.14 | 0 0.259
+  lathe SCENE/ays004.bmp -15.428 0.954 0.68 sides=5 lie=yes turn=274 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.07 0.035 | 0.049 0.092 | 0 0.169
+  lathe SCENE/ays004.bmp -2.674 1.945 7.84 sides=5 lie=yes turn=131 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.113 0.057 | 0.079 0.147 | 0 0.272
+  lathe SCENE/ays004.bmp -9.243 0.746 2.44 sides=5 lie=yes turn=304 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.093 0.047 | 0.065 0.121 | 0 0.223
+  lathe SCENE/ays004.bmp -3.326 2.971 9.4 sides=5 lie=yes turn=359 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.053 0.027 | 0.037 0.069 | 0 0.127
+  lathe SCENE/ays004.bmp -0.307 0.412 6.16 sides=5 lie=yes turn=232 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.055 0.028 | 0.039 0.072 | 0 0.133
+  lathe SCENE/ays004.bmp -15.627 1.215 1.12 sides=5 lie=yes turn=241 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.111 0.056 | 0.078 0.144 | 0 0.267
+  lathe SCENE/ays004.bmp -15.197 3.286 4.4 sides=5 lie=yes turn=258 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.124 0.062 | 0.087 0.161 | 0 0.297
+  lathe SCENE/ays004.bmp -3.791 0.813 4.24 sides=5 lie=yes turn=153 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.122 0.061 | 0.085 0.159 | 0 0.293
+  lathe SCENE/ays004.bmp -14.342 0.962 1.04 sides=5 lie=yes turn=260 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.123 0.062 | 0.086 0.16 | 0 0.296
+  lathe SCENE/ays004.bmp -0.977 1.859 9.6 sides=5 lie=yes turn=359 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.114 0.057 | 0.08 0.148 | 0 0.274
+  lathe SCENE/ays004.bmp -16.207 0.722 -0.08 sides=5 lie=yes turn=86 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.114 0.057 | 0.08 0.148 | 0 0.273
+  lathe SCENE/ays004.bmp -4.588 0.92 4.08 sides=5 lie=yes turn=145 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.092 0.046 | 0.065 0.12 | 0 0.222
+  lathe SCENE/ays004.bmp -9.278 0.807 2.52 sides=5 lie=yes turn=288 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.12 0.06 | 0.084 0.156 | 0 0.287
+  lathe SCENE/ays004.bmp -14.231 1.592 2.24 sides=5 lie=yes turn=245 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.106 0.053 | 0.074 0.138 | 0 0.255
+  lathe SCENE/ays004.bmp -3.169 0.954 5.04 sides=5 lie=yes turn=154 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.065 0.033 | 0.046 0.085 | 0 0.157
+  lathe SCENE/ays004.bmp -8.836 1.831 4.2 sides=5 lie=yes turn=21 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.095 0.048 | 0.067 0.124 | 0 0.228
+  lathe SCENE/ays004.bmp -7.722 1.414 4 sides=5 lie=yes turn=57 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.059 0.029 | 0.041 0.076 | 0 0.14
+  lathe SCENE/ays004.bmp -1.209 3.598 12.4 sides=5 lie=yes turn=131 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.072 0.036 | 0.051 0.094 | 0 0.173
+  lathe SCENE/ays004.bmp -4.872 0.635 3.32 sides=5 lie=yes turn=202 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.065 0.032 | 0.045 0.084 | 0 0.156
+  lathe SCENE/ays004.bmp -11.896 0.616 1.4 sides=5 lie=yes turn=154 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.067 0.033 | 0.047 0.087 | 0 0.16
+  lathe SCENE/ays004.bmp -8.705 0.4 1.88 sides=5 lie=yes turn=57 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.083 0.042 | 0.058 0.108 | 0 0.2
+  lathe SCENE/ays004.bmp -7.555 2.043 5.04 sides=5 lie=yes turn=75 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.081 0.041 | 0.057 0.105 | 0 0.195
+  lathe SCENE/ays004.bmp -19.355 1.59 1.64 sides=5 lie=yes turn=103 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.096 0.048 | 0.067 0.124 | 0 0.23
+  lathe SCENE/ays004.bmp -8.892 0.395 1.8 sides=5 lie=yes turn=21 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.108 0.054 | 0.076 0.141 | 0 0.259
+  lathe SCENE/ays004.bmp -7.099 0.808 3 sides=5 lie=yes turn=228 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.099 0.049 | 0.069 0.128 | 0 0.237
+  lathe SCENE/ays004.bmp -10.277 0.828 2.28 sides=5 lie=yes turn=177 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.101 0.05 | 0.071 0.131 | 0 0.242
+  lathe SCENE/ays004.bmp -13.814 0.785 0.88 sides=5 lie=yes turn=300 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.109 0.054 | 0.076 0.141 | 0 0.261
+  lathe SCENE/ays004.bmp -1.196 0.853 6.64 sides=5 lie=yes turn=51 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.064 0.032 | 0.045 0.083 | 0 0.154
+  lathe SCENE/ays004.bmp -8.091 0.767 2.76 sides=5 lie=yes turn=123 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.11 0.055 | 0.077 0.143 | 0 0.263
+  lathe SCENE/ays004.bmp -17.42 1.342 1.08 sides=5 lie=yes turn=226 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.083 0.042 | 0.058 0.108 | 0 0.199
+  lathe SCENE/ays004.bmp -18.694 2.139 2.6 sides=5 lie=yes turn=60 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.071 0.036 | 0.05 0.092 | 0 0.171
+  lathe SCENE/ays004.bmp -17.179 0.844 0.08 sides=5 lie=yes turn=50 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.09 0.045 | 0.063 0.117 | 0 0.217
+  lathe SCENE/ays004.bmp -4.006 0.432 3.12 sides=5 lie=yes turn=247 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.113 0.056 | 0.079 0.146 | 0 0.27
+  lathe SCENE/ays004.bmp -1.029 1.577 9 sides=5 lie=yes turn=165 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.058 0.029 | 0.041 0.076 | 0 0.14
+  lathe SCENE/ays004.bmp -7.179 1.314 3.96 sides=5 lie=yes turn=79 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.117 0.058 | 0.082 0.152 | 0 0.281
+  lathe SCENE/ays004.bmp -18.21 1.283 0.96 sides=5 lie=yes turn=10 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.056 0.028 | 0.039 0.073 | 0 0.135
+  lathe SCENE/ays004.bmp -5.813 0.875 3.52 sides=5 lie=yes turn=179 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.06 0.03 | 0.042 0.078 | 0 0.144
+  lathe SCENE/ays004.bmp -18.257 0.473 -0.88 sides=5 lie=yes turn=136 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.109 0.055 | 0.077 0.142 | 0 0.263
+  lathe SCENE/ays004.bmp -15.116 2.512 3.4 sides=5 lie=yes turn=131 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.117 0.058 | 0.082 0.152 | 0 0.28
+  lathe SCENE/ays004.bmp -9.816 0.827 2.4 sides=5 lie=yes turn=196 metres=0.3 tint=1.95,1.9,1.85 block=no : 0 0 | 0.105 0.053 | 0.074 0.137 | 0 0.252
+end
+set vat 4.4 5.4 turn=200
+  box SCENE/JQ008.bmp 0 -0.5 0 3.6 1.25 2.4 rough=0.09 metres=2 tint=1.3,1.25,1.15
+  lathe SCENE/JQ004.bmp 0 0.7 0 sides=16 metres=1.4 tint=1.05,1.0,0.95 : 0.95 0 | 0.98 0.28 | 0.8 0.28 | 0.74 0.04 | 0 0.02
+  lathe SCENE/JQ005.bmp 0 0.76 0 sides=16 metres=1 tint=0.45,0.32,0.45 block=no : 0.78 0.1 | 0.79 0.14
+  arch SCENE/JQ004.bmp SCENE/night.bmp 0 0.02 1.24 0.6 0.55 0.1 stones=0.14
+  box SCENE/ays004.bmp 0.72 0.985 0.35 0.02 0.012 0.16 turn=30 metres=0.2 tint=0.9,0.15,1.1 glow=0.15 block=no
+end
+set snails 2.4 3.2 turn=0
+  lathe SCENE/ays004.bmp 0 0.03 0.35 sides=6 lie=yes turn=0 metres=0.4 tint=1.75,1.6,1.45 block=no  : 0.018 0 | 0.099 0.045 | 0.072 0.117 | 0.027 0.18 | 0 0.243
+  lathe SCENE/ays004.bmp 0.297 0.03 -0.31 sides=6 lie=yes turn=47 metres=0.4 tint=1.75,1.6,1.45 block=no  : 0.022 0 | 0.121 0.055 | 0.088 0.143 | 0.033 0.22 | 0 0.297
+  lathe SCENE/ays004.bmp -0.528 0.03 0.043 sides=6 lie=yes turn=94 metres=0.4 tint=1.75,1.6,1.45 block=no  : 0.026 0 | 0.143 0.065 | 0.104 0.169 | 0.039 0.26 | 0 0.351
+  lathe SCENE/ays004.bmp 0.492 0.03 0.341 sides=6 lie=yes turn=141 metres=0.4 tint=1.75,1.6,1.45 block=no  : 0.03 0 | 0.165 0.075 | 0.12 0.195 | 0.045 0.3 | 0 0.405
+  lathe SCENE/ays004.bmp -0.124 0.03 -0.62 sides=6 lie=yes turn=188 metres=0.4 tint=1.75,1.6,1.45 block=no  : 0.018 0 | 0.099 0.045 | 0.072 0.117 | 0.027 0.18 | 0 0.243
+  lathe SCENE/ays004.bmp -0.429 0.03 0.591 sides=6 lie=yes turn=235 metres=0.4 tint=1.75,1.6,1.45 block=no  : 0.022 0 | 0.121 0.055 | 0.088 0.143 | 0.033 0.22 | 0 0.297
+  lathe SCENE/ays004.bmp 0.859 0.03 -0.2 sides=6 lie=yes turn=282 metres=0.4 tint=1.75,1.6,1.45 block=no  : 0.026 0 | 0.143 0.065 | 0.104 0.169 | 0.039 0.26 | 0 0.351
+  lathe SCENE/ays004.bmp -0.87 0.03 -0.387 sides=6 lie=yes turn=329 metres=0.4 tint=1.75,1.6,1.45 block=no  : 0.03 0 | 0.165 0.075 | 0.12 0.195 | 0.045 0.3 | 0 0.405
+  lathe SCENE/ays004.bmp 0.367 0.03 0.855 sides=6 lie=yes turn=16 metres=0.4 tint=1.75,1.6,1.45 block=no  : 0.018 0 | 0.099 0.045 | 0.072 0.117 | 0.027 0.18 | 0 0.243
+  lathe SCENE/ays004.bmp 0.442 0.03 -0.906 sides=6 lie=yes turn=63 metres=0.4 tint=1.75,1.6,1.45 block=no  : 0.022 0 | 0.121 0.055 | 0.088 0.143 | 0.033 0.22 | 0 0.297
+  lathe SCENE/ays004.bmp -1.132 0.03 0.445 sides=6 lie=yes turn=110 metres=0.4 tint=1.75,1.6,1.45 block=no  : 0.026 0 | 0.143 0.065 | 0.104 0.169 | 0.039 0.26 | 0 0.351
+  lathe SCENE/ays004.bmp 1.279 0.03 0.335 sides=6 lie=yes turn=157 metres=0.4 tint=1.75,1.6,1.45 block=no  : 0.03 0 | 0.165 0.075 | 0.12 0.195 | 0.045 0.3 | 0 0.405
+  lathe SCENE/ays004.bmp -0.718 0.03 -1.029 sides=6 lie=yes turn=204 metres=0.4 tint=1.75,1.6,1.45 block=no  : 0.018 0 | 0.099 0.045 | 0.072 0.117 | 0.027 0.18 | 0 0.243
+  lathe SCENE/ays004.bmp -0.326 0.03 1.231 sides=6 lie=yes turn=251 metres=0.4 tint=1.75,1.6,1.45 block=no  : 0.022 0 | 0.121 0.055 | 0.088 0.143 | 0.033 0.22 | 0 0.297
+  lathe SCENE/ays004.bmp 1.317 0.03 -0.765 sides=6 lie=yes turn=298 metres=0.4 tint=1.75,1.6,1.45 block=no  : 0.026 0 | 0.143 0.065 | 0.104 0.169 | 0.039 0.26 | 0 0.351
+  lathe SCENE/ays004.bmp -1.686 0.03 -0.179 sides=6 lie=yes turn=345 metres=0.4 tint=1.75,1.6,1.45 block=no  : 0.03 0 | 0.165 0.075 | 0.12 0.195 | 0.045 0.3 | 0 0.405
+  lathe SCENE/ays004.bmp 1.154 0.03 1.123 sides=6 lie=yes turn=32 metres=0.4 tint=1.75,1.6,1.45 block=no  : 0.018 0 | 0.099 0.045 | 0.072 0.117 | 0.027 0.18 | 0 0.243
+  lathe SCENE/ays004.bmp 0.077 0.03 -1.539 sides=6 lie=yes turn=79 metres=0.4 tint=1.75,1.6,1.45 block=no  : 0.022 0 | 0.121 0.055 | 0.088 0.143 | 0.033 0.22 | 0 0.297
+  lathe SCENE/ays004.bmp -1.389 0.03 1.142 sides=6 lie=yes turn=126 metres=0.4 tint=1.75,1.6,1.45 block=no  : 0.026 0 | 0.143 0.065 | 0.104 0.169 | 0.039 0.26 | 0 0.351
+  lathe SCENE/ays004.bmp 2.058 0.03 -0.079 sides=6 lie=yes turn=173 metres=0.4 tint=1.75,1.6,1.45 block=no  : 0.03 0 | 0.165 0.075 | 0.12 0.195 | 0.045 0.3 | 0 0.405
+  lathe SCENE/ays004.bmp -1.652 0.03 -1.12 sides=6 lie=yes turn=220 metres=0.4 tint=1.75,1.6,1.45 block=no  : 0.018 0 | 0.099 0.045 | 0.072 0.117 | 0.027 0.18 | 0 0.243
+  lathe SCENE/ays004.bmp 0.3 0.03 1.804 sides=6 lie=yes turn=267 metres=0.4 tint=1.75,1.6,1.45 block=no  : 0.022 0 | 0.121 0.055 | 0.088 0.143 | 0.033 0.22 | 0 0.297
+  lathe SCENE/ays004.bmp 1.329 0.03 -1.552 sides=6 lie=yes turn=314 metres=0.4 tint=1.75,1.6,1.45 block=no  : 0.026 0 | 0.143 0.065 | 0.104 0.169 | 0.039 0.26 | 0 0.351
+  lathe SCENE/ays004.bmp -2.361 0.03 0.432 sides=6 lie=yes turn=1 metres=0.4 tint=1.75,1.6,1.45 block=no  : 0.03 0 | 0.165 0.075 | 0.12 0.195 | 0.045 0.3 | 0 0.405
+  lathe SCENE/ays004.bmp 2.179 0.03 1.008 sides=6 lie=yes turn=48 metres=0.4 tint=1.75,1.6,1.45 block=no  : 0.018 0 | 0.099 0.045 | 0.072 0.117 | 0.027 0.18 | 0 0.243
+  lathe SCENE/ays004.bmp -0.793 0.03 -2 sides=6 lie=yes turn=95 metres=0.4 tint=1.75,1.6,1.45 block=no  : 0.022 0 | 0.121 0.055 | 0.088 0.143 | 0.033 0.22 | 0 0.297
+end
+set pool 11.4 8.6 turn=20
+  box SCENE/JQ008.bmp 0 -0.15 1.5 1 0.5 0.8 turn=0 rough=0.12 metres=1.4 tint=0.95,0.95,0.95
+  box SCENE/JQ008.bmp 1.027 -0.15 1.262 1 0.68 0.8 turn=33 rough=0.12 metres=1.4 tint=0.95,0.95,0.95
+  box SCENE/JQ008.bmp 1.728 -0.15 0.624 1 0.86 0.8 turn=66 rough=0.12 metres=1.4 tint=0.95,0.95,0.95
+  box SCENE/JQ008.bmp 1.881 -0.15 -0.213 1 0.5 0.8 turn=99 rough=0.12 metres=1.4 tint=0.95,0.95,0.95
+  box SCENE/JQ008.bmp 1.437 -0.15 -0.981 1 0.68 0.8 turn=132 rough=0.12 metres=1.4 tint=0.95,0.95,0.95
+  box SCENE/JQ008.bmp 0.537 -0.15 -1.439 1 0.86 0.8 turn=165 rough=0.12 metres=1.4 tint=0.95,0.95,0.95
+  box SCENE/JQ008.bmp -0.533 -0.15 -1.44 1 0.5 0.8 turn=198 rough=0.12 metres=1.4 tint=0.95,0.95,0.95
+  box SCENE/JQ008.bmp -1.434 -0.15 -0.984 1 0.68 0.8 turn=231 rough=0.12 metres=1.4 tint=0.95,0.95,0.95
+  box SCENE/JQ008.bmp -1.88 -0.15 -0.216 1 0.86 0.8 turn=264 rough=0.12 metres=1.4 tint=0.95,0.95,0.95
+  box SCENE/JQ008.bmp -1.73 -0.15 0.621 1 0.5 0.8 turn=297 rough=0.12 metres=1.4 tint=0.95,0.95,0.95
+  box SCENE/JQ008.bmp -1.03 -0.15 1.26 1 0.68 0.8 turn=330 rough=0.12 metres=1.4 tint=0.95,0.95,0.95
+  box SCENE/water.bmp 0 0.08 0 3.2 0.06 2.4 metres=2 tint=0.85,1.1,1.1 block=no
+  lathe SCENE/ays004.bmp -1.2 0.17 -0.7 sides=6 lie=yes turn=0 metres=0.4 tint=0.85,0.75,0.62 block=no  : 0.024 0 | 0.132 0.06 | 0.096 0.156 | 0.036 0.24 | 0 0.324
+  lathe SCENE/ays004.bmp -0.92 0.17 -0.5 sides=6 lie=yes turn=40 metres=0.4 tint=0.85,0.75,0.62 block=no  : 0.024 0 | 0.132 0.06 | 0.096 0.156 | 0.036 0.24 | 0 0.324
+  lathe SCENE/ays004.bmp -0.64 0.17 -0.3 sides=6 lie=yes turn=80 metres=0.4 tint=0.85,0.75,0.62 block=no  : 0.024 0 | 0.132 0.06 | 0.096 0.156 | 0.036 0.24 | 0 0.324
+  lathe SCENE/ays004.bmp -0.36 0.17 -0.1 sides=6 lie=yes turn=120 metres=0.4 tint=0.85,0.75,0.62 block=no  : 0.024 0 | 0.132 0.06 | 0.096 0.156 | 0.036 0.24 | 0 0.324
+  lathe SCENE/ays004.bmp -0.08 0.17 -0.7 sides=6 lie=yes turn=160 metres=0.4 tint=0.85,0.75,0.62 block=no  : 0.024 0 | 0.132 0.06 | 0.096 0.156 | 0.036 0.24 | 0 0.324
+  lathe SCENE/ays004.bmp 0.2 0.17 -0.5 sides=6 lie=yes turn=200 metres=0.4 tint=0.85,0.75,0.62 block=no  : 0.024 0 | 0.132 0.06 | 0.096 0.156 | 0.036 0.24 | 0 0.324
+  lathe SCENE/ays004.bmp 0.48 0.17 -0.3 sides=6 lie=yes turn=240 metres=0.4 tint=0.85,0.75,0.62 block=no  : 0.024 0 | 0.132 0.06 | 0.096 0.156 | 0.036 0.24 | 0 0.324
+  lathe SCENE/ays004.bmp 0.76 0.17 -0.1 sides=6 lie=yes turn=280 metres=0.4 tint=0.85,0.75,0.62 block=no  : 0.024 0 | 0.132 0.06 | 0.096 0.156 | 0.036 0.24 | 0 0.324
+  lathe SCENE/ays004.bmp 1.04 0.17 -0.7 sides=6 lie=yes turn=320 metres=0.4 tint=0.85,0.75,0.62 block=no  : 0.024 0 | 0.132 0.06 | 0.096 0.156 | 0.036 0.24 | 0 0.324
+end
+set wool 2.2 6.6 turn=30
+  box SCENE/wood_c0.bmp -0.5 -0.1 0 0.06 1.4 0.06 tint=0.6,0.76,0.82 block=no when=wool=purple
+  box SCENE/wood_c0.bmp 0.5 -0.1 0 0.06 1.4 0.06 tint=0.6,0.76,0.82 block=no when=wool=purple
+  box SCENE/wood_c0.bmp 0 1.2 0 1.2 0.05 0.05 tint=0.6,0.76,0.82 block=no when=wool=purple
+  box SCENE/ays004.bmp -0.25 0.62 0 0.14 0.6 0.06 metres=0.4 tint=0.85,0.18,0.95 glow=0.06 block=no when=wool=purple
+  box SCENE/ays004.bmp 0 0.62 0 0.14 0.6 0.06 metres=0.4 tint=0.85,0.18,0.95 glow=0.06 block=no when=wool=purple
+  box SCENE/ays004.bmp 0.25 0.62 0 0.14 0.6 0.06 metres=0.4 tint=0.85,0.18,0.95 glow=0.06 block=no when=wool=purple
+end
+set sea 18 20 turn=40
+  box SCENE/water.bmp 0 -1.75 58 280 1.2 110 metres=9 tint=0.7,1.0,1.05 block=no
+end
+rocks SCENE/ays004.bmp 45 0.09 0.2 -9 13 11 keep=0 metres=0.4 tint=1.95,1.92,1.88
+rocks SCENE/ays004.bmp 20 0.09 0.2 -9 12 10 keep=0 metres=0.4 tint=1.0,0.68,1.12
+rocks SCENE/ays004.bmp 130 0.08 0.22 -6 3.6 4.5 keep=0 metres=0.4 tint=1.95,1.92,1.88
+rocks SCENE/ays004.bmp 50 0.08 0.2 -6 3.6 4.5 keep=0 metres=0.4 tint=1.0,0.68,1.12
+rocks SCENE/ays004.bmp 110 0.08 0.22 -13 3.4 4 keep=0 metres=0.4 tint=1.95,1.92,1.88
+rocks SCENE/ays004.bmp 40 0.08 0.2 -12 3.4 4 keep=0 metres=0.4 tint=1.0,0.68,1.12
+rocks SCENE/ays004.bmp 50 0.07 0.17 0 5 3.5 keep=0 metres=0.4 tint=1.95,1.92,1.88
+rocks SCENE/JQ008.bmp 16 0.4 1.6 14 12 12 keep=1 metres=1.6 tint=1.1,1.08,1.0
+rocks SCENE/JQ008.bmp 10 0.3 0.8 0 -6 20 keep=1 metres=1.6 tint=1.3,1.25,1.15
+scatter pine-broad,leafy 9 0 -10 30 beyond=17 keep=3.5 apart=5 size=0.4,0.7
+scatter broom,shrub 14 4 -10 22 keep=3 apart=2.5 size=0.5,0.9
+scatter 4000553,4000549 30 4 -10 22 keep=2 apart=1 size=0.45,0.8 block=no
+grass 4 1.4 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,shells,cliff patch=6,0.6 tint=1.1,1.05,0.75
+place entrance 0.2 -19 3
+place packmaster 3.4 -10.4 330
+thing shells -2.2 4.0 1.4 kind=look
+thing vat 3.6 2.9 1.2 kind=look
+thing thread 6.0 3.6 0.8 kind=look
+thing pool 9.4 6.6 1.3 kind=look

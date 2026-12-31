@@ -50,6 +50,8 @@ public sealed partial class ClientSession
         public string Kind { get; init; } = "talk";
         /// <summary>The answer number that leads one page back; 0 on the first page, where leaving is saying goodbye.</summary>
         public int Back { get; init; } = TalkMenuOption;
+        /// <summary>The page belongs to the place the captain stands at, not to the NPC beside him: the client lets it stay until he walks away.</summary>
+        public bool Here { get; init; }
         public string Heading { get; init; } = "";
         public string Speech { get; init; } = "";
         /// <summary>The task as the Voyage Log knows it (objective, steps, places and people to go to).</summary>
@@ -138,7 +140,7 @@ public sealed partial class ClientSession
     private IEnumerable<(QuestDefinition Quest, QuestProgress Progress)> RunningAt(int npc)
     {
         foreach (QuestProgress progress in Character.Quests)
-            if (QuestBook.TaskOf(progress) is { } quest && (quest.Giver == npc || quest.ReturnTo == npc)) yield return (quest, progress);
+            if (QuestBook.TaskOf(progress) is { } quest && (quest.Giver == npc || quest.ReturnTo == npc || quest.TalkAt == npc)) yield return (quest, progress);
     }
 
     /// <summary>Back to the first page from a service, a task or a shop. The shelves of the shop go first.</summary>
@@ -165,7 +167,7 @@ public sealed partial class ClientSession
             case TalkNextOption:
                 if (_rewardPage is { } left && left.Npc == target) _rewardLater.Add(left.Quest);
                 _rewardPage = null;
-                if (TalkingTo != target || !NextTalkPage(target)) TalkMenu(target);
+                if (TalkingTo != target || !NextTalkPage(target) && !OfferNext(target)) TalkMenu(target);
                 return true;
             default:
                 return false;
@@ -211,6 +213,16 @@ public sealed partial class ClientSession
 
     private const string OutfitNote = "Each outfit belongs to one profession and can only be worn with it.";
 
+    /// <summary>What an article that asks for two skills wants, to be read before the task is handed in: the tooltip alone is easily missed.</summary>
+    private IEnumerable<string> SkillNotes(IEnumerable<TalkArticle> articles)
+    {
+        foreach (string item in articles.Select(article => article.Item).Distinct())
+            if (ItemCatalog.RequiredSkills(item) is [var one, var two])
+                yield return Tr("To wear {0} you need {1} Level {2} and {3} Level {4}.").Replace("{0}", Tr(ItemName(item)))
+                    .Replace("{1}", Tr(QuestSkillName(one.Skill))).Replace("{2}", one.Level.ToString())
+                    .Replace("{3}", Tr(QuestSkillName(two.Skill))).Replace("{4}", two.Level.ToString());
+    }
+
     private static TalkArticle Article(QuestItem item, bool choice, string suits)
     {
         int amount = Math.Max(1, item.Amount);
@@ -254,6 +266,7 @@ public sealed partial class ClientSession
     {
         var notes = new List<string>();
         if (quest.Tip.Length > 0) notes.Add(Tr(quest.Tip));
+        notes.AddRange(AdviceFor(quest).Select(line => English ? line.English : line.Own));
         foreach (int other in quest.Excludes)
             if (QuestBook.Find(other) is { } closed) notes.Add(Tr("A choice: taking this closes \"{0}\" for good.").Replace("{0}", Tr(QuestTitle(closed))));
         if (quest.WaitDays > 0) notes.Add($"You can report back after {QuestWaitSeconds(quest) / 60} minutes.");
@@ -261,6 +274,7 @@ public sealed partial class ClientSession
         else if (quest.Repeatable) notes.Add("Can be repeated.");
         if (AsksProfession(TalkArticles(quest), Character.WorkRoute)) notes.Add(OutfitNote);
         if (quest.ItemsOnce && quest.RewardItems.Count > 0 && !ItemsAlreadyGiven(quest)) notes.Add("The articles are given the first time only.");
+        notes.AddRange(SkillNotes(TalkArticles(quest)));
         return notes;
     }
 
@@ -332,13 +346,15 @@ public sealed partial class ClientSession
         QuestProgress? progress = Character.Quests.FirstOrDefault(p => p.Id == quest.Id);
         if (progress == null) { TalkMenu(npc); return; }
         string speech = accepted ? "" : quest.Waiting.Length > 0 && quest.Giver == npc ? quest.Waiting : QuestJournal(quest).Trim();
+        if (!accepted && quest.Kind == QuestKind.Board && progress.Count < Math.Max(1, quest.Count))
+            speech = $"{Tr(speech)} {Tr("I need her taken, not sunk: throw your grappling hooks and win on her deck.")}".Trim();
         var entries = new List<(DialogueEntry, int, string)> { (DialogueEntry.Text, 0, accepted ? $"Task accepted: {QuestTitle(quest)}." : speech.Length > 0 ? speech : QuestTitle(quest)) };
         var talk = new TalkPage
         {
             Npc = npc, Kind = accepted ? "accepted" : "running", Back = accepted ? TalkMenuOption : QuestsOption,
             Heading = QuestTitle(quest), Speech = speech, Quest = JournalTask(quest, progress),
             Rewards = accepted ? [] : TalkRewards(quest), Articles = accepted ? [] : TalkArticles(quest),
-            Notes = QuestWaitLeft(progress) is > 0 and var left ? [WaitWords(left)] : [],
+            Notes = [.. QuestWaitLeft(progress) is > 0 and var left ? new[] { WaitWords(left) } : [], .. accepted ? [] : SkillNotes(TalkArticles(quest))],
         };
         if (accepted)
         {
@@ -402,7 +418,7 @@ public sealed partial class ClientSession
         {
             Npc = npc, Kind = "reward", Back = TalkNextOption, Heading = QuestTitle(quest), Speech = words, Warning = warning,
             Quest = new { quest.Id }, Rewards = TalkRewards(quest), Articles = articles,
-            Notes = AsksProfession(articles, Character.WorkRoute) ? [OutfitNote] : [],
+            Notes = [.. AsksProfession(articles, Character.WorkRoute) ? new[] { OutfitNote } : [], .. SkillNotes(articles)],
         }, [(DialogueEntry.Text, 0, words), (DialogueEntry.Option, TalkNextOption, "Later")], "(reward choice)");
         _rewardPage = (_talkSerial, npc, quest.Id, articles.Where(article => article.Choice).Select(article => article.Item).ToArray());
     }
@@ -426,9 +442,11 @@ public sealed partial class ClientSession
             return;
         }
         QuestItem? chosen = QuestRewards.Options(quest, RewardChooser()).FirstOrDefault(option => option.Name == article);
+        _feeAsked = 0;
         if (chosen == null || !HandInQuest(quest, progress, chosen))
         {
-            ShowRewardPage(page.Npc, quest, "Make room in your bag, then choose again.");
+            // asked about its silver first: the choice stays open behind the question
+            ShowRewardPage(page.Npc, quest, _feeAsked == quest.Id ? "" : "Make room in your bag, then choose again.");
             return;
         }
         Log.Info(Tag, $"{Name} chooses {article} as the reward of quest {quest.Id}");

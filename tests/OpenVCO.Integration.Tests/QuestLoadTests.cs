@@ -111,6 +111,55 @@ public sealed class QuestLoadTests(ServerFixture fixture, ITestOutputHelper outp
         lock (said) Assert.DoesNotContain(said, l => l.StartsWith("Your ship cannot carry", StringComparison.Ordinal) || l.StartsWith("Your bag is full", StringComparison.Ordinal));
     }
 
+    /// <summary>QUEST-07: what tasks ask for never fills the bag; the weight of trade goods and gear stays.</summary>
+    [Client070InstallFact]
+    public void Quest_articles_drawings_and_monster_parts_weigh_nothing()
+    {
+        Assert.NotNull(fixture.Server);
+        Assert.All(ItemCatalog.Names.Where(i => ItemCatalog.Text(i, "GoodsType") is "Task" or "Drawing").Where(i => !ItemCatalog.MapPiece(i)), i => Assert.Equal(0f, ItemCatalog.Weight(i)));
+        foreach (string item in new[] { "DJ002263", "propDJ3102", "IDName00000965", "IDName00001054" }) Assert.Equal(0f, ItemCatalog.Weight(item)); // evidence, voucher, first and last monster part
+        Assert.Equal(30f, ItemCatalog.Weight(Wool));
+        Assert.Equal(20f, ItemCatalog.Weight("IDName00000347")); // Cutlass
+        Assert.Equal(1f, ItemCatalog.Weight("IDName00003823")); // Pig Iron
+    }
+
+    /// <summary>Owner's decision, 2026-12-29: a piece of a treasure map weighs 0.1, everywhere with its decimal.</summary>
+    [Client070InstallFact]
+    public async Task Map_pieces_weigh_a_tenth_in_every_place()
+    {
+        string[] pieces = ["cbtsp1", "cbtsp2", "cbtsp3", "cbtsp4", "cbtsp5"];
+        Assert.Equal(pieces, ItemCatalog.Names.Where(ItemCatalog.MapPiece).Order());
+        Assert.All(pieces, i => Assert.Equal(0.1f, ItemCatalog.Weight(i)));
+        (GameClient client, List<string> _) = await Join("Itloadmap");
+        using GameClient __ = client;
+        (float before, int slot, int page) = On(client, s =>
+        {
+            s.RefreshLoad();
+            float load = Load(s);
+            foreach (string piece in pieces) Assert.True(s.GiveItem(piece, 3));
+            s.RefreshLoad();
+            Assert.Equal(load + 1.5f, Load(s), 2);
+            (int view, Dictionary<int, ItemStack> bag) = new[] { (ViewId.BagItems, s.Items), (ViewId.BagArticle, s.Bags[ViewId.BagArticle]), (ViewId.BagEquip, s.Bags[ViewId.BagEquip]) }
+                .First(p => p.Item2.Values.Any(i => i.Name == "cbtsp1"));
+            var three = new ItemStack { Name = "cbtsp1", Amount = 3 };
+            Assert.Equal(0.3f, PackAnimalCatalog.Weight(three), 3);
+            // ten of them are one of load in the hold, not ten and not nothing
+            int hold = s.ShipLoad;
+            s.Bags[ViewId.ShipArticle][20] = new ItemStack { Name = "cbtsp1", Amount = 10 };
+            Assert.Equal(hold + 1, s.ShipLoad);
+            s.Bags[ViewId.ShipArticle].Remove(20);
+            s.OpenWarehouse(0);
+            return (load, bag.First(i => i.Value.Name == "cbtsp1").Key, view);
+        });
+        Assert.True(await client.PumpUntilAsync(() => client.World.View(page)?.Items.GetValueOrDefault(slot)?.GetValueOrDefault("Weight") is { } shown
+            && Math.Abs(Convert.ToSingle(shown) - 0.1f) < 0.001f, Wait), "the tooltip does not get 0.1");
+        Assert.True(await client.PumpUntilAsync(() => client.World.Self.Properties.GetValueOrDefault("Load") is { } sent && Math.Abs(Convert.ToSingle(sent) - before - 1.5f) < 0.01f, Wait), "the load comes without its decimal");
+        float box = On(client, s => Convert.ToSingle(s.Properties.GetValueOrDefault("BoxLoad", 0f)));
+        client.Command($"Select {page} 0 {slot}");
+        Assert.True(await client.PumpUntilAsync(() => client.World.Self.Properties.GetValueOrDefault("BoxLoad") is { } sent && Math.Abs(Convert.ToSingle(sent) - box - 0.3f) < 0.01f, Wait), "the warehouse does not show 0.3");
+        Assert.True(await client.PumpUntilAsync(() => On(client, s => Math.Abs(Load(s) - before - 1.2f) < 0.01f), Wait), "the bag did not get lighter by 0.3");
+    }
+
     private static float Load(ClientSession s) => Convert.ToSingle(s.Properties["Load"]);
 
     /// <summary>Light goods in the bag are no second hold: what was bought stays in the cabin by every way out, salvaged goods come

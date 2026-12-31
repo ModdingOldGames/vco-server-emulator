@@ -1,0 +1,684 @@
+[
+  {
+    "Key": "h-one-sign",
+    "Name": "One Sign for It",
+    "Kind": "people",
+    "Map": 1996711,
+    "Landform": "hut on the shore",
+    "Hearsay": "There's a hut by the shore for people whose ship has gone without them. There are two in there, and they write to each other all day.",
+    "Arrive": "Two ships, one rock. The cook's off the one, and the clerk's off the other. - Neither of them understands a word that the other says. But they can both write, so they get on very well. Mostly.",
+    "People": [
+      {
+        "Id": "lu",
+        "Name": "Lu",
+        "Title": "Ship's Cook",
+        "Model": 3207017,
+        "Page": "lu"
+      },
+      {
+        "Id": "kihei",
+        "Name": "Kihei",
+        "Title": "Ship's Clerk",
+        "Model": 3205035,
+        "Page": "kihei",
+        "Pose": "sit"
+      }
+    ],
+    "Things": {
+      "board": "board",
+      "tub": "tub"
+    },
+    "Talk": [
+      {
+        "Id": "lu",
+        "Who": "lu",
+        "Says": "He's asked for it again! - He's holding up a board with one sign on it, in charcoal. - Soup. That's his fifth. He bows, and he empties the bowl, and then he looks at his feet.",
+        "Instead": [
+          {
+            "When": "sign-over",
+            "Says": "- He's humming. There are two pots on the fire now, and he's told them apart with a string. -"
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Where he comes from, that sign means something else.",
+            "To": "other",
+            "When": "sign-kihei&!sign-over"
+          },
+          {
+            "Text": "Draw a foot underneath it.",
+            "To": "foot",
+            "When": "!sign-over",
+            "Check": {
+              "Skills": [
+                "SKILL_HAND"
+              ],
+              "Help": [
+                {
+                  "When": "sign-kihei",
+                  "Add": 10,
+                  "Say": "You've seen the feet"
+                }
+              ]
+            },
+            "Else": "fish"
+          },
+          {
+            "Text": "I'll eat this one.",
+            "To": "eat",
+            "When": "!sign-over"
+          },
+          {
+            "Text": "It does smell good.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "kihei",
+        "Who": "kihei",
+        "Says": "- He's got his shoes off, and his feet are blue. Four empty bowls are standing in front of him. - I write: hot water. For my feet. And every time he brings me soup. - One can't leave it. He watches so kindly.",
+        "Do": {
+          "Learn": "sign-kihei"
+        },
+        "Instead": [
+          {
+            "When": "sign-over",
+            "Says": "- His eyes are shut. Now and then he moves a toe. -"
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "I'll see what I can do.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "board",
+        "Says": "A piece of a ship's side, scraped clean many times. There's one sign on it, with three drops of water on the left. About the drops they agree."
+      },
+      {
+        "Id": "tub",
+        "Says": "A wooden tub beside the fire, just the right size. There are onions in it.",
+        "Instead": [
+          {
+            "When": "sign-over",
+            "Says": "The onions are lying beside it, in a row."
+          }
+        ]
+      },
+      {
+        "Id": "other",
+        "Who": "lu",
+        "Says": "- Hot water? - He reads the sign once more. - It's like that in my grandfather's books. I always thought that he'd copied it wrongly. - Then he tips the onions out of the tub.",
+        "Do": {
+          "Learn": "sign-over",
+          "End": "other"
+        }
+      },
+      {
+        "Id": "foot",
+        "Who": "lu",
+        "Says": "You draw a foot, with five toes. Lu looks at the board, and then under the table. Then he sits down, and eats the fifth bowl himself. He's had nothing all day. He tips the onions out with his elbow.",
+        "Do": {
+          "Learn": "sign-over",
+          "End": "foot"
+        }
+      },
+      {
+        "Id": "fish",
+        "Who": "lu",
+        "Says": "You draw a foot. Lu beams. He'd been keeping one for this evening, he says, and comes back with a flounder. - Kihei looks at the flounder. Then he bows.",
+        "Do": {
+          "Learn": "sign-over",
+          "End": "fish"
+        }
+      },
+      {
+        "Id": "eat",
+        "Who": "kihei",
+        "Says": "It really is very good. Kihei watches you, as one watches somebody who's jumped into a river after a child. Lu looks at the empty bowl, quite moved, and goes to fetch the pot.",
+        "Do": {
+          "Learn": "sign-over",
+          "End": "eat",
+          "Feel": [
+            {
+              "Effect": "ROAD_FED",
+              "Why": "from a fifth bowl that wasn't meant for you"
+            }
+          ]
+        }
+      }
+    ],
+    "Ends": {
+      "other": {
+        "Pay": 100,
+        "Say": "They're making a list now, on the wall, of all the words that one can't trust. There are forty already."
+      },
+      "foot": {
+        "Pay": 100,
+        "Say": "The cook draws as well now, beside every sign, to be on the safe side. The clerk's keeping the boards. He says that nobody at home will believe the one with the duck."
+      },
+      "fish": {
+        "Pay": 60,
+        "Say": "In the night Kihei put his feet against the pot. In the morning he wrote a new sign. It means: thank you. Lu brought him soup."
+      },
+      "eat": {
+        "Pay": 80,
+        "Say": "On the road one can hear it when you walk. In the end the clerk held up a wet shoe. Then it was quite clear."
+      }
+    }
+  },
+  {
+    "Key": "h-one-umbrella",
+    "Name": "Three Men, One Umbrella",
+    "Kind": "fight",
+    "Twist": "three robbers have bought one umbrella between them, and the leader stands under it; whoever lends the other two a dry one has only the leader left, and he can be asked to hold it in turns, and then no fight comes",
+    "Map": 1996712,
+    "Landform": "road in the rain",
+    "Hearsay": "There are three men standing in the road up there, in this rain. They've got one umbrella.",
+    "Arrive": "Robbers. Nobody else would stand about in this. - There are two umbrellas on the load, and they're good ones. I only mention it.",
+    "People": [
+      {
+        "Id": "under",
+        "Name": "Man with the Umbrella",
+        "Title": "Dry",
+        "Model": 3205180,
+        "Page": "under",
+        "When": "fight=off"
+      },
+      {
+        "Id": "half",
+        "Name": "Man Beside Him",
+        "Title": "Dry on the Right",
+        "Model": 3205021,
+        "Page": "half",
+        "When": "wet=here"
+      },
+      {
+        "Id": "out",
+        "Name": "Man Beside That",
+        "Title": "Not Dry",
+        "Model": 3206017,
+        "Page": "out",
+        "When": "wet=here"
+      }
+    ],
+    "Things": {
+      "spot": "spot"
+    },
+    "Talk": [
+      {
+        "Id": "under",
+        "Who": "under",
+        "Says": "Halt! And stay out there, where it's wet. - He's holding the umbrella quite straight, over himself. - Your silver. My men are getting impatient. - My left shoulder is, says the man beside him.",
+        "Instead": [
+          {
+            "When": "brella-over",
+            "Says": "- He's going. The umbrella's going with him. -"
+          },
+          {
+            "When": "brella-lent",
+            "Says": "I've got one of my own, he says, and holds it a little tighter. It's rather quiet round him."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Three men have paid for it. Hold it in turns.",
+            "To": "turns",
+            "When": "!brella-over&!brella-lent",
+            "Check": {
+              "Skills": [
+                "SKILL_SPEECHCRAFT"
+              ],
+              "Help": [
+                {
+                  "When": "brella-third",
+                  "Add": 10,
+                  "Say": "You know who paid for it"
+                }
+              ]
+            },
+            "Else": "fight"
+          },
+          {
+            "Text": "Then go home in it.",
+            "To": "home",
+            "When": "brella-lent&!brella-over"
+          },
+          {
+            "Text": "Shut it, then, and come here.",
+            "To": "fight",
+            "When": "!brella-over"
+          },
+          {
+            "Text": "We'll wait until it stops.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "half",
+        "Who": "half",
+        "Says": "We all put in for it, a third each. - He's dry as far as the ear. - I've got the right-hand third, he says. But it's raining from the left.",
+        "Do": {
+          "Learn": "brella-third"
+        },
+        "Answers": [
+          {
+            "Text": "Here. There's room for two under this one.",
+            "To": "lend"
+          },
+          {
+            "Text": "It'll clear up.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "out",
+        "Who": "out",
+        "Says": "I paid as well. - The water's running out of his sleeves. - He says that my third's the handle. I may carry it on the way home, when it's shut.",
+        "Do": {
+          "Learn": "brella-third"
+        },
+        "Answers": [
+          {
+            "Text": "Here. There's room for two under this one.",
+            "To": "lend"
+          },
+          {
+            "Text": "It'll clear up.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "spot",
+        "Says": "In the middle of the road there's one dry spot, as big as a tea tray. Two feet have been standing on it since this morning. Four more have been trying to."
+      },
+      {
+        "Id": "lend",
+        "Who": "out",
+        "Says": "- He looks at the umbrella, as others look at a house. Then he's under it, and the other one's under it as well, and there's room. - We're only going to the bend, they say. - They don't stop at the bend.",
+        "Do": {
+          "Learn": "brella-lent",
+          "Set": {
+            "wet": "gone"
+          }
+        },
+        "Answers": [
+          {
+            "Text": "Turn to the one who's left.",
+            "To": "under"
+          }
+        ]
+      },
+      {
+        "Id": "home",
+        "Who": "under",
+        "Says": "- He looks down the road. Far away there's an umbrella, and one can hear two people laughing under it. - They never laughed with me, he says. - He steps to one side, and lets you by. He even holds it over the load for a moment.",
+        "Do": {
+          "Learn": "brella-over",
+          "End": "lent"
+        }
+      },
+      {
+        "Id": "turns",
+        "Who": "under",
+        "Says": "By the hour, says the one. By the mile, says the other. The leader says that he'll have to think about it, and while he's thinking he turns his head, and it runs down his neck. - Nobody's looking at you any more.",
+        "Do": {
+          "Learn": "brella-over",
+          "End": "turns",
+          "Set": {
+            "wet": "gone"
+          }
+        }
+      },
+      {
+        "Id": "fight",
+        "Who": "under",
+        "Says": "- He's got to put it down, for that. He looks for a clean place. There isn't one. -",
+        "Do": {
+          "Fight": "rain",
+          "Set": {
+            "wet": "gone"
+          }
+        }
+      },
+      {
+        "Id": "won",
+        "Says": "The umbrella's lying in the road, on its back, and it's half full. It's still raining. The dry spot has gone.",
+        "Do": {
+          "Learn": "brella-over",
+          "End": "fought"
+        }
+      }
+    ],
+    "Fights": {
+      "rain": {
+        "Won": "won",
+        "Foes": [
+          {
+            "Name": "Man with the Umbrella",
+            "Kin": "Thief",
+            "Model": 3205180,
+            "Place": "under"
+          },
+          {
+            "Name": "Man Beside Him",
+            "Kin": "Thief",
+            "Model": 3205021,
+            "Place": "foe1",
+            "Level": -1,
+            "Unless": "brella-lent"
+          },
+          {
+            "Name": "Man Beside That",
+            "Kin": "Thief",
+            "Model": 3206017,
+            "Place": "foe2",
+            "Level": -2,
+            "Unless": "brella-lent"
+          }
+        ],
+        "More": [
+          {
+            "Name": "Man from under the Tree",
+            "Kin": "Thief",
+            "Model": 3205026,
+            "Place": "foe3",
+            "Level": -1
+          },
+          {
+            "Name": "Man from under the Tree",
+            "Kin": "Thief",
+            "Model": 3205026,
+            "Place": "foe4",
+            "Level": -2
+          }
+        ]
+      }
+    },
+    "Ends": {
+      "lent": {
+        "Pay": 100,
+        "Say": "Two days later your umbrella was leaning against the load, dry, and mended in one place where it hadn't been torn."
+      },
+      "turns": {
+        "Pay": 100,
+        "Say": "They've given up the trade, one hears. They couldn't agree who was to hold it while the other two were working."
+      },
+      "fought": {
+        "Pay": 100,
+        "Say": "It's got a hole in it now. If one holds it up one can see a small, round piece of sky, and it's clearing."
+      }
+    }
+  },
+  {
+    "Key": "h-one-move",
+    "Name": "Just One Move",
+    "Kind": "find",
+    "Map": 1996713,
+    "Landform": "flat rock under a pine",
+    "Hearsay": "There's a rock up there with a board cut into it. Everybody who comes by makes one move. They say that Black's winning. They were saying so when I was small.",
+    "Arrive": "Go and have a look. I'll water the animals. - Only don't sit down. People sit down.",
+    "People": [],
+    "Things": {
+      "board": "board",
+      "axe": "axe",
+      "seat": "seat"
+    },
+    "Talk": [
+      {
+        "Id": "board",
+        "Says": "Nineteen lines one way and nineteen the other, cut into the rock, and worn round by hands. Hundreds of pebbles are lying on them, dark ones and light ones. Nobody's there. It's White's turn.",
+        "Instead": [
+          {
+            "When": "move-over",
+            "Says": "It's Black's turn."
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Look for the move that nobody's seen.",
+            "To": "save",
+            "When": "!move-over",
+            "Check": {
+              "Skills": [
+                "SKILL_NAVIGATE"
+              ],
+              "Help": [
+                {
+                  "When": "move-seat",
+                  "Add": 10,
+                  "Say": "You know who has the better view"
+                }
+              ]
+            },
+            "Else": "wrong"
+          },
+          {
+            "Text": "Put a light pebble down, anywhere.",
+            "To": "one",
+            "When": "!move-over"
+          },
+          {
+            "Text": "Sit down first, and think.",
+            "To": "sit",
+            "When": "!move-over"
+          },
+          {
+            "Text": "I'd better not.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "axe",
+        "Says": "The head of an axe is leaning against the rock, quite brown. It hasn't got a handle. Where the handle would be there's a line of dust on the stone, just as long, and a mushroom."
+      },
+      {
+        "Id": "seat",
+        "Says": "Two hollows in the rock, one on each side. The dark side has the sun in its eyes. Moss has grown over the light side, and it's left out two places, as big as two feet.",
+        "Do": {
+          "Learn": "move-seat"
+        }
+      },
+      {
+        "Id": "save",
+        "Says": "There's one place. One doesn't see it, one only sees that nobody's ever looked there. You put the pebble down, and four others, which were as good as dead, are alive again.",
+        "Do": {
+          "Learn": "move-over",
+          "End": "save"
+        }
+      },
+      {
+        "Id": "wrong",
+        "Says": "It looked like a place. Now that there's something on it one can see what it was: the only door. You've still got your finger on it. But a move's a move.",
+        "Do": {
+          "Learn": "move-over",
+          "End": "wrong"
+        }
+      },
+      {
+        "Id": "one",
+        "Says": "It clicks. It's a small sound, and it goes a long way. Somewhere up in the wood something clicks back. It'll have been a bird.",
+        "Do": {
+          "Learn": "move-over",
+          "End": "one"
+        }
+      },
+      {
+        "Id": "sit",
+        "Says": "You only want to see what Black's after. There's that corner, and after that corner there's the other one. When you look up, your shadow's lying on the other side of you, and a spider has tied your sleeve to the rock.",
+        "Do": {
+          "Learn": "move-over",
+          "End": "sit",
+          "Feel": [
+            {
+              "Effect": "ROAD_CLEAR",
+              "Why": "from one corner of a very long game"
+            }
+          ]
+        }
+      }
+    ],
+    "Ends": {
+      "save": {
+        "Pay": 100,
+        "Say": "Word's got about. People from three villages are standing round the rock now, and nobody's talking. Black's been thinking since yesterday."
+      },
+      "wrong": {
+        "Pay": 60,
+        "Say": "Black didn't even have to answer. Somebody's laid a sprig of pine beside White, as one does for people who meant well."
+      },
+      "one": {
+        "Pay": 80,
+        "Say": "On the way down you meet a woman who's going up. She's got a dark pebble in her hand, and she isn't in any hurry."
+      },
+      "sit": {
+        "Pay": 100,
+        "Say": "They've eaten twice, down by the animals, and kept something for you. Nobody says a word about it. But in the evening you have a look at the handle of your knife. It's all right."
+      }
+    }
+  },
+  {
+    "Key": "h-like-rain",
+    "Name": "It Sounds Like Rain",
+    "Kind": "rest",
+    "Map": 1996714,
+    "Landform": "silkworm house at night",
+    "Hearsay": "There's a house where one takes off one's shoes, and shuts one's mouth. One sleeps very well there.",
+    "Arrive": "Silkworms. They eat day and night now, and they can't bear noise, or strangers, or onions. - All this is whispered. - You haven't had any onions, have you?",
+    "People": [],
+    "Things": {
+      "trays": "trays",
+      "voice": "voice",
+      "leaves": "leaves"
+    },
+    "Talk": [
+      {
+        "Id": "voice",
+        "Says": "- Not so loud, says somebody behind the trays. One can see a small lamp there, and half a sleeve. - You haven't said anything. - You were breathing, says the voice. - And then, a little more kindly: If you've got to be here, feed the top row. I can't reach it. They've been looking at me all evening.",
+        "Instead": [
+          {
+            "When": "silk-over",
+            "Says": "- Sh, says the voice. It sounds quite friendly. -"
+          }
+        ],
+        "Answers": [
+          {
+            "Text": "Feed the top row.",
+            "To": "feed",
+            "When": "!silk-over",
+            "Check": {
+              "Skills": [
+                "SKILL_PLANTING"
+              ],
+              "Help": [
+                {
+                  "When": "silk-dry",
+                  "Add": 10,
+                  "Say": "You've seen which leaves are dry"
+                }
+              ]
+            },
+            "Else": "wet"
+          },
+          {
+            "Text": "Lie down on the mat.",
+            "To": "sleep",
+            "When": "!silk-over"
+          },
+          {
+            "Text": "Go out on tiptoe.",
+            "To": "leave"
+          }
+        ]
+      },
+      {
+        "Id": "trays",
+        "Says": "Trays, right up to the roof, and leaves on every tray, and on the leaves worms, as thick as a finger and as pale as candles. They're all eating. It sounds like rain on a roof, the steady kind, that's going to stay."
+      },
+      {
+        "Id": "leaves",
+        "Says": "Two baskets of mulberry leaves. The ones by the door still have the dew on them. The others have been wiped dry, leaf by leaf. The cloth's hanging over the edge.",
+        "Do": {
+          "Learn": "silk-dry"
+        }
+      },
+      {
+        "Id": "feed",
+        "Says": "You take the dry ones, and lay them over the top row like a blanket. It had gone quite quiet up there. Now it begins to rain there too. - Behind the trays somebody breathes out. - The last one sneezed, says the voice.",
+        "Do": {
+          "Learn": "silk-over",
+          "End": "feed",
+          "Heal": 40,
+          "Feel": [
+            {
+              "Effect": "ROAD_STEADY",
+              "Why": "from laying leaves on a thousand silkworms"
+            }
+          ]
+        }
+      },
+      {
+        "Id": "wet",
+        "Says": "You've got a leaf in your hand. Then there's another hand, from between the trays, and it hasn't. - Wet, says the voice. They'd be dead in three days. - The hand comes back, with a blanket. - Lie down. That can't hurt anybody.",
+        "Do": {
+          "Learn": "silk-over",
+          "End": "wet",
+          "Heal": 40,
+          "Feel": [
+            {
+              "Effect": "ROAD_WARM",
+              "Why": "from a blanket handed out between the trays"
+            }
+          ]
+        }
+      },
+      {
+        "Id": "sleep",
+        "Says": "It's raining, and one's dry, and nobody's got to go and fetch anything in. After that there's nothing for a long time. When you wake up there's a cushion on your face, laid there quite gently. You'd been snoring.",
+        "Do": {
+          "Learn": "silk-over",
+          "End": "sleep",
+          "Heal": 60,
+          "Feel": [
+            {
+              "Effect": "ROAD_RESTED",
+              "Why": "from a night of rain with no rain in it"
+            }
+          ]
+        }
+      }
+    ],
+    "Ends": {
+      "feed": {
+        "Pay": 100,
+        "Say": "The top row began to spin two days before all the others. The voice says that there's nothing to wonder at. Nobody had ever covered them up before."
+      },
+      "wet": {
+        "Pay": 80,
+        "Say": "On the way out the voice thanks you for not singing. There have been people who sang."
+      },
+      "sleep": {
+        "Pay": 100,
+        "Say": "For days you wake up in the night because it's stopped raining. Then you remember that it never was."
+      }
+    }
+  },
+  {
+    "Key": "h-straw",
+    "Name": "Straw up to the Chin",
+    "Kind": "camp",
+    "Map": 1996715,
+    "Landform": "field with straw ricks",
+    "Hearsay": "There's a field with straw ricks, right by the road. One of them's got a hole in it, as long as a person.",
+    "Arrive": "We'll stop here. One crawls in backwards, and pulls the straw up to one's chin. - The fire stays over there, on the bare ground. The farmer's very polite about that. Once.",
+    "People": [],
+    "Talk": []
+  }
+]

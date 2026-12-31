@@ -82,6 +82,8 @@ quest. Both bonuses are worked out from your profession level, so choosing later
 | Ctrl+E | E-book |
 | Ctrl+M | Map |
 | Ctrl+D | Swift Stride on or off |
+| Tab | Choose the nearest target, again for the next |
+| Ctrl+1 to Ctrl+5 | Chat: Normal, Private, City, Guild, Team |
 | F1-F12 | Shortcut bar |
 
 The item mall button (Ctrl+B) only tells you that there is no mall on this server.
@@ -140,6 +142,12 @@ Some steps of the storylines take time: a ship has to be built, or a letter answ
 
 Tick **Track task** to pin a quest's progress to your screen, or **Auto-track new tasks** to pin every new one.
 **Tracked only** hides the rest. **Abandon** drops a quest after you confirm (a few quests cannot be dropped; the first profession quest can). The same window also holds your exploration journal - see [[guide:exploration|Exploration]].
+
+### Achievements
+
+The **Achievements** page of the Voyage Log keeps your deeds: about two hundred of them, on land and at sea, in trade, in the workshop and in odd moments. Each one pays a little Vocation experience and silver at once, when it is done. There is nothing to collect. **Close to done** shows the five you have almost reached. No achievement runs out, and none needs another player.
+
+The **Odd moments** show only a name and a question mark until you have done them. In a fight the notice waits until the fight is over. If you do not want the box and the sound, untick **Show notices**; the line in the chat always comes. A captain from before this page is paid once for the deeds the save can prove, with at most half a level of experience.
 
 **Quest Guide (Ctrl+T)** suggests the next quests that suit you, on tabs Main, Branch, Daily and Events.
 

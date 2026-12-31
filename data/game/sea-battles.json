@@ -548,6 +548,37 @@
         }
       ],
       "Source": "company quest 9631401 (Sea Battle 100, Navigate 50): 4 allies with the Santa Marta, waves 3 + 3 + 2; the Santa Marta drops out before the last [owner order 2026-12-26; strength server]"
+    },
+    {
+      "Name": "Hilton Laces",
+      "Kind": "Board",
+      "Map": 1000001,
+      "X": 10,
+      "Z": -285,
+      "Radius": 30,
+      "Question": "A ship lies off Sardinia, and the man at her rail is Hilton Laces. Close in on her?",
+      "Begin": "You close in on Hilton Laces. Do not sink him: throw your hooks, he must die on his own deck.",
+      "Sunk": "Hilton Laces goes down with his ship and not by your hand. Come back in a few minutes.",
+      "ReturnSeconds": 180,
+      "Waves": [
+        {
+          "Ships": [
+            {
+              "Name": "Hilton Laces",
+              "MustFall": true,
+              "Rank": 6,
+              "Kind": "Armed",
+              "CannonsPercent": 60,
+              "Level": 45,
+              "Sailors": 25,
+              "Captain": "Hilton Laces",
+              "CaptainModel": 3324018,
+              "KeepAfloat": true
+            }
+          ]
+        }
+      ],
+      "Source": "quest 868 'The last round' (level 80) [server]; place from its text, the Sardinian harbour; the lured boss of that name (rank 9, 1,450 sailors) stays as he is"
     }
   ]
 }

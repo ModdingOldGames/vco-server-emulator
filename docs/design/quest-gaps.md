@@ -41,7 +41,7 @@ quests as not offered. Tests changed: `JournalObjectivesTests` (fewer Level step
 more, so its level half is skipped). No offered quest is a "reach level N" step now.
 
 Items that only came from retired quests: Gold Ring and Green Diamond Ring (835), Glazed Badge and Ruby Amulet (865). The
-Assayer chain hands them out again (section 4). The Dragon armours IDName_XZB001081-1100 (608-612) stay unobtainable
+Assayer chain hands them out again (section 4). The Dragon armours IDName_XZB001081-1100 (608-612) are crafted since (section 8)
 (owner decision, section 8).
 
 ## 2. Equipment gaps (summary of quest-gaps-gear.md)
@@ -50,7 +50,7 @@ Assayer chain hands them out again (section 4). The Dragon armours IDName_XZB001
 |---|---|---|
 | critical | Points Exchanger jewellery with no requirement, 3-6x the curve | retired (437-474) |
 | high | Levels 101-120: no new weapon, outfit or hat of any type | Wokou Ledger and Treasure Fleet chains: 24 items |
-| high | Dragon set 96-100 unobtainable (armour came from 608-612, weapons need "Refined" weapons, and refining does not exist) | open (owner) |
+| high | Dragon set 96-100 was unobtainable (armour came from 608-612, weapons needed "Refined" weapons, and refining does not exist) | solved: crafted from the patterns OVR201-205 (section 8) |
 | high | Rings stuck at the L13 Bronze Ring from level 21 to 60, badges at L33 from 41 to 100, no necklace 71-90 | Assayer chain: L43, L63, L73, L83 jewellery |
 | medium | Quest weapons at 31-50 about 1.2x the curve (Silver/Tungsten Long Blade, Hunter's/Repeating Long Spear) | open (owner) |
 | medium | Quest outfits 1.15-1.33x their line; Pendant jewellery 1.35-1.40x | open (owner) |
@@ -557,3 +557,4 @@ The completability check counted every pirate kind in a region's rank band as af
 | ryukyu-scorpions | 3 Ryukyu Scorpion Armed Ships | 990302 (sink 10) |
 | ryukyu-tigers | 2 Ryukyu Tiger Armed Ships | 0.70 task 870 Revenge (sink 10) |
 | ryukyu-nightmares | 2 Ryukyu Nightmare Armed Ships | 990402 (sink 8) |
+| ryukyu-terrors | 2 Ryukyu Terror Armed Ships | 990403 (sink 6) |

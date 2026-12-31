@@ -1,0 +1,2564 @@
+{
+  "Key": "cape-town",
+  "Name": "The Country behind Cape Town",
+  "Region": "f",
+  "Level": 52,
+  "Waymaster": {
+    "Name": "Mistress Trijn",
+    "Model": 3201038,
+    "Scene": 1041002,
+    "X": -15.4,
+    "Y": 10.8,
+    "Z": 14.8,
+    "Facing": 50,
+    "Greeting": "I've let beds to sailors for twenty years. They all ask what's behind the mountain. Then they ask what's for supper, and stay.",
+    "Rules": [
+      "Kaikoa goes with you. After every stop he'll ask you: on, or home? You can turn round whenever you like, and what you've earned by then is yours.",
+      "Where the path divides he'll tell you what people say about both ways. His family has been walking them since long before there was anybody here to ask.",
+      "If there's a number beside an answer, that's your chance. I've written them all on the wall by the stairs, with what came of them. The numbers are right. Most of the captains weren't.",
+      "If all of you are lying on the ground, the road's over, and he'll bring you back. Your beds are paid for, so nobody will ask any questions.",
+      "And don't walk to the first bend and back all week. What you've settled once teaches you only a quarter, until you've been to the end of a road. Then it all counts afresh."
+    ]
+  },
+  "Packmaster": {
+    "Name": "Kaikoa",
+    "Model": 3203011,
+    "Greeting": "My uncle's ox carries twice as much, and says nothing. I carry this, and I talk. Mistress Trijn says it comes to the same price."
+  },
+  "Stops": [
+    {
+      "Key": "cape-town-post-stone",
+      "Name": "The Post Office Is a Stone",
+      "Kind": "find",
+      "OnlyHere": "before there was a settlement, crews left their letters at Table Bay under stones with the name of the ship and its dates cut into them, sewn into canvas and tarred, and the next ship going the right way took them along",
+      "Map": 1993601,
+      "Landform": "mouth of a stream on a beach",
+      "Hearsay": "A stone that takes in letters. Nobody has asked it for any since the fort was built.",
+      "Piece": "OVR12607",
+      "Arrive": "Before the fort there was the stone. You put your letter under it, and the next ship going the right way took it along. - He brushes the sand off. - They've got a proper office now. Nobody's told the stone.",
+      "People": [],
+      "Things": {
+        "stone": "stone",
+        "upper": "upper",
+        "lower": "lower",
+        "grave": "grave"
+      },
+      "Talk": [
+        {
+          "Id": "stone",
+          "Says": "The Swan, Captain Claes. In on the fourth of April, out on the nineteenth. Somebody's taken trouble over the bird. Two letters are still lying underneath, both to the same woman in Hoorn.",
+          "Do": {
+            "Learn": "post-dates"
+          },
+          "Instead": [
+            {
+              "When": "post-over",
+              "Says": "There's nothing under it any more. For the first time in its life the stone's just a stone."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Sew both into one canvas, his on top.",
+              "To": "sewn",
+              "When": "post-dirk&!post-over",
+              "Else": "stitched",
+              "Check": {
+                "Skills": [
+                  "SKILL_SEWING"
+                ],
+                "Help": [
+                  {
+                    "When": "post-dates",
+                    "Add": 10,
+                    "Say": "You know which was written last"
+                  }
+                ]
+              }
+            },
+            {
+              "Text": "Send both. The one from her husband first.",
+              "To": "his",
+              "When": "post-dirk&!post-over"
+            },
+            {
+              "Text": "Send both, as they were lying.",
+              "To": "asis",
+              "When": "!post-over"
+            },
+            {
+              "Text": "I'll look at the letters first.",
+              "To": "leave",
+              "When": "!post-over"
+            }
+          ]
+        },
+        {
+          "Id": "upper",
+          "Says": "Canvas and pitch, the work of somebody who does it often. The seam has burst, and three lines can be read. With sorrow, your husband Dirk, ashore, on the seventeenth, of the fever. Signed by the mate of the Swan. He's written it very neatly.",
+          "Do": {
+            "Learn": "post-mate"
+          }
+        },
+        {
+          "Id": "lower",
+          "Says": "A rag of sailcloth, tied up with fishing line. No pitch, so the damp has opened it. The last lines are still there. They sailed this morning, and not one of them looked round. I'm sitting up. I've eaten a whole bird. I'm coming by the next ship. Dirk.",
+          "Do": {
+            "Learn": "post-dirk"
+          }
+        },
+        {
+          "Id": "grave",
+          "Says": "A grave, a few steps from the stone, as long as a man. It's empty, and it always was. The mate liked to get things ready in good time. Beside it lie the bones of one bird."
+        },
+        {
+          "Id": "sewn",
+          "Says": "One canvas, two letters, and his is the one she'll have in her hand when the thread is cut. On the outside you write: this one first. - He holds the packet up to the light. - Then she'll know he's alive before she hears that he's dead, says your packmaster. That's the right way round.",
+          "Do": {
+            "Learn": "post-over",
+            "Remember": "cape-town-post",
+            "End": "sewn"
+          }
+        },
+        {
+          "Id": "stitched",
+          "Says": "It holds. It isn't pretty, and you've sewn the corner of your sleeve in with it. His letter's on top all the same. Your packmaster cuts you loose, and says nothing.",
+          "Do": {
+            "Learn": "post-over",
+            "Remember": "cape-town-post",
+            "End": "stitched"
+          }
+        },
+        {
+          "Id": "his",
+          "Says": "You tie them together, his on top. String can slip. But the knot's a good one, and your packmaster knows a ship's cook who's never lost anything but a leg.",
+          "Do": {
+            "Learn": "post-over",
+            "Remember": "cape-town-post",
+            "End": "his"
+          }
+        },
+        {
+          "Id": "asis",
+          "Says": "You take them as they were lying, the mate's letter on top. It's the order they've had for all these years. - Somebody will open them in that order, says your packmaster. - He puts them away more slowly than he needs to.",
+          "Do": {
+            "Learn": "post-over",
+            "Remember": "cape-town-post",
+            "End": "asis"
+          }
+        }
+      ],
+      "Ends": {
+        "sewn": {
+          "Pay": 100,
+          "Say": "Nobody here knows whether the next ship came in time. If it did, he and Griet will read them together. If it didn't, he's got the last word. The mate wouldn't have liked that."
+        },
+        "stitched": {
+          "Pay": 60,
+          "Say": "The packet goes with the next ship. Hoorn will wonder about the piece of sleeve."
+        },
+        "his": {
+          "Pay": 80,
+          "Say": "The packet goes with the next ship. The stone's been left as it was. Somebody has scratched under the swan: emptied."
+        },
+        "asis": {
+          "Pay": 60,
+          "Say": "The packet goes with the next ship. She'll be a widow for as long as it takes to undo a knot."
+        }
+      }
+    },
+    {
+      "Key": "cape-town-sixty-men",
+      "Name": "Sixty Men and a Year",
+      "Kind": "find",
+      "Map": 1993602,
+      "Landform": "old camp among the dunes",
+      "Hearsay": "Walls of sand, a gallows and wild cabbages. Sixty men lived there once, and they weren't asked.",
+      "Piece": "OVR12602",
+      "Arrive": "A ship ran aground out there, before my mother was born. Sixty men, a whole year, till somebody came for them. They dug a well and built four walls. - He steps over the first one. - My people came to look at them on Sundays.",
+      "People": [],
+      "Things": {
+        "gallows": "gallows",
+        "alley": "alley",
+        "cabbages": "cabbages",
+        "box": "box"
+      },
+      "Talk": [
+        {
+          "Id": "gallows",
+          "Says": "Good timber, from the wreck. The hook's as sharp as on its first day, and no rope has ever left a mark on the beam. A bird has built on it, and its grandchildren have built on that."
+        },
+        {
+          "Id": "box",
+          "Says": "A ship's box, with the rules of the camp inside the lid. For striking another man: the rope. Somebody's crossed that out, and written: one hour in the alley. It says the same for theft, for idleness, and for talking about roast pork.",
+          "Do": {
+            "Learn": "sixty-rules"
+          }
+        },
+        {
+          "Id": "cabbages",
+          "Says": "They were sown in rows. The rows have been gone for a long time, and the cabbages have made themselves at home. They're now standing at the best places, with a view of the sea."
+        },
+        {
+          "Id": "alley",
+          "Says": "A bowling alley, trodden as hard as a floor. Nine pins of ship's timber, and each has a face: a mate with his mouth open, a clerk, a surgeon. The fat one in the middle wears a merchant's collar. He's the most worn of all.",
+          "Do": {
+            "Learn": "sixty-pins"
+          },
+          "Instead": [
+            {
+              "When": "sixty-over",
+              "Says": "The merchant's standing in the middle again. He looks as if he were waiting for you to go."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "One hour in the alley. I see. The ball, please.",
+              "To": "hit",
+              "When": "sixty-rules&!sixty-over",
+              "Else": "miss",
+              "Check": {
+                "Skills": [
+                  "SKILL_HAND"
+                ]
+              }
+            },
+            {
+              "Text": "Set them up again, and leave them their peace.",
+              "To": "stand",
+              "When": "!sixty-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "hit",
+          "Says": "The ball runs as if it had only been waiting. The merchant goes down, and takes the clerk with him. It does one good, and one can't say why. One could spend a year like that, and at the end nobody would have been hanged.",
+          "Do": {
+            "Learn": "sixty-over",
+            "Remember": "cape-town-sixty",
+            "Feel": [
+              {
+                "Effect": "ROAD_STEADY",
+                "Why": "from a good hour in the alley"
+              }
+            ],
+            "End": "hit"
+          }
+        },
+        {
+          "Id": "miss",
+          "Says": "The ball goes past all nine, and over the wall of sand, and a cabbage stops it. The merchant's still standing. So he has won once, after all.",
+          "Do": {
+            "Learn": "sixty-over",
+            "Remember": "cape-town-sixty",
+            "End": "miss"
+          }
+        },
+        {
+          "Id": "stand",
+          "Says": "You put them up in their old order, the merchant in the middle. It takes some time, because there's a mark in the ground for each. Sixty men would have known in the dark where he stood.",
+          "Do": {
+            "Learn": "sixty-over",
+            "Remember": "cape-town-sixty",
+            "End": "stand"
+          }
+        }
+      ],
+      "Ends": {
+        "hit": {
+          "Pay": 100,
+          "Say": "Under the merchant's place there's a hollow, and in it a small bag. They used to play for something, then. You put him back on top of it, empty as he is."
+        },
+        "miss": {
+          "Pay": 60,
+          "Say": "Your packmaster has put the ball back. He'd known that there was a slope, he says. Everybody's grandfather knew that."
+        },
+        "stand": {
+          "Pay": 80,
+          "Say": "Nine pins, four walls, one gallows. Only one of the three was ever used every day."
+        }
+      }
+    },
+    {
+      "Key": "cape-town-flag",
+      "Name": "The Colour of the Flag",
+      "Kind": "people",
+      "Map": 1993603,
+      "Landform": "signal hill above the bay",
+      "Hearsay": "A ship's been sailing up and down out there for two days. She can see the harbour. She won't come in.",
+      "Piece": "OVR12607",
+      "Arrive": "If the right flag's flying up here, the bay's safe. Which one's right only the captains know, from a sealed letter. - He looks up. - That one used to be a colour.",
+      "People": [
+        {
+          "Id": "wessel",
+          "Name": "Wessel",
+          "Title": "Signalman",
+          "Model": 3201059,
+          "Page": "wessel"
+        },
+        {
+          "Id": "truida",
+          "Name": "Truida",
+          "Title": "Is Doing the Washing",
+          "Model": 3201068,
+          "Page": "truida"
+        }
+      ],
+      "Things": {
+        "flag": "flag",
+        "washing": "washing"
+      },
+      "Talk": [
+        {
+          "Id": "wessel",
+          "Who": "wessel",
+          "Says": "The colour's secret. I may not tell anybody what it is, or what it was, or that it isn't any longer. I've written for a new one. They asked which. I wrote back that I couldn't tell them.",
+          "Instead": [
+            {
+              "When": "flag-over",
+              "Says": "She's in. And I haven't said a word to anybody. - He's very proud of that."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Is it blue?",
+              "To": "blue",
+              "When": "!flag-over"
+            },
+            {
+              "Text": "Hoist Truida's skirt.",
+              "To": "skirt",
+              "When": "flag-seam&flag-skirt&!flag-over"
+            },
+            {
+              "Text": "Lower it three times. She'll send a boat.",
+              "To": "boat",
+              "When": "!flag-over",
+              "Else": "gun",
+              "Check": {
+                "Skills": [
+                  "SKILL_NAVIGATE"
+                ]
+              }
+            },
+            {
+              "Text": "Row out, and show them the seam.",
+              "To": "row",
+              "When": "!flag-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "blue",
+          "Who": "wessel",
+          "Says": "I'm not allowed to say that. - He thinks. - It isn't blue. I may say what it isn't. There aren't so many colours."
+        },
+        {
+          "Id": "truida",
+          "Who": "truida",
+          "Says": "Secret! It's flying on a hill. The whole town's been looking at it since New Year. When I bought cloth for my skirt I said, the same as the secret one, please, and they knew at once.",
+          "Do": {
+            "Learn": "flag-skirt"
+          },
+          "Instead": [
+            {
+              "When": "flag-over",
+              "Says": "It's going to hang up there till the new one comes. - She looks up. - It never hung so well on me."
+            }
+          ]
+        },
+        {
+          "Id": "flag",
+          "Says": "Sun and wind have had it for months. It's the colour of milk with a strawberry in it. But where the seam is folded over, the cloth has never seen the sun, and there it's still a deep, wide-awake red.",
+          "Do": {
+            "Learn": "flag-seam"
+          }
+        },
+        {
+          "Id": "washing",
+          "Says": "Sheets, shirts, stockings, and in the middle of them a red skirt. From here it's the only thing on the hill that one can see at all."
+        },
+        {
+          "Id": "skirt",
+          "Who": "wessel",
+          "Says": "- He looks at the skirt. He looks into the seam. - I can't say anything about that, he says, and he's already untying the rope. Up it goes, with the pockets still on. Then the ship turns her head, and comes in.",
+          "Do": {
+            "Learn": "flag-over",
+            "Remember": "cape-town-flag",
+            "End": "skirt"
+          }
+        },
+        {
+          "Id": "boat",
+          "Who": "wessel",
+          "Says": "Down, up, three times over. It isn't in any letter. It only means that here's somebody with something on his mind. A boat comes, with an officer. Wessel shows him the seam, and looks the other way.",
+          "Do": {
+            "Learn": "flag-over",
+            "Remember": "cape-town-flag",
+            "End": "boat"
+          }
+        },
+        {
+          "Id": "gun",
+          "Who": "wessel",
+          "Says": "Down, up, down, and then the rope jams. The flag's hanging half-way, and out there it means that the governor has died. The ship comes in at once, to say how sorry they are.",
+          "Do": {
+            "Learn": "flag-over",
+            "Remember": "cape-town-flag",
+            "End": "gun"
+          }
+        },
+        {
+          "Id": "row",
+          "Who": "wessel",
+          "Says": "He takes the flag down, folds it over so that only the seam shows, and rows. Nine men looked at it, one after the other, and each had to swear he hadn't seen it.",
+          "Do": {
+            "Learn": "flag-over",
+            "Remember": "cape-town-flag",
+            "End": "row"
+          }
+        }
+      ],
+      "Ends": {
+        "skirt": {
+          "Pay": 100,
+          "Say": "The ship fired nine guns for the flag. Truida's had to sit down. Nobody has ever fired nine guns for something that she sewed."
+        },
+        "boat": {
+          "Pay": 100,
+          "Say": "The ship's in by the evening. In the book it says: signal in order."
+        },
+        "gun": {
+          "Pay": 60,
+          "Say": "The ship's in. The governor has thanked the captain for the flowers, and asked who'd died."
+        },
+        "row": {
+          "Pay": 80,
+          "Say": "The ship's in. Wessel has blisters, and he's not allowed to say from what."
+        }
+      }
+    },
+    {
+      "Key": "cape-town-cabbages",
+      "Name": "A House among the Cabbages",
+      "Kind": "people",
+      "Map": 1993604,
+      "Landform": "hedge and cabbage field on an old pasture",
+      "Hearsay": "Somebody's putting up a house in a farmer's field. The farmer's standing beside it, with a paper.",
+      "Piece": "OVR12603",
+      "Arrive": "They come when the wind turns, with cattle, mats and poles. The house is up before the milk's cold. - He's stopped at the hedge. - That wasn't here.",
+      "People": [
+        {
+          "Id": "huris",
+          "Name": "Huris",
+          "Title": "Her Mats, Her House",
+          "Model": 3203004,
+          "Page": "huris"
+        },
+        {
+          "Id": "jochem",
+          "Name": "Jochem",
+          "Title": "Farmer",
+          "Model": 3201023,
+          "Page": "jochem"
+        },
+        {
+          "Id": "cattle",
+          "Name": "The First of Forty",
+          "Model": 4998195,
+          "Page": "cattle"
+        }
+      ],
+      "Things": {
+        "hearth": "hearth",
+        "hedge": "hedge",
+        "paper": "paper"
+      },
+      "Talk": [
+        {
+          "Id": "huris",
+          "Who": "huris",
+          "Says": "My mother was born at this fire. We take the grass, and go before it's finished. Then it comes back, and so do we. - She ties the next mat on. - He says that I'm standing in his field. I say that he's planted cabbages in my kitchen.",
+          "Instead": [
+            {
+              "When": "cabbage-over",
+              "Says": "The hedge will be thicker next year. He says so himself. I've shown my daughter where the hearth is. In the dark, too."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "jochem",
+          "Who": "jochem",
+          "Says": "I've got a paper. Governor's seal, forty paces by a hundred. It doesn't say anything about a kitchen.",
+          "Instead": [
+            {
+              "When": "cabbage-over",
+              "Says": "She's right about the wind. I've moved my own door. - He scratches his head. - The paper's still good, mind."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Dig down beside that hearth. As deep as you like.",
+              "To": "dig",
+              "When": "cabbage-ash&!cabbage-over"
+            },
+            {
+              "Text": "Open the hedge on both sides. Cattle leave something behind.",
+              "To": "open",
+              "When": "cabbage-path&!cabbage-over"
+            },
+            {
+              "Text": "Leave her the hearth, and as much as the house needs.",
+              "To": "spare",
+              "When": "!cabbage-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "hearth",
+          "Says": "Three stones, black all over. Under the ash there's ash, and under that a thin line of sand, and ash again. It goes down further than your arm. Each line is a year.",
+          "Do": {
+            "Learn": "cabbage-ash"
+          }
+        },
+        {
+          "Id": "cattle",
+          "Says": "It's standing at the hedge and looking over. It knows the way, and it knows what's wrong with it."
+        },
+        {
+          "Id": "hedge",
+          "Says": "Bitter almond, planted close, as high as a man's chest. It'll be higher. The path on the other side runs straight up to it, as wide as a herd, and stops.",
+          "Do": {
+            "Learn": "cabbage-path"
+          }
+        },
+        {
+          "Id": "paper",
+          "Says": "It's nailed to a post. Forty paces by a hundred, from the stream to the big stone, empty land. The word empty has been written very large."
+        },
+        {
+          "Id": "dig",
+          "Who": "jochem",
+          "Says": "- He digs. He counts the lines aloud, and at sixty he stops counting aloud. In the end he's standing in the hole up to his belt, and he takes his hat off. - The paper says empty. - He looks at the paper. - Whoever wrote that didn't dig.",
+          "Do": {
+            "Learn": "cabbage-over",
+            "Remember": "cape-town-cabbage",
+            "End": "dig"
+          }
+        },
+        {
+          "Id": "open",
+          "Who": "jochem",
+          "Says": "He cuts it himself, once below and once above. The cattle walk through, and what they leave behind is worth more to a cabbage than any paper. - So he's letting me into my own house, says Huris. He's quite pleased about it.",
+          "Do": {
+            "Learn": "cabbage-over",
+            "Remember": "cape-town-cabbage",
+            "Feel": [
+              {
+                "Effect": "ROAD_WARM",
+                "Why": "from the fire at the old hearth"
+              }
+            ],
+            "End": "open"
+          }
+        },
+        {
+          "Id": "spare",
+          "Who": "jochem",
+          "Says": "- He takes out nine cabbages, one by one, and carries them to the edge. - Nine, he says. I've been obliging. - Huris looks round at the field, from the stream to the big stone. - Yes, she says. Nine.",
+          "Do": {
+            "Learn": "cabbage-over",
+            "Remember": "cape-town-cabbage",
+            "End": "spare"
+          }
+        }
+      ],
+      "Ends": {
+        "dig": {
+          "Pay": 100,
+          "Say": "He's put a post beside the hearth, without a paper, and he ploughs round it. It isn't much. The governor wouldn't have given that much."
+        },
+        "open": {
+          "Pay": 100,
+          "Say": "The herd stays till the grass is short, and goes. The gap's still there. Nobody has promised anything. But nobody has planted anything in it either."
+        },
+        "spare": {
+          "Pay": 80,
+          "Say": "The house is up, and there's smoke coming out of it. The cabbages stand round it, as if they wanted to hear something."
+        }
+      }
+    },
+    {
+      "Key": "cape-town-ox-word",
+      "Name": "The Word Was Not in the Price",
+      "Kind": "people",
+      "Map": 1993605,
+      "Landform": "ford on a farm road",
+      "Hearsay": "An ox is standing in the ford. It isn't stuck. It hasn't been told anything.",
+      "Piece": "OVR12603",
+      "Arrive": "A good ox. It goes when you say so, it stops when you say so, and it'll guard a herd by itself. - He looks at the farmer. - You've got to say so, though.",
+      "People": [
+        {
+          "Id": "gerrit",
+          "Name": "Gerrit",
+          "Title": "Farmer, Up to His Knees",
+          "Model": 3201082,
+          "Page": "gerrit"
+        },
+        {
+          "Id": "aris",
+          "Name": "Aris",
+          "Title": "Trains Oxen",
+          "Model": 3203002,
+          "Page": "aris"
+        },
+        {
+          "Id": "ox",
+          "Name": "Ox",
+          "Model": 4998195,
+          "Page": "ox"
+        }
+      ],
+      "Things": {
+        "cart": "cart"
+      },
+      "Talk": [
+        {
+          "Id": "gerrit",
+          "Who": "gerrit",
+          "Says": "I paid for it honestly, copper and tobacco. Since this morning I've said please, and three things I'll have to confess on Sunday. Her brother stood there and said one word, and it walked like a bishop!",
+          "Instead": [
+            {
+              "When": "ox-over",
+              "Says": "It goes! Slowly, but it's an ox. - He whispers something to himself. He's practising."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "What word do you use when you want something from the Company's clerk?",
+              "To": "clerk",
+              "When": "ox-trade&!ox-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "clerk",
+          "Who": "gerrit",
+          "Says": "With that one? He doesn't get up for please either. - He looks round, and speaks quietly. - Inspection. You've got to say it in the doorway, and not too loud. Then he's up, and all the lids are open.",
+          "Do": {
+            "Learn": "ox-inspection"
+          }
+        },
+        {
+          "Id": "aris",
+          "Who": "aris",
+          "Says": "My brother sells the oxen. That's his side of it. I'm the one who's walked beside them for two years and talked. So the words are mine. Nobody asked about the words.",
+          "Instead": [
+            {
+              "When": "ox-over",
+              "Says": "He says it with his whole face. - She nods, quite seriously. - The ox is getting used to it."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "What does a word cost?",
+              "To": "cost",
+              "When": "!ox-over"
+            },
+            {
+              "Text": "One word for one word: inspection.",
+              "To": "swap",
+              "When": "ox-inspection&!ox-over"
+            },
+            {
+              "Text": "Here's silver for it.",
+              "To": "pay",
+              "When": "ox-trade&!ox-over",
+              "Silver": 25
+            },
+            {
+              "Text": "Would you call it across yourself? Just this once.",
+              "To": "call",
+              "When": "!ox-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "cost",
+          "Who": "aris",
+          "Says": "Silver, if there's no other way. A word's better. I've got a hide lying at the Company's store since the last moon, and their clerk doesn't get up for me. There must be something that he listens to.",
+          "Do": {
+            "Learn": "ox-trade"
+          }
+        },
+        {
+          "Id": "ox",
+          "Says": "It's standing in the water up to its knees, and it's looking at you politely. It would like to help. It just doesn't know with what."
+        },
+        {
+          "Id": "cart",
+          "Says": "Six sacks of flour, a plough and a chair. The wheels are sound, and the ground's firm. Whoever looks for the fault here won't find it."
+        },
+        {
+          "Id": "swap",
+          "Who": "aris",
+          "Says": "- Inspection, she says, twice, and puts it away like a coin. Then she gives Gerrit his. It begins with a click of the tongue, as if one were drawing a cork, and he needs nine tries. At the ninth the ox lifts its head. - She's laughing, and so's he. The ox is already across.",
+          "Do": {
+            "Learn": "ox-over",
+            "Remember": "cape-town-ox",
+            "End": "swap"
+          }
+        },
+        {
+          "Id": "pay",
+          "Who": "aris",
+          "Says": "She counts, and nods, and teaches him the word for go. It takes till noon. The ox crosses the ford, and the road, and somebody's garden. - Stop, says Aris, is another word.",
+          "Do": {
+            "Learn": "ox-over",
+            "Remember": "cape-town-ox",
+            "End": "pay"
+          }
+        },
+        {
+          "Id": "call",
+          "Who": "aris",
+          "Says": "- She doesn't even raise her voice. One word, across the water, and the ox comes out with the cart, the plough and the chair, and stops beside her. - I'll come by on market days, she tells Gerrit.",
+          "Do": {
+            "Learn": "ox-over",
+            "Remember": "cape-town-ox",
+            "End": "call"
+          }
+        }
+      ],
+      "Ends": {
+        "swap": {
+          "Pay": 100,
+          "Say": "On the next day Aris stood in the doorway of the store and said her word, not too loud. She's got her hide back."
+        },
+        "pay": {
+          "Pay": 80,
+          "Say": "Gerrit has bought the word for stop, too. He'd got as far as the next farm by then."
+        },
+        "call": {
+          "Pay": 80,
+          "Say": "The cart's across. For the way home Gerrit has decided to pull it himself, if he must."
+        }
+      }
+    },
+    {
+      "Key": "cape-town-rarest",
+      "Name": "The Rarest One Tastes of Chestnuts",
+      "Kind": "people",
+      "Map": 1993606,
+      "Landform": "the Company's garden, by the wall",
+      "Hearsay": "The Company's gardener has found a flower that nobody knows. He isn't well.",
+      "Piece": "OVR12604",
+      "Arrive": "Everything in this garden has come from over the sea. And over the sea they want what grows here. - He sniffs. - Somebody's cooking. That smells of my aunt's fire.",
+      "People": [
+        {
+          "Id": "evert",
+          "Name": "Master Evert",
+          "Title": "The Company's Gardener",
+          "Model": 3201064,
+          "Page": "evert"
+        },
+        {
+          "Id": "namies",
+          "Name": "Namies",
+          "Title": "Has Been Digging",
+          "Model": 3205012,
+          "Page": "namies"
+        }
+      ],
+      "Things": {
+        "pots": "pots"
+      },
+      "Talk": [
+        {
+          "Id": "evert",
+          "Who": "evert",
+          "Says": "One. There was one! I drew it, I measured it, I put a stick beside it so that I'd find the bulb. The box for Leiden is ready. It says on it: unique. She's roasted it.",
+          "Instead": [
+            {
+              "When": "rarest-over",
+              "Says": "I've eaten one. For the description. - He takes another. - And that one's for the drawing."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "You only looked beside the path.",
+              "To": "slope",
+              "When": "rarest-slope&!rarest-over"
+            },
+            {
+              "Text": "Send Leiden what's left. With salt.",
+              "To": "half",
+              "When": "!rarest-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "namies",
+          "Who": "namies",
+          "Says": "Somebody had put a stick beside it. I thought that was kind. One usually has to look for them. - She turns something over in the ash. - There were six more under the wall. He'd trodden on two.",
+          "Instead": [
+            {
+              "When": "rarest-over",
+              "Says": "He's asked what we call it, and he's written it down. Now he's asking about all the others. - She moves over a little. - It'll take till winter."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Where are there more of them?",
+              "To": "where",
+              "When": "!rarest-over"
+            },
+            {
+              "Text": "May I sort those for you?",
+              "To": "sort",
+              "When": "rarest-pots&!rarest-over",
+              "Else": "itch",
+              "Check": {
+                "Skills": [
+                  "SKILL_LEECHCRAFT"
+                ]
+              }
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "where",
+          "Who": "namies",
+          "Says": "On the slope behind the stream, a whole hillside. In spring one can't put a foot down. But he goes along the path, with his eyes on his book. For him everything's rare.",
+          "Do": {
+            "Learn": "rarest-slope"
+          }
+        },
+        {
+          "Id": "pots",
+          "Says": "His second-best find, in a pot by the wall. It looks just the same, only it smells a little of nothing good. Goats have been at everything here but this.",
+          "Do": {
+            "Learn": "rarest-pots"
+          }
+        },
+        {
+          "Id": "slope",
+          "Who": "evert",
+          "Says": "- He's got his hat on before you've finished. He comes back at noon, blue up to the knees. - Thousands, he says. I'll have to write a new box. - Namies puts one into his hand, hot, out of the ash. He eats it with his eyes shut, and then he asks her how it's spelt.",
+          "Do": {
+            "Learn": "rarest-over",
+            "Remember": "cape-town-rarest",
+            "Feel": [
+              {
+                "Effect": "ROAD_FED",
+                "Why": "from roasted bulbs out of the ash"
+              }
+            ],
+            "End": "slope"
+          }
+        },
+        {
+          "Id": "half",
+          "Who": "evert",
+          "Says": "- He writes on the box: unique, roasted. - It's the truth, he says, and that's what they want in Leiden. - He's put in salt, in a twist of paper.",
+          "Do": {
+            "Learn": "rarest-over",
+            "Remember": "cape-town-rarest",
+            "End": "half"
+          }
+        },
+        {
+          "Id": "sort",
+          "Who": "namies",
+          "Says": "You put the bulb from his pot to one side. The skin's too dark, and it burns on the tongue. - Yes, says Namies. That one kills a cow. - The gardener was going to name it after the governor. Then he sits down beside her, and gets out a fresh page.",
+          "Do": {
+            "Learn": "rarest-over",
+            "Remember": "cape-town-rarest",
+            "End": "sort"
+          }
+        },
+        {
+          "Id": "itch",
+          "Who": "namies",
+          "Says": "You try the wrong one, only with the tip of your tongue. - That one kills a cow, says Namies, and holds out the water jug.",
+          "Do": {
+            "Learn": "rarest-over",
+            "Remember": "cape-town-rarest",
+            "Hurt": 8,
+            "End": "itch"
+          }
+        }
+      ],
+      "Ends": {
+        "slope": {
+          "Pay": 100,
+          "Say": "Sixty bulbs are on their way to Leiden. On the box it says what Namies calls them. Below that he's written: tastes of chestnuts."
+        },
+        "half": {
+          "Pay": 80,
+          "Say": "Leiden will get the only flower in its collection that was sent done."
+        },
+        "sort": {
+          "Pay": 100,
+          "Say": "The pot now stands on the highest shelf, with a ribbon round it. Black. And Namies has a stool in the Company's garden, and is asked before anything's written down."
+        },
+        "itch": {
+          "Pay": 60,
+          "Say": "At any rate it's been tested. In Master Evert's book it says: effect on a captain, considerable."
+        }
+      }
+    },
+    {
+      "Key": "cape-town-fires",
+      "Name": "Fires on the Mountain",
+      "Kind": "fight",
+      "Twist": "hunters of runaways ask the way to one of three fires; whoever has learnt that nobody sits at the biggest one can send the musket and another man up there, and then stand in the way of two, or not fight at all",
+      "Map": 1993607,
+      "Landform": "foot of a gorge at nightfall",
+      "Hearsay": "Three fires up on the mountain tonight. And men with ropes at the bottom, who are counting them.",
+      "Piece": "OVR12601",
+      "Arrive": "People live up there who've had enough of being owned. - He's put out the lantern. - And down here are the ones who get paid by the head.",
+      "People": [
+        {
+          "Id": "hart",
+          "Name": "Corporal Hart",
+          "Title": "Paid by the Head",
+          "Model": 3205050,
+          "Page": "hart",
+          "When": "fight=off"
+        },
+        {
+          "Id": "musket",
+          "Name": "Man with a Musket",
+          "Model": 3205067,
+          "Page": "musket",
+          "When": "fight=off&hunters=all"
+        },
+        {
+          "Id": "luzia",
+          "Name": "Luzia",
+          "Title": "Sits Very Still",
+          "Model": 3203002,
+          "Page": "luzia"
+        }
+      ],
+      "Things": {
+        "fires": "fires",
+        "ropes": "ropes"
+      },
+      "Talk": [
+        {
+          "Id": "hart",
+          "Who": "hart",
+          "Says": "Seven of them, off three farms. Alive, if it can be done. You've come round the mountain. Which of those fires is the right one?",
+          "Instead": [
+            {
+              "When": "fires-sent",
+              "Says": "The boys will be a while. I'll sit here. This is the only path, and sooner or later they've all got to come down it."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "The big one. Right at the top.",
+              "To": "sent",
+              "When": "fires-empty&!fires-sent"
+            },
+            {
+              "Text": "You won't get past here.",
+              "To": "fight"
+            },
+            {
+              "Text": "Walk on.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "musket",
+          "Says": "His musket's loaded, and the match is lit. - Such a big fire, he says. They must be feeling very safe."
+        },
+        {
+          "Id": "luzia",
+          "Who": "luzia",
+          "Says": "- You nearly trod on her. She's sitting between two rocks, and her voice is no more than breath. - Is he counting the fires? Good. I've been carrying wood since noon.",
+          "Instead": [
+            {
+              "When": "fight=won",
+              "Says": "I heard them running. That's a good sound, when it's going the other way."
+            },
+            {
+              "When": "fires-sent",
+              "Says": "Two gone, and up there the path's worse. - She listens. - And that one's guarding the only path he knows. We haven't used it since the winter."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Who's sitting at the big one?",
+              "To": "empty",
+              "When": "!fires-sent&fight=off"
+            },
+            {
+              "Text": "Then let him guard it.",
+              "To": "sat",
+              "When": "fires-sent&fight=off"
+            },
+            {
+              "Text": "I'll say nothing.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "empty",
+          "Who": "luzia",
+          "Says": "Nobody. There's never anybody there. That's why it's the big one. Two hours up, and then a pot, with nothing in it. Last time they took the pot along.",
+          "Do": {
+            "Learn": "fires-empty"
+          }
+        },
+        {
+          "Id": "fires",
+          "Says": "Three fires on the black mountain. Now and then somebody passes in front of the two small ones. Nobody ever passes in front of the big one, right at the top."
+        },
+        {
+          "Id": "ropes",
+          "Says": "Seven ropes, cut to the same length, each with the noose already tied. Somebody has sewn leather round them, so that the goods won't be damaged."
+        },
+        {
+          "Id": "sent",
+          "Who": "hart",
+          "Says": "- He slaps you on the shoulder. - The musket and Bol, up with you! And quietly! - You hear them for a long time, being quiet. The corporal sits down with his ropes across his knees.",
+          "Do": {
+            "Learn": "fires-sent",
+            "Set": {
+              "hunters": "two"
+            }
+          },
+          "Answers": [
+            {
+              "Text": "Now it's only you and one more.",
+              "To": "fight"
+            },
+            {
+              "Text": "I wish you a good night.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Who": "hart",
+          "Says": "- He gets up, and he isn't friendly any more. - Whoever stands in the way of the Company's property, he says, will be entered with it.",
+          "Do": {
+            "Fight": "hunters"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "luzia",
+          "Says": "- She's collected the ropes, all seven, and she's cut each of them through, twice. Then she whistles, and up on the mountain a small fire goes out, and another. - We're moving on tonight, she says. They know the place now. But they'll have to count us first.",
+          "Do": {
+            "Learn": "fires-over",
+            "Remember": "cape-town-fires",
+            "End": "won"
+          }
+        },
+        {
+          "Id": "sat",
+          "Who": "luzia",
+          "Says": "- He'll sit there till morning, she whispers. We'll be behind the second ridge by then. - You don't hear a single step from her. Behind you the corporal is humming, so that he won't fall asleep.",
+          "Do": {
+            "Learn": "fires-over",
+            "Remember": "cape-town-fires",
+            "End": "sat"
+          }
+        }
+      ],
+      "Fights": {
+        "hunters": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Corporal Hart",
+              "Kin": "Thief",
+              "Model": 3205050,
+              "Place": "hart",
+              "Hp": 110
+            },
+            {
+              "Name": "Man with a Rope",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Musketeer from the Fort",
+              "Kin": "Tomb Raider Musketeer",
+              "Model": 3205067,
+              "Place": "musket",
+              "Shoots": true,
+              "Unless": "fires-sent"
+            },
+            {
+              "Name": "Bol",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe2",
+              "Level": -1,
+              "Unless": "fires-sent"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Man with a Rope",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Man with a Rope",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe4",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "won": {
+          "Pay": 100,
+          "Say": "By morning there's nothing on the mountain but three black spots. One of them has a pot on it. It's been put there quite openly."
+        },
+        "sat": {
+          "Pay": 100,
+          "Say": "The corporal guarded the path all night, and nobody came down it. He's reported that as a success. Seven people think so, too."
+        }
+      }
+    },
+    {
+      "Key": "cape-town-tablecloth",
+      "Name": "Inside the Tablecloth",
+      "Kind": "fight",
+      "Twist": "robbers have lost each other in the cloud and call out; whoever has found the rock wall that throws a voice back can shout at it, and two of them follow the echo",
+      "Map": 1993608,
+      "Landform": "flat top of the mountain, in the cloud",
+      "Hearsay": "Up over the mountain. When the cloth's laid up there, one can hear people and not see them.",
+      "Piece": "OVR12602",
+      "Arrive": "The cloud comes over the edge, and then it's lying there like a cloth on a table. - He's holding on to your sleeve. - Don't walk. In here one only stands or falls.",
+      "People": [
+        {
+          "Id": "harmen",
+          "Name": "Man in the Cloud",
+          "Model": 3205068,
+          "Page": "harmen",
+          "When": "fight=off"
+        }
+      ],
+      "Things": {
+        "wall": "wall",
+        "edge": "edge",
+        "cairn": "cairn"
+      },
+      "Talk": [
+        {
+          "Id": "harmen",
+          "Who": "harmen",
+          "Says": "Is that somebody? Thank God! There are five of us, and since yesterday we've been trying to rob people here. We can't find any. We can't find each other either! Stay where you are, and I'll have them all here in a minute!",
+          "Instead": [
+            {
+              "When": "cloud-echo",
+              "Says": "They're answering! But they're getting quieter. Why are they getting quieter?"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Follow the heaps of stones down. Then you'll live.",
+              "To": "down",
+              "When": "cloud-cairn"
+            },
+            {
+              "Text": "Your purse, then. I've found you first.",
+              "To": "fight"
+            },
+            {
+              "Text": "You're still looking. So am I.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "wall",
+          "Says": "A wall of rock, wet and grey. You clear your throat, and somebody clears his throat on the other side of the mountain.",
+          "Instead": [
+            {
+              "When": "cloud-echo",
+              "Says": "The wall's still talking to itself, very quietly."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Shout: Over here!",
+              "To": "echo",
+              "When": "!cloud-echo&fight=off"
+            },
+            {
+              "Text": "Say nothing.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "echo",
+          "Says": "Over here, you shout, and over here, says the mountain, a long way off. - Coming! calls somebody. - Coming! calls another. You hear their boots go past you, five steps away, and on into the white. They're thanking the mountain.",
+          "Do": {
+            "Learn": "cloud-echo"
+          }
+        },
+        {
+          "Id": "edge",
+          "Says": "The ground stops. There's no fence and no warning, only a smell of the sea, from very far down. You take one step back, and then two more."
+        },
+        {
+          "Id": "cairn",
+          "Says": "A heap of stones as high as your knee, and ten steps on there's another. Whoever built them knew the cloud. They lead to the gorge, and down.",
+          "Do": {
+            "Learn": "cloud-cairn"
+          }
+        },
+        {
+          "Id": "down",
+          "Who": "harmen",
+          "Says": "- He puts his hand on the first heap as one takes hold of a banister. - From stone to stone, he calls into the cloud, and pass it on! - They go by, one after the other, each with a hand on the next man's belt. The third one says good evening to you.",
+          "Do": {
+            "Learn": "cloud-over",
+            "Remember": "cape-town-cloud",
+            "End": "down"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "harmen",
+          "Says": "Here! he yells. Here's one! Here! - And now the white has got boots, on all sides.",
+          "Do": {
+            "Fight": "lost"
+          }
+        },
+        {
+          "Id": "won",
+          "Says": "The cloth's being taken off. It slides over the edge, without a sound, and all at once there's a town down there, and a bay, and ships like crumbs. The place where they'd been lying in wait is twenty steps from the path. One could have waved to it.",
+          "Do": {
+            "Learn": "cloud-over",
+            "Remember": "cape-town-cloud",
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "lost": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Man in the Cloud",
+              "Kin": "Thief",
+              "Model": 3205068,
+              "Place": "harmen",
+              "Hp": 110
+            },
+            {
+              "Name": "Voice on the Left",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Voice on the Right",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe2",
+              "Level": -1,
+              "Hp": 85,
+              "Unless": "cloud-echo"
+            },
+            {
+              "Name": "Voice from Behind",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe3",
+              "Level": -1,
+              "Hp": 85,
+              "Unless": "cloud-echo"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Voice from Somewhere",
+              "Kin": "Thief",
+              "Model": 3205069,
+              "Place": "foe4",
+              "Level": -1
+            },
+            {
+              "Name": "Voice from Somewhere",
+              "Kin": "Thief",
+              "Model": 3205066,
+              "Place": "foe5",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "won": {
+          "Pay": 100,
+          "Say": "From below, the mountain looks as it always does. Somebody has laid the table, and taken it off again."
+        },
+        "down": {
+          "Pay": 80,
+          "Say": "They got down, all five. At the bottom they thanked the stones, and then they noticed they hadn't robbed anybody. By then you were gone."
+        }
+      }
+    },
+    {
+      "Key": "cape-town-melons",
+      "Name": "Melons Going Uphill",
+      "Kind": "fight",
+      "Twist": "baboons pass melons over a wall and up a slope from hand to hand; the one that keeps watch gets none, and whoever gives him a melon fights without his warning against two fewer; whoever lets himself be seen makes him cry, and all of them go without a fight",
+      "Map": 1993609,
+      "Landform": "garden wall below a rocky slope",
+      "Hearsay": "The melons on the last farm are going up the mountain. By themselves, it's said.",
+      "Piece": "OVR12604",
+      "Arrive": "They've done that for as long as there've been gardens. One's in the field, one's on the wall, the rest stand up the slope. - He whistles through his teeth. - Look how they hand them on. Sailors drop more.",
+      "People": [
+        {
+          "Id": "neel",
+          "Name": "Neel",
+          "Title": "Melon Farmer",
+          "Model": 3201076,
+          "Page": "neel"
+        },
+        {
+          "Id": "watch",
+          "Name": "The One on the Wall",
+          "Model": 4998905,
+          "Page": "watch",
+          "When": "fight=off&lookout=there&troop=there"
+        },
+        {
+          "Id": "line",
+          "Name": "One in the Line",
+          "Model": 4998905,
+          "Page": "line",
+          "When": "fight=off&troop=there"
+        },
+        {
+          "Id": "line2",
+          "Name": "Next in the Line",
+          "Model": 4998905,
+          "Page": "line",
+          "When": "fight=off&troop=there"
+        }
+      ],
+      "Things": {
+        "melons": "melons"
+      },
+      "Talk": [
+        {
+          "Id": "neel",
+          "Who": "neel",
+          "Says": "I put up a scarecrow. They passed it up the hill as well. - She points at the wall. - That one up there's the worst. He never takes anything. He only looks. The moment he barks, they're gone, and so's my morning.",
+          "Instead": [
+            {
+              "When": "melons-over",
+              "Says": "Eleven left. - She pats one as if it were a horse. - I'm going to sleep out here tonight. With them."
+            }
+          ]
+        },
+        {
+          "Id": "watch",
+          "Says": "He's sitting on the wall, with his back to the melons. That must be hard, because he can smell them. All the others have sticky fingers. His are clean, and he keeps looking at them."
+        },
+        {
+          "Id": "melons",
+          "Says": "The best one's lying ready at the foot of the wall. It's been chosen well: heavy, yellow, and it sounds hollow when one knocks.",
+          "Instead": [
+            {
+              "When": "melons-fed",
+              "Says": "There's a wet place where the best one was."
+            },
+            {
+              "When": "melons-over",
+              "Says": "What's left is lying in its rows, and looks relieved."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Give it to the one on the wall.",
+              "To": "fed",
+              "When": "!melons-fed&fight=off"
+            },
+            {
+              "Text": "Leave it there.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "fed",
+          "Says": "He looks at the melon. He looks at you. He looks at the slope. Then he puts both arms round it, and climbs down behind the wall with it, where nobody can see him. For the first time today nobody's keeping watch.",
+          "Do": {
+            "Learn": "melons-fed",
+            "Set": {
+              "lookout": "gone"
+            }
+          }
+        },
+        {
+          "Id": "line",
+          "Says": "Five baboons, from the wall to the rocks, each as far from the next as a melon flies. They catch with both hands. The one at the top puts them down in a row.",
+          "Answers": [
+            {
+              "Text": "Go in between, and take the melons back.",
+              "To": "fight",
+              "When": "!melons-over"
+            },
+            {
+              "Text": "Walk up slowly, where he can see you.",
+              "To": "cry",
+              "When": "!melons-fed&!melons-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "cry",
+          "Says": "You take three steps, and he barks. It goes through the valley like a door. All at once they've got other things to do, and everybody lets go of what he's holding. The melons come down the slope, one after another, and jump the wall. Neel stands below with her apron held out.",
+          "Do": {
+            "Learn": "melons-over",
+            "Remember": "cape-town-melons",
+            "End": "cry",
+            "Set": {
+              "troop": "gone"
+            }
+          }
+        },
+        {
+          "Id": "fight",
+          "Says": "You reach into the line, and catch one. It goes very quiet. The one who was waiting for it looks at his empty hands, and then at you.",
+          "Do": {
+            "Fight": "line"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "neel",
+          "Says": "- The slope's empty. Somewhere up in the rocks somebody's scolding somebody else. - That's what he gets now, says Neel, for not barking. - She looks at the wall for a while. Then she puts a slice on it. - It's not for him, she says. It's just lying there.",
+          "Do": {
+            "Learn": "melons-over",
+            "Remember": "cape-town-melons",
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "line": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "The One in the Middle",
+              "Model": 4998905,
+              "Place": "foe1",
+              "Hp": 110
+            },
+            {
+              "Name": "Baboon with a Melon",
+              "Model": 4998905,
+              "Place": "foe2",
+              "Level": -1
+            },
+            {
+              "Name": "Baboon without a Melon",
+              "Model": 4998905,
+              "Place": "foe3",
+              "Level": -1,
+              "Hp": 85,
+              "Unless": "melons-fed"
+            },
+            {
+              "Name": "The One on the Wall",
+              "Model": 4998905,
+              "Place": "watch",
+              "Level": -1,
+              "Hp": 85,
+              "Unless": "melons-fed"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Baboon with a Melon",
+              "Model": 4998905,
+              "Place": "foe4",
+              "Level": -1
+            },
+            {
+              "Name": "Baboon without a Melon",
+              "Model": 4998905,
+              "Place": "foe5",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "won": {
+          "Pay": 100,
+          "Say": "The row at the top of the slope was longer than anybody had thought. There were cabbages in it, a hat and the scarecrow. He was sitting at the end, and he'd been given a melon."
+        },
+        "cry": {
+          "Pay": 80,
+          "Say": "Most of them are back, and a few have arrived in slices. The one on the wall has done his duty. You could see that somebody up there was patting him on the back."
+        }
+      }
+    },
+    {
+      "Key": "cape-town-whale",
+      "Name": "The Whale's Guests",
+      "Kind": "fight",
+      "Map": 1993610,
+      "Landform": "beach at sundown",
+      "Hearsay": "A whale's come ashore. By now everybody who has a nose knows it.",
+      "Piece": "OVR12606",
+      "Arrive": "Meat for three villages, and it came by itself. My aunt buries her share in the sand. It keeps for weeks there. - He's tied a cloth over his nose. - One needs to want it.",
+      "People": [
+        {
+          "Id": "floris",
+          "Name": "Floris",
+          "Title": "Trumpeter, on Top",
+          "Model": 3201099,
+          "Page": "floris"
+        },
+        {
+          "Id": "khaas",
+          "Name": "Khaas",
+          "Title": "Has Buried Her Share",
+          "Model": 3205012,
+          "Page": "khaas"
+        }
+      ],
+      "Things": {
+        "whale": "whale",
+        "sand": "sand"
+      },
+      "Talk": [
+        {
+          "Id": "floris",
+          "Who": "floris",
+          "Says": "The governor's lady thought it would be nice if somebody stood on it and played. So I climbed up, and I played. Then the wind turned, and they all went home. Nobody's said that I may stop.",
+          "Instead": [
+            {
+              "When": "whale-over",
+              "Says": "I've played the retreat. That's allowed without orders. - He looks down. - Which side did I come up on?"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Play something loud. They don't like it.",
+              "To": "fight",
+              "When": "whale-tracks&!whale-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "khaas",
+          "Who": "khaas",
+          "Says": "Nine strips, as thick as my arm, and each has its own place. That's the winter. - She's got a digging stick, and she isn't digging. - The jackals think so, too. They've been sitting up there since the sun went down.",
+          "Instead": [
+            {
+              "When": "whale-over",
+              "Says": "Nine. - She's smoothed the sand over them, and put her mat on top. - I sleep well on a full cupboard."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Then we'll wait for them here.",
+              "To": "fight",
+              "When": "!whale-over"
+            },
+            {
+              "Text": "I'd only be in your way.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "whale",
+          "Says": "It's as long as a barn, and grey. Long strips have been cut out of its side, one beside the other, like peat. There's a smell that one doesn't so much smell as lean against."
+        },
+        {
+          "Id": "sand",
+          "Says": "Nine low mounds, patted smooth, each with a shell on it. Small paws have been round every one of them. They stopped at the ninth. That's where the thickest strip is.",
+          "Do": {
+            "Learn": "whale-tracks"
+          }
+        },
+        {
+          "Id": "fight",
+          "Says": "The trumpet begins, up in the dark. The jackals don't mind it at all. They seem to take it for the bell for supper.",
+          "Do": {
+            "Fight": "jackals"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "khaas",
+          "Says": "- She sticks the digging stick into the ground, counts shells, and pulls up the first strip. - This one's for tonight, she says. Sit down on that side. The wind's kinder there. - Floris asks from above whether there's a little for him, too. - If he stops, says Khaas.",
+          "Do": {
+            "Learn": "whale-over",
+            "Remember": "cape-town-whale",
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "jackals": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "The Old Jackal",
+              "Model": 3300058,
+              "Place": "foe1",
+              "Hp": 115
+            },
+            {
+              "Name": "Hungry Jackal",
+              "Model": 3300058,
+              "Place": "foe2",
+              "Level": -2,
+              "Hp": 80
+            },
+            {
+              "Name": "Hungry Jackal",
+              "Model": 3300058,
+              "Place": "foe3",
+              "Level": -2,
+              "Hp": 80
+            },
+            {
+              "Name": "Hungry Jackal",
+              "Model": 3300058,
+              "Place": "foe4",
+              "Level": -2,
+              "Hp": 80
+            }
+          ],
+          "More": [
+            {
+              "Name": "Hungry Jackal",
+              "Model": 3300058,
+              "Place": "foe5",
+              "Level": -1
+            },
+            {
+              "Name": "Hungry Jackal",
+              "Model": 3300058,
+              "Place": "foe6",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "won": {
+          "Pay": 100,
+          "Say": "It tastes better than it smells, and it could hardly do otherwise. In the town they'll know for three days where you've been. Nobody will have to ask."
+        }
+      }
+    },
+    {
+      "Key": "cape-town-ostrich",
+      "Name": "One Ostrich Has Knees",
+      "Kind": "riddle",
+      "Map": 1993611,
+      "Landform": "dry plain with a few bushes",
+      "Hearsay": "Ostriches out on the plain. Somebody's sitting behind a bush there, with a meal, and doesn't know for which of them.",
+      "Piece": "OVR12606",
+      "Arrive": "One hangs a skin over one's shoulders, and takes a stick for the neck. Then they let one come quite close. - My uncle was so good at it that one of them brought him a stone to swallow.",
+      "People": [
+        {
+          "Id": "tara",
+          "Name": "Tara",
+          "Title": "Brings the Food",
+          "Model": 3203004,
+          "Page": "tara"
+        },
+        {
+          "Id": "first",
+          "Name": "Ostrich",
+          "Model": 3324067,
+          "Page": "first"
+        },
+        {
+          "Id": "second",
+          "Name": "Ostrich",
+          "Model": 3324068,
+          "Page": "second"
+        },
+        {
+          "Id": "third",
+          "Name": "Ostrich",
+          "Model": 3324067,
+          "Page": "third"
+        }
+      ],
+      "Things": {
+        "tracks": "tracks"
+      },
+      "Talk": [
+        {
+          "Id": "tara",
+          "Who": "tara",
+          "Says": "One of those is my husband. He's been out there since before the sun, and he's had nothing. If I call, the birds are off, and so's his whole morning. If I take it to the wrong one, that one eats the bag as well.",
+          "Instead": [
+            {
+              "When": "ostrich-over",
+              "Says": "He'll be home by dark. - She's folding up her mat. - Last week I greeted one, and it wasn't him. It was very polite."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "How does he do it?",
+              "To": "how",
+              "When": "!ostrich-over"
+            },
+            {
+              "Text": "I'll take it to him.",
+              "To": "which",
+              "When": "!ostrich-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "how",
+          "Who": "tara",
+          "Says": "The skin over his back, feathers and all, and the neck on a stick. He's good with the neck. He can pick with it, and look offended. With the legs there's nothing one can do. A leg goes the way it goes."
+        },
+        {
+          "Id": "first",
+          "Says": "It's picking at the ground, and swallowing pebbles, one after another. You can see each of them go down the long neck."
+        },
+        {
+          "Id": "third",
+          "Says": "It picks, and lifts its head, and looks offended. It's really very good. It takes a step, and the knee bends forwards, like yours."
+        },
+        {
+          "Id": "second",
+          "Says": "It's asleep on its feet, with its neck in a loop. When a fly settles on its beak it shuts one eye. Only the one."
+        },
+        {
+          "Id": "tracks",
+          "Says": "Tracks in the dust, all from this morning. Two toes. Two toes. And here five, all in a row, and they lead past the yellow flowers.",
+          "Do": {
+            "Learn": "ostrich-toes"
+          }
+        },
+        {
+          "Id": "which",
+          "Says": "You've got the bag, and you walk slowly, as if you'd only come to look at the weather. Three heads come up. In front of which do you put it down?",
+          "Answers": [
+            {
+              "Text": "The one that swallows stones.",
+              "To": "wrong"
+            },
+            {
+              "Text": "The one that looks offended.",
+              "To": "right"
+            },
+            {
+              "Text": "The one that's asleep.",
+              "To": "wrong"
+            },
+            {
+              "Text": "In the middle. He'll come and get it.",
+              "To": "middle"
+            }
+          ]
+        },
+        {
+          "Id": "right",
+          "Says": "You put the bag down, and go on, and look at the weather. The ostrich looks offended. Then it sits down on top of the bag, as if there were an egg in it. From under the feathers, very quietly: Is there salt with it?",
+          "Do": {
+            "Learn": "ostrich-over",
+            "Remember": "cape-town-ostrich",
+            "Feel": [
+              {
+                "Effect": "ROAD_CLEAR",
+                "Why": "from having looked closely"
+              }
+            ],
+            "End": "right"
+          }
+        },
+        {
+          "Id": "wrong",
+          "Says": "You put the bag down. The ostrich looks at it, and at you, and swallows it, string and all. Then it kicks, because there's no second one. A little way off another ostrich has put a wing over its face.",
+          "Do": {
+            "Learn": "ostrich-over",
+            "Remember": "cape-town-ostrich",
+            "Hurt": 6,
+            "Feel": [
+              {
+                "Effect": "ROAD_BRUISED",
+                "Why": "from the leg of an ostrich"
+              }
+            ],
+            "End": "wrong"
+          }
+        },
+        {
+          "Id": "middle",
+          "Says": "All three come, and inspect the bag from all sides. Two peck at it. The third undoes the knot. The others step back, and look at that one with great respect.",
+          "Do": {
+            "Learn": "ostrich-over",
+            "Remember": "cape-town-ostrich",
+            "End": "middle"
+          }
+        }
+      ],
+      "Ends": {
+        "right": {
+          "Pay": 100,
+          "Say": "By noon he'd got so close to the herd that one of them made room for him. Tara got the bag back in the evening, with four feathers in it."
+        },
+        "wrong": {
+          "Pay": 60,
+          "Say": "The birds ran as far as the next hill, and one ran after them, on five toes. He'll be late for supper. It'll have to be a big one."
+        },
+        "middle": {
+          "Pay": 80,
+          "Say": "He got about half of it. He says one should take that as praise."
+        }
+      }
+    },
+    {
+      "Key": "cape-town-wine",
+      "Name": "The Governor's Own Wine",
+      "Kind": "rest",
+      "Map": 1993612,
+      "Landform": "vineyard on a hillside, towards evening",
+      "Hearsay": "The governor has made wine. Everybody's been invited, and nobody wants to be the first.",
+      "Piece": "OVR12604",
+      "Arrive": "Seven years they've dug here, watered, and chased the birds away. Today they've drawn the first cup. - He looks at the faces round the table. - It's been standing there for quite a while.",
+      "People": [
+        {
+          "Id": "adriaan",
+          "Name": "Adriaan",
+          "Title": "Vine Dresser",
+          "Model": 3201054,
+          "Page": "adriaan"
+        },
+        {
+          "Id": "lucia",
+          "Name": "Lucia",
+          "Title": "Trod It",
+          "Model": 3203004,
+          "Page": "lucia"
+        },
+        {
+          "Id": "surgeon",
+          "Name": "Master Pauw",
+          "Title": "Surgeon",
+          "Model": 3201036,
+          "Page": "surgeon"
+        }
+      ],
+      "Things": {
+        "cup": "cup"
+      },
+      "Talk": [
+        {
+          "Id": "adriaan",
+          "Who": "adriaan",
+          "Says": "He's coming back up in a moment, and then he'll want to hear something. I've tasted it. I'm not saying anything. I've been looking forward to it for seven years.",
+          "Instead": [
+            {
+              "When": "wine-over",
+              "Says": "Next year it'll be better. - It's the first time today that he's looked at the vines and not at the cup."
+            }
+          ]
+        },
+        {
+          "Id": "surgeon",
+          "Who": "surgeon",
+          "Says": "As a medicine it's excellent. It pulls everything together: gums, stomach, face. I've written that down for him. He asked me whether one could also drink it.",
+          "Instead": [
+            {
+              "When": "wine-over",
+              "Says": "I'll take a barrel for the sick. Nobody will pretend to be ill any more."
+            }
+          ]
+        },
+        {
+          "Id": "lucia",
+          "Who": "lucia",
+          "Says": "I carried them up the hill, and I carried them down, and I trod them. They fetched me from Angola to do that. - She's standing a little way off, and there's no cup in front of her. - Nobody's asked me how it is.",
+          "Instead": [
+            {
+              "When": "wine-over",
+              "Says": "One year more on the hill, or two. That's what it needs. - She looks down at the harbour. - I need something else. But he did listen, for once."
+            }
+          ]
+        },
+        {
+          "Id": "cup",
+          "Says": "It's clear, it's golden, and it's got the evening sun in it. Everybody's watching your hand.",
+          "Instead": [
+            {
+              "When": "wine-over",
+              "Says": "The cup's empty. Somebody's put a vine leaf into it."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Give the first cup to Lucia.",
+              "To": "first",
+              "When": "!wine-over"
+            },
+            {
+              "Text": "Drink it, and say what's true.",
+              "To": "true",
+              "When": "!wine-over"
+            },
+            {
+              "Text": "Drink it, and look out over the bay.",
+              "To": "look",
+              "When": "!wine-over"
+            },
+            {
+              "Text": "I'll have a look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "first",
+          "Who": "lucia",
+          "Says": "- It gets quiet. She takes it with both hands, and drinks, and takes her time. - Sour, she says. The sun came too late to the lower rows. I said so in February. - Behind you the governor has come up the path. Nobody breathes. - Which rows? he asks. And she shows him, one after another, and he walks along behind her.",
+          "Do": {
+            "Learn": "wine-over",
+            "Remember": "cape-town-wine",
+            "Heal": 30,
+            "Feel": [
+              {
+                "Effect": "ROAD_RESTED",
+                "Why": "from an evening among the vines"
+              }
+            ],
+            "End": "first"
+          }
+        },
+        {
+          "Id": "true",
+          "Says": "It's like biting into a fence. - It's from here, you say, when you can speak again. There's nothing else in the world that tastes like it. - The governor has come up the path. He thinks about that. Then he drinks, and has to hold on to the table, and he laughs. They all let go of their breath.",
+          "Do": {
+            "Learn": "wine-over",
+            "Remember": "cape-town-wine",
+            "Heal": 30,
+            "Feel": [
+              {
+                "Effect": "ROAD_RESTED",
+                "Why": "from an evening among the vines"
+              }
+            ],
+            "End": "true"
+          }
+        },
+        {
+          "Id": "look",
+          "Says": "You drink, and look out over the bay, until your face belongs to you again. - He was so moved, says the surgeon to the governor, that he couldn't speak.",
+          "Do": {
+            "Learn": "wine-over",
+            "Remember": "cape-town-wine",
+            "Heal": 30,
+            "End": "look"
+          }
+        }
+      ],
+      "Ends": {
+        "first": {
+          "Pay": 100,
+          "Say": "It's in the governor's book tonight: wine was pressed, God be praised. There's nothing in it about who pressed it. But the lower rows are coming out, and everybody at the table knows who said so."
+        },
+        "true": {
+          "Pay": 100,
+          "Say": "The second cup's better than the first. The surgeon says that isn't the wine, it's the patient."
+        },
+        "look": {
+          "Pay": 80,
+          "Say": "You sat there till the lights went on in the harbour. A bottle has been put in with your things, as an honour."
+        }
+      }
+    },
+    {
+      "Key": "cape-town-sergeant",
+      "Name": "The Deserter Sergeant",
+      "Kind": "last",
+      "Twist": "his men have run away from the Company and are still being drilled; he's never once said the word dismissed, and whoever has learnt that and says it in the right tone sends two of them home before the fight",
+      "Map": 1993621,
+      "Landform": "hidden camp with a drill ground, high in the hills",
+      "Hearsay": "",
+      "Piece": "OVR12601",
+      "Arrive": "They ran away from the Company, because of the drill and the pay. - From behind the rocks comes a voice: left, right, left. - Now they've only lost the pay.",
+      "People": [
+        {
+          "Id": "sergeant",
+          "Name": "The Deserter Sergeant",
+          "Model": 3205070,
+          "Page": "sergeant",
+          "When": "fight=off"
+        },
+        {
+          "Id": "hannes",
+          "Name": "Hannes",
+          "Title": "Drummer, Two Years Now",
+          "Model": 3201055,
+          "Page": "hannes"
+        },
+        {
+          "Id": "rank1",
+          "Name": "Man in the Front Rank",
+          "Model": 3205049,
+          "Page": "rank1",
+          "When": "fight=off&ranks=there"
+        },
+        {
+          "Id": "rank2",
+          "Name": "Man in the Front Rank",
+          "Model": 3205048,
+          "Page": "rank2",
+          "When": "fight=off&ranks=there"
+        }
+      ],
+      "Things": {
+        "board": "board",
+        "muskets": "muskets"
+      },
+      "Talk": [
+        {
+          "Id": "sergeant",
+          "Who": "sergeant",
+          "Says": "Stand up straight! We left the Company, and we did it in step. What's lying on that wagon road is ours, what's in your bags is ours, and that button's undone.",
+          "Answers": [
+            {
+              "Text": "Company! Dismissed!",
+              "To": "dismissed",
+              "When": "sergeant-word&!sergeant-dismissed",
+              "Else": "tone",
+              "Check": {
+                "Skills": [
+                  "SKILL_SPEECHCRAFT"
+                ],
+                "Hard": "easy"
+              }
+            },
+            {
+              "Text": "The road belongs to everybody.",
+              "To": "fight"
+            },
+            {
+              "Text": "I'll just do up that button.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "hannes",
+          "Who": "hannes",
+          "Says": "We wanted to go home. He said, in good order. That was two years ago. - He's drumming with two fingers, on his knee. - He's never once said dismissed. We don't know how one stops.",
+          "Do": {
+            "Learn": "sergeant-word"
+          },
+          "Instead": [
+            {
+              "When": "sergeant-over",
+              "Says": "I've put the drum down. - He holds up his hands and looks at them. - They're still going."
+            }
+          ]
+        },
+        {
+          "Id": "rank1",
+          "Says": "He's looking straight ahead. Only his lips are moving. - What day is it? he asks."
+        },
+        {
+          "Id": "rank2",
+          "Says": "Three buttons, polished till they're thin. He's got no shirt under the coat. - We've never lost a man, he says. Nobody's been allowed to go."
+        },
+        {
+          "Id": "board",
+          "Says": "The day's orders, in chalk. Drill till noon. Drill till evening. At the bottom there's a line for free time, and the chalk there is two years old."
+        },
+        {
+          "Id": "muskets",
+          "Says": "Six muskets in a stand, all in a row, oiled and loaded. When he calls out, they'll fire along the white stones there, always in the same lines. He's drilled it into them so well that a child could stay out of the way."
+        },
+        {
+          "Id": "dismissed",
+          "Who": "sergeant",
+          "Says": "- Dismissed, you say, from the belly, as he does it. Two men breathe out. They put their muskets down, quite gently, and take off their coats, and go. One of them turns round once more, and salutes a tree. - I didn't give that order! yells the sergeant. - No, says Hannes. You never did.",
+          "Do": {
+            "Learn": "sergeant-dismissed",
+            "Set": {
+              "ranks": "gone"
+            }
+          },
+          "Answers": [
+            {
+              "Text": "Now you.",
+              "To": "fight"
+            }
+          ]
+        },
+        {
+          "Id": "tone",
+          "Who": "sergeant",
+          "Says": "- You say it. But it comes out as a question. - Was that an order? asks the front rank. - That was a visitor, says the sergeant, and he almost smiles. Make ready!",
+          "Answers": [
+            {
+              "Text": "Then the other way.",
+              "To": "fight"
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Who": "sergeant",
+          "Says": "Fall in! Make ready! And if anybody dies, he dies in line!",
+          "Do": {
+            "Fight": "sergeant"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "hannes",
+          "Says": "- He goes from one to the next, and says it to each of them, quietly, by his name. Dismissed. Dismissed. When he comes to the sergeant he stands to attention first. Then he says it to him, too. - Somebody ought to have, he says.",
+          "Do": {
+            "Learn": "sergeant-over",
+            "Remember": "cape-town-sergeant",
+            "End": "treasure"
+          }
+        }
+      ],
+      "Fights": {
+        "sergeant": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "line1",
+              "line2",
+              "line3",
+              "line4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "Present! Out of the white stones!",
+            "Says": "The sergeant has lifted his arm. He always does it before he calls."
+          },
+          "Foes": [
+            {
+              "Name": "The Deserter Sergeant",
+              "Kin": "Thief",
+              "Model": 3205070,
+              "Place": "sergeant",
+              "Boss": true
+            },
+            {
+              "Name": "Man in the Front Rank",
+              "Kin": "Thief",
+              "Model": 3205049,
+              "Place": "rank1",
+              "Level": -1,
+              "Hp": 80,
+              "Unless": "sergeant-dismissed"
+            },
+            {
+              "Name": "Man in the Front Rank",
+              "Kin": "Thief",
+              "Model": 3205048,
+              "Place": "rank2",
+              "Level": -1,
+              "Hp": 80,
+              "Unless": "sergeant-dismissed"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Man in the Second Rank",
+              "Kin": "Thief",
+              "Model": 3205049,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Man in the Second Rank",
+              "Kin": "Thief",
+              "Model": 3205048,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "The chest of the company is under the flag. It's all been entered, every spoon, and beside each man's name stands his share. Nobody ever got it, because first there was drill. Hannes pays it out, and yours as well. You need to sign for it."
+        }
+      }
+    },
+    {
+      "Key": "cape-town-rhino",
+      "Name": "The Rhino and the Coach",
+      "Kind": "last",
+      "Twist": "a red cloak is hanging out of the overturned coach, and it is what the rhinoceros keeps coming back for; whoever takes it down first meets an animal that has already begun to calm down",
+      "Map": 1993622,
+      "Landform": "dry plain with a coach on its side",
+      "Hearsay": "",
+      "Piece": "OVR12602",
+      "Arrive": "A coach, eight carts and three hundred oxen went by here, to find a mountain of copper. - He looks at the coach. It's lying on its side. - They've met something that wasn't on the map.",
+      "People": [
+        {
+          "Id": "rhino",
+          "Name": "The Rhino",
+          "Model": 3205095,
+          "Page": "rhino",
+          "When": "fight=off"
+        },
+        {
+          "Id": "hilmar",
+          "Name": "Hilmar",
+          "Title": "Clerk, under the Coach",
+          "Model": 3201036,
+          "Page": "hilmar"
+        },
+        {
+          "Id": "jurriaan",
+          "Name": "Jurriaan",
+          "Title": "Coachman, on the Rock",
+          "Model": 3201057,
+          "Page": "jurriaan"
+        }
+      ],
+      "Things": {
+        "coach": "coach",
+        "cloak": "cloak",
+        "tracks": "tracks"
+      },
+      "Talk": [
+        {
+          "Id": "rhino",
+          "Says": "It's standing there, and breathing. It's got small eyes, and they're turned to the coach. You're not in front of it, so you don't exist yet.",
+          "Answers": [
+            {
+              "Text": "Step in front of it.",
+              "To": "fight"
+            },
+            {
+              "Text": "Go on not existing.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "hilmar",
+          "Who": "hilmar",
+          "Says": "His Honour's dictating. - He's lying on his stomach, and writing on the axle. - The company paused at noon, to admire the country. I've asked what I should write for the evening. We're still pausing.",
+          "Instead": [
+            {
+              "When": "rhino-over",
+              "Says": "I've crossed out paused. Now it says that His Honour got down from the coach. That's true. He did get down."
+            }
+          ]
+        },
+        {
+          "Id": "jurriaan",
+          "Who": "jurriaan",
+          "Says": "It only sees what's straight ahead. If it comes, wait, and wait, and at eight paces take one step to the side. It can't turn. I knew that. The horses didn't.",
+          "Do": {
+            "Learn": "rhino-paces"
+          },
+          "Instead": [
+            {
+              "When": "rhino-over",
+              "Says": "I'm coming down. - He doesn't move. - In a moment."
+            }
+          ]
+        },
+        {
+          "Id": "coach",
+          "Says": "Black lacquer, gold edges, and a hole in the door as big as a hat. - Is it still there? asks a voice inside. - Yes, says the clerk. - Then write that I'm considering the matter."
+        },
+        {
+          "Id": "cloak",
+          "Says": "His Honour's cloak is hanging out of the window, six yards of red. Whenever the wind lifts it, the animal lifts its head as well.",
+          "Instead": [
+            {
+              "When": "rhino-cloak",
+              "Says": "There's only a hook left. The cloak's lying under the coach, with the clerk on top of it."
+            },
+            {
+              "When": "rhino-over",
+              "Says": "The cloak's spread out on the rock. It's got a hole in it, exactly in the middle."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Pull it in, very slowly.",
+              "To": "pulled",
+              "When": "!rhino-cloak&fight=off"
+            },
+            {
+              "Text": "Don't touch it.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "pulled",
+          "Says": "Hand over hand, like a sail when there's no wind. - My cloak! says the voice inside. - It's being admired, says the clerk. The animal looks at the place where the red was. It scrapes the ground, but only with one foot now.",
+          "Do": {
+            "Learn": "rhino-cloak",
+            "Set": {
+              "cloak": "in"
+            }
+          }
+        },
+        {
+          "Id": "tracks",
+          "Says": "Four furrows in the dry ground, straight as if somebody had drawn them with a ruler. They all begin at the thorn bush, and they all end at the coach. Between them the grass is still standing.",
+          "Do": {
+            "Learn": "rhino-furrows"
+          }
+        },
+        {
+          "Id": "fight",
+          "Says": "Now you exist.",
+          "Do": {
+            "Fight": "rhino"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "hilmar",
+          "Says": "- It gets up. It shakes itself, till the dust flies, and looks straight ahead, and there's nothing there any more that it minds. Then it trots off, in one of its own furrows. - Shall I write that we drove it away? asks the clerk. - You look at the coach. It looks at the sky. - Write that it had finished, says Jurriaan from above.",
+          "Do": {
+            "Learn": "rhino-over",
+            "Remember": "cape-town-rhino",
+            "End": "treasure"
+          }
+        }
+      ],
+      "Fights": {
+        "rhino": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "way1",
+              "way2",
+              "way3",
+              "way4"
+            ],
+            "Radius": 2.8,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 22,
+            "Cry": "It's lowering its head! One step to the side!",
+            "Says": "It scrapes the ground, and now it only sees what's straight ahead."
+          },
+          "Foes": [
+            {
+              "Name": "The Rhino",
+              "Model": 3205095,
+              "Place": "rhino",
+              "Boss": true,
+              "Unless": "rhino-cloak"
+            },
+            {
+              "Name": "The Rhino",
+              "Model": 3205095,
+              "Place": "rhino",
+              "Boss": true,
+              "Hp": 88,
+              "Unless": "!rhino-cloak"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Startled Jackal",
+              "Model": 3300058,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Startled Jackal",
+              "Model": 3300058,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "Twelve men have put the coach back on its wheels. His Honour has thanked everybody, through the window, and opened the travelling chest. In the diary it says that the country's very suitable for coaches, on the whole."
+        }
+      }
+    }
+  ],
+  "Pieces": [
+    {
+      "Item": "OVR12601",
+      "Kind": "weapon",
+      "From": "the fires on the mountain and the drill ground"
+    },
+    {
+      "Item": "OVR12602",
+      "Kind": "weapon",
+      "From": "the old camp, the cloud and the coach"
+    },
+    {
+      "Item": "OVR12603",
+      "Kind": "clothes",
+      "From": "the cabbage field and the ford"
+    },
+    {
+      "Item": "OVR12604",
+      "Kind": "hat",
+      "From": "the garden, the melon field and the vineyard"
+    },
+    {
+      "Item": "OVR12606",
+      "Kind": "recipe",
+      "From": "the whale and the ostriches"
+    },
+    {
+      "Item": "OVR12607",
+      "Kind": "recipe",
+      "From": "the post stone and the signal hill"
+    }
+  ],
+  "Goods": [
+    {
+      "Item": "IDName00004621",
+      "Amount": 2,
+      "AmountMax": 4,
+      "ChancePercent": 25
+    },
+    {
+      "Item": "IDName00004622",
+      "Amount": 1,
+      "AmountMax": 2,
+      "ChancePercent": 20
+    },
+    {
+      "Item": "IDName00003827",
+      "Amount": 1,
+      "AmountMax": 2,
+      "ChancePercent": 15
+    },
+    {
+      "Item": "IDName00000250",
+      "Amount": 1,
+      "AmountMax": 3,
+      "ChancePercent": 20
+    },
+    {
+      "Item": "IDName00000965",
+      "Amount": 1,
+      "AmountMax": 2,
+      "ChancePercent": 15
+    },
+    {
+      "Item": "OVR12610",
+      "Amount": 1,
+      "AmountMax": 3,
+      "ChancePercent": 20
+    },
+    {
+      "Item": "OVR12611",
+      "Amount": 1,
+      "AmountMax": 2,
+      "ChancePercent": 20
+    },
+    {
+      "Item": "OVR12612",
+      "Amount": 1,
+      "AmountMax": 3,
+      "ChancePercent": 20
+    },
+    {
+      "Item": "OVR12613",
+      "Amount": 1,
+      "AmountMax": 2,
+      "ChancePercent": 20
+    }
+  ]
+}

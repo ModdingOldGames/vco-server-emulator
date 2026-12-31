@@ -160,6 +160,7 @@ namespace OpenVCO.Bots.Behaviours
                 case "attack":
                 case "kill":
                 {
+                    c.Orders.PartyStay = false;
                     Entity? target = LeaderTarget(c) ?? NearestMonsterTo(c, line.Speaker, 15f);
                     c.Orders.PartyTarget = target?.Id ?? 0;
                     c.TeamSay(target != null ? $"Attacking the {target.Name}!" : "I see nothing to attack.");
@@ -340,6 +341,8 @@ namespace OpenVCO.Bots.Behaviours
         private int _currentTarget;
         private int _scene;
         private bool _leaderJailed;
+        /// <summary>Told to stay: the spot it holds.</summary>
+        private (float X, float Z, int Scene)? _post;
         private double _nextCourse;
 
         /// <summary>Seconds of the captain's course an escort steers ahead of her place, and between two orders to her helm.</summary>
@@ -369,6 +372,12 @@ namespace OpenVCO.Bots.Behaviours
             _scene = c.See.SceneId;
             PartyReflex.ObserveMonsters(c);
             Entity? leader = c.See.PartyCaptain() ?? c.See.FindPlayer(name);
+            if (c.Orders.PartyStay && c.See.OnLand)
+            {
+                HoldPost(c);
+                return BehaviourResult.Running;
+            }
+            _post = null;
             if (c.Orders.PartyStay || c.See.AtSea && c.See.FreeSailing)
             {
                 if (c.See.IsMoving) c.Nav.Stop();
@@ -434,6 +443,30 @@ namespace OpenVCO.Bots.Behaviours
             if (c.Orders.PartyTarget != 0 && target == null) c.Orders.PartyTarget = 0;
             KeepSlot(c, leader);
             return BehaviourResult.Running;
+        }
+
+        /// <summary>
+        /// "stay": it holds its spot, hurt or not, and goes back to it when it was pushed off. The server strikes back at whatever strikes it
+        /// within reach (ClientSession.Retort) and names that one as its focus; here come the special skills, food and potions.
+        /// </summary>
+        private void HoldPost(BotContext c)
+        {
+            (float X, float Z) here = c.See.Position;
+            if (_post is not { } post || post.Scene != c.See.SceneId) _post = post = (here.X, here.Z, c.See.SceneId);
+            _currentTarget = 0;
+            _retreating = false;
+            c.Orders.PartyTarget = 0;
+            BotCombatSkills.Sustain(c, fighting: c.See.UnderAttack || c.See.PartyFocus > 0);
+            if (PartyReflex.Distance(here, (post.X, post.Z)) > 1f)
+            {
+                c.Nav.GoTo(post.X, post.Z, 0.4f);
+                c.Nav.Update();
+                return;
+            }
+            if (c.Nav.Goal != null || c.See.IsMoving) c.Nav.Stop();
+            if (c.See.PartyFocus <= 0 || c.World.Find(c.See.PartyFocus) is not { Visible: true } foe || foe.Int("Dead") != 0) return;
+            Gear.WearWeapon(c);
+            if (c.See.DistanceTo(foe) <= Fighting.ServerReachOf(c)) BotCombatSkills.Fight(c, BotCombatSkills.Pve(c, foe));
         }
 
         /// <summary>Order of targets: the one the party was told to attack, the leader's, whatever attacks the bot.</summary>

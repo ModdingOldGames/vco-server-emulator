@@ -92,9 +92,10 @@ public static partial class GuideTables
         object?[][] rows =
         [
             ["An aggressive monster attacks you within", CombatMetres(combat.AggroRadius)],
-            ["It gives up on you beyond", CombatMetres(combat.MonsterReach)],
+            ["Outside the dungeons it gives up on you beyond", CombatMetres(combat.MonsterReach)],
+            ["In a dungeon it follows you until it has not caught up with you for", combat.Follow.Seconds.ToString("0.#", CultureInfo.InvariantCulture) + " s"],
             ["Chase speed", combat.MonsterChaseSpeed.ToString("0.#", CultureInfo.InvariantCulture) + " m/s"],
-            ["A monster strikes every", CombatSeconds(combat.MonsterAttackMilliseconds)],
+            ["A monster strikes every", CombatSeconds(CombatRules.MonsterBlowPace(combat, combat.MonsterAttackMilliseconds))],
             ["A timid monster runs away below", $"{combat.FleeHpPercent}% HP, {CombatMetres(combat.FleeDistance)} away"],
             ["Out of a fight it recovers", $"10% of its HP every {context.Rules.Character.RegenerationSeconds} s"],
             ["Idle monsters wander up to", CombatMetres(combat.MonsterWanderRadius) + " from their spot"],
@@ -240,7 +241,7 @@ public static partial class GuideTables
     private static string InstancesList(Context context, string args)
     {
         InstanceData data = InstanceData.Load(context.Settings, context.Data.Scenes);
-        return Table(["Instance", "Way in", "Floors", "Level", "Party", "Ticket", "Floor bosses also drop (team copy)", "Copy closes after"],
+        return Table(["Instance", "Way in", "Floors", "Level", "Party", "Ticket", "Floor bosses also drop (your own copy)", "Copy closes after"],
             // the rooms of the companies' stories close with their task: nothing to plan for
             data.Instances.Where(i => i.LifetimeMinutes > 0).Select(i =>
             {

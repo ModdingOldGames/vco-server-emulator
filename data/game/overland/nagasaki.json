@@ -1,0 +1,2627 @@
+{
+  "Key": "nagasaki",
+  "Name": "The Closed Valleys of Nagasaki",
+  "Region": "h",
+  "Level": 86,
+  "Waymaster": {
+    "Name": "O-Kinu",
+    "Model": 3206045,
+    "Scene": 1055002,
+    "X": 9.2,
+    "Y": 4.74,
+    "Z": -21.6,
+    "Facing": 560,
+    "Greeting": "Everybody from over the sea wants to know what's behind the hills. - She folds a cloth, very small. - Rice, mostly. A pass, a temple, and a valley that nobody's let into. You'd have to go on foot. Nobody's ever forbidden walking.",
+    "Rules": [
+      "Gonta takes you. At the end of each stop he asks whether you want to go on, or home. What you've found belongs to you, whichever you say. He doesn't like it when one says both.",
+      "Where the road divides he tells you what he's heard. He hears a good deal, because he doesn't say much himself.",
+      "If there's a number beside an answer, that's how many times out of a hundred it goes well. The number is honest. The other five or ten times are as well.",
+      "If you're all lying on the ground, it's over. Gonta sends for two men with a litter, and I send for the doctor. The doctor sends a bill to everybody.",
+      "If you do a stop again, you learn a quarter of what you learnt the first time. When you've walked a road to its end, everything counts in full again. But by then the people you'll meet out there are stronger, too."
+    ]
+  },
+  "Packmaster": {
+    "Name": "Gonta",
+    "Model": 3206036,
+    "Greeting": "Straw sandals, three pairs for each of you. They don't last. That's why they're cheap. - He knots the last bundle. - Take your shoes off where the others have. Otherwise there isn't much that one can do wrong. Shall we?"
+  },
+  "Stops": [
+    {
+      "Key": "nagasaki-sugar-in-his-sleeves",
+      "Name": "Sugar in His Sleeves",
+      "Kind": "people",
+      "Map": 1994601,
+      "Landform": "lane below the sugar stores",
+      "Hearsay": "At the harbour there's a man who's followed home by ants. Every evening, and always by the same road.",
+      "Piece": "OVR13604",
+      "Arrive": "Down there they unload the sugar. - He gives way to an ant. - Every hand gets a scoop beforehand. That's so that nobody has to steal any.",
+      "People": [
+        {
+          "Id": "yasuke",
+          "Name": "Yasuke",
+          "Title": "Dock Hand",
+          "Model": 3205039,
+          "Page": "yasuke"
+        },
+        {
+          "Id": "kanbei",
+          "Name": "Kanbei",
+          "Title": "Overseer of the Sugar Stores",
+          "Model": 3205035,
+          "Page": "kanbei"
+        }
+      ],
+      "Things": {
+        "ants": "ants",
+        "sack": "sack"
+      },
+      "Talk": [
+        {
+          "Id": "yasuke",
+          "Who": "yasuke",
+          "Says": "I've had my scoop, and I've eaten it. - He holds both arms away from his body. Round his straw sandals the ground is moving. - They come along behind me. I've tried walking faster.",
+          "Instead": [
+            {
+              "When": "sugar-over",
+              "Says": "- Nobody's following him. He still turns round now and then. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "They aren't yours. They've come from the ninth sack.",
+              "To": "sack2",
+              "When": "sugar-hole&!sugar-over"
+            },
+            {
+              "Text": "Let me feel that seam in your sleeve.",
+              "To": "seam",
+              "When": "!sugar-over",
+              "Check": {
+                "Skills": [
+                  "SKILL_SEWING"
+                ]
+              },
+              "Else": "rip"
+            },
+            {
+              "Text": "Shake them out. Over there, into the drain.",
+              "To": "shake",
+              "When": "!sugar-over"
+            },
+            {
+              "Text": "I'd walk through the water.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "kanbei",
+          "Who": "kanbei",
+          "Says": "I've got nothing against him. I've got ants against him. - He's holding a scoop and a very clean list. - Whoever steals after his scoop has had it twice, and I haven't got a column for that.",
+          "Instead": [
+            {
+              "When": "sugar-over",
+              "Says": "- He's standing on one leg, and looking at the sole of his other sandal. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Where does one get such ants?",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "ants",
+          "Says": "A black line, as thick as a cord. It leads from Yasuke's heels to the open store, up the ninth sack, and in at a hole. A second line, a thinner one, comes out of the same hole. That one leads to Kanbei's sandals.",
+          "Do": {
+            "Learn": "sugar-hole"
+          }
+        },
+        {
+          "Id": "sack",
+          "Says": "There's a hole in one corner of the ninth sack, just as big as a mouse needs. On a man's shoulder it sits exactly above the sleeve.",
+          "Do": {
+            "Learn": "sugar-hole"
+          }
+        },
+        {
+          "Id": "sack2",
+          "Who": "kanbei",
+          "Says": "- Kanbei looks along the line. Then he sees the second one. He puts his foot down somewhere else, and the line thinks for a moment, and comes too. - The ninth sack, he says. Hm. I had that one in my hands myself.",
+          "Do": {
+            "Learn": "sugar-over",
+            "End": "sack"
+          }
+        },
+        {
+          "Id": "seam",
+          "Who": "yasuke",
+          "Says": "It isn't a pocket. It's a darn, and very neat, and it's caught what came trickling in at the shoulder. - My wife did that, says Yasuke. She said the sleeve had got heavy. We thought it was the weather.",
+          "Do": {
+            "Learn": "sugar-over",
+            "End": "seam"
+          }
+        },
+        {
+          "Id": "rip",
+          "Who": "yasuke",
+          "Says": "The seam gives, and so does the rest of the sleeve. A white heap lies in the lane. All three of you look at it. The ants get there first. - That saves weighing it, says Kanbei at last.",
+          "Do": {
+            "Learn": "sugar-over",
+            "End": "rip"
+          }
+        },
+        {
+          "Id": "shake",
+          "Who": "yasuke",
+          "Says": "He shakes the left one, and he shakes the right one. It trickles for a long time. - I was wondering why I'd got so tired, he says.",
+          "Do": {
+            "Learn": "sugar-over",
+            "End": "shake"
+          }
+        }
+      ],
+      "Ends": {
+        "sack": {
+          "Pay": 100,
+          "Say": "Kanbei has written it down: ninth sack, one mouse. Now everybody has to turn his sleeves out at the gate, and the overseer goes first. He asked for that himself."
+        },
+        "seam": {
+          "Pay": 100,
+          "Say": "His wife has mended the sack as well. The store has asked what she wants for the other two thousand."
+        },
+        "rip": {
+          "Pay": 60,
+          "Say": "A shirt's cheaper than a sack of sugar, and the store has paid for it. The heap was gone by the evening. It hadn't been swept."
+        },
+        "shake": {
+          "Pay": 80,
+          "Say": "The ants stayed at the drain. The children from the lane sit there now. They say they're only watching."
+        }
+      }
+    },
+    {
+      "Key": "nagasaki-nine-words",
+      "Name": "The Interpreter's Nine Words",
+      "Kind": "people",
+      "Map": 1994602,
+      "Landform": "hall of the harbour office",
+      "Hearsay": "There's a captain sitting at the harbour office, and he's complaining. The man who has to translate the complaint is the man it's about.",
+      "OnlyHere": "Nagasaki was the one port of Japan where the Dutch might trade, and their speech was the hereditary post of a few families of interpreters. In no other city of the plan is a language somebody's inheritance.",
+      "Piece": "OVR13601",
+      "Arrive": "His father was an interpreter, and his grandfather too. The post stays in the family. - He takes his sandals off. - Whether the language does, nobody's ever asked.",
+      "People": [
+        {
+          "Id": "pauwels",
+          "Name": "Captain Pauwels",
+          "Title": "Has a Complaint",
+          "Model": 3201046,
+          "Page": "pauwels"
+        },
+        {
+          "Id": "genzo",
+          "Name": "Genzo",
+          "Title": "Interpreter",
+          "Model": 3206046,
+          "Page": "genzo"
+        },
+        {
+          "Id": "sakai",
+          "Name": "Sakai",
+          "Title": "Hears the Complaint",
+          "Model": 3205043,
+          "Page": "sakai"
+        }
+      ],
+      "Things": {
+        "screen": "screen"
+      },
+      "Talk": [
+        {
+          "Id": "pauwels",
+          "Who": "pauwels",
+          "Says": "That man knows nine words of Dutch! - He's speaking very loudly. - For three weeks I've been asking for my copper, and each time somebody brings me an umbrella!",
+          "Instead": [
+            {
+              "When": "nine-over",
+              "Says": "- He's got his hat on, and an umbrella under his arm. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Then say it to him with the nine.",
+              "To": "nine",
+              "When": "!nine-over"
+            },
+            {
+              "Text": "Three weeks. That's a great many umbrellas.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "genzo",
+          "Who": "genzo",
+          "Says": "The captain praises the weather, he says, towards the platform. - His ears are red. - Then he says, without moving his lips: Yes, no, ship, copper, rain, captain, please, tomorrow. And one that I'm not allowed to say in here.",
+          "Instead": [
+            {
+              "When": "nine-over",
+              "Says": "- He's writing something in his sleeve. He's got as far as fourteen. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "The one behind the screen knows more than nine.",
+              "To": "wife",
+              "When": "nine-screen&!nine-over"
+            },
+            {
+              "Text": "I'll say it for you. Politely, and to him up there.",
+              "To": "polite",
+              "When": "!nine-over",
+              "Check": {
+                "Skills": [
+                  "SKILL_SPEECHCRAFT"
+                ]
+              },
+              "Else": "rude"
+            },
+            {
+              "Text": "I'd practise with the umbrella.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "sakai",
+          "Who": "sakai",
+          "Says": "I've understood that the captain is pleased. - He looks at the captain, who's just hitting the table. - It must be a very lively language.",
+          "Instead": [
+            {
+              "When": "nine-over",
+              "Says": "- This time there's something on his sheet. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Very lively.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "screen",
+          "Says": "A paper screen, with herons on it. When the captain says something, somebody behind it whispers. Then Genzo's ears turn red, and he talks about the weather.",
+          "Do": {
+            "Learn": "nine-screen"
+          }
+        },
+        {
+          "Id": "nine",
+          "Who": "pauwels",
+          "Says": "- He takes a breath, and lets most of it out again. - Captain, he says. Ship. Copper: no! - He holds up both hands. - Rain, rain, rain. Copper, tomorrow. Please. - Genzo is already translating. It's the first time that he's done it aloud.",
+          "Do": {
+            "Learn": "nine-over",
+            "End": "nine"
+          }
+        },
+        {
+          "Id": "wife",
+          "Who": "genzo",
+          "Says": "My wife, says Genzo. She copied out my father's list. Four times, because of the mice. I held the lamp. - The screen moves aside by a hand's breadth. A clear voice says two sentences up to the platform, and two to the captain, and he takes his hat off.",
+          "Do": {
+            "Learn": "nine-over",
+            "End": "wife",
+            "Feel": [
+              {
+                "Effect": "ROAD_CLEAR",
+                "Why": "from one clear sentence at the harbour office"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "polite",
+          "Who": "sakai",
+          "Says": "The captain would be glad of his copper, you say. And the interpreter has a very good umbrella. - Sakai writes down the first part.",
+          "Do": {
+            "Learn": "nine-over",
+            "End": "polite"
+          }
+        },
+        {
+          "Id": "rude",
+          "Who": "sakai",
+          "Says": "You said it politely. It's only that you've used the word that isn't allowed in here. The herons are shaking. Somebody behind them is laughing into a sleeve. - I believe, says Sakai, that this is about copper.",
+          "Do": {
+            "Learn": "nine-over",
+            "End": "rude"
+          }
+        }
+      ],
+      "Ends": {
+        "nine": {
+          "Pay": 100,
+          "Say": "The copper came the next morning, and it was raining. The captain says one can manage quite well with nine words. He says it in twenty-six."
+        },
+        "wife": {
+          "Pay": 100,
+          "Say": "There's no post for her. So the screen stays where it is, with a gap in it, and a cushion behind."
+        },
+        "polite": {
+          "Pay": 100,
+          "Say": "The copper's on board. Genzo has sent you an umbrella, with a note on it. It's a word that he's looked up."
+        },
+        "rude": {
+          "Pay": 60,
+          "Say": "The copper's on board. Sakai would like to know what the word means. Nobody's got the courage to translate it for him."
+        }
+      }
+    },
+    {
+      "Key": "nagasaki-this-side-of-the-gate",
+      "Name": "This Side of the Gate",
+      "Kind": "people",
+      "Map": 1994603,
+      "Landform": "gate of the Chinese quarter",
+      "Hearsay": "The gate of the Chinese quarter can't be shut. There's a pig standing in it, and it's an affair of the law.",
+      "Piece": "OVR13605",
+      "Arrive": "The law from Edo says that nobody may hurt a living creature. In there the merchants may eat what they eat at home. - He looks at the gate. - The pig has understood exactly where it stops.",
+      "People": [
+        {
+          "Id": "hikozo",
+          "Name": "Hikozo",
+          "Title": "Keeper of the Gate",
+          "Model": 3205044,
+          "Page": "hikozo"
+        },
+        {
+          "Id": "lin",
+          "Name": "Lin",
+          "Title": "Cook to the Junk Masters",
+          "Model": 3207017,
+          "Page": "lin"
+        },
+        {
+          "Id": "pig",
+          "Name": "Pig",
+          "Title": "Between Two Laws",
+          "Model": 3300027,
+          "Page": "pig",
+          "When": "pig=gate"
+        },
+        {
+          "Id": "pig2",
+          "Name": "Pig",
+          "Title": "In the City",
+          "Model": 3300027,
+          "Page": "pig",
+          "When": "pig=out"
+        },
+        {
+          "Id": "pig3",
+          "Name": "Pig",
+          "Title": "In the Quarter",
+          "Model": 3300027,
+          "Page": "pig",
+          "When": "pig=in"
+        }
+      ],
+      "Things": {
+        "trough": "trough"
+      },
+      "Talk": [
+        {
+          "Id": "hikozo",
+          "Who": "hikozo",
+          "Says": "In front it's in the city. Behind it's in the quarter. - He's got a brush behind each ear. - If it comes out I've got to enter it, and then nobody may so much as shout at it. I've been speaking softly to it since noon.",
+          "Instead": [
+            {
+              "When": "pig-over",
+              "Says": "- He's leaning against the gate, with his eyes closed. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Then enter it. We'll help it over the sill.",
+              "To": "out",
+              "When": "!pig-over"
+            },
+            {
+              "Text": "What do you say to it?",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "lin",
+          "Who": "lin",
+          "Says": "Sixty people are sitting in there, and the soup's hot! - He's stretching his arms out over the sill, and keeping both feet behind it. - He was walking behind me like a guest. Then he saw the street.",
+          "Instead": [
+            {
+              "When": "pig-over",
+              "Says": "- He's chopping something. It sounds like cabbage. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Lay a trail of peelings, back into the yard.",
+              "To": "back",
+              "When": "pig-peel&!pig-over"
+            },
+            {
+              "Text": "Perhaps he'd heard about the soup.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "pig",
+          "Says": "Black, with a hollow back and very small eyes. It's looking at the street the way one looks at the sea.",
+          "Instead": [
+            {
+              "When": "pig-over",
+              "Says": "It's asleep on its feet. One of its ears isn't."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Feel along its belly.",
+              "To": "sow",
+              "When": "!pig-over",
+              "Check": {
+                "Skills": [
+                  "SKILL_LEECHCRAFT"
+                ]
+              },
+              "Else": "bite"
+            },
+            {
+              "Text": "Leave it to think.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "trough",
+          "Says": "Peelings of sweet potato, still warm. The pig has turned one ear round.",
+          "Do": {
+            "Learn": "pig-peel"
+          }
+        },
+        {
+          "Id": "out",
+          "Who": "hikozo",
+          "Says": "You push from behind, and Hikozo speaks softly to it from in front. It goes ten steps, and stops in the shade. - Black, he writes. Looked after by - and he looks up, and there's nobody left in the street but him.",
+          "Do": {
+            "Learn": "pig-over",
+            "End": "out",
+            "Set": {
+              "pig": "out"
+            }
+          }
+        },
+        {
+          "Id": "back",
+          "Who": "lin",
+          "Says": "It walks along them like a lady along a row of shops. At the ninth piece it's back in the yard, and the gate shuts behind it. - Lin looks at the pig, and at his knife. - It's walked so nicely, he says. He fetches a cabbage.",
+          "Do": {
+            "Learn": "pig-over",
+            "End": "back",
+            "Set": {
+              "pig": "in"
+            }
+          }
+        },
+        {
+          "Id": "sow",
+          "Who": "lin",
+          "Says": "He's a she. And she isn't alone. You can count eight of them, perhaps nine. - Lin puts his knife away. - Hikozo takes a second sheet. If she has them on the sill, he says, I'll need a surveyor.",
+          "Do": {
+            "Learn": "pig-over",
+            "End": "sow",
+            "Set": {
+              "pig": "in"
+            }
+          }
+        },
+        {
+          "Id": "bite",
+          "Who": "pig",
+          "Says": "It bites you, not hard, more as one makes a remark. Then it goes back in by itself. - Was that on this side? asks Hikozo. - He's got the brush ready. - You, I mean, he says.",
+          "Do": {
+            "Learn": "pig-over",
+            "End": "bite",
+            "Hurt": 4,
+            "Set": {
+              "pig": "in"
+            }
+          }
+        }
+      ],
+      "Ends": {
+        "out": {
+          "Pay": 80,
+          "Say": "It's got a name now, because there was a line for it. Hikozo takes it out in the evenings."
+        },
+        "back": {
+          "Pay": 80,
+          "Say": "Sixty people had cabbage soup, and praised it. The pig had what was left. Lin's waiting for a suitable feast day. There've been three."
+        },
+        "sow": {
+          "Pay": 100,
+          "Say": "There were nine. The first came inside, and the last came outside, and the seven in between have got a file. It's lying with the governor."
+        },
+        "bite": {
+          "Pay": 60,
+          "Say": "In the book it says: one animal, unhurt. One captain, slightly. The law says nothing about captains."
+        }
+      }
+    },
+    {
+      "Key": "nagasaki-they-come-every-year",
+      "Name": "They Come Every Year",
+      "Kind": "people",
+      "Map": 1994604,
+      "Landform": "village temple on the hillside",
+      "Hearsay": "Up at the temple an official's sitting with the abbot, over a list of names. They've been sitting there since the morning, and neither of them's in a hurry.",
+      "Piece": "none",
+      "Arrive": "Everybody has to belong to a temple. The abbot writes it down once a year, for each house. - He stays outside, by the steps. - It's a small village. He's known them all since they were born.",
+      "People": [
+        {
+          "Id": "enkai",
+          "Name": "Abbot Enkai",
+          "Title": "Keeps the Register",
+          "Model": 3205041,
+          "Page": "enkai"
+        },
+        {
+          "Id": "mori",
+          "Name": "Mori",
+          "Title": "From the District Office",
+          "Model": 3205043,
+          "Page": "mori"
+        }
+      ],
+      "Things": {
+        "graves": "graves",
+        "register": "register"
+      },
+      "Talk": [
+        {
+          "Id": "enkai",
+          "Who": "enkai",
+          "Says": "He's asking whether these families belong to the temple. - He's laid his hand on the page, as one lays it on somebody's shoulder. - I've got their names in here. I had their fathers' names in here, too. They come every year.",
+          "Instead": [
+            {
+              "When": "year-over",
+              "Says": "- He's closed the book. He's pouring out tea, three cups. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Your ink's dried up. Let me grind you some more.",
+              "To": "ink",
+              "When": "!year-over"
+            },
+            {
+              "Text": "Bow, and step back.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "mori",
+          "Who": "mori",
+          "Says": "Somebody's written to us. That they come, and stand at the back, and don't know the words. - He isn't unfriendly. He looks tired. - I've got to put something down. If I don't put anything down, somebody else will come up here, with more people.",
+          "Instead": [
+            {
+              "When": "year-over",
+              "Says": "- He's tying up his papers. He ties them very carefully. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Their dead are lying here. Somebody sweeps there.",
+              "To": "seen",
+              "When": "year-graves&!year-over"
+            },
+            {
+              "Text": "And you? Do you know the words?",
+              "To": "words",
+              "When": "!year-over"
+            },
+            {
+              "Text": "Say nothing.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "graves",
+          "Says": "Plain stones, in rows, as everywhere. No leaf's lying there. In front of each stone somebody's put fresh green, and under it one can see where the older green has stood. The same families, as far down as one can still read.",
+          "Do": {
+            "Learn": "year-graves"
+          }
+        },
+        {
+          "Id": "register",
+          "Says": "House after house, in the same handwriting. Behind each name there's a small mark for each year. Here and there the brush has stopped for a moment before it made the mark. It's always made it."
+        },
+        {
+          "Id": "ink",
+          "Who": "enkai",
+          "Says": "You pour a little water on the stone, and turn the ink stick slowly. For a while that's the only sound. - Mori watches the water turning black. - Then the abbot takes the brush, and writes his name below the page. His hand is quite steady.",
+          "Do": {
+            "Learn": "year-over",
+            "End": "ink"
+          }
+        },
+        {
+          "Id": "seen",
+          "Who": "mori",
+          "Says": "- He gets up, and goes over there. One can see him walking along the rows. In front of the last one he stops for rather a long time. - Somebody's swept there this morning, he says, when he comes back. He writes it down just like that.",
+          "Do": {
+            "Learn": "year-over",
+            "End": "seen"
+          }
+        },
+        {
+          "Id": "words",
+          "Who": "mori",
+          "Says": "- He opens his mouth. He's looking at the wall, over the abbot's head. - The beginning, he says after a while. - Outside a woman's going past with a basket, and she bows, and Mori bows too. Then he writes: They know the beginning.",
+          "Do": {
+            "Learn": "year-over",
+            "End": "words"
+          }
+        }
+      ],
+      "Ends": {
+        "ink": {
+          "Pay": 100,
+          "Say": "There's one name under the page, and it's the abbot's. If anybody should ever ask, it's him they'll ask. He knew that when he picked up the brush."
+        },
+        "seen": {
+          "Pay": 100,
+          "Say": "In the district office there's a sheet now. It says that the graves are looked after. It's true, and nobody's added anything."
+        },
+        "words": {
+          "Pay": 100,
+          "Say": "Mori went down before it got dark. At the gate he stood still, and moved his lips. He got a little further than the beginning."
+        }
+      }
+    },
+    {
+      "Key": "nagasaki-everyone-on-duty",
+      "Name": "Everyone on This Beach Is on Duty",
+      "Kind": "fight",
+      "Map": 1994605,
+      "Landform": "cove below a watch hut, in the evening",
+      "Hearsay": "Down in the cove they're unloading a boat at night. The coast watch is there as well. I've heard that it's very well attended.",
+      "Twist": "smugglers and coast watch are the same men on alternate nights, and tonight both lists have been drawn up; who has read both can point it out, and then the village has to arrest itself or go home",
+      "Piece": "OVR13606",
+      "Arrive": "Not so loud. Those are smugglers. - He looks again. - No. That's the coast watch. - He looks for longer. - Let's say it's the men from this village.",
+      "People": [
+        {
+          "Id": "tatsu",
+          "Name": "Tatsugoro",
+          "Title": "On Duty",
+          "Model": 3205040,
+          "Page": "tatsu",
+          "When": "fight=off"
+        },
+        {
+          "Id": "sadakichi",
+          "Name": "Sadakichi",
+          "Title": "Also on Duty",
+          "Model": 3205067,
+          "Page": "sadakichi",
+          "When": "fight=off"
+        }
+      ],
+      "Things": {
+        "watchlist": "watchlist",
+        "boatlist": "boatlist"
+      },
+      "Talk": [
+        {
+          "Id": "tatsu",
+          "Who": "tatsu",
+          "Says": "Halt! The coast watch! - He's got a lantern in one hand and a bale of silk under his arm. - Strangers aren't allowed on this beach at night. There's smuggling going on here.",
+          "Instead": [
+            {
+              "When": "duty-over",
+              "Says": "- He's standing beside his lantern, and guarding it. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "You're on both lists. All of you.",
+              "To": "both",
+              "When": "duty-watch&duty-boat&!duty-over"
+            },
+            {
+              "Text": "Then we'd like to report a bale of silk.",
+              "To": "report",
+              "When": "!duty-over",
+              "Check": {
+                "Skills": [
+                  "SKILL_SPEECHCRAFT"
+                ],
+                "Hard": "hard"
+              },
+              "Else": "fight"
+            },
+            {
+              "Text": "We've seen it. We'll take it from here.",
+              "To": "fight",
+              "When": "!duty-over"
+            },
+            {
+              "Text": "We didn't see anything.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "sadakichi",
+          "Who": "sadakichi",
+          "Says": "Password? - He's got a long gun, and the match is burning. - No, don't say it. I've forgotten what we've got today. - He calls over to the boat: What have we got today?",
+          "Instead": [
+            {
+              "When": "duty-over",
+              "Says": "- He's let the match go out. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Whatever you like.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "watchlist",
+          "Says": "A sheet of paper, nailed to the watch hut. Coast watch, tonight: Tatsugoro, Sadakichi, Heiji, Kyubei, and three more. Beside it, in another hand: paid.",
+          "Do": {
+            "Learn": "duty-watch"
+          }
+        },
+        {
+          "Id": "boatlist",
+          "Says": "A slip of paper, stuck to a bale. Carriers, tonight: Tatsugoro, Sadakichi, Heiji, Kyubei, and three more. The same hand has written beside it: half now.",
+          "Do": {
+            "Learn": "duty-boat"
+          }
+        },
+        {
+          "Id": "both",
+          "Who": "tatsu",
+          "Says": "- They hold the two lists under the lantern. It gets very quiet. - That's impossible, says Heiji. We always take turns. - It's the clerk, says Kyubei. He's new. - Tatsugoro looks at the bale under his arm. Then he looks at his own hand, and at how it's holding him by the sleeve.",
+          "Do": {
+            "Learn": "duty-over",
+            "End": "both"
+          }
+        },
+        {
+          "Id": "report",
+          "Who": "tatsu",
+          "Says": "- A report! says Tatsugoro. He seems touched. - Nobody's ever made a report here. - He puts the silk down, and asks for your names, and then what silk looks like. By the time he's got it all together, the boat has gone. He was standing in front of it.",
+          "Do": {
+            "Learn": "duty-over",
+            "End": "report"
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "sadakichi",
+          "Says": "That was an attack on the coast watch, says Sadakichi. - And on us, says Tatsugoro. - There are seven of them, and they're coming from both sides.",
+          "Do": {
+            "Fight": "beach"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "pack",
+          "Says": "- He's holding the lantern over them. They're sitting in the sand, one beside the other. - Smugglers, caught by the watch, he says. Or the watch, knocked down by smugglers. It's in order both ways. One only has to choose a list.",
+          "Do": {
+            "Learn": "duty-over",
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "beach": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Tatsugoro",
+              "Kin": "Thief",
+              "Model": 3205040,
+              "Place": "tatsu"
+            },
+            {
+              "Name": "Sadakichi",
+              "Kin": "Tomb Raider Musketeer",
+              "Model": 3205067,
+              "Place": "sadakichi",
+              "Level": -1,
+              "Shoots": true
+            },
+            {
+              "Name": "Heiji",
+              "Kin": "Thief",
+              "Model": 3206039,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Kyubei",
+              "Kin": "Thief",
+              "Model": 3205039,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Man of the Watch",
+              "Kin": "Thief",
+              "Model": 3205179,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Carrier",
+              "Kin": "Thief",
+              "Model": 3206039,
+              "Place": "foe4",
+              "Level": -2
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "both": {
+          "Pay": 100,
+          "Say": "They drew straws. Three of them arrested the other four, and let them go towards morning, for good conduct. The silk was entered as driftwood."
+        },
+        "report": {
+          "Pay": 100,
+          "Say": "The report was sent on. It was answered by Tatsugoro. He'll look into the matter, and he'd like to know if you've seen anybody."
+        },
+        "won": {
+          "Pay": 100,
+          "Say": "You put the bales in front of the hut, with both lists on top. In the morning the bales had gone, and there was a third list."
+        }
+      }
+    },
+    {
+      "Key": "nagasaki-long-steps",
+      "Name": "The Long Steps",
+      "Kind": "fight",
+      "Map": 1994606,
+      "Landform": "stone steps up to a mountain pass",
+      "Hearsay": "At the top of the pass there are robbers. They haven't got to run after anybody. By then nobody's got any breath left.",
+      "Piece": "OVR13603",
+      "Arrive": "People call it the second worst pass in the country. Those who carry things over it call it something else. - He pulls his straps tight. - Halfway up there's a woman with tea. Don't be too proud for it.",
+      "People": [
+        {
+          "Id": "hisa",
+          "Name": "O-Hisa",
+          "Title": "Has the Tea Halfway Up",
+          "Model": 3205045,
+          "Page": "hisa"
+        },
+        {
+          "Id": "ryo",
+          "Name": "Ryohei",
+          "Title": "Waits at the Top",
+          "Model": 3205040,
+          "Page": "ryo",
+          "When": "fight=off"
+        }
+      ],
+      "Things": {
+        "steps": "steps",
+        "clubs": "clubs"
+      },
+      "Talk": [
+        {
+          "Id": "hisa",
+          "Who": "hisa",
+          "Says": "Sit down. Drink. Then breathe. In that order. - She's got a kettle, a bench, and a view. - The ones up there carry their water up from here, every morning. They're always very polite, until they've got their breath back.",
+          "Instead": [
+            {
+              "When": "steps-over",
+              "Says": "- She's put out more cups. Somebody up there has got to come down past her. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Sit down, drink, and breathe.",
+              "To": "tea",
+              "When": "!steps-tea&!steps-over"
+            },
+            {
+              "Text": "Later. On the way down.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "ryo",
+          "Who": "ryo",
+          "Says": "Take your time! - He's sitting on the top step, and fanning himself. - Everybody sits down here first. Then they look at the view. Then they give us the purse. We've never had to raise our voices.",
+          "Instead": [
+            {
+              "When": "steps-over",
+              "Says": "- He's sitting on the top step. Now he's looking at the view. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "We've had tea. We're quite fresh.",
+              "To": "fresh",
+              "When": "steps-tea&!steps-over"
+            },
+            {
+              "Text": "Go on. Without sitting down.",
+              "To": "fight",
+              "When": "!steps-over"
+            },
+            {
+              "Text": "Go down again a little way.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "steps",
+          "Says": "Broad flat stones, hollow in the middle. On every tenth one there's a pale patch at the edge. That's where the carriers rest their poles. The last patch is a long way below the top."
+        },
+        {
+          "Id": "clubs",
+          "Says": "Four clubs of oak, leaning against the rock, and a purse hung up on a branch to dry. They must have carried the clubs up as well. The path over the grass is very trodden, and it's got a place for lying down."
+        },
+        {
+          "Id": "tea",
+          "Who": "hisa",
+          "Says": "It's hot, and bitter, and there's a salted plum in it. After the second cup your heart is back where it belongs. - Now go up as if you'd forgotten something there, says O-Hisa. Not fast. They can't stand that.",
+          "Do": {
+            "Learn": "steps-tea",
+            "Heal": 6,
+            "Feel": [
+              {
+                "Effect": "ROAD_LIGHT",
+                "Why": "from two cups of tea halfway up the pass"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "fresh",
+          "Who": "ryo",
+          "Says": "- He stops fanning. He's looking at you more closely. You aren't red. You aren't leaning on anything. - They've been sitting down, he says over his shoulder. - Behind him somebody says a word that one hears often on this pass.",
+          "Answers": [
+            {
+              "Text": "Shall we?",
+              "To": "fight"
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Who": "ryo",
+          "Says": "- He gets up, and so do the others, with their hands on their knees. - Straight after eating, one of them grumbles.",
+          "Do": {
+            "Fight": "top"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "ryo",
+          "Says": "- Nobody says anything for a while. Everybody's breathing. - One does hear the sea from here, says Ryohei in the end. He's lying on his back. He's never noticed that.",
+          "Do": {
+            "Learn": "steps-over",
+            "End": "won"
+          }
+        }
+      ],
+      "Fights": {
+        "top": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Ryohei",
+              "Kin": "Thief",
+              "Model": 3205040,
+              "Place": "ryo"
+            },
+            {
+              "Name": "Man of the Pass",
+              "Kin": "Thief",
+              "Model": 3205039,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Man of the Pass",
+              "Kin": "Thief",
+              "Model": 3205179,
+              "Place": "foe2",
+              "Level": -1
+            },
+            {
+              "Name": "Man of the Pass",
+              "Kin": "Thief",
+              "Model": 3206039,
+              "Place": "foe3",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Late Riser",
+              "Kin": "Thief",
+              "Model": 3205039,
+              "Place": "foe4",
+              "Level": -1
+            },
+            {
+              "Name": "Late Riser",
+              "Kin": "Thief",
+              "Model": 3206039,
+              "Place": "foe5",
+              "Level": -2
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "won": {
+          "Pay": 100,
+          "Say": "They're carrying now, two hundred steps up and two hundred down. O-Hisa has taken them on. She gives them tea first, and the load afterwards. She says it's got to be in that order."
+        }
+      }
+    },
+    {
+      "Key": "nagasaki-whose-whale",
+      "Name": "Whose Whale",
+      "Kind": "fight",
+      "Map": 1994607,
+      "Landform": "beach between two fishing villages",
+      "Hearsay": "The sea has left a whale lying on the beach, exactly between two villages. They say that one whale feeds seven. These are only two, and it isn't enough.",
+      "Twist": "both villages quarrel over the whale and neither looks at the sea; who shows them how far up the tide has come makes them take the ropes together, and who fights first finds that the whale has gone",
+      "Piece": "OVR13606",
+      "Arrive": "It came ashore dead, last night. That's a winter without hunger, lying there. - He looks from one end of the beach to the other. - The head's on their side, and the tail's on the others'. I wouldn't mention it.",
+      "People": [
+        {
+          "Id": "jinbei",
+          "Name": "Jinbei",
+          "Title": "Headman of the Upper Village",
+          "Model": 3205046,
+          "Page": "jinbei",
+          "When": "fight=off"
+        },
+        {
+          "Id": "kuma",
+          "Name": "Kuma",
+          "Title": "Headman of the Lower Village",
+          "Model": 3205036,
+          "Page": "kuma",
+          "When": "fight=off"
+        },
+        {
+          "Id": "sita",
+          "Name": "Fisherman",
+          "Title": "Is Rubbing His Head",
+          "Model": 3205039,
+          "Page": "sit",
+          "Pose": "sit",
+          "When": "fight=won"
+        },
+        {
+          "Id": "sitb",
+          "Name": "Fisherman",
+          "Title": "Is Rubbing His Head",
+          "Model": 3205036,
+          "Page": "sit",
+          "Pose": "sit",
+          "When": "fight=won"
+        },
+        {
+          "Id": "sitc",
+          "Name": "Fisherman",
+          "Title": "Is Rubbing His Head",
+          "Model": 3206039,
+          "Page": "sit",
+          "Pose": "sit",
+          "When": "fight=won"
+        }
+      ],
+      "Things": {
+        "whale": "whale",
+        "tide": "tide"
+      },
+      "Talk": [
+        {
+          "Id": "jinbei",
+          "Who": "jinbei",
+          "Says": "It was coming to us! - He's got his foot against the whale's lip. - One can see it by the way it's looking. The head's the whale. The rest is only behind it.",
+          "Instead": [
+            {
+              "When": "whale-over",
+              "Says": "- He's got a rope over his shoulder, and sand in his beard. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "The water's behind you. It's come to fetch it.",
+              "To": "ropes",
+              "When": "whale-tide&!whale-over"
+            },
+            {
+              "Text": "In three breaths that whale's going to float.",
+              "To": "ropes",
+              "When": "!whale-over",
+              "Check": {
+                "Skills": [
+                  "SKILL_HALIEUTICS"
+                ]
+              },
+              "Else": "fight"
+            },
+            {
+              "Text": "Nobody touches it until you've stopped shouting.",
+              "To": "fight",
+              "When": "!whale-over"
+            },
+            {
+              "Text": "Go round the tail end.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "kuma",
+          "Who": "kuma",
+          "Says": "And what did it swim with? - He's standing at the tail, with both arms round it, as far as they'll go. - With its mouth? The tail's ours, and what's fast to the tail is ours as well!",
+          "Instead": [
+            {
+              "When": "whale-over",
+              "Says": "- He's measuring a rope with his arms. He's being very fair about it. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "There's something in that.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "whale",
+          "Says": "Black, and as long as four boats. It's been dead for a day, and it's got gulls on it. Round about it the sand has been trodden flat by two villages. Close to its belly the footprints are full of water."
+        },
+        {
+          "Id": "tide",
+          "Says": "There's a line of weed a long way up the beach. The sea was there last night, when it brought the whale. Now it's standing at the tail already. Kuma's feet are wet. He hasn't noticed.",
+          "Do": {
+            "Learn": "whale-tide"
+          }
+        },
+        {
+          "Id": "ropes",
+          "Who": "kuma",
+          "Says": "- Kuma looks down at himself. A wave goes back, and the tail lifts a little, and lies down again. - Ropes! shout both headmen. It's the first thing they've agreed on. Then sixty people are pulling, and nobody asks which village the hand in front belongs to.",
+          "Do": {
+            "Learn": "whale-over",
+            "End": "ropes",
+            "Set": {
+              "whale": "high"
+            }
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "jinbei",
+          "Says": "Now he's insulting the whale! cries Jinbei. - And us! cries Kuma. - They both seem relieved. Each of them has got somebody to shout at who isn't a cousin.",
+          "Do": {
+            "Fight": "beach"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "pack",
+          "Says": "- They're all sitting in the sand, and holding what hurts. Nobody's badly off. - Where's the whale? asks somebody. - It's out by the rocks, with the gulls still on it. It's going quite slowly. One could have caught it, if one had been looking.",
+          "Do": {
+            "Learn": "whale-over",
+            "End": "gone",
+            "Set": {
+              "whale": "gone"
+            }
+          }
+        },
+        {
+          "Id": "sit",
+          "Says": "- He's looking at the sea, and working something out. By his lips it's barrels of oil. -",
+          "Answers": [
+            {
+              "Text": "Leave him to it.",
+              "To": "leave"
+            }
+          ]
+        }
+      ],
+      "Fights": {
+        "beach": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Jinbei",
+              "Kin": "Thief",
+              "Model": 3205046,
+              "Place": "jinbei"
+            },
+            {
+              "Name": "Kuma",
+              "Kin": "Thief",
+              "Model": 3205036,
+              "Place": "kuma"
+            },
+            {
+              "Name": "Fisherman",
+              "Kin": "Thief",
+              "Model": 3205039,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Fisherman",
+              "Kin": "Thief",
+              "Model": 3206039,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ],
+          "More": [
+            {
+              "Name": "Cousin",
+              "Kin": "Thief",
+              "Model": 3205039,
+              "Place": "foe3",
+              "Level": -1
+            },
+            {
+              "Name": "Other Cousin",
+              "Kin": "Thief",
+              "Model": 3205036,
+              "Place": "foe4",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "ropes": {
+          "Pay": 100,
+          "Say": "They divided it by the length of the ropes. Then they noticed that the ropes had been tied together. So now they're dividing it by the number of pots, and that will take until spring."
+        },
+        "gone": {
+          "Pay": 60,
+          "Say": "It came ashore the next day, three bays further on. There's only one village there. They've sent both headmen a piece, with their thanks."
+        }
+      }
+    },
+    {
+      "Key": "nagasaki-dragon-of-nine-men",
+      "Name": "A Dragon of Nine Men",
+      "Kind": "fight",
+      "Map": 1994608,
+      "Landform": "cloth merchant's yard",
+      "Hearsay": "The dragon from the Chinese quarter is dancing at a cloth merchant's. The men who usually carry it are still looking for it.",
+      "Twist": "robbers are hiding under a borrowed dancing dragon and must dance as long as the drum beats; who has seen the swords can ask for the drum and play them into a knot, or out through the gate",
+      "Piece": "OVR13604",
+      "Arrive": "It takes nine men and one drum. - He counts feet, under his breath. - The legs are right. But dancers don't usually keep their swords on.",
+      "People": [
+        {
+          "Id": "zensuke",
+          "Name": "Zensuke",
+          "Title": "Cloth Merchant",
+          "Model": 3205037,
+          "Page": "zensuke",
+          "Pose": "sit"
+        },
+        {
+          "Id": "ong",
+          "Name": "Old Ong",
+          "Title": "Drummer of the Dragon",
+          "Model": 3206030,
+          "Page": "ong"
+        },
+        {
+          "Id": "dragon",
+          "Name": "The Dragon",
+          "Title": "Is Out of Breath",
+          "Model": 3205179,
+          "Page": "dragon",
+          "When": "dragon=up"
+        }
+      ],
+      "Things": {
+        "feet": "feet",
+        "drum": "drum"
+      },
+      "Talk": [
+        {
+          "Id": "zensuke",
+          "Who": "zensuke",
+          "Says": "How lively it is! - He's sitting there with a fan, and a chest of brocade behind him. - It's been in the storeroom twice. That brings luck, they tell me.",
+          "Instead": [
+            {
+              "When": "dragon-over",
+              "Says": "- He's shutting the chest. He's sitting on the lid now, and not on the cushion. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Has anything gone missing since the luck came?",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "ong",
+          "Who": "ong",
+          "Says": "They're treading on the beat! - She's drumming, and wincing. - I play the turn, and it goes straight on. I play the sleep, and it's looking into chests. Whoever's under there, he hasn't learnt it.",
+          "Instead": [
+            {
+              "When": "dragon-over",
+              "Says": "- She's stroking the dragon's nose. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "There are swords under there. Play them a knot.",
+              "To": "knot",
+              "When": "dragon-feet&!dragon-over&!dragon-knot"
+            },
+            {
+              "Text": "Give me the sticks. I'll drum them out through the gate.",
+              "To": "out",
+              "When": "dragon-feet&!dragon-over",
+              "Check": {
+                "Skills": [
+                  "SKILL_HAND"
+                ]
+              },
+              "Else": "slip"
+            },
+            {
+              "Text": "Don't stop. Whatever you do.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "dragon",
+          "Says": "Green cloth over hoops, and a head as big as a barrel. It stops in front of you, and it's panting. Under its chin somebody whispers: Which way was left?",
+          "Answers": [
+            {
+              "Text": "Pull the cloth away.",
+              "To": "fight",
+              "When": "!dragon-over"
+            },
+            {
+              "Text": "Bow to it. It seems to expect that.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "feet",
+          "Says": "Under the belly there are eighteen feet. Two of them are in good boots. Next to each left leg hangs the end of a scabbard.",
+          "Do": {
+            "Learn": "dragon-feet"
+          }
+        },
+        {
+          "Id": "drum",
+          "Says": "A barrel drum, red, on a stand. There are marks on its rim in chalk: a wave, a ring, and an arrow. The arrow's pointing at the gate."
+        },
+        {
+          "Id": "knot",
+          "Who": "ong",
+          "Says": "- She grins. She plays the ring, and the ring the other way about, and then both at once. The head runs under the tail. - After that there's a green heap lying in the yard, and it's quarrelling. Three of them don't come out of it again.",
+          "Do": {
+            "Learn": "dragon-knot",
+            "Set": {
+              "dragon": "heap"
+            }
+          },
+          "Answers": [
+            {
+              "Text": "Help the others out.",
+              "To": "fight"
+            }
+          ]
+        },
+        {
+          "Id": "out",
+          "Who": "ong",
+          "Says": "You drum the arrow, and they run. They run through the gate, and down the lane, and as long as they hear the drum they don't dare to stop. - At the bottom there's the harbour, says Old Ong. - It's nine splashes, and the last one's a little late.",
+          "Do": {
+            "Learn": "dragon-over",
+            "End": "out",
+            "Set": {
+              "dragon": "gone"
+            }
+          }
+        },
+        {
+          "Id": "slip",
+          "Who": "ong",
+          "Says": "You're beating a wave, and a ring, and something that doesn't exist. The dragon stands still. Then it takes its head off, and there's a man in it who's had enough.",
+          "Do": {
+            "Fight": "yard",
+            "Set": {
+              "dragon": "heap"
+            },
+            "Feel": [
+              {
+                "Effect": "ROAD_BRUISED",
+                "Why": "from a dragon that came off the beat"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "fight",
+          "Who": "dragon",
+          "Says": "The cloth flies off. - Finally! says the one with the good boots.",
+          "Do": {
+            "Fight": "yard",
+            "Set": {
+              "dragon": "heap"
+            }
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "ong",
+          "Says": "- She picks up the head, and blows the dust out of its whiskers. - It's danced for emperors, and for rain, she says to it. And now for those. - Then she plays the sleep, quite softly, and folds it up.",
+          "Do": {
+            "Learn": "dragon-over",
+            "End": "won",
+            "Set": {
+              "dragon": "gone"
+            }
+          }
+        }
+      ],
+      "Fights": {
+        "yard": {
+          "Won": "won",
+          "Foes": [
+            {
+              "Name": "Man with the Good Boots",
+              "Kin": "Thief",
+              "Model": 3205179,
+              "Place": "dragon"
+            },
+            {
+              "Name": "Dragon's Neck",
+              "Kin": "Thief",
+              "Model": 3205039,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Dragon's Belly",
+              "Kin": "Thief",
+              "Model": 3206039,
+              "Place": "foe2",
+              "Level": -1,
+              "Unless": "dragon-knot"
+            },
+            {
+              "Name": "Dragon's Belly",
+              "Kin": "Thief",
+              "Model": 3205039,
+              "Place": "foe3",
+              "Level": -1,
+              "Unless": "dragon-knot"
+            }
+          ],
+          "More": [
+            {
+              "Name": "Dragon's Tail",
+              "Kin": "Thief",
+              "Model": 3205040,
+              "Place": "foe4",
+              "Level": -1
+            },
+            {
+              "Name": "Tip of the Tail",
+              "Kin": "Thief",
+              "Model": 3206039,
+              "Place": "foe5",
+              "Level": -2,
+              "Unless": "dragon-knot"
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "out": {
+          "Pay": 100,
+          "Say": "The dragon was fished out, and hung over the wall. For a week it dripped on everybody who went by. That's supposed to bring luck as well."
+        },
+        "won": {
+          "Pay": 100,
+          "Say": "Zensuke has got all his brocade back. He's given the dragon a new belly out of it. Now it dances a little more carefully."
+        }
+      }
+    },
+    {
+      "Key": "nagasaki-worn-by-hands",
+      "Name": "Worn by Hands",
+      "Kind": "find",
+      "Map": 1994609,
+      "Landform": "farmhouse at the end of a valley",
+      "Hearsay": "At the end of the valley there's a farm. The people there don't talk much. They're good neighbours.",
+      "Unknown": true,
+      "Piece": "none",
+      "Arrive": "They'll be out in the fields. - He's looking back, down the path. - There are two men coming up behind us, with papers. They go into every house.",
+      "People": [
+        {
+          "Id": "man1",
+          "Name": "Man with Papers",
+          "Title": "Coming Up the Path",
+          "Model": 3205044,
+          "Page": "path",
+          "When": "wall=open"
+        },
+        {
+          "Id": "man2",
+          "Name": "Man with Papers",
+          "Title": "Coming Up the Path",
+          "Model": 3205035,
+          "Page": "path",
+          "When": "wall=open"
+        }
+      ],
+      "Things": {
+        "wall": "wall",
+        "figure": "figure"
+      },
+      "Talk": [
+        {
+          "Id": "wall",
+          "Says": "One plank of the back wall's been pushed aside. Somebody must have been in a hurry. Behind it there's a space, no deeper than an arm. On the plank there's a nail, and round the nail the wood is dark, in the shape of a straw coat.",
+          "Instead": [
+            {
+              "When": "hands-over",
+              "Says": "A wall of old planks. A straw coat's hanging on it."
+            }
+          ],
+          "Do": {
+            "Learn": "hands-wall"
+          }
+        },
+        {
+          "Id": "figure",
+          "Says": "A woman in white, no longer than a hand. She's holding a child. The glaze is whole everywhere, except at the foot. There it's gone, and the clay under it is smooth, as a doorstep is smooth. It must have been touched every evening, for longer than one person lives.",
+          "Instead": [
+            {
+              "When": "hands-over",
+              "Says": "One can't see anything there. It's a wall."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Push the plank back.",
+              "To": "plank",
+              "When": "!hands-over"
+            },
+            {
+              "Text": "Push the plank back, and hang the straw coat on its nail.",
+              "To": "coat",
+              "When": "hands-wall&!hands-over"
+            },
+            {
+              "Text": "Look round first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "path",
+          "Says": "Two men, still a good way off. One of them's reading as he walks. The other's looking at the roofs.",
+          "Instead": [
+            {
+              "When": "hands-over",
+              "Says": "The path's empty."
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Go down to meet them, and ask them the way.",
+              "To": "ask",
+              "When": "!hands-over"
+            },
+            {
+              "Text": "Stay by the door.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "plank",
+          "Says": "It runs in its groove without a sound. Somebody's waxed it. Then it's only a wall. You go and stand outside, beside the woodpile. The two men come, and look in at the door, and one of them makes a tick.",
+          "Do": {
+            "Learn": "hands-over",
+            "End": "plank",
+            "Set": {
+              "wall": "shut"
+            }
+          }
+        },
+        {
+          "Id": "coat",
+          "Says": "The plank runs home without a sound. The coat was hanging a little further along, and it's still damp. It covers the dark patch exactly. The two men come, and look round, and one of them hangs his hat beside it for a moment, to wipe his forehead.",
+          "Do": {
+            "Learn": "hands-over",
+            "End": "coat",
+            "Set": {
+              "wall": "coat"
+            }
+          }
+        },
+        {
+          "Id": "ask",
+          "Says": "They're patient. They explain it to you twice, with a stick, in the dust. The older one draws the river as well. While he's drawing you hear a small sound up at the house, like a drawer that's being shut. - After the bridge, to the left, he says.",
+          "Do": {
+            "Learn": "hands-over",
+            "End": "ask",
+            "Set": {
+              "wall": "shut"
+            }
+          }
+        }
+      ],
+      "Ends": {
+        "plank": {
+          "Pay": 100,
+          "Say": "In the evening there was a light in the house. From the path it looked like any other."
+        },
+        "coat": {
+          "Pay": 100,
+          "Say": "From the bend one could see somebody coming home. He stood by the door for a while, in front of the coat. Then he went in, and lit the lamp."
+        },
+        "ask": {
+          "Pay": 80,
+          "Say": "You did go left after the bridge. It was a detour of an hour. Nobody said anything about it."
+        }
+      }
+    },
+    {
+      "Key": "nagasaki-bird-on-the-cups",
+      "Name": "The Bird on the Cups",
+      "Kind": "find",
+      "Map": 1994610,
+      "Landform": "waste heap below a long kiln",
+      "Hearsay": "Below the old kiln there's a hill made of broken cups. There's a bird on every one of them.",
+      "Piece": "OVR13602",
+      "Arrive": "What comes out crooked goes over the edge. It's been like that for a hundred years. - He lifts his feet carefully. - Below are the oldest ones. If one starts at the bottom, one's reading in the right direction.",
+      "People": [],
+      "Things": {
+        "bottom": "bottom",
+        "middle": "middle",
+        "top": "top"
+      },
+      "Talk": [
+        {
+          "Id": "bottom",
+          "Says": "Right at the bottom the bird looks like a turnip with a beak. It's got three legs. On the next cup it's got two, but they're on the same side. The blue has been laid on thick, by somebody who was holding the brush with his whole fist.",
+          "Do": {
+            "Learn": "bird-first"
+          },
+          "Answers": [
+            {
+              "Text": "Put one of the turnips in your pocket.",
+              "To": "turnip",
+              "When": "!bird-over"
+            },
+            {
+              "Text": "Climb up a little.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "middle",
+          "Says": "Higher up the bird's correct. It's got feathers, every one of them, and an eye with a ring round it. It isn't alive. Somebody was very proud of the feathers, and then a bit tired of them.",
+          "Do": {
+            "Learn": "bird-mid"
+          },
+          "Answers": [
+            {
+              "Text": "Read from the glaze why these were thrown away.",
+              "To": "glaze",
+              "When": "!bird-over",
+              "Check": {
+                "Skills": [
+                  "SKILL_ALCHEMY"
+                ]
+              },
+              "Else": "cut"
+            },
+            {
+              "Text": "Go on, further up.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "top",
+          "Says": "At the very top there are four strokes left, and then three. It's sitting there, and it's cold, and it's just about to turn its head. On the topmost cup there's only a branch, and the branch is still swinging.",
+          "Do": {
+            "Learn": "bird-top"
+          },
+          "Answers": [
+            {
+              "Text": "Sit down, and take the brush that's lying there.",
+              "To": "try",
+              "When": "bird-first&!bird-over"
+            },
+            {
+              "Text": "Put the last cup back, the way it was lying.",
+              "To": "back",
+              "When": "!bird-over"
+            },
+            {
+              "Text": "Climb down again.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "turnip",
+          "Says": "It's got a crack, and it leans. Whoever painted it must have believed that the second one was better already.",
+          "Do": {
+            "Learn": "bird-over",
+            "End": "turnip"
+          }
+        },
+        {
+          "Id": "glaze",
+          "Says": "The blue has run, always to the same side. So the kiln was too hot at the back, and somebody found that out one cup at a time. Between the sherds there are three small ones, in three blues, with scratches on the bottom: too much, too little, yes.",
+          "Do": {
+            "Learn": "bird-over",
+            "End": "glaze"
+          }
+        },
+        {
+          "Id": "cut",
+          "Says": "You turn one round to the light. It's as sharp as on the day it broke. Now there's some red on the feathers. It doesn't look bad.",
+          "Do": {
+            "Learn": "bird-over",
+            "End": "cut",
+            "Hurt": 4
+          }
+        },
+        {
+          "Id": "try",
+          "Says": "There's still some blue in a saucer. You take a white sherd, and four strokes. It's a turnip. You take another one. After the ninth it's got a beak on the right side, and the light's gone down behind the kiln.",
+          "Do": {
+            "Learn": "bird-over",
+            "End": "try",
+            "Feel": [
+              {
+                "Effect": "ROAD_STEADY",
+                "Why": "from nine birds on nine sherds"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "back",
+          "Says": "It rocks a little, and then it lies still. The branch is pointing down the valley. There's a cloud of small birds over the rice, and they turn, all together, as if somebody had lifted a brush.",
+          "Do": {
+            "Learn": "bird-over",
+            "End": "back"
+          }
+        }
+      ],
+      "Ends": {
+        "turnip": {
+          "Pay": 80,
+          "Say": "It's standing on the shelf in your cabin now, and leaning against the wall. Whoever sees it wants to know what it is. Nobody says a bird."
+        },
+        "glaze": {
+          "Pay": 100,
+          "Say": "You wrote down what it said on the bottom of the third. It was a hundred years' work, and one word."
+        },
+        "cut": {
+          "Pay": 60,
+          "Say": "It was only the finger that you point with. For a week you had to describe things."
+        },
+        "try": {
+          "Pay": 100,
+          "Say": "You left all nine of them there, at the bottom of the heap. That's where one begins."
+        },
+        "back": {
+          "Pay": 80,
+          "Say": "In the evening somebody came down from the kiln with a basket, and tipped it out. It sounded like a great many small bells."
+        }
+      }
+    },
+    {
+      "Key": "nagasaki-four-pairs-at-the-door",
+      "Name": "Four Pairs at the Door",
+      "Kind": "riddle",
+      "Map": 1994611,
+      "Landform": "inn on the pass road, early in the morning",
+      "Hearsay": "Five guests have slept at the inn, and four pairs of shoes are standing at the door. The landlady would like to know who's walking about in what.",
+      "Piece": "OVR13603",
+      "Arrive": "It was dark when they came, and it was raining. She never saw their faces. - He takes his sandals off, and sets them down a little apart.",
+      "People": [
+        {
+          "Id": "mine",
+          "Name": "O-Mine",
+          "Title": "Landlady of the Inn",
+          "Model": 3206045,
+          "Page": "mine"
+        }
+      ],
+      "Things": {
+        "shoes": "shoes",
+        "pegs": "pegs",
+        "book": "book",
+        "tracks": "tracks"
+      },
+      "Talk": [
+        {
+          "Id": "mine",
+          "Who": "mine",
+          "Says": "One of them's gone. Before breakfast, and he hadn't paid! - She's whispering, because the others are still asleep behind the paper doors. - Tell me who it was, and whose shoes he's in, and I'll send the boy after him.",
+          "Instead": [
+            {
+              "When": "shoes-over",
+              "Says": "- She's put the shoes in order. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "I'll tell you now.",
+              "To": "say",
+              "When": "!shoes-over"
+            },
+            {
+              "Text": "Let them wake up, and have a look at their feet.",
+              "To": "wait",
+              "When": "!shoes-over"
+            },
+            {
+              "Text": "I'll have another look round.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "shoes",
+          "Says": "Four pairs. Straw sandals, with white clay in the weave. Small ones, with fish scales sticking to them. Runner's sandals, tied to the ankle, and the soles worn through. And a pair with leather soles, smelling of ointment."
+        },
+        {
+          "Id": "pegs",
+          "Says": "Five pegs for the luggage, one for each guest. A sack of clay. A flat basket, with a wet cloth over it. A box with small drawers. A chest of tea, with a seal. The fifth peg's empty. Under it lies a torn string, of the kind one ties round letters."
+        },
+        {
+          "Id": "book",
+          "Says": "She's written them down as they came in. One potter. One fishwife. One doctor. One letter runner, in a hurry. One tea merchant, with high lacquered clogs, and he wants them dried carefully."
+        },
+        {
+          "Id": "tracks",
+          "Says": "In the wet sand there's one single track. Two narrow bars for each step, as high clogs make them. But the steps are as long as a deer's. By the gate there's the mark of a hand, and then of a knee."
+        },
+        {
+          "Id": "say",
+          "Who": "mine",
+          "Says": "Well? she whispers.",
+          "Answers": [
+            {
+              "Text": "The tea merchant, in his own clogs.",
+              "To": "wrong"
+            },
+            {
+              "Text": "The letter runner, in the tea merchant's clogs.",
+              "To": "right"
+            },
+            {
+              "Text": "The potter, in the letter runner's sandals.",
+              "To": "wrong"
+            },
+            {
+              "Text": "The doctor, in the tea merchant's clogs.",
+              "To": "wrong"
+            },
+            {
+              "Text": "Wait. I'm not sure yet.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "right",
+          "Who": "mine",
+          "Says": "- She looks at the empty peg, and at the sandals with the holes in them. - In the dark, she says. And with that stride! - The boy's soon back. He'd only had to go as far as the first bend. There was a man sitting there on a stone, with a letter in his teeth, and he was rubbing both ankles.",
+          "Do": {
+            "Learn": "shoes-over",
+            "End": "right"
+          }
+        },
+        {
+          "Id": "wrong",
+          "Who": "mine",
+          "Says": "- The boy runs. The boy comes back. - It wasn't like that, he says. - By then they're all awake, and looking for their shoes. The one who doesn't find any is the tea merchant.",
+          "Do": {
+            "Learn": "shoes-over",
+            "End": "wrong"
+          }
+        },
+        {
+          "Id": "wait",
+          "Who": "mine",
+          "Says": "The doors slide open. The potter finds his, and the fishwife hers. - Where are my clogs? asks the tea merchant. - He's holding up a runner's sandal, and looking at O-Mine through the hole.",
+          "Do": {
+            "Learn": "shoes-over",
+            "End": "wait"
+          }
+        }
+      ],
+      "Ends": {
+        "right": {
+          "Pay": 100,
+          "Say": "He paid, and he apologised to everybody, down to the clogs. He ran on in O-Mine's sandals. The letter was for the tea merchant."
+        },
+        "wrong": {
+          "Pay": 60,
+          "Say": "The tea merchant went on in borrowed sandals. By noon he'd found the clogs. They were standing beside the road, side by side, with the money for the room in the left one."
+        },
+        "wait": {
+          "Pay": 80,
+          "Say": "In the evening somebody brought the clogs back, in both hands. He'd run the whole way there barefoot. It was quicker, he said."
+        }
+      }
+    },
+    {
+      "Key": "nagasaki-earth-does-the-cooking",
+      "Name": "The Earth Does the Cooking",
+      "Kind": "rest",
+      "Map": 1994612,
+      "Landform": "small steam vent on a hillside",
+      "Hearsay": "Further up, steam comes out of the ground. There's a woman there who cooks on it. She's never had to buy any wood.",
+      "Piece": "OVR13605",
+      "Arrive": "Smells like a bad egg. That's the mountain. The good eggs are hers. - He's already put down his pack. - Sit on the warm side.",
+      "People": [
+        {
+          "Id": "tome",
+          "Name": "Tome",
+          "Title": "Has the Place with the Steam",
+          "Model": 3207045,
+          "Page": "tome"
+        },
+        {
+          "Id": "cat",
+          "Name": "Cat",
+          "Title": "On the Best Stone",
+          "Model": 3324141,
+          "Page": "stones"
+        }
+      ],
+      "Things": {
+        "vent": "vent",
+        "stones": "stones"
+      },
+      "Talk": [
+        {
+          "Id": "tome",
+          "Who": "tome",
+          "Says": "Rice in the big hole, fish in the small one, and eggs in the net. - She's got her sleeves tied up, and she's quite pink. - I haven't got a clock. An egg takes one song. So what will you have? Something short, or something long?",
+          "Instead": [
+            {
+              "When": "egg-over",
+              "Says": "- She's humming something. By the tune, there's a radish in the big hole now. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "Something short.",
+              "To": "short",
+              "When": "!egg-over"
+            },
+            {
+              "Text": "We've got a sea song. It has nineteen verses.",
+              "To": "long",
+              "When": "!egg-over"
+            },
+            {
+              "Text": "I can't sing. I'd rather lie down on the stones.",
+              "To": "lie",
+              "When": "!egg-over"
+            },
+            {
+              "Text": "Listen to the mountain first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "vent",
+          "Says": "A crack in the rock, with yellow edges. It breathes out, and it stops, and it breathes out again. Somebody's laid a lattice of green bamboo over it, and hung a wet straw mat round about, against the wind."
+        },
+        {
+          "Id": "stones",
+          "Says": "Flat stones, and there isn't any dew on them. A cat's lying on the best one. It's melted over the edge a little."
+        },
+        {
+          "Id": "short",
+          "Who": "tome",
+          "Says": "You sing the one about the girl and the ferry. The egg comes out as soft as a cloud, and one has to drink it. Tome gives you salt, and then rice with a fish on top, and it tastes a little of thunderstorms. - Short songs are harder, she says.",
+          "Do": {
+            "Learn": "egg-over",
+            "End": "short",
+            "Feel": [
+              {
+                "Effect": "ROAD_FED",
+                "Why": "from Tome's rice and one short song"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "long",
+          "Who": "tome",
+          "Says": "In the sixth verse the ship sinks. In the ninth it does so again. Tome has stopped cutting radish. By the nineteenth she knows the chorus. The egg's blue inside by then, and one could throw it at somebody. You've never eaten a better one.",
+          "Do": {
+            "Learn": "egg-over",
+            "End": "long",
+            "Feel": [
+              {
+                "Effect": "ROAD_BOLD",
+                "Why": "from nineteen verses over the steam"
+              }
+            ]
+          }
+        },
+        {
+          "Id": "lie",
+          "Says": "The warmth comes up from below, slowly, and finds each place that hurts. The cat moves over, by about a paw. Somewhere Tome's singing to herself, and there are verses in it for the fish and for the rice.",
+          "Do": {
+            "Learn": "egg-over",
+            "End": "lie",
+            "Feel": [
+              {
+                "Effect": "ROAD_WARM",
+                "Why": "from an hour on the warm stones"
+              }
+            ]
+          }
+        }
+      ],
+      "Ends": {
+        "short": {
+          "Pay": 100,
+          "Say": "She's put four eggs in your pack, for the road. They're still warm. It's her word that they're all short ones."
+        },
+        "long": {
+          "Pay": 100,
+          "Say": "She sings it herself now, for the radishes. She's left out the second shipwreck. The radish was done."
+        },
+        "lie": {
+          "Pay": 100,
+          "Say": "When you got up, there was a dry patch on the stone in the shape of a captain. The cat was in the middle of it at once."
+        }
+      }
+    },
+    {
+      "Key": "nagasaki-man-who-couldnt-throw",
+      "Name": "The Man Who Couldn't Throw",
+      "Kind": "last",
+      "Map": 1994621,
+      "Landform": "potters' yard in a closed valley",
+      "Hearsay": "Nobody's let into the potters' valley, and nobody's let out. All the same, somebody's there who ought not to be. One can't see him for the smoke.",
+      "Twist": "the spy hides in the smoke of green wood with a stolen pattern book; who has seen the oldest cups on the waste heap knows that he's copied the painter's first clumsy year, and then the buyer and his gun leave him",
+      "Piece": "OVR13602",
+      "Arrive": "The lord of this valley has shut it. Because of the glaze. - He's got a cloth over his nose. - Green wood. Whoever burns that wants nobody to see what he's doing. Or he can't do any better.",
+      "People": [
+        {
+          "Id": "denroku",
+          "Name": "Denroku",
+          "Title": "Has Learnt Enough",
+          "Model": 3300048,
+          "Page": "denroku",
+          "When": "fight=off"
+        },
+        {
+          "Id": "chiyo",
+          "Name": "Chiyo",
+          "Title": "Paints the Birds",
+          "Model": 3207045,
+          "Page": "chiyo"
+        },
+        {
+          "Id": "buyer",
+          "Name": "Buyer",
+          "Title": "Pays by the Pattern",
+          "Model": 3205067,
+          "Page": "buyer",
+          "When": "buyer=here"
+        }
+      ],
+      "Things": {
+        "bowls": "bowls",
+        "sketches": "sketches"
+      },
+      "Talk": [
+        {
+          "Id": "denroku",
+          "Who": "denroku",
+          "Says": "I've been here for two years! - He's thrusting green branches into the fire hole. - And not one bowl has stayed standing. They were all so kind about it! Now I've got the blue, and I've got the bird, and I'm going over the hill.",
+          "Answers": [
+            {
+              "Text": "With three legs? That's the bird from the bottom of the heap.",
+              "To": "turnip",
+              "When": "bird-first&!throw-told"
+            },
+            {
+              "Text": "That isn't the blue. Look at how it runs.",
+              "To": "turnip",
+              "When": "!throw-told",
+              "Check": {
+                "Skills": [
+                  "SKILL_FOUNDRY"
+                ]
+              },
+              "Else": "fight"
+            },
+            {
+              "Text": "You aren't going over any hill.",
+              "To": "fight"
+            },
+            {
+              "Text": "Get out of the smoke first.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "chiyo",
+          "Who": "chiyo",
+          "Says": "I showed him how to hold the brush. - She's got blue on her chin. - Every evening. He had such cold hands. I thought: he'll learn it in the third year. It took me ten.",
+          "Instead": [
+            {
+              "When": "throw-over",
+              "Says": "- She's got a lump of clay in front of her, and she's hitting it. It isn't angry. It's necessary. -"
+            }
+          ],
+          "Answers": [
+            {
+              "Text": "What has he taken?",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "buyer",
+          "Who": "buyer",
+          "Says": "I'm waiting for goods. - He's got a long gun across his knees, and a cloth full of silver. - What sort of goods doesn't concern you.",
+          "Answers": [
+            {
+              "Text": "Good luck with them.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "bowls",
+          "Says": "A board with bowls on it. They're leaning, one against the other, like people coming home late. Each of them has been smoothed very carefully. On the bottom of the last one somebody's scratched: again."
+        },
+        {
+          "Id": "sketches",
+          "Says": "A pattern book, dropped beside the woodpile. A bird on every page, copied with a great deal of trouble. It's got a beak, and a body like a turnip. On page four it's got three legs."
+        },
+        {
+          "Id": "turnip",
+          "Who": "chiyo",
+          "Says": "- She takes the page out of the smoke, and holds it a long way off. - That's mine, she says. That's from my first year! He got them off the heap. - The buyer has a look at it as well. Then he ties up his silver, and goes home over the hill, and takes his gun with him.",
+          "Do": {
+            "Learn": "throw-told",
+            "Set": {
+              "buyer": "gone"
+            }
+          },
+          "Answers": [
+            {
+              "Text": "Well, Denroku?",
+              "To": "fight"
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Who": "denroku",
+          "Says": "- He's kicking at the damper. The kiln coughs. - I worked just as hard as all of them! he shouts, out of the middle of the smoke. It's probably true.",
+          "Do": {
+            "Fight": "kiln"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "chiyo",
+          "Says": "- The smoke's clearing. Between the bowls there's a leather bag on the ground, and in it the glaze, dry and grey. It isn't blue at all until it's been in the fire. - He never asked about that, says Chiyo. - She puts the last of his bowls up on the shelf.",
+          "Do": {
+            "Learn": "throw-over",
+            "End": "treasure"
+          }
+        }
+      ],
+      "Fights": {
+        "kiln": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "smoke1",
+              "smoke2",
+              "smoke3",
+              "smoke4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 3,
+            "Hurt": 24,
+            "Cry": "The smoke!",
+            "Says": "He's thrown a whole bundle of green wood into the fire. It's coming out at every hole."
+          },
+          "Foes": [
+            {
+              "Name": "The Kiln Spy",
+              "Kin": "Thief",
+              "Model": 3300048,
+              "Place": "denroku",
+              "Boss": true
+            }
+          ],
+          "More": [
+            {
+              "Name": "Buyer",
+              "Kin": "Tomb Raider Musketeer",
+              "Model": 3205067,
+              "Place": "buyer",
+              "Level": -1,
+              "Shoots": true,
+              "Unless": "throw-told"
+            },
+            {
+              "Name": "Buyer's Carrier",
+              "Kin": "Thief",
+              "Model": 3206039,
+              "Place": "foe1",
+              "Level": -1
+            },
+            {
+              "Name": "Buyer's Carrier",
+              "Kin": "Thief",
+              "Model": 3205039,
+              "Place": "foe2",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "Under the woodpile lay what he'd been paid beforehand. The valley's giving it to you. They can't go out and buy anything. On the last bowl Chiyo has painted a bird, with four strokes. It isn't for sale."
+        }
+      }
+    },
+    {
+      "Key": "nagasaki-sword-in-pawn",
+      "Name": "The Sword in Pawn",
+      "Kind": "last",
+      "Map": 1994622,
+      "Landform": "toll bar on a mountain road",
+      "Hearsay": "A masterless man has put a bar across the road. He takes a toll, until he's got enough to fetch his sword back from the pawnshop. People say he's nearly got it.",
+      "Twist": "the masterless man takes tolls to redeem a sword whose price he has collected many times over; who has read the pawn ticket and the tally can say so, and then the two who believed in the sword leave him",
+      "Piece": "OVR13601",
+      "Arrive": "He had a lord, once, and a house. Then he had a sword. Then he had a piece of paper. - He counts out coins, just in case. - He's been nearly there for quite a while.",
+      "People": [
+        {
+          "Id": "sakuma",
+          "Name": "Sakuma Jubei",
+          "Title": "Masterless Man",
+          "Model": 3205090,
+          "Page": "sakuma",
+          "When": "fight=off"
+        },
+        {
+          "Id": "one",
+          "Name": "Kisuke",
+          "Title": "Lifts the Bar",
+          "Model": 3205039,
+          "Page": "men",
+          "When": "men=here"
+        },
+        {
+          "Id": "two",
+          "Name": "Matahachi",
+          "Title": "Lowers the Bar",
+          "Model": 3206039,
+          "Page": "men",
+          "When": "men=here"
+        },
+        {
+          "Id": "sits",
+          "Name": "Sakuma Jubei",
+          "Title": "Without a Bar",
+          "Model": 3205090,
+          "Page": "sits",
+          "When": "bar=open",
+          "Pose": "sit"
+        }
+      ],
+      "Things": {
+        "ticket": "ticket",
+        "tally": "tally"
+      },
+      "Talk": [
+        {
+          "Id": "sakuma",
+          "Who": "sakuma",
+          "Says": "Ten coins a head. Fifteen, if you're carrying anything. - He stands very straight. The sword in his belt has got somebody else's crest on it. - It isn't robbery. When I've got my own back I shall take the bar down, and beg everybody's pardon.",
+          "Answers": [
+            {
+              "Text": "Three pieces of silver. You've had that nine times over.",
+              "To": "nine",
+              "When": "pawn-ticket&pawn-tally&!pawn-told"
+            },
+            {
+              "Text": "And what would you do with it, if you had it?",
+              "To": "ask",
+              "When": "!pawn-asked"
+            },
+            {
+              "Text": "We don't lend.",
+              "To": "fight"
+            },
+            {
+              "Text": "We'll have to look for change.",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "men",
+          "Says": "It's for his sword. - He says it as others say: it's for the temple roof. - When he gets it back he'll be taken into service again, and we'll go with him. I'm going to carry the lantern.",
+          "Answers": [
+            {
+              "Text": "How much is still missing?",
+              "To": "leave"
+            }
+          ]
+        },
+        {
+          "Id": "ticket",
+          "Says": "It's hanging in the toll hut, under oiled paper, like a holy picture. One long sword, good, without a scratch. Lent on it: three pieces of silver. To be fetched at any time.",
+          "Do": {
+            "Learn": "pawn-ticket"
+          }
+        },
+        {
+          "Id": "tally",
+          "Says": "Notches on the beam of the hut, one for every piece of silver, in bundles of three. After the first bundle somebody's made a deep, joyful cross. After it there are eight more bundles. The crosses get smaller.",
+          "Do": {
+            "Learn": "pawn-tally"
+          }
+        },
+        {
+          "Id": "ask",
+          "Who": "sakuma",
+          "Says": "- He opens his mouth, and it takes him some time. - I'd wear it, he says. - And then? - Then somebody would ask me what I was wearing it for.",
+          "Do": {
+            "Learn": "pawn-asked"
+          },
+          "Answers": [
+            {
+              "Text": "Go back to the bar.",
+              "To": "sakuma"
+            }
+          ]
+        },
+        {
+          "Id": "nine",
+          "Who": "sakuma",
+          "Says": "- He doesn't look at the beam. The other two do. - The lantern, says Matahachi slowly. I've bought it already. - They let the bar down once more, quite gently, as one shuts a door on a sleeper. Then they go.",
+          "Do": {
+            "Learn": "pawn-told",
+            "Set": {
+              "men": "gone"
+            }
+          },
+          "Answers": [
+            {
+              "Text": "Fetch it, Sakuma.",
+              "To": "fight"
+            }
+          ]
+        },
+        {
+          "Id": "fight",
+          "Who": "sakuma",
+          "Says": "- He draws the other man's sword, and it sticks a little. - As long as it's lying there, he says, I'm somebody who'll come and get it! - Up on the slope the logs for the new bar have begun to move.",
+          "Do": {
+            "Fight": "bar"
+          }
+        },
+        {
+          "Id": "won",
+          "Who": "sakuma",
+          "Says": "- He's sitting beside the broken bar. The road's open on both sides of him. A woman with a cow goes through, and stops out of habit, and holds out ten coins. - No, says Sakuma. Not any more. Thank you.",
+          "Do": {
+            "Learn": "pawn-over",
+            "End": "treasure",
+            "Set": {
+              "bar": "open"
+            }
+          }
+        },
+        {
+          "Id": "sits",
+          "Who": "sakuma",
+          "Says": "- He's got the ticket on his knees. He's reading the back of it. There isn't anything on the back. -",
+          "Answers": [
+            {
+              "Text": "It's half a day to the pawnshop.",
+              "To": "leave"
+            }
+          ]
+        }
+      ],
+      "Fights": {
+        "bar": {
+          "Won": "won",
+          "Trick": {
+            "At": [
+              75,
+              50,
+              25
+            ],
+            "Spots": [
+              "log1",
+              "log2",
+              "log3",
+              "log4"
+            ],
+            "Radius": 2.6,
+            "Warn": 2,
+            "Lasts": 1,
+            "Hurt": 24,
+            "Cry": "The logs!",
+            "Says": "He cuts through a rope beside the road. Up on the slope the pile begins to roll."
+          },
+          "Foes": [
+            {
+              "Name": "The Masterless Man",
+              "Kin": "Thief",
+              "Model": 3205090,
+              "Place": "sakuma",
+              "Boss": true
+            }
+          ],
+          "More": [
+            {
+              "Name": "Kisuke",
+              "Kin": "Thief",
+              "Model": 3205039,
+              "Place": "one",
+              "Level": -1,
+              "Unless": "pawn-told"
+            },
+            {
+              "Name": "Matahachi",
+              "Kin": "Thief",
+              "Model": 3206039,
+              "Place": "two",
+              "Level": -1,
+              "Unless": "pawn-told"
+            },
+            {
+              "Name": "Man at the Bar",
+              "Kin": "Thief",
+              "Model": 3205179,
+              "Place": "foe1",
+              "Level": -1
+            }
+          ]
+        }
+      },
+      "Ends": {
+        "treasure": {
+          "Pay": 100,
+          "Say": "The box from the hut is yours, all but three pieces. He took those himself, and counted them twice. On the way back you saw him in front of the pawnshop. He was reading the sign."
+        }
+      }
+    }
+  ],
+  "Pieces": [
+    {
+      "Item": "OVR13601",
+      "Kind": "clothes",
+      "From": "the harbour office and the toll bar"
+    },
+    {
+      "Item": "OVR13602",
+      "Kind": "weapon",
+      "From": "the hill of broken cups and the potters' yard"
+    },
+    {
+      "Item": "OVR13603",
+      "Kind": "hat",
+      "From": "the Long Steps and the inn on the pass road"
+    },
+    {
+      "Item": "OVR13604",
+      "Kind": "recipe",
+      "From": "the lane of the sugar stores and the cloth merchant's yard"
+    },
+    {
+      "Item": "OVR13605",
+      "Kind": "recipe",
+      "From": "the gate of the Chinese quarter and the steam on the hill"
+    },
+    {
+      "Item": "OVR13606",
+      "Kind": "weapon",
+      "From": "the cove of the coast watch and the beach with the whale"
+    }
+  ],
+  "Goods": [
+    {
+      "Item": "IDName00003434",
+      "Amount": 2
+    },
+    {
+      "Item": "IDName00003827",
+      "Amount": 2
+    },
+    {
+      "Item": "IDName00003463",
+      "Amount": 1
+    },
+    {
+      "Item": "IDName00003471",
+      "Amount": 1
+    },
+    {
+      "Item": "IDName00003411",
+      "Amount": 2
+    },
+    {
+      "Item": "OVR13610",
+      "Amount": 2
+    },
+    {
+      "Item": "OVR13611",
+      "Amount": 1
+    }
+  ]
+}

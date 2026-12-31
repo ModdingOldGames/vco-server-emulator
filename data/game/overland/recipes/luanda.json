@@ -1,0 +1,55 @@
+[
+  {
+    "Name": "OVR12814",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 191623,
+    "Amount": 2,
+    "Seconds": 3,
+    "SkillLevel": 62,
+    "Ingredients": [
+      {
+        "Name": "IDName00003422",
+        "Amount": 3,
+        "Level": 1
+      },
+      {
+        "Name": "OVR12811",
+        "Amount": 1,
+        "Level": 5
+      },
+      {
+        "Name": "OVR12813",
+        "Amount": 1,
+        "Level": 5
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR12806",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): fish in palm oil of Luanda"
+  },
+  {
+    "Name": "OVR12815",
+    "Category": "SKILL_ALCHEMY",
+    "Photo": 190166,
+    "Amount": 1,
+    "Seconds": 3,
+    "SkillLevel": 62,
+    "Ingredients": [
+      {
+        "Name": "OVR12810",
+        "Amount": 3,
+        "Level": 5
+      },
+      {
+        "Name": "OVR12811",
+        "Amount": 1,
+        "Level": 5
+      }
+    ],
+    "SuccessPercent": 60,
+    "FlatSuccess": true,
+    "Drawing": "OVR12807",
+    "Source": "reborn-addition (docs/design/expeditions.md 6): red camwood powder of Luanda"
+  }
+]

@@ -1,0 +1,78 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1994607 nagasaki-whose-whale trail
+state fight copy off|on|won
+state whale copy shore|high|gone
+place entrance 2 -0.04 -26 -3 0
+place packmaster 4 -0.12 -14 -15 0
+place jinbei -5.6 -0.13 3.2 170 0
+place kuma 5.8 -0.13 3.6 195 0
+place sita -3.4 -0.13 1.2 20 0
+place sitb 1.6 -0.13 2.4 350 0
+place sitc 4.4 -0.13 0.2 320 0
+place foe1 -2 -0.13 4.6 175 0
+place foe2 2.4 -0.13 4.8 185 0
+place foe3 -8 -0.13 1.8 140 0
+place foe4 8.4 -0.13 1.8 220 0
+trigger whale use 0.4 -0.13 6.4 1.3 - - keep - - look -
+trigger tide use -3.6 -0.13 -1.4 1.1 - - keep - - look -
+block block -0.2 9.4 1.5 7.5 90 -0.63 2.27 whale=shore
+block block -0.199 8.058 1.5 7.5 86 -0.63 2.27 whale=high
+block block -19 2 0.8 2.8 20 -0.47 0.83 -
+block block -22 6 0.8 2.8 30 -0.47 0.83 -
+block block 19 1.6 0.8 2.8 346 -0.55 0.75 -
+block block 23 5.4 0.8 2.8 330 -0.56 0.74 -
+block box -24 -9 2.7 2 60 -0.94 2.36 -
+block box -27.6 -15.4 2.7 2 80 -0.96 2.34 -
+block box -20.4 -16.6 2.5 1.9 35 -0.928 2.372 -
+block box 24 -9 2.7 2 300 -0.87 2.43 -
+block box 27.6 -15.4 2.7 2 280 -0.858 2.442 -
+block box 20.4 -16.6 2.5 1.9 325 -0.882 2.418 -
+block rock -28.842 15.938 0.374 0.374 0 -0.479 0.457 -
+block rock 3.659 18.746 0.455 0.455 0 -0.933 0.098 -
+block pine-old -12 -13 0.63 0.63 0 -0.5 3 -
+block pine-old 11.6 -12 0.7 0.7 0 -0.598 2.902 -
+block pine-old -35.297 -4.177 0.482 0.482 0 -0.54 2.96 -
+block pine-old -35.668 -21.733 0.476 0.476 0 -0.505 2.995 -
+block pine-old 26.506 8.059 0.423 0.423 0 -0.569 2.931 -
+block pine-old 24.748 -47.149 0.487 0.487 0 -0.44 3.06 -
+block pine-old -31.456 6.252 0.497 0.497 0 -0.495 3.005 -
+block pine-old -34.816 -12.983 0.554 0.554 0 -0.49 3.01 -
+block pine-old 31.011 -40.014 0.525 0.525 0 -0.487 3.013 -
+block pine-old 14.166 -37.516 0.405 0.405 0 -0.533 2.967 -
+block pine-old 38.962 -21.391 0.492 0.492 0 -0.506 2.994 -
+block pine-old -16.465 -41.116 0.491 0.491 0 -0.535 2.965 -
+block pine-old 9.183 9.346 0.445 0.445 0 -0.63 2.87 -
+block pine-old 34.167 -30.776 0.45 0.45 0 -0.5 3 -
+block pine-cloud -9.893 -62.628 0.344 0.344 0 0.436 3.936 -
+block pine-cloud 34.474 5.052 0.311 0.311 0 -0.56 2.94 -
+block pine-cloud 9.315 15.135 0.321 0.321 0 -0.505 2.995 -
+block pine-cloud 18 -52.52 0.3 0.3 0 -0.229 3.271 -
+block pine-cloud -24.237 2.265 0.293 0.293 0 -0.49 3.01 -
+block pine-cloud -0.637 -64.532 0.281 0.281 0 0.221 3.721 -
+block pine-cloud -5.046 12.64 0.307 0.307 0 -0.63 2.87 -
+block pine-cloud 25.645 -28.893 0.261 0.261 0 -0.53 2.97 -
+block pine-cloud -29.547 -38.71 0.374 0.374 0 -0.53 2.97 -
+block pine-cloud -31.587 -27.952 0.366 0.366 0 -0.544 2.956 -
+block pine-cloud -20.27 -52.934 0.351 0.351 0 -0.167 3.333 -
+block pine-cloud 24.773 17.069 0.325 0.325 0 -0.692 2.808 -
+block camphor -25.379 -19.099 0.258 0.258 0 -0.56 2.94 -
+block camphor -19.886 -32.399 0.312 0.312 0 -0.542 2.958 -
+block camphor 29.357 -21.297 0.276 0.276 0 -0.546 2.954 -
+block closed 8.25 9.25 0 2 0 -1.13 0.485 whale=shore
+block closed 8.75 8 0 0.25 0 -1.13 0.47 whale=shore
+block closed 7.75 9.25 0 1 0 -1.13 0.47 whale=shore
+block closed 8.75 10.75 0 0.5 0 -1.125 0.49 whale=shore
+block closed 8.5 7.25 0.25 0.5 0 -1.13 0.47 whale=high
+block closed 7.75 8.75 0 1 0 -1.13 0.47 whale=high
+block closed 8.25 9.5 0 1.25 0 -1.13 0.475 whale=high
+block closed 8.75 10.25 0 0 0 -1.125 0.475 whale=high
+block closed -1.75 5.75 0.5 0 0 -1.13 0.47 whale=high
+block closed 0 6.25 0.25 0 0 -1.13 0.47 whale=high
+block closed 9.25 7 0 0.25 0 -1.13 0.47 whale=high
+block closed -3.25 9.75 1 0 0 -1.13 0.47 whale=high
+block closed -2 10.25 0.25 0 0 -1.13 0.47 whale=high
+block closed -2 7.25 0.25 0 0 -1.13 0.47 whale=shore
+block closed 9.25 11 0 0.25 0 -1.11 0.5 whale=shore
+block closed -2.5 11.25 2.25 0 0 -1.13 0.47 whale=shore
+block closed -2 11.75 0.25 0 0 -1.13 0.47 whale=shore
+ground -36 -32 0.5 145 129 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

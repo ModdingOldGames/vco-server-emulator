@@ -35,6 +35,26 @@ public sealed class AccountRepository
             SaveLocked();
         }
         MigrateShipHulls(backend);
+        MarkSaves(backend);
+    }
+
+    /// <summary>The records carry the number of this program from now on (AccountRecord.SaveVersion). Programs from before the number
+    /// do not look at it, so a copy of the store is kept for whoever goes back to one.</summary>
+    private void MarkSaves(IAccountBackend backend)
+    {
+        List<AccountRecord> older = _accounts.Values.Where(account => account.SaveVersion < AccountRecord.CurrentSave).ToList();
+        if (older.Count == 0) return;
+        try
+        {
+            backend.BackupOnce("pre-shipgear");
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            Log.Error("Accounts", $"Backup before the ships' own equipment failed, the next start tries again: {exception.Message}");
+            return;
+        }
+        foreach (AccountRecord account in older) account.SaveVersion = AccountRecord.CurrentSave;
+        SaveLocked();
     }
 
     /// <summary>Owned ships onto the current hulls (ShipHullMigration), once, with a backup of the store first.</summary>
@@ -54,6 +74,28 @@ public sealed class AccountRepository
         int moved = ShipHullMigration.Apply(_accounts.Values);
         Log.Info("Accounts", $"Ship hulls brought up to step {ShipHullMigration.Current} for {moved} characters");
         SaveLocked();
+    }
+
+    /// <summary>Made pieces without a bonus get the point every made piece has now, once (OwnedMadePieces), with a backup of the store
+    /// first and written whole or not at all, as below. Has to run before MarkOwnedFullPrice. Needs the item catalogue loaded.</summary>
+    public void ImproveMadePieces(Func<string, bool> isBot, Data.RecipeBook book, int least)
+    {
+        lock (_gate)
+        {
+            if (!_accounts.Values.Any(OwnedMadePieces.Due)) return;
+            try
+            {
+                _backend.Backup("pre-finework");
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+            {
+                Log.Error("Accounts", $"Backup before the point for made pieces failed, left for the next start: {exception.Message}");
+                return;
+            }
+            int improved = OwnedMadePieces.Apply(_accounts, isBot, book, least);
+            Log.Info("Accounts", $"{improved} made weapons, outfits and hats without a bonus got +{least}");
+            SaveLocked();
+        }
     }
 
     /// <summary>Clothes and arms the players owned before the crafting prices, marked once as full-price pieces
@@ -296,17 +338,33 @@ public sealed class AccountRepository
     private bool _pending, _scheduled;
     private int _failures;
     private long _failureTold;
+    private long _failingSince = -1;
+
+    /// <summary>Real milliseconds (Environment.TickCount64) at the first of the failed writes since the last good one; null while
+    /// saving works. The players are warned when it lasts (SaveWarning).</summary>
+    public long? FailingSince { get { lock (_gate) return _failingSince < 0 ? null : _failingSince; } }
+
+    /// <summary>Tests: every write throws this until it is null again (a full disk).</summary>
+    public Exception? FailWritesForTest { get; set; }
 
     public void Save()
     {
+        Snapshot? now = null;
+        // called from inside this store (a new account): the disk is written by another thread, never under our own gate
+        bool nested = Monitor.IsEntered(_gate);
         lock (_gate)
         {
             _pending = true;
             if (_scheduled) return;
             long wait = Math.Max(0, (long)MinSaveInterval.TotalMilliseconds - (GameClock.TickCount64 - _lastWrite));
-            if (Synchronize == null && wait == 0) WriteLocked();
+            if (Synchronize == null && wait == 0 && !(nested && _backend is ITextAccountBackend))
+            {
+                if (_backend is ITextAccountBackend) now = CaptureLocked();
+                else WriteLocked();
+            }
             else Schedule((int)wait);
         }
+        if (now != null) Write(now);
     }
 
     private void Schedule(int milliseconds)
@@ -316,7 +374,15 @@ public sealed class AccountRepository
         _ = Task.Run(async () =>
         {
             if (milliseconds > 0) await Task.Delay(milliseconds).ConfigureAwait(false);
-            if (Synchronize is { } synchronize) synchronize(FlushPending);
+            if (_backend is ITextAccountBackend)
+            {
+                // the copy is made under the world lock, the disk is written after it is free again
+                Snapshot? snapshot = null;
+                if (Synchronize is { } synchronize) synchronize(() => snapshot = CapturePending());
+                else snapshot = CapturePending();
+                if (snapshot != null) Write(snapshot);
+            }
+            else if (Synchronize is { } locked) locked(FlushPending);
             else FlushPending();
         });
     }
@@ -330,9 +396,20 @@ public sealed class AccountRepository
         }
     }
 
-    /// <summary>Writes the account file now (explicit saves); false when it failed and will be tried again.</summary>
+    private Snapshot? CapturePending()
+    {
+        lock (_gate)
+        {
+            _scheduled = false;
+            return _pending ? CaptureLocked() : null;
+        }
+    }
+
+    /// <summary>Writes the account file now (explicit saves) and waits until it is on the disk; false when it failed and will be
+    /// tried again.</summary>
     public bool Flush()
     {
+        if (_backend is ITextAccountBackend) return Write(Capture());
         lock (_gate) return WriteLocked();
     }
 
@@ -347,6 +424,100 @@ public sealed class AccountRepository
         }
     }
 
+    /// <summary>
+    /// The characters and the files that belong to them as one complete text of this moment, made by the caller under the lock
+    /// that guards the records (world lock): an article that left one bag and is in the other, silver paid and received, are
+    /// both in it or both not. <see cref="Write"/> puts it on the disk later, without that lock. Backends without texts
+    /// (tests) get a snapshot that writes them under the caller's lock.
+    /// </summary>
+    public Snapshot Capture()
+    {
+        lock (_gate) return CaptureLocked();
+    }
+
+    private Snapshot CaptureLocked()
+    {
+        _pending = false;
+        List<Companion> due = _companions.Where(companion => companion.Due).ToList();
+        // before the texts are made: what changes from here on is due again
+        foreach (Companion companion in due) companion.Due = false;
+        long number = ++_captured;
+        if (_backend is not ITextAccountBackend text) return new Snapshot(number, null, [], due);
+        return new Snapshot(number, text.Text(_accounts), due.Select(companion => (companion.Path, companion.Text())).ToList(), due);
+    }
+
+    /// <summary>Puts a snapshot on the disk. A snapshot older than one already written is not written (its content is in the
+    /// newer one): the files never go back in time. False when the write failed; then everything in it is due again and the
+    /// next try follows by itself.</summary>
+    public bool Write(Snapshot snapshot)
+    {
+        if (snapshot.Accounts == null)
+        {
+            lock (_gate)
+            {
+                foreach (Companion companion in snapshot.Due) companion.Due = true;
+                return WriteLocked();
+            }
+        }
+        lock (_writeGate)
+        {
+            if (snapshot.Number <= _written)
+            {
+                // a newer moment is on the disk already; the files this one carried may not be in it (they were not due then):
+                // they are due again and go with the next write, as texts of that moment, never these older ones
+                if (snapshot.Due.Count > 0)
+                    lock (_gate)
+                    {
+                        foreach (Companion companion in snapshot.Due) companion.Due = true;
+                        _pending = true;
+                        Schedule(0);
+                    }
+                return true;
+            }
+            try
+            {
+                if (FailWritesForTest is { } fail) throw fail;
+                ((ITextAccountBackend)_backend).Write(snapshot.Accounts, snapshot.Others);
+            }
+            catch (Exception exception)
+            {
+                lock (_gate)
+                {
+                    foreach (Companion companion in snapshot.Due) companion.Due = true;
+                    _pending = true;
+                    Failed(exception);
+                    Schedule(RetryMilliseconds);
+                }
+                return false;
+            }
+            _written = snapshot.Number;
+            lock (_gate)
+            {
+                _writes++;
+                _lastWrite = GameClock.TickCount64;
+                if (_failures > 0) Log.Info("Accounts", $"Saved again after {_failures} failed tries");
+                _failures = 0;
+                _failingSince = -1;
+            }
+            return true;
+        }
+    }
+
+    /// <summary>The characters and their companion files of one moment (<see cref="Capture"/>).</summary>
+    public sealed class Snapshot
+    {
+        internal Snapshot(long number, string? accounts, List<(string Path, string Text)> others, List<Companion> due)
+            => (Number, Accounts, Others, Due) = (number, accounts, others, due);
+
+        internal long Number { get; }
+        internal string? Accounts { get; }
+        internal List<(string Path, string Text)> Others { get; }
+        internal List<Companion> Due { get; }
+    }
+
+    private readonly object _writeGate = new();
+    private long _captured, _written;
+
     private bool WriteLocked()
     {
         _pending = true;
@@ -357,8 +528,12 @@ public sealed class AccountRepository
         return saved;
     }
 
-    /// <summary>How often the account file was written: a change made before the number rose is on the disk.</summary>
-    public long Writes { get { lock (_gate) return _writes; } }
+    /// <summary>How often the account file was written: a change made before <see cref="Captures"/> rose past the number read
+    /// at the change is on the disk once Writes is greater than that number.</summary>
+    public long Writes { get { lock (_gate) return _backend is ITextAccountBackend ? Interlocked.Read(ref _written) : _writes; } }
+
+    /// <summary>The number to remember at a change: the change is on the disk when <see cref="Writes"/> is greater.</summary>
+    public long Captures { get { lock (_gate) return _backend is ITextAccountBackend ? _captured : _writes; } }
 
     private long _writes;
 
@@ -369,23 +544,31 @@ public sealed class AccountRepository
         {
             // before the texts are made: what changes from here on is due again
             foreach (Companion companion in due) companion.Due = false;
+            if (FailWritesForTest is { } fail) throw fail;
             _backend.Save(_accounts, due.Select(companion => (companion.Path, companion.Text())).ToList());
             _writes++;
             if (_failures > 0) Log.Info("Accounts", $"Saved again after {_failures} failed tries");
             _failures = 0;
+            _failingSince = -1;
             return true;
         }
         // whatever went wrong, the save stays due
         catch (Exception exception)
         {
             foreach (Companion companion in due) companion.Due = true;
-            long now = Environment.TickCount64;
-            if (_failures++ == 0 || now - _failureTold >= FailureLogMilliseconds)
-            {
-                _failureTold = now;
-                Log.Error("Accounts", $"Save failed, it is tried again every second: {exception.Message}");
-            }
+            Failed(exception);
             return false;
+        }
+    }
+
+    private void Failed(Exception exception)
+    {
+        long now = Environment.TickCount64;
+        if (_failures == 0) _failingSince = now;
+        if (_failures++ == 0 || now - _failureTold >= FailureLogMilliseconds)
+        {
+            _failureTold = now;
+            Log.Error("Accounts", $"Save failed, it is tried again every second: {exception.Message}");
         }
     }
 }

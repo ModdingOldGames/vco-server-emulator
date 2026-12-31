@@ -70,7 +70,7 @@ the ship: they stay when you change, lose or rebuild her. Her load limit stays t
 <!-- gen:banking-storage -->
 | Storage | Holds | Expansion |
 |---|---|---|
-| Warehouse (per character) | 18 slots, 500 load | 10 more load for 5,000 silver |
+| Warehouse (per character) | 18 slots, 500 load | up to 54 slots; load at 500 silver each |
 | Account storage (all characters) | 120 slots, 50,000 load | fixed |
 | Bank and purse | up to 2,100,000,000 silver each | fixed |
 <!-- /gen -->
@@ -80,13 +80,26 @@ the ship: they stay when you change, lose or rebuild her. Her load limit stays t
 Each character has a warehouse. Talk to a Warehouse Manager and choose *Open my warehouse*. Click an article in your bag to
 store it; click one in the warehouse to take it back.
 
-- It holds 18 stacks within a load limit of 500.
-- *Buy 10 more loads* raises the load limit for 5,000 silver (500 a load).
+- It starts with 18 slots and a load limit of 500.
+- *Add a row* gives it 6 more slots, up to 54. Every row costs more than the one before (see the table). You pay once: the row is
+  yours for good, in every town.
+- A row brings no load. *Buy 10 more loads* raises the load limit, and so do the lots of 100 and 500, always at 500 silver a load.
 - If your bag ever holds more than it can (for example after a game update), the overflow moves to your
   warehouse when you log in, so nothing is lost.
 - Trade goods in the ship's cabin can't be stored, neither here nor in the account storage. Gathered, looted or task
   goods in your bag can.
 - Parcels can be taken straight into the warehouse (below).
+
+<!-- gen:banking-rows -->
+| Row | Slots in all | Silver |
+|---|---|---|
+| 1 | 24 | 10,000 |
+| 2 | 30 | 40,000 |
+| 3 | 36 | 120,000 |
+| 4 | 42 | 400,000 |
+| 5 | 48 | 1,500,000 |
+| 6 | 54 | 5,000,000 |
+<!-- /gen -->
 
 ### Account storage
 

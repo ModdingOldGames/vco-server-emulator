@@ -1,0 +1,73 @@
+# made by OpenVCO.Trails; do not edit
+room 1 1993211 muscat-cord trail
+place entrance -2 -0.05 -23 5 0
+place packmaster -4.6 -0.008 -11 35 0
+place shamsa 0.2 0 4.8 185 0
+place faraj -3 0 4.4 165 0
+place sabbar 3.6 0 4.4 200 0
+trigger cord use -2 0 5.7 0.8 - - keep - - look -
+trigger book use 1.7 0 6 0.8 - - keep - - look -
+block box -9.222 12.659 0.27 0.06 14 -0.6 2.217 -
+block box -10.092 9.166 0.27 0.06 14 -0.6 2.217 -
+block box -7.621 12.26 0.27 0.06 14 -0.6 2.275 -
+block box -6.02 11.861 0.27 0.06 14 -0.6 2.202 -
+block box -6.891 8.368 0.27 0.06 14 -0.6 2.29 -
+block box -10.292 9.525 0.06 0.3 14 -0.6 2.2 -
+block box -10.001 10.69 0.06 0.3 14 -0.6 2.2 -
+block box -9.711 11.854 0.06 0.3 14 -0.6 2.2 -
+block box -5.634 8.364 0.06 0.3 14 -0.6 2.2 -
+block box -5.344 9.528 0.06 0.3 14 -0.6 2.2 -
+block box -5.054 10.693 0.06 0.3 14 -0.6 2.2 -
+block box 5.156 12.278 0.27 0.06 348 -0.6 2.317 -
+block box 5.905 8.757 0.27 0.06 348 -0.6 2.317 -
+block box 6.77 12.621 0.27 0.06 348 -0.6 2.375 -
+block box 7.519 9.1 0.27 0.06 348 -0.6 2.374 -
+block box 8.384 12.964 0.27 0.06 348 -0.6 2.302 -
+block box 9.133 9.443 0.27 0.06 348 -0.6 2.39 -
+block box 5.569 8.992 0.06 0.3 348 -0.6 2.3 -
+block box 5.319 10.166 0.06 0.3 348 -0.6 2.3 -
+block box 5.07 11.34 0.06 0.3 348 -0.6 2.3 -
+block box 10.655 10.073 0.06 0.3 348 -0.6 2.3 -
+block box 10.406 11.247 0.06 0.3 348 -0.6 2.3 -
+block box 10.156 12.421 0.06 0.3 348 -0.6 2.3 -
+block box -14.332 8.164 0.27 0.06 50 -0.6 2.117 -
+block box -16.936 5.978 0.27 0.06 50 -0.6 2.117 -
+block box -13.271 6.9 0.27 0.06 50 -0.6 2.175 -
+block box -12.211 5.636 0.27 0.06 50 -0.6 2.102 -
+block box -14.815 3.45 0.27 0.06 50 -0.6 2.19 -
+block box -16.887 6.385 0.06 0.3 50 -0.6 2.1 -
+block box -15.967 7.157 0.06 0.3 50 -0.6 2.1 -
+block box -15.048 7.928 0.06 0.3 50 -0.6 2.1 -
+block box -14.058 3.015 0.06 0.3 50 -0.6 2.1 -
+block box -13.139 3.786 0.06 0.3 50 -0.6 2.1 -
+block box -12.22 4.557 0.06 0.3 50 -0.6 2.1 -
+block box 3 6.8 0.7 0.4 10 -0.52 0.4 -
+block block 0.6 13.6 2.8 0.75 8 -0.5 1.1 -
+block rock 9.159 -23.428 0.363 0.363 0 -0.5 0.424 -
+block box 3.974 -8.984 0.05 1.076 302.448 0.225 0.825 -
+block box 8.254 -10.199 0.05 1.076 60.494 0.225 0.825 -
+block box 10.377 -10.815 0.05 1.076 82.411 0.225 0.825 -
+block box -11.529 -6.008 0.05 1.076 256.448 0.225 0.825 -
+block box -7.682 -3.773 0.05 1.076 14.494 0.225 0.825 -
+block palm -18.475 8.023 0.3 0.3 0 -0.5 3 -
+block palm -16.43 8.92 0.3 0.3 0 -0.5 3 -
+block palm 16.031 9.525 0.28 0.28 0 -0.5 3 -
+block palm 14.917 7.764 0.28 0.28 0 -0.5 3 -
+block leafy -19.074 -29.174 0.164 0.164 0 -0.5 3 -
+block leafy 11.499 37.628 0.145 0.145 0 -7.244 -3.744 -
+block leafy 21.947 -29.898 0.126 0.126 0 -0.5 3 -
+block leafy -9.482 -34.575 0.141 0.141 0 -0.5 3 -
+block leafy 4.424 -38.851 0.115 0.115 0 -0.5 3 -
+block leafy 29.609 22.174 0.167 0.167 0 -2.733 0.767 -
+block leafy 32.789 8.171 0.124 0.124 0 -0.5 3 -
+block leafy 3.675 36.978 0.139 0.139 0 -7.621 -4.121 -
+block leafy 11.506 -34.895 0.174 0.174 0 -0.5 3 -
+block leafy 33.753 -21.23 0.154 0.154 0 -0.5 3 -
+block acacia 36.961 -3.078 0.186 0.186 0 -0.5 3 -
+block acacia -11.715 36.34 0.183 0.183 0 -6.76 -3.26 -
+block acacia -39.475 -22.219 0.156 0.156 0 -0.5 3 -
+block acacia -28.3 23.073 0.142 0.142 0 -4.067 -0.567 -
+block acacia -45.008 17.37 0.19 0.19 0 -0.842 2.658 -
+block closed 10.5 6.75 0.25 0 0 -1 0.6 -
+block closed 10.25 7.5 0 0.25 0 -1 0.6 -
+ground -29 -29 0.5 117 117 7VrLjhs3EOSzyXmPvd4ol5wCQfAtx9zyZ3EQILkkQH7Jn5IPCeKgmhzNzK5WKweaGVvqkhbQbrG7yGazOUtKqUuhlVb5zT/G8FstD6s1BAFjjFtBcStRbY+iyhmzRnDvVdQ4Eb22qLb3KGqciN6EqLabiiq33t62ueiKdTClktlClBNJRG9BdNxR8Tgoojchqq0aq8OKdXD1kjSK8kPSLS/U+xGdrhl58r2+KOY0a60VXhw7DB/NWusUQz2KqvVEx8/rnCPlg6up7Oqqa0kKBAKBQCAQCAQCgeArxq/tXxuo/v7bBqJ//rGBqOA+oTc4lTkeLa4qqle65JjCqi1ENa0v6nVcXzSoPFLz8rHjZ6baGcNM+XyDNf8OoMah7nDfzoS5/LuFx4v6l33u6nxCjSssPh3nQ3q+B+EWxmXqAslkmC4Wzvisdu80aLh2Do1AWgtTNDEKf6dEvSpprfWwVed9Pjy+Sxeh7JpSA8+m6aYJVKRI5BzH6qQyf1lTW+t98AGG530+7L5J3wdxxH45FLD26BgcOkMUywjZFKu5ctLj4HkfQhG8H+xe9PnI4XWGuMEQf24A48RRLFkVHrjNGGlODswjTEIosuh5nw+7FrmCTsEjxqBxRWrRLWRE4jBUluXZdTktORvRGA59CGmgU7vTPptdRPwJuTIkOHwhI3yaG+aIYmTlHLGj6DDGUITAinO7kz7Do9YGDTj0ZpwnNNETzjmIIswRo8WKQP5jlFAsIGrtc7uTPg9Oc26nnmcMAdETzhhMbcmyyV1yw5IFJlPrU3YnfNo9If6p22nt5kJi0GTGKQyWZYkGUe+zZLDqJbtnPv2hTJ3gepGqFBZGTronnBliTI53RMQ2R1afs3vCFXuUQc75sRzwssbqUM85ZBSGSrBHChXIn9ftplx1aE2qXimfcw1CtvPqOMnFSJhWTKgP4XK7gWv2tdE2oH5h8eYGWJCRKLpluOpQG52XdRiTPeZysAxX7clonxMQtRHJjgBymi7FvXfO+qKqqiIUiAVSlKiMZV3XJS3D2YMxOhQNWhTe40HCEFEJvi3jMpw+aKN91TRVk3YIVB6UnrZu25qW4czBI/5N06VupQboVN+2aW6uz1EW7bqmKgqUbJT2sqzbvh+Mr87Re2u0D03XoVtctFHY67rv+zbSMpw74Dm0qLo3TYMGVhuHBm37tq9LWoZT33lUD/SqmzbouVduGY6+x1YTquZN1zRjg7bt37Z1pGU4s1foVdGkUATEP6ZQtGXq8fU5tTdGW6Ra03B680Iu0a22JLcMp/e8AXmLLSHghSdr7AbYh7AZFRW/iuGxoyxrfv1Puwrc6/+hCAQCgUAgEAgEAoFAIBAIBAKBQCAQCAQCgUAgEAgEAoFAIBAIBAKBQCAQCAQCwZ3h0+X4MDP8O8x+/VlIIYX8uslvn5C/2Jnlj3PLOfnDxkP5d0b+003Jj/qLCTxXUnRuUlh/Uh8/owx/unH8Bw==

@@ -31,6 +31,11 @@ public sealed partial class ClientSession
         public Dictionary<string, int>? StuntEffects { get; set; }
 
         public int Effect(string stat) => StuntEffects?.GetValueOrDefault(stat) ?? Definition.Effect(stat);
+        /// <summary>It lasts to the end of the overland expedition; Ends counts only after it (ClientSession.RoadEffects.cs).</summary>
+        public bool Road { get; set; }
+        public string Why { get; set; } = "";
+        /// <summary>The order in which the road's effects were taken: a dictionary does not keep it.</summary>
+        public int Turn { get; set; }
         /// <summary>Damage a "Shield" buff has absorbed so far.</summary>
         public int Absorbed { get; set; }
         /// <summary>Share of the buff's Shield amount it absorbs (Strengthens Defense raises the Guard stunt's).</summary>
@@ -51,7 +56,40 @@ public sealed partial class ClientSession
     public int BuffStacks(string key) => _buffs.TryGetValue(key, out ActiveBuff? buff) ? buff.Stacks : 0;
 
     /// <summary>Sum of one parsed effect over the active buffs (stacks multiply).</summary>
-    public int BuffEffect(string stat) => _buffs.Values.Sum(buff => buff.Effect(stat) * buff.Stacks) + RouteEffect(stat) + ItemSkillEffect(stat);
+    public int BuffEffect(string stat)
+    {
+        (int up, int down, int road) = BuffParts(stat);
+        // what an expedition has left in him and another buff of the same kind do not add up: the stronger one holds
+        return up + down + (road > 0 ? Math.Max(0, road - up) : Math.Min(0, road - down)) + RouteEffect(stat) + ItemSkillEffect(stat);
+    }
+
+    private (int Up, int Down, int Road) BuffParts(string stat)
+    {
+        int up = 0, down = 0, road = 0;
+        foreach (ActiveBuff buff in _buffs.Values)
+        {
+            int effect = buff.Effect(stat) * buff.Stacks;
+            if (effect == 0) continue;
+            if (buff.Definition.Key.StartsWith("ROAD_", StringComparison.Ordinal)) road += effect;
+            else if (effect > 0) up += effect;
+            else down += effect;
+        }
+        return (up, down, road);
+    }
+
+    /// <summary>The percent of a stat that also has buffs in points (a potion's defence +60): against the road's percent those count by what they
+    /// make of <paramref name="value"/>, so that there, too, only the stronger one holds.</summary>
+    private int BuffPercent(string stat, double value, double each = 1)
+    {
+        int percent = BuffEffect(stat + "Percent");
+        (int up, _, int road) = BuffParts(stat + "Percent");
+        int over = road - up; // the part of the percent that is the road's
+        int flat = BuffParts(stat).Up;
+        if (over <= 0 || flat <= 0) return percent;
+        if (value <= 0) return percent - over; // he has nothing of his own the percent could raise: only the points count
+        double points = flat * each * 100 / value;
+        return percent - (int)Math.Round(Math.Min(over, points));
+    }
 
     /// <summary>
     /// Stat effects of the item skills of the worn equipment (0.70 suspend_goods.ini "Skill:" lines -> buffs.json ItemSkills;
@@ -78,7 +116,7 @@ public sealed partial class ClientSession
     public bool KeepsItemsOnDeath => BuffFlag("KeepItems");
 
     private static int SecondsLeft(ActiveBuff buff)
-        => (int)Math.Max(0, buff.Definition.RealTime
+        => buff.Road ? buff.Definition.Seconds : (int)Math.Max(0, buff.Definition.RealTime
             ? buff.Ends - GameClock.UnixSeconds
             : (buff.Ends - GameClock.TickCount64 + 999) / 1000);
 
@@ -239,6 +277,7 @@ public sealed partial class ClientSession
     private void TickBuffs()
     {
         if (_buffs.Count == 0) return;
+        if (_buffs.Values.Any(b => b.Road) && !OnTheRoadNow) EndRoadEffects();
         foreach (ActiveBuff buff in _buffs.Values.ToList())
         {
             if (SecondsLeft(buff) <= 0)
@@ -300,7 +339,7 @@ public sealed partial class ClientSession
     // ---------------------------------------------------------------- the client's view
 
     private static string BuffRowText(ActiveBuff buff, int seconds)
-        => $"ut {BuffTable}{UiPackets.FieldSeparator}{buff.Definition.Key}{UiPackets.FieldSeparator}{buff.Stacks}{UiPackets.FieldSeparator}{Math.Max(1, seconds)}";
+        => $"ut {BuffTable}{UiPackets.FieldSeparator}{buff.Definition.Key}{UiPackets.FieldSeparator}{buff.Stacks}{UiPackets.FieldSeparator}{(buff.Road ? 0 : Math.Max(1, seconds))}";
 
     private static string BuffRemoveText(string key) => $"dt {BuffTable}{UiPackets.FieldSeparator}{key}";
 
@@ -318,6 +357,7 @@ public sealed partial class ClientSession
     {
         string text = remove ? BuffRemoveText(buff.Definition.Key) : BuffRowText(buff, SecondsLeft(buff));
         if (!InWorld) return;
+        if (!remove) DescribeRoadEffect(buff, [this, .. BuffWatchers()]);
         Send(ChatPackets.Script(ProtocolConstants.SelfObjectId, text), remove ? "(buff off)" : $"(buff {buff.Definition.Key})");
         foreach (ClientSession watcher in BuffWatchers())
             watcher.Send(ChatPackets.Script(ObjectId, text), $"({Name} buff)");
@@ -349,7 +389,10 @@ public sealed partial class ClientSession
         if (target == null) return;
         Send(ChatPackets.Script(target.ObjectId, $"ct {BuffTable}"), "(target buffs cleared)");
         foreach (ActiveBuff buff in target._buffs.Values)
+        {
+            target.DescribeRoadEffect(buff, [this]);
             Send(ChatPackets.Script(target.ObjectId, BuffRowText(buff, SecondsLeft(buff))), $"({target.Name} buff)");
+        }
     }
 
     // ---------------------------------------------------------------- persistence
@@ -365,19 +408,21 @@ public sealed partial class ClientSession
             if (definition == null || definition.InstantOnly) continue;
             long ends = definition.RealTime ? saved.Until : GameClock.TickCount64 + saved.Left * 1000L;
             if (definition.RealTime ? saved.Until <= now : saved.Left <= 0) continue;
-            _buffs[definition.Key] = new ActiveBuff { Definition = definition, Ends = ends, Stacks = Math.Clamp(saved.Stacks, 1, MaxBuffStacks), Source = "saved" };
+            _buffs[definition.Key] = new ActiveBuff { Definition = definition, Ends = ends, Stacks = Math.Clamp(saved.Stacks, 1, MaxBuffStacks), Source = "saved", Road = saved.Road, Why = saved.Why, Turn = ++_roadTurn };
         }
         if (_buffs.Values.Any(buff => BuffChangesStats(buff.Definition))) RefreshStats();
     }
 
     private void StoreBuffs()
     {
-        Character.Buffs = _buffs.Values.Where(buff => SecondsLeft(buff) > 0).Select(buff => new SavedBuff
+        Character.Buffs = _buffs.Values.Where(buff => SecondsLeft(buff) > 0).OrderBy(buff => buff.Turn).Select(buff => new SavedBuff
         {
             Key = buff.Definition.Key,
             Until = buff.Definition.RealTime ? buff.Ends : 0,
             Left = buff.Definition.RealTime ? 0 : SecondsLeft(buff),
             Stacks = buff.Stacks,
+            Road = buff.Road,
+            Why = buff.Why,
         }).ToList();
     }
 
@@ -386,6 +431,7 @@ public sealed partial class ClientSession
     /// <summary>Monster debuffs on a landed blow [server: the client names the debuffs, not who casts them].</summary>
     private void MonsterDebuff(MonsterDefinition monster)
     {
+        if (monster.OwnEffects) return;
         string name = monster.Name.ToLowerInvariant();
         // The 2005 17173 table gives each research monster's poison level (施毒等级, 0 = none) [high]; others keep the name rule.
         if (monster.PoisonLevel > 0 || (monster.PoisonLevel < 0 && System.Text.RegularExpressions.Regex.IsMatch(name, "snake|viper|cobra|serpent|spider|widow|scorpion|toad|poison|venom|wasp|mamba")))

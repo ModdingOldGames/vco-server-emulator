@@ -1,0 +1,42 @@
+area,location,key,value,client070,period,bbo,class,source,reason,decided
+overland,data/game/overland/articles/dakar.json,Articles.OVR12401.Set.NeedSkillLevel,44,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of Dakar asks for the level of the city",2026-12-27
+overland,data/game/overland/articles/dakar.json,Articles.OVR12402.Set.NeedSkillLevel,44,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of Dakar asks for the level of the city",2026-12-27
+overland,data/game/overland/articles/dakar.json,Articles.OVR12403.Set.NeedSkillLevel,44,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of Dakar asks for the level of the city",2026-12-27
+overland,data/game/overland/articles/dakar.json,Articles.OVR12404.Set.NeedSkillLevel,44,-,-,-,reborn-addition,docs/design/expeditions.md,"a piece of Dakar asks for the level of the city",2026-12-27
+overland,data/game/overland/articles/dakar.json,Articles.OVR12406.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"price of a recipe as in Athens",2026-12-27
+overland,data/game/overland/articles/dakar.json,Articles.OVR12407.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"price of a recipe as in Athens",2026-12-27
+overland,data/game/overland/articles/dakar.json,Articles.OVR12410.Price,60,-,-,-,reborn-addition,docs/design/expeditions.md,"a strip is the small money of the coast: about a third of a cotton fabric",2026-12-27
+overland,data/game/overland/articles/dakar.json,Articles.OVR12411.Price,90,-,-,-,reborn-addition,docs/design/expeditions.md,"a little less than a dye of 0.70 (116)",2026-12-27
+overland,data/game/overland/articles/dakar.json,Articles.OVR12412.Price,60,-,-,-,reborn-addition,docs/design/expeditions.md,"dearer than fresh fish (27) because it keeps",2026-12-27
+overland,data/game/overland/articles/dakar.json,Articles.OVR12413.Price,50,-,-,-,reborn-addition,docs/design/expeditions.md,"twice the wheat of 0.70 (26) because it is a whole sack",2026-12-27
+overland,data/game/overland/articles/dakar.json,Articles.OVR12414.Price,520,-,-,-,reborn-addition,docs/design/expeditions.md,"below its ingredients (574) so that crafting it is no money machine",2026-12-27
+overland,data/game/overland/articles/dakar.json,Articles.OVR12415.Price,110,-,-,-,reborn-addition,docs/design/expeditions.md,"two portions (220) cost as much as their ingredients (220) at full success and more at 60 percent: no money machine",2026-12-27
+overland,data/game/overland/articles/dakar.json,Articles.OVR12415.Heal,600,-,-,-,reborn-addition,docs/design/expeditions.md,"three times the honey cake of Athens (200) for a captain of level 44",2026-12-27
+overland,data/game/overland/recipes/dakar.json,{Name=OVR12414}.SkillLevel,40,-,-,-,reborn-addition,docs/design/expeditions.md,"four levels below the city, so that who has come here can use it",2026-12-27
+overland,data/game/overland/recipes/dakar.json,{Name=OVR12414}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as the recipes of Athens",2026-12-27
+overland,data/game/overland/recipes/dakar.json,{Name=OVR12414}.Amount,1,-,-,-,reborn-addition,docs/design/expeditions.md,"what one making gives",2026-12-27
+overland,data/game/overland/recipes/dakar.json,{Name=OVR12414}.Ingredients{Name=IDName00003455}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"ingredients are worth at least what comes out",2026-12-27
+overland,data/game/overland/recipes/dakar.json,{Name=OVR12414}.Ingredients{Name=OVR12411}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"ingredients are worth at least what comes out",2026-12-27
+overland,data/game/overland/recipes/dakar.json,{Name=OVR12415}.SkillLevel,40,-,-,-,reborn-addition,docs/design/expeditions.md,"four levels below the city, so that who has come here can use it",2026-12-27
+overland,data/game/overland/recipes/dakar.json,{Name=OVR12415}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as the recipes of Athens",2026-12-27
+overland,data/game/overland/recipes/dakar.json,{Name=OVR12415}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"what one making gives",2026-12-27
+overland,data/game/overland/recipes/dakar.json,{Name=OVR12415}.Ingredients{Name=OVR12413}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"ingredients are worth at least what comes out",2026-12-27
+overland,data/game/overland/recipes/dakar.json,{Name=OVR12415}.Ingredients{Name=OVR12412}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"ingredients are worth at least what comes out",2026-12-27
+overland,data/game/overland/dakar.json,Goods{Item=IDName00003468}.ChancePercent,25,-,-,-,reborn-addition,docs/design/expeditions.md,"a chest of Dakar holds what the coast trades; two or three kinds on average",2026-12-27
+overland,data/game/overland/dakar.json,Goods{Item=IDName00003468}.AmountMax,3,-,-,-,reborn-addition,docs/design/expeditions.md,"1 to 3: a handful, worth less than the silver of the road",2026-12-27
+overland,data/game/overland/dakar.json,Goods{Item=IDName00003458}.ChancePercent,15,-,-,-,reborn-addition,docs/design/expeditions.md,"a chest of Dakar holds what the coast trades; two or three kinds on average",2026-12-27
+overland,data/game/overland/dakar.json,Goods{Item=IDName00003458}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"1 to 2: a handful, worth less than the silver of the road",2026-12-27
+overland,data/game/overland/dakar.json,Goods{Item=IDName00003422}.ChancePercent,25,-,-,-,reborn-addition,docs/design/expeditions.md,"a chest of Dakar holds what the coast trades; two or three kinds on average",2026-12-27
+overland,data/game/overland/dakar.json,Goods{Item=IDName00003422}.AmountMax,5,-,-,-,reborn-addition,docs/design/expeditions.md,"2 to 5: a handful, worth less than the silver of the road",2026-12-27
+overland,data/game/overland/dakar.json,Goods{Item=IDName00003455}.ChancePercent,25,-,-,-,reborn-addition,docs/design/expeditions.md,"a chest of Dakar holds what the coast trades; two or three kinds on average",2026-12-27
+overland,data/game/overland/dakar.json,Goods{Item=IDName00003455}.AmountMax,3,-,-,-,reborn-addition,docs/design/expeditions.md,"1 to 3: a handful, worth less than the silver of the road",2026-12-27
+overland,data/game/overland/dakar.json,Goods{Item=IDName00000915}.ChancePercent,15,-,-,-,reborn-addition,docs/design/expeditions.md,"a chest of Dakar holds what the coast trades; two or three kinds on average",2026-12-27
+overland,data/game/overland/dakar.json,Goods{Item=IDName00000915}.AmountMax,3,-,-,-,reborn-addition,docs/design/expeditions.md,"1 to 3: a handful, worth less than the silver of the road",2026-12-27
+overland,data/game/overland/dakar.json,Goods{Item=OVR12410}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"a chest of Dakar holds what the coast trades; two or three kinds on average",2026-12-27
+overland,data/game/overland/dakar.json,Goods{Item=OVR12410}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"1 to 2: a handful, worth less than the silver of the road",2026-12-27
+overland,data/game/overland/dakar.json,Goods{Item=OVR12411}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"a chest of Dakar holds what the coast trades; two or three kinds on average",2026-12-27
+overland,data/game/overland/dakar.json,Goods{Item=OVR12411}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"1 to 2: a handful, worth less than the silver of the road",2026-12-27
+overland,data/game/overland/dakar.json,Goods{Item=OVR12412}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"a chest of Dakar holds what the coast trades; two or three kinds on average",2026-12-27
+overland,data/game/overland/dakar.json,Goods{Item=OVR12412}.AmountMax,3,-,-,-,reborn-addition,docs/design/expeditions.md,"1 to 3: a handful, worth less than the silver of the road",2026-12-27
+overland,data/game/overland/dakar.json,Goods{Item=OVR12413}.ChancePercent,20,-,-,-,reborn-addition,docs/design/expeditions.md,"a chest of Dakar holds what the coast trades; two or three kinds on average",2026-12-27
+overland,data/game/overland/dakar.json,Goods{Item=OVR12413}.AmountMax,2,-,-,-,reborn-addition,docs/design/expeditions.md,"1 to 2: a handful, worth less than the silver of the road",2026-12-27

@@ -1,0 +1,66 @@
+use ../pieces.txt
+use pieces.txt
+trail 1996515 f-three-stones
+title Three Stones
+size 44 44
+seed 4515
+climate senegal
+hour 18.8
+haze 0.24
+music 1013_1.ogg
+sound SE4058 0 6 40
+# dusk: a great leaning rock, blackened by smoke, three hearth stones with a fire between them, a stack of cut wood
+hills 0.35 11
+hump 2 16 9 1.2
+far 11
+level 0 4 8 soft=4
+layer dry SCENE/mahs027.bmp metres=5
+layer earth SCENE/dlbl011.bmp metres=6 patch=8,0.4
+layer path SCENE/di01.bmp metres=4
+layer cliff SCENE/JQ015.bmp metres=6 slope=0.8,1.2 side=yes
+spot earth 0 4.6 6 share=1
+path 3 : -8 -28 | -6 -17 | -2 -8 | 0 1
+rock SCENE/JQ015.bmp 0.4 15.6 15 flat=1.0 turn=15 metres=5 tint=1.15,0.95,0.8
+rock SCENE/JQ015.bmp 9 14.6 9 flat=0.95 turn=70 metres=5 tint=1.15,0.95,0.8
+rock SCENE/JQ015.bmp -8.6 14.4 7 flat=0.8 turn=130 metres=4 tint=1.2,1,0.85
+rock SCENE/JQ015.bmp 5.4 8.4 1.5 flat=0.6 turn=30 metres=2 tint=1.15,0.95,0.8
+set hearth 0 5.2 turn=0
+  rock SCENE/JQ015.bmp 0 0.38 0.42 flat=0.9 turn=0 tint=0.45,0.4,0.38 block=no
+  rock SCENE/JQ015.bmp 0.33 -0.19 0.42 flat=0.9 turn=120 tint=0.45,0.4,0.38 block=no
+  rock SCENE/JQ015.bmp -0.33 -0.19 0.42 flat=0.9 turn=240 tint=0.45,0.4,0.38 block=no
+  prop 4000628 0 0 scale=0.5 block=no
+  lamp flames 0 0.12 0 0.6 1
+  lamp flames 0.1 0.1 0.08 0.4 1
+  lamp fire 0 0.8 0 12 1.8
+  lamp smoke 0 0.9 0 0.9 0.4
+end
+set wood -3.6 7.6 turn=20
+  lathe SCENE/treepi.bmp -0.5 0.09 -0.75 lean=90 sides=7 metres=1 tint=1.35,1.25,1.2 block=no : 0 0 | 0.1 0 | 0.09 1.5 | 0 1.5
+  lathe SCENE/treepi.bmp -0.3 0.09 -0.75 lean=90 sides=7 metres=1 tint=1.35,1.25,1.2 block=no : 0 0 | 0.1 0 | 0.09 1.5 | 0 1.5
+  lathe SCENE/treepi.bmp -0.1 0.09 -0.75 lean=90 sides=7 metres=1 tint=1.35,1.25,1.2 block=no : 0 0 | 0.1 0 | 0.09 1.5 | 0 1.5
+  lathe SCENE/treepi.bmp 0.1 0.09 -0.75 lean=90 sides=7 metres=1 tint=1.35,1.25,1.2 block=no : 0 0 | 0.1 0 | 0.09 1.5 | 0 1.5
+  lathe SCENE/treepi.bmp 0.3 0.09 -0.75 lean=90 sides=7 metres=1 tint=1.35,1.25,1.2 block=no : 0 0 | 0.1 0 | 0.09 1.5 | 0 1.5
+  lathe SCENE/treepi.bmp 0.5 0.09 -0.75 lean=90 sides=7 metres=1 tint=1.35,1.25,1.2 block=no : 0 0 | 0.1 0 | 0.09 1.5 | 0 1.5
+  lathe SCENE/treepi.bmp -0.4 0.26 -0.75 lean=90 sides=7 metres=1 tint=1.35,1.25,1.2 block=no : 0 0 | 0.1 0 | 0.09 1.5 | 0 1.5
+  lathe SCENE/treepi.bmp -0.2 0.26 -0.75 lean=90 sides=7 metres=1 tint=1.35,1.25,1.2 block=no : 0 0 | 0.1 0 | 0.09 1.5 | 0 1.5
+  lathe SCENE/treepi.bmp 0 0.26 -0.75 lean=90 sides=7 metres=1 tint=1.35,1.25,1.2 block=no : 0 0 | 0.1 0 | 0.09 1.5 | 0 1.5
+  lathe SCENE/treepi.bmp 0.2 0.26 -0.75 lean=90 sides=7 metres=1 tint=1.35,1.25,1.2 block=no : 0 0 | 0.1 0 | 0.09 1.5 | 0 1.5
+  lathe SCENE/treepi.bmp 0.4 0.26 -0.75 lean=90 sides=7 metres=1 tint=1.35,1.25,1.2 block=no : 0 0 | 0.1 0 | 0.09 1.5 | 0 1.5
+  lathe SCENE/treepi.bmp -0.3 0.43 -0.75 lean=90 sides=7 metres=1 tint=1.35,1.25,1.2 block=no : 0 0 | 0.1 0 | 0.09 1.5 | 0 1.5
+  lathe SCENE/treepi.bmp -0.1 0.43 -0.75 lean=90 sides=7 metres=1 tint=1.35,1.25,1.2 block=no : 0 0 | 0.1 0 | 0.09 1.5 | 0 1.5
+  lathe SCENE/treepi.bmp 0.1 0.43 -0.75 lean=90 sides=7 metres=1 tint=1.35,1.25,1.2 block=no : 0 0 | 0.1 0 | 0.09 1.5 | 0 1.5
+  lathe SCENE/treepi.bmp 0.3 0.43 -0.75 lean=90 sides=7 metres=1 tint=1.35,1.25,1.2 block=no : 0 0 | 0.1 0 | 0.09 1.5 | 0 1.5
+end
+set mats 0 5.2 turn=0
+  box SCENE/assd006.bmp -2 0.02 -0.4 1.8 0.03 1 turn=70 metres=1.2 tint=1.1,1.0,0.75 block=no
+  box SCENE/assd006.bmp 2.1 0.02 0.2 1.8 0.03 1 turn=-60 metres=1.2 tint=0.9,0.5,0.35 block=no
+  box SCENE/assd006.bmp 0.4 0.02 -2.1 1.8 0.03 1 turn=6 metres=1.2 tint=1.1,1.0,0.75 block=no
+end
+prop jar 2.8 7.2
+scatter acacia 9 0 0 34 beyond=14 keep=4 apart=7 size=0.32,0.5 tint=0.85,0.85,0.62
+scatter tuft 50 0 2 25 beyond=8 keep=2.2 apart=1.1 size=1.4,2.4 tint=2.0,1.25,0.7 block=no
+scatter 4000548,4000553,4000617 26 0 0 25 beyond=8 keep=2.4 apart=1.6 size=0.6,1.1 tint=1.3,1.1,0.65 block=no
+rocks SCENE/JQ015.bmp 22 0.15 0.8 0 0 25 beyond=8 keep=1.5 metres=1.4 tint=1.4,1.1,0.9
+grass 4 1.4 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=earth,path,cliff patch=6,0.55 tint=1.45,1.2,0.62
+place entrance -6 -16.6 15
+place packmaster -1.8 2.6 40

@@ -142,7 +142,7 @@ public sealed class CodexTests(ServerFixture fixture)
             .Select(f => GuideBook.Parse(Path.GetFileNameWithoutExtension(f), File.ReadAllText(f))?.Id).OfType<string>().ToHashSet();
         // the agreed guide ids (docs/guides/README.md); a link shows only once its guide file exists
         string[] agreed = ["getting-started", "professions", "character-stats", "skills", "land-combat", "sea-combat", "ship-stats", "sailing",
-            "exploration", "treasure-maps", "trading", "gathering", "crafting", "reputation", "pvp", "guilds", "pets", "instances", "events", "banking", "bots", "bounty-boards", "companies", "company-ships"];
+            "exploration", "treasure-maps", "trading", "gathering", "crafting", "reputation", "pvp", "guilds", "pets", "instances", "events", "banking", "bots", "bounty-boards", "companies", "company-ships", "pack-animals", "expeditions"];
         Assert.All(ids, id => Assert.Contains(id, agreed));
         foreach (int quest in Enumerable.Range(740, 27).Concat([614, 615, 616, 617]))
         {

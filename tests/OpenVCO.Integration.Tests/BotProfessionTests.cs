@@ -101,20 +101,51 @@ public sealed class BotProfessionTests
         Assert.Equal(450, rules.KillShare(1000, player.PaidWeapon("SKILL_AXE"), player.PaidRoute));
     }
 
+    /// <summary>Pairs of measurements for the averages, each pair with a seed of its own; a pair takes about 75 s. One pair cannot
+    /// tell a gain from chance: ten runs of today's rules (2026-12-30, seed 4242) gave +3.4 to +13.3 %, average +6.9 %, spread
+    /// 3.2, and two of the ten went over the limit. The average of six has an uncertainty of about 1.3: it goes over the limit
+    /// by chance in about 1 of 100 runs, and a real gain of about 13 % is found in 98 of 100.</summary>
+    private const int Pairs = 6;
+
+    /// <summary>The largest gain the averages may show.</summary>
+    private const double Limit = 0.10;
+
     /// <summary>The same bots (same names, personas and seeds) with the weapons of before and with the new ones, over the
-    /// same simulated days. VCO_BOT_WEAPON_DAYS / VCO_BOT_WEAPON_BOTS / VCO_BOT_WEAPON_SEED: a longer measurement.</summary>
+    /// same simulated days; the averages of several pairs count. VCO_BOT_WEAPON_DAYS / VCO_BOT_WEAPON_BOTS / VCO_BOT_WEAPON_SEED /
+    /// VCO_BOT_WEAPON_PAIRS (at least 4): a longer measurement.</summary>
     [ClientInstallFact]
     public async Task New_bots_level_no_faster_than_before()
     {
         int Number(string name, int fallback) => int.TryParse(Environment.GetEnvironmentVariable(name), out int n) ? n : fallback;
         int days = Number("VCO_BOT_WEAPON_DAYS", 6), size = Number("VCO_BOT_WEAPON_BOTS", 120), seed = Number("VCO_BOT_WEAPON_SEED", 4242);
-        var before = await MeasureAsync(false, size, days, seed);
-        var after = await MeasureAsync(true, size, days, seed);
+        int pairs = Math.Max(4, Number("VCO_BOT_WEAPON_PAIRS", Pairs));
+        List<Row> before = [], after = [];
+        List<double> levelGains = [], totalGains = []; // per pair, as a share of before
+        for (int i = 0; i < pairs; i++)
+        {
+            List<Row> old = await MeasureAsync(false, size, days, seed + i), now = await MeasureAsync(true, size, days, seed + i);
+            before.AddRange(old);
+            after.AddRange(now);
+            levelGains.Add(now.Average(r => r.Vocation) / old.Average(r => r.Vocation) - 1);
+            totalGains.Add(now.Average(r => (double)r.Total) / old.Average(r => (double)r.Total) - 1);
+            _output.WriteLine($"PAIR seed {seed + i}: profession level {old.Average(r => r.Vocation):F2} -> {now.Average(r => r.Vocation):F2} ({levelGains[^1] * 100:+0.0;-0.0} %), total skill level {old.Average(r => r.Total):F2} -> {now.Average(r => r.Total):F2} ({totalGains[^1] * 100:+0.0;-0.0} %)");
+        }
         foreach (string persona in Personas)
         {
             var b = before.Where(r => r.Persona == persona).ToList();
             var a = after.Where(r => r.Persona == persona).ToList();
-            if (b.Count > 0) _output.WriteLine($"{persona,-10} {b.Count,3} bots: profession level {b.Average(r => r.Vocation):F1} -> {a.Average(r => r.Vocation):F1}, total skill level {b.Average(r => r.Total):F1} -> {a.Average(r => r.Total):F1}, kills {b.Average(r => r.Kills):F0} -> {a.Average(r => r.Kills):F0}, knocked out {b.Average(r => r.Deaths):F1} -> {a.Average(r => r.Deaths):F1}");
+            if (b.Count > 0) _output.WriteLine($"{persona,-10} {b.Count / pairs,3} bots: profession level {b.Average(r => r.Vocation):F1} -> {a.Average(r => r.Vocation):F1}, total skill level {b.Average(r => r.Total):F1} -> {a.Average(r => r.Total):F1}, kills {b.Average(r => r.Kills):F0} -> {a.Average(r => r.Kills):F0}, knocked out {b.Average(r => r.Deaths):F1} -> {a.Average(r => r.Deaths):F1}");
+        }
+        // the total is a sum over all skills: which ones it grows by, and how many skills a bot has
+        foreach (string persona in Personas.Append("all"))
+        {
+            var b = before.Where(r => persona == "all" || r.Persona == persona).ToList();
+            var a = after.Where(r => persona == "all" || r.Persona == persona).ToList();
+            if (b.Count == 0) continue;
+            double Of(List<Row> rows, string key) => rows.Average(r => (double)r.Skills.GetValueOrDefault(key));
+            var parts = b.Concat(a).SelectMany(r => r.Skills.Keys).Distinct().Select(key => (Key: key, Old: Of(b, key), New: Of(a, key))).OrderByDescending(p => Math.Abs(p.New - p.Old)).ToList();
+            _output.WriteLine($"{persona} by skill: {b.Average(r => r.Skills.Count(s => s.Value > 0)):F1} -> {a.Average(r => r.Skills.Count(s => s.Value > 0)):F1} skills a bot; " +
+                string.Join(", ", parts.Select(p => $"{p.Key.Replace("SKILL_", "")} {p.Old:F1} -> {p.New:F1} ({p.New - p.Old:+0.0;-0.0;0})")));
         }
         string[] sellers = ["trader", "gatherer", "crafter"];
         foreach (string persona in sellers)
@@ -128,17 +159,27 @@ public sealed class BotProfessionTests
         }
         double levelBefore = before.Average(r => r.Vocation), levelAfter = after.Average(r => r.Vocation);
         double totalBefore = before.Average(r => r.Total), totalAfter = after.Average(r => r.Total);
-        _output.WriteLine($"all {size} over {days} days: profession level {levelBefore:F2} -> {levelAfter:F2}, total skill level {totalBefore:F1} -> {totalAfter:F1}; weapons " +
+        _output.WriteLine($"all {size} over {days} days, {pairs} pairs: profession level {levelBefore:F2} -> {levelAfter:F2}, total skill level {totalBefore:F1} -> {totalAfter:F1}; weapons " +
             string.Join(", ", after.GroupBy(r => r.Weapon).OrderBy(g => g.Key).Select(g => $"{g.Key} {g.Count()}")) + " (before " +
             string.Join(", ", before.GroupBy(r => r.Weapon).OrderBy(g => g.Key).Select(g => $"{g.Key} {g.Count()}")) + ")");
-        // with 48 bots chance alone went over the limit (+14 %) where 140 bots measure +6 % (docs/bots.md)
-        Assert.True(levelAfter <= levelBefore * 1.1, $"profession level {levelBefore:F2} -> {levelAfter:F2}");
-        Assert.True(totalAfter <= totalBefore * 1.1, $"total skill level {totalBefore:F1} -> {totalAfter:F1}");
+        var failures = new List<string>();
+        void Compare(string what, double old, double now, List<double> gains)
+        {
+            double gain = now / old - 1, mean = gains.Average();
+            double spread = Math.Sqrt(gains.Sum(g => (g - mean) * (g - mean)) / (gains.Count - 1)), uncertainty = spread / Math.Sqrt(gains.Count);
+            // a real gain of the limit + 2 uncertainties is found in 98 of 100 runs of this test
+            string line = $"{what}: average {old:F2} -> {now:F2}, {gain * 100:+0.0;-0.0} % +- {uncertainty * 100:F1} (spread {spread * 100:F1} over {gains.Count} pairs), allowed +{Limit * 100:F0} %";
+            _output.WriteLine($"{line}; a real gain of {(Limit + 2 * uncertainty) * 100:F0} % or more is surely found");
+            if (gain > Limit) failures.Add(line);
+        }
+        Compare("profession level", levelBefore, levelAfter, levelGains);
+        Compare("total skill level", totalBefore, totalAfter, totalGains);
+        Assert.True(failures.Count == 0, string.Join("; ", failures));
         Assert.True(after.Count(r => r.Holds) >= after.Count * 9 / 10, "new bots hold the weapon they drew");
         Assert.True(after.Count(r => r.Fits) > before.Count(r => r.Fits), "the new weapons fit more often");
     }
 
-    private sealed record Row(string Persona, double Vocation, int Total, int Kills, int Deaths, string Weapon, bool Fits, bool Holds, int Gathered, int Crafted, int Lots, long Profit, long Silver);
+    private sealed record Row(string Persona, double Vocation, int Total, int Kills, int Deaths, string Weapon, bool Fits, bool Holds, int Gathered, int Crafted, int Lots, long Profit, long Silver, Dictionary<string, int> Skills);
 
     private static async Task<List<Row>> MeasureAsync(bool professionWeapons, int size, int days, int seed)
     {
@@ -168,6 +209,7 @@ public sealed class BotProfessionTests
         p.ProfessionWeapons = professionWeapons;
         await using EmbeddedServer server = await EmbeddedServer.StartAsync(settings, default, new EmbeddedServerOptions { ConfigureLogging = false });
         BotPopulation population = server.Population!;
+        if (int.TryParse(Environment.GetEnvironmentVariable("VCO_BOT_PAIR_LEVEL"), out int pairs)) server.Context.Data.Rules.Combat.OffHandBotSkillLevel = pairs;
         population.Advance(TimeSpan.FromDays(days), TimeSpan.FromMinutes(10));
         VocationRules rules = server.Context.Data.Rules.Vocation;
         lock (server.Context.World.Sync)
@@ -177,7 +219,8 @@ public sealed class BotProfessionTests
                 (int level, long into, long next) = rules.Progress(record.VocationExp);
                 string weapon = population.Progress.FightSkill(record);
                 return new Row(bot.Persona, level + (next > 0 ? into / (double)next : 0), population.Progress.TotalLevel(record), bot.Kills, bot.Deaths,
-                    weapon, record.WorkRoute > 0 && rules.FavouredSkills[record.WorkRoute].Contains(weapon), weapon == bot.Weapon, bot.Gathered, bot.Crafted, bot.LotsListed, bot.TradeProfit, bot.SilverEarned);
+                    weapon, record.WorkRoute > 0 && rules.FavouredSkills[record.WorkRoute].Contains(weapon), weapon == bot.Weapon, bot.Gathered, bot.Crafted, bot.LotsListed, bot.TradeProfit, bot.SilverEarned,
+                    population.Progress.SkillKeys(record).Distinct().ToDictionary(key => key, key => population.Progress.SkillLevel(record, key)));
             }).ToList();
     }
 }

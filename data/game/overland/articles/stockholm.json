@@ -1,0 +1,110 @@
+{
+  "Note": "Articles of the country behind Stockholm, all our own (reborn additions, docs/design/expeditions.md 6). Like: the 0.70 article whose values it takes; Set lays ours over them.",
+  "Articles": {
+    "OVR11601": {
+      "Name": "Widow's Sword",
+      "Like": "IDName00000365",
+      "Note": "Good iron, hammered by people who'd been told that she wouldn't last a year. A thimble has been struck into the blade.",
+      "Set": {
+        "NeedSkillLevel": 58,
+        "Binding": 1,
+        "AddAT": 85,
+        "AddHitRatio": 30,
+        "AddMaxHP": 375
+      }
+    },
+    "OVR11602": {
+      "Name": "Post Rider's Pistol",
+      "Like": "OVR803",
+      "Note": "The law gives a post rider a horn and a spear. The pistol he bought for himself. It has a loop for the mail bag, so that nobody can take only one of them.",
+      "Set": {
+        "NeedSkillLevel": 58,
+        "Binding": 1,
+        "AddAT": 142,
+        "AddDodgeRatio": 2,
+        "AddHitRatio": 30,
+        "AddMaxHP": 300
+      }
+    },
+    "OVR11603": {
+      "Name": "Charcoal Burner's Coat",
+      "Like": "IDName00000707",
+      "Note": "It was grey once. Sparks go out on it, rain runs off it, and dogs go round it.",
+      "Set": {
+        "NeedSkillLevel": 58,
+        "Binding": 1,
+        "AddDF": 115,
+        "AddMaxHP": 301,
+        "AddAT": 11,
+        "AddDodgeRatio": 36
+      }
+    },
+    "OVR11604": {
+      "Name": "Hammer Smith's Hat",
+      "Like": "ZZB001734",
+      "Note": "Broad felt with a great many small holes in the brim. Each one of them would have been an eye.",
+      "Set": {
+        "NeedSkillLevel": 58,
+        "Binding": 1,
+        "AddDF": 34,
+        "AddMaxHP": 305
+      }
+    },
+    "OVR11605": {
+      "Name": "Recipe: Turnips from Atlantis",
+      "Photo": 190130,
+      "Price": 1750,
+      "Note": "Turnips and a piece of pork, boiled until the spoon stands up. The professor would like it noted that he dug them out himself.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11606": {
+      "Name": "Recipe: Dram for the Ice",
+      "Photo": 190130,
+      "Price": 1750,
+      "Note": "Vodka and honey, stirred until they get on. One is drunk before the lake. The other one is on the far side.",
+      "Set": {
+        "Kind": 0,
+        "ItemType": 15,
+        "GoodsType": "Drawing",
+        "Weight": 1,
+        "Level": 1
+      }
+    },
+    "OVR11612": {
+      "Name": "Turnips from Atlantis",
+      "Photo": 110509,
+      "Price": 1160,
+      "Heal": 1160,
+      "Note": "Older than Greece, it's said. They taste quite fresh.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    },
+    "OVR11613": {
+      "Name": "Dram for the Ice",
+      "Photo": 170219,
+      "Price": 1740,
+      "Sp": 348,
+      "Note": "It doesn't make the ice any thicker. It only seems so.",
+      "Set": {
+        "Kind": 1,
+        "ItemType": 12,
+        "GoodsType": "Medicine",
+        "Weight": 1,
+        "Level": 1,
+        "UseCount": 1
+      }
+    }
+  }
+}

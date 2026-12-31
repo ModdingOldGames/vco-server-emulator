@@ -1,0 +1,21 @@
+area,location,key,value,client070,period,bbo,class,source,reason,decided
+overland,data/game/overland/articles/tripoli.json,Articles.OVR11801.Set.NeedSkillLevel,18,-,-,-,reborn-addition,docs/design/expeditions.md,"caravan falchion: the level of the country; else the values of the shops' Kukri",2026-12-28
+overland,data/game/overland/articles/tripoli.json,Articles.OVR11802.Set.NeedSkillLevel,18,-,-,-,reborn-addition,docs/design/expeditions.md,"palm climber's hatchet: the level of the country; else the values of the shops' Hatchet",2026-12-28
+overland,data/game/overland/articles/tripoli.json,Articles.OVR11804.Set.NeedSkillLevel,18,-,-,-,reborn-addition,docs/design/expeditions.md,"roof walker's cloth: the level of the country; else the values of the shops' suit IDName00000669",2026-12-28
+overland,data/game/overland/articles/tripoli.json,Articles.OVR11804.Set.AddMaxHP,105,-,-,-,reborn-addition,docs/design/expeditions.md,was 100; Roof Walker's Cloth: beats the best a crafter makes for that level (5 stops); 10 and 15 stops add to the copy,2026-12-28
+overland,data/game/overland/articles/tripoli.json,Articles.OVR11806.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"recipe, found on the road only; as in Athens",2026-12-28
+overland,data/game/overland/articles/tripoli.json,Articles.OVR11807.Price,600,-,-,-,reborn-addition,docs/design/expeditions.md,"recipe, found on the road only; as in Athens",2026-12-28
+overland,data/game/overland/articles/tripoli.json,Articles.OVR11810.Price,60,-,-,-,reborn-addition,docs/design/expeditions.md,"basket of dates: a find worth a few minutes; as the Sack of Lime",2026-12-28
+overland,data/game/overland/articles/tripoli.json,Articles.OVR11811.Price,60,-,-,-,reborn-addition,docs/design/expeditions.md,"pinch of saffron: a find worth a few minutes; as the Sack of Lime",2026-12-28
+overland,data/game/overland/articles/tripoli.json,Articles.OVR11812.Price,200,-,-,-,reborn-addition,docs/design/expeditions.md,"date bread: as the honey cake of Athens",2026-12-28
+overland,data/game/overland/articles/tripoli.json,Articles.OVR11812.Heal,200,-,-,-,reborn-addition,docs/design/expeditions.md,"hit points of a loaf; the low healing potion gives 150",2026-12-28
+overland,data/game/overland/articles/tripoli.json,Articles.OVR11813.Price,300,-,-,-,reborn-addition,docs/design/expeditions.md,"saffron water: as the olive soap of Athens",2026-12-28
+overland,data/game/overland/articles/tripoli.json,Articles.OVR11813.Sp,60,-,-,-,reborn-addition,docs/design/expeditions.md,"stamina of a cup; the low recovery potion gives 100",2026-12-28
+overland,data/game/overland/articles/tripoli.json,Articles.OVR11814.Price,120,-,-,-,reborn-addition,docs/design/expeditions.md,"ostrich feather: as the Seed Pot of Archedemos in Athens",2026-12-28
+overland,data/game/overland/articles/tripoli.json,Articles.OVR11815.Price,120,-,-,-,reborn-addition,docs/design/expeditions.md,"mason's lucky coin: as the Seed Pot of Archedemos in Athens",2026-12-28
+overland,data/game/overland/recipes/tripoli.json,{Name=OVR11812}.SkillLevel,8,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/tripoli.json,{Name=OVR11812}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/tripoli.json,{Name=OVR11812}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/tripoli.json,{Name=OVR11813}.SkillLevel,8,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/tripoli.json,{Name=OVR11813}.SuccessPercent,60,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-28
+overland,data/game/overland/recipes/tripoli.json,{Name=OVR11813}.Amount,2,-,-,-,reborn-addition,docs/design/expeditions.md,"as the two recipes of Athens",2026-12-28

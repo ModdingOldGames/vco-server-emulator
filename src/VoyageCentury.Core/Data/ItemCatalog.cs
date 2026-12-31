@@ -1,4 +1,5 @@
 using System.Text.Json;
+using OpenVCO.Bots.Knowledge;
 using VoyageCentury.Core.Configuration;
 using VoyageCentury.Core.Protocol;
 
@@ -48,6 +49,32 @@ public static class ItemCatalog
     public static float CarriedWeight(string itemName)
         => Number(itemName, "ItemType") == Protocol.Packets.SeaPackets.ItemTypeGoods ? Math.Min(FoundGoodsWeight, Weight(itemName)) : Weight(itemName);
 
+    /// <summary>
+    /// What quest articles, drawings, recipes and the parts of monsters weigh. In BBO they weigh nothing: 48 of the 50 quest articles
+    /// and recipes seen (the others 1 and 30), all 37 drawings and all 32 monster parts (BBO-DeepResearch checkpoint
+    /// 20261229T0550Z). 0.70's files give no weight for them; ours was a placeholder of 1, and a task that wants 2,000 pieces of
+    /// evidence was more than anybody could carry.
+    /// </summary>
+    public const float QuestArticleWeight = 0f;
+
+    /// <summary>The parts monsters drop (teeth, ears, hides, fragments) stand in one block of the namelist, all of GoodsType "Material".</summary>
+    private static bool MonsterPart(string item)
+        => item.Length == 14 && string.CompareOrdinal(item, "IDName00000965") >= 0 && string.CompareOrdinal(item, "IDName00001054") <= 0;
+
+    /// <summary>What a piece of a treasure map weighs, of all kinds, those of the open sea too (cbtsp1-5). Owner's decision of
+    /// 2026-12-29 after a player's report; 0.70's files give no weight and BBO shows 0 on the metal one, ours was 1.</summary>
+    public const double MapPieceWeight = 0.1;
+
+    /// <summary>The five kinds of treasure map pieces; whole maps are other articles.</summary>
+    public static bool MapPiece(string item) => OpenVCO.Protocol.MapPieces.Any(item);
+
+    private static void Lighten(Dictionary<string, Dictionary<string, object>> items)
+    {
+        foreach ((string key, Dictionary<string, object> properties) in items)
+            if (properties.GetValueOrDefault("GoodsType") is "Task" or "Drawing" || MonsterPart(key) && properties.GetValueOrDefault("GoodsType") is "Material")
+                properties["Weight"] = MapPiece(key) ? MapPieceWeight : QuestArticleWeight;
+    }
+
     public static int Number(string itemName, string property, int fallback = 0)
         => Find(itemName) is { } properties && properties.TryGetValue(property, out object? value) && value is not string
             ? Convert.ToInt32(value)
@@ -59,6 +86,17 @@ public static class ItemCatalog
 
     public static string Text(string itemName, string property)
         => Find(itemName) is { } properties && properties.TryGetValue(property, out object? value) && value is string text ? text : "";
+
+    /// <summary>The skills an article asks for, every one of them: NeedSkill, and a NeedAnySkill that names one skill only, which is how
+    /// a second required skill is written (the Attractive Finger Ring: Voyage 91 and Eloquence 91). A comma list, of which any
+    /// will do, is not among them.</summary>
+    public static List<(string Skill, int Level)> RequiredSkills(string itemName)
+    {
+        var skills = new List<(string, int)>();
+        if (Text(itemName, "NeedSkill") is { Length: > 0 } one) skills.Add((one, Math.Max(1, Number(itemName, "NeedSkillLevel"))));
+        if (Text(itemName, "NeedAnySkill") is { Length: > 0 } two && !two.Contains(',')) skills.Add((two, Math.Max(1, Number(itemName, "NeedAnySkillLevel"))));
+        return skills;
+    }
 
     public static PropertyBag Extend(PropertyBag bag, string itemName)
     {
@@ -152,13 +190,52 @@ public static class ItemCatalog
         ShipFittings.Merge(items);
         // pet goods (data/game/pets.json): whistles, capture foods, kits, medicines, manuals, pet gear
         foreach ((string key, Dictionary<string, object> properties) in PetCatalog.For(settings).ItemProps()) items.TryAdd(key, properties);
+        // articles without a source left that lie in the last chests of the roads (data/game/overland/gear.json): our values win over all others
+        string roads = settings.Resolve("data\\game\\overland\\gear.json");
+        if (File.Exists(roads))
+        {
+            using JsonDocument document = JsonDocument.Parse(File.ReadAllText(roads));
+            if (document.RootElement.TryGetProperty("Values", out JsonElement values))
+            {
+                var ours = new Dictionary<string, Dictionary<string, object>>(StringComparer.Ordinal);
+                Read(values, ours);
+                foreach ((string key, Dictionary<string, object> properties) in ours)
+                    if (items.TryGetValue(key, out Dictionary<string, object>? target)) foreach ((string name, object value) in properties) target[name] = value;
+            }
+        }
         AddNeedSex(items, GeneratedContent.Strings(settings));
         ItemLooks.Apply(settings, items);
         Dictionary<string, int> decided = GeneratedContent.DecidedPictures(settings);
         foreach ((string key, int photo) in decided)
             if (items.TryGetValue(key, out Dictionary<string, object>? properties) && properties.ContainsKey("Photo")) properties["Photo"] = (long)photo;
         _decided = [.. decided.Keys];
+        Lighten(items);
+        RuleDemands(items);
         return items;
+    }
+
+    /// <summary>Demands that the rules make and no table names, so that the article's window says them. A cannon of grade N asks for a ship of
+    /// level N and the Cannon Fight stunt at level N (ClientSession.FitCannons; a grade-1 gun for neither): its window named the ship only, thirty
+    /// cannons neither. A seed of level N asks for Botany Study N (ClientSession.Farming), as in the video reference: "Special Skill
+    /// requirement: Botany Study 5" for the Sisal Seed.</summary>
+    private static void RuleDemands(Dictionary<string, Dictionary<string, object>> items)
+    {
+        foreach (Dictionary<string, object> properties in items.Values)
+        {
+            if (properties.GetValueOrDefault("GoodsType") is not "Cannon" || !properties.TryGetValue("Level", out object? level) || level is string) continue;
+            long grade = Convert.ToInt64(level);
+            if (grade <= 0) continue;
+            properties["NeedShipLevel"] = grade;
+            if (grade <= 1) continue;
+            properties["NeedSkill"] = "US_CANNON";
+            properties["NeedSkillLevel"] = grade;
+        }
+        foreach (CropKind kind in Crops070.All)
+        {
+            if (!items.TryGetValue(kind.Seed, out Dictionary<string, object>? seed)) continue;
+            seed["NeedSkill"] = Crops070.BotanyStudy;
+            seed["NeedSkillLevel"] = (long)Crops070.StuntFor(kind.Level);
+        }
     }
 
     /// <summary>NeedSex from the English name ("Male ...", "High-Level Female ...", see <see cref="ItemSex"/>), computed at load

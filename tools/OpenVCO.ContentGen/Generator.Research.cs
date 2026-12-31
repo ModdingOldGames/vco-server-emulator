@@ -605,6 +605,7 @@ public sealed partial class Generator
             {
                 link.RequiredItem = rule.Item;
                 link.Fee = rule.Fee;
+                if (rule.Fee != null) link.FreeFor = new() { 5330200, 9620901 }; // their steps lie inside, and pay 400 silver (owner 2026-12-29)
                 link.Message = rule.Item != null ? $"You need the {NameOf(rule.Item)} to enter." : $"The guard asks {rule.Fee:N0} silver coins to let you in.";
                 link.Evidence += "; " + rule.Source;
             }

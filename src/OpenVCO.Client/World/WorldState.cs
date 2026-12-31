@@ -92,7 +92,18 @@ namespace OpenVCO.Client.World
 
         public IEnumerable<Entity> Npcs => Where(EntityCategory.Npc);
 
+        /// <summary>Those with a creature's model; for everybody one may fight see <see cref="Foes"/>.</summary>
         public IEnumerable<Entity> Monsters => Where(EntityCategory.Monster);
+
+        /// <summary>Every monster to fight, whatever it looks like (<see cref="Entity.IsFoe"/>).</summary>
+        public IEnumerable<Entity> Foes
+        {
+            get
+            {
+                foreach (Entity entity in _entities.Values)
+                    if (entity.IsFoe) yield return entity;
+            }
+        }
 
         public ClientTable? Table(string name)
         {

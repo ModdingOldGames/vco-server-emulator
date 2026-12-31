@@ -18,6 +18,20 @@ public sealed class GatherSpotGroundTests
 
     public GatherSpotGroundTests(ServerFixture fixture, ITestOutputHelper output) { _fixture = fixture; _output = output; }
 
+    /// <summary>Player report 2026-12-28: the target frame stayed empty for plants, trees and ore. Each shows the article it gives.</summary>
+    [Client070InstallFact]
+    public void Every_plant_tree_and_ore_heap_has_a_picture()
+    {
+        var data = _fixture.Server!.Context.Data;
+        var spots = ClientSession.BuildGatherSpots(GameplayData.For(_fixture.Server.Settings), data.Scenes);
+        Assert.NotEmpty(spots);
+        string pictures = Path.Combine(data.Scenes.ResourcePath, "TEXTURES", "prop");
+        var without = spots.Select(spot => (spot.Node.Name, spot.Model, Photo: ClientSession.GatherPicture(data, spot))).Distinct()
+            .Where(s => s.Photo <= 0 || !Directory.EnumerateFiles(pictures, s.Photo + ".*").Any()).ToList();
+        foreach (var picture in spots.Select(spot => (spot.Node.Skill, spot.Model, Photo: ClientSession.GatherPicture(data, spot))).Distinct()) _output.WriteLine(picture.ToString());
+        Assert.True(without.Count == 0, string.Join("; ", without));
+    }
+
     [Client070InstallFact]
     public void Ore_heaps_stand_on_the_mine_floor()
     {

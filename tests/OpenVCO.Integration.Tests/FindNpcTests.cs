@@ -205,7 +205,22 @@ public sealed class FindNpcTests
     }
 
     private static Task<bool> PlacesAsync(GameClient client)
-        => client.PumpUntilAsync(() => NpcPlaces.From(client) is { Count: > 0 } places && places.All(p => p.Scene / 1000 == client.World.SceneId / 1000), Wait);
+        => client.PumpUntilAsync(() => NpcPlaces.From(client) is { Count: > 0 } places && places.All(p => WorldAtlas.PortOf(p.Scene) == WorldAtlas.PortOf(client.World.SceneId)), Wait);
+
+    /// <summary>Who lives on a beach that only a ship reaches: the list says so instead of "no route".</summary>
+    [Fact]
+    public void Someone_only_a_ship_reaches_is_listed_by_ship()
+    {
+        foreach ((int from, int id) in new[] { (1508001, 28062), (1509001, 29504) }) // company people like Battista Renzi come with the server's table, the same way
+        {
+            NpcListing listing = NpcDirectory.Build(Atlas, from, 0f, 0f).First(n => n.Id == id);
+            Assert.False(listing.Reachable, listing.Label);
+            Assert.Equal("by ship", NpcDirectory.Way(listing, listing.Distance));
+        }
+        NpcListing tutor = Listing(1024001, "Skill Tutor");
+        Assert.False(tutor.BySea);
+        Assert.EndsWith(" m", NpcDirectory.Way(tutor, tutor.Distance));
+    }
 
     /// <summary>
     /// Soldier96 2026-12-18: Find NPC led to a spot up to 39 m from Saint and the Athens novice trainer and their menus did
@@ -368,6 +383,7 @@ public sealed class FindNpcTests
             // the group's main scene: its city, else its port (islands, colonies and the New World stations are no city group)
             int home = WorldAtlas.PortOf(scene) * 1000 + 1;
             if (!Atlas.Scenes.ContainsKey(home)) home = WorldAtlas.PortOf(scene) * 1000 + 2;
+            if (WorldAtlas.PortOf(scene) == scene) home = scene; // a New World port
             if (!Atlas.Scenes.ContainsKey(home) || Atlas.KindOf(home) == SceneKind.Instance) continue;
             // a colony's stages are reached by its own stage exits, opened as the colony's quests go (no city group)
             if (WorldAtlas.PortOf(scene) / 100 == 17) continue;

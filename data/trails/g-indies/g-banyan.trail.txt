@@ -1,0 +1,127 @@
+# g 5: evening under a banyan with very many roots grown into the ground, a small fire, packs, a river between the trees
+use ../pieces.txt
+use pieces.txt
+trail 1996615 g-banyan
+title The Tree with Forty-One Legs
+size 48 48 48 48
+seed 6515
+climate bombay
+hour 18.4
+haze 0.34
+music 1013_1.ogg
+sound SE4055 0 6 60
+hills 0.3 12
+hump 10 34 16 -2.4
+hump -8 36 16 -2.4
+hump 28 32 16 -2.4
+hump -26 38 16 -2.4
+far 10
+shadow 0.45
+level 0 3 12 soft=5
+layer meadow SCENE/green_wns.bmp metres=6
+layer turf SCENE/mahs027.bmp metres=6 patch=11,0.14
+layer earth SCENE/dlbl011.bmp metres=6 patch=9,0.3
+layer path SCENE/di01.bmp metres=4
+spot earth 1 4 6.5 share=0.8
+grass 4 2 frames=0,1,2,3,4,5,6,8,9,10,11,12,13,15 bare=path,earth patch=7,0.7 tint=0.95,1.05,0.62
+path 3.2 : 4 -40 | 3 -24 | 1 -12 | 0 -4
+set tree -2 10 turn=0
+  lathe SCENE/br018.bmp 0.001 -0.4 0.545 sides=8 metres=1.6 rough=0.05 tint=0.52,0.48,0.42 : 0.56 0 | 0.36 0.9 | 0.27 2.4 | 0.3 4 | 0.2 7.2
+  lathe SCENE/br018.bmp 0.367 -0.4 0.13 sides=8 metres=1.6 rough=0.05 tint=0.62,0.57,0.5 block=no : 0.668 0 | 0.36 0.9 | 0.27 2.4 | 0.3 4 | 0.2 7.2
+  lathe SCENE/br018.bmp 0.466 -0.4 -0.221 sides=8 metres=1.6 rough=0.05 tint=0.52,0.48,0.42 block=no : 0.675 0 | 0.36 0.9 | 0.27 2.4 | 0.3 4 | 0.2 7.2
+  lathe SCENE/br018.bmp 0.26 -0.4 -0.577 sides=8 metres=1.6 rough=0.05 tint=0.62,0.57,0.5 block=no : 0.567 0 | 0.36 0.9 | 0.27 2.4 | 0.3 4 | 0.2 7.2
+  lathe SCENE/br018.bmp -0.2 -0.4 -0.365 sides=8 metres=1.6 rough=0.05 tint=0.62,0.57,0.5 block=no : 0.666 0 | 0.36 0.9 | 0.27 2.4 | 0.3 4 | 0.2 7.2
+  lathe SCENE/br018.bmp -0.554 -0.4 -0.094 sides=8 metres=1.6 rough=0.05 tint=0.62,0.57,0.5 block=no : 0.631 0 | 0.36 0.9 | 0.27 2.4 | 0.3 4 | 0.2 7.2
+  lathe SCENE/br018.bmp -0.397 -0.4 0.419 sides=8 metres=1.6 rough=0.05 tint=0.52,0.48,0.42 block=no : 0.556 0 | 0.36 0.9 | 0.27 2.4 | 0.3 4 | 0.2 7.2
+  box SCENE/br018.bmp 0.241 -0.25 1.503 0.32 0.5 2.537 turn=9.11 lean=9 metres=1.6 rough=0.05 tint=0.62,0.57,0.5 block=no
+  box SCENE/br018.bmp 1.757 -0.25 -0.033 0.32 0.5 2.929 turn=91.072 lean=9 metres=1.6 rough=0.05 tint=0.52,0.48,0.42 block=no
+  box SCENE/br018.bmp 0.63 -0.25 -1.474 0.32 0.5 2.671 turn=156.856 lean=9 metres=1.6 rough=0.05 tint=0.62,0.57,0.5 block=no
+  box SCENE/br018.bmp -0.997 -0.25 -0.818 0.32 0.5 2.149 turn=230.619 lean=9 metres=1.6 rough=0.05 tint=0.52,0.48,0.42 block=no
+  box SCENE/br018.bmp -1.36 -0.25 0.775 0.32 0.5 2.609 turn=299.675 lean=9 metres=1.6 rough=0.05 tint=0.62,0.57,0.5 block=no
+  lathe SCENE/br018.bmp -3.119 -0.2 1.593 sides=6 metres=1.6 rough=0.05 tint=0.52,0.48,0.42 block=no : 0.166 0 | 0.076 0.5 | 0.06 3.2 | 0.083 6.4
+  lathe SCENE/br018.bmp 3.107 -0.2 -0.603 sides=6 metres=1.6 rough=0.05 tint=0.52,0.48,0.42 block=no : 0.144 0 | 0.066 0.5 | 0.052 3.2 | 0.072 6.4
+  lathe SCENE/br018.bmp -2.068 -0.2 2.365 sides=6 metres=1.6 rough=0.05 tint=0.62,0.57,0.5 block=no : 0.168 0 | 0.076 0.5 | 0.061 3.2 | 0.084 6.4
+  lathe SCENE/br018.bmp -2.22 -0.2 -4.061 sides=6 metres=1.6 rough=0.05 tint=0.52,0.48,0.42 block=no : 0.131 0 | 0.059 0.5 | 0.048 3.2 | 0.065 6.4
+  lathe SCENE/br018.bmp -0.698 -0.2 1.999 sides=6 metres=1.6 rough=0.05 tint=0.52,0.48,0.42 block=no : 0.153 0 | 0.07 0.5 | 0.056 3.2 | 0.076 6.4
+  lathe SCENE/br018.bmp -1.636 -0.2 -4.668 sides=6 metres=1.6 rough=0.05 tint=0.52,0.48,0.42 block=no : 0.196 0 | 0.089 0.5 | 0.071 3.2 | 0.098 6.4
+  lathe SCENE/br018.bmp 3.295 -0.2 -2.674 sides=6 metres=1.6 rough=0.05 tint=0.62,0.57,0.5 block=no : 0.097 0 | 0.044 0.5 | 0.035 3.2 | 0.048 6.4
+  lathe SCENE/br018.bmp -0.84 -0.2 4.871 sides=6 metres=1.6 rough=0.05 tint=0.62,0.57,0.5 block=no : 0.096 0 | 0.044 0.5 | 0.035 3.2 | 0.048 6.4
+  lathe SCENE/br018.bmp -4.776 -0.2 -3.107 sides=6 metres=1.6 rough=0.05 tint=0.62,0.57,0.5 block=no : 0.118 0 | 0.053 0.5 | 0.043 3.2 | 0.059 6.4
+  lathe SCENE/br018.bmp -0.178 -0.2 3.058 sides=6 metres=1.6 rough=0.05 tint=0.52,0.48,0.42 block=no : 0.11 0 | 0.05 0.5 | 0.04 3.2 | 0.055 6.4
+  lathe SCENE/br018.bmp -0.369 -0.2 -3.012 sides=6 metres=1.6 rough=0.05 tint=0.52,0.48,0.42 block=no : 0.155 0 | 0.07 0.5 | 0.056 3.2 | 0.077 6.4
+  lathe SCENE/br018.bmp -3.378 -0.2 -3.429 sides=6 metres=1.6 rough=0.05 tint=0.52,0.48,0.42 block=no : 0.14 0 | 0.064 0.5 | 0.051 3.2 | 0.07 6.4
+  lathe SCENE/br018.bmp -4.574 -0.2 -3.845 sides=6 metres=1.6 rough=0.05 tint=0.52,0.48,0.42 block=no : 0.113 0 | 0.052 0.5 | 0.041 3.2 | 0.057 6.4
+  lathe SCENE/br018.bmp 2.249 -0.2 0.52 sides=6 metres=1.6 rough=0.05 tint=0.52,0.48,0.42 block=no : 0.206 0 | 0.094 0.5 | 0.075 3.2 | 0.103 6.4
+  lathe SCENE/br018.bmp -0.465 -0.2 2.841 sides=6 metres=1.6 rough=0.05 tint=0.62,0.57,0.5 block=no : 0.167 0 | 0.076 0.5 | 0.061 3.2 | 0.084 6.4
+  lathe SCENE/br018.bmp 0.286 -0.2 4.422 sides=6 metres=1.6 rough=0.05 tint=0.52,0.48,0.42 block=no : 0.239 0 | 0.109 0.5 | 0.087 3.2 | 0.119 6.4
+  lathe SCENE/br018.bmp -0.601 -0.2 4.945 sides=6 metres=1.6 rough=0.05 tint=0.52,0.48,0.42 block=no : 0.106 0 | 0.048 0.5 | 0.038 3.2 | 0.053 6.4
+  lathe SCENE/br018.bmp 2.058 -0.2 4.292 sides=6 metres=1.6 rough=0.05 tint=0.52,0.48,0.42 block=no : 0.17 0 | 0.077 0.5 | 0.062 3.2 | 0.085 6.4
+  lathe SCENE/br018.bmp 2.451 -0.2 5.25 sides=6 metres=1.6 rough=0.05 tint=0.52,0.48,0.42 block=no : 0.199 0 | 0.09 0.5 | 0.072 3.2 | 0.099 6.4
+  lathe SCENE/br018.bmp -1.143 -0.2 3.67 sides=6 metres=1.6 rough=0.05 tint=0.52,0.48,0.42 block=no : 0.139 0 | 0.063 0.5 | 0.051 3.2 | 0.07 6.4
+  lathe SCENE/br018.bmp 3.117 -0.2 -3.13 sides=6 metres=1.6 rough=0.05 tint=0.62,0.57,0.5 block=no : 0.1 0 | 0.046 0.5 | 0.037 3.2 | 0.05 6.4
+  lathe SCENE/br018.bmp -0.24 -0.2 -3.406 sides=6 metres=1.6 rough=0.05 tint=0.52,0.48,0.42 block=no : 0.199 0 | 0.091 0.5 | 0.072 3.2 | 0.1 6.4
+  lathe SCENE/br018.bmp -5.082 -0.2 -0.984 sides=6 metres=1.6 rough=0.05 tint=0.52,0.48,0.42 block=no : 0.185 0 | 0.084 0.5 | 0.067 3.2 | 0.092 6.4
+  lathe SCENE/br018.bmp -2.603 -0.2 4.888 sides=6 metres=1.6 rough=0.05 tint=0.62,0.57,0.5 block=no : 0.12 0 | 0.054 0.5 | 0.043 3.2 | 0.06 6.4
+  lathe SCENE/br018.bmp -0.073 -0.2 1.588 sides=6 metres=1.6 rough=0.05 tint=0.52,0.48,0.42 block=no : 0.199 0 | 0.091 0.5 | 0.073 3.2 | 0.1 6.4
+  lathe SCENE/br018.bmp -3.242 -0.2 -4.826 sides=6 metres=1.6 rough=0.05 tint=0.62,0.57,0.5 block=no : 0.138 0 | 0.063 0.5 | 0.05 3.2 | 0.069 6.4
+  lathe SCENE/br018.bmp 2.106 -0.2 -0.754 sides=6 metres=1.6 rough=0.05 tint=0.62,0.57,0.5 block=no : 0.201 0 | 0.091 0.5 | 0.073 3.2 | 0.101 6.4
+end
+prop crown -2 10 turn=20 up=4 scale=0.8 block=no tint=0.8,0.92,0.7
+prop crown 2.65 10.6 turn=90 up=4.6 scale=0.62 block=no tint=0.8,0.92,0.7
+prop crown -6.65 9.2 turn=160 up=4 scale=0.64 block=no tint=0.8,0.92,0.7
+prop crown -1.2 14.96 turn=230 up=4.6 scale=0.6 block=no tint=0.8,0.92,0.7
+prop crown -3 5.35 turn=300 up=4 scale=0.62 block=no tint=0.8,0.92,0.7
+set river 0 35 turn=0
+  box SCENE/water2.bmp 0 -1.1 0 120 0.05 14 metres=11 tint=0.8,0.66,0.6 block=no
+end
+set leg0 9.4 16.5 turn=0
+  lathe SCENE/br018.bmp 0 -0.3 0 sides=7 metres=1.6 rough=0.04 tint=0.62,0.56,0.48 : 0.26 0 | 0.13 0.7 | 0.104 4 | 0.143 6.4
+end
+set leg1 6.6 12.6 turn=0
+  lathe SCENE/br018.bmp 0 -0.3 0 sides=7 metres=1.6 rough=0.04 tint=0.62,0.56,0.48 : 0.36 0 | 0.18 0.7 | 0.144 4 | 0.198 6.4
+end
+set leg2 -8.6 6.4 turn=0
+  lathe SCENE/br018.bmp 0 -0.3 0 sides=7 metres=1.6 rough=0.04 tint=0.62,0.56,0.48 : 0.34 0 | 0.17 0.7 | 0.136 4 | 0.187 6.4
+end
+set leg3 7.2 7.4 turn=0
+  lathe SCENE/br018.bmp 0 -0.3 0 sides=7 metres=1.6 rough=0.04 tint=0.62,0.56,0.48 : 0.24 0 | 0.12 0.7 | 0.096 4 | 0.132 6.4
+end
+set leg4 -9.4 12.6 turn=0
+  lathe SCENE/br018.bmp 0 -0.3 0 sides=7 metres=1.6 rough=0.04 tint=0.62,0.56,0.48 : 0.4 0 | 0.2 0.7 | 0.16 4 | 0.22 6.4
+end
+set fire 2.4 2.6 turn=0
+  box SCENE/br018.bmp 0 0.03 0 0.1 0.1 0.9 turn=0 block=no tint=0.5,0.4,0.32
+  box SCENE/br018.bmp 0 0.03 0 0.1 0.1 0.9 turn=60 block=no tint=0.5,0.4,0.32
+  box SCENE/br018.bmp 0 0.03 0 0.1 0.1 0.9 turn=120 block=no tint=0.5,0.4,0.32
+  box SCENE/JQ008.bmp 0 -0.06 0.62 0.22 0.22 0.2 rough=0.05 turn=0 metres=1 tint=0.7,0.67,0.62 block=no
+  box SCENE/JQ008.bmp 0.438 -0.06 0.439 0.22 0.22 0.2 rough=0.05 turn=40 metres=1 tint=0.7,0.67,0.62 block=no
+  box SCENE/JQ008.bmp 0.62 -0.06 0 0.22 0.22 0.2 rough=0.05 turn=80 metres=1 tint=0.7,0.67,0.62 block=no
+  box SCENE/JQ008.bmp 0.439 -0.06 -0.438 0.22 0.22 0.2 rough=0.05 turn=120 metres=1 tint=0.7,0.67,0.62 block=no
+  box SCENE/JQ008.bmp 0.001 -0.06 -0.62 0.22 0.22 0.2 rough=0.05 turn=160 metres=1 tint=0.7,0.67,0.62 block=no
+  box SCENE/JQ008.bmp -0.438 -0.06 -0.439 0.22 0.22 0.2 rough=0.05 turn=200 metres=1 tint=0.7,0.67,0.62 block=no
+  box SCENE/JQ008.bmp -0.62 -0.06 -0.001 0.22 0.22 0.2 rough=0.05 turn=240 metres=1 tint=0.7,0.67,0.62 block=no
+  box SCENE/JQ008.bmp -0.44 -0.06 0.437 0.22 0.22 0.2 rough=0.05 turn=280 metres=1 tint=0.7,0.67,0.62 block=no
+  lamp flames 0 0.1 0 11 1.7
+end
+set packs -1.4 1.4 turn=20
+  lathe SCENE/assd004.bmp -0.404 0 0.147 sides=9 lie=yes turn=110 metres=0.8 rough=0.025 tint=0.74,0.71,0.64 block=no : 0.073 0 | 0.168 0.05 | 0.214 0.215 | 0.209 0.602 | 0.168 0.791 | 0.063 0.86
+  lathe SCENE/assd004.bmp 0.072 0 0.625 sides=9 lie=yes turn=80 metres=0.8 rough=0.025 tint=0.74,0.71,0.64 block=no : 0.076 0 | 0.173 0.05 | 0.22 0.217 | 0.216 0.608 | 0.173 0.799 | 0.065 0.869
+  lathe SCENE/assd004.bmp -0.02 0.32 0.682 sides=9 lie=yes turn=150 metres=0.8 rough=0.025 tint=0.74,0.71,0.64 block=no : 0.067 0 | 0.152 0.05 | 0.194 0.22 | 0.191 0.617 | 0.152 0.811 | 0.057 0.882
+end
+set mat 4.8 3.6 turn=-30
+  box SCENE/assd006.bmp 0 0.01 0 1.9 0.03 1.1 metres=1 tint=0.95,0.84,0.6 block=no
+end
+prop palm-pair 12 20 scale=0.5 turn=0
+prop bamboo -13 17 scale=0.55 turn=0
+prop fan-palm 8 -3 scale=0.6 turn=0
+prop crown 7 16 up=4.4 scale=.55 turn=0 block=no tint=0.8,0.92,0.7
+prop crown -9 7 up=4.4 scale=.55 turn=80 block=no tint=0.8,0.92,0.7
+prop crown 6 8 up=4.4 scale=.55 turn=160 block=no tint=0.8,0.92,0.7
+prop crown -8 14 up=4.4 scale=.55 turn=240 block=no tint=0.8,0.92,0.7
+scatter mango,mango-low,mango-pair 16 0 0 38 beyond=20 keep=4 apart=6 size=0.315,0.525
+scatter toddy-palm,palm 7 0 0 35 beyond=20 keep=4 apart=8 size=0.42,0.62
+scatter thorn,scrub 14 0 0 34 beyond=19 keep=3.4 apart=3 size=0.14,0.26 block=no
+scatter cycad,fan-palm 10 0 0 32 beyond=19 keep=3 apart=3 size=0.4,0.75
+scatter tuft 28 0 0 32 beyond=17 keep=2 apart=1.5 size=1.2,2 block=no
+place entrance 2.6 -17 -4
+place packmaster 1 .6 -170
