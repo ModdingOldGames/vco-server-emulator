@@ -543,7 +543,8 @@ namespace OpenVCO.Formats.I18n
 
         private static readonly Regex NextSentence = new Regex(@"[a-z0-9)][.!?] +[A-Z]", RegexOptions.CultureInvariant);
 
-        private static readonly Regex SentenceEnd = new Regex(@"[a-z)][.!?] +[A-Z]", RegexOptions.CultureInvariant);
+        // "Mr. Ether's Cigarette Factory" is one name, not the end of a sentence
+        private static readonly Regex SentenceEnd = new Regex(@"[a-z)](?<!\b(?:Mr|Mrs|Dr|St))[.!?] +[A-Z]", RegexOptions.CultureInvariant);
 
         private string Fill(Template template, Match match, int depth)
         {

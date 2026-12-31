@@ -899,6 +899,7 @@ namespace OpenVCO.Bots.Behaviours
                     }
                     // typing: a beat to read, then about 0.06 s a character, a little random
                     p.SayAt = c.Time + 0.8 + p.Reply.Length * 0.06 + c.Random.NextDouble() * 1.2;
+                    WaitForPlayerBehaviour.Talk(c, p.Line.Speaker);
                     Face(c, p.Line.Speaker);
                     continue;
                 }
@@ -1035,7 +1036,12 @@ namespace OpenVCO.Bots.Behaviours
                         else
                         {
                             reply = Voice.Pick(c, "sure, sent you an invite", "ok inv sent", "sure why not", "k, invite sent");
-                            then = () => { c.Client.Command("TeamInvite " + who); c.Stats.InvitesSent++; };
+                            then = () =>
+                            {
+                                c.Client.Command("TeamInvite " + who);
+                                c.Stats.InvitesSent++;
+                                WaitForPlayerBehaviour.Wait(c, who, WaitForPlayerBehaviour.AnswerSeconds);
+                            };
                         }
                     }
                     else reply = Voice.Pick(c, "no thx, busy", "sorry, solo today", "nah");
@@ -1047,9 +1053,17 @@ namespace OpenVCO.Bots.Behaviours
                     else if (player != null && c.See.DistanceTo(player) <= 10f && OpenTrade != null)
                     {
                         reply = Voice.Pick(c, "sure, opening trade", "ok, put it in the window", "k");
-                        then = () => OpenTrade(c, who);
+                        then = () =>
+                        {
+                            OpenTrade(c, who);
+                            WaitForPlayerBehaviour.Wait(c, who, WaitForPlayerBehaviour.TradeSeconds);
+                        };
                     }
-                    else reply = Voice.Pick(c, "come closer then", "sure, come here");
+                    else
+                    {
+                        reply = Voice.Pick(c, "come closer then", "sure, come here");
+                        WaitForPlayerBehaviour.Wait(c, who, WaitForPlayerBehaviour.TradeSeconds, WaitForPlayerBehaviour.TradeReach);
+                    }
                     break;
                 }
                 case ChatIntent.Compliment:

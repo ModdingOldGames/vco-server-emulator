@@ -30,19 +30,33 @@ public sealed class QuestHintTests(ServerFixture fixture, ITestOutputHelper outp
                 return says;
             }
             // companions are enough
-            foreach ((int quest, int level, string foe) in new[] { (838, 44, "Black Spider"), (840, 48, "Skeletal Knight"), (64201, 61, "Giant Lord") })
+            foreach ((int quest, int level, string foe) in new[] { (838, 44, "Black Spider"), (840, 48, "Skeletal Knight") })
             {
                 string says = Says(quest, level);
                 Assert.Contains(foe, says);
                 Assert.Contains("before that bring companions", says);
             }
-            // they are not: no promise, but when to come back
+            // and so says every such quest until he can do it alone
+            foreach ((int quest, QuestAdvice help) in QuestAdvice.For(context.Settings).Where(a => a.Value is { Alone: > 1, Party: 0 } && a.Value.Foe.Length > 0))
+            {
+                Assert.Contains("before that bring companions", Says(quest, help.Alone - 1));
+                Assert.DoesNotContain("before that bring companions", Says(quest, help.Alone));
+            }
+            // they are not: which companions it takes, and where not even they win, when to come back
             QuestAdvice chief = QuestAdvice.For(context.Settings)[859];
             Assert.InRange(chief.Party, 71, 119);
             string hard = Says(859, 70);
             Assert.Contains("Caveman Chieftain", hard);
-            Assert.Contains("far too strong for you now, even with four companions", hard);
-            Assert.Contains(chief.Party.ToString(), hard);
+            Assert.Equal(0, chief.Mixed);
+            Assert.Contains("unless some of them can take blows and heal", hard);
+            QuestAdvice dante = QuestAdvice.For(context.Settings)[119];
+            Assert.InRange(dante.Mixed, 92, 120);
+            string later = Says(119, 91);
+            Assert.Contains("far too strong for you now, even with four companions", later);
+            Assert.Contains($"about {dante.Mixed},", later);
+            Assert.DoesNotContain("about", Says(119, 120));
+            // every foe can be beaten by such a party before the highest level
+            Assert.DoesNotContain(QuestAdvice.For(context.Settings).Values, a => a.Mixed > 120);
             Assert.DoesNotContain("before that bring", hard);
             Assert.DoesNotContain("even with four companions", Says(859, chief.Party));
         }

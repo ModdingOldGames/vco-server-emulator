@@ -101,8 +101,15 @@ public sealed class RouteRoundsTests(ServerFixture fixture, ITestOutputHelper ou
         Assert.True(On(name, s => s.QuestAvailable(Quest(Once))));
         using PlayerAutopilot pilot = Pilot(client);
         Assert.True(pilot.StartRoute(Route(1, [HandIn(Once), Take(Once)], [Fetch(Once)])), pilot.LastEnd);
-        string told = await SailAsync(client, pilot);
+        // on the way back the window shows the status and the last line of the journal: that the round ends at the hand-in
+        int read = 0;
+        string told = await SailAsync(client, pilot, () =>
+        {
+            if (pilot.Status.Contains("handing in ", StringComparison.Ordinal) && pilot.Route.Journal[^1] == "the round ends when the goods for its quests are handed in") read++;
+            return false;
+        });
         Assert.True(Completed(name, Once), told);
+        Assert.True(read >= 5, $"the reminder stood there for {read} looks\n{told}");
         Assert.Equal(0, On(name, s => s.Owned(Quest(Once).Item)));
         Assert.StartsWith("Route done", pilot.LastEnd);
         Assert.Equal((1, 0), (pilot.Route.RoundsDone, pilot.Route.StopIndex));

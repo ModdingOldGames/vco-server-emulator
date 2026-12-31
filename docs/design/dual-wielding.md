@@ -464,6 +464,17 @@ only as much as is needed, so that he cocks at the chest or beside the face. Tur
 behind him. `ShoulderLimits` checks it on all four figures with every weapon in the right hand: barrel below the chin or at least 12 cm beside the middle of the face
 (ours, measured at least 14), and the same shoulder limits as the guards and blows.
 
+**Cocking a pistol.** 0.70 has no sound for it, and no clip of a right hand that shows it. The sound is our own, made in code from noise and short steel resonances
+(client `tools/weapon-sounds/make_sounds.py`, `cock-pistol.wav`, 0.21 s): a small tick for the half cock, the spring under load, 0.12 s later the snap. No recording and nothing of 0.70 is
+in it. The owner chose it by ear on 31 December 2026 (letter J). Left pistol: at the "cock" frame of `reload` or `recock`, only while that movement is seen. Right pistol, alone or
+together with the left one: 0.4 s before a plain shot, on the way up (`OtherSide.Hammer`). Once for each shot, and once when both hands do it at one moment (`HammerClick`). Never in a guard, nor
+inside the volleys of special skills. Volume 0.5 (`OtherSide.CockLoudness`), far quieter than the shot; other captains are heard as when they draw (`SheathedWeapon.Near`).
+
+**The lock of a musket (single weapon, noted here beside the pistol).** Ours as well, made the same way and chosen with it (letter K, `cock-musket.wav`, 0.21 s): deeper and heavier. Heard 0.4 s before
+each plain shot of a long gun, by the same rules. Nothing is heard after the shot: no bolt and no ramrod.
+
+SE3015, 0.70's sound of putting on a gun, stays the sound of drawing one ([sheathing.md](sheathing.md)); it is not used for cocking. `HammerClickChecks` in the client pins both files, their moment and their number.
+
 **Two weapons of one kind.** In the first joint strike the second hand lands one clip frame later than with a mixed pair (`JointStrike.Lag`), if the clip has room for it. The third has
 no room: there the hand would not be back in the guard in time.
 

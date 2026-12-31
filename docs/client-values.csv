@@ -26,3 +26,7 @@ GorillaHeight,1.23,Assets/OpenVCO/Runtime/ItemModels/ItemModelLibrary.cs
 MacaqueHeight,0.57,Assets/OpenVCO/Runtime/ItemModels/ItemModelLibrary.cs
 BarbaryApeHeight,0.64,Assets/OpenVCO/Runtime/ItemModels/ItemModelLibrary.cs
 BaboonHeight,0.79,Assets/OpenVCO/Runtime/ItemModels/ItemModelLibrary.cs
+HammerSound,own/cock-pistol,Assets/OpenVCO/Runtime/World/JointStrike.cs
+LockSound,own/cock-musket,Assets/OpenVCO/Runtime/World/JointStrike.cs
+CockLoudness,0.5,Assets/OpenVCO/Runtime/World/JointStrike.cs
+HammerLead,6,Assets/OpenVCO/Runtime/World/JointStrike.cs

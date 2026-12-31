@@ -1,5 +1,5 @@
 {
- "Note": "Reborn rewrites of 0.70 quests whose objective the server does not have. Reborn has no escort quests (owner decision 2026-12-21): an escort becomes a delivery the server already runs, or a sinking of the pirates on the lane it guarded. An entry may keep the 0.70 title it replaces under Original; the replaced sentences themselves are not in this published table. Applied by Generator.QuestRewrites070.cs after every other quest pass; the server reads only the result in generated/quests.json.",
+ "Note": "Reborn rewrites of 0.70 quests whose objective the server does not have. Reborn has no escort quests (owner decision 2026-12-21): an escort becomes a delivery the server already runs, or a sinking of the pirates on the lane it guarded. Every line here is in our own words. Original keeps the 0.70 title and what the objective was, never a sentence of the original game: this file is published. Applied by Generator.QuestRewrites070.cs after every other quest pass; the server reads only the result in generated/quests.json.",
  "Quests": [
   {
    "Id": 64402,
@@ -14,7 +14,9 @@
    "Journal": "Sink 3 Aden Bay Falcon Raiding Ships off Aden and 3 South Sea Falcon Raiding Ships in the South China Sea, on the merchants' lane to Quanzhou. Then report to the Ares Warrior Alliance Master of Aden.",
    "Done": "Six raiders sunk between Aden and Quanzhou. Our merchants will sail the lane with lighter hearts. The Alliance is grateful.",
    "Original": {
-    "Title070": "Aden#Escort Merchant Ships"
+    "Title070": "Aden#Escort Merchant Ships",
+    "Name": "Escort Merchant Ships",
+    "Objective": "Kill Pirate Ship x3 (title rule)"
    }
   },
   {
@@ -22,7 +24,8 @@
    "Why": "Reborn has no escort quests: the 0.70 journal's own errand, a letter or goods to carry and nobody to protect, named for it (steps in ares-journal-070.json)",
    "Name": "Lobsters for Seville",
    "Original": {
-    "Title070": "Barcelona Escort the Cargo"
+    "Title070": "Barcelona Escort the Cargo",
+    "Name": "Escort the Cargo"
    }
   },
   {
@@ -30,7 +33,8 @@
    "Why": "Reborn has no escort quests: the 0.70 journal's own errand, a letter or goods to carry and nobody to protect, named for it (steps in ares-journal-070.json)",
    "Name": "A Present for Tripoli",
    "Original": {
-    "Title070": "Athens#Escort Present"
+    "Title070": "Athens#Escort Present",
+    "Name": "Escort Present"
    }
   },
   {
@@ -38,7 +42,8 @@
    "Why": "Reborn has no escort quests: the 0.70 journal's own errand, a letter or goods to carry and nobody to protect, named for it (steps in ares-journal-070.json)",
    "Name": "A Present for Athens",
    "Original": {
-    "Title070": "Beirut#Escort Present"
+    "Title070": "Beirut#Escort Present",
+    "Name": "Escort Present"
    }
   },
   {
@@ -46,7 +51,8 @@
    "Why": "Reborn has no escort quests: the 0.70 journal's own errand, a letter or goods to carry and nobody to protect, named for it (steps in ares-journal-070.json)",
    "Name": "Goods for Istanbul",
    "Original": {
-    "Title070": "Beirut#Escort Goods"
+    "Title070": "Beirut#Escort Goods",
+    "Name": "Escort Goods"
    }
   },
   {
@@ -54,27 +60,30 @@
    "Why": "Reborn has no escort quests: the 0.70 journal's own errand, a letter or goods to carry and nobody to protect, named for it (steps in ares-journal-070.json)",
    "Name": "A Letter for Istanbul",
    "Original": {
-    "Title070": "Alexandria#Escort Goods"
+    "Title070": "Alexandria#Escort Goods",
+    "Name": "Escort Goods"
    }
   },
   {
    "Id": 1075,
    "Why": "Reborn has no escort quests: the step is carrying Sandy's goods to Ellery in Alexandria (Talk), as its own text says",
    "Name": "Goods for Alexandria",
-   "Offer": "Sandy is totally exhausted and can't travel too much. I've made up my mind to help him transport these goods to Alexandria and give them to Ellery.",
+   "Offer": "Sandy has no strength left for the road, and his goods must still reach Alexandria. I will carry them there for him and hand them to Ellery.",
    "Done": "Goods from Sandy, safely carried to Alexandria. You have done him a great service.",
    "Original": {
-    "Title070": "An Escort Mission (Tasks.ini -1075)"
+    "Title070": "An Escort Mission (Tasks.ini -1075)",
+    "Name": "An Escort Mission"
    }
   },
   {
    "Id": 882,
    "Why": "Reborn has no escort quests: the Athens errand carries good wishes to Beijing (Talk; the quest is hidden: no giver, quest-hidden.csv)",
    "Name": "Olympic Games",
-   "Offer": "It is said that Beijing is going to hold Olympic Games. As the origin of the Olympic Games, we hope that Beijing Olympics will achieve great success. Will you carry our good wishes for the Games?",
+   "Offer": "Word has come that Beijing will hold the Olympic Games. They were born here in Greece, and we wish Beijing every success with them. Will you carry our good wishes there?",
    "Done": "Our good wishes are on their way to Beijing. The old home of the Games thanks you.",
    "Original": {
-    "Title070": "Olympic Games (Tasks.ini -882)"
+    "Title070": "Olympic Games (Tasks.ini -882)",
+    "Name": "Olympic Games"
    }
   },
   {
@@ -87,6 +96,10 @@
    ],
    "Offer": "The hunters of Mallorca have a sharp sense for the forest, and they smuggle something out of it they will not name. I mean to find out what. Hunt seven Brown Bears on Mallorca Island, the beasts they follow, and see what the hunters are after. Then come back and tell me.",
    "Journal": "Hunt 7 Brown Bears on Mallorca Island, then report to Verne in Athens.",
+   "Original": {
+    "Name": "Sharp Treasure Hunter",
+    "Objective": "Level reach level 30"
+   },
    "CooldownHours": 0,
    "Category": "Hunting Quest"
   },
@@ -100,6 +113,10 @@
    ],
    "Offer": "Every island shapes its beasts in its own way, and Mallorca has made one kind mad: a Frenzied Bear the hunters dare not approach. Bring it down for me, and tell me how it differs from its kin.",
    "Journal": "Defeat a Frenzied Bear on Mallorca Island, then report to Verne in Athens.",
+   "Original": {
+    "Name": "Researches on Bears",
+    "Objective": "Talk report"
+   },
    "Done": "A Frenzied Bear from Mallorca Island. This helps my study of how the island has changed its beasts.",
    "CooldownHours": 0,
    "Category": "Hunting Quest"
@@ -114,6 +131,10 @@
    ],
    "Offer": "Doubt constrains the arm; faith gives it strength. The Golden Eye raiders have made the Strait of Gibraltar their hunting ground. Sail there and sink ten of their raiding ships, and the Ares Warrior Alliance will know your valour.",
    "Journal": "Sink 10 Gibraltar Golden Eye Raiding Ships in the Strait of Gibraltar, then report to Verne in Athens.",
+   "Original": {
+    "Name": "Ares Warrior Alliance Prizes: The Valor",
+    "Objective": "Level reach level 33"
+   },
    "CooldownHours": 0,
    "Category": "Hunting Quest",
    "Done": "Ten Golden Eye ships destroyed at Gibraltar. Your faith in the fight was well placed."
@@ -127,7 +148,11 @@
     "William Dampier*1"
    ],
    "Offer": "You have done much against the pirates. Do you know the name William Dampier? He waits on the route from Malacca to Semarang for any merchant fat enough to tempt him. Sail that route with cargo in your hold, draw him out, and defeat him; you must finish him on his own deck.",
-   "Journal": "Draw out William Dampier on the route from Malacca to Semarang and defeat him on deck, then report to Verne in Athens.",
+   "Journal": "Draw out William Dampier on the route between Malacca and Semarang, defeat him on deck, then report to Verne in Athens.",
+   "Original": {
+    "Name": "Warriors' Confrontation",
+    "Objective": "Level reach level 58"
+   },
    "CooldownHours": 0,
    "Category": "Hunting Quest"
   },
@@ -139,8 +164,12 @@
    "Targets": [
     "Francis Drake*1"
    ],
-   "Offer": "Francis Drake is a notorious pirate who preys on the sea route from Bordeaux to Lisbon. He is evil and deserves his punishment. Find him on that route and bring him down on his own deck.",
+   "Offer": "Francis Drake preys on the ships between Bordeaux and Lisbon, and nobody on that coast has forgotten what he did. It is time he paid for it. Find him on that route and bring him down on his own deck.",
    "Journal": "Defeat Francis Drake on the route from Bordeaux to Lisbon, then report to Verne in Athens.",
+   "Original": {
+    "Name": "Warriors' Confrontation",
+    "Objective": "Level reach level 69"
+   },
    "CooldownHours": 0,
    "Category": "Hunting Quest"
   },
@@ -154,6 +183,10 @@
    ],
    "Offer": "Hilton Laces has come to the Mediterranean, which used to be so peaceful. He lies off the Sardinian harbour. Go and deal with him, and remember: he must die on his own deck.",
    "Journal": "Defeat Hilton Laces off Sardinia, then report to Verne in Athens.",
+   "Original": {
+    "Name": "The last round",
+    "Objective": "Level reach level 80"
+   },
    "CooldownHours": 0,
    "Category": "Hunting Quest",
    "Done": "Hilton Laces is dead on his own deck. The Mediterranean can be peaceful again."
@@ -170,6 +203,10 @@
    ],
    "Offer": "Sailors speak of the magical Santa Maria Adventure Island, and of stone that walks. We need to know what guards it. Go to the island and defeat ten Yellow Stone Golems, ten Green Stone Golems and ten Giants, and tell me what you saw.",
    "Journal": "Defeat 10 Yellow Stone Golems, 10 Green Stone Golems and 10 Giants on Santa Maria Island, then report to Verne in Athens.",
+   "Original": {
+    "Name": "Explore Santa Maria Island",
+    "Objective": "Level reach level 63"
+   },
    "CooldownHours": 0,
    "Category": "Hunting Quest"
   },
@@ -183,6 +220,10 @@
    ],
    "Offer": "Ultraman's trade is flourishing, and the pirates have found their way to his door. He cannot stand them any more and means to fight. Help him: sink ten Tiger Armed Ships of the Ryukyu waters.",
    "Journal": "Sink 10 Ryukyu Tiger Armed Ships, then report to Verne in Athens.",
+   "Original": {
+    "Name": "Revenge",
+    "Objective": "Level reach level 63"
+   },
    "CooldownHours": 0,
    "Category": "Hunting Quest"
   },
@@ -190,38 +231,43 @@
    "Id": 109,
    "Why": "the 0.70 line speaks of the necklace of 108",
    "Name": "",
-   "Offer": "I can purify the badge of black skeleton, but every improvement you have made to it will be lost."
+   "Offer": "Holy water will make the badge of black skeleton pure again, but whatever you have added to it will be gone."
   },
   {
    "Id": 110,
    "Why": "the 0.70 line speaks of the necklace of 108",
    "Name": "",
-   "Offer": "I can purify the ring of black skeleton, but every improvement you have made to it will be lost."
+   "Offer": "Holy water will make the ring of black skeleton pure again, but whatever you have added to it will be gone."
   },
   {
    "Id": 801,
    "Why": "names the Tomb Raider Leader, whose key opens the Pyramid (owner 2026-12-29)",
-   "Name": ""
+   "Name": "",
+   "Offer": "I have a passion for the dead of Egypt. They were wrapped to outlast time itself, and some of them, I hear, will not lie still. Go into the Pyramid for me and defeat 20 Dry Mummies, 20 Giant Arm Mummies and 20 Bewitch Mummies, then tell me what you saw. The key to the Pyramid is with the Tomb Raider Leader, who stands at its gate: beat him first."
   },
   {
    "Id": 1079,
    "Why": "names the Tomb Raider Leader, whose key opens the Pyramid (owner 2026-12-29)",
-   "Name": ""
+   "Name": "",
+   "Offer": "I had the key, but Wilfred was nowhere to be found. So I go on alone, into the dark of the Pyramid, where the mummies wait and Anubis stands above them all. I will fight my way through, gather what I can carry and bring my report to Hussein. Nobody gets in without first beating the Tomb Raider Leader, who keeps the key and stands at the gate."
   },
   {
    "Id": 60701,
    "Why": "names the Tomb Raider Leader, whose key opens the Pyramid (owner 2026-12-29)",
-   "Name": ""
+   "Name": "",
+   "Offer": "There is talk that Anubis himself walks the highest floor of the Pyramid, out in the Alexandria suburb. I want to know whether it is so. If you meet him, bring me his head, and I will believe it. The key to the Pyramid is with the Tomb Raider Leader, who stands at its gate: beat him first."
   },
   {
    "Id": 878,
    "Why": "names the Tomb Raider Leader, whose key opens the Pyramid (owner 2026-12-29)",
-   "Name": ""
+   "Name": "",
+   "Offer": "The old explorers wrote down what they met with, day after day, and their diaries speak of phantoms and mummies as others speak of the weather. Whoever reads them walks beside those brave men through times long gone. Now follow them in earnest: combine a land treasure map of level 2 or higher, find the Lord of Pharaoh and defeat him. The key to the Pyramid is with the Tomb Raider Leader, who stands at its gate: beat him first."
   },
   {
    "Id": 787,
    "Why": "the Small Wildmen stand by the gate from Salinas, where the quest lets a captain of 20 in (coordinator 2026-12-30, approved by the owner on 30 December 2026)",
-   "Name": ""
+   "Name": "",
+   "Offer": "Every great power wants its share of the riches of the Americas, and each has sent its own people to look for them. The merchant alliances pay us to go ahead of all the others, though the people of the forest are said to fight for every step. Does a wild land frighten you? If not, take the gate at Salinas into the Rain Forest Relic and defeat the Small Wildmen. They stand close to the gate."
   },
   {
    "Id": 1078,
@@ -230,12 +276,17 @@
    "Kind": "Kill",
    "Targets": [
     "Tomb Raider Leader*1"
-   ]
+   ],
+   "Offer": "A great rock bars the way into the Pyramid, and no strength of mine will move it. I searched everywhere for a key, until a man called Wilfred spoke to me: the Tomb Raider Leader has it. I must beat him and take it."
   },
   {
    "Id": 696,
    "Why": "level 95 with 9,000 HP on the Giant Ship: a captain of 80 never beat him, one of 91 has the chance (owner 2026-12-29); the offer names his ship",
-   "Name": "Warriors' Confrontation(Level 91)"
+   "Name": "Warriors' Confrontation(Level 91)",
+   "Offer": "The Mediterranean looks calm, but do not trust it: Hilton Lace has done much harm in these waters. Go and defeat him. His lair is the Giant Ship at Hurricane Island.",
+   "Original": {
+    "Name": "Warriors' Confrontation(Level 80)"
+   }
   }
  ],
  "Kept": [

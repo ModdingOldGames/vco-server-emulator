@@ -612,6 +612,7 @@ public sealed class ServerWordsRouteTests(ServerFixture fixture, ITestOutputHelp
         Assert.True(await client.PumpUntilAsync(() => page != null, Wait), "no page");
         Assert.Contains(page!.Entries, line => line.Number == NpcVisit.GoOnOption);
         Assert.DoesNotContain(page.Entries, line => line.Number == (int)DialogueAction.Trade);
+        On(name, s => { s.CheckAchievements(); return true; }); // paid once a second (here 1,000 silver for the task just handed in): not between the two looks
         string before = Belongings(name);
         page = null;
         client.ChooseOption(trader, NpcVisit.BackOption);

@@ -885,24 +885,27 @@ public sealed partial class World
     {
         // where the others stand or are on their way to
         List<(float X, float Z, float Space)>? others = null;
+        CombatRuleSet rules = _context.Data.Rules.Combat;
+        float rx = end.X - target.X, rz = end.Z - target.Z, radius = MathF.Sqrt(rx * rx + rz * rz), reach = (definition.Reach > 0 ? definition.Reach : rules.MeleeReach) * 0.9f;
+        // whoever is farther from him than this stands in the way of no place looked at here
+        float within = radius + 0.6f + CreatureSpace.MostSpace * CreatureSpace.Shares[0];
         foreach (MonsterDefinition other in _context.Data.Monsters.InScene(definition.Scene))
-            if (other.OnlyCopy == definition.OnlyCopy && other.Id != definition.Id && _monsters.TryGetValue((other.Id, copy), out MonsterState? foe) && !foe.Dead)
+            if (other.OnlyCopy == definition.OnlyCopy && other.Id != definition.Id && _monsters.TryGetValue((other.Id, copy), out MonsterState? foe) && !foe.Dead && Far(foe, target) <= within)
                 (others ??= []).Add((foe.X, foe.Z, (OwnAnimals.Space(definition.Model) + OwnAnimals.Space(other.Model)) / 2));
         if (others == null) return end;
+        List<(float X, float Z, float Space)>? large = Large(definition, copy, target, within);
         bool Free(float x, float z, float share)
         {
             foreach ((float ox, float oz, float space) in others)
                 if ((ox - x) * (ox - x) + (oz - z) * (oz - z) < space * space * share * share) return false;
             return true;
         }
-        if (Free(end.X, end.Z, 1)) return end;
-        CombatRuleSet rules = _context.Data.Rules.Combat;
-        float rx = end.X - target.X, rz = end.Z - target.Z, radius = MathF.Sqrt(rx * rx + rz * rz), reach = (definition.Reach > 0 ? definition.Reach : rules.MeleeReach) * 0.9f;
+        if (Free(end.X, end.Z, 1) && (large == null || Elbow(large, end.X, end.Z) >= 1f)) return end;
         float leg = Math.Max(0.1f, rules.MonsterChaseSpeed) * 0.95f + 0.01f;
         if (radius < 0.1f) return end;
         bool ground = grid != null && grid.IsWalkable(state.X, state.Z);
-        // with elbow room first; closer together when that is not to be had
-        foreach (float share in (ReadOnlySpan<float>)[1, OwnAnimals.TightSpace])
+        // round a large one by its size, else with elbow room first; closer together when that is not to be had
+        foreach ((float share, bool bySize) in large == null ? PeopleShares : AllShares)
         {
             for (int wider = 0; wider < 3; wider++)
             {
@@ -914,7 +917,8 @@ public sealed partial class World
                     {
                         float cos = MathF.Cos(turn), sin = MathF.Sin(turn);
                         float x = target.X + (rx * cos - rz * sin) * far / radius, z = target.Z + (rx * sin + rz * cos) * far / radius;
-                        if ((x - state.X) * (x - state.X) + (z - state.Z) * (z - state.Z) > leg * leg || !Free(x, z, share)) continue;
+                        if ((x - state.X) * (x - state.X) + (z - state.Z) * (z - state.Z) > leg * leg) continue;
+                        if (bySize ? Elbow(large!, x, z) < share || !PassesBy(state, target, x, z, rules.MonsterTooNear) : !Free(x, z, share)) continue;
                         if (ground && (!grid!.IsWalkable(x, z) || !grid.LineOfSight(state.X, state.Z, x, z) || (grid.IsWalkable(target.X, target.Z) && !grid.LineOfSight(x, z, target.X, target.Z)))) continue;
                         return (x, z);
                     }

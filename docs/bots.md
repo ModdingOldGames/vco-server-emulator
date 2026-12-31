@@ -99,6 +99,7 @@ record what the bot did; `Stats.Behaviour` is the current one.
 | Duel | a duel it accepted began ("The duel between A and B begins!") | Walks up to the opponent and swings until the server announces the end (nobody dies) |
 | Evade | a player attacked it outside a duel ("X attacks you!") in a PK scene | Does not fight back (no PK switch, no notoriety): runs to the nearest city or dock, where PK is forbidden |
 | VisitInterior | every few minutes, if the scene has a tavern/church/yard door | Walks in, looks around for 20 s, walks back out |
+| WaitForPlayer | a player spoke to it from close by, asked for a trade, a duel or a team, or said "stop" | Leaves its errand and has time for him: 8 s after a word, 20 s after an invitation, a challenge or "stop", 30 s for a trade. For a trade it comes up to 6 m, for a duel to 15 m, and stands; it stays as long as the trade window is open. Then the errand goes on, also when nobody came. A blow, a duel, an arena match, a team or "follow" comes first; one that sits or stands about anyway stays as it is |
 | Wander | always a little | Strolls to walkable points nearby |
 | Loiter | between activities in a city, dock or suburb, when the persona's idle budget says so (below) | Stands AFK facing a shop, the sea or the street, sits down (AskSit) on a bench, step or ledge, browses the merchants, or gathers with 2-4 bots to trade emotes |
 

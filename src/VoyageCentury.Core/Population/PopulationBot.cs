@@ -33,6 +33,9 @@ public sealed class PopulationActivity
     public long End { get; set; }
     /// <summary>Activity specific: the monster scene's ground id, quest id, node id, recipe, trade good, destination port...</summary>
     public string Target { get; set; } = "";
+    /// <summary>Hunting: the prey's name. A monster's number moves when a scene gets more or fewer of them, so a saved hunt goes by
+    /// scene and name (ActivitySimulator.PreyOf); empty in saves from before 2026-12-31.</summary>
+    public string Prey { get; set; } = "";
     public int Amount { get; set; }
     public long Value { get; set; }
     /// <summary>Accrual rates per simulated second (kills, attempts, experience...).</summary>

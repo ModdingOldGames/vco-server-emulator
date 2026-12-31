@@ -399,6 +399,111 @@ public sealed class QuestPlayAuditTests(ServerFixture fixture, ITestOutputHelper
         return _legs[about] = Look();
     }
 
+    /// <summary>A captain alone gets to the Caveman Chieftain (620, 859, 679) past everything that is too strong for him, as before BBO's numbers
+    /// (coordinator 2026-12-30). With OPENVCO_WAY_OUT set to a file: which of our monsters have to stay away for that, as few as it takes.</summary>
+    [Client070InstallFact]
+    public void A_captain_alone_finds_a_way_round_to_the_Chieftain()
+    {
+        const int Cave = 1503018;
+        _atlas = WorldAtlas.Load(Path.Combine(TestEnvironment.RepositoryRoot, "data", "game"));
+        float sight = Context.Data.Rules.Combat.AggroRadius;
+        MonsterDefinition chief = Context.Data.Monsters.InScene(Cave).Single(m => m.Name == "Caveman Chieftain");
+        // level 50 is the lowest it is offered at; the audit counts what is more than five levels above
+        List<MonsterDefinition> strong = Context.Data.Monsters.InScene(Cave).Where(m => m.Aggressive && !m.Guard && m.Bounty == null && m.SummonedBy.Length == 0 && m.Hp > 0 && m.Level > 55
+            && QuestAudit.Far(m.X, m.Z, chief.X, chief.Z) > 3f).ToList();
+        NavGrid grid = Grid(Cave)!;
+        (float X, float Z) to = grid.NearestWalkable(chief.X, chief.Z)!.Value;
+        QuestBook book = QuestBook.For(Context.Settings);
+        var starts = new List<(int Quest, float X, float Z)>();
+        foreach (int id in new[] { 620, 859, 679 })
+        {
+            NpcDefinition giver = Context.Data.Npcs[book.Find(id)!.Giver];
+            AtlasLink last = _atlas.Route(giver.Scene, Cave)!.Select(step => step.Link).OfType<AtlasLink>().Last(l => l.TargetScene == Cave);
+            (float X, float Z) from = grid.NearestWalkable(last.TargetX, last.TargetZ, 40)!.Value;
+            starts.Add((id, from.X, from.Z));
+        }
+        var away = new HashSet<int>();
+        bool Free((int Quest, float X, float Z) from)
+        {
+            List<MonsterDefinition> there = strong.Where(m => !away.Contains(m.Id)).ToList();
+            if (there.Exists(m => QuestAudit.Far(from.X, from.Z, m.X, m.Z) < sight)) return false;
+            var round = grid.Without((cx, cz) => there.Exists(m => QuestAudit.Far(cx, cz, m.X, m.Z) < sight)).FindPath(from.X, from.Z, to.X, to.Z);
+            return round is { Count: > 0 } && QuestAudit.Far(round[^1].X, round[^1].Z, to.X, to.Z) < 3f;
+        }
+        if (Environment.GetEnvironmentVariable("OPENVCO_WAY_OUT") is not { Length: > 0 } file)
+        {
+            Assert.All(starts, from => Assert.True(Free(from), $"{from.Quest}: no way round from {from.X:0}, {from.Z:0}"));
+            return;
+        }
+        // the way that meets the fewest: a step costs those who see him there and did not before; the one strong one that was there before us keeps his place
+        int width = grid.Width;
+        foreach (float margin in new[] { 0f, grid.CellSize })
+        {
+            foreach (var from in starts.Where(s => !Free(s)))
+            {
+                var seen = new Dictionary<int, List<int>>();
+                for (int i = 0; i < strong.Count; i++)
+                {
+                    if (away.Contains(strong[i].Id)) continue;
+                    (int mx, int mz) = grid.Cell(strong[i].X, strong[i].Z);
+                    int reach = (int)((sight + margin) / grid.CellSize) + 2;
+                    for (int cz = mz - reach; cz <= mz + reach; cz++)
+                    for (int cx = mx - reach; cx <= mx + reach; cx++)
+                    {
+                        if (!grid.IsOpen(cx, cz)) continue;
+                        (float px, float pz) = grid.Center(cx, cz);
+                        if (QuestAudit.Far(px, pz, strong[i].X, strong[i].Z) >= sight + margin) continue;
+                        if (!seen.TryGetValue(cz * width + cx, out var those)) seen[cz * width + cx] = those = [];
+                        those.Add(i);
+                    }
+                }
+                List<int> None = [];
+                List<int> By(int cell) => seen.GetValueOrDefault(cell, None);
+                long Price(IEnumerable<int> those) => those.Sum(i => strong[i].Id == 100648 ? 100_000_000L : strong[i].Name == "Caveman Sorcerer" ? 999_000L : 1_000_000L);
+                (int sx, int sz) = grid.Cell(from.X, from.Z);
+                var cost = new Dictionary<int, long>();
+                var back = new Dictionary<int, int>();
+                var queue = new PriorityQueue<int, long>();
+                int start = sz * width + sx, end = -1;
+                cost[start] = Price(By(start));
+                queue.Enqueue(start, cost[start]);
+                var done = new HashSet<int>();
+                while (queue.TryDequeue(out int cell, out _))
+                {
+                    if (!done.Add(cell)) continue;
+                    (int cx, int cz) = (cell % width, cell / width);
+                    if (grid.Center(cx, cz) is var (x, z) && QuestAudit.Far(x, z, to.X, to.Z) < 1.5f) { end = cell; break; }
+                    foreach ((int dx, int dz) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                    {
+                        if (!grid.IsOpen(cx + dx, cz + dz)) continue;
+                        int next = (cz + dz) * width + cx + dx;
+                        long price = cost[cell] + 1 + Price(By(next).Except(By(cell)));
+                        if (cost.TryGetValue(next, out long known) && known <= price) continue;
+                        (cost[next], back[next]) = (price, cell);
+                        queue.Enqueue(next, price);
+                    }
+                }
+                Assert.True(end >= 0, $"{from.Quest}: the Chieftain can't be reached at all");
+                for (int cell = end; ; cell = back[cell])
+                {
+                    foreach (int i in By(cell)) away.Add(strong[i].Id);
+                    if (cell == start) break;
+                }
+            }
+        }
+        // whoever is not needed after all stays, the Sorcerer last
+        foreach (MonsterDefinition m in strong.Where(m => away.Contains(m.Id)).OrderBy(m => m.Name == "Caveman Sorcerer").ThenByDescending(m => m.Id).ToList())
+        {
+            away.Remove(m.Id);
+            if (!starts.TrueForAll(Free)) away.Add(m.Id);
+        }
+        Assert.All(starts, from => Assert.True(Free(from), $"{from.Quest}: still no way round"));
+        Assert.DoesNotContain(100648, away);
+        var out_ = strong.Where(m => away.Contains(m.Id)).Select(m => new { m.Id, m.Name, m.X, m.Z }).ToList();
+        foreach (var m in out_) output.WriteLine($"stays away: {m.Name} {m.Id} at {m.X:0}, {m.Z:0}");
+        File.WriteAllText(file, System.Text.Json.JsonSerializer.Serialize(out_));
+    }
+
     private void AtSea(QuestDefinition q, QuestAudit audit, string name, int goal, Spot spot, float offshore, float chart)
     {
         SeaWorld sea = SeaWorld.Of(Context);

@@ -97,6 +97,7 @@ namespace OpenVCO.Bots.Behaviours
                     c.Client.Command("Exchange " + from);
                     StartTrade(c);
                     _tradePartner = from;
+                    WaitForPlayerBehaviour.Wait(c, from, WaitForPlayerBehaviour.TalkSeconds);
                     c.Log($"accepting a trade with {from}");
                 }
             }
@@ -224,6 +225,7 @@ namespace OpenVCO.Bots.Behaviours
             if (word == "please" && text.Contains(' ')) word = text.Split(' ')[1].ToLowerInvariant();
             string who = line.Speaker;
             Entity? player = c.See.FindPlayer(who);
+            WaitForPlayerBehaviour.Talk(c, who);
             switch (word)
             {
                 case "help":
@@ -242,6 +244,8 @@ namespace OpenVCO.Bots.Behaviours
                     c.Orders.Follow = null;
                     c.Orders.Assist = null;
                     c.Orders.HoldUntil = c.Time + 20;
+                    c.Orders.WaitReach = 0; // where it is, not on the way to him
+                    WaitForPlayerBehaviour.Wait(c, who, WaitForPlayerBehaviour.AnswerSeconds);
                     c.Nav.Stop();
                     Reply(c, who, "Alright, I'll stay here.");
                     c.Stats.CommandsObeyed++;
@@ -264,6 +268,7 @@ namespace OpenVCO.Bots.Behaviours
                 case "team":
                 case "group":
                     c.Client.Command("TeamInvite " + who);
+                    WaitForPlayerBehaviour.Wait(c, who, WaitForPlayerBehaviour.AnswerSeconds);
                     c.Stats.InvitesSent++;
                     _answers.Add((who, "Sent you a team invitation - accept it and we sail together.", c.Time));
                     c.Stats.CommandsObeyed++;
@@ -277,10 +282,11 @@ namespace OpenVCO.Bots.Behaviours
                     if (player == null || c.See.DistanceTo(player) > 10f)
                     {
                         Reply(c, who, "Come closer and I'll trade with you.");
-                        if (player != null) { (float x, float z) = player.PositionAt(GameClient.Now); c.Nav.GoTo(x, z, 2f); }
+                        WaitForPlayerBehaviour.Wait(c, who, WaitForPlayerBehaviour.TradeSeconds, WaitForPlayerBehaviour.TradeReach);
                     }
                     else
                     {
+                        WaitForPlayerBehaviour.Wait(c, who, WaitForPlayerBehaviour.TradeSeconds);
                         c.Client.Command("Exchange " + who);
                         StartTrade(c);
                         _answers.Add((who, "Opening a trade - put in what you like and confirm.", c.Time));
@@ -293,11 +299,20 @@ namespace OpenVCO.Bots.Behaviours
                     if (!(c.Persona?.AcceptDuels ?? true) || !c.See.OnLand)
                         Reply(c, who, "Not today, friend. Find me on land some other time.");
                     else if (player == null)
+                    {
                         Reply(c, who, "Come find me first - I'll duel you where I can see you.");
+                        WaitForPlayerBehaviour.Wait(c, who, WaitForPlayerBehaviour.TradeSeconds);
+                    }
                     else
                     {
-                        if (c.See.DistanceTo(player) > 20f) { (float x, float z) = player.PositionAt(GameClient.Now); c.Nav.GoTo(x, z, 4f); }
-                        c.Client.Command("Duel " + who);
+                        // the server takes a challenge from 30 m at most (Pvp.DuelLeash / 2): from farther off it comes first
+                        if (c.See.DistanceTo(player) > 20f)
+                            WaitForPlayerBehaviour.Wait(c, who, WaitForPlayerBehaviour.TradeSeconds, WaitForPlayerBehaviour.DuelReach, () => c.Client.Command("Duel " + who));
+                        else
+                        {
+                            WaitForPlayerBehaviour.Wait(c, who, WaitForPlayerBehaviour.AnswerSeconds);
+                            c.Client.Command("Duel " + who);
+                        }
                         Reply(c, who, "A duel it is! Accept my challenge and have at you.");
                     }
                     c.Stats.CommandsObeyed++;

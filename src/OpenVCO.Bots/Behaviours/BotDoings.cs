@@ -52,6 +52,7 @@ namespace OpenVCO.Bots.Behaviours
             ["TreasureHunt"] = "digging for treasure",
             ["Unload"] = "clearing out my bag",
             ["VisitInterior"] = "having a look inside",
+            ["WaitForPlayer"] = "waiting for a friend",
             ["Wander"] = "strolling about",
         };
 

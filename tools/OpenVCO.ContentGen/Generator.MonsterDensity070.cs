@@ -72,6 +72,8 @@ public sealed partial class Generator
             Dictionary<string, MonsterOut> template = here.Where(Ordinary).GroupBy(m => m.Name).ToDictionary(g => g.Key, g => g.MinBy(m => m.Id)!);
             foreach (string kind in plan.Kinds.Keys.Where(k => !template.ContainsKey(k)).ToList())
             {
+                // BBO shows a kind we have only elsewhere (hares and hedgehogs by Athens): it is copied from there
+                if (plan.Spots.ContainsKey(kind) && _monsters.Where(m => m.Name == kind && !Untouchable(m)).MinBy(m => m.Id) is { } elsewhere) { template[kind] = elsewhere; continue; }
                 _notes.Add($"monster density: no {kind} in {plan.Scene} to copy");
                 plan.Kinds.Remove(kind);
             }
@@ -97,6 +99,8 @@ public sealed partial class Generator
             }
             List<(float X, float Z)> people = _npcs.Where(n => n.Scene == plan.Scene).Select(n => (n.X, n.Z)).Concat(HandNpcs().Where(n => n.Scene == plan.Scene).Select(n => (n.X, n.Z))).ToList();
             List<(float X, float Z)> clear = finds.Where(f => f.Scene == plan.Scene).Select(f => (f.X, f.Z)).Concat(plan.KeepClear.Select(p => (p[0], p[1]))).ToList();
+            if (plan.Lone.Count > 0) // nobody picks a plant in sight of one of those
+                clear.AddRange(_bboWildPlants.Select(p => JsonSerializer.SerializeToElement(p)).Where(p => p.GetProperty("Scene").GetInt32() == plan.Scene).Select(p => (p.GetProperty("X").GetSingle(), p.GetProperty("Z").GetSingle())));
             if (seats.TryGetProperty(plan.Scene.ToString(), out JsonElement resting))
                 foreach (JsonElement prop in resting.GetProperty("Props").EnumerateArray()) clear.Add((prop.GetProperty("X").GetSingle(), prop.GetProperty("Z").GetSingle()));
             List<MonsterGroups.Standing> standing = here.Select(m => new MonsterGroups.Standing(Ordinary(m) ? m.Name : "", m.X, m.Z)).ToList();
@@ -165,7 +169,8 @@ public sealed partial class Generator
         string decided = plan.Estimate ? "[owner 2026-12-30, data/game/" + DensityFile + "]" : Decision;
         var wanted = new Dictionary<string, int>();
         foreach ((string kind, int count) in plan.Kinds.Where(k => plan.Spots.ContainsKey(k.Key)))
-            wanted[kind] = Math.Max(0, count - _monsters.Count(m => m.Scene == plan.Scene && m.Name == kind && !ordinary.Contains(m) && m.SummonedBy == null));
+            wanted[kind] = Math.Max(0, count - _monsters.Count(m => m.Scene == plan.Scene && m.Name == kind && !ordinary.Contains(m) && m.SummonedBy == null)
+                - _handMonsters.EnumerateArray().Count(m => m.GetProperty("Scene").GetInt32() == plan.Scene && m.GetProperty("Name").GetString() == kind)); // the hand-made ones stay where they are
         foreach ((string kind, int count) in plan.Strong.Where(k => template.ContainsKey(k.Key)))
             if (count - _monsters.Count(m => m.Scene == plan.Scene && m.Name == kind && m.SummonedBy == null) is > 0 and int more) wanted[kind] = more;
         List<MonsterGroups.Spot> spots = MonsterGroups.AtSpots(ground, plan, wanted, stay, gates, avoid, clear, kind => ClearanceOf(template[kind].Model));

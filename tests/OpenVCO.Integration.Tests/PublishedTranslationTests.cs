@@ -40,6 +40,12 @@ public sealed class PublishedTranslationTests
         Assert.Equal(0, translator.Count);
     }
 
+    /// <summary>These two tables are published as they are: every line in them is ours, also what an entry keeps as "Original".</summary>
+    [ClientInstallFact]
+    public void Our_quest_texts_repeat_no_sentence_of_the_original_game()
+        => Assert.Equal(0, TextAudit.Run(TestEnvironment.ClientPath!, null, new[] { "quest-rewrites-reborn.json", "quest-amounts-reborn.json" }
+            .Select(name => Path.Combine(Root, "data", "game", "research-070", name))));
+
     [ClientInstallFact]
     public void Setup_gets_every_table_back_and_the_published_copy_holds_no_original_sentence()
     {

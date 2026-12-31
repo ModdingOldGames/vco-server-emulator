@@ -1941,6 +1941,17 @@ ordinary monsters of each kind stand there in the end. The numbers are ours [est
   bots"). From 2026-12-29 on at most two could come at one place, which had moved many away from BBO's spots and left 21 out of the Madagascar Cave;
   they stand at the spots now. A monster still keeps off walls, gates, arrivals, people, story and quest places, treasure guardians and tamable
   animals, and no two of a kind stand on two sides of one wall. `MonsterDensityTests` and `LoneWalkTests` write down how many come.
+* **Sicily Island Inland, Crete Inland, Athens Suburb and Port** (2026-12-30, same decision). As many ordinary monsters as BBO shows alive together
+  at the fullest moment of a walk, the added ones at its spots: 132 for 48, 63 for 36, 65 for 38 and 34 crabs for 10. All of Sicily's and Crete's
+  attack by themselves, Athens' only the poets. Athens' hand-made animals stay where they are and count; the five hares and five hedgehogs there are
+  copied from Alexandria. Not taken over: twenty "Henry's Golem" by Athens and a "WUXU Beast" in the port (BBO's own, we have neither monster nor
+  look). The 34 crabs were all seen at one point (85 % walked, one minute: fair, not good), so ours stand close around it.
+* **Beginners first** (coordinator 2026-12-30): what a quest below level 20 asks for in these four places is no harder than before, because such a
+  captain has no companions yet. The three Depressed Poets stand at least 26 m apart, away from animals and plants (`Lone`; on BBO two stand together), so one at a time notices him. In
+  Sicily Inland all 132 stay near BBO's spots, but at most two come at once (`AtOnce`; quests 226 and 227; the owner 2026-12-30: small deviations like this are ok). In Crete Inland no more pirates stand
+  by the ways to Samaris than before, whom captains of level 10 visit. Athens' other animals and the crabs attack nobody. `BeginnerGroundTests` holds all this.
+* **Walls and finds outdoors:** a monster at a scanned spot (`SpotEdge`, `SpotFinds`; the older groups of the same place keep their own margins) keeps 2.4 m from walls and 6 m from plants, ores and treasures, as in the
+  dungeons. The 10 and 14 m of the other open land had moved ten strong ones off their spots.
 * **Taj Mahal and Mallorca Caves: our estimate** (approved by the owner 2026-12-30, `Estimate` in the file). BBO has no scan of the Taj Mahal, and of the
   Mallorca Caves only the entry was walked (12 %). Both have about twice as many ordinary monsters as before: 48 for 24 and 60 for 30, bosses and
   the six Vampire Bats unchanged. The numbers and places are ours, spread evenly over the whole floor, each kind near where it lived before, so
@@ -1962,7 +1973,7 @@ ordinary monsters of each kind stand there in the end. The numbers are ours [est
 | 1505005 | First Floor of Crete Maze | 46 | 3 |
 | 1505006 | Second Floor of Crete Maze | 64 | 3 |
 | 1505007 | Third Floor of Crete Maze | 55 | 1.75 |
-| 1503018 | Madagascar Cave | 110 | 1 |
+| 1503018 | Madagascar Cave | 107 | 1 |
 | 1038020 | Goree Island Dungeon | 77 | 1.5 |
 | 1508008 | Sicily Caves | 41 | 2 |
 | 1508018 | Mallorca Caves | 60 | 1.5 |
@@ -1979,7 +1990,8 @@ ordinary monsters of each kind stand there in the end. The numbers are ours [est
 | 1016999 | Barcelona Suburb | 36 | 2 |
 | 1018999 | Genoa Suburb | 58 | 1.5 |
 | 1022999 | Venice Suburb | 58 | 3 |
-| 1024999 | Athens Suburb | 37 | 3 |
+| 1024002 | Athens Port | 34 | 1 |
+| 1024999 | Athens Suburb | 63 | 3 |
 | 1026999 | Istanbul Suburb | 92 | 3 |
 | 1030999 | Beirut Suburb | 83 | 3 |
 | 1032999 | Alexander Suburb | 162 | 3 |
@@ -1996,6 +2008,8 @@ ordinary monsters of each kind stand there in the end. The numbers are ours [est
 | 1051999 | Semarang Suburb | 44 | 1.5 |
 | 1058999 | Beijing Suburb | 36 | 2.5 |
 | 1060999 | Ulleung Suburb | 16 | 1 |
+| 1505999 | Crete Inland | 63 | 1 |
+| 1508001 | Sicily Island Inland | 132 | 1 |
 
 ## Slow hunting quests (`Generator.QuestMonsters070`, 2026-12-26)
 

@@ -118,25 +118,35 @@ public sealed class QuestAudit(ServerContext context, ClientSession session)
         var key = ($"{monster.Name}/{monster.Hp}/{monster.Attack}", level, company.Count, company.Sum(m => m.Attack));
         if (_fights.TryGetValue(key, out Fight known)) return known;
         BossRule? together = company.Count == 0 ? null : new BossRule { Key = "audit", Name = monster.Name, SummonCount = company.Count, SummonEverySeconds = 100_000, SummonBelowPercent = 99 };
-        (int Won, long Seconds, int Of) Run(string weapon, int gear)
+        // seeds of the name, not of the id: ids move when a scene gets more or fewer monsters, and a close fight tipped over with them
+        int luck = monster.Name.Sum(c => c);
+        (int Won, long Seconds, int Of) Run(string weapon, int gear, int fights)
         {
             SimFighter fighter = Fighter(weapon, level, gear);
             (int won, long seconds) = (0, 0);
-            for (int seed = 1; seed <= Fights / 4; seed++)
+            for (int seed = 1; seed <= fights / 4; seed++)
             {
-                SimResult r = new BossFightSim(_data.Rules.Combat, _data.Rules.Character, seed + monster.Id).Run(monster, together, company, [fighter.Fresh()], 600);
+                SimResult r = new BossFightSim(_data.Rules.Combat, _data.Rules.Character, seed + luck).Run(monster, together, company, [fighter.Fresh()], 600);
                 if (!r.Cleared || r.Deaths > 0) continue;
                 won++;
                 seconds += r.Seconds;
             }
-            return (won, seconds, Fights / 4);
+            return (won, seconds, fights / 4);
         }
         int behindGear = Math.Max(1, level - 10);
-        var best = Weapons.Select(w => Run(w, level)).ToList();
-        var behind = Weapons.Select(w => (Weapon: w, Run: Run(w, behindGear))).ToList();
+        int fought = Fights;
+        var best = Weapons.Select(w => Run(w, level, fought)).ToList();
+        var behind = Weapons.Select(w => (Weapon: w, Run: Run(w, behindGear, fought))).ToList();
+        // near the half that decides about hint and finding, ten times as many
+        if (behind.Sum(b => b.Run.Won) * 100 / Fights is >= 25 and <= 75 || best.Sum(b => b.Won) * 100 / Fights is >= 25 and <= 75)
+        {
+            fought = 10 * Fights;
+            best = Weapons.Select(w => Run(w, level, fought)).ToList();
+            behind = Weapons.Select(w => (Weapon: w, Run: Run(w, behindGear, fought))).ToList();
+        }
         int won = behind.Sum(b => b.Run.Won);
         var worst = behind.MinBy(b => b.Run.Won);
-        return _fights[key] = new Fight(100 * best.Sum(b => b.Won) / Fights, 100 * won / Fights,
+        return _fights[key] = new Fight(100 * best.Sum(b => b.Won) / fought, 100 * won / fought,
             won == 0 ? 600 : (int)(behind.Sum(b => b.Run.Seconds) / won), $"{worst.Weapon[6..].ToLowerInvariant()} {100 * worst.Run.Won / worst.Run.Of} %");
     }
 
@@ -180,6 +190,58 @@ public sealed class QuestAudit(ServerContext context, ClientSession session)
         return (100 * lives / fights, 100 * all / fights, (int)(seconds / fights));
     }
 
+    /// <summary>The five parts of a mixed party, the captain first: he strikes, one takes the blows, one heals (InstanceBalanceTests.Roles).</summary>
+    private static readonly (string Role, int Route, string Weapon)[] Parts =
+        [("melee", 1, "SKILL_SWORD"), ("tank", 2, "SKILL_AXE"), ("healer", 5, "SKILL_SWORD"), ("ranged", 4, "SKILL_SHOT"), ("melee", 3, "SKILL_FALCHION")];
+    private readonly Dictionary<(int, int, int, bool), SimFighter> _members = [];
+
+    public const string GoodHealing = "IDName00003641", GoodRecovery = "IDName00003653";
+    public const int GoodCarried = 20;
+
+    /// <summary>What a captain can have with him: the best healing and recovery potions the alchemists of the ordinary world make, twenty of each.
+    /// (Research070Helpers.PotionSupply takes the strongest there are: Christmas cakes and the food of Seward.)</summary>
+    public static List<SimPotion> GoodPotions(GameData data) => new[] { GoodHealing, GoodRecovery }.Select(name => new SimPotion
+    {
+        Name = name, Heal = data.HealOf(name), Sp = data.SpOf(name), Instant = data.InstantOf(name), Carried = GoodCarried,
+        CoolingKind = ItemCatalog.Number(name, "CoolingKind"), CoolMilliseconds = ItemCatalog.Number(name, "CoolTime"),
+    }).ToList();
+
+    private SimFighter Member(int part, int level, int gear, bool supplied)
+    {
+        if (_members.TryGetValue((part, level, gear, supplied), out SimFighter? known)) return known;
+        (string role, int route, string weapon) = Parts[part];
+        foreach (string other in Weapons.Where(w => w != weapon)) Research070Helpers.SetSkill(context, session, other, 1);
+        session.Character.WorkRoute = 0; // chosen once in the game; here one captain is dressed as each of the five in turn
+        InstanceBalanceTests.EquipFighter(session, route, weapon, level, gear);
+        SimFighter fighter = Research070Helpers.Fighter(context, session, role, potions: false);
+        fighter.Potions.AddRange(supplied ? GoodPotions(_data) : Dressed(weapon).Potions);
+        session.Character.WorkRoute = 0;
+        session.RefreshStats();
+        return _members[(part, level, gear, supplied)] = fighter;
+    }
+
+    /// <summary>Nine fights in ten won, the captain on his feet at the end? Mixed: a party with one who takes the blows and one who heals, else
+    /// men with the four weapons. A boss fights by his own rules (area storms, helpers), any other foe with those beside it. Ends as soon as it is
+    /// decided; Percent is of the fights fought. Supplied: with GoodPotions
+    /// instead of ten ordinary ones each.</summary>
+    public (bool Yes, int Percent, int Seconds) NineInTen(MonsterDefinition monster, int level, int men, bool mixed, int behind = 10, int fights = 40, bool all = false, bool supplied = false)
+    {
+        BossRule? rule = monster.Boss.Length > 0 ? _data.Research070.Boss(monster.Boss) : null;
+        List<MonsterDefinition> beside = rule == null ? CompanyOf(monster) : _data.Monsters.InScene(monster.Scene).Where(m => m.SummonedBy == rule.Key).ToList();
+        if (rule == null && beside.Count > 0) rule = new BossRule { Key = "audit", Name = monster.Name, SummonCount = beside.Count, SummonEverySeconds = 100_000, SummonBelowPercent = 99 };
+        (int won, int fought, long seconds, int gear) = (0, 0, 0, Math.Max(1, level - behind));
+        while (fought < fights && (all || (fought - won) * 10 <= fights))
+        {
+            int seed = ++fought;
+            List<SimFighter> party = Enumerable.Range(0, men).Select(i => (mixed ? Member(i, level, gear, supplied) : Fighter(Weapons[(seed + i) % Weapons.Length], level, gear)).Fresh("fighter" + i)).ToList();
+            SimResult r = new BossFightSim(_data.Rules.Combat, _data.Rules.Character, seed + monster.Id).Run(monster, rule, beside, party, 1800);
+            if (!r.Cleared || party[0].Deaths > 0) continue;
+            won++;
+            seconds += r.Seconds;
+        }
+        return ((fought - won) * 10 <= fights, 100 * won / Math.Max(1, fought), (int)(seconds / Math.Max(1, won)));
+    }
+
     public MonsterDefinition Easiest(string name) => _data.Monsters.Values.Where(m => m.Name == name).OrderBy(m => CompanyOf(m).Count).ThenBy(m => m.Id).First();
 
     /// <summary>The weapon skill from which a captain alone, in the best gear of that level, wins half the fights; 0 = never.</summary>
@@ -208,18 +270,35 @@ public sealed class QuestAudit(ServerContext context, ClientSession session)
         QuestAdvice advice = AdviceOf(q);
         if (advice.Foe.Length > 0 && (advice.Alone == 0 || alone > 0 && alone <= advice.Alone)) return; // the hardest of them
         (advice.Foe, advice.FoeLevel, advice.Alone, advice.Party) = (monster.Name, monster.Level, alone, PartyFrom(monster, level));
+        advice.Mixed = advice.Party == 0 ? 0 : MixedFrom(monster, level);
     }
 
-    /// <summary>The weapon skill from which a captain and four companions in gear ten levels older win half the fights; 0 = they do at this level.</summary>
+    /// <summary>The weapon skill from which a captain and four companions in gear ten levels older win half the fights; 0 = they do at this level, 121 = never.</summary>
     private int PartyFrom(MonsterDefinition monster, int level)
     {
         int Won(int at) => PartyWins(monster, CompanyOf(monster), at, 5, 40).Lives;
         if (Won(level) >= 50) return 0;
+        if (Won(120) < 50) return 121;
         (int lost, int won) = (level, 120);
         while (won - lost > 1)
         {
             int at = (lost + won) / 2;
             if (Won(at) >= 50) won = at; else lost = at;
+        }
+        return won;
+    }
+
+    /// <summary>The same with one who takes the blows and one who heals among them, and the potions for a great instance: nine fights in ten.</summary>
+    private int MixedFrom(MonsterDefinition monster, int level)
+    {
+        bool Won(int at) => NineInTen(monster, at, 5, mixed: true, supplied: true).Yes;
+        if (Won(level)) return 0;
+        if (!Won(120)) return 121;
+        (int lost, int won) = (level, 120);
+        while (won - lost > 1)
+        {
+            int at = (lost + won) / 2;
+            if (Won(at)) won = at; else lost = at;
         }
         return won;
     }
@@ -423,6 +502,10 @@ public sealed class QuestAudit(ServerContext context, ClientSession session)
                 var land = q.Kind == QuestKind.Board ? [] : _data.Monsters.Values.Where(m => m.Hp > 0 && m.Bounty == null && !m.Guard && m.CountsFor(q.Id) && _data.Scenes.Exists(m.Scene) && Meant(m.Name)).ToList();
                 if (land.Exists(m => m.SummonedBy.Length == 0)) land.RemoveAll(m => m.SummonedBy.Length > 0); // they come only when called
                 if (land.Count == 0) { SeaFight(q, name, count, Meant); continue; }
+                // nobody goes to one far above the others that count: the Giant Lizard of Mallorca (618, level 41), not Hurricane Island's Blood giant
+                // lizard (98), whose name only holds it; Ulleung's Guarding Elftiger (853, level 64), not the one of the Mausoleum (98)
+                int lowest = land.Min(m => m.Level);
+                land.RemoveAll(m => m.Level > lowest + 20);
                 // the easiest of them: he chooses where he fights
                 // (not the tamable ones and the leaders that are back only after a quarter of an hour, when others of the kind stand about)
                 if (land.Any(m => Wait(m, land) <= 120)) land.RemoveAll(m => Wait(m, land) > 300);

@@ -15,8 +15,11 @@ public sealed class QuestAdvice
     public int FoeLevel { get; set; }
     /// <summary>Weapon skill from which a captain alone wins half the fights, in the best gear of that level; 0 = never.</summary>
     public int Alone { get; set; }
-    /// <summary>Weapon skill from which a captain with four companions, all in gear ten levels older, wins half the fights; 0 = at the quest's own level.</summary>
+    /// <summary>Weapon skill from which a captain with four companions, all in gear ten levels older, wins half the fights; 0 = at the quest's own level, 121 = never.</summary>
     public int Party { get; set; }
+    /// <summary>Where Party is not 0: the weapon skill from which four companions, one who takes the blows and one who heals among them, in gear ten
+    /// levels older and with the potions for a great instance win nine fights in ten with him; 0 = at the quest's own level, 121 = never.</summary>
+    public int Mixed { get; set; }
     /// <summary>The first warship level that beats its ships half the time; 0 = the first ship does, -1 = none does alone.</summary>
     public int Ship { get; set; }
     /// <summary>What the quest costs, fee and bought goods together, when that is far more than the start and its line have paid; 0 = not said.</summary>

@@ -68,6 +68,7 @@ player as the monster's target only when it has almost reached him, so that is n
 | Recover on the way | never seen, but hardly any hurt one was watched | not before they are home (ours) | low |
 | Round the player | they stand inside one another (middle distance 0.5 m) | side by side, 0.8 m apart, in rows up to 5.4 m from him, all within the area skills (ours) | - |
 | Round the player in the open country | not measured | side by side too, 0.8 m apart (0.6 m when room is short), all within their reach, round captains and bots alike (ours, since 2026-12-30) | - |
+| Large animals round the player | not measured | 1.0 to 2.0 m apart by the size of the model (`CreatureSpace`: a tiger 1.4 m, a bear 1.9 m), first with a third more, so that four stand on all sides of him; closer, down to 0.76 of it, only when the whole circle has no such place, and then as people do. One that lacks its room walks round to a wider place before its next blow is due. No limit to how many attack (ours, since 2026-12-31) | - |
 | On the player's own spot | not measured | one nearer than 0.8 m to a player who stands still takes one step back to its usual distance, before its next blow is due; everywhere, not only in the dungeons (ours) | - |
 | The door | not measured; BBO lets nobody out until 10 s after a fight | leaving the floor ends it; a floor everybody has left stands as at the start (ours) | - |
 

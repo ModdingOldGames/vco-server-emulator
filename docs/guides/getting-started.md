@@ -173,6 +173,8 @@ harmless, and good for your first few levels of Sword-playing. One exit of the p
 | Monster | Where | Level | HP | Attack | Defence | Kill EXP | Silver | Attacks first |
 |---|---|---|---|---|---|---|---|---|
 | [[monster:200\|Crab]] | [[scene:1024002\|Athens Port]] | 0 | 20 | 3 | 0 | 196 | 20-22 | no |
+| [[monster:102773\|Hare]] | [[scene:1024999\|Athens Suburb]] | 0 | 20 | 3 | 0 | 196 | 20-22 | no |
+| [[monster:102778\|Hedgehog]] | [[scene:1024999\|Athens Suburb]] | 0 | 20 | 3 | 0 | 196 | 20-22 | no |
 | [[monster:205\|Turtle]] | [[scene:1024002\|Athens Port]] | 0 | 20 | 3 | 0 | 196 | 20-22 | no |
 | [[monster:210\|Pheasant]] | [[scene:1024999\|Athens Suburb]] | 1 | 35 | 5 | 2 | 330 | 40-47 | no |
 | [[monster:220\|Red Fox]] | [[scene:1024999\|Athens Suburb]] | 1 | 45 | 5 | 2 | 330 | 40-47 | no |

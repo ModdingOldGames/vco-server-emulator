@@ -229,7 +229,6 @@ namespace OpenVCO.Bots.Autopilot
                             // a whole way round without handing them in: once more, then it is no use
                             _openPasses = _roundOpen ? _openPasses + 1 : 0;
                             if (_openPasses >= 2) return End(c, GoodsLeftReason, false);
-                            if (!_roundOpen) Note(c, "the round ends when the goods for its quests are handed in");
                             _roundOpen = true;
                         }
                         else
@@ -398,6 +397,8 @@ namespace OpenVCO.Bots.Autopilot
             int repairBelow = s.RepairBelow > 0 ? s.RepairBelow : _route!.RepairBelow;
             if (sails && repairBelow > 0 && (Supplies.Percent(c, SupplyKind.Hull) < repairBelow || Gear.ShipArmourWorn(c))) _tasks.Enqueue(new Task(Job.Repair));
             Note(c, $"stop {_stop + 1} {s.Name}: " + (_tasks.Count > 0 ? _tasks.Count + " to do" : "nothing to do"));
+            // the last line of the journal stands in the window until the next one: so this is read on the whole way there
+            if (_roundOpen) Note(c, "the round ends when the goods for its quests are handed in");
             if (_tasks.Count > 0) c.Log("route tasks: " + string.Join(", ", _tasks));
         }
 

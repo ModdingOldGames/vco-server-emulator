@@ -22,7 +22,7 @@ giveaways)". `QuestCompletability.Retired` reads those rows, so the completabili
 | 437-441, 457-474, 484 | Points Exchanger Matthaios (Athens Port): jewellery with no level, 3-6x the curve, for Evidence of Hunt (a 25 % drop from any land monster) | 28173 |
 
 Eight more misread hunts had a hunt the server can play. They are kill quests again
-(`research-070/quest-rewrites-reborn.json`, the 0.70 text kept under Original):
+(`research-070/quest-rewrites-reborn.json`, all texts in our own words):
 
 | Quest | Objective now |
 |---|---|

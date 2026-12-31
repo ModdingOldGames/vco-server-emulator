@@ -11,14 +11,14 @@ The fights, prices and times are a model (BossFightSim, SeaBattleSim, the drop a
 
 | Check | stop | said | hard | note | Meaning |
 |---|---|---|---|---|---|
-| fight | 0 | 63 | 0 | 0 | a captain of the level it is offered at, alone, in the best gear of his level with ten potions, wins fewer than half (stop) or fewer than four fifths (hard) of the simulated fights |
+| fight | 0 | 61 | 0 | 0 | a captain of the level it is offered at, alone, in the best gear of his level with ten potions, wins fewer than half (stop) or fewer than four fifths (hard) of the simulated fights |
 | ship | 0 | 35 | 0 | 264 | it needs a better ship than the chain or the level has led to (stop: the fight is lost in the ship he has) |
 | sailors | 0 | 1 | 0 | 0 | it asks for more sailors than his ship holds |
 | load | 0 | 0 | 0 | 0 | what he is handed at the start weighs more than his ship carries |
 | skill | 0 | 30 | 0 | 0 | an article needs a gathering or craft rank above the level of the quest |
 | source | 0 | 0 | 0 | 48 | an article has no source a captain of the quest's level has at once: where it comes from (stop: nowhere) |
 | silver | 0 | 66 | 0 | 60 | it costs more silver than he has by then |
-| time | 0 | 0 | 11 | 87 | it takes over 30 minutes (note) or over 3 hours (hard) |
+| time | 0 | 0 | 11 | 86 | it takes over 30 minutes (note) or over 3 hours (hard) |
 | repeat | 0 | 0 | 1 | 18 | the same task with the same target twice in a row in one chain |
 | text | 0 | 0 | 0 | 2 | two quests of one chain say the same |
 | twin | 0 | 0 | 0 | 85 | a quest asks what another quest of the same giver or beginner's line asks too |
@@ -34,21 +34,19 @@ The fights, prices and times are a model (BossFightSim, SeaBattleSim, the drop a
 
 | Quest | Name | Level | Check | What |
 |---|---|---|---|---|
-| 60802 | Lizard in Mallorca Island | 1 | fight | Blood giant lizard (level 98, 22744 HP, attack 294, scene 1601021, 3 more beside it) at weapon skill 51: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); never alone |
-| 63801 | Vikings | 1 | fight | Viking Lord (level 62, 6360 HP, attack 167, scene 1001999) at weapon skill 61: won 50 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %) |
-| 64201 | Legend of Stone Golems | 1 | fight | Giant Lord (level 56, 3885 HP, attack 169, scene 1509011) at weapon skill 61: won 100 % in the best gear, 41 % in gear ten levels older (worst: shot 0 %) |
+| 63801 | Vikings | 1 | fight | Viking Lord (level 62, 6360 HP, attack 167, scene 1001999) at weapon skill 61: won 51 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %) |
 | 64202 | Legend of Sea Serpents | 1 | fight | Giant sea Serpent (level 69, 3645 HP, attack 349, scene 1509011) at weapon skill 61: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); never alone |
-| 64701 | Research on Savage | 1 | fight | Poison Dart Goblin (level 71, 2050 HP, attack 126, scene 1047999, 3 more beside it) at weapon skill 71: won 100 % in the best gear, 29 % in gear ten levels older (worst: sword 0 %) |
-| 64802 | Borobudur | 1 | fight | Animated Wood Buddha (level 83, 3490 HP, attack 152, scene 1051999, 3 more beside it) at weapon skill 71: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 93 |
-| 64802 | Borobudur | 1 | fight | Animated Stone Buddha (level 83, 3215 HP, attack 187, scene 1051999, 3 more beside it) at weapon skill 71: won 4 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 80 |
+| 64701 | Research on Savage | 1 | fight | Poison Dart Goblin (level 71, 2050 HP, attack 126, scene 1047999, 3 more beside it) at weapon skill 71: won 100 % in the best gear, 21 % in gear ten levels older (worst: sword 0 %) |
+| 64802 | Borobudur | 1 | fight | Animated Wood Buddha (level 83, 3490 HP, attack 152, scene 1051999, 3 more beside it) at weapon skill 71: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 94 |
+| 64802 | Borobudur | 1 | fight | Animated Stone Buddha (level 83, 3215 HP, attack 187, scene 1051999, 3 more beside it) at weapon skill 71: won 12 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 80 |
 | 64901 | Borobudur | 1 | fight | Animated Bronze Buddha (level 83, 2975 HP, attack 177, scene 1051999, 3 more beside it) at weapon skill 71: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 81 |
 | 64901 | Borobudur | 1 | fight | Animated Buddha Guard (level 83, 12545 HP, attack 335, scene 1051999) at weapon skill 71: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 81 |
 | 65002 | Borobudur | 1 | fight | Animated Golden Buddha (level 83, 25090 HP, attack 335, scene 1051999) at weapon skill 71: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 93 |
-| 65801 | Tonic Wine | 1 | fight | White-eyed Tiger (level 74, 8865 HP, attack 273, scene 1503001) at weapon skill 81: won 87 % in the best gear, 29 % in gear ten levels older (worst: sword 0 %) |
+| 65801 | Tonic Wine | 1 | fight | White-eyed Tiger (level 74, 8865 HP, attack 273, scene 1503001) at weapon skill 81: won 79 % in the best gear, 34 % in gear ten levels older (worst: shot 0 %) |
 | 4060050 | Practice of Exploration for treature[Cape Town] (1/2) | 1 | fight | Gorilla (level 68, 1670 HP, attack 104, scene 1040999, 3 more beside it) at weapon skill 1: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 61 |
 | 4070050 | Practice of Exploration for treature[Beijing] (1/2) | 1 | fight | Mausoleum Guard Captain (level 95, 17700 HP, attack 435, scene 1058020) at weapon skill 1: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 95 |
-| 5240200 | Scimitar Pirate (2/2) | 1 | fight | Viking Swordsman (level 62, 1620 HP, attack 80, scene 1007999) at weapon skill 1: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 32 |
-| 5410200 | Alchemy experiments in the Hanging Gardens (2/2) | 1 | fight | Goblin Spearman (level 71, 2400 HP, attack 109, scene 1047999) at weapon skill 1: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 41 |
+| 5240200 | Scimitar Pirate (2/2) | 1 | fight | Viking Swordsman (level 62, 1620 HP, attack 80, scene 1007999) at weapon skill 1: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 33 |
+| 5410200 | Alchemy experiments in the Hanging Gardens (2/2) | 1 | fight | Goblin Spearman (level 71, 2400 HP, attack 109, scene 1047999) at weapon skill 1: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 42 |
 | 6500104 | Book Translation | 1 | fight | Black Fox Spirit (level 92, 4105 HP, attack 255, scene 1058999, 3 more beside it) at weapon skill 71: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 98 |
 | 6510102 | Fox Spirit | 1 | fight | Fox Spirit (level 92, 4805 HP, attack 218, scene 1058999, 3 more beside it) at weapon skill 71: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 98 |
 | 6510102 | Fox Spirit | 1 | fight | Fox Devil (level 92, 4265 HP, attack 273, scene 1058999, 2 more beside it) at weapon skill 71: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 93 |
@@ -56,36 +54,36 @@ The fights, prices and times are a model (BossFightSim, SeaBattleSim, the drop a
 | 6510102 | Fox Spirit | 1 | fight | Original Fox Devil (level 92, 16620 HP, attack 412, scene 1058999) at weapon skill 71: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 95 |
 | 9631402 | The Price of a Pennant (2/3) | 1 | fight | Quint's Guard Captain (level 34, 480 HP, attack 31, scene 1990014) at weapon skill 1: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 5 |
 | 5340250 | The Black Demon of Congo jungle (4/4) | 8 | fight | King Kong (level 68, 7580 HP, attack 221, scene 1040999) at weapon skill 8: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 61 |
-| 810 | A member of Ares Warrior Alliance | 20 | fight | Mutant Frog (level 23, 1080 HP, attack 54, scene 1508008) at weapon skill 20: won 58 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %) |
-| 630 | Ares Warrior Alliance Prizes:Pyramid Shadow | 21 | fight | Anubis (level 29, 2070 HP, attack 65, scene 1032022) at weapon skill 21: won 62 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %) |
-| 618 | Slay Giant Lizard | 25 | fight | Blood giant lizard (level 98, 22744 HP, attack 294, scene 1601021, 3 more beside it) at weapon skill 25: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); never alone |
+| 810 | A member of Ares Warrior Alliance | 20 | fight | Mutant Frog (level 23, 1080 HP, attack 54, scene 1508008) at weapon skill 20: won 65 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %) |
+| 630 | Ares Warrior Alliance Prizes:Pyramid Shadow | 21 | fight | Anubis (level 29, 2070 HP, attack 65, scene 1032022) at weapon skill 21: won 57 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %) |
+| 618 | Slay Giant Lizard | 25 | fight | Giant Lizard (level 41, 2000 HP, attack 113, scene 1508018) at weapon skill 25: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 36 |
 | 619 | Slay Black Widow | 25 | fight | Black Widow (level 25, 711 HP, attack 127, scene 1505001) at weapon skill 25: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 35 |
-| 811 | Songs across the Ocean | 28 | fight | Herculean Sea Serpent (level 59, 1280 HP, attack 68, scene 1509011) at weapon skill 28: won 4 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 31 |
-| 811 | Songs across the Ocean | 28 | fight | Armoured Sea Serpent (level 59, 1310 HP, attack 78, scene 1509011) at weapon skill 28: won 8 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 31 |
+| 811 | Songs across the Ocean | 28 | fight | Herculean Sea Serpent (level 59, 1280 HP, attack 68, scene 1509011) at weapon skill 28: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 31 |
+| 811 | Songs across the Ocean | 28 | fight | Armoured Sea Serpent (level 59, 1310 HP, attack 78, scene 1509011) at weapon skill 28: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 31 |
 | 811 | Songs across the Ocean | 28 | fight | Swift Sea Serpent (level 59, 1090 HP, attack 78, scene 1509011) at weapon skill 28: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 31 |
 | 820 | Villagers' Panic | 35 | fight | King Sea Serpent (level 59, 8580 HP, attack 180, scene 1509011) at weapon skill 35: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 61 |
-| 827 | Rare Species | 40 | fight | Dragon Lizard (level 41, 4000 HP, attack 113, scene 1508018) at weapon skill 40: won 4 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 41 |
-| 125 | Costume Day | 42 | fight | Pirate King (level 44, 2740 HP, attack 101, scene 1505999) at weapon skill 42: won 75 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %) |
-| 135 | Costume Day | 42 | fight | Pirate King (level 44, 2740 HP, attack 101, scene 1505999) at weapon skill 42: won 75 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %) |
-| 838 | Crusade against Black Spider | 44 | fight | Black Spider (level 50, 2650 HP, attack 137, scene 1505006) at weapon skill 44: won 45 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 45 |
-| 840 | Skeletal Knight's Block | 48 | fight | Skeletal Knight (level 53, 4190 HP, attack 147, scene 1505007) at weapon skill 48: won 66 % in the best gear, 4 % in gear ten levels older (worst: sword 0 %) |
-| 841 | Zeus' Avatar | 48 | fight | Minotaur (level 53, 8380 HP, attack 157, scene 1505007) at weapon skill 48: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 55 |
-| 620 | Slay Caveman Chief | 50 | fight | Caveman Chieftain (level 77, 21380 HP, attack 289, scene 1503018) at weapon skill 50: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 81 |
+| 827 | Rare Species | 40 | fight | Dragon Lizard (level 41, 4000 HP, attack 113, scene 1508018) at weapon skill 40: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 41 |
+| 125 | Costume Day | 42 | fight | Pirate King (level 44, 2740 HP, attack 101, scene 1505999) at weapon skill 42: won 76 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %) |
+| 135 | Costume Day | 42 | fight | Pirate King (level 44, 2740 HP, attack 101, scene 1505999) at weapon skill 42: won 76 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %) |
+| 838 | Crusade against Black Spider | 44 | fight | Black Spider (level 50, 2650 HP, attack 137, scene 1505006) at weapon skill 44: won 60 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %) |
+| 840 | Skeletal Knight's Block | 48 | fight | Skeletal Knight (level 53, 4190 HP, attack 147, scene 1505007) at weapon skill 48: won 63 % in the best gear, 6 % in gear ten levels older (worst: shot 0 %) |
+| 841 | Zeus' Avatar | 48 | fight | Minotaur (level 53, 8380 HP, attack 157, scene 1505007) at weapon skill 48: won 4 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 55 |
+| 620 | Slay Caveman Chief | 50 | fight | Caveman Chieftain (level 77, 21380 HP, attack 289, scene 1503018) at weapon skill 50: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 82 |
 | 621 | Slay Ghost | 50 | fight | Phantom (level 80, 2475 HP, attack 143, scene 1048020) at weapon skill 50: won 12 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 51 |
 | 622 | Slay the Guardian Beast | 50 | fight | Guardian Beast (level 100, 185500 HP, attack 555, scene 1058021) at weapon skill 50: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); never alone |
-| 4080100 | Axe in Crete Maze (1/1) | 55 | fight | Minotaur (level 53, 8380 HP, attack 157, scene 1505007) at weapon skill 55: won 70 % in the best gear, 16 % in gear ten levels older (worst: sword 0 %) |
+| 4080100 | Axe in Crete Maze (1/1) | 55 | fight | Minotaur (level 53, 8380 HP, attack 157, scene 1505007) at weapon skill 55: won 75 % in the best gear, 15 % in gear ten levels older (worst: shot 0 %) |
 | 849 | Special Event:Pirates' Nightmare | 59 | fight | Viking Lord (level 62, 6360 HP, attack 167, scene 1001999) at weapon skill 59: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 61 |
-| 668 | Motivation Quest (Level 60) | 60 | fight | Minotaur (level 53, 8380 HP, attack 157, scene 1505007) at weapon skill 60: won 100 % in the best gear, 45 % in gear ten levels older (worst: shot 0 %) |
+| 668 | Motivation Quest (Level 60) | 60 | fight | Minotaur (level 53, 8380 HP, attack 157, scene 1505007) at weapon skill 60: won 91 % in the best gear, 41 % in gear ten levels older (worst: shot 1 %) |
 | 672 | Super Bounty Hunting(Level 60) | 60 | fight | Shogun (level 89, 31448 HP, attack 373, scene 1056020) at weapon skill 60: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 120 |
 | 850 | Super Bounty Hunting | 60 | fight | Shogun (level 89, 31448 HP, attack 373, scene 1056020) at weapon skill 60: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 120 |
 | 5461050 | Revival of Mongolia (11/11) | 60 | fight | Shogun (level 89, 31448 HP, attack 373, scene 1056020) at weapon skill 60: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 120 |
-| 853 | Rewards from Adventurers Alliance: Elf-tighter | 64 | fight | Guardian Elf Tiger (level 98, 5226 HP, attack 428, scene 1058021) at weapon skill 64: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 93 |
-| 122 | Costume Day | 69 | fight | Poison Dart Goblin (level 71, 2050 HP, attack 126, scene 1047999, 3 more beside it) at weapon skill 69: won 50 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %) |
-| 673 | Profession Inspiring Quests(Level 70) | 70 | fight | King Sea Serpent (level 59, 8580 HP, attack 180, scene 1509011) at weapon skill 70: won 83 % in the best gear, 20 % in gear ten levels older (worst: axe 0 %) |
-| 677 | Super Bounty Hunting(Level 70) | 70 | fight | Guarding Elftiger (level 64, 1562 HP, attack 192, scene 1060999, 2 more beside it) at weapon skill 70: won 4 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 71 |
-| 859 | Motivational Quest | 70 | fight | Caveman Chieftain (level 77, 21380 HP, attack 289, scene 1503018) at weapon skill 70: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 81 |
+| 853 | Rewards from Adventurers Alliance: Elf-tighter | 64 | fight | Guarding Elftiger (level 64, 1562 HP, attack 192, scene 1060999, 2 more beside it) at weapon skill 64: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 71 |
+| 122 | Costume Day | 69 | fight | Poison Dart Goblin (level 71, 2050 HP, attack 126, scene 1047999, 3 more beside it) at weapon skill 69: won 55 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %) |
+| 673 | Profession Inspiring Quests(Level 70) | 70 | fight | King Sea Serpent (level 59, 8580 HP, attack 180, scene 1509011) at weapon skill 70: won 91 % in the best gear, 20 % in gear ten levels older (worst: axe 0 %) |
+| 677 | Super Bounty Hunting(Level 70) | 70 | fight | Guarding Elftiger (level 64, 1562 HP, attack 192, scene 1060999, 2 more beside it) at weapon skill 70: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 71 |
+| 859 | Motivational Quest | 70 | fight | Caveman Chieftain (level 77, 21380 HP, attack 289, scene 1503018) at weapon skill 70: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 82 |
 | 863 | Super Bounty Hunting | 74 | fight | Guardian Beast (level 100, 185500 HP, attack 555, scene 1058021) at weapon skill 74: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); never alone |
-| 679 | Profession Inspiring Quests(Level 80) | 80 | fight | Caveman Chieftain (level 77, 21380 HP, attack 289, scene 1503018) at weapon skill 80: won 8 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 81 |
+| 679 | Profession Inspiring Quests(Level 80) | 80 | fight | Caveman Chieftain (level 77, 21380 HP, attack 289, scene 1503018) at weapon skill 80: won 12 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); alone from 82 |
 | 683 | Super Bounty Hunting(Level 80) | 80 | fight | Guardian Beast (level 100, 185500 HP, attack 555, scene 1058021) at weapon skill 80: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); never alone |
 | 86 | Hunter Chief Luoen | 91 | fight | Taskmaster Rowan (level 100, 150000 HP, attack 510, scene 1601020, 1 more beside it) at weapon skill 91: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); never alone |
 | 119 | Kill head of grave robbers Dante | 91 | fight | Grave Robber Leader Dante (level 110, 316162 HP, attack 561, scene 1601023) at weapon skill 91: won 0 % in the best gear, 0 % in gear ten levels older (worst: sword 0 %); never alone |

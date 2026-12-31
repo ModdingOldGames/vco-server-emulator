@@ -233,7 +233,8 @@ public sealed partial class World
 
     /// <summary>
     /// One that strikes from where it stands takes a single short step when it stands in the player (they walked towards each other, or he
-    /// into it) or, except on expeditions, in another monster of the crowd: to the nearest free place round him, still within its reach. Only while he stands still, and only when it is there before its next blow is due, so
+    /// into it) or, except on expeditions, in another monster of the crowd: to the nearest free place round him, still within its reach. A large one
+    /// takes one as well when it lacks the room of its size and there is a wider place (CreatureSpace). Only while he stands still, and only when it is there before its next blow is due, so
     /// that no blow comes later for it.
     /// </summary>
     private void MakeRoom(MonsterDefinition definition, MonsterState state, ClientSession player, int copy, long now)
@@ -246,17 +247,30 @@ public sealed partial class World
         bool rooted = rules.StationaryMonsters.Any(kind => definition.Name.Contains(kind, StringComparison.OrdinalIgnoreCase));
         bool jammed = (Following.Follows(definition) || (definition.OnlyCopy == 0 && !rooted)) && !Clear(Others(definition, copy, state.X, state.Z, space), state.X, state.Z, space * OwnAnimals.TightSpace);
         float rx = state.X - x, rz = state.Z - z, away = MathF.Sqrt(rx * rx + rz * rz);
-        if (!jammed && (away >= rules.MonsterTooNear || rooted)) return;
+        float reach = (definition.Reach > 0 ? definition.Reach : rules.MeleeReach) * 0.95f, halt = Math.Min(HaltGap(definition, rules), rules.MeleeReach * 0.9f);
+        // a large one, or one beside it, without the room of its size
+        List<(float X, float Z, float Space)>? large = rooted || (definition.OnlyCopy != 0 && !Following.Follows(definition)) ? null : Large(definition, copy, (x, z), reach + 1f + CreatureSpace.MostSpace);
+        float elbow = large == null ? 1f : Elbow(large, state.X, state.Z);
+        if (!jammed && elbow >= 0.95f && (away >= rules.MonsterTooNear || rooted)) return;
         if (away < 0.1f)
         {
             // on his very point: back the way it faces from
             float facing = Math.Max(0, state.Heading) / 1800f * MathF.PI;
             (rx, rz, away) = (-MathF.Sin(facing), -MathF.Cos(facing), 1f);
         }
-        float reach = (definition.Reach > 0 ? definition.Reach : rules.MeleeReach) * 0.95f, halt = Math.Min(HaltGap(definition, rules), rules.MeleeReach * 0.9f);
-        float farthest = Math.Min(halt + 1f, (state.NextAttackAt - now) / 1000f * rules.MonsterChaseSpeed);
-        List<(float X, float Z)> others = Others(definition, copy, x, z, reach + 1f);
+        float time = (state.NextAttackAt - now) / 1000f * rules.MonsterChaseSpeed, farthest = Math.Min(halt + 1f, time);
         NavGrid? grid = GroundOf(definition.Scene, copy)?.Grid;
+        if (large != null)
+        {
+            // round to the free side of him if need be, a second's way at most
+            if (LargePlace(state, (x, z), (rx, rz), large, halt, reach, Math.Min(rules.MonsterChaseSpeed * 0.95f, time), away < rules.MonsterTooNear ? 0f : elbow, rules.MonsterTooNear, grid, CreatureSpace.Shares) is { } wide)
+            {
+                Leg(definition, state, wide.X, wide.Z, rules.MonsterChaseSpeed, copy, "(monster makes room)", column: false);
+                return;
+            }
+            if (!jammed && away >= rules.MonsterTooNear) return;
+        }
+        List<(float X, float Z)> others = Others(definition, copy, x, z, reach + 1f);
         bool known = grid != null && grid.IsWalkable(x, z);
         // with elbow room first, closer together when that is not to be had
         // in small steps, up to the very end of its reach: the rows of the crowd (RowStep) leave only the innermost one within it, and that is full
@@ -275,6 +289,73 @@ public sealed partial class World
                 return;
             }
         }
+    }
+
+    /// <summary>The shares of OwnGround: people's room, and before it that of a large creature.</summary>
+    private static readonly (float Share, bool BySize)[] PeopleShares = [(1f, false), (OwnAnimals.TightSpace, false)];
+    private static readonly (float Share, bool BySize)[] AllShares = [.. CreatureSpace.Shares.ToArray().Select(share => (share, true)), .. PeopleShares];
+
+    /// <summary>
+    /// The others near him with the room each needs beside this one by the size of both (CreatureSpace). Null when neither this one nor any of
+    /// them is larger than a person: then all stays with the room people keep.
+    /// </summary>
+    private List<(float X, float Z, float Space)>? Large(MonsterDefinition definition, int copy, (float X, float Z) target, float within)
+    {
+        List<(float X, float Z, float Space)>? others = null;
+        bool large = false;
+        foreach (MonsterDefinition other in _context.Data.Monsters.InScene(definition.Scene))
+        {
+            if (other.Id == definition.Id || other.OnlyCopy != definition.OnlyCopy || !_monsters.TryGetValue((other.Id, copy), out MonsterState? foe) || foe.Dead || Far(foe, target) > within) continue;
+            float space = CreatureSpace.Between(definition.Model, other.Model);
+            large |= space > (OwnAnimals.Space(definition.Model) + OwnAnimals.Space(other.Model)) / 2 + 0.01f;
+            (others ??= []).Add((foe.X, foe.Z, space));
+        }
+        return large ? others : null;
+    }
+
+    /// <summary>What share of the room it needs is free at this place, by the one who leaves it least.</summary>
+    private static float Elbow(List<(float X, float Z, float Space)> others, float x, float z)
+    {
+        float least = float.MaxValue;
+        foreach ((float ox, float oz, float space) in others) least = Math.Min(least, ((ox - x) * (ox - x) + (oz - z) * (oz - z)) / (space * space));
+        return MathF.Sqrt(least);
+    }
+
+    /// <summary>Whether the straight way there leads past him and not through him.</summary>
+    private static bool PassesBy(MonsterState state, (float X, float Z) him, float x, float z, float near)
+    {
+        float dx = x - state.X, dz = z - state.Z, hx = him.X - state.X, hz = him.Z - state.Z, length = dx * dx + dz * dz;
+        float along = length < 0.0001f ? 0f : Math.Clamp((hx * dx + hz * dz) / length, 0f, 1f);
+        float px = hx - dx * along, pz = hz - dz * along;
+        return MathF.Sqrt(px * px + pz * pz) >= Math.Min(near, MathF.Sqrt(hx * hx + hz * hz)) - 0.01f;
+    }
+
+    /// <summary>
+    /// A place within its reach for a large creature, or for one beside a large creature: the whole circle round him with much room, then again
+    /// with less, the nearest to where it stands first. Only places with clearly more room than it has now (has), so that a crowd comes to rest.
+    /// </summary>
+    private static (float X, float Z)? LargePlace(MonsterState state, (float X, float Z) him, (float X, float Z) from, List<(float X, float Z, float Space)> others,
+        float halt, float reach, float farthest, float has, float near, NavGrid? grid, ReadOnlySpan<float> shares)
+    {
+        float away = MathF.Sqrt(from.X * from.X + from.Z * from.Z);
+        bool known = grid != null && grid.IsWalkable(him.X, him.Z);
+        foreach (float share in shares)
+        {
+            if (share < has + 0.05f) break;
+            for (float row = halt; row <= reach; row += 0.3f)
+            {
+                int places = (int)(2 * MathF.PI * row / 0.25f);
+                for (int i = 0; i <= places; i++)
+                {
+                    float turn = (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * (2 * MathF.PI / places), cos = MathF.Cos(turn), sin = MathF.Sin(turn);
+                    float x = him.X + (from.X * cos - from.Z * sin) * row / away, z = him.Z + (from.X * sin + from.Z * cos) * row / away;
+                    if (Far(state, (x, z)) > farthest || Elbow(others, x, z) < share || !PassesBy(state, him, x, z, near)) continue;
+                    if (known && (!grid!.IsWalkable(x, z) || !grid.LineOfSight(him.X, him.Z, x, z) || !Open(grid, state, x, z))) continue;
+                    return (x, z);
+                }
+            }
+        }
+        return null;
     }
 
     private static bool Clear(List<(float X, float Z)> others, float x, float z, float space)
@@ -296,6 +377,16 @@ public sealed partial class World
         List<(float X, float Z)> others = Others(definition, copy, target.X, target.Z, LastRow + 1f);
         // still far off: straight at him, the place is looked for on arrival
         if (away > LastRow + 4f) return (target.X + rx * halt / away, target.Z + rz * halt / away);
+        // a large one, or one beside it: a place within its reach that is as wide as they are; when there is none, the rows of the others
+        CombatRuleSet rules = _context.Data.Rules.Combat;
+        if (Large(definition, copy, target, LastRow + 1f) is { } large)
+        {
+            float reach = (definition.Reach > 0 ? definition.Reach : rules.MeleeReach) * 0.95f;
+            if (LargePlace(state, target, (rx, rz), large, halt, reach, float.MaxValue, 0f, rules.MonsterTooNear, grid, CreatureSpace.Shares) is { } wide) return wide;
+            // too many for that: as close as people stand, but where it can strike him, before it waits in a row behind
+            List<(float X, float Z, float Space)> close = [.. large.Select(o => (o.X, o.Z, space))];
+            if (LargePlace(state, target, (rx, rz), close, halt, reach, float.MaxValue, 0f, rules.MonsterTooNear, grid, [1f, OwnAnimals.TightSpace]) is { } within) return within;
+        }
         bool stands = away <= LastRow + 0.1f && Clear(others, state.X, state.Z, space);
         bool known = grid != null && grid.IsWalkable(target.X, target.Z);
         // with elbow room first; closer together only for one that stands in another or has no place at all

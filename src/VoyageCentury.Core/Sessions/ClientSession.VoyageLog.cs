@@ -319,8 +319,10 @@ public sealed partial class ClientSession
         if (advice.Foe.Length > 0 && (advice.Alone == 0 || QuestRewards.WeaponSkills.Max(SkillLevel) < advice.Alone))
         {
             ObjectivePart foe = Named(advice.Foe), level = Named(advice.FoeLevel.ToString());
-            // companions help only from there on: no promise that the party is enough (859, coordinator 2026-12-30)
-            lines.Add(QuestRewards.WeaponSkills.Max(SkillLevel) < advice.Party ? Objective("{0} (level {1}) is far too strong for you now, even with four companions. Come back with a weapon skill of about {2} and bring companions.", foe, level, Named(advice.Party.ToString()))
+            // four companions as they come help only from Party on; before that it takes one who holds the foe and one who heals (coordinator 2026-12-30/31)
+            int skill = QuestRewards.WeaponSkills.Max(SkillLevel);
+            lines.Add(skill < advice.Party && skill < advice.Mixed ? Objective("{0} (level {1}) is far too strong for you now, even with four companions. Come back with a weapon skill of about {2}, four companions, some of whom can take blows and heal, and good potions.", foe, level, Named(advice.Mixed.ToString()))
+                : skill < advice.Party ? Objective("{0} (level {1}) is too strong for you, even with four companions, unless some of them can take blows and heal. Take good potions too.", foe, level)
                 : advice.Alone == 0 ? Objective("{0} (level {1}) is too strong for one captain: bring companions.", foe, level)
                 : Objective("{0} is level {1}: alone you need a weapon skill of about {2}, before that bring companions.", foe, level, Named(advice.Alone.ToString())));
         }

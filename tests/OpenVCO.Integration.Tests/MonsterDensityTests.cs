@@ -81,6 +81,19 @@ public sealed class MonsterDensityTests
         Assert.True(near.Count == 0, string.Join('\n', near.Take(40)));
     }
 
+    /// <summary>A Wolf Lord in Algiers stood 0.95 m from a wolf that was there before him (found 2026-12-30).</summary>
+    [Client070InstallFact]
+    public void No_two_monsters_start_in_each_other()
+    {
+        foreach (IGrouping<int, MonsterDefinition> scene in _fixture.Server!.Context.Data.Monsters.Values.Where(m => m.SummonedBy.Length == 0 && m.Bounty == null).GroupBy(m => m.Scene))
+        {
+            List<MonsterDefinition> all = [.. scene];
+            for (int i = 0; i < all.Count; i++)
+                for (int j = i + 1; j < all.Count; j++)
+                    Assert.True(QuestAudit.Far(all[i].X, all[i].Z, all[j].X, all[j].Z) >= 1.25f, $"{scene.Key}: {all[i].Name} {all[i].Id} and {all[j].Name} {all[j].Id} start at the same place");
+        }
+    }
+
     [Client070InstallFact]
     public void Elites_and_bosses_are_not_multiplied()
         => Assert.All(Generated().Where(s => s.Source.Contains(Mark, StringComparison.Ordinal)),
@@ -101,7 +114,7 @@ public sealed class MonsterDensityTests
         foreach (JsonElement plan in Plans().Where(p => p.TryGetProperty("Spots", out _)))
         {
             int scene = plan.GetProperty("Scene").GetInt32();
-            foreach (JsonProperty strong in plan.GetProperty("Strong").EnumerateObject())
+            foreach (JsonProperty strong in plan.TryGetProperty("Strong", out JsonElement strongOnes) ? strongOnes.EnumerateObject().ToArray() : [])
             {
                 int stand = data.Monsters.InScene(scene).Count(m => m.Name == strong.Name && m.SummonedBy.Length == 0 && m.Bounty == null);
                 if (stand != strong.Value.GetInt32()) wrong.Add($"{scene}: {stand} {strong.Name}, planned {strong.Value}");
@@ -303,7 +316,9 @@ public sealed class MonsterDensityTests
     {
         if (Environment.GetEnvironmentVariable("OPENVCO_DENSITY_BEFORE") is not { Length: > 0 } old) return;
         using JsonDocument before = JsonDocument.Parse(File.ReadAllText(old));
-        List<Spawn> then = before.RootElement.GetProperty("Spawns").EnumerateArray().Where(s => !s.TryGetProperty("SummonedBy", out JsonElement by) || by.ValueKind != JsonValueKind.String)
+        // the hand-made ones stand in a file of their own and have not moved
+        using JsonDocument byHand = JsonDocument.Parse(File.ReadAllText(GameFile("monsters.json")));
+        List<Spawn> then = before.RootElement.GetProperty("Spawns").EnumerateArray().Concat(byHand.RootElement.EnumerateArray()).Where(s => !s.TryGetProperty("SummonedBy", out JsonElement by) || by.ValueKind != JsonValueKind.String)
             .Select(s => s.Deserialize<Spawn>()!).ToList();
         using var client = new GameClient(new GameClientOptions { Host = "127.0.0.1", ListPort = _fixture.Server!.ListPort, Account = "mazepace", Password = "secret", ClientVersion = ProtocolVersion.V070 });
         await client.JoinAsync("mazepace");
@@ -356,6 +371,23 @@ public sealed class MonsterDensityTests
             if (was.Count == 0 || nowThere.Count == 0) { _output.WriteLine($"{scene}: nothing to compare"); continue; }
             (double Xp, double Silver, double Strong) a = Hour(was), b = Hour(nowThere);
             _output.WriteLine($"{scene} {plan.GetProperty("Name").GetString()} level {level}: {was.Count} -> {nowThere.Count} he can beat, XP an hour {a.Xp / 1000:0}k -> {b.Xp / 1000:0}k ({100 * b.Xp / a.Xp - 100:+0;-0} %), of it strong {a.Strong / 1000:0}k -> {b.Strong / 1000:0}k, silver {a.Silver:0} -> {b.Silver:0}");
+            if (scene != 1024999) continue;
+            // Who chooses his prey, the autopilot in its circle of 40 m (FarmSettings.Radius, the average over every place where worthwhile prey
+            // stands), and a beginner bot, who fights only up to a sixth of his skills' sum (Fighting.MaxMonsterLevel), with this captain's blows
+            string[] worth = ["Goat", "Bellwether", "Reindeer"];
+            (double Xp, double Silver) Circle(List<(string Name, float X, float Z)> stand)
+            {
+                var hours = stand.Where(s => worth.Contains(s.Name)).Select(at => Hour(stand.Where(s => Math.Sqrt((s.X - at.X) * (s.X - at.X) + (s.Z - at.Z) * (s.Z - at.Z)) <= 40)
+                    .OrderBy(s => s == at ? 0 : 1).ToList())).ToList();
+                return (hours.Average(h => h.Xp), hours.Average(h => h.Silver));
+            }
+            Dictionary<string, int> levels = now.GroupBy(m => m.Name).ToDictionary(g => g.Key, g => g.Max(m => m.Level));
+            void Tell(string who, (double Xp, double Silver) x, (double Xp, double Silver) y)
+                => _output.WriteLine($"{scene} {who}: XP an hour {x.Xp / 1000:0}k -> {y.Xp / 1000:0}k ({100 * y.Xp / x.Xp - 100:+0;-0} %), silver {x.Silver:0} -> {y.Silver:0}");
+            (double Xp, double Silver) Only(List<(string Name, float X, float Z)> stand, Func<string, bool> prey) => Hour(stand.Where(s => prey(s.Name)).ToList()) is var h ? (h.Xp, h.Silver) : default;
+            Tell("only goats, bellwethers and reindeer", Only(was, worth.Contains), Only(nowThere, worth.Contains));
+            Tell("autopilot, 40 m round worthwhile prey", Circle(was), Circle(nowThere));
+            Tell("beginner bot, prey up to level 9", Only(was, n => levels[n] <= 9), Only(nowThere, n => levels[n] <= 9));
         }
     }
 
@@ -372,6 +404,29 @@ public sealed class MonsterDensityTests
             Assert.Contains(wolves, o => o != w && o.Name == w.Name && Distance(o.X, o.Z, w) < 9f);
             Assert.True(Distance(-147.98f, 477.14f, w) > 60f, $"{w.Id} stands at the gate");
         });
+    }
+
+    /// <summary>A bot's hunt lies in the save. The added monsters get other numbers when a scene gains or loses some: the hunt must not go on
+    /// with another animal (integrator 2026-12-31).</summary>
+    [Fact]
+    public void A_saved_hunt_never_turns_to_another_monster()
+    {
+        var table = new MonsterTable(new Dictionary<int, MonsterDefinition>
+        {
+            [240] = new() { Id = 240, Scene = 10, Name = "Goat" },
+            [102400] = new() { Id = 102400, Scene = 10, Name = "Pirate King", Further = true },
+            [102401] = new() { Id = 102401, Scene = 10, Name = "Goat", Further = true },
+            [102402] = new() { Id = 102402, Scene = 20, Name = "Hare", Further = true },
+        });
+        string? Prey(string number, string name, int scene) => VoyageCentury.Core.Population.ActivitySimulator.PreyOf(table, new() { Kind = "Grind", Target = number, Prey = name, Scene = scene })?.Name;
+        Assert.Equal("Goat", Prey("102401", "Goat", 10));
+        Assert.Equal("Goat", Prey("102400", "Goat", 10)); // the number is the Pirate King's now
+        Assert.Equal("Goat", Prey("999999", "Goat", 10)); // nobody's any more
+        Assert.Null(Prey("102400", "Wolf", 10)); // none of its kind left there
+        // older saves have the number only
+        Assert.Equal("Goat", Prey("240", "", 10));
+        Assert.Null(Prey("102400", "", 10));
+        Assert.Null(Prey("240", "", 20));
     }
 
     [Fact]

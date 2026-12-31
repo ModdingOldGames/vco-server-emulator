@@ -28,7 +28,7 @@ public sealed class LoneWalkTests(ServerFixture fixture, ITestOutputHelper outpu
 
     /// <summary>Taj Mahal, Mallorca Caves, Crete Maze 1-3, Madagascar Cave, Goree Island Dungeon, Sicily Caves.</summary>
     [Client070InstallFact]
-    public Task How_many_come_at_a_captain_alone() => AllAsync([1048020, 1508018, 1505005, 1505006, 1505007, 1503018, 1038020, 1508008]);
+    public Task How_many_come_at_a_captain_alone() => AllAsync([1048020, 1508018, 1505005, 1505006, 1505007, 1503018, 1038020, 1508008, 1508001, 1505999]);
 
     private async Task AllAsync(int[] scenes)
     {
@@ -101,7 +101,7 @@ public sealed class LoneWalkTests(ServerFixture fixture, ITestOutputHelper outpu
     }
 
     /// <summary>Not the strong ones: they are counted apart.</summary>
-    private static readonly HashSet<string> Strong = new(StringComparer.OrdinalIgnoreCase) { "Phantom Lord", "Giant Lizard", "Skeleton Swordsman", "Black Spider", "Skeletal Knight", "Minotaur", "Caveman Sorcerer", "Caveman Chieftain", "Wardenry", "Gobbling Frog", "Mutant Frog" };
+    private static readonly HashSet<string> Strong = new(StringComparer.OrdinalIgnoreCase) { "Phantom Lord", "Giant Lizard", "Skeleton Swordsman", "Black Spider", "Skeletal Knight", "Minotaur", "Caveman Sorcerer", "Caveman Chieftain", "Wardenry", "Gobbling Frog", "Mutant Frog", "Queen Bee", "Pirate King" };
 
     private static bool Ordinary(MonsterDefinition m)
         => m is { Guard: false, Bounty: null, RoomEnemy: null, OnlyCopy: 0 } && m.Boss.Length == 0 && m.SummonedBy.Length == 0 && !Strong.Contains(m.Name);

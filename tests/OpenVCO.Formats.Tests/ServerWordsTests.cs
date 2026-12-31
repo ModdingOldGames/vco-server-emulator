@@ -97,6 +97,48 @@ public sealed class ServerWordsTests
         Assert.True(left.Count == 0, string.Join("\n", left));
     }
 
+    /// <summary>The window of the trade routes (client TradeRoutesPanel): every template it fills has a text of its own in every language
+    /// (Codex, round 7: "Buy at Genoa" in a German window), and a filled line stays as it is when a label looks it up again.</summary>
+    [Theory]
+    [InlineData("de")]
+    [InlineData("fr")]
+    [InlineData("es")]
+    [InlineData("tr")]
+    [InlineData("zh")]
+    public void The_window_of_the_trade_routes_is_told_in_the_players_language(string language)
+    {
+        var there = new Translator(language);
+        foreach (string name in new[] { "client-ui", "names", "system" }) there.AddTable(Table(language, name));
+        var left = new List<string>();
+        foreach (string template in new[]
+                 {
+                     "Buy at {0}", "Sell at {0}", "Quests at {0}", "Pay up to {0}", "{0} (copy)", "{0}  buy {1}", "{0}  sells {1}", "{0}  buy {1}   next stop {2}",
+                     "{0}   (sold here: low price)", "{0}  {1} x {2}  (accepted)", "{0}  buy {1} for {2}",
+                     "{0} is not sold at the stops of this route. Add a stop where it is sold ({1}) and use + Quest there.",
+                     "{0} is not sold at the stops of this route. Add a stop where it is sold and use + Quest there.",
+                 })
+        {
+            string? known = there.TemplateText(template);
+            if (known == null || known == template) { left.Add(template); continue; }
+            string shown = string.Format(known, "Zzyx", "26", "Qqyx");
+            if (there.Translate(shown) != shown) left.Add($"{shown} -> {there.Translate(shown)}");
+        }
+        foreach (string line in new[]
+                 {
+                     "2 stops, repairs below 60 % hull, until stopped", "2 stops, repairs below 60 % hull, 2 round(s)", "Stop 2 has no port.", "A route needs at least two stops.",
+                     "60 x Zzyx to Qqyx in Vvyx", "60 x Zzyx to Qqyx in Vvyx  (not taken yet)", "60 x Zzyx to Qqyx in Vvyx  (delivered 20 of 60)", "until 10 are aboard",
+                     "stop 2: no NPC for repairing the ship in port Zzyx", "Running from the enemy (hull 30 %)", "accepted quest Mr. Ether's Cigarette Factory",
+                 })
+        {
+            string shown = there.Translate(line);
+            foreach (Match word in Regex.Matches(line, "[A-Za-z]{4,}"))
+                if (word.Value is not ("Zzyx" or "Qqyx" or "Vvyx" or "Ether" or "Cigarette" or "Factory") && Regex.IsMatch(shown, $@"\b{word.Value}\b")
+                    && !(language == "fr" && word.Value == "port"))
+                { left.Add($"{line} -> {shown}"); break; }
+        }
+        Assert.True(left.Count == 0, string.Join("\n", left));
+    }
+
     private static readonly Regex Compared = new(@"\b(?:text|answer|last|line)\.(?:StartsWith|EndsWith|Contains|IndexOf)\(""((?:[^""\\]|\\.){6,})""", RegexOptions.CultureInvariant);
 
     /// <summary>The autopilot's readers of server lines; what else is in OpenVCO.Bots runs only for bots, who are sent English.</summary>

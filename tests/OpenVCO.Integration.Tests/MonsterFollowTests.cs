@@ -404,6 +404,8 @@ public sealed class MonsterFollowTests(ServerFixture fixture, ITestOutputHelper 
         using GameClient _ = client;
         lock (World.Sync)
         {
+            // one that has just set out on a walk of its own looks at nobody before the walk is over
+            Fresh(s);
             MonsterDefinition m = Data.Monsters.InScene(s.Scene).First(o => o.Aggressive);
             Assert.False(Rules.Follows(m));
             MonsterState state = World.Monster(m, s.Copy);
@@ -474,6 +476,173 @@ public sealed class MonsterFollowTests(ServerFixture fixture, ITestOutputHelper 
                 Fresh(s);
             }
         }
+    }
+
+    /// <summary>Four Spotted Tigers stood 0.8 to 1.0 m apart on one side of the captain, body in body, over several attacks (Codex, 2026-12-31):
+    /// every animal had the room of a person. Large ones keep the room of their size and stand on all sides of him before any two stand close.</summary>
+    [ClientInstallTheory]
+    [InlineData(Madagascar, "Spotted Tiger", 4, true)]
+    [InlineData(Madagascar, "Spotted Tiger", 4, false)]
+    [InlineData(1508011, "Black Bear", 4, false)]
+    [InlineData(1601022, "Cliff valley male lion", 4, false)]
+    public async Task Large_animals_keep_the_room_of_their_size_and_stand_on_all_sides(int scene, string name, int count, bool bot)
+    {
+        (GameClient client, ClientSession s) = await InAsync($"big{scene % 100000}{(bot ? "b" : "c")}", scene);
+        using GameClient _ = client;
+        lock (World.Sync)
+        {
+            bool was = s.IsBot;
+            try
+            {
+                s.IsBot = bot;
+                Fresh(s);
+                InstanceBalanceTests.EquipFighter(s, 3, "SKILL_SWORD", 120, 115);
+                List<MonsterDefinition> all = Data.Monsters.InScene(scene).ToList();
+                MonsterDefinition first = all.First(m => m.Name == name);
+                (float X, float Z) near = scene == Madagascar ? (71f, -268f) : (first.X, first.Z);
+                List<MonsterDefinition> large = all.Where(m => m.Name == name).OrderBy(m => Far(near, (m.X, m.Z))).Take(count).ToList();
+                Assert.Equal(count, large.Count);
+                foreach (MonsterDefinition other in all) if (!large.Contains(other)) World.Monster(other, s.Copy).Dead = true;
+                List<MonsterState> states = large.Select(m => World.Monster(m, s.Copy)).ToList();
+                NavGrid grid = Grid(scene, s.Copy);
+                (float X, float Z) open = OpenGround(grid, near);
+                // the tigers' shoulders are 0.7 m wide, the bears' 0.9 m, and all heads point at him: three quarters of the room they need
+                float least = 0.76f * name switch { "Spotted Tiger" => 1.4f, "Black Bear" => 1.9f, _ => 1.8f } - 0.02f;
+                var findings = new List<string>();
+
+                void Stands(string when)
+                {
+                    Stand(s, 8);
+                    var struck = states.Select(state => state.NextAttackAt).ToList();
+                    Stand(s, 5);
+                    (float X, float Z) he = At(s);
+                    string where = string.Join(" ", states.Select(state => $"({state.X - he.X:F1} {state.Z - he.Z:F1})"));
+                    float nearest = states.SelectMany((a, i) => states.Skip(i + 1).Select(b => Apart(a, (b.X, b.Z)))).Min();
+                    List<float> turns = states.Select(state => MathF.Atan2(state.Z - he.Z, state.X - he.X) * 180f / MathF.PI).Order().ToList();
+                    float gap = turns.Select((turn, i) => i == 0 ? turn + 360f - turns[^1] : turn - turns[i - 1]).Max();
+                    List<float> off = states.Select(state => Apart(state, he)).ToList();
+                    output.WriteLine($"{name}, {when}: from him {where}, nearest two {nearest:F2} m apart, the widest side without one {gap:F0} degrees; {off.Min():F2} to {off.Max():F2} m from him (his blade and their blows reach {Data.Rules.Combat.MeleeReach:F1} m)");
+                    if (nearest < least) findings.Add($"{when}: two stand {nearest:F2} m apart, {least:F2} m is the least, {where}");
+                    if (gap > 220f) findings.Add($"{when}: all stand on one side of him, {gap:F0} degrees are free, {where}");
+                    for (int i = 0; i < count; i++)
+                    {
+                        if (states[i].Target != s) findings.Add($"{when}: {large[i].Id} let him go");
+                        if (Apart(states[i], he) > Data.Rules.Combat.MeleeReach) findings.Add($"{when}: {large[i].Id} is out of reach, {Apart(states[i], he):F1} m");
+                        if (Apart(states[i], he) < Data.Rules.Combat.MonsterTooNear) findings.Add($"{when}: {large[i].Id} stands in him, {Apart(states[i], he):F1} m");
+                        if (states[i].NextAttackAt == struck[i]) findings.Add($"{when}: {large[i].Id} did not strike in 5 s");
+                    }
+                    // whoever has his place keeps it
+                    var steps = new int[count];
+                    for (int second = 0; second < 12; second++)
+                    {
+                        var stood = states.Select(state => (state.X, state.Z)).ToList();
+                        Second(s);
+                        for (int i = 0; i < count; i++) if (Apart(states[i], stood[i]) > 0.05f) steps[i]++;
+                    }
+                    if (steps.Max() > 1) findings.Add($"{when}: they shuffle about, steps in 12 s: {string.Join(" ", steps)}");
+                }
+
+                // all from one side, close behind each other
+                s.TeleportTo(open.X, open.Z);
+                for (int i = 0; i < count; i++)
+                {
+                    (states[i].X, states[i].Z, states[i].WalkingUntil) = (open.X + 2.2f + 0.2f * i, open.Z + 0.3f * (i % 2), 0);
+                    World.Provoke(large[i], s);
+                }
+                Stands("they come from one side");
+                foreach (MonsterState state in states) (state.X, state.Z, state.WalkingUntil) = (open.X + 1.2f, open.Z, 0);
+                Stands("all begin on one spot");
+                if (scene == Madagascar)
+                {
+                    // where Codex stood, from their own spots
+                    Fresh(s);
+                    foreach (MonsterDefinition other in all) if (!large.Contains(other)) World.Monster(other, s.Copy).Dead = true;
+                    s.TeleportTo(near.X, near.Z);
+                    foreach (MonsterDefinition tiger in large) World.Provoke(tiger, s);
+                    Stands("at 71 -268");
+                }
+                Assert.True(findings.Count == 0, string.Join(Environment.NewLine, findings));
+            }
+            finally
+            {
+                s.IsBot = was;
+                Fresh(s);
+            }
+        }
+    }
+
+    /// <summary>No limit to how many attack: sixteen large ones round one captain are more than have the room of their size, and each still strikes him
+    /// and stands where a blade in either hand of his reaches it (MeleeReach). What a second of the scene costs with them stands in the output.</summary>
+    [ClientInstallTheory]
+    [InlineData(Madagascar, "Tiger")]
+    [InlineData(1505006, "Giant Tarantula")]
+    public async Task Sixteen_large_ones_all_reach_the_captain_and_he_them(int scene, string kind)
+    {
+        (GameClient client, ClientSession s) = await InAsync("bigcrowd" + scene % 10, scene);
+        using GameClient _ = client;
+        lock (World.Sync)
+        {
+            try
+            {
+                Fresh(s);
+                InstanceBalanceTests.EquipFighter(s, 3, "SKILL_SWORD", 120, 115);
+                List<MonsterDefinition> all = Data.Monsters.InScene(scene).ToList();
+                List<MonsterDefinition> tigers = all.Where(m => m.Name.EndsWith(kind, StringComparison.Ordinal)).Take(16).ToList();
+                Assert.Equal(16, tigers.Count);
+                foreach (MonsterDefinition other in all) if (!tigers.Contains(other)) World.Monster(other, s.Copy).Dead = true;
+                (float X, float Z) open = OpenGround(Grid(scene, s.Copy), scene == Madagascar ? (71f, -268f) : (tigers[0].X, tigers[0].Z));
+                s.TeleportTo(open.X, open.Z);
+                List<MonsterState> states = tigers.Select(m => World.Monster(m, s.Copy)).ToList();
+                for (int i = 0; i < 16; i++)
+                {
+                    (states[i].X, states[i].Z, states[i].WalkingUntil) = (open.X + 1f + 0.3f * (i % 4), open.Z - 0.6f + 0.4f * (i / 4), 0);
+                    World.Provoke(tigers[i], s);
+                }
+                var cost = new List<double>();
+                for (int second = 0; second < 15; second++)
+                {
+                    long began = System.Diagnostics.Stopwatch.GetTimestamp();
+                    Second(s);
+                    cost.Add(System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalMilliseconds);
+                }
+                var struck = states.Select(state => state.NextAttackAt).ToList();
+                Stand(s, 6);
+                float nearest = states.SelectMany((a, i) => states.Skip(i + 1).Select(b => Apart(a, (b.X, b.Z)))).Min();
+                output.WriteLine($"16 of {kind}, nearest two {nearest:F2} m apart, {states.Min(state => Apart(state, At(s))):F2} to {states.Max(state => Apart(state, At(s))):F2} m from him; a second costs {cost.Order().ElementAt(7):F2} ms in the middle, {cost.Max():F2} ms at most");
+                Assert.All(states, state => Assert.True(Apart(state, At(s)) <= Data.Rules.Combat.MeleeReach, $"{Apart(state, At(s)):F1} m from him"));
+                Assert.All(Enumerable.Range(0, 16), i => Assert.True(states[i].NextAttackAt != struck[i], $"{tigers[i].Id} did not strike in 6 s"));
+            }
+            finally
+            {
+                Fresh(s);
+            }
+        }
+    }
+
+    private static float Far((float X, float Z) a, (float X, float Z) b) => MathF.Sqrt((a.X - b.X) * (a.X - b.X) + (a.Z - b.Z) * (a.Z - b.Z));
+
+    /// <summary>The nearest spot with 3 m of open ground on every side, so that a rock does not decide who stands where.</summary>
+    private static (float X, float Z) OpenGround(NavGrid grid, (float X, float Z) near)
+    {
+        for (float off = 0; off < 60f; off += 1f)
+            for (int i = 0; i < 24; i++)
+            {
+                float turn = i * MathF.PI / 12, x = near.X + off * MathF.Cos(turn), z = near.Z + off * MathF.Sin(turn);
+                if (grid.IsWalkable(x, z) && Enumerable.Range(0, 24).All(k => (X: x + 3f * MathF.Cos(k * MathF.PI / 12), Z: z + 3f * MathF.Sin(k * MathF.PI / 12)) is var edge
+                        && grid.IsWalkable(edge.X, edge.Z) && grid.LineOfSight(x, z, edge.X, edge.Z)))
+                    return (x, z);
+            }
+        throw new InvalidOperationException($"no open ground near {near}");
+    }
+
+    /// <summary>People and small animals keep their 0.8 m; every large model named exists.</summary>
+    [ClientInstallFact]
+    public void Only_large_creatures_take_more_room_than_people()
+    {
+        foreach (string person in (string[])["Pirate Swordsman", "Viking Lord", "Caveman Warrior", "Jackal", "Coyote", "Wild Wolf", "Wild Boar", "Goat", "Crab", "Hare"])
+            Assert.All(Data.Monsters.Values.Where(m => m.Name == person), m => Assert.Equal(OwnAnimals.FoeSpace, CreatureSpace.Of(m.Model)));
+        foreach (string large in (string[])["Spotted Tiger", "Black Bear", "Rhinoceros", "Giant Tarantula"])
+            Assert.All(Data.Monsters.Values.Where(m => m.Name == large), m => Assert.InRange(CreatureSpace.Of(m.Model), 1.3f, CreatureSpace.MostSpace));
     }
 
     /// <summary>A captain and a Viking Lord met on the very same spot and fought there, body in body (Codex, 2026-12-30).</summary>

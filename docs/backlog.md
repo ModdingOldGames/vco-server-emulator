@@ -15,6 +15,8 @@ Planned work that is decided but not yet scheduled into a build.
 9. **The axe is too weak (measured 2026-12-27, DualWieldBalanceTests).** Damage a second on one monster, one sword = 100, all special skills: 68 at level 40, 73 at 100, 67 at 120 (Storm-Coast Boarding Axe 274, Espada Ropera 404); ordinary blows 68 to 78. Reasons: 1.7 s a swing against 1.4 s (BBO), 16 points less hit than the sword, 20 % less armour. What it gives instead: a third more attack on the article, Block (3 % a level to halve a blow), Defensive Stance (no armour penalty, +2 defence a level, ends with a step), Thunder Hack (target's dodge down), Rage of God (one blow of 300 % that ignores defence). It has no blow at several targets and no stun. The guide's "hit hard enough to make up for it" (land-combat.md, Weapons) is not true. Next: fights against groups of 3 and 5 monsters, with damage taken, then a proposal. It changes weapons players own: the owner decides.
 10. **Following monsters that fall back (measured 2026-12-30).** Some end up to 7.5 m farther behind than their speed explains, most likely because a one-second leg that ends early loses the rest of its second. Figures: docs/monster-movement.md. Only if it looks wrong in the game or a measurement goes above 10 m.
 11. **The pistol is weak up to level 40, two pistols most of all (measured 2026-12-30, PairTableTests).** One sword = 100: one pistol does 82 to 99 damage with 56 to 68 toughness at levels 10 to 40, two pistols 78 to 95 with 57 to 65. It comes from the pistol itself and its light armour, not from the second hand. Left as it is for now (docs/design/dual-wielding.md).
+12. **Bots with two weapons before 40:** decided for the next version, see "The version after the big one".
+13. **Closed: two axes striking together are overdriven for a moment (measured and heard 2026-12-31).** At full volume the mix is cut off for 8 to 13 ms in all, 1.1 ms at the longest. The owner listened to it in the film: "all sounds good and well timed". Not audible, nothing changes. Should it ever be heard: `OtherSide.SecondLoudness` 0.7 for a second hit of the same school leaves 2 to 3 ms by calculation.
 
 ## Board steps say what they want (branch board-steps)
 
@@ -168,6 +170,8 @@ The wrong and missing trophies and the two mummies are put right (docs/research/
   Chinese name; the order cannot be settled.
 - Not open: trophy and leather rates, attack speed and poison stay as they are (owner's decision 2026-12-25, land.md). The 2005 table gives
   every monster one discovery article at 5 % (gaps3_land_monster_hp, 发现物/5%/1-1).
+- **Missing models: Henry's Golem and WUXU Beast** (2026-12-30). BBO has 20 Henry's Golems in Athens Suburb and one WUXU Beast in Athens Port. We have
+  neither the monsters nor their looks; left out without a stand-in until there are models of our own.
 - **Fuller wilds, what is left** (content-sources.md "Fuller dungeons and suburbs", 2026-12-26): other open land and Taiwan.
 - **Asian Tiger and Guardian Firewolf in Jejudo** (Almanac 1.09) are left out for now (owner, 2026-12-26): the tiger has no values in any
   source, and our Firewolf stands in the Beijing Mausoleum by another one.
@@ -348,3 +352,28 @@ With 1 minute to find a ship it is about 2.5 times as much, with 10 minutes abou
     afloat 0/0; try 2: lost after 135 s, waves at 0/30 s, hull 1/6140, allies afloat 0/0`.
   - `OriginalClientAudit2Tests.A_provoked_monster_turns_to_face_the_player_and_follows_him_round` (line 175): `the crab did not follow the
     player round (client heading 900)`.
+- **Some bots fight with two weapons earlier, for variety in the streets (owner, 2026-12-31).** Decided: this version keeps the bots as they are (a
+  second weapon from 40, `OffHandBotSkillLevel`); in the next one some start earlier, though a pair makes them a little weaker.
+
+  *Why hardly any does today (measured 2026-12-30 and 31, BotPairCountTests and a count of the held branch):*
+  - Few get to 40. Of 400 bots up to 48 days old 143 stood at 0 to 9 in their main weapon, 225 at 10 to 19, 32 at 20 to 39, none higher. Of 70 up to 240 days
+    old 4 had reached 40, and none of these meant to hold two.
+  - 8 to 30 % mean to, by profession (`PairPercents`): 10 of those 70.
+  - A second skill takes long. Of 84 bots set to 40 to 100 and to wanting two, 21 held two after 3 and after 10 days, all two of a kind. The other 63 had
+    their second skill at 2 to 17 after 10 days, and about half carried that weak weapon at the time. (There it began at almost nothing; a bot that grows begins it at 25.)
+  - The price: from 40 up a pair had 82 to 96 % of its twin's staying power (health over what it loses a kill), with the same main weapon and
+    armour in all but one case. How fast it kills was not measured, nor any pair a bot holds below 40.
+
+  *Proposal (an idea, not decided):*
+  - **From which level:** 10 in the skill, as for players.
+  - **Which pair:** two of a kind first, because it needs no second skill. Who wants two kinds holds two of a kind until the second skill is ready, then changes.
+  - **Which share:** leave 8 to 30 % by profession at first. With the levels above that would be roughly one bot in eleven (estimate: 257 of 400 at 10 or more, one in
+    seven of them). Count again, then decide whether the streets need more.
+  - **How much weaker:** a limit instead of a gain, for example no pair that costs more than a fifth of the staying power. Armour before the second weapon.
+
+  *What there is:* branch `pairs-bots-1230` (bfb52f27b, held, not merged) opens pairs from 10, but only where the pair makes the bot at least 5 % stronger. With that no
+  bot of 400 held two. Its comparison (`ActivitySimulator.Gains`) can be used with the limit above instead of the gain. Its one red test (a sword bot of level 12 with 77 % of
+  its twin's strength, neither with a second weapon) looks like the order of the runs: in a later measurement the first of three runs differed from both others, which came out alike
+  with and without the wish (93 to 100 %).
+
+  *To check when it is built:* how many hold two, by level; the bots' levelling against today; that captains near a strong player don't walk about with a weak practice weapon (not looked at yet).

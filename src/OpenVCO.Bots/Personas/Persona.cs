@@ -179,6 +179,7 @@ namespace OpenVCO.Bots.Personas
             brain.Add(new FollowBehaviour(), 1.0);
             brain.Add(new DefendBehaviour(), persona.Weight("Defend") > 0 ? persona.Weight("Defend") : 1.0);
             brain.Add(new GuardBehaviour(), persona.Weight("Guard"));
+            brain.Add(new WaitForPlayerBehaviour(), 1.0);
             brain.Add(new DuelBehaviour(), 1.0);
             brain.Add(new ArenaFightBehaviour(), 1.0);
             brain.Add(new ArenaPrepBehaviour(), 1.0);

@@ -44,6 +44,11 @@ public static class MonsterGroups
         /// <summary>Where BBO's stand: of each kind its spots (x, z, how many). Then <see cref="AtSpots"/> places the scene's monsters, also the
         /// strong ones of <see cref="Strong"/>, each as near to such a spot as the limits below allow.</summary>
         public Dictionary<string, List<float[]>> Spots { get; set; } = new();
+        /// <summary>Where the monsters at <see cref="Spots"/> stand: metres to a wall and to a find, if not those of the groups.</summary>
+        public float? SpotEdge { get; set; }
+        public float? SpotFinds { get; set; }
+        /// <summary>Kinds of which a captain meets one at a time: metres to the next of the kind. They keep out of sight of all others and of finds.</summary>
+        public Dictionary<string, float> Lone { get; set; } = new();
         /// <summary>How many of each strong kind (back after five minutes or more) the scene has in the end; the first keeps its place.</summary>
         public Dictionary<string, int> Strong { get; set; } = new();
         /// <summary>The most ordinary ones that can come at a captain at one place, wherever they have strolled; a strong one comes alone. 0: no
@@ -253,8 +258,8 @@ public static class MonsterGroups
         var load = new int[floor.Count];
         foreach (Standing one in plan.AtOnce > 0 ? fixedOnes : [])
             foreach (int i in Around(one.X, one.Z)) load[i] += one.Kind.Length == 0 ? plan.AtOnce : 1;
-        List<(float X, float Z)> free = floor.Where(p => grid.Cell(p.X, p.Z) is var (cx, cz) && edge[cz * grid.Width + cx] * grid.CellSize >= plan.Edge
-            && !Near(gates, p.X, p.Z, plan.Gates) && !Near(people, p.X, p.Z, plan.People) && !Near(ways, p.X, p.Z, plan.Ways) && !Near(finds, p.X, p.Z, plan.Finds)).ToList();
+        List<(float X, float Z)> free = floor.Where(p => grid.Cell(p.X, p.Z) is var (cx, cz) && edge[cz * grid.Width + cx] * grid.CellSize >= (plan.SpotEdge ?? plan.Edge)
+            && !Near(gates, p.X, p.Z, plan.Gates) && !Near(people, p.X, p.Z, plan.People) && !Near(ways, p.X, p.Z, plan.Ways) && !Near(finds, p.X, p.Z, plan.SpotFinds ?? plan.Finds)).ToList();
 
         // each monster with the spot it stands at on BBO; the ones that stand here already take the spots nearest to them
         var wanted = new List<(string Kind, float X, float Z, bool Strong, float Turn)>();
@@ -281,7 +286,9 @@ public static class MonsterGroups
             foreach ((float x, float z) in free.Where(p => Distance(p.X, p.Z, sx, sz) <= plan.Drift).OrderBy(p => Distance(p.X, p.Z, sx, sz)))
             {
                 (float px, float pz) = (MathF.Round(x, 2), MathF.Round(z, 2));
-                if (spots.Any(s => Distance(s.X, s.Z, px, pz) < plan.Apart) || ground.FloorAt(px, pz) is not float height || ground.Check(px, pz, height, clearance) != SpawnGround.Fault.None) continue;
+                if (plan.Lone.TryGetValue(kind, out float own) && (Near(finds, px, pz, Comes + 1f)
+                    || spots.Select(s => (s.Kind, s.X, s.Z)).Concat(fixedOnes.Select(f => (f.Kind, f.X, f.Z))).Any(o => Distance(o.Item2, o.Item3, px, pz) < (o.Item1 == kind ? own : Comes + 1f)))) continue;
+                if (spots.Any(s => Distance(s.X, s.Z, px, pz) < plan.Apart) || fixedOnes.Any(f => Distance(f.X, f.Z, px, pz) < Math.Min(plan.Apart, 2f)) || ground.FloorAt(px, pz) is not float height || ground.Check(px, pz, height, clearance) != SpawnGround.Fault.None) continue;
                 // two of a kind so near each other pass for one pack (SpawnAudit): no wall or cliff between them
                 if (spots.Where(s => s.Kind == kind).Select(s => (s.X, s.Z)).Concat(fixedOnes.Where(f => f.Kind == kind).Select(f => (f.X, f.Z)))
                     .Any(s => Distance(s.Item1, s.Item2, px, pz) is var d && d <= SpawnAudit.PackLink && !(ground.WalkDistance(s.Item1, s.Item2, px, pz, SpawnAudit.PackReach) <= d * 1.5f + 4f))) continue;

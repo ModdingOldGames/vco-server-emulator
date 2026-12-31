@@ -219,6 +219,12 @@ namespace OpenVCO.Bots
         public double FollowSince { get; set; }
         /// <summary>Stay put until this time (seconds of bot time).</summary>
         public double HoldUntil { get; set; }
+        /// <summary>Player the bot has time for right now, until when, how near it comes to him (0 = stands) and what it does then
+        /// (WaitForPlayerBehaviour).</summary>
+        public string WaitFor { get; set; } = "";
+        public double WaitUntil { get; set; } = double.NegativeInfinity;
+        public float WaitReach { get; set; }
+        public Action? WaitThen { get; set; }
         /// <summary>Player who asked for help against monsters, and until when.</summary>
         public string? Assist { get; set; }
         public double AssistUntil { get; set; }

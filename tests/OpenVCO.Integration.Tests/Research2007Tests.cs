@@ -239,8 +239,8 @@ public sealed class Research2007Tests
         Assert.Equal((0, 3, 0, 50), (crab.Level, crab.Attack, crab.Defence, crab.Hit));
         Assert.Equal((20, 22), (crab.Gold, crab.GoldMax));
         Assert.False(crab.Aggressive);
-        MonsterDefinition poet = Assert.Single(Data.Monsters.Values, m => m.Scene == 1024999 && m.Name == "Depressed Poet");
         QuestDefinition hunt = QuestBook.For(_fixture.Server!.Settings).Find(62409)!;
+        MonsterDefinition poet = Data.Monsters.Values.Single(m => m.Id == hunt.Target); // three since 2026-12-30, as on BBO
         Assert.Equal(hunt.Target, poet.Id);
         Assert.Equal(1, hunt.Count);
         Assert.Equal(10, poet.Level);

@@ -6,9 +6,10 @@ namespace OpenVCO.ContentGen;
 /// Reborn rewrites of 0.70 quests whose objective the server does not have (data/game/research-070/quest-rewrites-reborn.json).
 /// Reborn has no escort quests (owner decision 2026-12-21): Aden's "Escort Merchant Ships" (64402) sinks the raiders on the
 /// Aden-Quanzhou lane instead, and the "Escort ..." parcel runs of the Ares Warrior Alliance are named for the delivery they
-/// already were. Each entry sets the name, the objective when it changes, and the offer, journal and done lines, and keeps
-/// the 0.70 name and text it replaces under Original (also cited in the quest's Source). Runs after every other quest pass;
-/// rewards stay as the research set them.
+/// already were. Each entry sets the name, the objective when it changes, and the offer, journal and done lines, all
+/// in our own words: the file is published, so no sentence of the original game may stand in it. Original keeps the 0.70 title
+/// (cited in the quest's Source) and what the objective was. Runs after every other quest pass; rewards stay as the research
+/// set them.
 /// </summary>
 public sealed partial class Generator
 {
@@ -75,7 +76,7 @@ public sealed partial class Generator
             string original = r.Original?.GetValueOrDefault("Title070") is { Length: > 0 } title ? $" (0.70 '{title}')" : "";
             string lines = string.Join(", ", new[] { ("offer", r.Offer), ("journal", r.Journal), ("done", r.Done) }.Where(l => l.Item2 is { Length: > 0 }).Select(l => l.Item1));
             q.Source += $"; Reborn rewrite: {(q.Name != was.Trim('\'') ? $"renamed from {was}{original}, " : "")}{r.Why}{objective}"
-                        + (lines.Length > 0 ? $"; {lines} [written]" : "") + " (quest-rewrites-reborn.json, the 0.70 text kept there under Original)";
+                        + (lines.Length > 0 ? $"; {lines} [written]" : "") + " (quest-rewrites-reborn.json)";
             applied++;
         }
         _notes.Add($"quest rewrites (Reborn, no escort quests): {applied} of {table.Quests.Count} applied");

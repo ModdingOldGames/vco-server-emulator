@@ -191,7 +191,7 @@ ambush costs a captain of that level, alone and without a potion, about a quarte
 start with a warning one can see: birds go up, a stone rolls. Standing still for a moment and looking is worth it.
 
 Enemies who fight the same captain stand beside each other, not in each other: 0.8 m between people and small animals, 1.0 m for our
-large animals **[ours]**. Whoever steps up to him takes the nearest free spot on the same circle round him (`World.OwnGround`), if it is
+large animals; the large animals and giants of the 0.70 client by their size, up to 2 m (`CreatureSpace`) **[ours]**. Whoever steps up to him takes the nearest free spot on the same circle round him (`World.OwnGround`), if it is
 open ground and he strikes no later for it, 0.6 m from the next one when there is no more room **[ours]**; else he stands where he would have stood. Since 2026-12-30 also in the open country; the dungeons' followers have their rows (docs/monster-movement.md).
 
 ### 5.2 With a party

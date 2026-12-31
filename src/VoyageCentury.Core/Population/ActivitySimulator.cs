@@ -475,13 +475,23 @@ public sealed partial class ActivitySimulator
         (double killSeconds, _) = Fight(record, prey);
         var activity = Place(Grind, (ground.Scene, ground.X + random.Next(-6, 7), prey.Y, ground.Z + random.Next(-6, 7)), now, now + random.Next(900, 2400));
         activity.Target = prey.Id.ToString();
+        activity.Prey = prey.Name;
         activity.Rate = _settings.Pacing / killSeconds;
         return activity;
     }
 
+    /// <summary>What a saved hunt is after: the kind of that name in its scene. An older save has only the number: it counts when it is
+    /// one of those that never move and stands in the hunt's scene; else the hunt runs out (40 minutes at most) without another kill.</summary>
+    public static MonsterDefinition? PreyOf(MonsterTable monsters, PopulationActivity hunt)
+    {
+        MonsterDefinition? numbered = int.TryParse(hunt.Target, out int id) && monsters.TryGetValue(id, out MonsterDefinition? m) && m.Scene == hunt.Scene ? m : null;
+        if (hunt.Prey.Length == 0) return numbered is { Further: false } ? numbered : null;
+        return numbered?.Name == hunt.Prey ? numbered : monsters.InScene(hunt.Scene).FirstOrDefault(k => k.Name == hunt.Prey && k.SummonedBy.Length == 0);
+    }
+
     private void AccrueGrind(PopulationBot bot, CharacterRecord record, PopulationActivity a, long seconds, long at, Random random)
     {
-        if (!Data.Monsters.TryGetValue(int.Parse(a.Target), out MonsterDefinition? prey)) return;
+        if (PreyOf(Data.Monsters, a) is not { } prey) return;
         a.Carry += a.Rate * seconds;
         (double _, double damage) = Fight(record, prey);
         double hpShare = damage / Math.Max(1, MaxHp(record));
@@ -1331,7 +1341,7 @@ public sealed partial class ActivitySimulator
         switch (a.Kind)
         {
             case Grind:
-                if (a.Amount > 0) bot.Note($"hunted {a.Amount} x {(Data.Monsters.TryGetValue(int.Parse(a.Target), out MonsterDefinition? m) ? m.Name : a.Target)}", at);
+                if (a.Amount > 0) bot.Note($"hunted {a.Amount} x {(a.Prey.Length > 0 ? a.Prey : PreyOf(Data.Monsters, a)?.Name ?? "monsters")}", at);
                 return null;
             case Quest:
                 FinishQuest(bot, record, a, at, random);
