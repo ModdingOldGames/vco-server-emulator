@@ -80,7 +80,7 @@ public sealed class BotLookTests
         Assert.Equal(new bool?[] { true, false, true, false, false, null, null }, new[] { "botAnna8", "botHenrik", "HelenaLund", "HenriHaas", "Marcoxx", "Botany", "captain" }.Select(BotNames.IsWoman));
 
         List<CharacterRecord> hosted = Enumerable.Range(0, 200)
-            .Select(i => BotLooks.Hosted("bot" + data.Bots.Names[i % data.Bots.Names.Count] + (i < data.Bots.Names.Count ? "" : i), data, settings.CharacterModels)).ToList();
+            .Select(i => BotLooks.Hosted("bot" + data.Bots.Names[i % data.Bots.Names.Count] + (i < data.Bots.Names.Count ? "" : i), data, settings.CharacterModels, null)).ToList();
         Assert.All(hosted, bot => Assert.Equal(BotNames.IsWoman(bot.Name), CharacterSex.IsFemale(bot)));
         Assert.All(hosted, bot => Assert.False(CharacterSex.Repair(bot, data.Creation), bot.Name));
         foreach (CharacterRecord bot in hosted)
@@ -90,6 +90,25 @@ public sealed class BotLookTests
         foreach (bool woman in new[] { false, true })
             Assert.Equal(7, hosted.Where(bot => CharacterSex.IsFemale(bot) == woman).Select(Clothes).Distinct().Count());
         Assert.True(hosted.Take(8).Select(Clothes).Distinct().Count() >= 6, "clothes of the first eight: " + string.Join(", ", hosted.Take(8).Select(bot => bot.Name + " " + Clothes(bot))));
+
+        // an operator's share of women: the hosted bots' names follow it, and the look found from the name is the one they were named for
+        settings.CharacterModels.BalancedFemalePercent = 75;
+        int women = 0;
+        List<string> named = Enumerable.Range(0, 40).Select(i => BotDirector.NameOf(settings, data, i)).ToList();
+        for (int i = 0; i < named.Count; i++)
+        {
+            bool woman = CharacterModels.BalancedLook(settings.CharacterModels, data.Creation, CharacterModels.DirectorStart(settings) + i, i)!.Value.Role.Sex == 1;
+            Assert.Equal((bool?)woman, BotNames.IsWoman(named[i]));
+            Assert.EndsWith(i.ToString(), named[i]);
+            if (woman) women++;
+        }
+        Assert.Equal((30, 40), (women, named.Distinct().Count()));
+
+        settings.CharacterModels.BalancedFemalePercent = 100;
+        var kept = new CharacterRecord { Name = "MarcoDias", Role = CharacterSex.FemaleRole, Face = 3101002, Body = 3401002, CharModel = "mypack" };
+        Assert.True(BotLooks.Settle(kept, data, settings.CharacterModels));
+        Assert.True(CharacterSex.IsFemale(kept));
+        Assert.Equal("mypack", kept.CharModel);
     }
 
     /// <summary>A saved bot whose sex changes keeps his gear, in the cut of the new sex.</summary>

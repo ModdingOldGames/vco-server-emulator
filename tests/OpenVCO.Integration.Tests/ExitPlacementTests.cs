@@ -39,8 +39,8 @@ public sealed class ExitPlacementTests
     private static float Distance(float ax, float az, float bx, float bz) => MathF.Sqrt((ax - bx) * (ax - bx) + (az - bz) * (az - bz));
 
     /// <summary>Doors that stand closer on purpose: the six hut doors of Hurricane Island (a click opens them, no circle to walk
-    /// into) and the ways into the old Barcelona instances, which the 0.70 files place nowhere.</summary>
-    private static readonly HashSet<int> CloseDoors = new() { 1601002, 1016999 };
+    /// into).</summary>
+    private static readonly HashSet<int> CloseDoors = new() { 1601002 };
 
     /// <summary>0.70's town map of Istanbul City leaves the southern gate out: it alone gets a ring of its own (ExitRings).</summary>
     [Client070InstallFact]
@@ -366,7 +366,6 @@ public sealed class ExitPlacementTests
         (1056020, 65.85f, 0f, 50f),
         (1056002, -21.12f, 3.81f, 130.52f),
         (1521004, -27.01f, 3.33f, 0.12f),
-        (1058022, 14.19f, 0f, 160.16f),
     ];
 
     [Client070InstallFact]

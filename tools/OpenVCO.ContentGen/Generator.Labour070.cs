@@ -112,6 +112,9 @@ public sealed partial class Generator
             else if (gate > 0) quest.MinLevel = gate; // "any skill N" (IGG): the profession level, the highest skill
             if (row["give"].Length > 0) quest.GiveItems = Items(row["give"]);
             if (row["rewards"].Length > 0) quest.RewardItems = Items(row["rewards"]);
+            // the men's and the women's cut of one article: each captain gets his own (QuestRewards)
+            if (quest.RewardItems is [var mens, var womens] && Regex.Replace(NameOf(mens.Name), @"\bMale\b", "Female") is var cut && cut != NameOf(mens.Name) && cut == NameOf(womens.Name))
+                quest.RewardChoice = true;
             foreach (QuestItemOut item in (quest.RewardItems ?? new()).Concat(quest.GiveItems ?? new()).Concat(requires)) EnsureLabourArticle(item.Name);
             if (row["reward_title"].Length > 0) quest.RewardTitle = row["reward_title"];
             var pre = row["prereq"].Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(int.Parse).ToList();

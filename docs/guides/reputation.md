@@ -177,6 +177,8 @@ local quest raises. Ports that are not listed (pirate camps and the like) belong
 - **Attacking a nation's ships.** Every broadside, ram or boarding that lands on a nation's trade ship, convoy, patrol
   or frigate lowers your amity with that nation by the ship's importance, down to -100. Sinking it drops your amity with
   that nation to -1 at once if it was higher. Firing on a city fleet (patrol or frigate) also turns your name pink.
+- **Self-defence costs nothing.** If a nation's ship attacks you first, fighting her off or sinking her does not lower
+  your amity.
 - **Murder.** Killing a Blue captain who holds a noble title lowers your amity with his nation (for now always Greece)
   by his noble rank.
 

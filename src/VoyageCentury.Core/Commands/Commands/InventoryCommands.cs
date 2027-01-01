@@ -42,7 +42,7 @@ public sealed class SelectCommand : ITextCommand
         // A bag or ship chest stowed there is used like one in the bag.
         if (view == ViewId.ShipArticle && how == RightClick)
         {
-            session.TryUseSlotUnlock(view, index);
+            if (!session.TryFitMermaid(view, index)) session.TryUseSlotUnlock(view, index);
             return true;
         }
         if (session.OnTradeSelect(view, how, index) || session.OnStallSelect(view, how, index)) return true;

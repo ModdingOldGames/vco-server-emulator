@@ -94,11 +94,10 @@ public sealed class ShipRoomTests(ServerFixture fixture)
         var hook = captain.Client.World.View(SeaPackets.YardEquipmentView)!.Items.First(i => ClientSession.IsShipArm(Convert.ToString(i.Value["Name"])!));
         string name = Convert.ToString(hook.Value["Name"])!;
         int cell = ClientSession.ArmSlotOf(name);
-        string Worn(ClientSession s) => cell == 2 ? $"{s.Character.ShipRam}/{s.Character.ShipRamWear}" : cell == 7 ? $"{s.Character.ShipThrower}/{s.Character.ShipThrowerWear}" : $"{s.Character.ShipHook}/{s.Character.ShipHookWear}";
+        string Worn(ClientSession s) => cell == 2 ? $"{s.Character.ShipRam}/{s.Character.ShipRamWear}" : $"{s.Character.ShipHook}/{s.Character.ShipHookWear}";
         On(captain, s =>
         {
             if (cell == 2) (s.Character.ShipRam, s.Character.ShipRamWear) = (name, 3);
-            else if (cell == 7) (s.Character.ShipThrower, s.Character.ShipThrowerWear) = (name, 3);
             else (s.Character.ShipHook, s.Character.ShipHookWear) = (name, 3);
             Full(s);
             s.ShipyardBuy(SeaPackets.YardEquipmentView, hook.Key, 1);
@@ -132,7 +131,6 @@ public sealed class ShipRoomTests(ServerFixture fixture)
             foreach (string key in new[] { "US_BUMP", "US_HOOK" }) s.Character.UniqueSkills.Add(new UniqueSkillEntry { Key = key, Level = 10 });
             CharacterRecord c = s.Character;
             if (ClientSession.ArmSlotOf(name) == 2) (c.ShipRam, c.ShipRamWear) = (name, 3);
-            else if (ClientSession.ArmSlotOf(name) == 7) (c.ShipThrower, c.ShipThrowerWear) = (name, 3);
             else (c.ShipHook, c.ShipHookWear) = (name, 3);
             Full(s);
             Page(s).Remove(1);

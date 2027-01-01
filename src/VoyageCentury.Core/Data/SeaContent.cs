@@ -450,6 +450,10 @@ public sealed class SeaCombatData
     public double PiercingPercent { get; set; } = 35;
     public double CanisterPercent { get; set; } = 15;
     public double QualityShotPercent { get; set; } = 5;
+    /// <summary>Chance that a raider has provisions aboard (BBO: 7 of 30 raiders, none of the armed ships), and how many, in
+    /// percent of the crew of her rank.</summary>
+    public double ProvisionPercent { get; set; } = 25;
+    public int ProvisionCrewPercent { get; set; } = 50;
     public ShipGrade Elite { get; set; } = new() { HullPercent = 200, CannonsPercent = 150, SailorsPercent = 150, GoldPercent = 300, HitBonus = 5, ExperiencePercent = 300 };
     public ShipGrade Boss { get; set; } = new() { HullPercent = 600, CannonsPercent = 200, SailorsPercent = 300, GoldPercent = 1000, HitBonus = 10, ExperiencePercent = 1000 };
     public List<SeaRegion> Regions { get; set; } = [];

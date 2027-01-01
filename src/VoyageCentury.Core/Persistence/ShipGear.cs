@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace VoyageCentury.Core.Persistence;
 
 /// <summary>
-/// What a docked ship carries in her cells beside the cannons: figurehead, armour, ram, grappling hook, thrower, fishing net and
+/// What a docked ship carries in her cells beside the cannons: figurehead, armour, ram, grappling hook or thrower, fishing net and
 /// mines. The set of the ship in use stays in the fields of CharacterRecord, as her cannons do, so an old save needs no
 /// change: what was fitted belongs to the ship in use, the others start with empty cells (ClientSession.ShipGear).
 /// </summary>
@@ -17,9 +17,10 @@ public sealed class ShipGear
     public int RamWear { get; set; }
     public string Hook { get; set; } = "";
     public int HookWear { get; set; }
+    /// <summary>Saves up to 0.4.0 (CharacterRecord.ShipThrower): a thrower beside the hook.</summary>
     public string Thrower { get; set; } = "";
     public int ThrowerWear { get; set; }
-    /// <summary>Which cell shows her thrower, net and mines (CharacterRecord.AuxiliaryCells); null = the usual ones.</summary>
+    /// <summary>Which cell shows the Sea Mermaid, her net and mines (CharacterRecord.AuxiliaryCells); null = the usual ones.</summary>
     public int[]? Cells { get; set; }
 
     [JsonIgnore]

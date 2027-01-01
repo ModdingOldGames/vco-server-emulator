@@ -218,7 +218,7 @@ tests/OpenVCO.Integration.Tests/TestRooms.
 - **rooms.json** beside them hangs the rooms in the world: `Room`, `Name` (English), `Door` (a scene link: `Scene`, `X`, `Y`,
   `Z`, `Model`; without it the room is reached from a story only), `Outside` (where one comes out, else the door), `Exits` (by
   place name, `exit_back`), `MinLevel`, `TeamMax` (5), `EmptyMinutes` (10), `Monsters` (enemy id -> the name of a monster that
-  stands elsewhere in the world), `Finds` (trigger id -> `Silver`, `Items`, `Text`; each player once).
+  stands elsewhere in the world, or "" when nobody is to stand there; "?" in the .room file is no monster), `Finds` (trigger id -> `Silver`, `Items`, `Text`; each player once).
 - **What follows a story** (rooms.json): `Follows` ties a `story` state to a captain's quests: `"names": ["q9620102"]` shows value 1 once
   that quest is done, and a list shows the furthest condition that holds. It is looked at on entering and at each hand-in, so nothing
   is saved for it. `Kinds` are a room's own monsters, looked up before the world's. A find with `When` is given only while all its

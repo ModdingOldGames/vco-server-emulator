@@ -56,6 +56,12 @@ public sealed class SeaNpcState
 
     public long AggroUntil { get; set; }
 
+    /// <summary>Captains who attacked this ship by their own hand, and captains she has struck (her first volley at one, or her first
+    /// ram or boarding, hit or miss). The auto fire fires at a nation's ship only for these (ClientSession.HoldsFire).</summary>
+    public HashSet<ClientSession> ChosenBy { get; } = [];
+
+    public HashSet<ClientSession> Struck { get; } = [];
+
     /// <summary>A quest battle's ship she is fighting (SeaWorld.QuestBattles: allies against enemies and back).</summary>
     public SeaNpcState? ShipTarget { get; set; }
 
@@ -358,6 +364,7 @@ public sealed partial class SeaWorld
     public void Provoke(SeaNpcState ship, ClientSession attacker)
     {
         if (IsDrifter(ship.Definition)) return;
+        attacker.ChooseByHand(ship); // whoever struck first counts (ClientSession.SelfDefence)
         long now = Now;
         if (ship.Target == null || ship.AggroUntil < now) ship.NextShotAt = now + 1500;
         ship.Target = attacker;

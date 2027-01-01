@@ -310,6 +310,8 @@ public sealed partial class ClientSession
     private void ClearRoute()
     {
         StopSmoking();
+        EndHandHelm();
+        _atAnchor = false;
         _routeSerial++;
         _route.Clear();
         _chords.Clear();
@@ -388,7 +390,9 @@ public sealed partial class ClientSession
         if (Mover == null || !AtSea || !ShipManoeuvres || (_chords.Count == 0 && !(Mover.Manoeuvring && Mover.SpeedNow > 0f))) return false;
         (float x, float z) = RouteEnd;
         int serial = _routeSerial;
+        bool anchored = _atAnchor;
         ClearRoute();
+        _atAnchor = anchored;
         List<(float X, float Z)> legs = PlanRoute(x, z);
         StartRoute(legs, automatic: true);
         return serial != _routeSerial;

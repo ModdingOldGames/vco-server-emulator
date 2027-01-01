@@ -949,7 +949,7 @@ public sealed partial class ClientSession
         if (Character.ShipArmour?.Name == name) held++;
         if (Character.ShipFigurehead?.Name == name) held++;
         if (Character.ShipHook == name) held++;
-        if (Character.ShipThrower == name) held++;
+        if (Character.ShipMermaid?.Name == name) held++;
         if (Character.ShipRam == name) held++;
         if (Character.CannonName == name) held += Character.CannonsLeft;
         if ((Character.CannonNameRight.Length > 0 ? Character.CannonNameRight : Character.CannonName) == name) held += Character.CannonsRight;

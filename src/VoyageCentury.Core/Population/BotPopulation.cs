@@ -405,13 +405,15 @@ public sealed class BotPopulation : IAsyncDisposable
         return "adventurer";
     }
 
-    /// <summary>A free name.</summary>
-    private string? NewName()
+    /// <summary>A free name; when an operator's share of women decides the sex of character number index (CharacterModels.BalancedLook),
+    /// one that fits it.</summary>
+    private string? NewName(int index)
     {
+        int? sex = CharacterModels.BalancedLook(_context.Settings.CharacterModels, _context.Data.Creation, index, 0)?.Role.Sex;
         for (int attempt = 0; attempt < 400; attempt++)
         {
             string name = FirstNames[_random.Next(FirstNames.Length)] + LastNames[_random.Next(LastNames.Length)];
-            if (name.Length > ProtocolConstants.CharacterNameLength) continue;
+            if (name.Length > ProtocolConstants.CharacterNameLength || sex != null && BotNames.IsWoman(name) != (sex == 1)) continue;
             if (_byName.ContainsKey(name) || _context.Accounts.FindCharacter(name) != null) continue;
             return name;
         }
@@ -432,7 +434,7 @@ public sealed class BotPopulation : IAsyncDisposable
     {
         record = null;
         random = null;
-        string? name = NewName();
+        string? name = NewName(_store.NextIndex - 1);
         if (name == null) return null;
         int ordinal = _store.NextIndex++;
         string account = Prefix + ordinal.ToString("000", System.Globalization.CultureInfo.InvariantCulture);
@@ -451,7 +453,7 @@ public sealed class BotPopulation : IAsyncDisposable
             Skill = gather, Craft = craft,
         };
         List<CharacterRecord> characters = _context.Accounts.Characters(AccountKey(account));
-        if (characters.Count == 0) { characters.Add(NewRecord(name)); Simulator.Arm(bot, characters[0], now); }
+        if (characters.Count == 0) { characters.Add(NewRecord(name, ordinal - 1)); Simulator.Arm(bot, characters[0], now); }
         record = characters[0];
         bot.Name = record.Name;
         Settle(bot, record);
@@ -474,11 +476,13 @@ public sealed class BotPopulation : IAsyncDisposable
     private bool Settle(PopulationBot bot, CharacterRecord record)
         => Nations.SettleBot(record, SeaContent.Load(_context.Settings).Traffic.Nations.GetValueOrDefault(bot.HomePort, ""), _context.Data.Rules.Nobility);
 
-    private CharacterRecord NewRecord(string name)
+    private CharacterRecord NewRecord(string name, int index)
     {
         GameData data = _context.Data;
         CreationData creation = data.Creation;
-        CreationChoice role = creation.Roles[_random.Next(creation.Roles.Count)];
+        int variant = _random.Next(creation.Roles.Count);
+        var look = CharacterModels.BalancedLook(_context.Settings.CharacterModels, creation, index, variant);
+        CreationChoice role = look?.Role ?? creation.Roles[variant];
         List<CreationChoice> faces = creation.Faces.Where(face => face.Matches(role)).ToList();
         // clothed bodies only: the bare-chested dock workers' shorts (3401003 / 3402003) left bot men without a bought garment naked
         List<CreationChoice> bodies = creation.DressedBodies(role);
@@ -496,16 +500,16 @@ public sealed class BotPopulation : IAsyncDisposable
         };
         BotLooks.Settle(record, data, _context.Settings.CharacterModels);
         Nations.EnsureStart(record, data.Rules.Nobility);
-        record.CharModel = CharacterModels.ForBot(_context.Settings.CharacterModels, CharacterSex.IsFemale(record), _random);
+        record.CharModel = look?.Model ?? CharacterModels.ForBot(_context.Settings.CharacterModels, CharacterSex.IsFemale(record), _random);
         for (int i = 0; i < creation.Skills.Count; i++)
             if (data.Rules.Skills.InitialSkills.Contains(creation.Skills[i])) record.Skills.Add(new SkillEntry { Id = i, Level = 1 });
         if (data.Rules.Skills.BornPromoted.Length > 0) record.AdvancedSkills.Add(data.Rules.Skills.BornPromoted);
         record.Items = [];
         foreach (ItemStack item in data.Items.StarterItems) record.Items[record.Items.Count + 1] = item.Clone();
         Progress.EnsureBags(record);
-        foreach (ItemStack item in data.Items.StarterEquipment)
+        foreach (ItemStack item in StarterKit.Equipment(data, CharacterSex.IsFemale(record)))
         {
-            record.Bags![ViewId.BagEquip][record.Bags[ViewId.BagEquip].Count + 1] = item.Clone();
+            record.Bags![ViewId.BagEquip][record.Bags[ViewId.BagEquip].Count + 1] = item;
             string skill = ItemCatalog.Text(item.Name, "NeedSkill");
             if (skill is "SKILL_SWORD" or "SKILL_FALCHION" or "SKILL_AXE" or "SKILL_SHOT" && Progress.SkillLevel(record, skill) == 0)
                 Progress.SetSkillLevel(record, skill, Math.Max(1, ItemCatalog.Number(item.Name, "NeedSkillLevel")));
@@ -1525,7 +1529,8 @@ public sealed class BotPopulation : IAsyncDisposable
         string account;
         do account = EphemeralPrefix + (++_ephemeralIndex).ToString("0000", System.Globalization.CultureInfo.InvariantCulture);
         while (_context.Accounts.Characters(AccountKey(account)).Count > 0);
-        string? name = NewName();
+        int look = CharacterModels.CrowdStart(_context.Settings) + _ephemeralIndex - 1;
+        string? name = NewName(look);
         if (name == null) return null;
         string gather = GatherSkills[_random.Next(GatherSkills.Length)];
         var bot = new PopulationBot
@@ -1541,7 +1546,7 @@ public sealed class BotPopulation : IAsyncDisposable
             Ephemeral = true,
         };
         List<CharacterRecord> characters = _context.Accounts.Characters(AccountKey(account));
-        characters.Add(NewRecord(name));
+        characters.Add(NewRecord(name, look));
         record = characters[0];
         Simulator.Arm(bot, record, Now);
         bot.CrowdFor = "";

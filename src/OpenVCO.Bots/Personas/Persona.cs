@@ -175,6 +175,7 @@ namespace OpenVCO.Bots.Personas
             brain.Add(new AcknowledgeReflex());
             brain.Add(new EventReflex());
             brain.Add(new PetCareReflex());
+            brain.Add(new KeepApartReflex());
             brain.Add(new PartyBehaviour(), 1.0);
             brain.Add(new FollowBehaviour(), 1.0);
             brain.Add(new DefendBehaviour(), persona.Weight("Defend") > 0 ? persona.Weight("Defend") : 1.0);

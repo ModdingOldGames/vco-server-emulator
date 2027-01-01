@@ -16,7 +16,8 @@ public sealed partial class ClientSession
     public static string FitCells(string name) => FitCellsByName.GetOrAdd(name, static article =>
     {
         if (AuxiliaryKindOf(article) is > 0 and int aboard)
-            return $"S{ThrowerSlot},{NetSlot},{MineSlot}:" + (aboard == MineSlot ? "MINE" : aboard == NetSlot ? "NET" : "THROWER");
+            return $"S{MermaidSlot},{NetSlot},{MineSlot}:" + (aboard == MineSlot ? "MINE" : aboard == NetSlot ? "NET" : "MERMAID");
+        if (SeaWeapons.Thrower(article) != null) return $"S{HookSlot}:THROWER"; // the grappling hook's own cell, one of the two
         switch (ItemCatalog.Text(article, "GoodsType"))
         {
             case FigureheadGoodsType: return "S" + FigureheadSlot;

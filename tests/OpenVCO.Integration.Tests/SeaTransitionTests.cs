@@ -161,7 +161,12 @@ public sealed class SeaTransitionTests
                 if (pair.Value.Any(safe.Contains)) safe.Add(pair.Key);
             if (count == safe.Count) break;
         }
-        foreach (var id in scenes.Keys.Except(safe).Where(id => id != deck)) errors.Add($"{id} {scenes[id].Name} -> {string.Join(",",paths[id])}");
+        // The six maps nobody may enter (SceneLinks.Closed, 2027-01-01) have no way out because they have no way in; exactly these six.
+        int[] closed = [1001000, 1016008, 1016013, 1018009, 1032020, 1058022];
+        Assert.Equal(closed, SceneLinks.Closed.Keys.Order());
+        Assert.DoesNotContain(closed, safe.Contains);
+        Assert.DoesNotContain(links.Links, l => closed.Contains(l.Scene) || closed.Contains(l.TargetScene));
+        foreach (var id in scenes.Keys.Except(safe).Where(id => id != deck && !closed.Contains(id))) errors.Add($"{id} {scenes[id].Name} -> {string.Join(",",paths[id])}");
         Assert.True(errors.Count == 0, string.Join(" / ", errors));
     }
 

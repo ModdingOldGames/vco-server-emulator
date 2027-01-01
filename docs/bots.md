@@ -123,6 +123,16 @@ Whisper a bot:
 Bots accept duel challenges (persona `AcceptDuels`, on land, HP above 60 %) and decline otherwise. Bots also answer lines said near them that contain their name (and greetings, by the persona's chattiness), accept team
 invitations (`Team 1`) and trade requests when the persona allows, and react to monsters attacking them (Defend).
 
+### Farming apart (2027-01-01)
+
+Farming bots all took the nearest monster and walked to the same point of it, so they went about in a knot. `HuntBoard` notes which
+monster, tree or plant each bot goes for. `GrindBehaviour` picks at random among the good monsters near by, near ones likelier; one that
+somebody fights or walks to counts only when no free one is within 60 m more of way, and after some seconds of waiting. Each bot farms round its own spot and takes a new one
+after two and a half to five minutes. `Fighting.Engage` takes an open side of the target, for companions too; `KeepApartReflex` has a
+resting bot step out of another. Ore heaps, trees, wild plants and fishing waters are shared out the same way. Quest targets and the
+captain's target are chosen as before, and the player's own autopilot (`BotContext.KeepsApart` false) keeps to the nearest.
+`BotsApartTests` measures both ways.
+
 ## Personas (`Personas/Persona.cs`)
 
 A persona is a character name plus behaviour weights and social traits. Built in (`PersonaCatalog`):

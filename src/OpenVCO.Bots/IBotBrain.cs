@@ -77,6 +77,10 @@ namespace OpenVCO.Bots
         /// any case for its captain and when they attack it.</summary>
         public bool HuntsPeopleShaped { get; set; }
 
+        /// <summary>A bot of the world: it leaves others their prey and tree and its neighbour some room (HuntBoard). The player's own autopilot does
+        /// not: it keeps to the nearest, as its window says.</summary>
+        public bool KeepsApart { get; set; } = true;
+
         /// <summary>Level of both weapon skills from which it takes a second weapon out of the bag: bots at 40 (rules.json Combat.OffHandBotSkillLevel), a
         /// player's autopilot as early as the player himself may (Combat.OffHandSkillLevel).</summary>
         public int SecondWeaponFrom { get; set; } = 40;

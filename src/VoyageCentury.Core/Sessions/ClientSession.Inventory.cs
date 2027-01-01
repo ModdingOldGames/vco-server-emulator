@@ -813,7 +813,7 @@ public sealed partial class ClientSession
         if (UseCrewKit(index, item.Name)) return true;
         if (TryUsePetItem(index, item)) return true;
         if (TryUseProtectingFlag(index, item)) return true;
-        if (TryFitMermaid(item)) return true;
+        if (TryFitMermaid(ViewId.BagItems, index)) return true;
         if (TryLayMine(index, item)) return true;
         if (TryUseCabinet(item.Name)) return true;
         if (TryUseBuffItem(index, item)) return true;
@@ -1231,8 +1231,8 @@ public sealed partial class ClientSession
         if (Character.Bags == null)
         {
             Character.Bags = new Dictionary<int, Dictionary<int, ItemStack>> { [ViewId.BagEquip] = [] };
-            foreach (ItemStack item in Context.Data.Items.StarterEquipment)
-                Character.Bags[ViewId.BagEquip][Character.Bags[ViewId.BagEquip].Count + 1] = item.Clone();
+            foreach (ItemStack item in StarterKit.Equipment(Context.Data, IsFemale))
+                Character.Bags[ViewId.BagEquip][Character.Bags[ViewId.BagEquip].Count + 1] = item;
         }
         foreach (int view in new[] { ViewId.BagEquip, ViewId.BagArticle, ViewId.Equipped, ViewId.ShipEquip, ViewId.ShipArticle, ViewId.Cargo })
             Character.Bags.TryAdd(view, []);
@@ -1247,6 +1247,8 @@ public sealed partial class ClientSession
         RehomeWornTools();
         RehomeWornAccessories();
         RehomeOffHand();
+        RehomeMermaid();
+        if (!IsBot && StarterKit.CutForWoman(Context.Data, Character) is (> 0, var cell)) Log.Info(Tag, $"{Name}: the men's starter dress in cell {cell} is the women's cut now");
         _offHandLoadedAt = GameClock.TickCount64 + Rule.Combat.OffHandReloadSeconds * 1000L;
         SettleStarterClothes(newCharacter);
     }

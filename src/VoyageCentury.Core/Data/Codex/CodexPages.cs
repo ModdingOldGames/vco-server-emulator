@@ -531,7 +531,7 @@ public sealed partial class CodexBook
     {
         ShipDefinition s = _ships.Find(model)!;
         Kv(b, "Class", ShipClass(s.Kind));
-        Kv(b, "Tier", s.Tier.ToString(CultureInfo.InvariantCulture));
+        Kv(b, "Tier", s.LevelText);
         if (s.Price > 0) Kv(b, "Price", N(s.Price) + " silver");
         Kv(b, "Hull", N(s.Hull));
         Kv(b, "Sails", N(s.Sail));
@@ -551,14 +551,14 @@ public sealed partial class CodexBook
             int group = yard.Groups.FirstOrDefault();
             Li(b, group > 0 ? LinkTo("scene", (yard.Scenes.Count > 0 ? yard.Scenes[0] : group * 1000 + 2).ToString(CultureInfo.InvariantCulture), yard.Place) : yard.Place);
         }
-        var steps = _ships.Rebuilds.Where(r => r.Tier > s.Tier).OrderBy(r => r.Tier).Take(4).ToList();
+        var steps = _ships.Rebuilds.Where(r => r.Half ? r.Kind == s.Kind && 2 * r.Tier + 1 > s.Rank : r.Tier > s.Tier).OrderBy(r => r.Tier).ThenBy(r => r.Half).Take(4).ToList();
         if (steps.Count > 0)
         {
             H(b, "Rebuilding");
             P(b, "A shipyard rebuilds a ship into the next tier of its line; each step costs silver and materials.");
             Table(b, ["Tier", "Silver", "Materials", "Where"], steps.Select(r => new[]
             {
-                r.Tier.ToString(CultureInfo.InvariantCulture), N(r.Silver),
+                ShipCatalogData.LevelText(r.Tier, r.Half), N(r.Silver),
                 string.Join(", ", new[] { r.Timber.Count > 0 ? r.Count + " x timber (level " + string.Join("/", r.Timber) + ")" : "", r.Metal.Count > 0 ? r.Count + " x metal (level " + string.Join("/", r.Metal) + ")" : "" }
                     .Concat(r.Items.Select(i => i.Value + " x " + ItemLink(i.Key))).Where(x => x.Length > 0)),
                 Some(r.Cities, 6),

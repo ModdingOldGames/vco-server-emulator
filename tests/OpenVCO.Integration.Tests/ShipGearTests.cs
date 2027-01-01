@@ -10,7 +10,7 @@ using Xunit;
 
 namespace OpenVCO.Integration.Tests;
 
-/// <summary>Every ship keeps her own figurehead, armour, ram, hook, thrower, net and mines (ClientSession.ShipGear, owner's decision 2026-12-27).</summary>
+/// <summary>Every ship keeps her own figurehead, armour, ram, hook, net and mines (ClientSession.ShipGear, owner's decision 2026-12-27).</summary>
 [Collection("server")]
 public sealed class ShipGearTests(ServerFixture fixture)
 {
@@ -62,7 +62,7 @@ public sealed class ShipGearTests(ServerFixture fixture)
     }
 
     private const string Swordfish = "IDName00003992", Dolphin = "IDName00004012", Water = "IDName00004032", Armour = "IDName00004052", Ram = "IDName00000922",
-        Hook = "IDName00003584", Thrower = "IDName00003604", Net = "IDName00003395", Mines = "IDName00004807", Filler = "NEW_001";
+        Hook = "IDName00003584", Net = "IDName00003395", Mines = "IDName00004807", Filler = "NEW_001";
 
     private static ItemStack One(string name, int wear = 0) => new() { Name = name, Amount = 1, Wear = wear };
 
@@ -75,7 +75,7 @@ public sealed class ShipGearTests(ServerFixture fixture)
         s.EnsureShipState();
         CharacterRecord c = s.Character;
         (c.ShipFigurehead, c.ShipArmour, c.ShipNet, c.ShipMine) = (One(Swordfish), One(Armour, 11), One(Net, 3), new ItemStack { Name = Mines, Amount = 7 });
-        (c.ShipRam, c.ShipRamWear, c.ShipHook, c.ShipHookWear, c.ShipThrower, c.ShipThrowerWear) = (Ram, 4, Hook, 5, Thrower, 6);
+        (c.ShipRam, c.ShipRamWear, c.ShipHook, c.ShipHookWear) = (Ram, 4, Hook, 5);
         c.AuxiliaryCells = [8, 7, 9];
         if (c.Fleet!.Count == 1) c.Fleet.Add(Spare("Second"));
     }
@@ -129,7 +129,7 @@ public sealed class ShipGearTests(ServerFixture fixture)
         Assert.Null(On(captain, s => s.ActiveShip.Gear));
         for (int i = 0; i < 6; i++) On(captain, s => { Swap(s, 2); return 0; });
         Assert.Equal(set, On(captain, s => Worn(s.Character)));
-        foreach (string name in new[] { Swordfish, Dolphin, Armour, Net, Ram, Hook, Thrower }) Assert.Equal((name, 1), (name, On(captain, s => All(s.Character, name))));
+        foreach (string name in new[] { Swordfish, Dolphin, Armour, Net, Ram, Hook }) Assert.Equal((name, 1), (name, On(captain, s => All(s.Character, name))));
         Assert.Equal(7, On(captain, s => All(s.Character, Mines)));
     }
 
@@ -142,7 +142,7 @@ public sealed class ShipGearTests(ServerFixture fixture)
         using GameClient owner = captain.Client;
         ServerContext context = fixture.Server!.Context;
         string gun = On(captain, s => s.SideCannon(0).Name);
-        string[] names = [Swordfish, Dolphin, Armour, Net, Ram, Hook, Thrower, Mines, gun];
+        string[] names = [Swordfish, Dolphin, Armour, Net, Ram, Hook, Mines, gun];
         string Count(CharacterRecord c)
         {
             int guns = (c.CannonName == gun ? c.CannonsLeft + c.CannonsRight : 0) + c.Fleet!.Where((_, i) => i != c.ActiveShip).Sum(f => f.CannonsLeft + f.CannonsRight);
@@ -202,7 +202,7 @@ public sealed class ShipGearTests(ServerFixture fixture)
     {
         Captain captain = await JoinAsync("itgearsale");
         using GameClient owner = captain.Client;
-        string[] single = [Swordfish, Armour, Net, Ram, Hook, Thrower];
+        string[] single = [Swordfish, Armour, Net, Ram, Hook];
         On(captain, s => { Dress(s); s.Character.ShipMine = null; s.SetMoney(100); Swap(s, 2); s.Character.Fleet![0].CannonsLeft = s.Character.Fleet[0].CannonsRight = 0; Fill(s.Bags[ViewId.ShipEquip], ViewId.ShipEquipSlots); Fill(s.Character.Warehouse, s.WarehouseSlots); return 0; });
 
         var (serial, _, rows) = await ListAsync(captain, () => On(captain, s => { s.OpenShipSale(0); return 0; }));
@@ -211,13 +211,13 @@ public sealed class ShipGearTests(ServerFixture fixture)
         await HearAsync(captain, "There is no room for the equipment of the");
         Assert.Equal(2, On(captain, s => s.Character.Fleet!.Count));
         Assert.All(single, name => Assert.Equal((name, 1), (name, On(captain, s => All(s.Character, name)))));
-        Assert.Equal(6, On(captain, s => s.Character.Fleet![0].Gear!.Stacks.Count(i => i != null) + 3));
+        Assert.Equal(5, On(captain, s => s.Character.Fleet![0].Gear!.Stacks.Count(i => i != null) + 2));
 
-        // two slots on the Equip page, four in the warehouse: exactly enough
+        // two slots on the Equip page, three in the warehouse: exactly enough
         On(captain, s =>
         {
             foreach (int slot in new[] { 1, 2 }) s.Bags[ViewId.ShipEquip].Remove(slot);
-            foreach (int slot in new[] { 1, 2, 3, 4 }) s.Character.Warehouse.Remove(slot);
+            foreach (int slot in new[] { 1, 2, 3 }) s.Character.Warehouse.Remove(slot);
             return 0;
         });
         (serial, _, rows) = await ListAsync(captain, () => On(captain, s => { s.OpenShipSale(0); return 0; }));
@@ -229,7 +229,7 @@ public sealed class ShipGearTests(ServerFixture fixture)
         Assert.Equal(1, On(captain, s => s.Character.Fleet!.Count));
         List<ItemStack> back = On(captain, s => s.Bags[ViewId.ShipEquip].Values.Concat(s.Character.Warehouse.Values).Where(i => i.Name != Filler).ToList());
         Assert.Equal(single.Order(), back.Select(i => i.Name).Order());
-        Assert.Equal([11, 4, 5, 6, 3], new[] { Armour, Ram, Hook, Thrower, Net }.Select(name => back.Single(i => i.Name == name).Wear));
+        Assert.Equal([11, 4, 5, 3], new[] { Armour, Ram, Hook, Net }.Select(name => back.Single(i => i.Name == name).Wear));
         Assert.Equal(Bare, On(captain, s => Worn(s.Character)));
     }
 
@@ -340,7 +340,7 @@ public sealed class ShipGearTests(ServerFixture fixture)
         {
             Name = "Oldie", ActiveShip = 1, Fleet = [Spare("First"), Spare("Used"), Spare("Third")],
             ShipFigurehead = One(Swordfish), ShipArmour = One(Armour, 11), ShipNet = One(Net, 3), ShipMine = new ItemStack { Name = Mines, Amount = 7 },
-            ShipRam = Ram, ShipRamWear = 4, ShipHook = Hook, ShipThrower = Thrower,
+            ShipRam = Ram, ShipRamWear = 4, ShipHook = Hook,
         };
         string set = Worn(record);
         JsonNode old = JsonSerializer.SerializeToNode(new Dictionary<string, AccountRecord> { ["old"] = new() { Characters = [record] } }, SavedText.Json)!;

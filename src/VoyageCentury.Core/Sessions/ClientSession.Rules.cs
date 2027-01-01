@@ -333,7 +333,8 @@ public sealed partial class ClientSession
 
     /// <summary>The ship sheet's provisions lines (Suspend.ini: "Each Time Decrease ${SupplyCost}", "Total Provisions
     /// ${SupplySum}", "Last for ${SupplyDay} days at sea"), at full sail, so they hold still while she sails, turns or lies
-    /// at anchor (what is eaten follows the sail, MealProvisions); the HUD's provisions icon shows while SupplyDay is below 3.</summary>
+    /// at anchor (what is eaten follows the sail, MealProvisions); the client's provisions icon shows while SupplyDay is below 3
+    /// (0.70) or SupplyMinutes is above 0 (<see cref="WatchProvisions"/>).</summary>
     public void RefreshSupplies()
     {
         if (Character.Items == null) return;
@@ -345,6 +346,34 @@ public sealed partial class ClientSession
         if (Properties.Int("SupplyDay", -1) != days) SetProperty("SupplyDay", days);
         if (sum > 0) { _suppliesWarned = false; Starving = false; }
         if (days >= 2) _suppliesLowWarned = false;
+        WatchProvisions(sum, days);
+    }
+
+    private readonly ProvisionWatch _provisionWatch = new();
+
+    /// <summary>0.70's provisions icon shows while SupplyDay is below this (wn_3dwnd role class).</summary>
+    private const int OriginalLowSupplyDays = 3;
+
+    /// <summary>The early warning (<see cref="ProvisionWatch"/>): property SupplyMinutes holds the minutes the food lasts at the
+    /// present sail while it stands, else 0; the chat tells it once a leg.</summary>
+    private void WatchProvisions(int sum, int days)
+    {
+        int shown = 0;
+        if (!AtSea)
+        {
+            // the deck of a boarded ship is no port: the leg goes on
+            if (!OnBoardingDeck) _provisionWatch.InPort();
+        }
+        else if (Mover != null && !SeaSunk)
+        {
+            double minute = MealProvisions * 60.0 / Math.Max(1, Sea.Data.Rules.SupplyMealSeconds);
+            double weight = ItemCatalog.Weight(ProvisionItem);
+            double left = sum / minute, hold = weight > 0 ? ShipLoadMax / weight / minute : double.MaxValue;
+            bool tell = _provisionWatch.Look(Sea.Data.Rules, left, hold, days < OriginalLowSupplyDays, GameClock.TickCount64);
+            if (_provisionWatch.On && sum > 0) shown = Math.Max(1, (int)Math.Round(left));
+            if (tell) SystemMessage($"Your provisions will last about {shown} min at this speed. Buy more in the next port.", SystemMessageKind.Prompt);
+        }
+        if (Properties.Int("SupplyMinutes") != shown) SetProperty("SupplyMinutes", shown);
     }
 
     /// <summary>Provisions one meal costs at full sail: one per SailorsPerProvision sailors, wounded ones included, rounded up.</summary>
@@ -638,6 +667,7 @@ public sealed partial class ClientSession
     {
         if (_overflowAnnounced) return;
         _overflowAnnounced = true;
+        RehomeThrowers();
         if (_overflowStored > 0)
             SystemMessage($"Your bag holds {BagCapacity} articles per tab. {_overflowStored} stack(s) that did not fit were moved to your warehouse.");
         foreach ((string item, bool bag) in _takenOff)
@@ -700,7 +730,6 @@ public sealed partial class ClientSession
         if (slot == SeaPackets.RightCannonSlot) return Character.CannonsRight > 0 ? SeaPackets.CannonArmType : -1;
         if (slot == RamItemSlot) return Character.ShipRam.Length > 0 ? RamArmType : -1;
         if (slot == HookSlot) return Character.ShipHook.Length > 0 ? ShipArmHook : -1;
-        if (slot == ThrowerSlot) return Character.ShipThrower.Length > 0 ? ShipArmHook : -1;
         return -1;
     }
 

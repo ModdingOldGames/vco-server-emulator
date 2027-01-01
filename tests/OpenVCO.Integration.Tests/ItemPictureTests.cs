@@ -217,6 +217,32 @@ public sealed class ItemPictureTests
         => new[] { "prop", Path.Combine("interface", "icon"), Path.Combine("interface", "finding") }.Any(folder => new[] { ".tga.tx", ".bmp.tx" }
             .Any(end => File.Exists(Path.Combine(client, "resource", "TEXTURES", folder, photo + end))));
 
+    /// <summary>Owner, 2027-01-01: "Also fix missing trade icons" (19 expedition goods had number 0, a plain disc). Whatever a player
+    /// can get has a number in the bag whose picture 0.70 holds: the whole catalogue, and what shops, drops, quests, recipes and
+    /// expeditions give beyond it.</summary>
+    [ClientInstallFact]
+    public void Every_article_a_player_can_get_has_a_picture()
+    {
+        string root = Environment.GetEnvironmentVariable("VCO_CLIENT_PATH") ?? _fixture.Server!.Settings.ClientPath;
+        QuestCompletability check = QuestCompletability.Check(_fixture.Server!.Settings, Data, QuestBook.For(_fixture.Server.Settings));
+        RecipeBook book = RecipeBook.For(_fixture.Server.Settings);
+        HashSet<string> articles = [.. Data.Items.Goods.Keys, .. check.Obtainable, .. book.All.Select(r => r.Name), .. book.All.Select(r => r.Drawing).Where(d => d.Length > 0)];
+        Assert.True(articles.Count > 5000, articles.Count + " articles");
+        List<string> bare = [.. articles.Where(a => a != "IDName00002518") // Salmon, Trout: the client takes the trout's
+            .Select(a => (Key: a, Photo: Convert.ToInt32(ClientSession.ItemProperties(new ItemStack { Name = a, Amount = 1 }, 1)["Photo"])))
+            .Where(a => a.Photo == 0 || !HasPicture(root, a.Photo)).Select(a => $"{a.Key} {Data.NameOf(a.Key)}: {a.Photo}").Order(StringComparer.Ordinal)];
+        Assert.True(bare.Count == 0, bare.Count + " without a picture:\n" + string.Join("\n", bare));
+    }
+
+    /// <summary>A recipe has a picture number of its own: the one of the article it makes.</summary>
+    [ClientInstallFact]
+    public void A_recipe_of_the_expeditions_shows_the_article_it_makes()
+    {
+        List<RecipeDefinition> recipes = [.. RecipeBook.For(_fixture.Server!.Settings).All.Where(r => r.Name.StartsWith("OVR", StringComparison.Ordinal))];
+        Assert.NotEmpty(recipes);
+        Assert.Empty(recipes.Where(r => r.Photo != Data.PhotoOf(r.Name)).Select(r => $"{r.Name} {Data.NameOf(r.Name)}: recipe {r.Photo}, article {Data.PhotoOf(r.Name)}"));
+    }
+
     /// <summary>The bag shows an animal, plant, shell, treasure or relic with the picture the discovery catalogue names for it.</summary>
     [ClientInstallFact]
     public void Discovered_articles_show_the_picture_of_their_entry_in_the_catalogue()

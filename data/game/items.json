@@ -2372,7 +2372,10 @@
     "EspRes001103": {"Photo": 191163, "Price": 1000},
     "EspRes001104": {"Photo": 191164, "Price": 1000},
     "CJ002333": {"Photo": 170524, "Price": 1000},
-    "CJ002334": {"Photo": 191621, "Price": 5000}
+    "CJ002334": {"Photo": 191621, "Price": 5000},
+    "IDName_CJ002053": {"Photo": 191286, "Price": 1000, "ShopPrice": 25000},
+    "IDName_CJ002054": {"Photo": 191290, "Price": 1000, "ShopPrice": 25000},
+    "IDName_CJ002055": {"Photo": 191295, "Price": 1000, "ShopPrice": 25000}
   },
   "StarterItems": [
     {
@@ -2399,7 +2402,12 @@
     },
     {
       "Name": "IDName00000643",
-      "Photo": 210600,
+      "Photo": 191065,
+      "Amount": 1
+    },
+    {
+      "Name": "IDName00000644",
+      "Photo": 191066,
       "Amount": 1
     }
   ]

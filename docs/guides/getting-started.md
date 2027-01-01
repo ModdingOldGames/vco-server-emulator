@@ -32,7 +32,7 @@ choose.
 |---|---|
 | Silver coins | 1,000 |
 | [[item:IDName00000342\|Old Cutlass]] | 1 |
-| [[item:IDName00000643\|European Male Casual Dress]] | 1 |
+| [[item:IDName00000643\|European Male Casual Dress]] or [[item:IDName00000644\|European Female Casual Dress]] | 1 |
 | [[item:IDName00003637\|Low-level Healing Potion]] | 5 |
 | [[item:IDName00003649\|Low-Level Recovery Potion]] | 5 |
 | [[item:IDName00004590\|Provision]] | 300 |

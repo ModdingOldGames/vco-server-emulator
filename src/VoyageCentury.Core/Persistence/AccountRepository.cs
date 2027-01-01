@@ -46,11 +46,12 @@ public sealed class AccountRepository
         if (older.Count == 0) return;
         try
         {
-            backend.BackupOnce("pre-shipgear");
+            // one copy for each step: a world that came from 0.3.2 has its first one already, and 0.4.0 needs one of its own
+            backend.BackupOnce(older.Any(account => account.SaveVersion == 0) ? "pre-shipgear" : "pre-save" + AccountRecord.CurrentSave);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            Log.Error("Accounts", $"Backup before the ships' own equipment failed, the next start tries again: {exception.Message}");
+            Log.Error("Accounts", $"Backup before the new save number failed, the next start tries again: {exception.Message}");
             return;
         }
         foreach (AccountRecord account in older) account.SaveVersion = AccountRecord.CurrentSave;

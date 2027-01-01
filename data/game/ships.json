@@ -836,6 +836,74 @@
         "Ulleung",
         "Jejudo"
       ]
+    },
+    {
+      "Tier": 10,
+      "Half": true,
+      "Kind": 0,
+      "Silver": 50000000,
+      "Count": 300,
+      "Timber": [
+        10
+      ],
+      "Metal": [
+        10
+      ],
+      "Items": {
+        "IDName_CJ002165": 100,
+        "IDName_CJ002170": 100,
+        "IDName_CJ002053": 25,
+        "IDName_CJ002055": 25
+      },
+      "AttributeLevel": 95,
+      "Cities": [
+        "Tortue"
+      ]
+    },
+    {
+      "Tier": 10,
+      "Half": true,
+      "Kind": 1,
+      "Silver": 50000000,
+      "Count": 300,
+      "Timber": [
+        10
+      ],
+      "Metal": [
+        10
+      ],
+      "Items": {
+        "IDName_CJ002165": 100,
+        "IDName_CJ002170": 100,
+        "IDName_CJ002053": 25
+      },
+      "AttributeLevel": 95,
+      "Cities": [
+        "Tortue"
+      ]
+    },
+    {
+      "Tier": 10,
+      "Half": true,
+      "Kind": 2,
+      "Silver": 50000000,
+      "Count": 300,
+      "Timber": [
+        10
+      ],
+      "Metal": [
+        10
+      ],
+      "Items": {
+        "IDName_CJ002165": 100,
+        "IDName_CJ002170": 100,
+        "IDName_CJ002053": 25,
+        "IDName_CJ002054": 25
+      },
+      "AttributeLevel": 95,
+      "Cities": [
+        "Tortue"
+      ]
     }
   ],
   "Ships": [
@@ -949,6 +1017,84 @@
       "MastFront": 0,
       "MastMiddle": 2211404,
       "MastBack": 2211704,
+      "Dyeable": true
+    },
+    {
+      "Model": 2011047,
+      "Name": "NEWCM001",
+      "Label": "Intensified armed Warship",
+      "Photo": 200116,
+      "Kind": 0,
+      "Tier": 10,
+      "Half": true,
+      "Price": 0,
+      "Sold": false,
+      "Cannons": 204,
+      "Hull": 26800,
+      "Sail": 20500,
+      "Sailors": 410,
+      "Load": 1580,
+      "Triangular": 125,
+      "Square": 14,
+      "Oar": 0,
+      "Turning": 11,
+      "Voyage": 95,
+      "SecondSkill": 45,
+      "MastFront": 2211116,
+      "MastMiddle": 2211416,
+      "MastBack": 2211716,
+      "Dyeable": true
+    },
+    {
+      "Model": 2011049,
+      "Name": "NEWCM003",
+      "Label": "Ocean armed Trade Ship",
+      "Photo": 200127,
+      "Kind": 1,
+      "Tier": 10,
+      "Half": true,
+      "Price": 0,
+      "Sold": false,
+      "Cannons": 32,
+      "Hull": 20400,
+      "Sail": 14300,
+      "Sailors": 250,
+      "Load": 2150,
+      "Triangular": 125,
+      "Square": 0,
+      "Oar": 0,
+      "Turning": 7,
+      "Voyage": 95,
+      "SecondSkill": 45,
+      "MastFront": 2211127,
+      "MastMiddle": 2211427,
+      "MastBack": 2211727,
+      "Dyeable": true
+    },
+    {
+      "Model": 2011048,
+      "Name": "NEWCM002",
+      "Label": "Giant armed Oared Sailboat",
+      "Photo": 200123,
+      "Kind": 2,
+      "Tier": 10,
+      "Half": true,
+      "Price": 0,
+      "Sold": false,
+      "Cannons": 74,
+      "Hull": 11400,
+      "Sail": 24300,
+      "Sailors": 570,
+      "Load": 1400,
+      "Triangular": 130,
+      "Square": 0,
+      "Oar": 28,
+      "Turning": 19,
+      "Voyage": 95,
+      "SecondSkill": 45,
+      "MastFront": 2211123,
+      "MastMiddle": 2211423,
+      "MastBack": 2211723,
       "Dyeable": true
     }
   ],

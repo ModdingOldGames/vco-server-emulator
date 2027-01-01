@@ -56,6 +56,16 @@ public sealed class ShipDefinition
 
     /// <summary>A hull only NPC ships sail (the Caraoelle Sailboat): no yard sells it or rebuilds to it; an owner keeps it.</summary>
     public bool NpcOnly { get; set; }
+
+    /// <summary>One of the three ships between level 10 and 11 (17173 "10.5"): Tier says 10, and she keeps the values of her own entry.
+    /// Only her own rebuild step leads to her (RebuildStep.Half); who asks for the level 10 ship of a class never gets her.</summary>
+    public bool Half { get; set; }
+
+    /// <summary>"10" or "10.5".</summary>
+    public string LevelText => ShipCatalogData.LevelText(Tier, Half);
+
+    /// <summary>Order of the levels, the half one between its neighbours.</summary>
+    public int Rank => 2 * Tier + (Half ? 1 : 0);
     public int MastFront { get; set; } = 2211101;
     public int MastMiddle { get; set; } = 2211401;
     public int MastBack { get; set; } = 2211101;
@@ -87,6 +97,9 @@ public sealed class ShipDefinition
 public sealed class RebuildStep
 {
     public int Tier { get; set; } = 1;
+    /// <summary>The step from a level <see cref="Tier"/> ship to the half level above, for the ship of class <see cref="Kind"/>.</summary>
+    public bool Half { get; set; }
+    public int Kind { get; set; }
     public int Silver { get; set; }
     public int Count { get; set; }
     public List<int> Timber { get; set; } = [];
@@ -240,14 +253,20 @@ public sealed class ShipCatalogData
 
     public ShipDefinition? Find(int model) => Ships.FirstOrDefault(ship => ship.Model == model);
 
-    public ShipDefinition? Find(int kind, int tier) => Ships.FirstOrDefault(ship => ship.Kind == kind && ship.Tier == tier);
+    public ShipDefinition? Find(int kind, int tier) => Ships.FirstOrDefault(ship => ship.Kind == kind && ship.Tier == tier && !ship.Half);
 
     public ShipClass? FindClass(int kind, int tier) => Classes.FirstOrDefault(entry => entry.Tier == tier && (tier == 0 || entry.Kind == kind));
 
-    public RebuildStep? FindRebuild(int tier) => Rebuilds.FirstOrDefault(step => step.Tier == tier);
+    public RebuildStep? FindRebuild(int tier) => Rebuilds.FirstOrDefault(step => step.Tier == tier && !step.Half);
 
-    /// <summary>Every ship of a class and tier (tier 12 has profession flagships beside the plain ones).</summary>
-    public IEnumerable<ShipDefinition> FindAll(int kind, int tier) => Ships.Where(ship => ship.Kind == kind && ship.Tier == tier);
+    /// <summary>The step that makes a ship into <paramref name="target"/>: her level's, or the one of her own for a half level.</summary>
+    public RebuildStep? FindRebuild(ShipDefinition target)
+        => target.Half ? Rebuilds.FirstOrDefault(step => step.Half && step.Tier == target.Tier && step.Kind == target.Kind) : FindRebuild(target.Tier);
+
+    public static string LevelText(int tier, bool half) => half ? $"{tier}.5" : $"{tier}";
+
+    /// <summary>Every ship of a class and tier (tier 12 has profession flagships beside the plain ones), without the half level above it.</summary>
+    public IEnumerable<ShipDefinition> FindAll(int kind, int tier) => Ships.Where(ship => ship.Kind == kind && ship.Tier == tier && !ship.Half);
 
     public DyeDefinition? FindDye(bool sail, string key)
         => Dyes.FirstOrDefault(dye => dye.Sail == sail && (dye.Key == key || dye.Value.ToString() == key
@@ -259,7 +278,7 @@ public sealed class ShipCatalogData
     {
         foreach (ShipDefinition ship in Ships)
         {
-            if (FindClass(ship.Kind, ship.Tier) is { } stats) ship.Take(stats);
+            if (!ship.Half && FindClass(ship.Kind, ship.Tier) is { } stats) ship.Take(stats);
         }
     }
 }

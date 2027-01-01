@@ -21,7 +21,6 @@ public sealed class ArrivalViewTests(ServerFixture fixture, ITestOutputHelper ou
     /// <summary>Arrivals that stand free but do not see the gate back, each with its reason.</summary>
     private static readonly Dictionary<int, string> Known = new()
     {
-        [50554] = "Barcelona Suburb: rocks between him and the cave",
         [50178] = "Seoul Tavern: the door back is behind a partition",
         [50255] = "beside the Docker; goods stand between him and the way back to the berth",
     };

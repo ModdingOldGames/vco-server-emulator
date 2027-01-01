@@ -45,6 +45,9 @@ public sealed partial class Generator
             }
             else if (EnteredByServer070(scene.Id))
                 scene.Place = scene.Name;
+            // two walked maps whose files hold no name: what they are, as Genoa Cave and Beirut Cave [ours]
+            else if (scene.Id == 1033008) scene.Name = "Tripoli Cave";
+            else if (scene.Id == 1030009) scene.Name = "Beirut Outskirts";
         }
     }
 

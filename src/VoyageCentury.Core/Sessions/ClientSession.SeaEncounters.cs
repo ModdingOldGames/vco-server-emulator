@@ -35,6 +35,7 @@ public sealed partial class ClientSession
         // Ram Proof armour (DDBump) takes its part off an NPC's ram as off a player's (SeaRam: ArmourRamTaken)
         if (!boarding) hull = Yard.Rules.RamProofAgainstNpcRams ? ArmourRamTaken(RamTaken(hull)) : RamTaken(hull);
         MarkAttacked();
+        MarkStruckBy(ship);
         SystemMessage(text, SystemMessageKind.System);
         if (boarding)
         {
@@ -173,14 +174,22 @@ public sealed partial class ClientSession
         }
 
         if (!definition.CarriesCargo && !SeaWorld.IsTraffic(definition))
-            foreach (SeaSpoil find in SeaSpoils.FindsOf(combat, definition.Rank))
+            foreach (SeaSpoil find in SeaSpoils.FindsOf(combat, definition.Rank, definition.Kind))
                 if (sea.Random.NextDouble() * 100 < find.ChancePercent)
                     spoils.Add((find.Items[sea.Random.Next(find.Items.Count)], sea.Random.Next(find.Min, find.Max + 1), 0));
 
         // treasure map pieces: "board ships, kill captain - random drop" (treasure guide 2008) [estimate: rate]
         if (definition.Rank > 0) (PieceCaptain() ?? this).MaybeDropTreasurePiece(Treasures.Rules.SeaPieceDropPercent, "(treasure map piece)");
+        var shown = new List<(string Item, int Photo, int Amount, bool Lost)>();
         foreach ((string item, int amount, int given) in spoils)
         {
+            if (item == ProvisionItem)
+            {
+                int aboard = StowFoundProvisions(amount);
+                if (aboard > 0) shown.Add((item, Context.Data.PhotoOf(item), aboard, false));
+                if (aboard < amount) shown.Add((item, Context.Data.PhotoOf(item), amount - aboard, true));
+                continue;
+            }
             bool goods = TradeGoods(item);
             // the article's own picture first: the loot rows' Photo 190101 (the cannonball) put on the captains' drawings
             // (rc10 integrity audit); a row's Photo only stands in for an article without one
@@ -189,6 +198,7 @@ public sealed partial class ClientSession
             bool shot = sea.Data.FindAmmunition(item) != null;
             if (shot) AddAmmunition(item, amount);
             bool stored = shot || (goods ? AddSalvagedGoods(item, amount) : ReceiveIntoBag(item, photo, amount, "(salvage)"));
+            shown.Add((item, photo, amount, !stored));
             if (!stored)
             {
                 SystemMessage(goods ? "Your hold is full: the salvaged cargo is lost." : "Your bag is full: the spoils are lost.", SystemMessageKind.Prompt);
@@ -196,7 +206,29 @@ public sealed partial class ClientSession
             }
             AnnounceGain(item, amount);
         }
+        ShowSeaSpoils(1, definition.Gold, shown);
         if (spoils.Count > 0) Log.Info(Tag, $"{Name} salvages {string.Join(", ", spoils.Select(s => $"{s.Item} x{s.Amount}"))} from {definition.Name}");
+    }
+
+    /// <summary>A sunk raider's provisions: as many as the ship can still carry come aboard, the rest is said and lost. Returns
+    /// how many came aboard.</summary>
+    private int StowFoundProvisions(int amount)
+    {
+        int fits = amount;
+        while (fits > 0 && HoldRefusal(ProvisionItem, fits, always: true) != null) fits--;
+        if (fits > 0 && !ReceiveIntoBag(ProvisionItem, Context.Data.PhotoOf(ProvisionItem), fits, "(a raider's provisions)")) fits = 0;
+        if (fits > 0) AnnounceGain(ProvisionItem, fits);
+        if (fits < amount) SystemMessage($"Your ship's stores are full: {amount - fits} provisions are lost.", SystemMessageKind.Prompt);
+        return fits;
+    }
+
+    /// <summary>For the client's small list of spoils (UI/SeaFinds.cs): script "SeaSpoils ships silver [item photo amount lost]...",
+    /// with lost 1 for what found no room. It only tells; everything is aboard, or lost, already. Ships is 0 for a find that is
+    /// told apart from its sinking. [OpenVCO]</summary>
+    private void ShowSeaSpoils(int ships, long silver, IReadOnlyCollection<(string Item, int Photo, int Amount, bool Lost)> finds)
+    {
+        if (ships == 0 && finds.Count == 0) return;
+        Send(ChatPackets.Script(0, $"SeaSpoils {ships} {silver}" + string.Concat(finds.Select(f => $" {f.Item} {f.Photo} {f.Amount} {(f.Lost ? 1 : 0)}"))), "(sea spoils)");
     }
 
     /// <summary>Salvaged trade goods go to the hold (cost 0: no trade profit is booked on them).</summary>

@@ -23,17 +23,17 @@ public sealed partial class CharacterRecord
     /// <summary>Discoveries made (discoveries.json ids), each found once.</summary>
     public SortedSet<int> Discoveries { get; set; } = [];
     public SortedSet<int>? AuthenticatedDiscoveries { get; set; }
-    /// <summary>Ram and grappling hook fitted to the ship (item keys; empty = none).</summary>
+    /// <summary>Ram and grappling hook (or thrower) fitted to the ship (item keys; empty = none).</summary>
     public string ShipRam { get; set; } = "";
     public string ShipHook { get; set; } = "";
     /// <summary>Durability points the fitted ram / hook has lost (its DFG is DFGMax - wear; 0 = as new).</summary>
     public int ShipRamWear { get; set; }
     public int ShipHookWear { get; set; }
-    /// <summary>SHIP-14: the thrower (Greek Fire, Smoke, Tracer, Mechanical Hook) in the second assistant cell (7), fitted
-    /// beside the grappling hook of cell 6, and the durability points it has lost; empty = none.</summary>
+    /// <summary>Saves up to 0.4.0: a thrower in a cell of its own beside the grappling hook, and the durability points it has lost.
+    /// Hook and thrower share ShipHook now (ClientSession.RehomeThrowers empties this at the next login).</summary>
     public string ShipThrower { get; set; } = "";
     public int ShipThrowerWear { get; set; }
-    /// <summary>The ship cells (7-9) the thrower, the net and the mines are shown in; null = 7, 8 and 9
+    /// <summary>The ship cells (7-9) the Sea Mermaid, the net and the mines are shown in; null = 7, 8 and 9
     /// (ClientSession.AuxiliaryCells).</summary>
     public int[]? AuxiliaryCells { get; set; }
     /// <summary>The worn telescope he was told does nothing on his ship; empty = none (ClientSession.TellIdleTelescope).</summary>

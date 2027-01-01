@@ -239,6 +239,19 @@ public sealed class Soldier96SeaTests
         // with fewer than four meals left, so 140 provisions for 10 sailors do not warn yet
         Assert.Equal((int)Math.Ceiling(after / (2.0 * cost)), captain.World.Self.Int("SupplyDay"));
 
+        // ten minutes ahead at full sail (ours): five minutes of food bring the property for the icon and one line in the chat
+        OnServer(_ =>
+        {
+            ClientSession s = Session("S96voyage");
+            int keep = 10 * s.SupplyCost, owned = Owned(s, ClientSession.ProvisionItem);
+            if (owned > keep) s.TakeOwned(ClientSession.ProvisionItem, owned - keep, "(test)");
+            else s.GiveItem(ClientSession.ProvisionItem, keep - owned);
+            return 0;
+        });
+        captain.MoveTo(x0 + 60f, z0 - 40f);
+        Assert.True(await captain.PumpUntilAsync(() => captain.World.Self.Int("SupplyMinutes") is > 0 and <= 10, Wait), "no early warning for the icon");
+        Assert.True(await captain.PumpUntilAsync(() => Heard(captain, "min at this speed"), Wait), "the chat does not tell it");
+
         // running out: the 0.70 consequences (hungry crew, slowest speed, no Voyage EXP, scurvy)
         OnServer(_ =>
         {

@@ -47,6 +47,10 @@ Your crew eats on the high seas (the world map). In offshore waters, sea battles
 Example: a crew of 15 sailors eats 15 provisions a meal at full sail. That is 30 a minute. You need 90 aboard to leave
 port, and 300 last ten minutes on the high seas. A provision weighs 0.1, so 300 weigh 30. A new captain starts with 300.
 
+An icon of barrels with a red arrow at the top of the screen warns you from about ten minutes before the food runs out at
+your present speed, and the chat says so once a voyage. A ship whose full hold of food lasts less than half an hour is
+warned from a third of it. With lowered sails the food lasts longer, so the icon can go out again.
+
 The ship sheet shows the provisions aboard and how many "days" they last; as in BBO a day there is two meals (one minute
 at full sail). You are warned when less than two of them are left, and again when it runs out. A crew without provisions starves:
 
@@ -67,6 +71,7 @@ sail between them around the Cape of Good Hope or through the Magellan Strait.
   - Click the **ring**: you sail up and enter the port's offshore waters.
 - **Auto Navigate** (Ctrl+N on the high seas) sails you to a port you choose and stops beside its Docker. It stops at
   once if pirates appear, you are hit or you give an order of your own.
+- **Any point of the sea:** open the sea chart on the high seas and right-click where you want to go, however far. Auto Navigate sails there, round the land and onto the other ocean if need be. The chart shows your mark and the way. A click on land takes the nearest water. Places you have not discovered can be reached like this too; the chart does not tell you what lies there.
 
 ![The sea chart with its ports](shot:sailing-world-map.png)
 
@@ -89,6 +94,17 @@ The **Leave** button takes you to the open sea from anywhere in the scene. It is
 - during a boarding fight.
 
 The port you last left is remembered. If your ship is lost, you come back there.
+
+## Steering with the keys
+
+At sea the arrow keys belong to the ship, on the high seas and off the coast, in a fight as well:
+- **Left and Right** turn her as long as you hold them, at her own rate of turn.
+- **Up and Down** set the sails higher or lower.
+- **At anchor** she turns on the spot and stays where she is. Press Set sail to get going on the new heading.
+- **Under way** she keeps sailing on the heading you leave her on, until you cast anchor or click a new course.
+- **Shift and the arrows** move the camera.
+
+The first press takes the helm from Auto Navigate and from a course you clicked, and breaks off a ram. In a fight auto fire stays on: you bring the guns to bear and they fire by themselves.
 
 ## Speed at sea
 
@@ -124,7 +140,7 @@ Storms drift over the world map as black clouds with lightning, above a dark pat
 - **Drop anchor:** stop the ship and she takes only 30% of that, nobody is hurt, and she cannot sink.
 - **Escape:** hold one course (within 30°) for 2 minutes, wait 5 minutes at anchor, or press Leave after 30 s. You come back to the same place on the chart, and storms leave you alone for 2 minutes.
 - **Reward:** Voyage EXP is doubled while you sail through a storm, even without provisions *(guide)*, for 2 minutes in every 40. After that you earn the usual rate. At anchor in a storm you earn none. The extra EXP is paid when you are out of the storm.
-- **Sea Mermaid:** right-click her in your bag and she goes up at the bow. Pirates on the high seas and storms then leave your ship alone. In a group, every captain needs one. Right-click again to take her down. She is never used up. There is no time limit. A storm in which she was up at any time, even for a moment, brings no extra Voyage EXP and does not count as a storm you came through.
+- **Sea Mermaid:** right-click her in your bag, or drag her into the ship window, in port or at sea. She stands there in one of the three auxiliary slots as long as she is up. Pirates on the high seas and storms then leave your ship alone. In a group, every captain needs one. She stays with you when you change ships. Right-click her in the ship window to take her down. She is never used up. There is no time limit. A storm in which she was up at any time, even for a moment, brings no extra Voyage EXP and does not count as a storm you came through.
 
 Figureheads with storm resistance soften the damage.
 

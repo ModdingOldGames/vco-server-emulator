@@ -265,7 +265,9 @@ These are Storm's sea-AI cannon rules (STORM_ENGINE_ANALYSIS.md 2.16), written f
   needs six full-sail meals aboard (17173 2007 "sailors x 6"); a server bot sets sail with two game days (BotProvisionDays).
   Earlier versions served one meal a game hour, then a game day, then six a game day (rc8, SHIP-08); the last two ate one
   or two provisions over a crossing (Soldier96 rc10 "provisions still dont consume when u sail in highseas"). The meal clock is
-  kept in the save (`SupplyClock`); the hungry-crew message comes once a game day. Sailing on without provisions is
+  kept in the save (`SupplyClock`). The provisions icon stands from 10 minutes before the end at the present sail (ours,
+  `LowProvision*`, ProvisionWatch), from a third of the food for a ship whose full hold lasts under 30 minutes, and always below 0.70's
+  three days; property SupplyMinutes carries the time for the hover text; the hungry-crew message comes once a game day. Sailing on without provisions is
   allowed at the slowest speed, with no Voyage EXP and scurvy.
 * **Logging out at sea**: the character is saved at its last port (`LastPort`, else the port the sea belongs to), beside
   the Docker; older records saved at sea are moved there at login. No original source documents this; the C++ reference

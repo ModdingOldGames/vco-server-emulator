@@ -683,6 +683,8 @@ public sealed partial class ClientSession
     public void ReissueShipMove(string what)
     {
         if (!AtSea || Mover == null) return;
+        // steered by hand: the next chord takes the new speed
+        if (SteeringByHand) return;
         // under way on a manoeuvre: sailed again from here at the new speed (she gathers or loses way)
         if (ResumeManoeuvre()) return;
         float destinationX = Mover.DestinationX;

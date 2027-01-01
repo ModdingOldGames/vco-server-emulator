@@ -25,6 +25,8 @@ public sealed class SeaTrafficRules
     public int NightUntilHour { get; set; } = 5;
     /// <summary>Amity of a nation never falls below this by attacks on its ships (zt2-1 [high]).</summary>
     public int AmityFloor { get; set; } = -100;
+    /// <summary>Fighting off a nation's ship that struck first costs no amity and no notoriety [owner 2027-01-01].</summary>
+    public bool SelfDefenceFree { get; set; } = true;
     /// <summary>A kill raises amity with the ship's enemy nation by its importance, up to this many times the importance
     /// (zt2-1; Tristan: Agate trading ships give +5 Tortuga amity up to 50).</summary>
     public int EnemyAmityTimes { get; set; } = 10;

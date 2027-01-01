@@ -155,6 +155,21 @@ public sealed class EquipRulesTests
         Assert.Equal(ItemCatalog.Text("ZZB001846", "NeedSkill"), ItemCatalog.Text("ZZB001352", "NeedSkill"));
     }
 
+    /// <summary>Quest 80702 (London, "Exchange") gave everyone the women's armour: a man gets the men's cut, the same in every number.</summary>
+    [Client070InstallFact]
+    public void The_London_exchange_gives_the_armour_in_the_cut_of_the_captain()
+    {
+        const string mens = "IDName00000705", womens = "IDName00000706";
+        QuestDefinition quest = QuestBook.For(_fixture.Server!.Settings).Find(80702)!;
+        string Given(bool female) => Assert.Single(QuestRewards.Granted(quest, new QuestRewards.Chooser(female, "", "", _ => 0, Data.NameOf))).Name;
+        Assert.Equal((mens, womens), (Given(false), Given(true)));
+        foreach (string stat in new[] { "Kind", "Level", "AddDF", "AddDodgeRatio", "NeedSkillLevel", "DFGMax", "Weight", "WearModel", "WearModelF" })
+            Assert.Equal(ItemCatalog.Number(womens, stat), ItemCatalog.Number(mens, stat));
+        Assert.Equal(ItemCatalog.Text(womens, "NeedSkill"), ItemCatalog.Text(mens, "NeedSkill"));
+        Assert.Equal(Data.PriceOf(womens), Data.PriceOf(mens));
+        Assert.True(Data.PhotoOf(mens) > 0);
+    }
+
     // S5: gear never stacks: two gifts, a gift of three and a shop purchase of two all land one per slot in the equipment tab.
     [ClientInstallFact]
     public async Task Gear_never_stacks_and_goes_to_the_equipment_tab()

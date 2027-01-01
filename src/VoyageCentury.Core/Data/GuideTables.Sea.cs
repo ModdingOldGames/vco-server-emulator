@@ -18,13 +18,13 @@ public static partial class GuideTables
         int kind = Array.FindIndex(SeaKindNames, k => k.Equals(args.Trim(), StringComparison.OrdinalIgnoreCase));
         var ships = context.Ships.Ships
             .Where(s => kind < 0 || s.Tier == 0 || s.Kind == kind)
-            .OrderBy(s => s.Tier).ThenBy(s => s.Kind).ThenBy(s => s.Profession);
+            .OrderBy(s => s.Rank).ThenBy(s => s.Kind).ThenBy(s => s.Profession);
         return Table(["Ship", "Class", "Level", "Cannons", "Hull", "Sails", "Sailors", "Load", "Drive", "Turning", "Voyage", "Second skill"],
             ships.Select(s => new object?[]
             {
                 Link("ship", s.Name, SeaShipName(context, s)),
                 s.Tier == 0 ? "Starter" : SeaKindName(s.Kind),
-                s.Tier,
+                s.Half ? (object)s.LevelText : s.Tier,
                 s.Cannons,
                 s.Hull,
                 s.Sail,
@@ -44,17 +44,20 @@ public static partial class GuideTables
         FleetRules rules = context.Ships.Rules;
         string Levels(List<int> levels) => levels.Count == 0 ? "" : levels.Min() == levels.Max() ? $"{levels.Min()}" : $"{levels.Min()}-{levels.Max()}";
         return Table(["To level", "Silver", "Timber and metal", "Other materials", "Main attribute", "Other attributes", "Where"],
-            context.Ships.Rebuilds.OrderBy(step => step.Tier).Select(step => new object?[]
+            context.Ships.Rebuilds.OrderBy(step => step.Tier).ThenBy(step => step.Half).ThenBy(step => step.Kind).Select(step => new object?[]
             {
-                step.Tier,
+                step.Half ? $"{ShipCatalogData.LevelText(step.Tier, true)}: {HalfShip(context, step)}" : (object)step.Tier,
                 step.Silver,
                 $"{step.Count} of each: Timber level {Levels(step.Timber)}, metal level {Levels(step.Metal)}",
                 step.Items.Count == 0 ? "-" : string.Join(", ", step.Items.Select(pair => $"{pair.Value} x {context.Name(pair.Key)}")),
                 step.AttributeLevel,
                 step.SecondaryAttributeLevel > 0 ? (object)step.SecondaryAttributeLevel : "-",
-                rules.RebuildTiers.Contains(step.Tier) ? "Any shipyard" : string.Join(", ", step.Cities),
+                !step.Half && rules.RebuildTiers.Contains(step.Tier) ? "Any shipyard" : string.Join(", ", step.Cities),
             }));
     }
+
+    private static string HalfShip(Context context, RebuildStep step)
+        => context.Ships.Ships.FirstOrDefault(s => s.Half && s.Tier == step.Tier && s.Kind == step.Kind) is { } ship ? SeaShipName(context, ship) : SeaKindName(step.Kind);
 
     /// <summary>Every mast and helm a shipwright fits (Data/ShipParts.cs), with what they are made of; both take the same.</summary>
     [GuideTable("sea-ship-parts")]

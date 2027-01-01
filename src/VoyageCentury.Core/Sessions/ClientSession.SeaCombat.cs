@@ -129,6 +129,8 @@ public sealed partial class ClientSession
         // The time spent in the scene being left is settled at its rate (port or sea) before the scene changes.
         if (InWorld) RecoverCrew();
         RememberPort();
+        _returnFireTold = _openFireTold = false;
+        _seaFightsBegun.Clear();
         _seaAutoFire = 0;
         _seaAutoFirePlayer = null;
         Sea.Forget(this);
@@ -155,6 +157,8 @@ public sealed partial class ClientSession
             // 1 = a ship that is this captain's enemy anyway (pirates, his bounty targets, traffic hostile to him), 0 = peaceful
             // traffic and nations at peace with him: the game's auto battle hunts only the first (coordinator 2026-12-27)
             ["Notoriety"] = HostileToMe(definition) ? 1 : 0,
+            // 1 = no automatic fire at her (peaceful, or a nation's ship that has not struck him), however hostile she is
+            [GunsHoldProperty] = HoldsFire(ship) ? 1 : 0,
             ["Dead"] = ship.Dead ? 1 : 0,
             ["RatioShipHP"] = ship.RatioHull,
             ["RatioSailHP"] = ship.RatioSail,
@@ -218,7 +222,7 @@ public sealed partial class ClientSession
             if (OnWorldDrifterClicked(ship)) return true;
             // Soldier96 rc6 SEA-01: sail after it first; the fight moves offshore once the ships are close (ClientSession.OceanPursuit)
             if (!mayAttack) return true;
-            if (SeaDistance(mx, mz, ship.X, ship.Z) <= Sea.Combat.OceanContactRadius) Sea.Engage(ship, this);
+            if (SeaDistance(mx, mz, ship.X, ship.Z) <= Sea.Combat.OceanContactRadius) Sea.Engage(ship, this, byHand: true);
             else if (OceanPursuitShip != objectId) PursueShip(ship);
             return true;
         }
@@ -259,7 +263,9 @@ public sealed partial class ClientSession
         SeaTarget = objectId;
         _seaAutoFire = objectId;
         _seaAutoFirePlayer = null;
-        _seaAutoSteer = true;
+        if (!ship.Dead && !ship.Gone) ChooseByHand(ship);
+        // the captain at the helm by key keeps it; the guns fire when they bear
+        _seaAutoSteer = !SteeringByHand;
         _seaSteeredAt = 0;
         // opening fire while pirates wait for their bribe answer joins battle with them (their box is resolved)
         Sea.OnCaptainEngages(this);
@@ -449,6 +455,7 @@ public sealed partial class ClientSession
         if (distance > Sea.CannonReach(cannon) * 1.2f) return;
 
         MarkAttacked();
+        MarkStruckBy(ship);
         int side = BroadsideSide(ship.Heading, x - shipX, z - shipZ);
         int balls = Math.Max(1, definition.Cannons);
         // Smoke (accident) and a smoke thrower's cloud spoil her gunners' aim (SeaWorld.Weapons.cs).
@@ -513,7 +520,12 @@ public sealed partial class ClientSession
                 return;
             }
             // As the original does with Force Attack / auto fire: turn the ship so that the armed side faces the target.
-            BringBatteryToBear(1 - side, x, z, targetX, targetZ);
+            // Not while the captain steers himself: this took the helm from him at every turn of the combat clock.
+            if (!SteerBatteryToBear(1 - side, x, z, targetX, targetZ))
+            {
+                SeaNotice($"The target is outside the firing arc of your {(side == 0 ? "starboard" : "port")} battery.");
+                return;
+            }
             SeaNotice($"Your {(side == 0 ? "port" : "starboard")} battery is empty: turning to bring the {(side == 0 ? "starboard" : "port")} guns to bear.");
             return;
         }
@@ -567,6 +579,7 @@ public sealed partial class ClientSession
         ToOthers(SeaPackets.Broadside(ObjectId, definition.Id, side, ammunition.ShellType, balls,
             targetX, targetZ, scatter, cannon.BallSpeed, seed), $"({Name} fires a broadside)");
         Send(SeaPackets.CannonReload(side, reload), "(reload)");
+        TellFirstBroadside(ship);
         Sea.Provoke(ship, this);
         Log.Debug(Tag, $"{Name} fires {balls} x {ammunitionName} at {definition.Name}: {hits} hit(s), hull {damage.Hull}, sail {damage.Sail}, sailors {damage.Sailors}");
 

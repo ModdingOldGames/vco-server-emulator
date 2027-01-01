@@ -304,6 +304,7 @@ Legend. C#: **impl** = registered handler; **stub** = handler only sends a "not 
 | `3DCS` | (any) | **[RE]** Sent by DSceneMan when the object named by the last `3DCO` leaves the scene ("combat target gone") | impl (`StopAutoAttack`) **[0x10-only]** | handled (no-op) |
 | `Stop` / `StopMove` | — | Cancel interaction and stop | absent | handled (not in commands.json, so 0x10-only) |
 | `AdjShipSpeed` | `<fraction>` (float) | Set sail/ship speed fraction | impl | handled |
+| `Helm` | `-1`, `0` or `1` | Ours, not in 0.70: the held helm (arrow keys at sea), port / amidships / starboard; repeated while the key is down | impl | handled |
 | `AutoDrive` | `[1\|0]` | 1 sets sail: the ship goes on along her bow until 0 casts anchor or land lies ahead (`AutoDrive` property) | impl **[0x10-only]** | handled |
 | `GoHome` | — | Return to start scene (unless scene locked) | impl **[0x10-only]** | handled |
 | `DoAction` | `<actionName>` | Play emote/action by name (window/Action.ini names: `wave_1`, `salute`, ...) | impl: name -> ActGroup.ini [0] animation (`wave_1` -> `wave0_1`) -> code -> [prior] index, broadcast as 0x11 | handled |

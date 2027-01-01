@@ -128,10 +128,12 @@ public sealed partial class SeaWorld
 
     /// <summary>The fight with a world-map ship moves offshore: the captain is taken to the nearest port's offshore scene and a
     /// copy of the ship comes for him there; the ship leaves the map meanwhile.</summary>
-    public bool Engage(SeaNpcState ship, ClientSession captain)
+    public bool Engage(SeaNpcState ship, ClientSession captain, bool byHand = false)
     {
-        captain = captain.EscortCaptain ?? captain;
         SeaNpcDefinition definition = ship.Definition;
+        // he ordered the attack or was sailing after her by his own order when she closed in
+        byHand |= captain.OceanPursuitShip == definition.Id;
+        captain = captain.EscortCaptain ?? captain;
         if (ship.Dead || ship.Gone || ship.Engaged || !captain.OnOcean || captain.SeaSunk || !MaySee(captain, definition)) return false;
         string? place = captain.EnterSeaBattle();
         if (place == null) return false;
@@ -174,6 +176,7 @@ public sealed partial class SeaWorld
         fighter.Mode = SeaNpcMode.Chase;
         fighter.AggroUntil = Now + Data.Rules.AggroSeconds * 1000L;
         fighter.NextShotAt = Now + 2500;
+        if (byHand) captain.ChooseByHand(fighter);
         captain.SeaEvent(copy.Id, "Engaged", captain.Scene, place, definition.Level, definition.Name);
         captain.TellToBoard(copy);
         captain.MarkAttacked();

@@ -410,7 +410,9 @@ public sealed partial class ClientSession
         TreasureRules rules = Treasures.Rules;
         if (rules.PieceItems.Count == 0 || percent <= 0 || Random.Shared.NextDouble() * 100 >= percent) return;
         string piece = rules.PieceItems[Random.Shared.Next(rules.PieceItems.Count)];
-        if (!HasRoomFor(piece) || !ReceiveIntoBag(piece, Context.Data.PhotoOf(piece), 1, note))
+        bool taken = HasRoomFor(piece) && ReceiveIntoBag(piece, Context.Data.PhotoOf(piece), 1, note);
+        ShowSeaSpoils(0, 0, [(piece, Context.Data.PhotoOf(piece), 1, !taken)]);
+        if (!taken)
         {
             SystemMessage("Your bag is full: the spoils are lost.", SystemMessageKind.Prompt);
             return;

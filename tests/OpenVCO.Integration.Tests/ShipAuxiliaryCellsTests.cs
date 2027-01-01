@@ -16,7 +16,7 @@ namespace OpenVCO.Integration.Tests;
 public sealed class ShipAuxiliaryCellsTests
 {
     private static readonly TimeSpan Wait = TimeSpan.FromSeconds(10);
-    private const string Net = "IDName00003395", BetterNet = "IDName00003396", Hook = "IDName00003584", Thrower = "IDName00003604", Mines = "IDName00004807";
+    private const string Net = "IDName00003395", BetterNet = "IDName00003396", Hook = "IDName00003584", Thrower = "IDName00003604", Mermaid = "DJ006717", Mines = "IDName00004807";
     private const string Telescope = "IDName00004798", Pilot = "IDName00004799", Compass = ExpeditionRules.Compass;
     private readonly ServerFixture _fixture;
 
@@ -45,14 +45,13 @@ public sealed class ShipAuxiliaryCellsTests
         => Assert.True(await client.PumpUntilAsync(() => Shown(client, 7) == seven && Shown(client, 8) == eight && Shown(client, 9) == nine, Wait),
             $"cells 7-9 show {Shown(client, 7)}, {Shown(client, 8)}, {Shown(client, 9)}");
 
-    /// <summary>A save from before: thrower, net and mines each in the cell they always had.</summary>
+    /// <summary>Mermaid, net and mines each in the cell they always had.</summary>
     private void Load(string account) => On(account, s =>
     {
         s.EnsureShipState();
         s.Character.AuxiliaryCells = null;
         s.Character.ShipHook = Hook;
-        s.Character.ShipThrower = Thrower;
-        s.Character.ShipThrowerWear = 3;
+        s.Character.ShipMermaid = new ItemStack { Name = Mermaid, Amount = 1 };
         s.Character.ShipNet = new ItemStack { Name = Net, Amount = 1, Wear = 7 };
         s.Character.ShipMine = new ItemStack { Name = Mines, Amount = 5 };
         return 0;
@@ -68,18 +67,18 @@ public sealed class ShipAuxiliaryCellsTests
         (client, List<string> heard) = await JoinAsync(account);
         using (client)
         {
-            await Shows(client, Thrower, Net, Mines);
+            await Shows(client, Mermaid, Net, Mines);
             Assert.Equal(Hook, Shown(client, 6));
 
             // two full cells change places; wear and number stay with their article
             client.Command($"FitShipCell 10 9 7 {Mines}");
-            await Shows(client, Mines, Net, Thrower);
+            await Shows(client, Mines, Net, Mermaid);
             On(account, s =>
             {
-                Assert.Equal((3, 7, 5), (s.Character.ShipThrowerWear, s.Character.ShipNet!.Wear, s.Character.ShipMine!.Amount));
+                Assert.Equal((Mermaid, 7, 5), (s.Character.ShipMermaid!.Name, s.Character.ShipNet!.Wear, s.Character.ShipMine!.Amount));
                 Assert.Equal(new[] { 9, 8, 7 }, s.Character.AuxiliaryCells);
                 Assert.True(s.SellToShop(ClientSession.YardPartsView, SeaPackets.ShipEquipmentView, 9, 1) || true);
-                Assert.Equal(5, s.Character.ShipMine.Amount); // cell 9 is the thrower's now: no mine is sold from it
+                Assert.Equal(5, s.Character.ShipMine.Amount); // cell 9 is the mermaid's now: no mine is sold from it
                 return 0;
             });
 
@@ -88,30 +87,30 @@ public sealed class ShipAuxiliaryCellsTests
             client.Command($"FitShipCell 10 6 7 {Hook}");
             client.Command($"FitShipCell 10 7 6 {Mines}");
             await client.PumpUntilAsync(() => false, TimeSpan.FromMilliseconds(400));
-            await Shows(client, Mines, Net, Thrower);
+            await Shows(client, Mines, Net, Mermaid);
             Assert.Equal(Hook, Shown(client, 6));
 
             // a right-click takes off what is really there
             client.UseItem(SeaPackets.ShipEquipmentView, 8);
-            await Shows(client, Mines, "", Thrower);
+            await Shows(client, Mines, "", Mermaid);
             Assert.Null(On(account, s => s.Character.ShipNet));
 
-            // another net dropped on the thrower's cell goes there; the thrower takes the free one
+            // another net dropped on the mermaid's cell goes there; she takes the free one
             int slot = On(account, s => { s.Bags[ViewId.BagEquip][30] = new ItemStack { Name = BetterNet, Amount = 1 }; return 30; });
             client.Command($"FitShipCell {ViewId.BagEquip} {slot} 9 {BetterNet}");
-            await Shows(client, Mines, Thrower, BetterNet);
+            await Shows(client, Mines, Mermaid, BetterNet);
         }
         // and the places survive a logout
         await Task.Delay(500);
         (client, heard) = await JoinAsync(account);
         using (client)
         {
-            await Shows(client, Mines, Thrower, BetterNet);
+            await Shows(client, Mines, Mermaid, BetterNet);
             On(account, s => { s.Character.AuxiliaryCells = [7, 7, 9]; return 0; });
         }
         await Task.Delay(500);
         (client, heard) = await JoinAsync(account);
-        using (client) await Shows(client, Thrower, BetterNet, Mines); // nonsense in a save: the first cells
+        using (client) await Shows(client, Mermaid, BetterNet, Mines); // nonsense in a save: the first cells
         Assert.NotNull(heard);
     }
 
@@ -128,7 +127,7 @@ public sealed class ShipAuxiliaryCellsTests
             Assert.True(await client.PumpUntilAsync(() => { lock (heard) return heard.Any(t => t.Contains("Grappling")); }, Wait));
             On(account, s =>
             {
-                Assert.Equal("", s.Character.ShipThrower);
+                Assert.Equal("", s.Character.ShipHook);
                 Assert.Null(s.Character.AuxiliaryCells);
                 Assert.Equal(Thrower, s.Bags[ViewId.BagEquip][30].Name);
                 return 0;

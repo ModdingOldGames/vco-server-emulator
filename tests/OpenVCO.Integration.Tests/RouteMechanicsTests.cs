@@ -365,7 +365,7 @@ public sealed class RouteMechanicsTests
     /// thrower only / both, counted in Grappling uses over a three-minute duel.
     /// </summary>
     [Client070InstallFact]
-    public async Task A_hook_and_a_thrower_fitted_together_share_the_grappling_cooldown_at_sea()
+    public async Task A_thrower_takes_the_grappling_hooks_cell_and_its_cooldown_at_sea()
     {
         (GameClient client, ClientSession s, List<string> log) = await JoinAsync("routeboth");
         using GameClient _ = client;
@@ -378,18 +378,17 @@ public sealed class RouteMechanicsTests
             {
                 Learn(s, "US_HOOK", 10);
                 Spirit(s);
-                s.Character.ShipHook = "IDName00003584"; // grappling hook, level 1
-                s.Character.ShipThrower = fire.Key;
+                s.Character.ShipHook = fire.Key;
                 s.SeaTarget = pirate.Definition.Id;
                 return s.Character.UniqueSkills.FindIndex(e => e.Key == "US_HOOK");
             });
-            Assert.True(OnServer(() => s.GrapplingHookFitted && s.FittedThrower == fire), "hook and thrower are not both fitted");
+            Assert.True(OnServer(() => !s.GrapplingHookFitted && s.FittedThrower == fire), "no thrower is fitted");
 
             // Throw: the fire is on the pirate, and the Grappling stunt is now waiting
             OnServer(() => { s.UseShipThrower(); });
             Assert.True(OnServer(() => pirate.Accidents.ContainsKey(SeaAccident.Fire)), "the thrower did not throw: " + string.Join(" | ", log.TakeLast(4)));
             OnServer(() => { s.UseUniqueSkill(row); });
-            Assert.True(await client.PumpUntilAsync(() => Heard(log, "ready again in"), Wait), "the hook could board in the thrower's cooldown");
+            Assert.True(await client.PumpUntilAsync(() => Heard(log, "ready again in"), Wait), "the Grappling stunt threw again in the cooldown");
             // and the other way round: Throw waits as well
             lock (log) log.Clear();
             OnServer(() => { s.UseShipThrower(); });
@@ -406,8 +405,6 @@ public sealed class RouteMechanicsTests
             _output.WriteLine($"SHIP-14 duel of {Duel} s, Grappling cooldown {hook.CooldownSeconds} s, {hook.SpCost} SP a use, {fire.Key} level {fire.Level}: {burn} hull a throw");
             _output.WriteLine(Line("hook only", uses, 0));
             _output.WriteLine(Line("thrower only", 0, uses));
-            _output.WriteLine(Line("both, burn first and board last", 1, uses - 1));
-            _output.WriteLine(Line("both without the shared cooldown (not built)", uses, uses));
             Assert.True(uses > 1);
         }
         finally

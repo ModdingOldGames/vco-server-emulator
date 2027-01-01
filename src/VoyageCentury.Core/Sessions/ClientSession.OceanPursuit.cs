@@ -110,7 +110,7 @@ public sealed partial class ClientSession
         if (distance <= Sea.Combat.OceanContactRadius)
         {
             StopOceanPursuit();
-            if (ship != null) Sea.Engage(ship, this);
+            if (ship != null) Sea.Engage(ship, this, byHand: true);
             else EngagePlayerOffshore(player!);
             return;
         }

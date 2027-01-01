@@ -222,9 +222,10 @@ public sealed class StormSceneTests
             int slot = OnServer(() => session.Items.First(i => i.Value.Name == "DJ006717").Key);
             async Task Click()
             {
-                bool up = OnServer(() => session.Character.SeaMermaidUp);
-                client.UseItem(ViewId.BagItems, slot);
-                Assert.True(await client.PumpUntilAsync(() => OnServer(() => session.Character.SeaMermaidUp) != up, Wait), "a click does nothing");
+                bool up = OnServer(() => session.MermaidGuards);
+                if (up) client.UseItem(VoyageCentury.Core.Protocol.Packets.SeaPackets.ShipEquipmentView, OnServer(() => session.CellOf(ClientSession.MermaidSlot)));
+                else client.UseItem(ViewId.BagItems, slot);
+                Assert.True(await client.PumpUntilAsync(() => OnServer(() => session.MermaidGuards) != up, Wait), "a click does nothing");
             }
             if (before) await Click();
             Assert.True(OnServer(() => Sea.CatchInStorm(session)));

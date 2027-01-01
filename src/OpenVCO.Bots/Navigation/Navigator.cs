@@ -128,11 +128,15 @@ namespace OpenVCO.Bots.Navigation
             Plan(useGrid: true);
         }
 
+        /// <summary>While set, <see cref="Stop"/> gives up the goal without stopping the ship: the player has taken the helm of a
+        /// ship under way and she keeps her way.</summary>
+        public static bool KeepWay { get; set; }
+
         public void Stop()
         {
             // at sea the server sails a chain of short chords: between two of them the ship may look at rest for a moment,
             // so a stop is always sent there
-            if (_see.IsMoving || !_see.OnLand) _client.Stop();
+            if (!KeepWay && (_see.IsMoving || !_see.OnLand)) _client.Stop();
             _hasGoal = false;
             _travelling = false;
             Status = NavStatus.Idle;

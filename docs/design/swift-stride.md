@@ -45,7 +45,7 @@ Pets are handled on branch animal-motion: a following pet runs at least 1.15 tim
   - Ctrl+D;
   - a right-click on its status icon, which switches it off.
 - The client switches at once on the press and sends "SwiftStride 1|0". The server's script feed "SwiftStride 1|0" confirms or takes it back.
-- Status icon first in the own buff row, with the tooltip line "Right-click: switch off". The icon is a render of our own Gun Captain's boot (OpenVCO-CompanyModels 3490067, CC-BY-SA-4.0), painted over in Art/SwiftStride/stride_icon4.py.
+- Status icon first in the own buff row, with the tooltip line "Right-click: switch off". The icon is our own, modelled and painted by Art/AlchemyIcons (model.py, paint.py) at 32 pixels like the original's; the first one, of 64 pixels, looked too smooth beside them (owner, 2027-01-01).
 - View effect, under the interface:
   - switching on gives a short kick: in 0.1 s the screen corners are 45 % darker and the view 7 degrees wider, held to 0.35 s;
   - it settles in 0.6 s to what stays while it is on: corners 22 % darker, 3 degrees wider;

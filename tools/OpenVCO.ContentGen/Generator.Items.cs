@@ -24,7 +24,7 @@ public sealed partial class Generator
         return n;
     }
 
-    private bool HandHasGoods(string key) => _handGoods.TryGetProperty(key, out _);
+    private bool HandHasGoods(string key) => _handGoods.TryGetProperty(key, out _) && !Curated.PricedByHandOnly.Contains(key);
     private bool HandHasProps(string key) => _handProps.TryGetProperty(key, out _);
 
     private void BuildItems()

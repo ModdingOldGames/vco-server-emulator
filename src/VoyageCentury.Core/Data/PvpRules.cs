@@ -199,9 +199,10 @@ public sealed class PvpRules
     public bool OpenFor(int scene)
         => scene / 1000 == 1000 || (!SafeSuffixes.Contains(scene % 1000) && !SafeGroups.Contains(scene / 1000) && scene != PrisonScene);
 
-    /// <summary>Guarded scenes: cities and docks whose guards arrest notorious captains (not the pirate havens).</summary>
+    /// <summary>Guarded scenes: cities and docks whose guards arrest notorious captains (not the pirate havens, and not the high seas:
+    /// 1000001 ends like a city, so until 2027-01-01 a marked captain was arrested on the open sea).</summary>
     public bool Guarded(int scene, bool pirate)
-        => scene % 1000 is 1 or 2 or 11 or 12 && !SafeGroups.Contains(scene / 1000) && !(pirate && PirateHavenGroups.Contains(scene / 1000));
+        => scene / 1000 != 1000 && (scene % 1000) is 1 or 2 or 11 or 12 && !SafeGroups.Contains(scene / 1000) && !(pirate && PirateHavenGroups.Contains(scene / 1000));
 
     public static int PrisonMinutes(PvpRules rules, int murders)
     {

@@ -43,6 +43,26 @@ public sealed class CharacterModelTests
         Assert.InRange(worn, 400, 600);
     }
 
+    [Theory]
+    [InlineData(200, 180)]
+    [InlineData(1000, 900)]
+    [InlineData(204, 184)]
+    public void Balanced_roster_includes_every_female_pack_and_original(int size, int women)
+    {
+        var settings = new CharacterModelSettings { Bots = Enumerable.Range(1, 43).Select(i => "model" + i).ToList() };
+        var creation = new CreationData { Roles = [new() { Sex = 0 }, new() { Sex = 1 }] };
+        Assert.Null(CharacterModels.BalancedLook(settings, creation, 0, 0));
+        settings.BalancedFemalePercent = 90;
+        settings.Bots.AddRange(["model1", "../invalid"]);
+        var roster = Enumerable.Range(0, size).Select(i => CharacterModels.BalancedLook(settings, creation, i, 0)!.Value).ToArray();
+        Assert.Equal(women, roster.Count(b => b.Role.Sex == 1));
+        Assert.All(roster.Where(b => b.Role.Sex == 0), b => Assert.Empty(b.Model));
+        var counts = roster.Where(b => b.Role.Sex == 1).GroupBy(b => b.Model).ToDictionary(g => g.Key, g => g.Count());
+        Assert.Equal(44, counts.Count);
+        Assert.Contains("", counts.Keys);
+        Assert.All(counts.Values, n => Assert.InRange(n, women / 44, (women + 43) / 44));
+    }
+
     [ClientInstallFact]
     public async Task Charmodel_sets_the_public_property_and_original_clears_it()
     {

@@ -359,7 +359,8 @@ namespace OpenVCO.Bots.Knowledge
         {
             // the suburbs have guards too, but only at their gates: GuardedGate
             int group = scene / 1000;
-            if (group == 1900 || group == 1999 || (pirate && group == 1521)) return false;
+            // nor the high seas (1000001 only ends like a city)
+            if (group == 1000 || group == 1900 || group == 1999 || (pirate && group == 1521)) return false;
             int suffix = scene % 1000;
             return suffix == 1 || suffix == 2 || suffix == 11 || suffix == 12;
         }

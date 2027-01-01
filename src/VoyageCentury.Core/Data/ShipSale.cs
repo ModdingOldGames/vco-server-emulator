@@ -21,6 +21,7 @@ public static class ShipSale
         if (owned.Company.Length > 0) return owned.SilverPaid;
         long spent = owned.GiftTier < 0 ? yard.Ships.Where(ship => ship.Tier == 0 && ship.Sold).Select(ship => ship.Price).DefaultIfEmpty(0).Min() : 0;
         for (int step = Math.Max(0, owned.GiftTier) + 1; step <= tier; step++) spent += yard.FindRebuild(step)?.Silver ?? 0;
+        if (yard.Find(owned.Model) is { Half: true } half && owned.GiftTier < half.Tier) spent += yard.FindRebuild(half)?.Silver ?? 0;
         return spent;
     }
 

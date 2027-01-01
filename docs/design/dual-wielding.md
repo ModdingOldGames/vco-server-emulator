@@ -415,6 +415,10 @@ target within one frame of the clip (15 to 17 m/s at the hand); that is how 0.70
 
 - **Guard** (`PairGuard`): three holds that change by themselves every 5 to 9 seconds, never the same twice running, with breathing and a slow shift
   of weight. The elbow hangs down and a little out, the forearm and the cutting edge face the enemy. A stance with one shoulder far back is squared up from the waist.
+  A pistol is upright beside the face in all three, in either hand and beside any partner **[owner, 2027-01-01]**; only in a fight the left one goes level while the other hand strikes.
+- **One pistol** (`PistolUp`), no second weapon: outside a fight he stands with it upright beside the face in both hands **[owner, 2027-01-01]**. 0.70 does not: its
+  `standing5` lets the pistol hang, in both movement sets, and every version up to 0.4.0 showed that. The arms are 0.70's own, from the fighting stance `attacking5` of the
+  newer set (`animation_new`), read from the player's files and laid over the standing clip; without these files the pistol hangs as before. Walking, running and the shot are 0.70's.
 - **Both weapons at once** (`JointStrike`): three strikes by turns. Weight goes back, then forward and down; pelvis, chest and weapon follow one another;
   the second hand lands a few frames after the first. With two blades the front foot takes one step of 22 cm and goes back. Only the picture steps, the figure's place is the server's.
 - **By turns** (`OtherSide`): the left hand strikes with a body movement taken from a 0.70 clip. The arm that does not strike stays in the guard.

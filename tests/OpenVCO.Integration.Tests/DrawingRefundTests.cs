@@ -89,7 +89,7 @@ public sealed class DrawingRefundTests(ServerFixture fixture, ITestOutputHelper 
         var account = new AccountRecord();
         OwnedFullPriceTests.Fill(account, 1, Battle);
         CharacterRecord filled = Assert.Single(account.Characters);
-        filled.ShipNet = filled.ShipFigurehead = filled.ShipArmour = filled.ShipMine = null; // a ship's fittings, no place for paper
+        filled.ShipNet = filled.ShipFigurehead = filled.ShipArmour = filled.ShipMine = filled.ShipMermaid = null; // a ship's fittings, no place for paper
         // a pet's own bag, with the pet at home, in the warehouse and in a parcel
         ItemStack Holder() => new() { Name = Whistle, Pet = new PetRecord { Bag = new() { [1] = Of(Battle, 2) } } };
         filled.PetRoster = [Holder()]; // the roster holds whistles only

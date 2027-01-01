@@ -44,7 +44,7 @@ public sealed partial class ClientSession
     public const int LayMineSlot = 9;
 
     /// <summary>
-    /// "Throw" (SHIP-14, OpenVCO addition): the thrower of cell 7 (ClientSession.UseShipThrower); the client sends the word as
+    /// "Throw" (SHIP-14, OpenVCO addition): the thrower of cell 6 (ClientSession.UseShipThrower); the client sends the word as
     /// a command, as Lay mine sends SetupTorpedo. Sea bar only; offered once when a thrower is first fitted.
     /// </summary>
     public const string ThrowerFunction = "ShipThrower";
@@ -150,7 +150,7 @@ public sealed partial class ClientSession
         {
             c.SeaShortcuts ??= [];
             // SHIP-14: a thrower fitted (or moved to cell 7) before the bar knew Throw gets it once
-            if (c.ShipThrower.Length > 0 || SeaWeapons.Thrower(c.ShipHook) != null) OfferThrowerShortcut();
+            if (SeaWeapons.Thrower(c.ShipThrower) != null || SeaWeapons.Thrower(c.ShipHook) != null) OfferThrowerShortcut();
             if (c.HotbarVersion < HotbarLayoutVersion)
             {
                 // an existing character: Lay mine goes on the sea bar now if a mine is loaded, else when one is fitted

@@ -38,19 +38,22 @@ public sealed partial class CodexBook
 
     private ShipLoot RankCloth(string label, int rank) => new(label, rank, [SeaSpoils.ClothOf(rank)], _sea.MaterialPercent, 1, SeaSpoils.ClothMax);
 
-    private IEnumerable<ShipLoot> RankFinds(string label, int rank)
-        => SeaSpoils.FindsOf(_sea, rank).Select(f => new ShipLoot(label, rank, f.Items, f.ChancePercent, f.Min, f.Max));
+    private IEnumerable<ShipLoot> RankFinds(string label, int rank, string kind)
+        => SeaSpoils.FindsOf(_sea, rank, kind).Select(f => new ShipLoot(label, rank, f.Items, f.ChancePercent, f.Min, f.Max));
 
     /// <summary>What every raiding or armed pirate of a rank can give, whatever its name.</summary>
     private IEnumerable<ShipLoot> RankLoot(int rank)
     {
         string label = $"{_sea.RankOf(rank).Name} Raiding or Armed Ship";
-        return SeaDrawings(label, "", rank, byRank: true).Prepend(RankCloth(label, rank)).Concat(RankFinds(label, rank));
+        var both = SeaDrawings(label, "", rank, byRank: true).Prepend(RankCloth(label, rank)).Concat(RankFinds(label, rank, "Armed"));
+        // what only the raiders have
+        return SeaSpoils.ProvisionsOf(_sea, rank) is { } p
+            ? both.Append(new ShipLoot($"{_sea.RankOf(rank).Name} Raiding Ship", rank, p.Items, p.ChancePercent, p.Min, p.Max)) : both;
     }
 
     /// <summary>All a named pirate can give: its own table, its cloth and the drawings of its name and rank.</summary>
-    private IEnumerable<ShipLoot> AllOf(string ship, int rank, string table)
-        => NamedLoot(ship, rank, table).Concat(SeaDrawings(ship, ship, rank, byRank: true)).Append(RankCloth(ship, rank)).Concat(RankFinds(ship, rank));
+    private IEnumerable<ShipLoot> AllOf(string ship, int rank, string table, string kind)
+        => NamedLoot(ship, rank, table).Concat(SeaDrawings(ship, ship, rank, byRank: true)).Append(RankCloth(ship, rank)).Concat(RankFinds(ship, rank, kind));
 
     /// <summary>The named pirates that sail this world: battlefield flagships, instance ships, lured pirates and sea bosses.</summary>
     private IEnumerable<(string Name, int Rank, string Loot)> NamedPirates()
@@ -173,7 +176,7 @@ public sealed partial class CodexBook
     private void BattlefieldLoot(SeaBattlefield field, List<CodexBlock> b)
     {
         var ranks = field.Entrances.SelectMany(e => new[] { e.Rank, _sea.BattlefieldRules.OuterShips > 0 ? Math.Max(1, e.Rank - 1) : e.Rank }).Distinct().Order();
-        IEnumerable<ShipLoot> flagship = field.Flagship is { } flag ? AllOf(Name(flag.Name), flag.Rank, flag.Loot) : [];
+        IEnumerable<ShipLoot> flagship = field.Flagship is { } flag ? AllOf(Name(flag.Name), flag.Rank, flag.Loot, flag.Kind) : [];
         PirateLoot(b, flagship.Concat(ranks.SelectMany(RankLoot)));
     }
 
@@ -183,8 +186,8 @@ public sealed partial class CodexBook
         foreach (SeaInstance instance in _sea.Instances.Where(i => i.Scene == scene))
         {
             var ranks = instance.Fleets.Where(f => f.Name.Length == 0).Select(f => f.Rank).Distinct().Order();
-            IEnumerable<ShipLoot> boss = instance.Boss is { } lord ? AllOf(lord.Name, lord.Rank, lord.Loot) : [];
-            PirateLoot(b, boss.Concat(instance.Fleets.Where(f => f.Name.Length > 0).SelectMany(f => AllOf(f.Name, f.Rank, f.Loot))).Concat(ranks.SelectMany(RankLoot)));
+            IEnumerable<ShipLoot> boss = instance.Boss is { } lord ? AllOf(lord.Name, lord.Rank, lord.Loot, lord.Kind) : [];
+            PirateLoot(b, boss.Concat(instance.Fleets.Where(f => f.Name.Length > 0).SelectMany(f => AllOf(f.Name, f.Rank, f.Loot, f.Kind))).Concat(ranks.SelectMany(RankLoot)));
         }
     }
 }

@@ -31,6 +31,8 @@ namespace OpenVCO.Bots.Navigation
         public float? DockZ { get; set; }
         /// <summary>Name of the NPC the voyage stops beside ("Docker").</summary>
         public string DockerName { get; set; } = "";
+        /// <summary>No port but a point of a chart (<see cref="SeaChart.PointAt"/>): the voyage ends there at sea.</summary>
+        public bool IsPoint { get; set; }
 
         public override string ToString() => $"{Name} ({Region}, berth {DockScene})";
     }
@@ -145,7 +147,9 @@ namespace OpenVCO.Bots.Navigation
                 AtlasLink? link = step.Link;
                 if (link == null)
                 {
-                    if (port.DockX != null && port.DockZ != null) other += Distance(px, pz, port.DockX.Value, port.DockZ.Value);
+                    float last = port.DockX != null && port.DockZ != null ? Distance(px, pz, port.DockX.Value, port.DockZ.Value) : 0f;
+                    if (atlas.KindOf(step.Scene) == SceneKind.Ocean) oceanPart += last;
+                    else other += last;
                     break;
                 }
                 float leg = Distance(px, pz, link.X, link.Z);
@@ -382,7 +386,7 @@ namespace OpenVCO.Bots.Navigation
             {
                 State = VoyageState.Arrived;
                 StopKind = VoyageStop.None;
-                Reason = $"Arrived in {Destination.Name}";
+                Reason = Destination.IsPoint ? $"Arrived at {Destination.Name}" : $"Arrived in {Destination.Name}";
                 _log(Reason);
                 Changed?.Invoke(this);
                 return;

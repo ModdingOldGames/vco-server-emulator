@@ -185,8 +185,8 @@ data/game/research-070/almanac-109/jewellery.csv) confirms the vouchers and Sea 
   Bots, NPCs, town crowd and sailors never get the article and stay dressed (BotClothesTests). Known limit: a save opened
   by an older server loses the article (that server does not know it) but the character is drawn dressed there.
 
-- **Auxiliary cells of the ship window: built (thrower beside the hook SHIP-14, 2026-12-25; three equal cells 2026-12-27).**
-  Grappling hook in cell 6; thrower, fishing net and mines, one of each, in any of cells 7-9 (ClientSession.AuxiliaryCells;
+- **Auxiliary cells of the ship window: built (three equal cells 2026-12-27; thrower back in the hook's cell and the Sea Mermaid aboard 2027-01-01).**
+  Grappling hook or thrower in cell 6; Sea Mermaid, fishing net and mines, one of each, in any of cells 7-9 (ClientSession.AuxiliaryCells;
   0.70 Suspend.ini gives the three cells one hover text). 0.70's text names grappling for these cells too: a second grappling
   hook fitted at once is not built, it would be a gain in boarding [owner's decision].
 
@@ -457,3 +457,14 @@ With 1 minute to find a ship it is about 2.5 times as much, with 10 minutes abou
 
   *To check when it is built:* how many hold two, by level; the bots' levelling against today; that captains near a strong player don't walk about with a weak practice weapon (not looked at yet).
 - **A bot beside you answers a hello in the public chat (open, 2026-12-31).** Today a bot answers with his own talkativeness, 20 to 90 %, and at most one within 15 m does. So a hello to somebody standing right beside the captain can stay without an answer. Wish: the bot right beside him answers nearly always. A private hello is always answered already.
+- **Party pace in dungeons: look again after players' reports (coordinator, 2027-01-01).** The Crete Maze's third floor stays as it is in 0.4.0: monster numbers stay close to the BBO scans,
+  experience is not lowered, and a lone captain gains nothing there (simulated: -1 % against 0.3.2).
+  - **Measured** (one pair of runs, 20 minutes each, captain of 53 with a Guard and a Medic grown as the crowd is; today's rules in both, only the monsters differ), today's 70 monsters
+    against 0.3.2's 34: 85 against 62 kills (+37 %), the captain's raw sword experience 1,145,524 against 635,695 (+80 %), raw profession experience 393,671 against 264,115 (+49 %).
+  - **Why:** he fights 916 s instead of 489 and walks 285 s instead of 712. Experience per second of fighting is about the same (1,250 and 1,300).
+  - **Limits:** in the old half he walked two whole minutes without a fight (without them about +62 %). Plain blows only, no potions, nearest monster as the crow flies.
+  - **Part of it may be chance:** with the same walking in both halves the corrected formula gives +45 to +67 % experience (calculated, and fitted to these same two runs: no independent check).
+  - **Where to look first:** the Skeletal Knights, about 61 % of the gain (8 killed against 1; 14 on the floor today and in the BBO scans, 1 in 0.3.2). They pay about as much per health
+    point as the others, but one Knight is a long fight without walking.
+  - **Formula for parties:** no long rests and no 8 s pause after a kill (neither run had them); its profession experience for parties is too low and not to be used.
+  - **Again:** `Twenty_minutes_on_the_third_floor_with_two_companions` on branch `party-pace-1231` (bd82b4279, not merged).

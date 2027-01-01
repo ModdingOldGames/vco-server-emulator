@@ -74,7 +74,7 @@ public sealed class RebuildListTests(ServerFixture fixture, ITestOutputHelper ou
             s.EnsureFleet();
             s.Character.WorkRoute = route;
             s.ActiveShip.Company = "";
-            s.ActiveShip.Model = Yard.Ships.First(ship => ship.Tier == tier && !ship.NpcOnly && ship.Profession == 0).Model;
+            s.ActiveShip.Model = Yard.Ships.First(ship => ship.Tier == tier && !ship.Half && !ship.NpcOnly && ship.Profession == 0).Model;
             s.SendFleetShip();
             s.OpenRebuild(0);
             return 0;

@@ -165,7 +165,7 @@ whenever it is loaded and an enemy is in its arc and range. It fires at:
 - then ships that are hunting you;
 - then the nearest enemy.
 
-Auto fire never shoots at peaceful traffic, drifters or other captains' encounters.
+Auto fire never starts a fight with a merchant or a nation's ships, not even when that nation is your enemy. It returns their fire once they have attacked you, and it goes on firing at a ship you attacked yourself. Drifters and other captains' encounters are left alone.
 
 ## Hitting and damage
 
@@ -206,7 +206,7 @@ battlefields, open-sea battles), not on the world map.
 - a ram fitted to the ship;
 - the Ramming level at least the ram's level.
 
-The target must be within 500 units. Your ship steers for it at her usual speed for up to 60 s. She turns no faster than usual, so point the bow at the enemy first. After 3 s a click on the sea breaks the charge off.
+The target must be within 500 units. Your ship steers for it at her usual speed for up to 60 s. She turns no faster than usual, so point the bow at the enemy first. After 3 s a click on the sea breaks the charge off; a press of Left or Right does so at once.
 - Damage = your speed x your ship's largest hull / 75, a little more with a better ram, and 10% more for every Ramming level after the first. At most 13.3 of speed count, so a big ship hits hardest. One ram never takes more than half of a captain's whole hull.
 - Only the hull is hurt: no sails, no sailors.
 - Your own ship takes no harm.
@@ -262,8 +262,7 @@ Grappling another player's ship is still settled at once, in up to 5 boarding ro
 Battle level + 10 x Grappling level on each side.
 - Each boarding wears the hook by 65.
 
-Rams and hooks are fitted in port and need Sea Battle at least their level. Throwers can also go in the hook slot:
-the Greek Fire Thrower, Smoke Thrower, Mechanical Hook and Tracer Thrower. They throw their load instead of grappling.
+Rams, hooks and throwers are fitted in port. A ram needs the Ramming stunt at its own level, a hook or thrower the Grappling stunt. The hook slot holds **a grappling hook or a thrower**, never both: the Greek Fire Thrower, Smoke Thrower, Mechanical Hook or Tracer Thrower. A thrower throws its load instead of grappling, so without a hook you cannot board.
 
 Two Ship-building stunts repair your ship during a fight:
 - **Battle Repairing:** offshore only, 300 s cooldown. It mends 0.5% x level of hull and sails every 2 s for 20 s.
@@ -386,6 +385,10 @@ Sea instances (pirate waters with fleets, elites and a boss) are covered in [[gu
 The guards of a nation you made an enemy of arrest you in its ports. See [[guide:pvp|PvP]] and
 [[guide:reputation|Reputation]].
 
+If she attacks you first, you may defend yourself and even sink her at no cost: no lost amity, no notoriety, no
+prison. Her first volley, ram or boarding counts, even if it misses. If you began the fight, or fired first on another
+ship of her nation in the same battle, you pay the full cost.
+
 There are **no sea monsters** in the game yet. Strong pirates (rank 6 and up) sometimes hit you with Billow or Cyclone
 attacks: for a minute your hull or sails lose 100 points every 30 s (500 from rank 8, 2,000 from rank 11).
 
@@ -400,10 +403,10 @@ A ship whose hull reaches 0 sinks. Her spoils go straight into your bag, or into
 - A **drawing** (a recipe for a weapon, uniform or figurehead) now and then.
 - From smugglers, **1-3 trade goods** of their rank level.
 - From other pirates, a 30% chance of **1-2 cloth** of their rank level (Level 1 Cloth up to Level 10 Cloth).
-- **Pirates** also leave round shot, which goes straight into your magazine. Now and then you find other shot, a cannon, a figurehead, a plate of ship armour or a grappling hook of their rank.
+- **Pirates** also leave round shot, which goes straight into your magazine. Now and then you find other shot, a cannon, a figurehead, a plate of ship armour or a grappling hook of their rank. One **Raiding** ship in four also has provisions for half her crew (13 at rank 1, 38 at rank 5, 96 at rank 10), which go into your ship's stores.
 - A 3% chance of a **treasure map piece** (see [[guide:treasure-maps|Treasure maps]]).
 
-If your bag or your hold is too full for something, you are told, and it is lost.
+If your bag or your hold is too full for something, you are told, and it is lost. A small list at the left edge shows all of it for ten seconds, what was lost in red; drag it by its title, or switch it off in the Control Panel (Game Functions, Spoils of the sea).
 
 When someone sinks a boss, the whole server is told.
 

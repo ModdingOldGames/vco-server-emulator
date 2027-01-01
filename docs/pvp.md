@@ -58,7 +58,10 @@ Sources:
 * **Nation amity** (`CharacterRecord.NationAmity`, docs/sea-combat.md 4d): attacking a nation's ships at sea lowers amity
   with that nation; with negative amity and no notoriety, entering a guarded scene of that nation's port gets the captain
   arrested the same way (base term), and the nation is friendly again (amity 0) **[2007]** woniu xszd_7 / hhcs_10.
-  Attacking a patrol or frigate (a city fleet) earns notoriety like PK (0.70 Suspend.ini Other_000010503).
+  Attacking a patrol or frigate (a city fleet) earns notoriety like PK (0.70 Suspend.ini Other_000010503). A ship that struck
+  first may be fought off at no cost (docs/sea-combat.md 4d) **[owner, 2027-01-01]**.
+* Nobody is arrested at sea. The high seas map 1000001 ends like a city scene, so a marked captain was arrested about a second
+  after every return to it; no source knows that, and it is gone since 2027-01-01.
 * While imprisoned links, sailing and GoHome are refused ("The iron door is locked"); when the term ends the guard lets
   the prisoner out into Athens City. `/release` is the GM pardon. Nobody walks into the prison: no scene link leads
   there (only the guards do), its Iron Door only leads out.

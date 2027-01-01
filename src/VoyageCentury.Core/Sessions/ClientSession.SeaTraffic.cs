@@ -16,6 +16,8 @@ namespace VoyageCentury.Core.Sessions;
 /// pirates").</item>
 /// <item>Attacking a city fleet ship (patrol, frigate) earns notoriety (0.70 Suspend.ini Other_000010503 [client]): the
 /// first attack gives the Pink mark, a sinking one more point, as attacking and killing a player [estimate: amounts].</item>
+/// <item>A ship that struck first (volley, ram or boarding) may be fought off at no cost, amity and notoriety alike
+/// (SelfDefence) [owner 2027-01-01].</item>
 /// <item>Guards arrest a captain with negative amity with their port's nation (woniu 2j/xszd_7 and hhcs_10 [high]); the
 /// term served, the nation is friendly again (amity 0).</item>
 /// </list>
@@ -49,6 +51,8 @@ public sealed partial class ClientSession
     {
         SeaNpcDefinition definition = ship.Definition;
         SeaTrafficRules rules = Sea.Combat.Traffic;
+        ChooseByHand(ship); // a ram or a boarding party is his own attack as well as a click
+        if (SelfDefence(ship)) return;
         bool first = _trafficNoticeShip != definition.Id;
         _trafficNoticeShip = definition.Id;
         int lost = -ChangeNationAmity(definition.Nation, -Math.Max(1, definition.Importance), floor: rules.AmityFloor);
@@ -71,7 +75,8 @@ public sealed partial class ClientSession
         SeaNpcDefinition definition = ship.Definition;
         SeaWorld sea = Sea;
         SeaTrafficRules rules = sea.Combat.Traffic;
-        if (definition.Nation.Length > 0 && NationAmity(definition.Nation) > -1)
+        bool defence = SelfDefence(ship);
+        if (!defence && definition.Nation.Length > 0 && NationAmity(definition.Nation) > -1)
         {
             Character.NationAmity[definition.Nation] = -1;
             SendCountryAmity();
@@ -82,7 +87,7 @@ public sealed partial class ClientSession
         SystemMessage(gained > 0
             ? $"Amity: {definition.Nation} {NationAmity(definition.Nation)}, {enemy} {NationAmity(enemy)} (+{gained})."
             : $"Amity: {definition.Nation} {NationAmity(definition.Nation)}.", SystemMessageKind.System);
-        if (definition.CityFleet)
+        if (definition.CityFleet && !defence)
         {
             Character.Notoriety = Math.Max(Pvp.PinkNotoriety, Character.Notoriety) + Math.Max(1, Pvp.NotorietyPerMurder);
             Character.NotorietyClock = 0;
@@ -94,13 +99,17 @@ public sealed partial class ClientSession
         {
             string goods = definition.CargoGoods[sea.Random.Next(definition.CargoGoods.Count)];
             int amount = 1 + sea.Random.Next(Math.Max(1, definition.CargoAmount));
-            if (AddSalvagedGoods(goods, amount)) AnnounceGain(goods, amount);
+            bool stowed = AddSalvagedGoods(goods, amount);
+            ShowSeaSpoils(0, 0, [(goods, Context.Data.PhotoOf(goods), amount, !stowed)]);
+            if (stowed) AnnounceGain(goods, amount);
             else SystemMessage("Your hold is full: the salvaged cargo is lost.", SystemMessageKind.Prompt);
         }
         if (sea.Random.Next(100) < Math.Clamp(rules.DrawingPercent, 0, 100) && SeaWorld.CaptainDrawing(definition.Rank, sea.Random) is { } drawing
             && ItemCatalog.Find(drawing) != null)
         {
-            if (ReceiveIntoBag(drawing, 190101, 1, "(captain's drawing)")) AnnounceGain(drawing, 1);
+            bool taken = ReceiveIntoBag(drawing, 190101, 1, "(captain's drawing)");
+            ShowSeaSpoils(0, 0, [(drawing, 190101, 1, !taken)]);
+            if (taken) AnnounceGain(drawing, 1);
             else SystemMessage("Your bag is full: the spoils are lost.", SystemMessageKind.Prompt);
         }
         SeaEvent(definition.Id, "TrafficSunk", definition.Nation, NationAmity(definition.Nation), enemy, NationAmity(enemy), Character.Notoriety);

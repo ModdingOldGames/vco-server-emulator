@@ -30,8 +30,9 @@ public static class BotLooks
         ("IDName00000661", "IDName00000662"), // Arabian Sailor Uniform
     ];
 
-    /// <summary>Once per bot: the sex of his name, a face of that sex and the people he already has, and a hair colour.
-    /// True when the record changed.</summary>
+    /// <summary>Once per bot: the sex of his name, a face of that sex and the people he already has, and a hair colour. An
+    /// operator who set the share of women (CharacterModels.BalancedFemalePercent) keeps it: then the sex stays. True when the
+    /// record changed.</summary>
     public static bool Settle(CharacterRecord record, GameData data, CharacterModelSettings models)
     {
         if (record.BotLook >= Version) return false;
@@ -39,7 +40,7 @@ public static class BotLooks
         CreationData creation = data.Creation;
         uint hash = Hash(record.Name);
         bool woman = CharacterSex.IsFemale(record);
-        bool wanted = BotNames.IsWoman(record.Name) is { } fits ? fits : woman;
+        bool wanted = models.BalancedFemalePercent == null && BotNames.IsWoman(record.Name) is { } fits ? fits : woman;
         int group = creation.Faces.FirstOrDefault(face => face.Id == record.Face)?.Group ?? creation.Groups.FirstOrDefault();
         List<CreationChoice> faces = creation.Faces.Where(face => face.Sex == (wanted ? 1 : 0) && face.Group == group).ToList();
         if (faces.Count > 0)
@@ -60,17 +61,18 @@ public static class BotLooks
         return true;
     }
 
-    /// <summary>A hosted "bot..." character: sex by name, one of the two peoples and simple clothes, all by the name.</summary>
-    public static CharacterRecord Hosted(string name, GameData data, CharacterModelSettings models)
+    /// <summary>A hosted "bot..." character: sex by name, one of the two peoples and simple clothes, all by the name.
+    /// <paramref name="look"/> is the operator's own share of women and packs, if he set one.</summary>
+    public static CharacterRecord Hosted(string name, GameData data, CharacterModelSettings models, (CreationChoice Role, string Model)? look)
     {
         CreationData creation = data.Creation;
         uint hash = Hash(name);
         bool woman = BotNames.IsWoman(name) ?? hash % 2 == 0;
         List<CreationChoice> roles = creation.Roles.Where(choice => choice.Sex == (woman ? 1 : 0)).ToList();
-        CreationChoice role = roles.Count > 0 ? roles[(int)(hash / 2 % (uint)roles.Count)] : creation.Roles[0];
+        CreationChoice role = look?.Role ?? (roles.Count > 0 ? roles[(int)(hash / 2 % (uint)roles.Count)] : creation.Roles[0]);
         var record = new CharacterRecord
         {
-            Name = name, Role = role.Id, Face = creation.FaceFor(role).Id, Body = creation.BodyFor(role).Id,
+            Name = name, Role = role.Id, Face = creation.FaceFor(role).Id, Body = creation.BodyFor(role).Id, CharModel = look?.Model ?? "",
         };
         Settle(record, data, models);
         int choice = (int)(hash / 7 % (uint)(Clothes.Length + 1));

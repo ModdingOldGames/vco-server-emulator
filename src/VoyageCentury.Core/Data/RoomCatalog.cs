@@ -74,7 +74,8 @@ public sealed class RoomEntry
     public int TeamMax { get; set; } = 5;
     /// <summary>A copy nobody is in is reset after this many minutes (designer: 10). There is no other time limit.</summary>
     public int EmptyMinutes { get; set; } = 10;
-    /// <summary>Which monster an enemy of the room is, by the enemy's id: the name of one that stands elsewhere in the world.</summary>
+    /// <summary>Which monster an enemy of the room is, by the enemy's id: the name of one that stands elsewhere in the world;
+    /// "" = nobody stands there (the room file has a place the story does not use).</summary>
     public Dictionary<string, string> Monsters { get; set; } = [];
     public Dictionary<string, RoomFind> Finds { get; set; } = [];
     public List<RoomPerson> People { get; set; } = [];
@@ -216,6 +217,7 @@ public sealed class RoomCatalog
             {
                 int own = id++;
                 string name = entry.Monsters.GetValueOrDefault(enemy.Id) ?? enemy.Monster;
+                if (name.Length == 0) continue;
                 MonsterDefinition? kind = entry.Kinds.Find(m => m.Name.Equals(name, StringComparison.OrdinalIgnoreCase)) ?? monsters.Values.Where(m => m.Name.Equals(name, StringComparison.OrdinalIgnoreCase) && !m.Guard && m.Bounty == null && !RoomFile.IsRoom(m.Scene)).MinBy(m => m.Id);
                 if (kind == null) { Log.Warn("Rooms", $"{entry.Name}: enemy {enemy.Id}: there is no monster \"{name}\""); continue; }
                 monsters[own] = kind.At(own, entry.Room, enemy);

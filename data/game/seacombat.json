@@ -342,6 +342,8 @@
   "PiercingPercent": 35,
   "CanisterPercent": 15,
   "QualityShotPercent": 5,
+  "ProvisionPercent": 25,
+  "ProvisionCrewPercent": 50,
   "Kinds": [
     {
       "Name": "Smuggling",
@@ -2993,6 +2995,7 @@
     "NightFromHour": 18,
     "NightUntilHour": 5,
     "AmityFloor": -100,
+    "SelfDefenceFree": true,
     "EnemyAmityTimes": 10,
     "DrawingPercent": 15,
     "PirateNation": "Caribbean Pirates",

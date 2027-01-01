@@ -186,8 +186,12 @@ get ids from 1,000,000 (`World.FirstSessionObjectId`) so they never collide with
 * The ocean passages and offshore exits are inferred; the real client asks the server where the sea edges are.
 * Quests: objectives and rewards of city tasks are inferred from their titles (see "Gameplay content"); story quests
   are talk-only chains (see docs/pvp.md "Story quests and events").
-* Pyramid entrance level 1032020 and Genoa instance 1018009 have no walk patch: travellers land at the origin and no
-  monsters spawn there.
+* Four maps exist by name only: Pyramid 1032020, Genoa 1018009, Barcelona 1016008 and 1016013. Their scene files point at model
+  folders that neither 1.21, 0.70 nor BBO has, and BBO shows no door to them. Until 2027-01-01 invented doors led there, onto
+  bare sea. Nothing leads there now (`DropInventedDoors`); who was saved there stands outside the old door
+  (`SceneLinks.Closed`). The same holds for two maps with ground that were never meant to be entered: 1001000, the harbour of
+  the login screen, and 1058022, an empty copy of a coast. The generator invents no door any more: it reports a map without an
+  entrance, unless `Curated.OurEntrances` names it.
 
 # Gameplay content (Milestone 6 part 2)
 
@@ -350,7 +354,7 @@ client sets (`data/game/generated` = 0.70, `data/game/generated-121` = beta 1.21
 | Hand-made Athens monsters (data/game/monsters.json) | ad-hoc | research stats and silver ranges, research loot tables | medium |
 | Loot | keyword tables | `research:<name>` tables from the research drops (body parts become items, equipment only if the server knows it; chances [low]); the Tomb Raider Leader drops the Key of the Pyramid | medium (chances low) |
 | Dungeons | curated guesses per instance | 2007 open-world floors (no instancing before 2008): Pyramid 1F/2F (1032021/1032022), Sicily Caves 1508008, Mallorca Caves 1508018, Crete maze 1F-3F (1505005-7), Goree 1038020, Taj Mahal 1048020, Borobudur -> Semarang Suburb 1051999 (no scene), Shogun's Residence 1056020, Tomb of the Living Dead -> Beijing Suburb 1058999 (no scene), Imperial Mausoleum 1F 1058020 and 2F 1058021 with the boss floor's Guardian Beast (the client has two floor scenes), plus Madagascar cave, Congo Jungle, Santa Maria, Taiwan, Mallorca inland | medium (spawn counts low) |
-| Dungeon entrances | Pyramid via 1032020 (no walk patch) | Alexander Suburb -> Pyramid Passage directly, needs the Key of the Pyramid (`SceneLink.RequiredItem`); 1032020 hangs off the passage; Goree charges 100,000 silver (`SceneLink.Fee`, StrategyWiki [medium]; the guard's question before he takes them is ours: no source says whether the game asked, the VCO Almanac 1.09 of 2008 says only "Entry through Dakar NPC"); Taj Mahal entrance at the research spot (-314.6, -172.9) of Bombay Suburb | high / medium |
+| Dungeon entrances | Pyramid via 1032020 (no walk patch) | Alexander Suburb -> Pyramid Passage directly, needs the Key of the Pyramid (`SceneLink.RequiredItem`); 1032020 has no map in any client and no door since 2027-01-01; Goree charges 100,000 silver (`SceneLink.Fee`, StrategyWiki [medium]; the guard's question before he takes them is ours: no source says whether the game asked, the VCO Almanac 1.09 of 2008 says only "Entry through Dakar NPC"); Taj Mahal entrance at the research spot (-314.6, -172.9) of Bombay Suburb | high / medium |
 | Models of humanoid monsters | guesses | still guesses: client-named models where they exist, else unnamed 33240xx families grouped by animation/height (`ResearchCreatures` says which) | low |
 | Skills | 8 phase-2 skills (7 free) | 7 incl. Voyage, the 7th costs 5,000,000; XP 50(L+1)^3 checked against all research rows | high |
 | Skill titles | 500 silver | first milestone Lv 11: 3,500 silver, +35 reputation; the Lv 31/51/71/91 fees (60,000 / 280,000 / 840,000 / 1,800,500, +600/2,800/8,400/18,000 rep) are in rules.json `TitleFees` | high |
@@ -369,6 +373,10 @@ client sets (`data/game/generated` = 0.70, `data/game/generated-121` = beta 1.21
 * Monster HP and respawn times: not published (gaps_q1); HP is fitted on the documented captain lines and respawn is by tier
   (see "Land monster HP fit") [estimate]. Monster models of most humanoids are guesses.
 * Phase-2 cap 100 (17173, Neoseeker) vs 99 (VKen85, Feb 2007): 100 kept.
+* The three ships between level 10 and 11 ("10.5", `ships.json` `Half`, built 2027-01-01): values, silver 50,000,000, attribute 95, Voyage 95 and "Tortue
+  only" agree in 17173, Tristan, VKen85 and Fandom; the 2007 guides ask for 300 Cold Iron of Deep Sea and 300 Eaglewood, Fandom for 100 each. Neither
+  article can be had here, so 100 Rare Cold Iron and 100 Rare Eaglewood stand for them. The gems are sold by the Jeweler of Tortue City [server].
+  0.70 has three reinforced hulls without a name (2011047-2011049); which is whose is matched by class and form [medium].
 * Lv 10 ship rebuild: 4,500,000 (Tristan) vs 45,000,000 (VKen85/Fandom) - shipyards are the completion agent's.
 * Ramming/grappling SP: 100 (EN) vs 10 (CN 2005) - sea stunts belong to the sea-combat data, left unchanged.
 * Bare-handed experience "about 1.6x" alongside a weapon (Tristan) vs the server's 80% share: unclear wording, unchanged.

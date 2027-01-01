@@ -125,6 +125,10 @@ With any notoriety, the guards of a city or dock arrest you as soon as they see 
 stands, walking in gets you arrested at once (pirates are not arrested at [[scene:1521001|Tortue City]]). So does entering a city of a nation whose standing with you is below zero. You are taken
 to [[scene:1024005|Athens Prison]] and the iron door stays locked until your term is served.
 
+Nobody is arrested on the high seas, whatever your notoriety.
+It waits for you ashore: the next guarded city or dock takes you in.
+Sinking a nation's ship that attacked you first brings neither notoriety nor prison (see [[guide:sea-combat|Sea combat]]).
+
 <!-- gen:pvp-prison -->
 | Notoriety when arrested | Counted murders | Prison term |
 |---|---|---|

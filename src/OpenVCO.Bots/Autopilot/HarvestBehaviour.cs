@@ -124,6 +124,25 @@ namespace OpenVCO.Bots.Autopilot
                || harvest > 0 && _node != null && SeaNode(c, _node)
                   && (c.See.ShipArticleFree <= 0 || c.See.HoldShare * 100f >= (_s.LoadPercent > 0 ? _s.LoadPercent : 95));
 
+        private double _waterAt = double.NegativeInfinity;
+
+        /// <summary>A bot fishes in a water of its own, 15 to 45 m from where the ships come in: they lay one inside another there. True
+        /// while it sails there, 40 s at most.</summary>
+        private bool ToOwnWater(BotContext c)
+        {
+            if (_waterAt < c.See.SceneEnteredAt || double.IsNegativeInfinity(_waterAt))
+            {
+                _waterAt = Math.Max(c.Time, c.See.SceneEnteredAt);
+                (float x, float z) = c.See.Position;
+                double angle = c.Random.NextDouble() * Math.PI * 2, way = 15 + 30 * c.Random.NextDouble();
+                (float tx, float tz) = Navigator.OutsideExits(c.Atlas, c.See.SceneId, x + (float)(Math.Cos(angle) * way), z + (float)(Math.Sin(angle) * way));
+                if (c.Nav.Grid?.NearestWalkable(tx, tz, 8) is not { } open) return false;
+                c.Nav.Stop();
+                c.Nav.GoTo(open.X, open.Z, 3f);
+            }
+            return c.Time - _waterAt < 40 && c.Nav.Update() == NavStatus.Moving;
+        }
+
         private bool StorageOpen(BotContext c) => c.World.View(ViewId.Warehouse) != null;
 
         public override BehaviourResult Tick(BotContext c)
@@ -142,6 +161,7 @@ namespace OpenVCO.Bots.Autopilot
                     if (!HasTool(c, node)) { _wantTool = true; BeginStore(c); return BehaviourResult.Running; }
                     if (AtNode(c, node, Math.Min(node.Reach * 0.7f, 12f)) && (SeaNode(c, node) || !c.See.IsMoving))
                     {
+                        if (c.KeepsApart && SeaNode(c, node) && ToOwnWater(c)) return BehaviourResult.Running;
                         c.Nav.Stop();
                         _bagBefore = harvest;
                         Set(c, Stage.Work, "Harvesting at the " + Label(c, node));

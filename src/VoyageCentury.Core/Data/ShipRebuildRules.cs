@@ -101,6 +101,10 @@ public static class ShipRebuildRules
         => Enumerable.Range(0, Kinds).SelectMany(kind => yard.FindAll(kind, tier))
             .Where(ship => !ship.NpcOnly && (ship.Profession == 0 || ship.Profession == workRoute));
 
+    /// <summary>The ships a yard offers for a step; a half level's step leads to one ship.</summary>
+    public static IEnumerable<ShipDefinition> Offers(ShipCatalogData yard, RebuildStep step, int workRoute)
+        => step.Half ? yard.Ships.Where(ship => ship.Half && ship.Tier == step.Tier && ship.Kind == step.Kind) : Offers(yard, step.Tier, workRoute);
+
     /// <summary>
     /// Why a captain may not command <paramref name="type"/> ("" = he may): a profession flagship of another profession,
     /// Voyage below the ship's, Eloquence (merchant) or Sea Battle (the others) below its second skill.
@@ -119,7 +123,7 @@ public static class ShipRebuildRules
     /// <summary>A yard rebuilds to a step's tier when the rules allow that tier everywhere or the step names the yard's place
     /// (the rebuild ports of each level).</summary>
     public static bool YardRebuilds(FleetRules rules, RebuildStep step, string? place)
-        => rules.RebuildTiers.Contains(step.Tier)
+        => (!step.Half && rules.RebuildTiers.Contains(step.Tier))
            || (place is { Length: > 0 } && step.Cities.Any(city => city.Equals(place, StringComparison.OrdinalIgnoreCase)));
 
     public static string MaterialKey(List<string> keys, int level) => level >= 1 && level <= keys.Count ? keys[level - 1] : "";

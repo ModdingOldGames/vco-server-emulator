@@ -11,10 +11,11 @@ public sealed partial class ClientSession
 {
     private RoomDirectory RoomStates => RoomDirectory.Of(Context);
 
-    /// <summary>Where somebody belongs who cannot be in the room he was saved in or sent to: outside its door. Null = he can be there.</summary>
+    /// <summary>Where somebody belongs who cannot be in the room or map he was saved in or sent to: outside its door. Null = he can be there.</summary>
     private (int Scene, Vector3 At)? OutsideOf(int scene, bool login)
     {
-        if (!RoomFile.IsRoom(scene)) return null;
+        if (!RoomFile.IsRoom(scene))
+            return Links.OutsideClosed(scene) is { } shut && Context.Data.Scenes.Exists(shut.Scene) ? (shut.Scene, new Vector3(shut.X, shut.Y, shut.Z)) : null;
         bool stays = Rooms.Get(scene) != null && (OpensRooms || IsBot) && !(login && RoomCatalog.Private(scene));
         if (stays) return null;
         if (OverlandBook.IsTrail(scene) && (Overland.Book.Trip(Character.Overland?.Trip ?? "") ?? Overland.Book.TripOf(scene)) is { } trip && Context.Data.Scenes.Exists(trip.Waymaster.Scene)) return WaymasterPlace(trip);

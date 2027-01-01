@@ -195,6 +195,7 @@ public static class Curated
     {
         // The Pyramid: Alexander Suburb -> Pyramid Passage (1F) directly (research sec1_dungeons_and_instances); 1032020
         // ("Alexander Instance 20") has no walk patch, so it hangs off the passage (namelist 'Pyramid Chamber' [low]).
+        // No client ever had a model for it: its doors are made for the sake of the numbers and go again (DropInventedDoors).
         (1032999, 1032021, "Enter Pyramid"),
         (1032021, 1032020, "Pyramid Chamber"),
         (1048999, 1048020, "Taj Mahal"),
@@ -206,6 +207,16 @@ public static class Curated
         (1018999, 1018008, "Genoa sea cave"),
         (1030999, 1030008, "Beirut sea cave"),
     };
+
+    /// <summary>Articles data/game/items.json names only for their shop price: sapphire, olivine and obsidian, sold by the Jeweler of
+    /// Tortue. They stay articles of this generator. Taken for hand-made ones they lost their kind and their drops, and the tasks
+    /// 78, 121, 130 and 132 their giver.</summary>
+    public static readonly HashSet<string> PricedByHandOnly = ["IDName_CJ002053", "IDName_CJ002054", "IDName_CJ002055"];
+
+    /// <summary>The only maps that get a door of our making where the client marks none (Generator.Links.cs): the Tripoli cave of the
+    /// companies' stories and the six parts of Hurricane Island. Any other map without an entrance is only reported
+    /// [coordinator 2027-01-01].</summary>
+    public static readonly HashSet<int> OurEntrances = [1033008, 1601020, 1601021, 1601022, 1601023, 1601024, 1601025];
 
     /// <summary>Gates that belong together where two scenes are joined by several and the 0.70 files give them no names. Algiers: the
     /// BBO server sent people from the city's west gate to the port's west gate and from the east gate to the east gate, both ways
@@ -228,12 +239,10 @@ public static class Curated
     /// Semarang Suburb as near as 12 m allow to where the BBO server set people down, (-27.4, -432.8), docs/research/bbo-exits.csv]</summary>
     public static readonly Dictionary<(int From, int To), Vector2> ArrivalSpots = new()
     {
-        [(1001999, 1001000)] = new(23.3f, 48f),
         [(1001002, 1001001)] = new(-20.4f, -10.1f),
         [(1001001, 1001002)] = new(-6.5f, -184f),
         [(1011999, 1011001)] = new(-22.9f, 26.6f),
         [(1016006, 1016001)] = new(139.5f, 24f),
-        [(1016008, 1016999)] = new(-37f, 578.4f),
         [(1032999, 1032021)] = new(-60.7f, -89.1f),
         [(1034003, 1034002)] = new(-55.6f, -187.8f),
         [(1037004, 1037001)] = new(-5.8f, 6.6f),
@@ -252,12 +261,8 @@ public static class Curated
         [(1601002, 1601025)] = new(25.8f, -18.4f),
         [(1602103, 1602104)] = new(8.7f, -13.9f),
         // in the light of a door that opens on a click, or face to face with the Warehouse Manager (Nagasaki)
-        [(1001000, 1001999)] = new(-10.7f, -129.4f),
-        [(1016013, 1016999)] = new(-39f, 582.4f),
-        [(1018009, 1018999)] = new(-60.9f, 63.7f),
         [(1033008, 1033999)] = new(-191.4f, -62.6f),
         [(1055004, 1055002)] = new(-5.5f, -15f),
-        [(1058022, 1058999)] = new(-30.8f, -58.3f),
         [(1000001, 1521001)] = new(-188.5f, 23.9f),
         [(1601020, 1601002)] = new(9f, -144.8f),
         [(1601022, 1601002)] = new(-2.4f, -142.3f),
@@ -286,7 +291,6 @@ public static class Curated
         (1521001, 1000001), // Set sail
         (1059001, 1000003), // Set sail
         (1060001, 1000003), // Set sail
-        (1032021, 1032020), // Pyramid Chamber
         (1038002, 1038020), // Goree Island Dungeon
         (1040002, 1040999), // Congo Jungle
         (1030999, 1030009), // Beirut outskirts
@@ -298,29 +302,18 @@ public static class Curated
         (1602104, 1602103), // To Lost World
         (1602102, 1602104), // To Grave City
         (1603002, 1602104), // To Grave City
-        (1032020, 1032021), // To Pyramid Passage
         (1040999, 1040002), // To Luanda Port
         (1030009, 1030999), // To Beirut Suburb
         (1018008, 1018999), // To Genoa Suburb
         (1030008, 1030999), // To Beirut Suburb
-        (1001999, 1001000), // To Oslo Instance 0
-        (1016999, 1016008), // To Barcelona Instance 8
-        (1016999, 1016013), // To Barcelona Instance 13
-        (1018999, 1018009), // To Genoa Instance 9
-        (1033999, 1033008), // To Tripoli Instance 8
-        (1058999, 1058022), // To Stockholm Offshore
+        (1033999, 1033008), // To Tripoli Cave
         (1601002, 1601020), // To Hurricane Island Beach
         (1601002, 1601021), // To Hurricane island lizard cave
         (1601002, 1601022), // To Cliff valley
         (1601002, 1601023), // To Ancient grave
         (1601002, 1601024), // To Giant Ship of Hurricane Island
         (1601002, 1601025), // To Secret Cave of Hurricane Island
-        (1001000, 1001999), // To Oslo Suburb
-        (1016008, 1016999), // To Barcelona Suburb
-        (1016013, 1016999), // To Barcelona Suburb
-        (1018009, 1018999), // To Genoa Suburb
         (1033008, 1033999), // To Tripoli Suburb
-        (1058022, 1058999), // To Beijing Suburb
         (1601020, 1601002), // To Hurricane Island Beach
         (1601021, 1601002), // To Hurricane Island Beach
         (1601022, 1601002), // To Hurricane Island Beach

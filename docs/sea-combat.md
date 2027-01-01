@@ -327,8 +327,11 @@ from the user's client at runtime; no BBO asset is used.
   it is reloaded and an enemy ship is inside that side's arc and range with clear water between: the port guns may fire at one
   ship and the starboard guns at another. Enemies are every hostile ship in the scene, whether or not it has noticed the
   captain: pirates (battlefield, instance, offshore), sea monsters, siege defences he may attack, his own or his team's
-  encounter ships, hostile traffic and, for a wanted pirate, the navy. Peaceful traffic, drifters, salvage crates and other
-  captains' encounters are never chosen. No manual target is ever needed: the ship under fire and the selected ship are
+  encounter ships. A nation's ship or a peaceful one (all traffic of the world map, and the navy after a wanted pirate) is
+  chosen only when the captain attacked her by hand or she has struck him first: her first volley, ram or boarding at him, hit
+  or miss, not her turning towards him (ClientSession.HoldsFire; 2027-01-01). Hostile amity or notoriety alone is not enough.
+  The first broadside back is announced once a battle; so is the first one at a ship he attacks himself, with its cost. The sign for the client and the autopilot is
+  the ship's property GunsHold (1 = no automatic fire). Drifters, salvage crates and other captains' encounters are never chosen. No manual target is ever needed: the ship under fire and the selected ship are
   preferred, then ships hunting him, then the nearest, each battery choosing among the ships in its own arc; when one sinks
   the battery takes the next by itself. (Until 2026-12-18 only ships already hunting him counted, so in a battlefield
   nothing fired until the player targeted a ship by hand: pirates whose aggro radius is below gun range, or that spare a
@@ -503,7 +506,8 @@ which gives Tristan's Agate +5.
 | Sinking a patrol or frigate | Notoriety +1, so attacking and sinking one makes a Red name, as a murder does | [estimate: the PvP kill increment] |
 | Attacking a smuggler | Amity with its pirate faction falls (Crete Pirates and so on) | zt2-1 [high] |
 | Notoriety above 0, or negative amity with the nation | That nation's patrols, frigates and armed merchants (and its trade ships, inside firing range) attack the captain | Suspend.ini [client]; zt2 [high] |
-| Entering a guarded city or dock of a nation the captain has negative amity with | Arrested: prison for the base term, 120 min. After the term the nation is friendly again (amity 0) | woniu xszd_7 / hhcs_10 [high]; term [server] |
+| Entering a guarded city or dock of a nation the captain has negative amity with (never on the high seas) | Arrested: prison for the base term, 120 min. After the term the nation is friendly again (amity 0) | woniu xszd_7 / hhcs_10 [high]; term [server] |
+| She strikes first (her first volley, ram or boarding at him or his team, hit or miss) | Fighting her off and sinking her costs no amity and no notoriety, by hand or by auto fire, for captain, party and bots (`Traffic.SelfDefenceFree`, ClientSession.SelfDefence). Whoever began counts per battle: a click on her, any hostile act, or an attack on another ship of her nation in the same battle keeps all the costs above, for the whole team. Her enemy's amity still rises. Older notoriety or negative amity stays | owner, 2027-01-01 |
 | Bounty | None for NPC ships: crime evidence and bounties exist only between players | zt2-1 [high, absence] |
 
 Not modelled:
@@ -617,6 +621,13 @@ between berth and high seas are not caught.
   pay 5-10 times the ship's silver for: ours are rarer so that all finds together stay below 60 % of the silver a wreck pays
   (test `The_finds_of_a_wreck_are_worth_less_than_its_silver`). The Codex and the item pages read the same table. Map pieces stay at
   `SeaPieceDropPercent` 3 %: BBO's wrecks held none, a 2008 guide says pirates drop them.
+* **Provisions** (`ProvisionPercent` 25, `ProvisionCrewPercent` 50): only **Raiding** ships, for half the crew of the rank (13 / 38 /
+  96 at ranks 1 / 5 / 10), into the ship's stores; as many as Loading Capacity allows, the rest is said and lost. BBO: 7 of 30
+  raiders (24 to 63 each), no armed ship.
+* **The list of spoils**: after every sinking or won boarding the script `SeaSpoils <ships> <silver> [<item> <photo> <amount> <lost>]...`
+  tells the client what came aboard (`lost` 0) and what found no room (1). A treasure map piece, a traffic ship's goods and her
+  captain's drawing come in a line of their own with `ships` 0. The client shows it (`UI/SeaFinds.cs`), nothing is taken by it;
+  the chat lines stay.
 * Elites and bosses roll their named table: treasure goods (Chest, Goldware, Gold: 100 %), **drawings** (the client's
   Captain/Admiral Gun, Command Sword and Navy uniform Drawing names, icon 190101; no 1.21 recipe uses them yet) and
   **BOSS Class One/Two/Three Cannons** (35-50 %). A boss sinking is announced to everyone online.
@@ -751,7 +762,8 @@ and the route passive tree texts (Suspend.ini). [server] marks numbers no source
   their level every 15 s [server], so mine defence matters: Waterproof Cabin -5..25 %, Iron Wall (work stunt TB) -15 % a
   level while its buff runs. Explosion Delay (work stunt SLYS, buff BF2016 "Mine Delay", 60 s): the layer's timed mines
   wait 60 s more, once.
-* **Throwers** (grappling slot, ShipArmType 5, weight 50): Greek Fire Thrower series IDName00003604-3613 (range 25 + 5 a
+* **Throwers** (in the grappling hook's cell 6, one of the two, ShipArmType 5, weight 50; saves of 0.3.3 to 0.4.0 with both keep the hook
+  fitted and get the thrower back, ClientSession.RehomeThrowers): Greek Fire Thrower series IDName00003604-3613 (range 25 + 5 a
   level, burn 35..1002 a second over 25 s, WikiHouse) and Smoke Thrower series IDName00003614-3623 (range 10 + 3 a level,
   -13..-40 % accuracy for 20..40 s); prices / durability as the hook of the level; sold beside the hooks of the same level. The Grappling stunt (US_HOOK)
   with a thrower fitted throws instead of boarding: fire burns the hull every second (**Greek Fire** +5..25 %); smoke
@@ -769,7 +781,8 @@ and the route passive tree texts (Suspend.ini). [server] marks numbers no source
 ### Sea Mermaid (`ClientSession.SeaMermaid.cs`)
 
 0.70's tooltip: storms and pirates leave the ship alone on the open sea; in a group every captain needs one. Quests 751 and 817
-give her. A right-click puts her up at the bow and takes her down again; she stays in the bag and is never used up. Up, no
+give her. A right-click, or dropping her on any cell of the ship window, puts her into one of the three auxiliary cells, in port
+and at sea; a right-click there takes her down. She belongs to the captain (ShipMermaid), stays with him when he changes ships and is never used up. A save of 0.4.0 that had her up in the bag has one moved into the cell. Up, no
 pirate stops the ship on the world map (the navy still hunts wanted captains, each member of a group is looked at by himself)
 and a storm does no harm. The original's 24 hours are left out: nothing in Reborn expires. In exchange (owner 2026-12-29) a storm
 she keeps off gives nothing for its danger: no doubled Voyage and Maneuverability EXP, no training without provisions, no

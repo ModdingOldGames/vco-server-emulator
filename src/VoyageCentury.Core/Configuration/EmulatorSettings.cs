@@ -263,6 +263,10 @@ public sealed class CharacterModelSettings
 
     /// <summary>Share of new female bots that wear one of &lt;see cref="Bots"/&gt; (0..1); the rest keep the native look.</summary>
     public double BotShare { get; set; } = 0.5;
+
+    /// <summary>Optional local roster policy, 0 to 100. Spread this percentage of female bots evenly
+    /// over the native look and every enabled female pack. Null preserves normal random creation and BotShare.</summary>
+    public int? BalancedFemalePercent { get; set; }
 }
 
 public sealed class EmulatorSettings

@@ -284,16 +284,18 @@ public sealed class FoundGoodsTests(ServerFixture fixture)
     [InlineData(8, 150)]
     [InlineData(9, 170)]
     [InlineData(10, 200)]
-    public async Task The_materials_of_a_rebuild_can_be_carried_and_stored(int tier, int gold)
+    [InlineData(10, 0, true)] // the 10.5 ships of Tortue: a step of their own, 300 of two materials and no Gold
+    public async Task The_materials_of_a_rebuild_can_be_carried_and_stored(int tier, int gold, bool half = false)
     {
-        string name = "foundyard" + tier;
+        string name = "foundyard" + tier + (half ? "half" : "");
         using GameClient client = await JoinAsync(name);
         ShipCatalogData yard = ShipCatalog.Load(Context.Settings);
-        List<KeyValuePair<string, int>> materials = ShipRebuildRules.Materials(yard.Rules, Context.Data, yard.FindRebuild(tier)!, tier);
-        Assert.Equal(gold, materials.Single(m => m.Key == Gold).Value);
+        ShipDefinition target = yard.Ships.First(s => s.Tier == tier && s.Half == half && s.Profession == 0);
+        List<KeyValuePair<string, int>> materials = ShipRebuildRules.Materials(yard.Rules, Context.Data, yard.FindRebuild(target)!, tier);
+        Assert.Equal(gold, materials.Where(m => m.Key == Gold).Sum(m => m.Value));
+        if (half) Assert.Equal(2, materials.Count(m => m.Value == 300));
         float weight = materials.Sum(m => ItemCatalog.CarriedWeight(m.Key) * m.Value);
         Assert.InRange(weight, 1, 1500); // with Gold at a bale's weight 19,000 and more
-        ShipDefinition target = yard.Ships.First(s => s.Tier == tier && s.Profession == 0);
 
         void AllThere(ClientSession s)
         {

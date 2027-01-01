@@ -291,12 +291,11 @@ public sealed class ShipUnfitTests
     private static SeaData Sea(ServerContext context) => SeaWorld.Of(context).Data;
 
     /// <summary>
-    /// SHIP-14: a grappling hook (cell 6) and a thrower (cell 7) are fitted together and both show; fitting one no longer
-    /// takes the other off, a second thrower takes the first one's place and says which; the thrower gets its own sea-bar
-    /// action (Throw); a thrower an older save kept in the grappling cell moves to cell 7 with its wear.
+    /// A grappling hook and a thrower share cell 6: each takes the other off, whole and with its wear, and the message says which; the
+    /// thrower has its own sea-bar action (Throw). Versions 0.3.3 to 0.4.0 fitted both at once.
     /// </summary>
     [Client070InstallFact]
-    public async Task A_grappling_hook_and_a_thrower_are_fitted_together_and_the_thrower_gets_its_own_cell_and_action()
+    public async Task A_grappling_hook_and_a_thrower_share_one_cell_and_the_thrower_has_its_own_action()
     {
         const string Fire = "IDName00003604"; // Greek Fire Thrower, level 1
         const string Smoke = "IDName00003614"; // Smoke Thrower
@@ -311,36 +310,26 @@ public sealed class ShipUnfitTests
             return 0;
         });
         Assert.True(OnServer(_ => s.FitShipArm(BagView(s, Hook), BagSlot(s, Hook))));
-        Assert.True(OnServer(_ => s.FitShipArm(BagView(s, Fire), BagSlot(s, Fire))));
-        Assert.Equal((Hook, Fire), OnServer(_ => (s.Character.ShipHook, s.Character.ShipThrower)));
-        Assert.False(Heard(captain, "was taken off"), "fitting the thrower took the hook off");
-        Assert.True(await captain.PumpUntilAsync(() => Equals(CannonCell(captain, ClientSession.HookSlot, "Name"), Hook)
-            && Equals(CannonCell(captain, ClientSession.ThrowerSlot, "Name"), Fire), Wait), "the ship window does not show the hook in cell 6 and the thrower in cell 7");
-        Assert.True(OnServer(_ => s.Character.SeaShortcuts?.Values.Any(entry => entry.Name == ClientSession.ThrowerFunction) == true), "Throw was not put on the sea bar");
-
-        // a second thrower takes the first one's place, and the message says which one came off
-        Forget(captain);
-        Assert.True(OnServer(_ => s.FitShipArm(BagView(s, Smoke), BagSlot(s, Smoke))));
-        Assert.True(await HearAsync(captain, "was taken off"), "no word of the thrower taken off");
-        Assert.Equal((Hook, Smoke), OnServer(_ => (s.Character.ShipHook, s.Character.ShipThrower)));
-        Assert.Equal(1, OnServer(_ => Owned(s, Fire)));
-
-        // the thrower cell comes off on its own in port; the hook stays
-        Assert.True(OnServer(_ => s.UnfitShipArm(ClientSession.ThrowerSlot)));
-        Assert.Equal((Hook, ""), OnServer(_ => (s.Character.ShipHook, s.Character.ShipThrower)));
-        Assert.Equal(1, OnServer(_ => Owned(s, Smoke)));
-
-        // an older save: the thrower in the grappling cell moves to cell 7 with its wear
-        var send = typeof(ClientSession).GetMethod("SendShipArms", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!;
-        OnServer(_ =>
+        OnServer(_ => { s.Character.ShipHookWear = 3; return 0; });
+        foreach ((string fitted, string off) in new[] { (Fire, Hook), (Smoke, Fire), (Hook, Smoke), (Fire, Hook) })
         {
-            s.Character.ShipHook = Fire;
-            s.Character.ShipHookWear = 3;
-            send.Invoke(s, null);
-            return 0;
-        });
-        Assert.Equal(("", 0, Fire, 3), OnServer(_ => (s.Character.ShipHook, s.Character.ShipHookWear, s.Character.ShipThrower, s.Character.ShipThrowerWear)));
-        Assert.Same(SeaWeapons.Thrower(Fire), OnServer(_ => s.FittedThrower));
+            Forget(captain);
+            Assert.True(OnServer(_ =>
+            {
+                // what was taken off lies on the ship's Equip page
+                KeyValuePair<int, ItemStack> aboard = s.Bags[ViewId.ShipEquip].FirstOrDefault(pair => pair.Value.Name == fitted);
+                return aboard.Value != null ? s.FitShipArm(ViewId.ShipEquip, aboard.Key) : s.FitShipArm(BagView(s, fitted), BagSlot(s, fitted));
+            }), $"{fitted} cannot be fitted");
+            Assert.True(await HearAsync(captain, "was taken off"), $"no word of the {off} taken off");
+            Assert.Equal((fitted, ""), OnServer(_ => (s.Character.ShipHook, s.Character.ShipThrower)));
+            Assert.Equal((1, 0), OnServer(_ => (Owned(s, off), Owned(s, fitted))));
+            Assert.Equal(fitted == Hook ? 3 : 0, OnServer(_ => s.Character.ShipHookWear));
+            Assert.Equal(fitted != Hook, OnServer(_ => s.FittedThrower != null && !s.GrapplingHookFitted));
+            Assert.True(await captain.PumpUntilAsync(() => Equals(CannonCell(captain, ClientSession.HookSlot, "Name"), fitted), Wait), $"the ship window does not show {fitted} in cell 6");
+        }
+        Assert.True(OnServer(_ => s.Character.SeaShortcuts?.Values.Any(entry => entry.Name == ClientSession.ThrowerFunction) == true), "Throw was not put on the sea bar");
+        Assert.True(OnServer(_ => s.UnfitShipArm(ClientSession.HookSlot)));
+        Assert.Equal(("", 1), OnServer(_ => (s.Character.ShipHook, Owned(s, Fire))));
     }
 
     [Client070InstallFact]

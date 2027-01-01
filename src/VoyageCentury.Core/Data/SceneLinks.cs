@@ -60,6 +60,10 @@ public sealed class SceneLinkData
     public SceneLink? WalkInto(int scene, float fromX, float fromZ, float toX, float toZ)
         => Links.FirstOrDefault(link => link.Scene == scene && link.Covers(toX, toZ) && !link.Covers(fromX, fromZ));
 
+    /// <summary>Outside a map nobody can enter; null for every other one, and where a door still leads in (the 1.21 data).</summary>
+    public (int Scene, float X, float Y, float Z)? OutsideClosed(int scene)
+        => SceneLinks.Closed.TryGetValue(scene, out var outside) && Links.All(l => l.TargetScene != scene) ? outside : null;
+
     public SceneLink? SailFrom(int scene) => Links.FirstOrDefault(link => link.Sail && link.Scene == scene);
 
     public SceneLink? SailBackFrom(int scene) => Links.FirstOrDefault(link => link.Sail && link.TargetScene == scene);
@@ -75,6 +79,19 @@ public sealed class SceneLinkData
 
 public static class SceneLinks
 {
+    /// <summary>Maps nobody can enter, and where their doors stood until 2027-01-01: four have no model in any client (bare sea or
+    /// nothing at all), 1001000 is the harbour of the login screen, 1058022 an empty copy of a coast (tools
+    /// Generator.ExitPins070.cs). Who is saved there, or sent there, stands outside again.</summary>
+    public static readonly IReadOnlyDictionary<int, (int Scene, float X, float Y, float Z)> Closed = new Dictionary<int, (int, float, float, float)>
+    {
+        [1016008] = (1016999, -37f, 29.82f, 578.4f),
+        [1016013] = (1016999, -39f, 29.9f, 582.4f),
+        [1018009] = (1018999, -60.9f, 24.84f, 63.7f),
+        [1032020] = (1032021, 81.01f, -4.23f, 41.66f),
+        [1001000] = (1001999, -10.7f, 44.6f, -129.4f),
+        [1058022] = (1058999, -30.8f, -8.6f, -58.3f),
+    };
+
     private static readonly object Gate = new();
     // one list for each set of rooms: a second server in the process with rooms of its own must not leave its doors in the first one's
     private static readonly Dictionary<RoomCatalog, SceneLinkData> Loaded = [];

@@ -22,8 +22,16 @@ public static class SeaSpoils
 
     private static string Key(int number) => "IDName" + number.ToString("00000000");
 
-    /// <summary>The finds of an ordinary pirate of a rank: each row one roll that gives one of its articles.</summary>
-    public static IEnumerable<SeaSpoil> FindsOf(SeaCombatData combat, int rank)
+    /// <summary>The provisions of a raider of a rank, for half her crew; null when they are switched off.</summary>
+    public static SeaSpoil? ProvisionsOf(SeaCombatData combat, int rank)
+    {
+        int amount = rank <= 0 ? 0 : combat.RankOf(rank).Sailors * combat.ProvisionCrewPercent / 100;
+        return amount > 0 && combat.ProvisionPercent > 0 ? new SeaSpoil([ClientSession.ProvisionItem], amount, amount, combat.ProvisionPercent, "provisions") : null;
+    }
+
+    /// <summary>The finds of an ordinary pirate of a rank and kind ("Raiding", "Armed"): each row one roll that gives one of its
+    /// articles.</summary>
+    public static IEnumerable<SeaSpoil> FindsOf(SeaCombatData combat, int rank, string kind)
     {
         if (rank <= 0 || combat.Finds.Count == 0) yield break;
         SeaFinds finds = combat.Finds.FirstOrDefault(f => f.Rank == rank) ?? combat.Finds.MaxBy(f => f.Rank)!;
@@ -35,10 +43,14 @@ public static class SeaSpoils
         if (finds.ArmourPercent > 0) yield return new SeaSpoil([Key(4052 + 2 * grade), Key(4072 + 2 * grade), Key(4112 + 2 * grade)], 1, 1, finds.ArmourPercent, "ship armour");
         if (finds.FittingPercent > 0) yield return new SeaSpoil([Key(3594 + grade), Key(3604 + grade), Key(3614 + grade), Key(3624 + grade)], 1, 1, finds.FittingPercent, "hook or thrower");
         if (finds.KitPercent > 0) yield return new SeaSpoil(["IDName00004697"], 1, 2, finds.KitPercent, "kit");
-        if (finds.ShotMax <= 0) yield break;
-        yield return new SeaSpoil(["IDName00000333"], finds.ShotMin, finds.ShotMax, 100, "shot");
-        yield return new SeaSpoil(["IDName00000334"], finds.ShotMin, finds.ShotMax, combat.PiercingPercent, "shot");
-        yield return new SeaSpoil(["IDName00000335", "IDName00000336"], finds.ShotMin, finds.ShotMax, combat.CanisterPercent, "shot");
-        yield return new SeaSpoil(["IDName00000337", "IDName00000338", "IDName00000339"], finds.ShotMin, finds.ShotMax, combat.QualityShotPercent, "shot");
+        if (finds.ShotMax > 0)
+        {
+            yield return new SeaSpoil(["IDName00000333"], finds.ShotMin, finds.ShotMax, 100, "shot");
+            yield return new SeaSpoil(["IDName00000334"], finds.ShotMin, finds.ShotMax, combat.PiercingPercent, "shot");
+            yield return new SeaSpoil(["IDName00000335", "IDName00000336"], finds.ShotMin, finds.ShotMax, combat.CanisterPercent, "shot");
+            yield return new SeaSpoil(["IDName00000337", "IDName00000338", "IDName00000339"], finds.ShotMin, finds.ShotMax, combat.QualityShotPercent, "shot");
+        }
+        // last of all: a ship nearly full or with one free place takes the gear and the shot before the provisions
+        if (kind == "Raiding" && ProvisionsOf(combat, rank) is { } provisions) yield return provisions;
     }
 }

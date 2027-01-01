@@ -972,7 +972,7 @@ namespace OpenVCO.Bots.Behaviours
             if (plant == null || !plant.Visible || plant.Model != kind.Model || c.Time - _plantAt > 90)
             {
                 plant = c.World.Entities.Values.Where(e => Crops070.IsWildPlantObject(e.Id) && e.Visible && e.Model == kind.Model && e.Id != _plant)
-                    .OrderBy(e => c.See.DistanceTo(e)).FirstOrDefault();
+                    .OrderBy(e => c.KeepsApart && HuntBoard.Claimed(c.See.Name, scene, e.Id) ? 1 : 0).ThenBy(e => c.See.DistanceTo(e)).FirstOrDefault();
                 _plant = plant?.Id ?? 0;
                 _plantAt = c.Time;
                 _nextPick = 0;
@@ -985,6 +985,7 @@ namespace OpenVCO.Bots.Behaviours
                 return c.Time - _noPlantSince > 600 ? GiveUp(c, $"no {kind.Crop} grows here") : BehaviourResult.Running;
             }
             _noPlantSince = 0;
+            if (c.KeepsApart) HuntBoard.Claim(c.See.Name, scene, plant.Id);
             if (c.See.DistanceTo(plant) > 3f)
             {
                 c.Nav.GoTo(plant.X, plant.Z, 2f);

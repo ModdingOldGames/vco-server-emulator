@@ -281,7 +281,7 @@ public sealed partial class ClientSession
         ShipDefinition type = ActiveShipType;
         var entries = new List<(DialogueEntry, int, string)>
         {
-            (DialogueEntry.Text, 0, $"Your flagship is the {ShipName}, a {type.Label} of level {type.Tier}. "
+            (DialogueEntry.Text, 0, $"Your flagship is the {ShipName}, a {type.Label} of level {type.LevelText}. "
                 + $"Hull {ShipHull}/{FleetHullMax}, {FleetCannonsPerSide} gun ports a side, room for {FleetSailorsMax} sailors. "
                 + $"You own {Character.Fleet!.Count} of {Yard.Rules.FleetMax} ships."),
             // the ships for sale are on the trade window's ship tab, the dock is the Docker's (0.70 gnnpc001 -40001)
@@ -297,7 +297,7 @@ public sealed partial class ClientSession
             Npc = npcId, Kind = "services", Back = ShipyardOption.Menu, Speech = "What shall we do with her?", FactsTitle = "Your ship",
             Facts =
             [
-                new("Name", ShipName), new("Level", $"{type.Tier}"), new("Hull", $"{ShipHull} / {FleetHullMax}"), new("Sail", $"{ShipSail} / {FleetSailMax}"),
+                new("Name", ShipName), new("Level", type.LevelText), new("Hull", $"{ShipHull} / {FleetHullMax}"), new("Sail", $"{ShipSail} / {FleetSailMax}"),
                 new("Mast", owned.Mast > 0 ? $"Level {owned.Mast}, {PartGain(Yard.Rules, ShipParts.Mast)}" : "none fitted"),
                 new("Helm", owned.Helm > 0 ? $"Level {owned.Helm}, {PartGain(Yard.Rules, ShipParts.Helm)}" : "none fitted"),
             ],
@@ -507,7 +507,7 @@ public sealed partial class ClientSession
     public void GiveShip(string wanted)
     {
         EnsureFleet();
-        List<ShipDefinition> ships = Yard.Ships.OrderBy(ship => ship.Tier).ThenBy(ship => ship.Model).ToList();
+        List<ShipDefinition> ships = Yard.Ships.OrderBy(ship => ship.Rank).ThenBy(ship => ship.Model).ToList();
         if (wanted.Equals("list", StringComparison.OrdinalIgnoreCase))
         {
             ListShips(ships);
@@ -548,7 +548,7 @@ public sealed partial class ClientSession
     /// <summary>One line a level: "Level 3: 2011028 Light Frigate Ship, ...".</summary>
     private void ListShips(IEnumerable<ShipDefinition> ships)
     {
-        foreach (IGrouping<int, ShipDefinition> level in ships.GroupBy(ship => ship.Tier))
+        foreach (IGrouping<string, ShipDefinition> level in ships.GroupBy(ship => ship.LevelText))
             SystemMessage($"{Tr("Level")} {level.Key}: {string.Join(", ", level.Select(ship => $"{ship.Model} {ArticleShown(ship.Name)}"))}");
     }
 
@@ -684,8 +684,8 @@ public sealed partial class ClientSession
         // Everything this yard rebuilds, whatever the flagship is now, as BBO's shipyards show it (Soldier96); she still
         // goes one level at a time (RebuildShip). Tier 12 has profession flagships beside the plain ships: a captain sees
         // those his profession may command.
-        _rebuildOffers.AddRange(Yard.Rebuilds.Where(YardRebuilds).OrderBy(level => level.Tier)
-            .SelectMany(level => ShipRebuildRules.Offers(Yard, level.Tier, Character.WorkRoute)));
+        _rebuildOffers.AddRange(Yard.Rebuilds.Where(YardRebuilds).OrderBy(level => level.Tier).ThenBy(level => level.Half)
+            .SelectMany(level => ShipRebuildRules.Offers(Yard, level, Character.WorkRoute)));
         int tier = ActiveShipType.Tier, next = tier + 1;
         RebuildStep? step = Yard.Ships.Any(ship => ship.Tier == next && !ship.NpcOnly) ? Yard.FindRebuild(next) : null;
         _rebuildOpen = true;
@@ -693,7 +693,7 @@ public sealed partial class ClientSession
         for (int i = 0; i < _rebuildOffers.Count; i++)
         {
             ShipDefinition target = _rebuildOffers[i];
-            RebuildStep level = Yard.FindRebuild(target.Tier)!;
+            RebuildStep level = Yard.FindRebuild(target)!;
             string materials = string.Join(' ', level.Timber.Select(grade => $"ConsResWood,{grade},{level.Count}")
                 .Concat(level.Metal.Select(grade => $"ConsResMetal,{grade},{level.Count}"))
                 .Concat(level.Items.Concat(RebuildParts(target.Tier)).Select(pair => $"{pair.Key},0,{pair.Value}")));
@@ -734,7 +734,7 @@ public sealed partial class ClientSession
         ShipDefinition target = _rebuildOffers[index - 1];
         Send(ChatPackets.Script(0, $"RebuildShipEffect Hull {target.Hull - type.Hull} Sail {target.Sail - type.Sail} "
             + $"Cannon {target.Cannons - type.Cannons} Load {target.Load - type.Load}"), "(rebuild effect)");
-        List<string> needs = target.Tier <= type.Tier ? [] : RebuildNeeds(target);
+        List<string> needs = target.Rank <= type.Rank ? [] : RebuildNeeds(target);
         if (NotYet(target) is { } why) needs.Insert(0, "-" + why);
         Send(ChatPackets.Script(0, "RebuildShipNeed " + string.Join(' ', needs.Select(line => SeaPackets.OneWord(line)))), "(rebuild requirements)");
     }
@@ -743,8 +743,10 @@ public sealed partial class ClientSession
     /// a level between is missing. Null for a ship of her next level.</summary>
     private string? NotYet(ShipDefinition target)
     {
-        int tier = ActiveShipType.Tier;
-        return target.Tier <= tier ? $"She is already level {tier}" : target.Tier > tier + 1 ? $"First rebuild her to level {tier + 1}" : null;
+        ShipDefinition now = ActiveShipType;
+        int tier = now.Tier;
+        // a half level stands beside the way up: from 10 she goes to 10.5 or straight to 11
+        return target.Rank <= now.Rank ? $"She is already level {now.LevelText}" : target.Tier > tier + (target.Half ? 0 : 1) ? $"First rebuild her to level {tier + 1}" : null;
     }
 
     /// <summary>
@@ -755,7 +757,7 @@ public sealed partial class ClientSession
     public List<string> RebuildNeeds(ShipDefinition target)
     {
         var lines = new List<string>();
-        RebuildStep? step = Yard.FindRebuild(target.Tier);
+        RebuildStep? step = Yard.FindRebuild(target);
         if (step == null) return lines;
         string Mark(bool ok) => ok ? "+" : "-";
         lines.Add($"{Mark(SkillLevel("SKILL_NAVIGATE") >= target.Voyage)}Voyage Level {target.Voyage}");
@@ -819,7 +821,7 @@ public sealed partial class ClientSession
         OwnedShip owned = ActiveShip;
         ShipDefinition target = _rebuildOffers[index - 1];
         FleetRules rules = Yard.Rules;
-        RebuildStep? step = Yard.FindRebuild(target.Tier);
+        RebuildStep? step = Yard.FindRebuild(target);
         if (AtSea)
         {
             RebuildResult(false, "The ship can only be rebuilt in port.");

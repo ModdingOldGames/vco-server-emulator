@@ -64,6 +64,7 @@ public sealed partial class ClientSession
     {
         (float x, float z) = Mover!.Now();
         float way = Mover.SpeedNow;
+        EndHandHelm();
         if (way > 0.05f && !OnOcean)
         {
             double bow = Mover.HeadingNow() * Math.PI / 1800.0;
@@ -72,11 +73,13 @@ public sealed partial class ClientSession
             if (MovementGrid is not { } grid || grid.LineOfSight(x, z, gx, gz))
             {
                 SailStunt(gx, gz, ShipSpeed);
+                _atAnchor = true;
                 return;
             }
         }
         ClearRoute();
         StraightLeg(x, z, 0.05f);
+        _atAnchor = true;
     }
 
     /// <summary>Lays a course straight ahead as far as there is water; false when there is hardly any.</summary>
@@ -108,6 +111,11 @@ public sealed partial class ClientSession
             (float ex, float ez) = RouteEnd;
             (float x, float z) = Mover.Now();
             float left = RouteLegsLeft > 0 || Mover.SecondsLeft > 0f ? SeaDistance(x, z, ex, ez) : 0f;
+            if (SteeringByHand)
+            {
+                WatchSailOn(serial, scene);
+                return;
+            }
             bool onCourse = left < 0.5f || Math.Abs(RelativeBearing(Mover.HeadingNow(), ex - x, ez - z)) < 30;
             if (!HelmHeld && left < SailOnRenew && onCourse && !SailAhead() && left < 0.5f)
             {

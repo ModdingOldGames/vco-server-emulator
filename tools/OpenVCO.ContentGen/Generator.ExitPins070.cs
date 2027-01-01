@@ -68,6 +68,7 @@ public sealed partial class Generator
         MergeDoubleDoors(pins);
         ArriveBesideTheGate(pins);
         ArriveBesideTheDocker();
+        DropInventedDoors();
         CheckExitsHaveAPlace();
     }
 
@@ -269,12 +270,16 @@ public sealed partial class Generator
             foreach (LinkOut ashore in _links.Where(l => !l.Sail && l.TargetScene == port.Id && _scenes[l.Scene].Kind is "ocean" or "offshore"))
             {
                 float distance = Vector2.Distance(new Vector2(ashore.TargetX, ashore.TargetZ), at);
-                if (distance is >= 1f and <= ArrivalReach) continue;
+                if (distance is >= 1f and <= ArrivalReach && OnGround(port, ashore.TargetX, ashore.TargetZ)) continue;
                 StandBeside(ashore, port, at, DockerSide - 1.5f);
                 ashore.Evidence += "; arrival beside the Docker [our rule]";
             }
         }
     }
+
+    /// <summary>Open ground within 2 m (true where the map gives no ground to check against). Reykjavik's landing stood beside the quay.</summary>
+    private bool OnGround(SceneInfo scene, float x, float z)
+        => GroundOf(scene) is not { } ground || ground.Grid.NearestWalkable(x, z, 2) is { } open && Vector2.Distance(new(open.X, open.Z), new(x, z)) <= 2f;
 
     private SpawnGround? GroundOf(SceneInfo scene)
     {
@@ -310,6 +315,22 @@ public sealed partial class Generator
         }
         Vector3 at = Toward(scene, scene.Ground(gate.X, gate.Y, scene.SpawnY), radius + 1.5f);
         (link.TargetX, link.TargetY, link.TargetZ) = (R2(at.X), R2(at.Y), R2(at.Z));
+    }
+
+    /// <summary>
+    /// No door is invented any more [player report 2027-01-01]: a map the client marks no entrance to is reported in the notes, unless
+    /// Curated.OurEntrances names it. Four of them have no model in any client, 1.21 and BBO included (Barcelona 1016008 and 1016013,
+    /// Genoa 1018009, the Pyramid's 1032020): their doors ended on bare sea. Two were never meant to be entered: the harbour of the
+    /// login (1001000) and a copy of a coast in the Beijing group (1058022). Taken out only here, so every other link keeps its number.
+    /// </summary>
+    private void DropInventedDoors()
+    {
+        bool Shut(int scene) => _noEntrance.Contains(scene) || _scenes.TryGetValue(scene, out SceneInfo? s) && s.Kind == "instance" && !s.WalkPatch;
+        foreach (LinkOut link in _links.Where(l => Shut(l.Scene) || Shut(l.TargetScene)).ToList())
+        {
+            _links.Remove(link);
+            if (Shut(link.TargetScene)) _notes.Add($"no entrance: {link.TargetScene} {_scenes[link.TargetScene].Name}, no door made in {link.Scene}");
+        }
     }
 
     private void CheckExitsHaveAPlace()

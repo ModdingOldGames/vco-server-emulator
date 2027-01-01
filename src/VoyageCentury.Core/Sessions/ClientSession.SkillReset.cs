@@ -194,7 +194,7 @@ public sealed partial class ClientSession
     private bool GearHolds(string skill, int level)
     {
         IEnumerable<string> worn = (Character.Bags?.GetValueOrDefault(ViewId.Equipped)?.Values.Select(item => item.Name) ?? [])
-            .Concat([Character.ShipRam, Character.ShipHook, Character.ShipThrower, Character.ShipNet?.Name ?? ""]);
+            .Concat([Character.ShipRam, Character.ShipHook, Character.ShipNet?.Name ?? ""]);
         // a pair asks for a level in both weapon skills
         if (level < Rule.Combat.OffHandSkillLevel && OffHandWeapon is { } pistol && (skill == OffHandSkill || skill == FightingSkill()))
         {

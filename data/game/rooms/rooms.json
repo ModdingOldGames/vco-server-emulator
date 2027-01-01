@@ -183,6 +183,11 @@
     ],
     "Message": "The weigh-house is shut. The tide is in."
    },
+   "Monsters": {
+    "thief_round": "",
+    "thief_dozing": "",
+    "thief_gate": ""
+   },
    "Outside": {
     "Scene": 1007002,
     "X": -23,
@@ -402,7 +407,8 @@
     "hired_1": "Hired Man",
     "hired_2": "Hired Man",
     "hired_3": "Hired Man",
-    "hired_4": "Hired Man"
+    "hired_4": "Hired Man",
+    "quint": ""
    },
    "Kinds": [
     {

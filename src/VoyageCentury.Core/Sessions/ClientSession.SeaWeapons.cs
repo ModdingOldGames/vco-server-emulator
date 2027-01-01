@@ -104,7 +104,7 @@ public sealed partial class ClientSession
         foreach (ClientSession session in watchers) session.SeaEvent(target.Definition.Id, "Splash", x, z, radius);
         foreach (SeaNpcState other in Sea.ShipsNear(target.Definition.Scene, target.Definition.Copy, x, z, radius, target))
         {
-            if (!SiegeDirectory.Of(Context).MayAttack(this, other, out _)) continue;
+            if (HoldsFire(other) || !SiegeDirectory.Of(Context).MayAttack(this, other, out _)) continue;
             Sea.Provoke(other, this);
             DamageSeaNpc(other, damage.Hull * SplashPercent / 100, damage.Sail * SplashPercent / 100, damage.Sailors * SplashPercent / 100,
                 $"-{damage.Hull * SplashPercent / 100}", watchers);
@@ -151,7 +151,7 @@ public sealed partial class ClientSession
         double percent = WorkStuntCatalog.Find("WORK_USKILL_LS")?.ValueAt(_potshotLevel) ?? 30;
         foreach (SeaNpcState other in Sea.ShipsNear(Scene, Copy, x, z, range, target).OrderBy(s => SeaDistance(x, z, s.X, s.Z)).Take(PotshotTargets - 1))
         {
-            if (!SiegeDirectory.Of(Context).MayAttack(this, other, out _)) continue;
+            if (HoldsFire(other) || !SiegeDirectory.Of(Context).MayAttack(this, other, out _)) continue;
             Sea.Provoke(other, this);
             int hull = (int)Math.Round(damage.Hull * percent / 100), sail = (int)Math.Round(damage.Sail * percent / 100);
             DamageSeaNpc(other, hull, sail, (int)Math.Round(damage.Sailors * percent / 100), $"-{hull}");
@@ -355,19 +355,17 @@ public sealed partial class ClientSession
 
     // ---------------------------------------------------------------- throwers
 
-    /// <summary>The thrower of cell 7 (SHIP-14); an older save's thrower in the grappling cell counts until it is moved.</summary>
-    public ThrowerDefinition? FittedThrower => SeaWeapons.Thrower(Character.ShipThrower) ?? SeaWeapons.Thrower(Character.ShipHook);
+    /// <summary>The thrower in the cell it shares with the grappling hook (6).</summary>
+    public ThrowerDefinition? FittedThrower => SeaWeapons.Thrower(Character.ShipHook);
 
-    /// <summary>A real grappling hook (not a thrower of an older save) in cell 6.</summary>
+    /// <summary>A real grappling hook (not a thrower) in cell 6.</summary>
     public bool GrapplingHookFitted => Character.ShipHook.Length > 0 && SeaWeapons.Thrower(Character.ShipHook) == null;
 
     private bool _throwerAsked;
 
     /// <summary>
-    /// SHIP-14 (a grappling hook and a thrower bought together could not both be fitted: they shared cell 6): the
-    /// thrower's own action, the sea bar's Throw (ThrowerFunction) or a right-click on cell 7 at sea. It is the Grappling
-    /// stunt's throw, with its level, SP and cooldown: a captain cannot slow or burn a ship and board her in one cooldown,
-    /// so two items fitted do not double the stunt [server rule, balance].
+    /// The thrower's own action, the sea bar's Throw (ThrowerFunction) or a right-click on cell 6 at sea. It is the Grappling
+    /// stunt's throw, with its level, SP and cooldown: a ship carries a thrower or a grappling hook, never both.
     /// </summary>
     public bool UseShipThrower()
     {
@@ -394,17 +392,48 @@ public sealed partial class ClientSession
         return true;
     }
 
-    /// <summary>SHIP-14: a thrower an older save kept in the grappling cell (6) moves to cell 7 with its wear, leaving cell 6
-    /// free for a grappling hook.</summary>
-    private void MoveThrowerToItsCell()
+    /// <summary>
+    /// Versions 0.3.3 to 0.4.0 let a thrower lie in a cell of its own beside the grappling hook. They share one cell (Suspend.ini
+    /// Other_000010519 "Only grappling is available. Only 1 equipment of the same type" [client]; Almanac 1.09 and BBO list throwers as grappling
+    /// articles; owner 2027-01-01): in each ship of the fleet a thrower goes into the grappling cell when that is empty, else off the ship
+    /// with its wear, onto the Equip page of the ship in use or into the warehouse, and the captain is told.
+    /// </summary>
+    private void RehomeThrowers()
     {
-        if (Character.ShipThrower.Length > 0 || Character.ShipHook.Length == 0 || SeaWeapons.Thrower(Character.ShipHook) == null) return;
-        Character.ShipThrower = Character.ShipHook;
-        Character.ShipThrowerWear = Character.ShipHookWear;
-        Character.ShipHook = "";
-        Character.ShipHookWear = 0;
-        Send(ViewPackets.RemoveItem(SeaPackets.ShipEquipmentView, HookSlot), "(the thrower moves to its own cell)");
-        Log.Info(Tag, $"{Name}: {Character.ShipThrower} moved from the grappling cell to cell {ThrowerSlot}");
+        bool changed = false;
+        if (Character.ShipThrower is { Length: > 0 } fitted)
+        {
+            int wear = Character.ShipThrowerWear;
+            (Character.ShipThrower, Character.ShipThrowerWear) = ("", 0);
+            changed = true;
+            if (Character.ShipHook.Length == 0)
+            {
+                (Character.ShipHook, Character.ShipHookWear) = (fitted, wear);
+                ShowShipArm(HookSlot, fitted, ShipArmHook);
+            }
+            else StowThrower(fitted, wear);
+        }
+        foreach (ShipGear gear in (Character.Fleet ?? []).Select(ship => ship.Gear).OfType<ShipGear>().Where(gear => gear.Thrower is { Length: > 0 }))
+        {
+            (string thrower, int wear) = (gear.Thrower, gear.ThrowerWear);
+            (gear.Thrower, gear.ThrowerWear) = ("", 0);
+            changed = true;
+            if (gear.Hook.Length == 0) (gear.Hook, gear.HookWear) = (thrower, wear);
+            else StowThrower(thrower, wear);
+        }
+        if (changed) Save();
+    }
+
+    private void StowThrower(string name, int wear)
+    {
+        ItemStack piece = Piece(name, wear);
+        bool aboard = HoldRefusal(name, 1, always: true) == null && !CarriesCopy(name) && PlaceStack(ViewId.ShipEquip, piece, "(thrower off the grappling cell)");
+        if (aboard) RefreshDurability(ViewId.ShipEquip, ShipEquipSlotOf(piece));
+        else WarehouseStore(piece, anySlot: true);
+        SystemMessage(aboard
+            ? $"A ship carries either a grappling hook or a thrower, in one slot. The {Context.Data.NameOf(name)} was taken off and put on your ship's Equip page."
+            : $"A ship carries either a grappling hook or a thrower, in one slot. The {Context.Data.NameOf(name)} was taken off and put into your warehouse.", SystemMessageKind.Prompt);
+        Log.Info(Tag, $"{Name}: {name} leaves the ship, the grappling cell is taken; aboard {aboard}");
     }
 
     private long _hookedUntil, _tracerUntil;

@@ -336,13 +336,77 @@ public sealed class TownGuardsTests
         await Pump(client, 500);
     }
 
+    /// <summary>Nobody is arrested on the open sea, and every other guarded scene keeps its guards: 1000001 and 1000002 only end like a
+    /// city and a dock.</summary>
+    [Fact]
+    public void Only_the_high_seas_lost_their_guards()
+    {
+        using var scenes = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(TestEnvironment.RepositoryRoot, "data", "game", "generated", "scenes.json")));
+        int kept = 0;
+        foreach (var entry in scenes.RootElement.GetProperty("Scenes").EnumerateArray())
+        {
+            int scene = entry.GetProperty("Id").GetInt32();
+            bool gate = scene % 1000 is 1 or 2 or 11 or 12 && scene / 1000 is not (1900 or 1999);
+            bool sea = entry.GetProperty("Kind").GetString() == "ocean";
+            Assert.True(PvpRules.Default.Guarded(scene, pirate: false) == (gate && !sea), $"scene {scene}");
+            Assert.True(WorldAtlas.GuardedTown(scene, pirate: false) == (gate && !sea), $"scene {scene} for the bots");
+            if (gate && !sea) kept++;
+        }
+        _output.WriteLine($"{kept} guarded scenes");
+        Assert.True(kept > 80, $"only {kept} guarded scenes");
+    }
+
+    /// <summary>Old guilt: a marked captain, player or bot, sails the high seas free and is arrested in a city and at a dock where no town
+    /// guards walk (where they do: A_marked_captain_entering_a_town_is_shot_and_arrested_by_its_guards).</summary>
+    [ClientInstallTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_marked_captain_is_free_at_sea_and_arrested_in_a_city_and_at_a_dock(bool bot)
+    {
+        using GameClient client = await JoinAsync(bot ? "itmarkedbot" : "itmarkedman");
+        string name = bot ? "Itmarkedbot" : "Itmarkedman";
+        int[] cities = [1001001, 1003001, 1004001, 1012001, 1016001, 1030001, 1033001, 1034001], docks = [1001002, 1003002, 1004002, 1012002, 1016002, 1030002, 1033002, 1034002];
+        int city = cities.First(s => !CityGuards.TownGuardsIn(Context.Data, s)), dock = docks.First(s => !CityGuards.TownGuardsIn(Context.Data, s));
+        try
+        {
+            void Mark() => OnServer(_ =>
+            {
+                ClientSession s = Session(name);
+                s.IsBot = bot;
+                s.Character.PrisonSecondsLeft = s.Character.PrisonUntil = 0;
+                s.Character.Notoriety = PvpRules.Default.PinkNotoriety;
+                return 0;
+            });
+            Mark();
+            client.Say("/ship 1000001");
+            Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == 1000001, Wait), "not on the high seas");
+            await Pump(client, 3000);
+            Assert.False(OnServer(_ => Session(name).Imprisoned), "arrested on the open sea");
+            foreach (int scene in new[] { city, dock })
+            {
+                Mark();
+                client.Say("/go " + scene);
+                Assert.True(await client.PumpUntilAsync(() => client.World.SceneId == PvpRules.Default.PrisonScene, Wait), $"not arrested in {scene}");
+                Assert.True(OnServer(_ => Session(name).Imprisoned), $"no term after {scene}");
+                _output.WriteLine($"bot {bot}: arrested in {scene}");
+                client.Say("/release");
+                await client.PumpUntilAsync(() => client.World.SceneId != PvpRules.Default.PrisonScene, Wait);
+                await Pump(client, 500);
+            }
+        }
+        finally
+        {
+            OnServer(_ => { ClientSession s = Session(name); s.IsBot = false; s.Character.PrisonSecondsLeft = s.Character.PrisonUntil = 0; s.Character.Notoriety = 0; return 0; });
+        }
+    }
+
     [ClientInstallFact]
     public void Marked_bots_route_round_the_guarded_towns()
     {
         WorldAtlas atlas = WorldAtlas.Load(Path.Combine(TestEnvironment.RepositoryRoot, "data", "game"),
             OpenVCO.Formats.ClientVersion.GeneratedFolderName(OpenVCO.Formats.ClientVersion.Detect(TestEnvironment.ClientPath)));
         // the bots' rule is the server's
-        foreach (int scene in new[] { 1024001, 1024002, 1024999, 1024005, 1900001, 1521001, 1521002, 1026001 })
+        foreach (int scene in new[] { 1024001, 1024002, 1024999, 1024005, 1900001, 1521001, 1521002, 1026001, 1000001, 1000002 })
         {
             Assert.Equal(PvpRules.Default.Guarded(scene, pirate: false), WorldAtlas.GuardedTown(scene, pirate: false));
             Assert.Equal(PvpRules.Default.Guarded(scene, pirate: true), WorldAtlas.GuardedTown(scene, pirate: true));

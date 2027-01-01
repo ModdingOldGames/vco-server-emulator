@@ -102,7 +102,7 @@ public sealed partial class ClientSession
             if (Sea.FindFor(this, team.Leader.SeaAutoFireTarget) is { Dead: false, Gone: false } focus)
                 return focus.Definition.Id;
             // a ship that is after one of us, but only near the captain: a bot stayed behind with it while he sailed on (SEA-11)
-            return Sea.SeenBy(this).FirstOrDefault(s => !s.Dead && !s.Gone && s.Target?.Team == team && Near(team.Leader, s))?.Definition.Id ?? 0;
+            return Sea.SeenBy(this).FirstOrDefault(s => !s.Dead && !s.Gone && s.Target?.Team == team && !HoldsFire(s) && Near(team.Leader, s))?.Definition.Id ?? 0;
         }
         // told to stay it joins no fight: its only target is the one it is striking back at
         if (HoldsPlace) return AutoAttackTarget;

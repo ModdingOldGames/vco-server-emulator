@@ -800,6 +800,7 @@ namespace OpenVCO.Bots.Behaviours
 
         private Stage _stage;
         private AtlasNode? _node;
+        private (AtlasNode Node, float X, float Z)? _place;
         private int _attempts;
         private double _next;
         private int _bagBefore;
@@ -821,6 +822,7 @@ namespace OpenVCO.Bots.Behaviours
             _stage = Stage.Pick;
             _attempts = 0;
             _node = null;
+            _place = null;
             EndErrand();
         }
 
@@ -988,10 +990,20 @@ namespace OpenVCO.Bots.Behaviours
                         _bagBefore = c.See.BagAndMaterials.Sum(slot => slot.Amount);
                         return BehaviourResult.Running;
                     }
-                    c.Nav.TravelTo(node.Scene, node.X, node.Z);
+                    // every bot to its own place in the district, its middle only when that one cannot be reached
+                    if (_place is not { } place || place.Node != node)
+                    {
+                        double angle = c.Random.NextDouble() * Math.PI * 2, off = c.KeepsApart ? reach * Math.Sqrt(c.Random.NextDouble()) : 0;
+                        _place = place = (node, node.X + (float)(Math.Cos(angle) * off), node.Z + (float)(Math.Sin(angle) * off));
+                    }
+                    if (c.See.SceneId == node.Scene && c.Nav.Grid is { } grid && !grid.IsWalkable(place.X, place.Z)) _place = place = (node, node.X, node.Z);
+                    c.Nav.TravelTo(node.Scene, place.X, place.Z);
                     c.Nav.Update();
-                    if (c.Nav.TravelStatus == NavStatus.Failed) return BehaviourResult.Failed;
-                    _ = reach;
+                    if (c.Nav.TravelStatus == NavStatus.Failed)
+                    {
+                        if (place.X == node.X && place.Z == node.Z) return BehaviourResult.Failed;
+                        _place = (node, node.X, node.Z);
+                    }
                     return BehaviourResult.Running;
                 }
 
@@ -1009,7 +1021,7 @@ namespace OpenVCO.Bots.Behaviours
                     if (!HasTool(c, _node!)) { _stage = Stage.Tool; return BehaviourResult.Running; }
                     // gathering needs the tool in the weapon hand (it swaps the weapon out; Fighting takes it back)
                     if (!Gear.WearTool(c, _node!.Tools)) { _next = c.Time + 0.5; return BehaviourResult.Running; }
-                    GatherSpots.Work(c, _node);
+                    if (!GatherSpots.Work(c, _node)) { _next = c.Time + 0.8; return BehaviourResult.Running; }
                     _attempts++;
                     c.Stats.Searches++;
                     _next = c.Time + 2.8;

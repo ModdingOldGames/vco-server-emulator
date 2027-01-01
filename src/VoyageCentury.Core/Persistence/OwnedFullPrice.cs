@@ -58,7 +58,7 @@ public static class OwnedFullPrice
             .Concat((c.Parcels ?? []).Select(parcel => parcel.Item))
             .Concat(c.PetRoster ?? [])
             .Concat(StacksOf(c.Pet))
-            .Concat([c.ShipNet, c.ShipFigurehead, c.ShipArmour, c.ShipMine])
+            .Concat([c.ShipNet, c.ShipFigurehead, c.ShipArmour, c.ShipMine, c.ShipMermaid])
             .Concat((c.Fleet ?? []).SelectMany(ship => ship.Gear?.Stacks ?? []));
 
     internal static IEnumerable<ItemStack> StacksOf(PetRecord? pet)

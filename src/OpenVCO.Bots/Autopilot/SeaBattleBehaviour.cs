@@ -113,6 +113,10 @@ namespace OpenVCO.Bots.Autopilot
             return c.See.SeaNpcs.Where(e => Afloat(e) && e.Int("SelectState", 3) != FriendlySelectState && (!map || e.Int("Notoriety", 1) > 0));
         }
 
+        /// <summary>Ships the auto battle may open fire on: not a nation's ship that has not struck him (the server's GunsHold), which he
+        /// only runs from.</summary>
+        private IEnumerable<Entity> Prey(BotContext c) => Hostiles(c).Where(e => e.Int("GunsHold") == 0);
+
         private BehaviourResult End(BotContext c, string why, bool done)
         {
             EndReason = why;
@@ -231,7 +235,7 @@ namespace OpenVCO.Bots.Autopilot
             float within = Escort || Strategy == SeaStrategy.Defensive || _s.HuntRadius <= 0 ? (attacked ? Clear : 0) : _s.HuntRadius;
             if (within <= 0) return null;
             // on a world map Hostiles holds only his enemies anyway; peaceful traffic and nations at peace never (coordinator 2026-12-27)
-            var list = Hostiles(c).Where(s => c.See.DistanceTo(s) <= within && !(_skip.TryGetValue(s.Id, out double until) && c.Time < until));
+            var list = Prey(c).Where(s => c.See.DistanceTo(s) <= within && !(_skip.TryGetValue(s.Id, out double until) && c.Time < until));
             // what attacks us is fought whatever its level (unless the avoid rule runs from it); prey must be in the window
             if (!attacked) list = list.Where(s => s.Int("Level") <= own + _s.LevelsAbove);
             var candidates = list.ToList();

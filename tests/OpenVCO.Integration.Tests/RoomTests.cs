@@ -464,6 +464,35 @@ public sealed class RoomTests(ITestOutputHelper output)
         Assert.Equal(german, de.Translate(english));
     }
 
+    /// <summary>The check tool writes "?" where a room's enemy has no monster yet. Each needs one in rooms.json, or "" when nobody is to stand
+    /// there; and nothing may wait for the defeat of somebody who never comes.</summary>
+    [Fact]
+    public void Every_enemy_of_a_shipped_room_is_a_monster_or_left_out_on_purpose()
+    {
+        string root = TestEnvironment.RepositoryRoot;
+        EmulatorSettings settings = EmulatorSettings.Load(root, Path.Combine(root, "config", "emulator.json"));
+        settings.World.RoomsFolder = "";
+        GameData data = GameData.Load(settings);
+        var bad = new List<string>();
+        int enemies = 0;
+        foreach (RoomEntry entry in RoomCatalog.Load(settings).Entries)
+        {
+            RoomFile room = RoomCatalog.File(entry.Room)!;
+            var stands = data.Monsters.InScene(entry.Room).Where(m => m.RoomEnemy != null).Select(m => m.RoomEnemy!.Id).ToHashSet();
+            foreach (RoomEnemy enemy in room.Enemies)
+            {
+                enemies++;
+                bool nobody = entry.Monsters.GetValueOrDefault(enemy.Id) is { Length: 0 };
+                if (!nobody && !stands.Contains(enemy.Id)) bad.Add($"{entry.Name}: {enemy.Id} has no monster (\"{entry.Monsters.GetValueOrDefault(enemy.Id) ?? enemy.Monster}\")");
+            }
+            foreach (string known in entry.Monsters.Keys.Where(id => room.Enemies.All(e => e.Id != id))) bad.Add($"{entry.Name}: rooms.json names {known}, the room has no such enemy");
+            foreach (RoomTrigger trigger in room.Triggers)
+                foreach (string id in trigger.Enemies.Where(id => !stands.Contains(id))) bad.Add($"{entry.Name}: {trigger.Id} waits for the defeat of {id}, who never comes");
+        }
+        Assert.True(enemies > 0, "no room has enemies");
+        Assert.True(bad.Count == 0, string.Join("\n", bad));
+    }
+
     /// <summary>What we ship: no test room or test camp (their numbers are the last hundred of each range) and no people, doors or finds of one.</summary>
     [Fact]
     public void NoTestRoomIsShipped()

@@ -518,9 +518,11 @@ public sealed partial class ClientSession
         => Character.Bags != null && Character.Bags.TryGetValue(ViewId.Equipped, out Dictionary<int, ItemStack>? worn)
             && StatGear(worn).Any(item => LongGun(item.Name));
 
+    /// <summary>The stance that goes with the weapon worn. At sea as well: nobody is drawn there, but the captain's own sheet shows the
+    /// figure in his weapon's pose, and kept the old one until the next landfall (player report 2027-01-01).</summary>
     public void RefreshActionSet()
     {
-        if (!InWorld || AtSea) return;
+        if (!InWorld) return;
         ShowWeaponsAway();
         if (PropertyTable.Has("OffHandActionSet") && CurrentOffHandActionSet() is var left && Properties.Int("OffHandActionSet", 0) != left)
             SetProperty("OffHandActionSet", left, visibleToOthers: true);

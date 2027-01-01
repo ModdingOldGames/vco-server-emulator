@@ -269,7 +269,7 @@ public sealed class SeaTrafficTests
             int wins = 100 * SeaBattleSim.Wins(seaData, SeaContent.Load(Context.Settings), fresh, () => sample.Clone(), 11, 100) / 100;
             _output.WriteLine($"starter ship vs {sample.Name} (level {sample.Level}, hull {sample.Hull}, {sample.Cannons} guns): {wins} % won");
             Assert.True(wins >= 70, $"a new captain wins only {wins} % against the {sample.Name}");
-            Assert.True(OnServer(() => Sea.Engage(trader, session)));
+            Assert.True(OnServer(() => Sea.Engage(trader, session, byHand: true)));
             Assert.True(await client.PumpUntilAsync(() => client.World.SceneId != West, Wait), "the battle did not move offshore");
             Assert.Equal(0, OnServer(() => session.NationAmity("Greece")));
             SeaNpcState copy = OnServer(() => Sea.EncounterShipsOf(session).Single());
@@ -299,7 +299,7 @@ public sealed class SeaTrafficTests
             client.Say(FormattableString.Invariant($"/tp {athens.X + 6f} {athens.Z - 18f}"));
             await Pump(client, 800);
             SeaNpcState patrol = OnServer(() => Sea.LaunchTraffic(Class("patrol"), West, [session.Mover!.Now()], "Athens"))!;
-            Assert.True(OnServer(() => Sea.Engage(patrol, session)));
+            Assert.True(OnServer(() => Sea.Engage(patrol, session, byHand: true)));
             Assert.True(await client.PumpUntilAsync(() => client.World.SceneId != West, Wait), "the patrol battle did not move offshore");
             SeaNpcState navy = OnServer(() => Sea.EncounterShipsOf(session).Single());
             OnServer(() => { session.DamageSeaNpc(navy, 1); return 0; });

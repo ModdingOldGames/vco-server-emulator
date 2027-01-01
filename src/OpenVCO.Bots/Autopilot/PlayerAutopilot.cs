@@ -42,7 +42,7 @@ namespace OpenVCO.Bots.Autopilot
         {
             Profile = profile ?? new AutopilotProfile();
             Profile.Upgrade();
-            Context = new BotContext("autopilot", client, new Random(seed == 0 ? Environment.TickCount : seed), log ?? (_ => { }), atlas, clientPath) { HuntsPeopleShaped = true, SecondWeaponFrom = 10 };
+            Context = new BotContext("autopilot", client, new Random(seed == 0 ? Environment.TickCount : seed), log ?? (_ => { }), atlas, clientPath) { HuntsPeopleShaped = true, SecondWeaponFrom = 10, KeepsApart = false };
             _start = GameClient.Now;
             Watch = new SeaWatch(client, () => Context.Time);
             Supplies = new Supplies();

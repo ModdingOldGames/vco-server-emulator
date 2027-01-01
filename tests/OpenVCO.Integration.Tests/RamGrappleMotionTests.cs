@@ -302,6 +302,28 @@ public sealed class RamGrappleMotionTests
     }
 
     [ClientInstallFact]
+    public async Task An_arrow_key_pressed_in_the_charge_breaks_it_off_one_held_since_before_does_not()
+    {
+        (GameClient captain, ClientSession session, SeaNpcDefinition pirate) = await RammerAsync("itramkey");
+        using GameClient _ = captain;
+        int bump = OnServer(_ => session.Character.UniqueSkills.FindIndex(u => u.Key == "US_BUMP"));
+        await BesideAsync(captain, session, pirate, 60f);
+        captain.Command("Helm 1");
+        await Pump(captain, 300);
+        captain.UseSkill(bump);
+        Assert.True(await captain.PumpUntilAsync(() => Heard(captain, "Ramming speed"), Wait), "no charge");
+        for (int i = 0; i < 3; i++) { captain.Command("Helm 1"); await Pump(captain, 400); }
+        Assert.True(OnServer(_ => session.HelmHeld && !session.SteeringByHand), "the key still held took the helm from the charge");
+        captain.Command("Helm 0");
+        await Pump(captain, 200);
+        Assert.True(OnServer(_ => session.HelmHeld), "letting go of the key broke the charge off");
+        captain.Command("Helm -1");
+        Assert.True(await captain.PumpUntilAsync(() => Heard(captain, "You break off the ram"), Wait), "the key did not break the charge off");
+        Assert.True(OnServer(_ => !session.HelmHeld && session.SteeringByHand), "the captain has not got the helm");
+        captain.Command("Helm 0");
+    }
+
+    [ClientInstallFact]
     public async Task An_order_given_during_the_charge_is_sailed_after_the_blow()
     {
         (GameClient captain, ClientSession session, SeaNpcDefinition pirate) = await RammerAsync("itramorder");

@@ -18,8 +18,6 @@ public sealed partial class ClientSession
     public const string HookGoodsType = "Hook";
     public const int RamArmType = 2;
     public const int HookSlot = 6;
-    /// <summary>SHIP-14: the second assistant cell, for a thrower beside the grappling hook.</summary>
-    public const int ThrowerSlot = 7;
     private const int RamItemSlot = 2;
 
     // ---------------------------------------------------------------- fitting rams and hooks
@@ -33,6 +31,7 @@ public sealed partial class ClientSession
     public bool FitShipArm(int view, int index)
     {
         if (view == SeaPackets.ShipEquipmentView) return UnfitShipArm(index);
+        if (TryFitMermaid(view, index)) return true;
         if (OwnSlots(view) is not { } slots || !slots.TryGetValue(index, out ItemStack? item)) return false;
         if (FishingNet(item.Name)) return FitShipNet(view, index, item);
         if (IsShipFitting(item.Name)) return FitShipFitting(view, index, item);
@@ -69,7 +68,7 @@ public sealed partial class ClientSession
         SetArmWear(cell, wear);
         ShowShipArm(cell, item.Name, ArmTypeOf(cell));
         SystemMessage(FittedMessage(item.Name, previous));
-        if (cell == ThrowerSlot) OfferThrowerShortcut();
+        if (SeaWeapons.Thrower(item.Name) != null) OfferThrowerShortcut();
         Save();
         return true;
     }
@@ -84,15 +83,16 @@ public sealed partial class ClientSession
     public bool UnfitShipArm(int slot)
     {
         slot = AuxiliaryKindIn(slot);
+        if (slot == MermaidSlot) return UnfitMermaid();
         if (slot == NetSlot) return UnfitShipNet();
         if (slot == MineSlot) return UseShipMineCell();
         if (slot is ArmourSlot or FigureheadSlot) return UnfitShipFitting(slot);
         if (slot is SeaPackets.LeftCannonSlot or SeaPackets.RightCannonSlot) return UnfitCannons(slot);
-        if (slot != RamItemSlot && slot != HookSlot && slot != ThrowerSlot) return false;
+        if (slot != RamItemSlot && slot != HookSlot) return false;
         string fitted = ArmName(slot);
         if (fitted.Length == 0) return true;
-        // at sea a right-click on the thrower cell throws, as one on the mine cell lays a mine
-        if (AtSea && slot == ThrowerSlot) return UseShipThrower();
+        // at sea a right-click on a fitted thrower throws, as one on the mine cell lays a mine
+        if (AtSea && slot == HookSlot && FittedThrower != null) return UseShipThrower();
         if (AtSea)
         {
             SystemMessage("Ship equipment can only be taken off in port.");
@@ -182,48 +182,43 @@ public sealed partial class ClientSession
     public int ShipArmWear
         => (Character.ShipRam.Length > 0 && DurabilityMax(Character.ShipRam) > 0 ? DurabilityMax(Character.ShipRam) - ArmDurability(Character.ShipRam, true) : 0)
            + (Character.ShipHook.Length > 0 && DurabilityMax(Character.ShipHook) > 0 ? DurabilityMax(Character.ShipHook) - ArmDurability(Character.ShipHook, false) : 0)
-           + (Character.ShipThrower.Length > 0 && DurabilityMax(Character.ShipThrower) > 0 ? DurabilityMax(Character.ShipThrower) - ArmDurability(Character.ShipThrower, ThrowerSlot) : 0)
            + ShipArmourWear;
 
     private int ArmWear(bool ram) => ArmWear(ram ? RamItemSlot : HookSlot);
 
-    /// <summary>Wear of the ship arm in a cell: 2 the ram, 6 the grappling hook, 7 the thrower (SHIP-14).</summary>
+    /// <summary>Wear of the ship arm in a cell: 2 the ram, 6 the grappling hook or thrower.</summary>
     private int ArmWear(int cell) => cell switch
     {
         RamItemSlot => Character.ShipRamWear,
-        ThrowerSlot => Character.ShipThrowerWear,
         _ => Character.ShipHookWear,
     };
 
     private string ArmName(int cell) => cell switch
     {
         RamItemSlot => Character.ShipRam,
-        ThrowerSlot => Character.ShipThrower,
         _ => Character.ShipHook,
     };
 
     private void SetArmName(int cell, string name)
     {
         if (cell == RamItemSlot) Character.ShipRam = name;
-        else if (cell == ThrowerSlot) Character.ShipThrower = name;
         else Character.ShipHook = name;
     }
 
     private void SetArmWear(int cell, int wear)
     {
         if (cell == RamItemSlot) Character.ShipRamWear = Math.Max(0, wear);
-        else if (cell == ThrowerSlot) Character.ShipThrowerWear = Math.Max(0, wear);
         else Character.ShipHookWear = Math.Max(0, wear);
     }
 
-    /// <summary>The cell a ram (2), grappling hook (6) or thrower (7, SHIP-14) is fitted to.</summary>
+    /// <summary>The cell a ram (2) is fitted to, and the one a grappling hook and a thrower share (6).</summary>
     public static int ArmSlotOf(string name)
-        => ItemCatalog.Text(name, "GoodsType") == RamGoodsType ? RamItemSlot : SeaWeapons.Thrower(name) != null ? ThrowerSlot : HookSlot;
+        => ItemCatalog.Text(name, "GoodsType") == RamGoodsType ? RamItemSlot : HookSlot;
 
     private static int ArmTypeOf(int cell) => cell == RamItemSlot ? RamArmType : ShipArmHook;
 
-    /// <summary>"The X is fitted to your ship", and which one was taken off for it (SHIP-14: a hook no longer pushes a
-    /// thrower out, but a second hook or a second thrower still takes the first one's place).</summary>
+    /// <summary>"The X is fitted to your ship", and which one was taken off for it (a grappling
+    /// hook and a thrower share one cell, so each takes the other's place).</summary>
     private string FittedMessage(string name, string previous)
         => previous.Length > 0
             ? $"The {Context.Data.NameOf(name)} is fitted to your ship; the {Context.Data.NameOf(previous)} was taken off."
@@ -256,7 +251,6 @@ public sealed partial class ClientSession
     {
         Character.ShipRamWear = 0;
         Character.ShipHookWear = 0;
-        Character.ShipThrowerWear = 0;
         RepairShipArmour();
         SendShipArms();
     }
@@ -288,7 +282,7 @@ public sealed partial class ClientSession
         SystemMessage(previous.Length > 0
             ? $"The shipyard fits the {Context.Data.NameOf(name)} to your ship; the {Context.Data.NameOf(previous)} was taken off."
             : $"The shipyard fits the {Context.Data.NameOf(name)} to your ship.");
-        if (cell == ThrowerSlot) OfferThrowerShortcut();
+        if (SeaWeapons.Thrower(name) != null) OfferThrowerShortcut();
         Save();
         PurchaseSound();
         Log.Info(Tag, $"{Name} buys and fits {name}");
@@ -322,10 +316,9 @@ public sealed partial class ClientSession
 
     private void SendShipArms()
     {
-        MoveThrowerToItsCell();
         ShowShipArm(RamItemSlot, Character.ShipRam, RamArmType);
         ShowShipArm(HookSlot, Character.ShipHook, ShipArmHook);
-        ShowShipArm(ThrowerSlot, Character.ShipThrower, ShipArmHook);
+        ShowShipMermaid();
         ShowShipNet();
         SendShipFittings();
     }
@@ -352,7 +345,7 @@ public sealed partial class ClientSession
         _seaAutoFire = 0;
         _seaAutoFirePlayer = target;
         SeaTarget = target.ObjectId;
-        _seaAutoSteer = true;
+        _seaAutoSteer = !SteeringByHand;
         _seaSteeredAt = 0;
         FirePlayerBroadside(target);
     }
@@ -437,7 +430,11 @@ public sealed partial class ClientSession
                 SeaNotice("Your ship carries no cannons. The shipyard sells and mounts them.");
                 return;
             }
-            BringBatteryToBear(1 - side, x, z, tx, tz);
+            if (target != _seaAutoFirePlayer || !SteerBatteryToBear(1 - side, x, z, tx, tz))
+            {
+                SeaNotice($"The target is outside the firing arc of your {(side == 0 ? "starboard" : "port")} battery.");
+                return;
+            }
             SeaNotice($"Your {(side == 0 ? "port" : "starboard")} battery is empty: turning to bring the {(side == 0 ? "starboard" : "port")} guns to bear.");
             return;
         }
@@ -552,8 +549,8 @@ public sealed partial class ClientSession
     private bool GrappleStunt(int level)
     {
         if (Mover == null) return false;
-        // SHIP-14: the thrower has its own cell (7) and bar action (UseShipThrower, ClientSession.SeaWeapons.cs). The Grappling
-        // stunt throws when that action asked for it, or when no grappling hook is fitted beside the thrower.
+        // A thrower lies in the grappling hook's cell and has its own bar action (UseShipThrower, ClientSession.SeaWeapons.cs); with one
+        // fitted the Grappling stunt throws as well.
         if (FittedThrower is { } thrower && (_throwerAsked || !GrapplingHookFitted)) return ThrowerStunt(thrower);
         // no ship chosen by a broadside: the hook goes for the nearest ship alongside that may be boarded, a ship a quest of his
         // asks to board first. A boarding quest must not need a broadside at the ship it wants taken whole (quest proof

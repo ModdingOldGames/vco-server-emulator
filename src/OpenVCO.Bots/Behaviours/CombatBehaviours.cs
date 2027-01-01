@@ -57,6 +57,12 @@ namespace OpenVCO.Bots.Behaviours
         /// name pink and they arrest.</summary>
         public static bool IsCityGuard(Entity monster) => monster.IsCityGuard;
 
+        /// <summary>Who strikes this bot. A monster's blow counts for everybody hit within 8 m of it, so after its own fight a bot joined its
+        /// neighbour's: one another bot goes for is left to that one while the bot is in good health.</summary>
+        public static Entity? AttackerOf(BotContext c)
+            => c.See.Attacker is { } attacker && !(c.KeepsApart && c.See.HpRatio > 0.5 && Striking(c) != attacker.Id && HuntBoard.Claimed(c.See.Name, c.See.SceneId, attacker.Id))
+                ? attacker : null;
+
         /// <summary>Walk into reach and swing (the server paces swings by weapon; extra clicks are ignored); in reach the
         /// shared rotation adds special skills and potions (BotCombatSkills).</summary>
         public static void Engage(BotContext c, Entity monster, ref double nextSwing)
@@ -67,6 +73,11 @@ namespace OpenVCO.Bots.Behaviours
             float distance = c.See.DistanceTo(monster);
             (float mx, float mz) = monster.PositionAt(GameClient.Now);
             float reach = ReachOf(c);
+            if (c.KeepsApart)
+            {
+                HuntBoard.Claim(c.See.Name, c.See.SceneId, monster.Id);
+                if (TakesPlace(c, monster, mx, mz, reach, distance)) return;
+            }
             if (distance > reach)
             {
                 c.Nav.GoTo(mx, mz, reach * 0.8f);
@@ -75,6 +86,73 @@ namespace OpenVCO.Bots.Behaviours
             }
             if (c.See.IsMoving) c.Client.Stop();
             Swing(c, monster, picture, ref nextSwing);
+        }
+
+        private sealed class Place
+        {
+            public int Target, Steps;
+            public float X, Z, AtX, AtZ;
+            public bool Chosen, Straight;
+            public double StepUntil = double.NegativeInfinity, NextLook, PauseUntil;
+            public int Pauses;
+        }
+
+        private const string PlaceKey = "fighting-place";
+
+        /// <summary>
+        /// Two who fight the same one stand at different sides of it: from six metres on the bot goes for an open place of its own round
+        /// the target, and it steps aside (less and less often) when somebody stands in its place. True while it walks there.
+        /// </summary>
+        private static bool TakesPlace(BotContext c, Entity monster, float mx, float mz, float reach, float distance)
+        {
+            if (!(c.Memory.TryGetValue(PlaceKey, out object? value) && value is Place place && place.Target == monster.Id))
+                c.Memory[PlaceKey] = place = new Place { Target = monster.Id };
+            if (c.Time < place.StepUntil)
+            {
+                if (c.Nav.Update() == NavStatus.Moving && HuntBoard.Metres(mx - place.AtX, mz - place.AtZ) < 1f) return true;
+                place.StepUntil = double.NegativeInfinity;
+                return false;
+            }
+            float ring = reach * 0.8f;
+            if (distance > reach)
+            {
+                // on the way with somebody in step: one of the two lets the other go ahead
+                if (c.Time < place.PauseUntil) return true;
+                if (place.Pauses < 3 && c.Time >= place.NextLook)
+                {
+                    place.NextLook = c.Time + 0.7;
+                    if (c.See.IsMoving && Elbow.Crowded(c, walking: true))
+                    {
+                        place.Pauses++;
+                        place.PauseUntil = c.Time + 0.6;
+                        c.Nav.Stop();
+                        return true;
+                    }
+                }
+                if (place.Straight || distance > reach + 4.2f) { place.Chosen = false; return false; }
+                if (!place.Chosen || HuntBoard.Metres(mx - place.AtX, mz - place.AtZ) > 1.5f)
+                {
+                    if (Elbow.Side(c, mx, mz, ring) is not { } side) return false;
+                    (place.X, place.Z, place.AtX, place.AtZ, place.Chosen) = (side.X, side.Z, mx, mz, true);
+                }
+                // arrived there and the target has moved off a little: a new place from here
+                if (c.See.DistanceTo(place.X, place.Z) < 0.4f) { place.Chosen = false; return false; }
+                c.Nav.GoTo(place.X, place.Z, 0.3f);
+                c.Nav.Update();
+                if (c.Nav.Status == NavStatus.Moving) return true;
+                place.Straight = true;   // no way to that side: up to the target as before
+                return false;
+            }
+            if (c.Time < place.NextLook) return false;
+            place.NextLook = c.Time + 0.7;
+            if (!Elbow.Crowded(c) || Elbow.Side(c, mx, mz, ring) is not { } aside) return false;
+            place.Steps++;
+            place.NextLook = c.Time + Math.Min(12, 4 * place.Steps);
+            place.StepUntil = c.Time + 2;
+            (place.AtX, place.AtZ) = (mx, mz);
+            c.Nav.GoTo(aside.X, aside.Z, 0.3f);
+            c.Nav.Update();
+            return true;
         }
 
         /// <summary>The server's own reach (rules.json Combat: 2.5 and 12 m), a hand's breadth less: from here it strikes without a step.</summary>
@@ -110,6 +188,11 @@ namespace OpenVCO.Bots.Behaviours
         private double _targetSince;
         private int _killsAtStart;
         private int _ground;
+        private int _spotScene;
+        private float _spotX, _spotZ;
+        private double _spotUntil, _beginAt = -1, _gaveUpAt = double.NegativeInfinity;
+        private double _waitUntil;
+        private int _gaveUp;
 
         /// <summary>Kills per session before the brain reconsiders (rest, sell, repair).</summary>
         public int KillsPerSession { get; set; } = 4;
@@ -126,6 +209,7 @@ namespace OpenVCO.Bots.Behaviours
             _target = 0;
             _killsAtStart = c.See.Kills;
             _ground = 0;
+            _waitUntil = 0;
         }
 
         /// <summary>A land scene of this port (reachable on foot) with fightable monsters, nearest first.</summary>
@@ -142,6 +226,56 @@ namespace OpenVCO.Bots.Behaviours
                 .Select(x => x.scene).FirstOrDefault();
         }
 
+        /// <summary>The next prey: one that still pays before one that does not; the nearest, or for a bot that keeps apart a free one near
+        /// by, round its own spot of the area (<see cref="HuntBoard.Choose"/>).</summary>
+        private Entity? Pick(BotContext c)
+        {
+            if (_spotScene != c.See.SceneId) _waitUntil = 0;
+            if (!c.KeepsApart)
+                return c.See.Monsters.Where(m => Fighting.Fightable(c, m)).OrderBy(m => Fighting.Pays(c, m.Int("Level")) ? 0 : 1).ThenBy(c.See.DistanceTo).FirstOrDefault();
+            List<Entity> prey = c.See.Monsters.Where(m => Fighting.Fightable(c, m)).ToList();
+            if (prey.Any(m => Fighting.Pays(c, m.Int("Level")))) prey.RemoveAll(m => !Fighting.Pays(c, m.Int("Level")));
+            // one it could not get at within its time is left alone for a while
+            if (c.Time - _gaveUpAt < 60 && prey.Count > 1) prey.RemoveAll(m => m.Id == _gaveUp);
+            if (prey.Count == 0) { _waitUntil = 0; return null; }
+            HashSet<int> claimed = HuntBoard.ClaimedIn(c.See.Name, c.See.SceneId);
+            List<(float X, float Z)> players = c.See.Players.Where(p => !GreetingEtiquette.IsBot(p.Name)).Select(p => p.PositionAt(GameClient.Now)).ToList();
+            var seen = prey.Select(m =>
+            {
+                (float x, float z) = m.PositionAt(GameClient.Now);
+                bool taken = claimed.Contains(m.Id) || m.Int("RatioHP", 100) < 100 || m.Int("MaxHP") > 0 && m.Int("HP") < m.Int("MaxHP")
+                    || players.Any(p => HuntBoard.Metres(p.X - x, p.Z - z) < 4f);
+                return (Monster: m, X: x, Z: z, Distance: c.See.DistanceTo(x, z), Taken: taken);
+            }).ToList();
+            if (_spotScene != c.See.SceneId || c.Time >= _spotUntil)
+            {
+                // an own spot inside the area, for two and a half to five minutes: where a free one stands, away from the others' spots
+                float near = seen.Min(s => s.Distance);
+                var open = seen.Where(s => !s.Taken && s.Distance <= near + 35f).OrderBy(_ => c.Random.Next()).ToList();
+                if (open.Count == 0) open = seen;
+                var spot = open.FirstOrDefault(s => HuntBoard.SpotDistance(c.See.Name, c.See.SceneId, s.X, s.Z) >= HuntBoard.SpotSpacing);
+                if (spot.Monster == null) spot = open.OrderByDescending(s => HuntBoard.SpotDistance(c.See.Name, c.See.SceneId, s.X, s.Z)).First();
+                double stay = 150 + c.Random.NextDouble() * 150;
+                (_spotScene, _spotX, _spotZ, _spotUntil) = (c.See.SceneId, spot.X, spot.Z, c.Time + stay);
+                HuntBoard.TakeSpot(c.See.Name, c.See.SceneId, spot.X, spot.Z, stay);
+                return spot.Monster;
+            }
+            // all near by are taken: it waits some seconds for one to come back before it joins in
+            float nearest = seen.Min(s => s.Distance);
+            if (!seen.Any(s => !s.Taken && s.Distance <= nearest + HuntBoard.FreeWay))
+            {
+                if (_waitUntil == 0) _waitUntil = c.Time + 5 + c.Random.NextDouble() * 5;
+                if (c.Time < _waitUntil)
+                {
+                    if (c.Nav.Status == NavStatus.Moving) c.Nav.Stop();
+                    return null;
+                }
+            }
+            _waitUntil = 0;
+            int i = HuntBoard.Choose(c.Random, seen.Select(s => (s.Distance, HuntBoard.Metres(s.X - _spotX, s.Z - _spotZ), s.Taken)).ToList());
+            return i < 0 ? null : seen[i].Monster;
+        }
+
         public override BehaviourResult Tick(BotContext c)
         {
             if (c.See.Kills - _killsAtStart >= KillsPerSession) return LeaveInstance(c);
@@ -152,11 +286,23 @@ namespace OpenVCO.Bots.Behaviours
             {
                 c.Log($"target {_target} is gone (kills {c.See.Kills})");
                 _target = 0;
+                if (c.KeepsApart)
+                {
+                    c.Memory.Remove(Fighting.EngagedKey);
+                    HuntBoard.Release(c.See.Name);
+                }
             }
             if (target == null)
             {
-                Entity? attacker = c.See.Attacker;
-                target = attacker ?? c.See.Monsters.Where(m => Fighting.Fightable(c, m)).OrderBy(m => Fighting.Pays(c, m.Int("Level")) ? 0 : 1).ThenBy(c.See.DistanceTo).FirstOrDefault();
+                Entity? attacker = Fighting.AttackerOf(c);
+                if (attacker == null && c.KeepsApart)
+                {
+                    // just arrived in an area: not all set off at the same moment
+                    if (_spotScene != c.See.SceneId && _beginAt < c.See.SceneEnteredAt) _beginAt = Math.Max(c.Time, c.See.SceneEnteredAt) + c.Random.NextDouble() * 4;
+                    if (_spotScene != c.See.SceneId && c.Time < _beginAt) return BehaviourResult.Running;
+                }
+                target = attacker ?? Pick(c);
+                if (target == null && _waitUntil > 0) return BehaviourResult.Running;
                 if (target == null)
                 {
                     if (_ground == 0) _ground = HuntingGround(c);
@@ -170,10 +316,12 @@ namespace OpenVCO.Bots.Behaviours
                 _target = target.Id;
                 _targetSince = c.Time;
                 c.Memory[Fighting.EngagedKey] = target.Id;
+                if (c.KeepsApart) HuntBoard.Claim(c.See.Name, c.See.SceneId, target.Id);
                 c.Stats.MonstersEngaged++;
             }
             if (c.Time - _targetSince > 45)
             {
+                (_gaveUp, _gaveUpAt) = (_target, c.Time);
                 _target = 0;
                 return BehaviourResult.Running;
             }
@@ -203,6 +351,7 @@ namespace OpenVCO.Bots.Behaviours
         public override void Stop(BotContext c)
         {
             c.Memory.Remove(Fighting.EngagedKey);
+            if (c.KeepsApart) HuntBoard.Release(c.See.Name);
             c.Nav.Stop();
         }
     }
@@ -222,8 +371,8 @@ namespace OpenVCO.Bots.Behaviours
         {
             if (!c.See.OnLand || !c.See.UnderAttack) return 0;
             if (c.See.HpRatio < 0.25) return 1.0;
-            Entity? attacker = c.See.Attacker;
-            return attacker != null && attacker.Id == Fighting.Engaged(c) ? 0 : 0.95;
+            Entity? attacker = Fighting.AttackerOf(c);
+            return attacker == null || attacker.Id == Fighting.Engaged(c) ? 0 : 0.95;
         }
 
         public override void Start(BotContext c)
@@ -379,6 +528,12 @@ namespace OpenVCO.Bots.Behaviours
             float dx = x - mx, dz = z - mz;
             float length = (float)Math.Sqrt(dx * dx + dz * dz);
             if (length < 0.1f) (dx, dz, length) = (1f, 0f, 1f);
+            if (c.KeepsApart)
+            {
+                // not all to the same place: up to 30 degrees to either side
+                double turn = (c.Random.NextDouble() - 0.5) * Math.PI / 3;
+                (dx, dz) = ((float)(dx * Math.Cos(turn) - dz * Math.Sin(turn)), (float)(dx * Math.Sin(turn) + dz * Math.Cos(turn)));
+            }
             float step = SafeDistance + 4f;
             float tx = mx + dx / length * step, tz = mz + dz / length * step;
             (float X, float Z)? open = c.Nav.Grid?.NearestWalkable(tx, tz, 8);

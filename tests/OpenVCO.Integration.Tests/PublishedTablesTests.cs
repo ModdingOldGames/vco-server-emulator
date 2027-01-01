@@ -34,6 +34,22 @@ public sealed class PublishedTablesTests
         Assert.NotEqual(0, contentgen::OpenVCO.ContentGen.Program.Main(["generate", "--client", TestEnvironment.ClientPath!, "--repo", release, "--out", output, "--check"]));
     }
 
+    /// <summary>An article that stands in the hand-made items.json as well as in the generated one vanishes from the next run, with the
+    /// drops and the givers that hang on it, unless Curated.PricedByHandOnly names it. The quick guard of the run above.</summary>
+    [Fact]
+    public void No_hand_made_article_takes_a_generated_one_away()
+    {
+        string game = Path.Combine(TestEnvironment.RepositoryRoot, "data", "game");
+        HashSet<string> Goods(string file)
+        {
+            using var json = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(game, file)), new() { CommentHandling = System.Text.Json.JsonCommentHandling.Skip, AllowTrailingCommas = true });
+            return json.RootElement.GetProperty("Goods").EnumerateObject().Select(p => p.Name).ToHashSet();
+        }
+        string made = Path.Combine("generated", "items.json");
+        if (!File.Exists(Path.Combine(game, made))) return;   // a published tree before its setup
+        Assert.Equal(Curated.PricedByHandOnly.Order(), Goods("items.json").Intersect(Goods(made)).Order());
+    }
+
     private static string Git(string folder, string arguments)
     {
         using Process git = Process.Start(new ProcessStartInfo("git", arguments) { WorkingDirectory = folder, RedirectStandardOutput = true })!;

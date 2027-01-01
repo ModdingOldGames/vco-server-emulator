@@ -101,7 +101,13 @@ public sealed class WorldContentTests
             .Select(Path.GetFileNameWithoutExtension).Where(name => int.TryParse(name, out _)).Select(name => int.Parse(name!)).ToList();
         var unreachable = all.Where(scene => !seen.Contains(scene) && !ServerEntered(scene)).OrderBy(scene => scene).ToList();
         _output.WriteLine($"{links.Count} links, {all.Count} client scenes, {seen.Count} reachable");
-        Assert.True(unreachable.Count == 0, "unreachable scenes: " + string.Join(", ", unreachable));
+        // Six maps of the 0.70 client nobody may enter, closed on purpose on 2027-01-01 (SceneLinks.Closed): four have no model in any
+        // client (1016008, 1016013, 1018009, 1032020: bare sea), 1001000 is the harbour of the login screen and 1058022 an empty copy of
+        // a coast. Written out here as well: a seventh map without a way in is a fault, and so is one of the six with a way in again.
+        int[] closed = [1001000, 1016008, 1016013, 1018009, 1032020, 1058022];
+        Assert.Equal(closed, SceneLinks.Closed.Keys.Order());
+        Assert.True(unreachable.SequenceEqual(closed), "maps nobody can reach, though they are not closed: " + string.Join(", ", unreachable.Except(closed))
+            + "; closed maps that can be reached again: " + string.Join(", ", closed.Except(unreachable)));
     }
 
     [ClientInstallFact]

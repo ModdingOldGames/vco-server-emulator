@@ -226,11 +226,19 @@ public sealed partial class CodexBook
         }
     }
 
+    /// <summary>Maps of the files that neither a door nor the server leads to: two unused seas, the test copy of Algiers and the scenes
+    /// of the prologue but for the open sea of the battles (1900001), the practice deck (1900002), the storm (1900003) and the story's
+    /// 1900123. The boarding deck 1016014 is entered from a ship, but it is no place to look up: the files name it like a room of
+    /// Barcelona ("Barcelona Instance 14").</summary>
+    private static bool NoWayIn(int scene)
+        => scene is 1000002 or 1000004 or 1016014 or 1999001 || scene is >= 1900000 and < 1999000 and not (1900001 or 1900002 or 1900003 or 1900123);
+
     private void IndexScenes()
     {
+        SceneLinkData links = SceneLinks.Load(_settings);
         foreach (SceneInfo s in _scenes.Values)
         {
-            if (!SceneKinds.TryGetValue(s.Kind, out var kind)) continue;
+            if (!SceneKinds.TryGetValue(s.Kind, out var kind) || links.OutsideClosed(s.Id) != null || NoWayIn(s.Id) && links.Links.All(l => l.TargetScene != s.Id)) continue; // no page for a map nobody can enter
             string sub = SceneKindNames[s.Kind] + (s.Place.Length > 0 && s.Place != s.Name ? " · " + s.Place : "");
             if (s.Kind == "instance" && _instances?.Of(s.Id) is { } inst && Name(inst.Name) is { Length: > 0 } instName && instName != s.Name)
                 sub = "Instance · " + instName;
@@ -288,7 +296,7 @@ public sealed partial class CodexBook
             if (name.Length == 0 || name == ship.Name) name = ship.Label;
             string cls = ShipClass(ship.Kind);
             Add("ship", ship.Model.ToString(CultureInfo.InvariantCulture), name,
-                $"{cls} · tier {ship.Tier} · hull {ship.Hull} · crew {ship.Sailors}", cls + " ships", ship.Kind * 100 + ship.Tier, ship.Photo);
+                $"{cls} · tier {ship.LevelText} · hull {ship.Hull} · crew {ship.Sailors}", cls + " ships", ship.Kind * 100 + ship.Rank / 2.0, ship.Photo);
         }
     }
 

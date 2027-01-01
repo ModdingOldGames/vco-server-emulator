@@ -118,7 +118,8 @@ of level 120 must beat each of the four (`CliffValleyTests`).
 Tests: `InstanceBboScreensTests`, `InstanceSoloLeaveTests`.
 
 **Genoa and the later instances.** The 0.70 client has two Genoa scenes, "Genoa Cave" 1018008 and "Genoa Instance 9"
-1018009. No 0.70 portal, e-book page or quest leads into either of them, so they stay unlinked. The Genoa *naval*
+1018009. No 0.70 portal, e-book page or quest leads into either of them. The cave has a map: our own door in Genoa Suburb and our
+company quests use it. Instance 9 has no model in any client, so nothing leads there (since 2027-01-01). The Genoa *naval*
 instances and the Seoul and Hurricane runs in Soldier's reference videos are later content (see section 2): the 0.70
 client has no scenes for the sea instances. Mallorca is a 0.70 instance (see the table).
 

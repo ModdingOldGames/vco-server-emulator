@@ -291,7 +291,7 @@ public sealed class TakeUpCommand : ITextCommand
 
 public sealed class WorldActionCommands : ITextCommand
 {
-    public IEnumerable<string> Names => ["VoyageLog", "Talk", "Bounty", "Search", "Gather", "Fish", "GoHome", "AutoDrive", "scan", "AskSit", "SwiftStride", "WeaponsAway"];
+    public IEnumerable<string> Names => ["VoyageLog", "Talk", "Bounty", "Search", "Gather", "Fish", "GoHome", "AutoDrive", "Helm", "scan", "AskSit", "SwiftStride", "WeaponsAway"];
 
     public bool Execute(ClientSession session, string[] words)
     {
@@ -344,6 +344,10 @@ public sealed class WorldActionCommands : ITextCommand
             case "WeaponsAway":
                 // ours (ClientSession.WeaponsAway.cs, the Z key): "WeaponsAway" switches, "WeaponsAway 1" / "WeaponsAway 0" set it
                 session.PutWeaponsAway(words.Length > 1 ? words[1] == "1" : null);
+                return true;
+            case "Helm":
+                // ours (ClientSession.Helm.cs, the arrow keys at sea): "Helm -1" port, "Helm 1" starboard, "Helm 0" amidships
+                session.SetHelm(words.Length > 1 && int.TryParse(words[1], out int helm) ? helm : 0);
                 return true;
             case "AutoDrive":
                 session.SetSailOrAnchor(words.Length > 1 && words[1] == "1");

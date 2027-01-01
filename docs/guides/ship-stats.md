@@ -25,7 +25,7 @@ level by level as you and she gain experience. This is a slow road, and it is me
   way in her own time, also while you are offline, with all her equipment aboard. **My ships** shows the minutes left.
   Only one ship can be under way like this, and she can't be called back. Nobody sails to or from a colony for you:
   fetch a ship that lies there yourself.
-- **Every ship keeps her own equipment:** cannons, figurehead, armour, ram, grappling hook, thrower, fishing net and
+- **Every ship keeps her own equipment:** cannons, figurehead, armour, ram, grappling hook or thrower, fishing net and
   mines stay on her when you change ships. Crew, cargo, ammunition and your telescope come with you. The small
   pictures in **My ships** and in the dock show what each ship carries. In the port where a ship lies, click a piece
   to bring it to your flagship.
@@ -77,6 +77,7 @@ the tables below.
 | [[ship:IDName00004722\|Cruiser]] | Battle | 8 | 114 | 14,700 | 9,200 | 200 | 1,000 | 119 | 8 | 71 | Sea Battle 35 |
 | [[ship:IDName00004723\|Zheng He Offical Ship]] | Battle | 9 | 130 | 18,000 | 13,300 | 240 | 1,130 | 126 | 8 | 81 | Sea Battle 40 |
 | [[ship:IDName00004724\|Armoured Battleship]] | Battle | 10 | 144 | 22,200 | 18,500 | 330 | 1,380 | 133 | 10 | 91 | Sea Battle 45 |
+| [[ship:NEWCM001\|Intensified armed Warship]] | Battle | 10.5 | 204 | 26,800 | 20,500 | 410 | 1,580 | 139 | 11 | 95 | Sea Battle 45 |
 | [[ship:IDNAME_CM0404\|Minglun double mast gunboat]] | Battle | 11 | 154 | 70,000 | 20,000 | 530 | 1,800 | 125 | 10 | 105 | Sea Battle 105 |
 | [[ship:CM0414\|Royal Multi Mast Armor Ship]] | Battle | 12 | 190 | 119,030 | 42,100 | 490 | 1,650 | 125 | 10 | 115 | Sea Battle 115 |
 <!-- /gen -->
@@ -97,6 +98,7 @@ the tables below.
 | [[ship:IDName00004743\|Heavy Trading Ship]] | Merchant | 8 | 18 | 9,000 | 6,100 | 150 | 1,700 | 108 | 6 | 71 | Eloquence 35 |
 | [[ship:IDName00004744\|Armed Trading Ship]] | Merchant | 9 | 20 | 12,600 | 8,800 | 190 | 1,800 | 114 | 6 | 81 | Eloquence 40 |
 | [[ship:IDName00004745\|Zheng He Treasure Ship]] | Merchant | 10 | 24 | 17,100 | 12,400 | 205 | 1,950 | 120 | 6 | 91 | Eloquence 45 |
+| [[ship:NEWCM003\|Ocean armed Trade Ship]] | Merchant | 10.5 | 32 | 20,400 | 14,300 | 250 | 2,150 | 125 | 7 | 95 | Eloquence 45 |
 | [[ship:CM0406\|Ocean Multi Mast Trade Ship]] | Merchant | 11 | 64 | 48,200 | 17,300 | 280 | 3,300 | 125 | 5 | 105 | Eloquence 105 |
 | [[ship:Poseidon Merchant Ship\|Poseidon Merchant Ship]] | Merchant | 12 | 48 | 100,900 | 34,000 | 850 | 3,600 | 110 | 7 | 110 | Eloquence 110 |
 | [[ship:CM0418\|Guardian Multi Mast Vessel]] | Merchant | 12 | 54 | 100,900 | 34,000 | 300 | 3,600 | 110 | 7 | 115 | Eloquence 115 |
@@ -118,6 +120,7 @@ the tables below.
 | [[ship:IDName00004732\|Armed Fast Raiding Ship]] | Adventure | 8 | 38 | 4,270 | 11,200 | 300 | 900 | 136 | 14 | 71 | Sea Battle 35 |
 | [[ship:IDName00004734\|Colossal Mediterranean Oar Sailboat]] | Adventure | 9 | 44 | 6,080 | 14,690 | 390 | 1,120 | 144 | 15 | 81 | Sea Battle 40 |
 | [[ship:IDName00004735\|Colossal Korean Turtle Shaped Ship]] | Adventure | 10 | 58 | 8,500 | 20,630 | 490 | 1,220 | 151 | 17 | 91 | Sea Battle 45 |
+| [[ship:NEWCM002\|Giant armed Oared Sailboat]] | Adventure | 10.5 | 74 | 11,400 | 24,300 | 570 | 1,400 | 158 | 19 | 95 | Sea Battle 45 |
 | [[ship:CM0405\|Armored Multi Mast Raiding Ship]] | Adventure | 11 | 94 | 48,200 | 48,100 | 780 | 1,800 | 175 | 10 | 100 | Sea Battle 100 |
 | [[ship:CM0420\|Caraoelle Sailboat]] | Adventure | 12 | 50 | 74,330 | 80,310 | 820 | 1,830 | 177 | 11 | 110 | Sea Battle 110 |
 | [[ship:CM0415\|Guardian Multi Mast Vessel]] | Adventure | 12 | 104 | 75,920 | 75,820 | 880 | 1,800 | 177 | 11 | 115 | Sea Battle 115 |
@@ -191,6 +194,9 @@ Rebuilding turns your ship into one of the next level. To rebuild you need:
 | 8 | 2,000,000 | 150 of each: Timber level 6-8, metal level 6-8 | - | 70 | - | Seville, Las Palmas, Madeira, Bordeaux, London, Amsterdam, Hamburg, Oslo, Stockholm, Reykjavik, Accra, Cape Town, Mogadishu, Aden, Suez, Muscat, Basra, Malacca, Bombay, Dakar, Luanda, Mozambique, Sri Lanka, Semarang, Tourane, Quanzhou, Zhigu, Nagasaki, Edo, Seoul, Tortue |
 | 9 | 3,000,000 | 170 of each: Timber level 7-9, metal level 7-9 | - | 80 | - | Hamburg, Oslo, Stockholm, Reykjavik, Accra, Cape Town, Mogadishu, Aden, Suez, Muscat, Basra, Malacca, Bombay, Dakar, Luanda, Mozambique, Sri Lanka, Semarang, Tourane, Quanzhou, Zhigu, Nagasaki, Edo, Seoul, Tortue |
 | 10 | 45,000,000 | 200 of each: Timber level 8-10, metal level 8-10 | - | 90 | - | Hamburg, Oslo, Stockholm, Reykjavik, Accra, Cape Town, Mogadishu, Aden, Suez, Muscat, Basra, Malacca, Bombay, Dakar, Luanda, Mozambique, Sri Lanka, Semarang, Tourane, Quanzhou, Zhigu, Nagasaki, Edo, Seoul, Tortue, Ulleung, Jejudo |
+| 10.5: Intensified armed Warship | 50,000,000 | 300 of each: Timber level 10, metal level 10 | 100 x Rare Cold Iron, 100 x Rare Eaglewood, 25 x Sapphire, 25 x obsidian | 95 | - | Tortue |
+| 10.5: Ocean armed Trade Ship | 50,000,000 | 300 of each: Timber level 10, metal level 10 | 100 x Rare Cold Iron, 100 x Rare Eaglewood, 25 x Sapphire | 95 | - | Tortue |
+| 10.5: Giant armed Oared Sailboat | 50,000,000 | 300 of each: Timber level 10, metal level 10 | 100 x Rare Cold Iron, 100 x Rare Eaglewood, 25 x Sapphire, 25 x Olivine | 95 | - | Tortue |
 | 11 | 50,000,000 | 220 of each: Timber level 9-10, metal level 9-10 | 20 x Norland Timber, 20 x Truesilver Ore | 100 | - | Seward, San Francisco, San Diego |
 | 12 | 50,000,000 | 250 of each: Timber level 10, metal level 10 | 40 x Dutch Angle Timber, 40 x Titaniumgold Ore | 100 | 61 | Seward, San Francisco, San Diego |
 <!-- /gen -->
@@ -198,6 +204,8 @@ Rebuilding turns your ship into one of the next level. To rebuild you need:
 The rebuild window lists every ship this yard builds, class by class. You can look at all of them: values, price, materials and skills. Only the next level of your own ship can be built. If this yard does not build it, the window names the nearest ones that do.
 
 The nearest yards are sorted by the time your ship needs to sail there, round the land, and the minutes stand beside them. They are reckoned for your ship as she is loaded now, with a full crew and whole sails. Encounters, storms and stops come on top.
+
+**Between level 10 and 11** lies level 10.5, one ship for each class: the Intensified armed Warship, the Ocean armed Trade Ship and the Giant armed Oared Sailboat. Only the shipyard of **Tortue City** builds them, and only out of a level 10 ship. The Jeweler Bertrand in Tortue City sells the Sapphires, Obsidian and Olivines. You can also go straight from level 10 to 11, or from 10.5 to 11.
 
 A level 11 adventure ship also needs 100 grade-10 sea discoveries.
 
@@ -346,9 +354,7 @@ waits on your ship's Equip page, not in your bag.
 | [[item:IDName00004210\|Golden Ram Proof Shield]] | Ram Proof | 10 | 96 | 0 | 56 | 24,400 | 1,200,000 |
 <!-- /gen -->
 
-- **Rams, grappling hooks and throwers:** a ram needs the Ramming stunt at its own level, a grappling hook or thrower the
-  Grappling stunt. Throwers (Greek Fire, Smoke), a fishing net and mines go in the three auxiliary slots (the round
-  shields), one of each, in any order.
+- **Rams, grappling hooks and throwers:** a ram needs the Ramming stunt at its own level, a grappling hook or thrower the Grappling stunt. Hook and thrower (Greek Fire, Smoke) share one slot, the one with the hook: a ship carries one or the other. A fishing net, mines and the Sea Mermaid go in the three auxiliary slots (the round shields), one of each, in any order.
 - **Fishing nets and mines** are on the shipyard's item tab.
 
 ## Repair

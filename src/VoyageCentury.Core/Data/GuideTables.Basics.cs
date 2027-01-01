@@ -46,7 +46,11 @@ public static partial class GuideTables
     private static string GettingStartedStarterKit(Context context, string args)
     {
         var rows = new List<object?[]> { new object?[] { "Silver coins", context.Settings.World.StartMoney } };
-        foreach (var item in context.Data.Items.StarterEquipment) rows.Add([BasicsItem(context, item.Name), item.Amount]);
+        // the two cuts of a garment are one row: each character gets the one of its sex
+        var men = StarterKit.Equipment(context.Data, false).ToList();
+        var women = StarterKit.Equipment(context.Data, true).ToList();
+        for (int i = 0; i < men.Count; i++)
+            rows.Add([i >= women.Count || men[i].Name == women[i].Name ? BasicsItem(context, men[i].Name) : $"{BasicsItem(context, men[i].Name)} or {BasicsItem(context, women[i].Name)}", men[i].Amount]);
         foreach (var item in context.Data.Items.StarterItems) rows.Add([BasicsItem(context, item.Name), item.Amount]);
         return Table(["You start with", "Amount"], rows);
     }

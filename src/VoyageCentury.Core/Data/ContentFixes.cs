@@ -33,6 +33,17 @@ public static class ContentFixes
         }
     }
 
+    // Bertrand, 0.70's Jeweler of Tortue City, had tasks only, and the gems of the 10.5 ships and of the colonies came from nowhere once
+    // tasks 78 and 130 were done. He sells the three [ours]; ShopPrice in items.json.
+    private const int JewelerOfTortue = 28093;
+
+    public static void JewelerGems(IReadOnlyDictionary<int, NpcDefinition> npcs)
+    {
+        if (!npcs.TryGetValue(JewelerOfTortue, out NpcDefinition? jeweler) || jeweler.Shop != null) return;
+        jeweler.Shop = new() { [ViewId.ShopItem] = ["IDName_CJ002053", "IDName_CJ002054", "IDName_CJ002055"] };
+        jeweler.Options.Insert(0, new DialogueOption { Action = DialogueAction.Trade, Text = "Trade" });
+    }
+
     // Crete Inland [estimate]: move two pairs out of the western cluster to open ground
     // along the eastern trails. Leave the dock, arrival area, treasure guards and king alone.
     public static void CretePatrols(IEnumerable<MonsterDefinition> monsters)

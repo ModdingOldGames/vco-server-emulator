@@ -167,7 +167,13 @@ public sealed partial class CodexBook
 
     private void IndexGifts()
     {
-        foreach (string item in _data.Items.StarterItems.Concat(_data.Items.StarterEquipment).Select(s => s.Name)) Source(item, AsGift, "Every new character starts with it");
+        foreach (string item in _data.Items.StarterItems.Concat(_data.Items.StarterEquipment).Select(s => s.Name))
+            Source(item, AsGift, StarterKit.SexOf(_data, item) switch
+            {
+                ItemSex.Male => "Every new male character starts with it",
+                ItemSex.Female => "Every new female character starts with it",
+                _ => "Every new character starts with it",
+            });
         foreach (string item in new[] { StarterClothes.European, StarterClothes.Arabian }) Source(item, AsGift, "Every new character of that origin starts with it");
         foreach ((string skill, string tool) in _data.Rules.Skills.GrantedTools) Source(tool, AsGift, $"From the Skill Tutor who teaches you {SkillLink(skill)}, if you own none");
         foreach (string craft in _recipes.All.Select(r => r.Category).Distinct())

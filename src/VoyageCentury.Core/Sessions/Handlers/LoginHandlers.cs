@@ -71,7 +71,11 @@ public sealed class LoginHandler : IMessageHandler
         CreationData creation = session.Context.Data.Creation;
         // a stable mix of men and women in both skin groups, picked by the account name (string hashes vary per process)
         int pick = account.ToLowerInvariant().Aggregate(17, (hash, letter) => unchecked(hash * 31 + letter)) & int.MaxValue;
-        CreationChoice role = creation.Roles[pick % creation.Roles.Count];
+        var settings = session.Context.Settings;
+        int slot = int.TryParse(account.AsSpan(bots.AccountPrefix.Length), out int number) && number >= settings.PlayerBots.FirstIndex
+            ? number - settings.PlayerBots.FirstIndex : pick % 10000;
+        var look = CharacterModels.BalancedLook(settings.CharacterModels, creation, CharacterModels.PopulationSlots(settings) + slot, pick);
+        CreationChoice role = look?.Role ?? creation.Roles[pick % creation.Roles.Count];
         List<CreationChoice> faces = creation.Faces.Where(face => face.Matches(role)).ToList();
         var bot = new CharacterRecord
         {
@@ -82,7 +86,7 @@ public sealed class LoginHandler : IMessageHandler
             City = creation.Cities.Count > 0 ? creation.Cities[0] : 0,
         };
         // a stable pack pick too (same account, same model)
-        bot.CharModel = CharacterModels.ForBot(session.Context.Settings.CharacterModels, CharacterSex.IsFemale(bot), new Random(pick));
+        bot.CharModel = look?.Model ?? CharacterModels.ForBot(session.Context.Settings.CharacterModels, CharacterSex.IsFemale(bot), new Random(pick));
         characters.Add(bot);
         session.Context.Accounts.Save();
         Log.Info(session.Tag, $"Provisioned bot account '{account}' with character '{name}'");
@@ -208,7 +212,17 @@ public sealed class EnterWorldHandler : IMessageHandler
         if (session.Account.Length == 0 && account.StartsWith(BotPrefix, StringComparison.Ordinal))
         {
             session.IsBot = true;
-            session.BeginWorld(BotLooks.Hosted(account, session.Context.Data, session.Context.Settings.CharacterModels), persistent: false);
+            var settings = session.Context.Settings;
+            (CreationChoice Role, string Model)? look = null;
+            if (settings.CharacterModels.BalancedFemalePercent != null)
+            {
+                var names = session.Context.Data.Bots.Names;
+                string name = account[BotPrefix.Length..];
+                int index = names.IndexOf(name);
+                if (index < 0 && !int.TryParse(name.AsSpan(name.TrimEnd("0123456789".ToCharArray()).Length), out index)) index = 0;
+                look = CharacterModels.BalancedLook(settings.CharacterModels, creation, CharacterModels.DirectorStart(settings) + index, index);
+            }
+            session.BeginWorld(BotLooks.Hosted(account, session.Context.Data, settings.CharacterModels, look), persistent: false);
             return;
         }
 

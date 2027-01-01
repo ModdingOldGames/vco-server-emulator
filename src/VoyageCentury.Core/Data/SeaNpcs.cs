@@ -234,6 +234,15 @@ public sealed class ShipRules
     /// sailors" (the same ratio as SailorsPerProvision scales). A 0.70 starter (30 provisions, 10 sailors) needs 6.
     /// 0 = no minimum.</summary>
     public int MinProvisionMeals { get; set; } = 6;
+    /// <summary>Real minutes before the food runs out, at the present sail, from which the client shows 0.70's provisions icon
+    /// (ours, 2027-01-01; 0.70: below three "days" = two minutes at full sail, which still holds as the latest).</summary>
+    public int LowProvisionMinutes { get; set; } = 10;
+    /// <summary>A ship whose full hold of food lasts less than LowProvisionMinutes times this is warned from this part of it: 3 = a third.</summary>
+    public int LowProvisionHoldPart { get; set; } = 3;
+    /// <summary>The icon goes out again only when the food lasts this much longer than where it began, in percent ...</summary>
+    public int LowProvisionMarginPercent { get; set; } = 25;
+    /// <summary>... and has done so for this many seconds (a short stop, a turn with the sails down).</summary>
+    public int LowProvisionCalmSeconds { get; set; } = 10;
     /// <summary>Game days of full-sail rations the server tops a BotDirector bot up to when it sets sail [server rule: bots keep
     /// sailing their routes without a Docker visit].</summary>
     public int BotProvisionDays { get; set; } = 2;

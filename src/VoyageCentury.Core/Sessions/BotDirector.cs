@@ -46,11 +46,14 @@ public sealed class BotDirector
         }
     }
 
-    /// <summary>The name of hosted bot number index.</summary>
+    /// <summary>The name of hosted bot number index. When an operator's share of women decides his sex (CharacterModels.BalancedLook), a
+    /// name of that sex; it then carries the number, from which EnterWorldHandler finds the same look.</summary>
     public static string NameOf(EmulatorSettings settings, GameData data, int index)
     {
         List<string> names = data.Bots.Names;
-        return EnterWorldHandler.BotPrefix + names[index % names.Count] + (index < names.Count ? "" : index.ToString());
+        int? sex = CharacterModels.BalancedLook(settings.CharacterModels, data.Creation, CharacterModels.DirectorStart(settings) + index, index)?.Role.Sex;
+        List<string> fitting = sex == null ? [] : names.Where(name => BotNames.IsWoman(name) == (sex == 1)).ToList();
+        return EnterWorldHandler.BotPrefix + (fitting.Count > 0 ? fitting[index % fitting.Count] + index : names[index % names.Count] + (index < names.Count ? "" : index.ToString()));
     }
 
     private async Task RunBotAsync(string name, int index, CancellationToken cancellationToken)

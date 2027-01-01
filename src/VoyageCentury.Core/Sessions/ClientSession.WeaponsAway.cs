@@ -67,7 +67,6 @@ public sealed partial class ClientSession
     private void ShowWeaponsAway(bool answer = false)
     {
         if (!InWorld || !PropertyTable.Has(WeaponsAwayProperty)) return;
-        if (AtSea && !answer) return; // nobody sees them there: the next landfall shows the state
         int state = (WeaponsAway ? 1 : 0) + (MainWeaponTwoHanded ? 2 : 0);
         if (Properties.Int(WeaponsAwayProperty, -1) != state) SetProperty(WeaponsAwayProperty, state, visibleToOthers: true);
         else if (answer) SetProperty(WeaponsAwayProperty, state); // the client switched at once on the key press: tell it back

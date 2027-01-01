@@ -212,6 +212,23 @@ public sealed class WeaponsAwayTests(ServerFixture fixture)
         }
     }
 
+    [ClientInstallFact]
+    public async Task Another_weapon_at_sea_changes_the_stance_there_as_on_land()
+    {
+        using GameClient client = await JoinAsync("awaysea");
+        foreach (bool sea in new[] { false, true })
+        {
+            if (sea) lock (World.Sync) { ClientSession s = Session("awaysea"); s.ForceLand = false; s.EnterScene(1000001); }
+            Assert.True(await client.PumpUntilAsync(() => On("awaysea", s => s.AtSea) == sea, Wait));
+            lock (World.Sync) Hold(Session("awaysea"), Sword);
+            Assert.True(await client.PumpUntilAsync(() => client.World.Self.Int("ActionSet") == 4, Wait), $"sword, at sea {sea}");
+            lock (World.Sync) Hold(Session("awaysea"), Axe());
+            Assert.True(await client.PumpUntilAsync(() => client.World.Self.Int("ActionSet") == 1 && (client.World.Self.Int("WeaponsAway") & TwoHanded) != 0, Wait), $"axe, at sea {sea}");
+        }
+        lock (World.Sync) Session("awaysea").EnterScene(1024001);
+        Assert.True(await client.PumpUntilAsync(() => !On("awaysea", s => s.AtSea) && client.World.Self.Int("ActionSet") == 1, Wait), "the axe is lost at the landfall");
+    }
+
     private static string Axe()
         => ItemCatalog.Names.Where(n => ItemCatalog.Number(n, "Kind") == 7 && ClientSession.TwoHanded(n)).OrderBy(n => n, StringComparer.Ordinal).First();
 

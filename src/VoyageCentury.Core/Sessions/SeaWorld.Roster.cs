@@ -232,7 +232,7 @@ public sealed partial class SeaWorld
         else if (definition.Rank > 0 && !traffic)
         {
             spoils.Add(new SeaSpoil([SeaSpoils.ClothOf(definition.Rank)], 1, SeaSpoils.ClothMax, Math.Clamp(Combat.MaterialPercent, 0, 100), "cloth"));
-            spoils.AddRange(SeaSpoils.FindsOf(Combat, definition.Rank));
+            spoils.AddRange(SeaSpoils.FindsOf(Combat, definition.Rank, definition.Kind));
         }
         // OnTrafficSunk: the hold's goods (those of the port it sailed from) and now and then its captain's command-weapon drawing
         if (traffic && definition.CargoAmount > 0)

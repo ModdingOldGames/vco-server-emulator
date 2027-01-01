@@ -10,7 +10,7 @@ namespace VoyageCentury.Core.Sessions;
 
 /// <summary>
 /// Every ship keeps her own equipment (owner's decision 2026-12-27; BBO does the same: "Fittings followed their own hulls",
-/// field notes of 24 December 2026). Cannons, figurehead, armour, ram, grappling hook, thrower, net and mines stay on a ship that
+/// field notes of 24 December 2026). Cannons, figurehead, armour, ram, grappling hook or thrower, net and mines stay on a ship that
 /// is left in the dock and come back with her. The telescope, the crew, the magazine and the hold go with the captain.
 /// The list of the fleet shows what each ship carries (script "ShipGear"), and a piece of a docked ship can be brought to the
 /// ship in use in the same port (TakeShipGear).
@@ -28,7 +28,7 @@ public sealed partial class ClientSession
 
     private ItemStack Piece(string name, int wear) => new() { Name = name, Photo = Context.Data.PhotoOf(name), Amount = 1, Wear = Math.Max(0, wear) };
 
-    /// <summary>What lies in a ship's cells beside the cannons: the cell (a thrower, net or mines by their kind) and the piece. The
+    /// <summary>What lies in a ship's cells beside the cannons: the cell (net or mines by their kind) and the piece. The
     /// arms are kept by name, so theirs is a new copy with the wear.</summary>
     private List<(int Cell, ItemStack Item)> GearAboard(OwnedShip ship)
     {
@@ -38,14 +38,12 @@ public sealed partial class ClientSession
             {
                 Figurehead = Character.ShipFigurehead, Armour = Character.ShipArmour, Net = Character.ShipNet, Mine = Character.ShipMine,
                 Ram = Character.ShipRam, RamWear = Character.ShipRamWear, Hook = Character.ShipHook, HookWear = Character.ShipHookWear,
-                Thrower = Character.ShipThrower, ThrowerWear = Character.ShipThrowerWear,
             };
         var pieces = new List<(int, ItemStack)>();
         if (gear.Armour != null) pieces.Add((ArmourSlot, gear.Armour));
         if (gear.Figurehead != null) pieces.Add((FigureheadSlot, gear.Figurehead));
         if (gear.Ram.Length > 0) pieces.Add((RamItemSlot, Piece(gear.Ram, gear.RamWear)));
         if (gear.Hook.Length > 0) pieces.Add((HookSlot, Piece(gear.Hook, gear.HookWear)));
-        if (gear.Thrower.Length > 0) pieces.Add((ThrowerSlot, Piece(gear.Thrower, gear.ThrowerWear)));
         if (gear.Net != null) pieces.Add((NetSlot, gear.Net));
         if (gear.Mine != null) pieces.Add((MineSlot, gear.Mine));
         return pieces;
@@ -59,7 +57,6 @@ public sealed partial class ClientSession
             case FigureheadSlot: gear.Figurehead = null; break;
             case RamItemSlot: (gear.Ram, gear.RamWear) = ("", 0); break;
             case HookSlot: (gear.Hook, gear.HookWear) = ("", 0); break;
-            case ThrowerSlot: (gear.Thrower, gear.ThrowerWear) = ("", 0); break;
             case NetSlot: gear.Net = null; break;
             case MineSlot: gear.Mine = null; break;
         }
@@ -70,6 +67,8 @@ public sealed partial class ClientSession
     {
         foreach ((int cell, _) in GearAboard(ActiveShip))
             Send(ViewPackets.RemoveItem(SeaPackets.ShipEquipmentView, CellOf(cell)), "(stays on the docked ship)");
+        // she goes with the captain; the other ship may show her in another cell
+        if (Character.ShipMermaid != null) Send(ViewPackets.RemoveItem(SeaPackets.ShipEquipmentView, CellOf(MermaidSlot)), "(goes with the captain)");
     }
 
     private sealed record ShownPiece(int Cell, string Name, TalkProperty[] Props);

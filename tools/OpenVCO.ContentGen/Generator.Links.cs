@@ -8,6 +8,7 @@ public sealed partial class Generator
 {
     private readonly Dictionary<string, (SceneInfo Ocean, Mark Mark)> _oceanMarks = new(StringComparer.OrdinalIgnoreCase);
     private int _nextLinkId = FirstLinkId;
+    private readonly HashSet<int> _noEntrance = [];
 
     private void ClassifyMarks()
     {
@@ -345,6 +346,7 @@ public sealed partial class Generator
                 }
                 continue;
             }
+            if (!Curated.OurEntrances.Contains(orphan.Id)) _noEntrance.Add(orphan.Id); // made for the numbers, taken out again (DropInventedDoors)
             int slot = slots.GetValueOrDefault(parent.Id);
             slots[parent.Id] = slot + 1;
             float angle = slot * MathF.PI / 6f;

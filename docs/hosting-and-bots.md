@@ -108,6 +108,8 @@ place, one writer at a time.
   that finds a higher number than its own does not start: "This world was saved by a newer version of the game." Servers from
   before 2026-12-27 do not look at the number. For them the first start of a newer one leaves a copy beside the store,
   `accounts.json.pre-shipgear.bak`; it is made once and never written over.
+  0.4.1 writes the number 2, so 0.4.0 refuses its worlds (it would lose the fitted Sea Mermaid); the copy of the 0.4.0 file is
+  `accounts.json.pre-save2.bak`.
 - **Files of one moment.** The auction house and fleets (`systems070.json`), the guilds, the colonies and the crops join the characters'
   file (`AccountRepository.Join`) and are always written with it, under one list. After a crash of the server all of them are new or all
   are old, so an article is either in a bag or in the auction house. The write waits until the running change is finished
@@ -199,7 +201,7 @@ account, or `Bots.CharacterNames[account]` when set (sex and people by the accou
 Every kind of bot, simulated ones too, has a sex, face and hair colour that keep by his name (`Data/BotLooks.cs`); bots of older saves
 change to theirs once, players' characters never. Which first names are women's and which men's is in `Data/BotNames.cs`, half and
 half; a new built-in name must be added there. White hair is rare (one in ten). BotDirector's characters also wear one of a few simple
-level 1 clothes.
+level 1 clothes. With `CharacterModels.BalancedFemalePercent` set, that share decides the sex, and new simulated bots and the hosted ones get a name to fit it.
 Keep the prefix different from `bot`, which BotDirector's temporary characters use on EnterWorld.
 
 ```csharp
