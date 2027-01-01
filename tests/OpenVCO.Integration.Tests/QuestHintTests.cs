@@ -54,7 +54,14 @@ public sealed class QuestHintTests(ServerFixture fixture, ITestOutputHelper outp
             string later = Says(119, 91);
             Assert.Contains("far too strong for you now, even with four companions", later);
             Assert.Contains($"about {dante.Mixed},", later);
-            Assert.DoesNotContain("about", Says(119, 120));
+            Assert.DoesNotContain("skill of about", Says(119, 120));
+            // bots from the world do for the Chieftain at 70, not for foes that ask for more than they have
+            const string stronger = "companions must be about as strong as you";
+            Assert.Contains(stronger, later);
+            Assert.Contains(stronger, Says(622, 105));
+            Assert.Contains(stronger, Says(86, 100));
+            Assert.DoesNotContain(stronger, hard);
+            Assert.DoesNotContain(stronger, Says(620, 45));
             // every foe can be beaten by such a party before the highest level
             Assert.DoesNotContain(QuestAdvice.For(context.Settings).Values, a => a.Mixed > 120);
             Assert.DoesNotContain("before that bring", hard);

@@ -94,7 +94,7 @@ public sealed partial class ClientSession
     {
         var done = Character.CompletedQuests.GroupBy(p => p.Id).ToDictionary(g => g.Key, g => g.Max(p => p.At));
         var rows = new List<(long At, object Row)>();
-        foreach (QuestDefinition last in QuestBook.Quests.Where(q => q.Category == "Story" && q.Next == 0 && q.JournalKey.Length > 0 && done.ContainsKey(q.Id)))
+        foreach (QuestDefinition last in QuestBook.Quests.Where(q => q.Category == "Story" && q.Next == 0 && (q.JournalKey.Length > 0 || q.Journal.Length > 0) && done.ContainsKey(q.Id)))
         {
             var chain = new List<QuestDefinition> { last };
             for (QuestDefinition at = last; QuestBook.Predecessors[at.Id].FirstOrDefault() is int before and not 0
@@ -143,7 +143,7 @@ public sealed partial class ClientSession
 
     private JournalHunt[] JournalHunts(QuestDefinition q, QuestProgress p)
     {
-        if (q.Kind != QuestKind.Board) return PlainHunts(q, p);
+        if (q.Kind != QuestKind.Board) return [.. PlainHunts(q, p), .. ArticleHunts(q, p)];
         ObjectivePart line = Objective("Board: {0}", Named(q.TargetName));
         var ships = PlainHunts(q, p).Select(hunt => hunt with { Board = true, Line = English ? line.English : line.Own, Key = q.TargetName });
         return p.Count < Math.Max(1, q.Count) ? [.. BoardErrands(), .. ships] : [.. ships];
@@ -179,27 +179,7 @@ public sealed partial class ClientSession
                 int level = SkillLevel("SKILL_SEABATTLE");
                 spots = spots.Where(s => s.MinSeaBattle <= level).ToArray();
             }
-            // The same name stands in several places and at several levels (Tomb Raiders of Cairo and of Lisbon): the link leads to
-            // those he can meet, not past them to stronger ones. All of them count.
-            int able = QuestRewards.WeaponSkills.Max(SkillLevel) + 5;
-            if (spots.Any(s => s.Level > able) && spots.Any(s => s.Level > 0 && s.Level <= able))
-                spots = spots.Where(s => s.Level <= able).ToArray();
-            // all of them are above him: to the weakest
-            else if (spots.Length > 0 && spots.All(s => s.Level > able))
-                spots = spots.Where(s => s.Level == spots.Min(o => o.Level)).ToArray();
-            // not to a strong one of the name that is back after an hour where common ones stand
-            if (spots.Any(s => s.Rare) && spots.Any(s => s.Level > 0 && !s.Rare)) spots = spots.Where(s => !s.Rare).ToArray();
-            // near his own level a group beats him, and so does a strong one of the name: to where one or two of the common ones attack
-            if (spots.Length > 0 && spots.All(s => s.Level > able - 15))
-            {
-                spots = spots.Where(s => s.Might <= 2 * spots.Min(o => o.Might)).ToArray();
-                int fewest = spots.Min(o => o.Beside);
-                // a quest that is hard for its level (838, 840): to where the fewest others see him, if enough of them stand so (coordinator 2026-12-30)
-                JournalSpot[] few = spots.Where(s => s.Beside <= Math.Max(1, fewest)).ToArray(), fewer = few.Where(s => s.Beside == fewest).ToArray();
-                // but not past a nearer scene to another one
-                bool alone = QuestAdvice.For(Context.Settings).TryGetValue(q.Id, out QuestAdvice? hard) && hard.Foe.Length > 0 && fewer.Length >= Math.Max(1, goal) && few.All(s => fewer.Any(o => o.Scene == s.Scene));
-                spots = alone ? fewer : few;
-            }
+            spots = WithinReach(q, spots, goal);
             // A fixed instance can be level-locked even when encounters are available.
             if (spots.Length == 0 && !_journalWaters.TryGetValue(name, out spots))
                 _journalWaters[name] = spots = EncounterWaters(name).Distinct().ToArray();
@@ -207,6 +187,67 @@ public sealed partial class ClientSession
         }
         if (q.Targets.Count == 0) return [Hunt(q.TargetName, p.Count, q.Count)];
         return q.Targets.Select(t => Hunt(t.Name, p.Counts?.GetValueOrDefault(t.Name) ?? 0, t.Amount)).ToArray();
+    }
+
+    /// <summary>Of the places where a quarry stands, those that suit this captain.</summary>
+    private JournalSpot[] WithinReach(QuestDefinition q, JournalSpot[] spots, int goal)
+    {
+        // The same name stands in several places and at several levels (Tomb Raiders of Cairo and of Lisbon): the link leads to
+        // those he can meet, not past them to stronger ones. All of them count.
+        int able = QuestRewards.WeaponSkills.Max(SkillLevel) + 5;
+        if (spots.Any(s => s.Level > able) && spots.Any(s => s.Level > 0 && s.Level <= able))
+            spots = spots.Where(s => s.Level <= able).ToArray();
+        // all of them are above him: to the weakest
+        else if (spots.Length > 0 && spots.All(s => s.Level > able))
+            spots = spots.Where(s => s.Level == spots.Min(o => o.Level)).ToArray();
+        // not to a strong one of the name that is back after an hour where common ones stand
+        if (spots.Any(s => s.Rare) && spots.Any(s => s.Level > 0 && !s.Rare)) spots = spots.Where(s => !s.Rare).ToArray();
+        // near his own level a group beats him, and so does a strong one of the name: to where one or two of the common ones attack
+        if (spots.Length > 0 && spots.All(s => s.Level > able - 15))
+        {
+            spots = spots.Where(s => s.Might <= 2 * spots.Min(o => o.Might)).ToArray();
+            int fewest = spots.Min(o => o.Beside);
+            // a quest that is hard for its level (838, 840): to where the fewest others see him, if enough of them stand so (coordinator 2026-12-30)
+            JournalSpot[] few = spots.Where(s => s.Beside <= Math.Max(1, fewest)).ToArray(), fewer = few.Where(s => s.Beside == fewest).ToArray();
+            // but not past a nearer scene to another one
+            bool alone = QuestAdvice.For(Context.Settings).TryGetValue(q.Id, out QuestAdvice? hard) && hard.Foe.Length > 0 && fewer.Length >= Math.Max(1, goal) && few.All(s => fewer.Any(o => o.Scene == s.Scene));
+            spots = alone ? fewer : few;
+        }
+        return spots;
+    }
+
+    /// <summary>The articles a Kill step wants to see besides its kills, each with the creatures that carry it (742: Crab Pincers and the
+    /// crabs). One that no creature on land carries has no link and stays among the task's articles.</summary>
+    private IEnumerable<JournalHunt> ArticleHunts(QuestDefinition q, QuestProgress p)
+    {
+        if (q.Kind != QuestKind.Kill) yield break;
+        foreach (QuestItem item in q.Requires)
+        {
+            int goal = Math.Max(1, item.Amount), held = Math.Min(goal, ArticlesHeld(q, p, item));
+            JournalSpot[] spots = WithinReach(q, CarrierSpots(q, item.Name), goal);
+            if (spots.Length == 0) continue;
+            string name = Tr(TaskArticleName(q, item.Name));
+            yield return new(name, held, goal, spots, Line: $"{held}/{goal}  {name}", Key: item.Name, Errand: true);
+        }
+    }
+
+    /// <summary>Where the creatures stand that carry the article: the task's own trophy, else those that have it most often.</summary>
+    private JournalSpot[] CarrierSpots(QuestDefinition q, string item)
+    {
+        var key = (q.Id, item);
+        if (_journalHomes.TryGetValue(key, out JournalSpot[]? known)) return known;
+        var carriers = new List<(MonsterDefinition Monster, double Chance)>();
+        foreach (MonsterDefinition m in Context.Data.Monsters.Values)
+        {
+            if (m.Scene <= 0 || m.Bounty != null || m.Boss == World.ExecutionerMarker || m.SummonedBy.Length > 0) continue;
+            double chance = q.Drops.Where(d => d.Item == item && (d.Scenes.Count == 0 || d.Scenes.Contains(m.Scene)) && DroppedBy(d, m)).Select(d => (double)d.ChancePercent)
+                .Concat(Gameplay.LootFor(m).Where(d => d.Item == item).Select(d => (double)d.ChancePercent)).DefaultIfEmpty(0).Max();
+            if (chance > 0) carriers.Add((m, chance));
+        }
+        double best = carriers.Select(c => c.Chance).DefaultIfEmpty(0).Max();
+        return _journalHomes[key] = carriers.Where(c => c.Chance * 2 >= best)
+            .Select(c => new JournalSpot(c.Monster.Scene, c.Monster.X, c.Monster.Z, Level: c.Monster.Level, Beside: Beside(c.Monster),
+                Rare: c.Monster.RespawnSeconds >= 600, Might: (long)c.Monster.Hp * c.Monster.Attack)).Distinct().ToArray();
     }
 
     /// <summary>How many others see him who walks up to this one; one five levels above it counts double.</summary>
@@ -311,6 +352,9 @@ public sealed partial class ClientSession
         }
     }
 
+    /// <summary>The best weapon skill found among grown bots of the world is 80: a foe that asks for more is said to need stronger companions than most.</summary>
+    private const int CompanionsReach = 80;
+
     /// <summary>What the quest demands and does not say, as long as this captain has not got it: a strong foe, a better ship.</summary>
     private List<ObjectivePart> AdviceFor(QuestDefinition quest)
     {
@@ -325,6 +369,9 @@ public sealed partial class ClientSession
                 : skill < advice.Party ? Objective("{0} (level {1}) is too strong for you, even with four companions, unless some of them can take blows and heal. Take good potions too.", foe, level)
                 : advice.Alone == 0 ? Objective("{0} (level {1}) is too strong for one captain: bring companions.", foe, level)
                 : Objective("{0} is level {1}: alone you need a weapon skill of about {2}, before that bring companions.", foe, level, Named(advice.Alone.ToString())));
+            // these levels are counted with companions of the captain's own level; bots from the world lost to the Guardian Beast 10 of 10 (docs/hard-quests-1231.md)
+            if (skill < advice.Party && (advice.Mixed > 0 ? advice.Mixed : advice.Party) > CompanionsReach)
+                lines.Add(Objective("Your companions must be about as strong as you are for this; most of those you meet in the ports are not."));
         }
         if (advice.Article.Length > 0 && SkillLevel(advice.Skill) < advice.SkillLevel)
             lines.Add(Objective("To gather or make {0} yourself you need {1} Level {2}.", Named(ItemName(advice.Article)), Named(QuestSkillName(advice.Skill)), Named(advice.SkillLevel.ToString())));
@@ -413,6 +460,7 @@ public sealed partial class ClientSession
             .Concat(articles.Select(a => $"{a.Name}  {a.Amount}/{a.Goal}"))
             .Concat(q.Hear.Select(who => $"{Person(who.Npc).Own}  {(Remembered(who.Word) ? 1 : 0)}/1"))
             .Concat(p.Count < Math.Max(1, q.Count) ? BoardLines(q) : []).ToArray();
+        JournalHunt[] hunts = JournalHunts(q, p);
         return new
         {
             q.Id, Title = QuestTitle(q), Category = DialogueText(category), Heading = TaskHeading(category), Tab = kind == GuideMain ? 0 : kind == GuideDaily ? 2 : 1,
@@ -420,10 +468,10 @@ public sealed partial class ClientSession
             Amount = amount, Goal = Math.Max(1, q.Count), Ready = ready, Abandon = CanAbandon(q),
             // real seconds until the step can be handed in (QuestDefinition.WaitDays); 0 = no wait, or over
             Wait = QuestWaitLeft(p),
-            Hunts = JournalHunts(q, p), ReturnTo = q.ReturnTo,
+            Hunts = hunts, ReturnTo = q.ReturnTo,
             // the tracker lists the hunts instead of the steps, so it needs a hunting task's articles by themselves (the plants
             // of a beginner's task are hunts already: JournalPlants)
-            Articles = articles.Where(a => q.Kind != QuestKind.Bring || OpenVCO.Bots.Knowledge.Crops070.ByCrop(a.Key) == null).Select(a => new { a.Name, a.Amount, a.Goal }).ToArray(),
+            Articles = articles.Where(a => q.Kind != QuestKind.Bring || OpenVCO.Bots.Knowledge.Crops070.ByCrop(a.Key) == null).Where(a => a.Key.Length == 0 || !hunts.Any(h => h.Key == a.Key)).Select(a => new { a.Name, a.Amount, a.Goal }).ToArray(),
             // the Codex guide of a low-level quest (CodexQuestLinks): an extra "Codex: <guide>" line under the 0.70 text
             Codex = JournalGuide(q.Id)?.Id ?? "", CodexTitle = JournalGuide(q.Id)?.Title ?? "",
             Contacts = contacts.Select(n => new { n.Id, n.Name, n.Scene, n.X, n.Z, n.PersonalName, n.Title, n.Label,

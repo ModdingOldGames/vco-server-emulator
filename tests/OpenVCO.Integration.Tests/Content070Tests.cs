@@ -316,15 +316,24 @@ public sealed class Content070Tests
             Assert.True(s.QuestAvailable(maze), "not repeatable after 8 hours");
         }, client);
 
-        // The swamp map: 12,500,000 silver to Tom.
+        // The swamp map: 12,500,000 silver to Tom, who asks before he takes it. The silver of achievements is not counted.
         QuestDefinition map = book.Find(87)!;
-        OnServer(s =>
+        NpcDefinition tom = Data.Npcs[map.ReturnTo];
+        await GoAsync(client, tom.Scene);
+        long deeds = 0;
+        await client.PayAsync(() => OnServer(s =>
         {
+            s.TeleportTo(tom.X + 1f, tom.Z);
+            deeds = s.AchievementSilver();
             s.SetMoney(13_000_000);
             s.StartQuest(map);
             s.OnNpcTalked(map.Giver);
-            Assert.True(s.QuestCompleted(map.Id));
-            Assert.Equal(500_000, s.Money);
+            Assert.False(s.QuestCompleted(map.Id), "paid without a question");
+        }, client));
+        Assert.True(await client.PumpUntilAsync(() => OnServer(s => s.QuestCompleted(map.Id), client), Wait), "the map is not paid after his yes");
+        OnServer(s =>
+        {
+            Assert.Equal(500_000, s.Money - (s.AchievementSilver() - deeds));
             Assert.Equal(1, s.OwnedAnywhereOf("Prop00017"));
         }, client);
 
@@ -635,7 +644,7 @@ public sealed class Content070Tests
             OnServer(s => GuildDirectory.Find(Context, "ItColonists")!.Level = 5, client);
             Assert.Contains("Discovery Captain", OnServer(s => colonies.Found(s, 3, 0, "Fort Test"), client));
             OnServer(s => s.Character.CompletedQuests.Add(new QuestProgress { Id = rules.Quest }), client);
-            Assert.Contains("Corerstone", OnServer(s => colonies.Found(s, 3, 0, "Fort Test"), client));
+            Assert.Contains("Cornerstone", OnServer(s => colonies.Found(s, 3, 0, "Fort Test"), client));
             OnServer(s => Assert.True(s.GiveItem(rules.Cornerstone, 1)), client);
             Assert.Contains("is founded", OnServer(s => colonies.Found(s, 3, 0, "Fort Test"), client));
             ColonyRecord colony = colonies.Find("Fort Test")!;

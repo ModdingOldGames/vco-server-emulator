@@ -156,7 +156,7 @@ public sealed class FarmingTests
     [Fact]
     public void Planting_lines_follow_the_video_reference()
     {
-        Assert.Equal("Succesfully planting [Sisal Seed],please harvest the crops in 20 minutes,or you cannot harvest overdue.",
+        Assert.Equal("Successfully planted [Sisal Seed]. Please harvest the crops in 20 minutes, or they are overdue and lost.",
             ClientSession.SowMessage("Sisal Seed", 20 * 60));
         Assert.Equal("This type of plant needs another 1minutes to become ripe.", ClientSession.NotRipeMessage(45));
         Assert.Equal("This type of plant needs another 2minutes to become ripe.", ClientSession.NotRipeMessage(61));
@@ -241,7 +241,7 @@ public sealed class FarmingTests
             Assert.Equal(planted.Kind.Model, crop.Model);
             Assert.Equal(Crops070.CropLabel(name), crop.Name);
             Assert.Equal(0, crop.Int("RatioHP", -1));
-            Assert.True(await client.PumpUntilAsync(() => { lock (messages) return messages.Any(m => m.Contains("Succesfully planting [") && m.Contains("or you cannot harvest overdue.")); }, Wait), "no sowing line");
+            Assert.True(await client.PumpUntilAsync(() => { lock (messages) return messages.Any(m => m.Contains("Successfully planted [") && m.Contains("or they are overdue and lost.")); }, Wait), "no sowing line");
             (int level, int exp) sowAfter = OnServer(name, s => (s.SkillLevel(Planting), s.Character.SkillExperience.GetValueOrDefault(Planting)));
             Assert.True(sowAfter.level > sowBefore.level || sowAfter.exp > sowBefore.exp, "no Planting experience for sowing");
 

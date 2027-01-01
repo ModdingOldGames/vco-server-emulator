@@ -63,18 +63,27 @@ public sealed partial class ClientSession
         return up + down + (road > 0 ? Math.Max(0, road - up) : Math.Min(0, road - down)) + RouteEffect(stat) + ItemSkillEffect(stat);
     }
 
+    /// <summary>The effects a task gives for an hour (QuestDefinition.RewardBuff): against a medicine for the same value they do not add up,
+    /// the stronger one counts.</summary>
+    private static readonly HashSet<string> TaskEffects = ["BF1005", "BF1006", "BF1007", "BF1008", "BF1009", "BF1010"];
+
     private (int Up, int Down, int Road) BuffParts(string stat)
     {
-        int up = 0, down = 0, road = 0;
+        int up = 0, down = 0, road = 0, task = 0, medicine = 0;
         foreach (ActiveBuff buff in _buffs.Values)
         {
             int effect = buff.Effect(stat) * buff.Stacks;
             if (effect == 0) continue;
             if (buff.Definition.Key.StartsWith("ROAD_", StringComparison.Ordinal)) road += effect;
-            else if (effect > 0) up += effect;
+            else if (effect > 0 && TaskEffects.Contains(buff.Definition.Key)) task = Math.Max(task, effect);
+            else if (effect > 0)
+            {
+                up += effect;
+                if (buff.Definition.Items.Count > 0) medicine += effect;
+            }
             else down += effect;
         }
-        return (up, down, road);
+        return (up + Math.Max(0, task - medicine), down, road);
     }
 
     /// <summary>The percent of a stat that also has buffs in points (a potion's defence +60): against the road's percent those count by what they

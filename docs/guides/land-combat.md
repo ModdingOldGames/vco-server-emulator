@@ -4,7 +4,7 @@ title: Land combat
 category: Combat
 order: 50
 related: [guide:skills, guide:character-stats, guide:pvp, guide:instances, skill:SKILL_SWORD, skill:SKILL_HAND]
-summary: How fights on foot work - damage, hits and misses, weapons, special skills, debuffs, monsters, spoils and what happens when you fall.
+summary: How fights on foot work - damage, hits and misses, weapons, two weapons at once, putting weapons away (Z), special skills, debuffs, monsters, spoils and what happens when you fall.
 ---
 
 # Land combat
@@ -84,6 +84,15 @@ What each is good for in the off hand:
 - **Axe:** good for hard blows: Thunder Hack, Defensive Stance and Rage of God work from either hand.
 - **Pistol:** good for the opening: a heavy shot from up to 6 m before the blades cross, and Wounding Shot holds whoever
   runs.
+
+## Putting your weapons away
+
+Press **Z** to put your weapons away, and again to take them in hand. One-handed weapons hang at the hip across from
+their hand, two-handed ones on your back.
+
+- Attacking or using a fighting skill draws them at once and costs no time. Being hit does not draw them.
+- After a fight they stay in hand until you press Z. The game remembers your choice when you log out.
+- A gathering tool comes out for the work and goes back a few seconds later.
 
 ## Your attack, defence, hit and dodge
 
@@ -298,7 +307,7 @@ When a monster knocks you out you fall where you stand and lose 3 % of your repu
 items or cargo.
 
 - A teammate within 25 m who knows **Revival** can raise you with 20 % of your HP within 20 seconds.
-- Otherwise click **Return to Homeland** beside the minimap: you wake with full HP in the last port you visited.
+- Otherwise click **Teleport Back** beside the minimap: you wake with full HP in the last port you visited.
 - After a fight with another player you cannot be revived; return to your homeland instead (see [[guide:pvp|PvP]]).
 
 ## Prison

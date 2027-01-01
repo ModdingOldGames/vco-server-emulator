@@ -1966,6 +1966,13 @@ ordinary monsters of each kind stand there in the end. The numbers are ours [est
   respawn written there); the further ones stand beside them.
 * **Oslo and Hamburg** get one group each. With three, a captain far above their level would earn over a third more an hour; a longer respawn
   hardly changes that and costs a party a quarter.
+* **Fewer around fourteen cities** (step c, 2026-12-31, same decision): Reykjavik, Lisbon, Seville, Genoa, Venice, Istanbul, Beirut, Tripoli, Algiers,
+  Stockholm, Madeira, Las Palmas, Mogadishu and Bombay go from 804 monsters to 564; BBO shows at least 484. Only further ones of 2026-12-26 go, and only
+  where BBO shows fewer of the kind. What stood there before stays, so no kind and no quest foe is gone. Return times, values and drops stay.
+  Reykjavik (57 for 28) and Lisbon (66 for 37) stay fuller than BBO: quests ask for kinds BBO did not show there, and Reykjavik rests on one visit of
+  eight minutes. In Seville and Mogadishu the ordinary ones now stand at BBO's spots, so that a party has shorter ways between them.
+  BBO has seven of Seville's ten wolves at one spot; ours stand up to about 32 m around it, so that three, at the edges four, come at once (`AtOnce`): the
+  suburb is for lower levels, as in Sicily.
 * **Left for later:** other open land and Taiwan. Jejudo has its own section below.
 
 | Scene | Place | Ordinary monsters | Respawn times |
@@ -1983,28 +1990,28 @@ ordinary monsters of each kind stand there in the end. The numbers are ours [est
 | 1032022 | Pyramid Top Level | 39 | 1 |
 | 1001999 | Oslo Suburb | 16 | 1 |
 | 1003999 | Hamburg Suburb | 16 | 1 |
-| 1004999 | Reykjavik Suburb | 66 | 2 |
+| 1004999 | Reykjavik Suburb | 54 | 2 |
 | 1007999 | London Suburb | 36 | 2 |
-| 1011999 | Lisbon Suburb | 84 | 1.25 |
-| 1012999 | Seville Suburb | 43 | 2 |
+| 1011999 | Lisbon Suburb | 64 | 1.25 |
+| 1012999 | Seville Suburb | 27 | 2 |
 | 1016999 | Barcelona Suburb | 36 | 2 |
-| 1018999 | Genoa Suburb | 58 | 1.5 |
-| 1022999 | Venice Suburb | 58 | 3 |
+| 1018999 | Genoa Suburb | 38 | 1.5 |
+| 1022999 | Venice Suburb | 38 | 3 |
 | 1024002 | Athens Port | 34 | 1 |
 | 1024999 | Athens Suburb | 63 | 3 |
-| 1026999 | Istanbul Suburb | 92 | 3 |
-| 1030999 | Beirut Suburb | 83 | 3 |
+| 1026999 | Istanbul Suburb | 60 | 3 |
+| 1030999 | Beirut Suburb | 55 | 3 |
 | 1032999 | Alexander Suburb | 162 | 3 |
-| 1033999 | Tripoli Suburb | 48 | 3 |
-| 1034999 | Algiers Suburb | 51 | 2 |
-| 1035999 | Stockholm Suburb | 28 | 1 |
-| 1036999 | Madeira Suburb | 18 | 1.25 |
-| 1037999 | Las Palmas Suburb | 32 | 2.5 |
+| 1033999 | Tripoli Suburb | 33 | 3 |
+| 1034999 | Algiers Suburb | 37 | 2 |
+| 1035999 | Stockholm Suburb | 18 | 1 |
+| 1036999 | Madeira Suburb | 12 | 1.25 |
+| 1037999 | Las Palmas Suburb | 20 | 2.5 |
 | 1040999 | Congo Jungle | 32 | 1 |
 | 1041999 | Cape Town Suburb | 24 | 3 |
-| 1043999 | Mogadishu Suburb | 45 | 1.5 |
+| 1043999 | Mogadishu Suburb | 26 | 1.5 |
 | 1047999 | Basra Suburb | 72 | 1.5 |
-| 1048999 | Bombay Suburb | 48 | 3 |
+| 1048999 | Bombay Suburb | 32 | 3 |
 | 1051999 | Semarang Suburb | 44 | 1.5 |
 | 1058999 | Beijing Suburb | 36 | 2.5 |
 | 1060999 | Ulleung Suburb | 16 | 1 |

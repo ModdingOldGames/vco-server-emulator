@@ -174,6 +174,82 @@
    "Category": "Hunting Quest"
   },
   {
+   "Id": 859,
+   "Why": "Reborn: the offer in our own words; the line of 0.70 had a slip in it (reported in round 8, 2026-12-31)",
+   "Offer": "You are ready for harder work, captain. Savages hold Madagascar and all its riches, and the Caveman Chieftain who leads them offers up his prisoners. Seek him out in the cave on the island and put an end to him."
+  },
+  {
+   "Id": 67,
+   "Why": "Reborn: the offer in our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "The storm has left most of the ships here badly damaged, and it takes a great deal of material to repair them. Find some for us. In return I will teach you the advanced craft of the Shipbuilder."
+  },
+  {
+   "Id": 77,
+   "Why": "Reborn: the offer in our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "Cold Ingot and Eaglewood make the strongest masts on any sea. Bring me 50 Level 11 Cold Ingots for my next one, and I will pay you for the trouble."
+  },
+  {
+   "Id": 80,
+   "Why": "Reborn: the offer in our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "Happy New Year! You look like an experienced merchant. Will you take on my task? I want 50 Silver bills and 50 Golden bills, and for you that may be easy."
+  },
+  {
+   "Id": 88,
+   "Why": "Reborn: the offer in our own words; the line of 0.70 had slips in it and named 50 Perfect Hides where the task takes one (2026-12-31)",
+   "Offer": "In a fight with pirates I won a book on Falchion-playing, but its binding has come apart. Bring me 50 High class chine and 1 Perfect hide to mend it, and I will pay you.",
+   "Done": "Fifty High class chine and a Perfect hide, good stock. Now my book gets a new binding."
+  },
+  {
+   "Id": 207,
+   "Why": "Reborn: the offer in our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "Pirates make these waters unsafe. Help us drive them off, at least until your Sea Battle reaches level 21. Sink 5 Golden Eye Armed Ships and 5 Steel Tooth Armed Ships."
+  },
+  {
+   "Id": 209,
+   "Why": "Reborn: the offer in our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "The same old trade must bore you by now, so here is something else: carry 18 Porcelain to me. Better still, travel with a trade caravan, and you will see what it is good for."
+  },
+  {
+   "Id": 213,
+   "Why": "Reborn: the offer in our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "So you want to learn about planting? That surprises me. Gather 30 Catnip for me and I will give you 100 Rosemary Seeds. The best place to plant them is the Istanbul Suburb."
+  },
+  {
+   "Id": 247,
+   "Why": "Reborn: the offer in our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "Has your ship ever crawled along because the provisions had run out? Not pleasant. Compressing Provisions need no room and weigh nothing, and I want to make some. Bring me 5 Mirrors, 5 Wheat and 5 Marijuana for them, and I will pay you."
+  },
+  {
+   "Id": 541,
+   "Why": "Reborn: the offer in our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "Do not laugh at this stocking. It is cloth, made with special care, it does no harm to nature, and it holds 250 times its own size. Bring me 100 Level 4 Cloth and I may teach you a thing or two."
+  },
+  {
+   "Id": 680,
+   "Why": "Reborn: the offer in our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "You know the Cape of Good Hope, captain. The Pirate Flagships do as they please there, and it has to stop. Sink a Cape of Good Hope Pirate Flagship."
+  },
+  {
+   "Id": 786,
+   "Why": "Reborn: the offer in our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "Sekisou Nakano of Nagasaki has placed a big order for minerals with us, wolfram and nickel ore above all. Weapon foundries need them for steel, and the shogunate keeps a hand on that trade. Never mind that: whoever pays gets what he wants from us."
+  },
+  {
+   "Id": 808,
+   "Why": "Reborn: the offer in our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "We are the Rocket. We cross the ocean for love, for truth and for a peaceful Voyage. Do you want to join us? Show us first what you can do: sail to the Gibraltar Battlefield and sink 7 Gibraltar Steel Tooth Armed Ships."
+  },
+  {
+   "Id": 810,
+   "Why": "Reborn: the offer in our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "Everyone talks about your deeds, captain. You belong to the Rocket now, and your next task is waiting: go to Sicily Island and kill a Mutant Frog."
+  },
+  {
+   "Id": 860,
+   "Why": "Reborn: the offer in our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "The Pirate Flagships off the Cape of Good Hope have grown far too bold, captain, and you know those waters. Hit them hard: sink a Cape of Good Hope Pirate Flagship on the Cape of Good Hope Battlefield."
+  },
+  {
    "Id": 868,
    "Why": "Reborn: retire the level giveaway (owner 2026-12-22): the 0.70 step was a hunt the server parsed as 'reach level N', so it paid its reward for the level alone; the hunt its own text and done line describe is the objective now; one-time, not daily (owner 2026-12-23: a named-captain hunt every day would be a grind loop); he is boarded on a ship of his own off Sardinia (sea-battles.json, owner 2026-12-29): the lured boss of that name has 1,450 sailors, and the other stood on the Giant Ship",
    "Name": "The last round",
@@ -287,6 +363,709 @@
    "Original": {
     "Name": "Warriors' Confrontation(Level 80)"
    }
+  },
+  {
+   "Id": 30,
+   "Why": "Reborn: our own words; the line of 0.70 did not say what the task asks for (2026-12-31)",
+   "Offer": "The first of May calls for a feast, and I still lack a few things: one chest each of dates, salt, mirrors and gold. Bring them to me here in Venice."
+  },
+  {
+   "Id": 34,
+   "Why": "Reborn: our own words; the line of 0.70 did not say what the task asks for (2026-12-31)",
+   "Offer": "I study plants and how they grow from seed. Bring me one Coffee, one Reishi and one Castor-oil Plant, here in Barcelona, and my work can go on."
+  },
+  {
+   "Id": 36,
+   "Why": "Reborn: our own words; the line of 0.70 did not say what the task asks for (2026-12-31)",
+   "Offer": "Fish belongs on every feast table! Bring me one basket each of Tunny, Sardine and Salmon, here at the docks of Stockholm."
+  },
+  {
+   "Id": 39,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "I sew for the feast and need cloth of every kind: 30 Level 1 Cloth, 27 Level 2 Cloth, 24 Level 3 Cloth, 21 Level 4 Cloth, 18 Level 5 Cloth, 15 Level 6 Cloth, 12 Level 7 Cloth, 9 Level 8 Cloth, 6 Level 9 Cloth and 3 Level 10 Cloth. Bring it to me here in Edo Port."
+  },
+  {
+   "Id": 46,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "The Pirate Sailor Sabre is sold. I still buy Trade Vouchers, though: bring me two and I pay you 3,000 silver for them.",
+   "Done": "Two Trade Vouchers, and 3,000 silver for you. A fair trade."
+  },
+  {
+   "Id": 47,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "The Pirate Sailor Dress is gone as well. Five more Trade Vouchers are worth 7,500 silver to me.",
+   "Done": "Five Trade Vouchers, all in order. Here are your 7,500 silver."
+  },
+  {
+   "Id": 48,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "I have no Flying Tiger Ring to give away at present. For 300 Trade Vouchers I pay you 10,000 silver instead.",
+   "Done": "300 Trade Vouchers, counted twice. Here are your 10,000 silver."
+  },
+  {
+   "Id": 73,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "Years ago I drew a battleship greater than any afloat, but nobody ever built it. Calens in Oslo helped me with it. Go and tell him that I still think of our ship.",
+   "Done": "So he still dreams of our battleship! It was never built, and it never will be. Take this for your long way."
+  },
+  {
+   "Id": 76,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "I trade in fine cloth, captain, and my shelves are bare. Bring me fifty bolts each of the three kinds on this list and I pay you well in silver.",
+   "Done": "All three kinds, and every bolt without a flaw. Here is your silver, captain."
+  },
+  {
+   "Id": 89,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "The Ming court invites guests of every nation to its New Year feast, each in the dress of his country. Please carry the invitation to the Diplomatic official in Malacca Port.",
+   "Done": "An invitation from Beijing? I shall tell every nation's captains here. Thank you for bringing it so far."
+  },
+  {
+   "Id": 96,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "Bring me 100 Anchovies, and the fishing contest pays you its prize in silver.",
+   "Done": "One hundred Anchovies, fresh from the water. The fishing contest pays you its prize in silver."
+  },
+  {
+   "Id": 97,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "Bring me 100 Sardines, and the fishing contest pays you its prize in silver.",
+   "Done": "One hundred Sardines, fresh from the water. The fishing contest pays you its prize in silver."
+  },
+  {
+   "Id": 98,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "Bring me 100 Cod, and the fishing contest pays you its prize in silver.",
+   "Done": "One hundred Cod, fresh from the water. The fishing contest pays you its prize in silver."
+  },
+  {
+   "Id": 99,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "Bring me 100 Herring, and the fishing contest pays you its prize in silver.",
+   "Done": "One hundred Herring, fresh from the water. The fishing contest pays you its prize in silver."
+  },
+  {
+   "Id": 100,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "Bring me 100 Salmon, and the fishing contest pays you its prize in silver.",
+   "Done": "One hundred Salmon, fresh from the water. The fishing contest pays you its prize in silver."
+  },
+  {
+   "Id": 101,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "Bring me 100 Ratfish, and the fishing contest pays you its prize in silver.",
+   "Done": "One hundred Ratfish, fresh from the water. The fishing contest pays you its prize in silver."
+  },
+  {
+   "Id": 102,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "Bring me 100 Sturgeon, and the fishing contest pays you its prize in silver.",
+   "Done": "One hundred Sturgeon, fresh from the water. The fishing contest pays you its prize in silver."
+  },
+  {
+   "Id": 103,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "The judges' table is still empty. Bring me one piece each of sword fish, tuna, salmon and eel flesh, and the contest pays you in silver.",
+   "Done": "Sword fish, tuna, salmon and eel, each one good. The judges will be pleased; here is your silver."
+  },
+  {
+   "Id": 104,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "Now for the big catch: some shark flesh and a shark fin. The contest pays in silver for both.",
+   "Done": "Shark flesh and a shark fin, a fine catch. Here is your silver."
+  },
+  {
+   "Id": 105,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "We decorate the judges' table with shells. Do you have a shrimp shell for us? I pay silver for it.",
+   "Done": "A shrimp shell, just what the table needed. Here is your silver."
+  },
+  {
+   "Id": 106,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "One piece is still missing from our show: a lobster specimen. Bring me one and I pay you in silver.",
+   "Done": "A lobster specimen, and very well kept. Our show is complete; here is your silver."
+  },
+  {
+   "Id": 126,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "I hereby allow Costume Day to be held in the port. Joseph Book at London Dock is waiting for my word. Will you take it to him?",
+   "Done": "The general allows it? Then Costume Day can begin. Take this for your trouble, captain."
+  },
+  {
+   "Id": 134,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "I sew the suits for Costume Day, and the strongest leather has run out. Three pieces of Level 10 Leather would be enough; I pay you in silver.",
+   "Done": "Three pieces, thick and even. The suits will be ready for Costume Day. Here is your silver."
+  },
+  {
+   "Id": 137,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "For Costume Day I want to show what a barbarian hunter wears. I need strong hides for it: five Advanced Hides and five Perfect Hides. I pay you in silver.",
+   "Done": "Ten hides, and none of them torn. That will make a fine hunter's costume. Here is your silver."
+  },
+  {
+   "Id": 139,
+   "Why": "Reborn: our own words; the emperor's clothes are no article of the game, and the task 144 that sold them is withdrawn (2026-12-31)",
+   "Offer": "Do you know the tale of the Imperial's New Clothes? I tell it every evening. Nobody has ever seen the clothes, but the guardians in it are real, and they love to test a captain. The first is the Fortune Guard in Alexandria.",
+   "Done": "So the tale has caught you. No clothes wait at its end, only tests, and a fair reward for each. Go to the Fortune Guard in Alexandria."
+  },
+  {
+   "Id": 140,
+   "Why": "Reborn: our own words; the emperor's clothes are no article of the game, and the task 144 that sold them is withdrawn (2026-12-31)",
+   "Offer": "Many still believe the old tale, and they all come to me about it. I have no clothes to give, only a test: bring me a Key of the Pyramid.",
+   "Done": "The Key of the Pyramid. You have passed my test, captain."
+  },
+  {
+   "Id": 141,
+   "Why": "Reborn: our own words; the emperor's clothes are no article of the game, and the task 144 that sold them is withdrawn (2026-12-31)",
+   "Offer": "Ha! Another one who runs after the Imperial's New Clothes! There are none to be had here. My test is all you get: bring me 100 Golden Trophies."
+  },
+  {
+   "Id": 143,
+   "Why": "Reborn: our own words; the emperor's clothes are no article of the game, and the task 144 that sold them is withdrawn (2026-12-31)",
+   "Offer": "You have passed every test, captain, and I have nothing more to ask of you. Go to the Faith Guardian in Reykjavik and tell him so; with him the tale ends.",
+   "Done": "So you have passed them all. There never were any clothes, captain, but your courage is real, and that is the end of the tale."
+  },
+  {
+   "Id": 149,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "Good to see you. Somebody sent me a letter without a name; it says that you have a hand in smuggling. I burnt it, for you have served us well. What our nation needs now is people with ambition, people like you."
+  },
+  {
+   "Id": 160,
+   "Why": "Reborn: our own words; the line of 0.70 did not say what the task asks for (2026-12-31)",
+   "Offer": "For a Purified Lens's eye bring me a Lens's eye, a Pure Gold Mask and a Magical Flute, and 10,000,000 silver coins. Be warned: whatever gems have added to your old eye is lost. Do you agree?"
+  },
+  {
+   "Id": 192,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "Seafood Mooncake: shall I tell you how I make it for the Mid-Autumn Festival? I need no help with the baking, only a guest who listens.",
+   "Done": "Seafood Mooncake: now you know how it is made. Take a little silver, and a happy festival to you."
+  },
+  {
+   "Id": 193,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "Fruit Mooncake: shall I tell you how I make it for the Mid-Autumn Festival? I need no help with the baking, only a guest who listens.",
+   "Done": "Fruit Mooncake: now you know how it is made. Take a little silver, and a happy festival to you."
+  },
+  {
+   "Id": 194,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "Meat Mooncake: shall I tell you how I make it for the Mid-Autumn Festival? I need no help with the baking, only a guest who listens.",
+   "Done": "Meat Mooncake: now you know how it is made. Take a little silver, and a happy festival to you."
+  },
+  {
+   "Id": 195,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "Assorted Mooncake: shall I tell you how I make it for the Mid-Autumn Festival? I need no help with the baking, only a guest who listens.",
+   "Done": "Assorted Mooncake: now you know how it is made. Take a little silver, and a happy festival to you."
+  },
+  {
+   "Id": 196,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "Bean Mooncake: shall I tell you how I make it for the Mid-Autumn Festival? I need no help with the baking, only a guest who listens.",
+   "Done": "Bean Mooncake: now you know how it is made. Take a little silver, and a happy festival to you."
+  },
+  {
+   "Id": 197,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "Coconut Mooncake: shall I tell you how I make it for the Mid-Autumn Festival? I need no help with the baking, only a guest who listens.",
+   "Done": "Coconut Mooncake: now you know how it is made. Take a little silver, and a happy festival to you."
+  },
+  {
+   "Id": 198,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "Mooncake Platter: shall I tell you how I make it for the Mid-Autumn Festival? I need no help with the baking, only a guest who listens.",
+   "Done": "Mooncake Platter: now you know how it is made. Take a little silver, and a happy festival to you."
+  },
+  {
+   "Id": 199,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "All the lots of the Mooncake Lottery are drawn. But whoever comes by still gets a little silver for good luck.",
+   "Done": "Here, a little silver for good luck. A happy Mid-Autumn Festival to you and your crew!"
+  },
+  {
+   "Id": 210,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "Welcome to Seville. Is your Ore Study still at level 2? Then go back to Athens, raise it to level 3 and see me again. If you are there already, please fetch us 60 Impure Copper Ore. You will be paid for it."
+  },
+  {
+   "Id": 211,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Name": "The Wood for Building Ships"
+  },
+  {
+   "Id": 214,
+   "Why": "Reborn: our own words; the rabbit comes as the hare of the pet system (2026-12-31)",
+   "Offer": "Working the fields alone makes for long days. Bring me 100 Rosemary and I give you company: a young hare, and the whistle that calls her.",
+   "Done": "A hundred Rosemary! Here is the whistle. Blow it, and the hare comes to you."
+  },
+  {
+   "Id": 222,
+   "Why": "Reborn: our own words; the line of 0.70 did not say what the task asks for (2026-12-31)",
+   "Offer": "Frogs and toads have overrun the Sicily Caves. Down there, kill 8 Bullfrogs, 8 Toads and 8 Poisonous Frogs, and your reward is waiting here."
+  },
+  {
+   "Id": 223,
+   "Why": "Reborn: our own words; the line of 0.70 did not say what the task asks for (2026-12-31)",
+   "Offer": "Frogs and toads have overrun the Sicily Caves. Down there, kill 8 Bullfrogs, 8 Toads and 8 Poisonous Frogs, and your reward is waiting here."
+  },
+  {
+   "Id": 224,
+   "Why": "Reborn: our own words; the line of 0.70 did not say what the task asks for (2026-12-31)",
+   "Offer": "Frogs and toads have overrun the Sicily Caves. Down there, kill 8 Bullfrogs, 8 Toads and 8 Poisonous Frogs, and your reward is waiting here."
+  },
+  {
+   "Id": 225,
+   "Why": "Reborn: our own words; the line of 0.70 did not say what the task asks for (2026-12-31)",
+   "Offer": "Frogs and toads have overrun the Sicily Caves. Down there, kill 8 Bullfrogs, 8 Toads and 8 Poisonous Frogs, and your reward is waiting here."
+  },
+  {
+   "Id": 232,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "Your Fishing Net decides which fish you can catch. From level 31 on, a level 30 net brings in the better ones. Until you are that far, please bring me 90 Cod."
+  },
+  {
+   "Id": 233,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "With planting at level 2 you can grow crops of level 3. You may learn about those of level 4 as well, but without a level 31 hoe you cannot plant them. I have 100 Thymus vulgaris Seeds that would suit you. Bring me 50 Rosemary, and they are yours."
+  },
+  {
+   "Id": 239,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "Would you forge 5 Broad Western Swords for me? They are for show, so they have to be pretty. How good they are in a fight hardly matters."
+  },
+  {
+   "Id": 251,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "Electric Rays have gathered in the waters off our port, and the fishermen no longer dare to go out. Bring me 20 of them and the sea is ours again."
+  },
+  {
+   "Id": 401,
+   "Why": "Reborn: our own words; the mystic gift of the original is an effect of one hour, and the line names it (2026-12-31)",
+   "Offer": "The Jackals have grown bold in the North Sea. Sink 30 Golden Eye Armed Ships and 50 Jackal Armed Ships on the battlefield there, captain. I will teach you what I know of gunnery: for one hour your cannons hit 10% harder and your ship withstands cannon fire 10% better."
+  },
+  {
+   "Id": 402,
+   "Why": "Reborn: our own words; the mystic gift of the original is an effect of one hour, and the line names it (2026-12-31)",
+   "Offer": "The war has emptied our stores. Bring me five each of Rose Oil, Marijuana and Ambergris, and you will learn how a good trader talks. My pilots will trim your sails as well: for one hour your square sails have 20 more power."
+  },
+  {
+   "Id": 403,
+   "Why": "Reborn: our own words; the mystic gift of the original is an effect of one hour, and the line names it (2026-12-31)",
+   "Offer": "An arm that rests grows slow. Take a falchion and bring down 30 Black Wing Bats and 50 Ghost Shape Bats, and the falchion will hold no more secrets for you. Afterwards I show you my own drill: for one hour your attack and your defence are 30 higher."
+  },
+  {
+   "Id": 404,
+   "Why": "Reborn: our own words; the mystic gift of the original is an effect of one hour, and the line names it (2026-12-31)",
+   "Offer": "An arm that rests grows slow. Take a sword and bring down 30 Black Wing Bats and 50 Ghost Shape Bats, and the sword will hold no more secrets for you. Afterwards I show you my own drill: for one hour your attack and your defence are 30 higher."
+  },
+  {
+   "Id": 405,
+   "Why": "Reborn: our own words; the mystic gift of the original is an effect of one hour, and the line names it (2026-12-31)",
+   "Offer": "An arm that rests grows slow. Take an axe and bring down 30 Black Wing Bats and 50 Ghost Shape Bats, and the axe will hold no more secrets for you. Afterwards I show you my own drill: for one hour your attack and your defence are 30 higher."
+  },
+  {
+   "Id": 406,
+   "Why": "Reborn: our own words; the mystic gift of the original is an effect of one hour, and the line names it (2026-12-31)",
+   "Offer": "An arm that rests grows slow. Take a gun and bring down 30 Black Wing Bats and 50 Ghost Shape Bats, and the gun will hold no more secrets for you. Afterwards I show you my own drill: for one hour your attack and your defence are 30 higher."
+  },
+  {
+   "Id": 407,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "General Zhang wants a villa, and we have the plans but no wood. Bring us a hundred pieces of Level 5 Timber and we pay you for them."
+  },
+  {
+   "Id": 409,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "The sick are waiting, and we have run out of what medicine and bandages are made of. Bring us the plants on this list and we pay you for them."
+  },
+  {
+   "Id": 410,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "The city eats more fish than its boats bring home. Eighty Mackerel would help us, and you will learn a good deal about fishing on the way."
+  },
+  {
+   "Id": 411,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "Two officers of ours still wear old blades. We need a sword and a falchion worthy of a Lieutenant Commander, and the government pays for them."
+  },
+  {
+   "Id": 413,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "New officers arrive soon and there is nothing for them to wear. We need Lieutenant Commander Uniforms, two for men and two for women. The government pays you."
+  },
+  {
+   "Id": 415,
+   "Why": "Reborn: our own words; the mystic gift of the original is an effect of one hour, and the line names it (2026-12-31)",
+   "Offer": "Falcon ships prey on everyone who rounds the Cape of Good Hope. Sink 40 Jackal Raiding Ships and 60 Falcon Armed Ships on the battlefield there. In return I drill your gunners: for one hour your cannons hit 15% harder and your ship withstands cannon fire 15% better."
+  },
+  {
+   "Id": 417,
+   "Why": "Reborn: our own words; the mystic gift of the original is an effect of one hour, and the line names it (2026-12-31)",
+   "Offer": "You are past the beginner's blows with the falchion. The last step is learned from foes that feel no pain: 40 Dry Skeletons and 60 Single Arm Skeletons. Put them down and I finish your training: for one hour attack and defence are 30 higher, hit and dodge 15."
+  },
+  {
+   "Id": 418,
+   "Why": "Reborn: our own words; the mystic gift of the original is an effect of one hour, and the line names it (2026-12-31)",
+   "Offer": "You are past the beginner's blows with the sword. The last step is learned from foes that feel no pain: 40 Dry Skeletons and 60 Single Arm Skeletons. Put them down and I finish your training: for one hour attack and defence are 30 higher, hit and dodge 15."
+  },
+  {
+   "Id": 419,
+   "Why": "Reborn: our own words; the mystic gift of the original is an effect of one hour, and the line names it (2026-12-31)",
+   "Offer": "You are past the beginner's blows with the axe. The last step is learned from foes that feel no pain: 40 Dry Skeletons and 60 Single Arm Skeletons. Put them down and I finish your training: for one hour attack and defence are 30 higher, hit and dodge 15."
+  },
+  {
+   "Id": 420,
+   "Why": "Reborn: our own words; the mystic gift of the original is an effect of one hour, and the line names it (2026-12-31)",
+   "Offer": "You are past the beginner's blows with the gun. The last step is learned from foes that feel no pain: 40 Dry Skeletons and 60 Single Arm Skeletons. Put them down and I finish your training: for one hour attack and defence are 30 higher, hit and dodge 15."
+  },
+  {
+   "Id": 421,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "The roof of my house has fallen in, and I want to build it up again. A hundred and fifty pieces of Level 6 Timber would do. I pay you for every one."
+  },
+  {
+   "Id": 422,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "The foundry stands idle because it has no ore. Dig up a hundred and fifty pieces of Green Silver for our cannons, and nobody will teach you more about mining."
+  },
+  {
+   "Id": 423,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "Our soldiers at the front need medicine more than powder. Bring us the healing plants on this list and we pay you for them."
+  },
+  {
+   "Id": 424,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "Everybody here lives by the sea, and still the market lacks Electric Rays. Catch a hundred of them for us; you will be a better fisher for it."
+  },
+  {
+   "Id": 425,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "Blades alone no longer win a war, so we are arming our men with guns. Bring us four Lieutenant Colonel Guns and we pay you for them."
+  },
+  {
+   "Id": 426,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "Three new warships lie at the quay without a figurehead. Bring me three Fire Falcon Figureheads for them and I pay you for your work."
+  },
+  {
+   "Id": 427,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "Thieves have emptied our shop overnight. To open again we need Lieutenant Colonel Uniforms, two for men and two for women. We pay you for them."
+  },
+  {
+   "Id": 591,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "You want a Self-revealing Letter? Then show me that you have courage: bring down five Wolf Lords.",
+   "Done": "Five Wolf Lords, all by your hand. You have earned the letter; may it find the right reader."
+  },
+  {
+   "Id": 604,
+   "Why": "Reborn: our own words; the line of 0.70 did not say what the task asks for (2026-12-31)",
+   "Offer": "Would you like to do some good in the New Year? Slay 10 of the evil Syren and one Phantom. After that, set a Sea Mermaid free."
+  },
+  {
+   "Id": 606,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "A Redeeming Voucher of Favonian Robe? The robes are all gone, but I still take the voucher and pay you silver for it.",
+   "Done": "The voucher is in order. Here is your silver for it."
+  },
+  {
+   "Id": 607,
+   "Why": "Reborn: our own words; the line promised an article the game does not have (2026-12-31)",
+   "Offer": "The Favonian Caps are gone too, I am sorry to say. For coming all this way you shall still have a little silver.",
+   "Done": "A little silver for your way. Come back next year."
+  },
+  {
+   "Id": 672,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "Do you trust yourself with the next task? Then go to the Edo Shogun's Residence and kill 3 Shoguns. They are hard to beat, so take care!"
+  },
+  {
+   "Id": 681,
+   "Why": "Reborn: our own words; the line of 0.70 did not say what the task asks for (2026-12-31)",
+   "Offer": "The Caveman Chief of Madagascar is dead, but we still do not know why his people thirst for blood. Go deeper and defeat one Caveman Warrior, one Caveman Champion and one Caveman Hero."
+  },
+  {
+   "Id": 697,
+   "Why": "Reborn: our own words; the line did not name the price (2026-12-31)",
+   "Offer": "The refugees have lost everything, and what they need costs 35,000,000 silver coins. I ask you for the whole sum. My thanks is all you get in return, or little more, so give only if your heart tells you to.",
+   "Done": "Thirty-five million silver for the refugees. You have a warm heart, captain, and they will not forget it."
+  },
+  {
+   "Id": 743,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "You do not get much exercise, do you? A short run, and you are pale already. Go to the Alchemist and bring me 2 potions."
+  },
+  {
+   "Id": 758,
+   "Why": "Reborn: our own words; the line of 0.70 did not say what the task asks for (2026-12-31)",
+   "Offer": "Thanks to you the pirates keep away from this city. Still, our people fear them. Bring us a few pirates' heads to give them courage. You will have to learn Grappling for that, so that you can board a ship in battle."
+  },
+  {
+   "Id": 761,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "A letter has come from Genoa: wolves roam near its suburb and eat the townspeople. Will you travel there and slay 10 wolves of every kind?"
+  },
+  {
+   "Id": 766,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "The King still pays his reward. Will you help us again and beat the Crete Pirates?"
+  },
+  {
+   "Id": 800,
+   "Why": "Reborn: our own words; the line of 0.70 did not say what the task asks for (2026-12-31)",
+   "Offer": "In earlier days the tomb robbers at least spread some knowledge of our old civilization. Now they grow bolder every day and threaten it. We will not allow that. Go to the Pyramid and kill 10 Tomb Raiders, whatever weapon they carry."
+  },
+  {
+   "Id": 802,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "Beirut has lovely country, a mild climate and fine buildings, and travellers like its old ruins. I prefer the golden beach, and the beer! I need 10 boxes of Beer, and the Trader in Beirut sells it. Come back as soon as you have them."
+  },
+  {
+   "Id": 807,
+   "Why": "Reborn: our own words; the line of 0.70 did not say what the task asks for (2026-12-31)",
+   "Offer": "In the Mallorca Caves it is dark for ever, and the bats hunt whatever comes in. Go there and defeat 10 Ghost Bats, 10 Black Bats and 10 Fox Bats."
+  },
+  {
+   "Id": 814,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "The smugglers grow bolder every day. They sell cheap and ruin our market, and we will not stand by. Sink 8 Steel Tooth Smuggling Ships; most of them cruise near Gibraltar."
+  },
+  {
+   "Id": 815,
+   "Why": "Reborn: our own words; the line of 0.70 did not say what the task asks for (2026-12-31)",
+   "Offer": "Every region has animals that resemble those elsewhere and are still its own. Not creation made them so, but a long life in a land of its kind. Go to Mallorca Island and defeat 10 Grizzly Bears and 10 Brown Bears."
+  },
+  {
+   "Id": 819,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "Captain, I have bad news. You have hit the pirates hard, but their lord still lives. He goes on robbing caravans, we hear, and the merchant alliance has set a price of 1,000,000 silver coins on his head."
+  },
+  {
+   "Id": 825,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "On Columbus' 2nd voyage the sailors saw them feast on human flesh: the Man-eaters of Mallorca Island, who seized Arawak slaves and devoured them. They are cruel and terrible, so find friends before you set out. Defeat 1 Cannibal Hero there, 10 Cannibal Javeliners, 12 Cannibal Warriors and 15 Cannibal Champions."
+  },
+  {
+   "Id": 829,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Name": "Carnival's Preparation I"
+  },
+  {
+   "Id": 830,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Name": "Carnival's Preparation II",
+   "Offer": "Algiers is old and beautiful, a city of white robes and low stone houses. What I love are its paintings, and I need 5 of them for the carnival hall. Buy them for me at the Exchange in Algiers."
+  },
+  {
+   "Id": 836,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "Pasiphae punished her lover as cruelly as the tales of the Arabian Nights tell it, and dying souls still wander through the maze. Whoever wants to go in must first clear the first floor of skeletons. Kill 10 Single Arm Skeletons and 10 Dry Skeletons in the Double-Axe Labyrinth, Crete Inland."
+  },
+  {
+   "Id": 837,
+   "Why": "Reborn: our own words; the line of 0.70 did not say what the task asks for (2026-12-31)",
+   "Offer": "The spiders here are as poisonous as Pasiphae, and their venom takes your breath away. Do not go alone. Kill 25 Dead Skin Spiders, 5 Giant Tarantulas and 25 Poisonous Tarantulas in the Double-Axe Labyrinth, Crete Inland."
+  },
+  {
+   "Id": 839,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Name": "Souls in Chains",
+   "Offer": "Grief and rage beyond bearing are a joke of God, they say. A greater joke is to sit chained in a dainty cage for ever. Fight your way through the dead: kill 15 Skeletal Swordsmen, 15 Skeletal Axemen and 15 Skeletal Archers on the third floor of the Double-Axe Labyrinth."
+  },
+  {
+   "Id": 847,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "Seville guards the strait of Gibraltar and lives by our war on the pirates. Now we hear that they want to attack the city, and we must be ready. The head of the Exchange in Reykjavik sells Western Medical Liquor: bring 80 boxes of it here to Seville, so that our soldiers have medicine."
+  },
+  {
+   "Id": 849,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "They haunt the north-west coast of Europe in their ships, plunder and vanish. They have laid waste our land, murdered women and children and spread fear wherever they went. The Royal Military Officer wants you to deal with them: defeat 10 Vikings and 1 Viking Lord. Look in the suburbs of London, Hamburg, Oslo and Stockholm."
+  },
+  {
+   "Id": 850,
+   "Why": "Reborn: our own words; the line of 0.70 did not say what the task asks for (2026-12-31)",
+   "Offer": "Are you sure of yourself? Then go to the Edo Shogun's Residence and kill 1 Shogun. He is hard to beat, so take care!"
+  },
+  {
+   "Id": 857,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "The war with the pirates will be long, our supplies run short and life gets harder. Something has to lift the people's hearts. The head of the Exchange in Cape Town sells Gold: bring 30 boxes of it here to Seville."
+  },
+  {
+   "Id": 861,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "The Caveman Chief of Madagascar is dead, but we still do not know why his people thirst for blood. Go back to Madagascar and defeat 10 Caveman Warriors, 10 Caveman Champions and 10 Caveman Heroes. You can do this once an hour."
+  },
+  {
+   "Id": 888,
+   "Why": "Reborn: our own words; the line of 0.70 did not say what the task asks for (2026-12-31)",
+   "Offer": "Good that you are here, captain! With us you get mooncake ingredients of the best kind and nothing else. Shall I pack some for you?"
+  },
+  {
+   "Id": 1051,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "Once I pulled a drowning young man out of the water by the docks of Athens. Sotiris was his name. Pirates had robbed him; he got away, but they kept his ship. That enraged me, and I swore to win it back for him. The pirates spoke like Cretans, he said, so I will look for their tracks in the waters off Crete."
+  },
+  {
+   "Id": 1077,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "Hussein is ill and will recover by himself, he says, once the Mummies and Anubis in the Pyramid are dead. He has seized the medicine aboard my ship for his army. So I gave him my word that I will kill them."
+  },
+  {
+   "Id": 1080,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "Hussein looked through what I had brought, and all at once his soldiers stood around me. I had not seen that coming. The things, I learned later, serve to wake evil spirits, and the rite would have poisoned the city's water. Then Wilfred came out of nowhere and carried them off. I barely broke free. Now the tide has turned: I must fight Hussein until he hands back the goods he holds and lets us go."
+  },
+  {
+   "Id": 1083,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "Gisippus spoke of a cave on Sicily Island, rich in resources but very dangerous, for strange creatures crawl about in it. An Explorer was sent there, and nobody has heard from him since. I am to go in, learn what has happened and tell whoever leads them."
+  },
+  {
+   "Id": 1089,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Offer": "At the port I ran into Chris. She said I had used her to get near her father, that I had hurt her, and off she went. It was a misunderstanding, so I was not angry, only worried: the ship she boarded was a strange one."
+  },
+  {
+   "Id": 60303,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Journal": "Go into the caves of Mallorca Island and kill at least 5 bats of every kind, as evidence for the explorers and scientists."
+  },
+  {
+   "Id": 61202,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Journal": "Buy 1 Fruit Jam in Reykjavik, then sink one Gibraltar Steel Tooth Armed Ship."
+  },
+  {
+   "Id": 61603,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Journal": "Find out what the Tomb Raiders are doing outside Alexandria, and kill three Tomb Raider Swordsmen there."
+  },
+  {
+   "Id": 64601,
+   "Why": "Reborn: our own words; the line of 0.70 did not say what the task asks for (2026-12-31)",
+   "Journal": "The pirates threaten the Persian Gulf. Sink 5 ships of each kind there: the Aden Bay Falcon Armed Ship and the Aden Bay Falcon Raiding Ship."
+  },
+  {
+   "Id": 93502,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Name": "Discovery of Animals-The finding of European Lumpfishes"
+  },
+  {
+   "Id": 93503,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Name": "Discovery of Animals-The finding of Honey Badgers"
+  },
+  {
+   "Id": 93505,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Name": "Discovery of Animals-The finding of Asian water buffaloes"
+  },
+  {
+   "Id": 94001,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Name": "The Ancient Remain-Hanseatic City of Lubeck"
+  },
+  {
+   "Id": 94303,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Name": "Symbols of Beauty-The Louvre Palace and the Venus of Milo"
+  },
+  {
+   "Id": 4050050,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Journal": "Philhouse in Oslo wants to see how well I trade. I am to bring him one case each of aquavit, salt, jam, almond, vegetable and champagne."
+  },
+  {
+   "Id": 5120350,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Journal": "Pirates have been attacking around Alexandria, Maroondah told me, and the officials hardly stir. Strange. Hasan drinks a lot and knows everything; can he tell me more?"
+  },
+  {
+   "Id": 5130700,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Journal": "The Nicolas will soon give a grand ball, the letter says. Marshall thanked me; he wants to go there and meet Aliser. He lacks Luscious clothes and a Candle Chaplet, and asks me to find them."
+  },
+  {
+   "Id": 5260150,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Journal": "Dagama wants an alliance between the merchant guilds of Portugal and Genoa. I am to speak with Festa in Genoa about it."
+  },
+  {
+   "Id": 5280400,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Journal": "The book names a \"Perfect Eye\" somewhere in the south of Egypt, Grant told me. The antiquaries there may know more. I will ask them!"
+  },
+  {
+   "Id": 5280500,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Journal": "Geremi in Algiers had a copper kettle of Horus once, but sold it to another artist. I will try my luck with Gonzalezi."
+  },
+  {
+   "Id": 5300550,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Journal": "After two days Voller kept his word and gave me the drawing of the new battle ship. Now I can take it to General Ali."
+  },
+  {
+   "Id": 5300650,
+   "Why": "Reborn: our own words; the line of 0.70 did not say what the task asks for (2026-12-31)",
+   "Ending": "General Ali trusted me enough to speak of the Ottoman plan against Venice, and the choice was mine. Whoever warned Matteuzzo had to win Genoa's help for him: a shipload of ivory from Las Palmas moved Festa, and Venice was safe. Whoever served the Sultan went to Voller in Hamburg for the drawing of a new battleship and brought it to Ali. Either way the reward was a rich one."
+  },
+  {
+   "Id": 5330500,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Journal": "Bukao begged me to save the villagers who were carried off to Lisbon in Portugal."
+  },
+  {
+   "Id": 5340250,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Journal": "The Black Demon is the gorilla of the Congo Jungle, as Mutassar had to explain to me. I must kill the one who leads them, a King Kong."
+  },
+  {
+   "Id": 5370400,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Journal": "There is a misunderstanding between Kadeer and Nathan. I will try to settle it for them."
+  },
+  {
+   "Id": 5370500,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Journal": "I gave Nathan my word to tell Kadeer how sorry she is."
+  },
+  {
+   "Id": 5420100,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Journal": "In the port of Semarang I met Mr. Wang. He told me about the customs here and about an old temple, the Borobudur. Its stupa holds Sarira, he says. I want to see that."
+  },
+  {
+   "Id": 5440350,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Journal": "Boucheron, the Spanish intelligence officer, asks me to wait three days. By then I will know what King Philip II thinks of the Vatican's crusade against England."
+  },
+  {
+   "Id": 5440900,
+   "Why": "Reborn: our own words; the line of 0.70 did not say what the task asks for (2026-12-31)",
+   "Ending": "England and the Vatican were at odds, and I had to choose a side. For the Queen I took 15 trunks of gold to King Gustav of Sweden, who became her ally. For the Vatican I brought the bishop's letter to Boucheron, and Spain joined the war. In the end both sides wanted the same thing: the Treasure of Genghis Khan. Its trail leads to the Chinese porcelain of Istanbul, and that is where I am bound."
+  },
+  {
+   "Id": 5450500,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Journal": "From the words of the prophet of Crete I gathered that the easterner went to Corsica Island."
+  },
+  {
+   "Id": 6160201,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Journal": "Buy 2 baskets of Lobster from the Trader and take them to Ilene in Seville. She has a letter for the Ares Warrior Alliance; bring it back."
+  },
+  {
+   "Id": 6450202,
+   "Why": "Reborn: our own words; the line of 0.70 had slips in it (2026-12-31)",
+   "Journal": "A travelling monk from China is said to teach Buddhism in South-eastern Asia. Find him and give him Nalin's letter."
   }
  ],
  "Kept": [

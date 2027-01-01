@@ -10,6 +10,10 @@ public sealed partial class Generator
     {
         public int Id { get; set; }
         public Dictionary<string, int> Items { get; set; } = new();
+        /// <summary>Rewards: one of the articles, not all.</summary>
+        public bool Choice { get; set; }
+        /// <summary>Rewards: an effect of one hour (buffs.json).</summary>
+        public string? Buff { get; set; }
         public Dictionary<string, string>? Numbers { get; set; }
         public string Offer { get; set; } = "";
         public string Done { get; set; } = "";
@@ -36,6 +40,17 @@ public sealed partial class Generator
             if (a.Offer.Length > 0) (q.Offer, q.OfferKey) = (a.Offer, null);
             if (a.Done.Length > 0) (q.Done, q.DoneKey) = (a.Done, null);
             q.Source += $"; Reborn amounts (was {string.Join(", ", was)}): took over three hours ({file})";
+        }
+        if (!ReadJson(Path.Combine("research-070", file)).TryGetProperty("Rewards", out JsonElement rewards)) return;
+        foreach (QuestAmounts a in rewards.Deserialize<List<QuestAmounts>>()!)
+        {
+            if (_quests.FirstOrDefault(q => q.Id == a.Id) is not { } q) { _notes.Add($"quest rewards: no quest {a.Id}"); continue; }
+            if (a.Items.Count > 0) q.RewardItems ??= new List<QuestItemOut>();
+            foreach ((string item, int amount) in a.Items)
+                if (q.RewardItems!.All(r => r.Name != item)) q.RewardItems!.Add(new QuestItemOut { Name = item, Amount = amount });
+            if (a.Choice) q.RewardChoice = true;
+            if (a.Buff != null) q.RewardBuff = a.Buff;
+            q.Source += $"; Reborn reward: {(a.Buff != null ? "the effect behind the mystic gift, one hour" : "the promised article")} ({file})";
         }
     }
 }

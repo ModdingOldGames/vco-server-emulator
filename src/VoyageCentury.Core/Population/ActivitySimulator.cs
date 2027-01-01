@@ -577,7 +577,8 @@ public sealed partial class ActivitySimulator
         // the quest level window reads the vocation (0.70 profession) level, by the player's rule (a chain begun inside its
         // window goes on past it)
         if (!QuestBook.For(_context.Settings).LevelWindowOpen(quest, _progress.VocationLevel(record), id => Done(record, id))) return false;
-        if (quest.Fee > record.Money) return false;
+        // a large sum is a player's own choice (ClientSession.AskForFee): no bot pays it
+        if (quest.Fee > record.Money || quest.Fee >= ClientSession.AskSilverFrom) return false;
         return QuestDoable(record, quest);
     }
 

@@ -81,7 +81,7 @@ public sealed class Journal070Tests
             Assert.Equal("Voyage, Grappling and Captain_A", session.DialogueText("skill_navigate, US_HOOK and Captain_A"));
             Assert.Contains("official Authenticator. We", session.QuestOffer(Book.Find(790)!));
             Assert.Contains("Crete Battlefield", session.QuestOffer(Book.Find(804)!));
-            Assert.Contains("Hope Battlefield to destroy", session.QuestOffer(Book.Find(860)!));
+            Assert.Contains("Cape of Good Hope Battlefield", session.QuestOffer(Book.Find(860)!));
             Assert.Contains("Dakar Exchange's boss to buy", session.QuestOffer(Book.Find(866)!));
             Assert.Contains("raise Grappling to level", session.QuestObjective(Book.Quests.First(q => q.Kind == QuestKind.Skill && q.Skill == "US_HOOK")));
             var multiple = new QuestDefinition { SkillRewards = { ["SKILL_NAVIGATE"] = 500, ["SKILL_SEABATTLE"] = 1200 } };

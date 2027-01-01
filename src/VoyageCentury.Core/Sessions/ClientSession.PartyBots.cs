@@ -13,10 +13,12 @@ public sealed partial class ClientSession
 
     private void TickPartySupport()
     {
+        if (IsBot) KeepSpForHealing();
         long now = GameClock.TickCount64;
         if (Team is not { } team || Hp <= 0 || SeaSunk)
         {
             _sacrificeTicks = 0;
+            if (Team == null) _noHealing = "";
             return;
         }
         if (_sacrificeTicks > 0)
@@ -72,16 +74,16 @@ public sealed partial class ClientSession
             }
             if (target != 0 && !HasBuff("BF2034")) BotSupport("SH", this);
         }
+        DrinkForCasting(role);
+        StockCabinets(team, role);
+        SayWhetherHeHeals(team, role);
         if (role != "Medic") return;
-        var fallen = nearbyMembers.FirstOrDefault(m => m.Hp == 0 && m._reviveDeadline > now);
-        if (fallen != null && BotSupport("FH", fallen)) return;
-        var hurt = nearbyMembers.Where(m => m.Hp > 0 && m.Hp < m.MaxHp * .8).OrderBy(m => (double)m.Hp / m.MaxHp).ToList();
+        foreach ((string cast, ClientSession whom) in Healings(nearbyMembers))
+            if (BotSupport(cast, whom)) return;
+        var hurt = Hurt(nearbyMembers);
         if (hurt.Count > 0 && CabinetStrength() > 0)
         {
-            if (hurt.Count(m => InPartyRange(m, 5)) >= 2 && BotSupport("QTZL", this)) return;
             var patient = hurt[0];
-            if (patient.Hp < patient.MaxHp / 2 && BotSupport("KSZL", patient)) return;
-            if (!patient.HasBuff("BF2037") && BotSupport("JIJIU", patient)) return;
             if (now >= _aidReady && (!patient.HasBuff("BF2037") || patient.Hp < patient.MaxHp / 3)) PartyAid(patient.ObjectId);
             return;
         }
@@ -127,6 +129,67 @@ public sealed partial class ClientSession
         return _skillReady.GetValueOrDefault(key) > GameClock.UtcNow;
     }
 
+    private static List<ClientSession> Hurt(IEnumerable<ClientSession> members)
+        => members.Where(m => m.Hp > 0 && m.Hp < m.MaxHp * .8).OrderBy(m => (double)m.Hp / m.MaxHp).ToList();
+
+    /// <summary>What a Medic on land would cast now and on whom, the first choice first; none while nobody needs it.</summary>
+    private IEnumerable<(string Cast, ClientSession Whom)> Healings(List<ClientSession> nearby)
+    {
+        long now = GameClock.TickCount64;
+        if (nearby.FirstOrDefault(m => m.Hp == 0 && m._reviveDeadline > now) is { } fallen) yield return ("FH", fallen);
+        List<ClientSession> hurt = Hurt(nearby);
+        if (hurt.Count == 0 || CabinetStrength() == 0) yield break;
+        if (hurt.Count(m => InPartyRange(m, 5)) >= 2) yield return ("QTZL", this);
+        if (hurt[0].Hp < hurt[0].MaxHp / 2) yield return ("KSZL", hurt[0]);
+        if (!hurt[0].HasBuff("BF2037")) yield return ("JIJIU", hurt[0]);
+    }
+
+    private int _healReserve;
+
+    /// <summary>
+    /// A companion who is his captain's Medic and can heal (profession and cabinet) keeps the SP of his next healing: his special attacks
+    /// took it, so he healed at the start of a fight and never again (round 8; coordinator 2026-12-31). The bot chooses its attacks itself
+    /// (BotCombatSkills.Ready), so it is told the number, as it is told the captain's target. 0 for every other part and every other bot.
+    /// </summary>
+    private void KeepSpForHealing()
+    {
+        int keep = !AtSea && Hp > 0 && Team is { } team && team.Leader != this && !team.Leader.IsBot && SamePartyArea(team.Leader)
+            && team.Role(this) == "Medic" && CabinetStrength() > 0 ? NextHealingSp(team) : 0;
+        if (keep == _healReserve) return;
+        _healReserve = keep;
+        Send(UiPackets.Custom($"HealReserve {keep}"), "(SP kept for healing)");
+    }
+
+    /// <summary>The SP of the healing he would really cast next. Short of SP that is the cheapest of those that are called for and ready, as he
+    /// casts the first he can pay; while nobody needs one, First Aid, else what he has learned of the others.</summary>
+    private int NextHealingSp(Team team)
+    {
+        int Cost(string cast) => WorkStuntLevel("WORK_USKILL_" + cast) > 0 && WorkStuntCatalog.Find("WORK_USKILL_" + cast) is { Active: true, Sea: false } skill && skill.SpCost <= MaxSp ? skill.SpCost : 0;
+        bool Rested(string cast) => GameClock.UtcNow >= _skillReady.GetValueOrDefault("WORK_USKILL_" + cast);
+        int called = Healings(team.Members.Where(m => !m.SeaSunk && InPartyRange(m, AidRange)).ToList()).Where(h => Rested(h.Cast)).Select(h => Cost(h.Cast)).Where(c => c > 0).DefaultIfEmpty(0).Min();
+        return called > 0 ? called : new[] { "JIJIU", "KSZL", "QTZL" }.Select(Cost).FirstOrDefault(c => c > 0);
+    }
+
+    /// <summary>What a companion casts for the party on land and pays with SP.</summary>
+    private static readonly string[] MedicCasts = ["JIJIU", "KSZL", "QTZL", "FH"], GuardCasts = ["SH"];
+
+    /// <summary>
+    /// In a fight a companion who heals or shields drinks a recovery potion of his own once his SP no longer pays for the dearest of his
+    /// castings, one at a time; a Medic without a cabinet left cannot heal and keeps his potions. The bots' own rule (BotCombatSkills.Sustain)
+    /// counts only the special skills of the weapon in hand: a Medic without one never drank (coordinator 2026-12-31).
+    /// </summary>
+    private void DrinkForCasting(string role)
+    {
+        if (AtSea || !InCombat && _partyFocus == 0 || _spPool > 0) return;
+        if (role == "Medic" ? CabinetStrength() == 0 : role != "Guard") return;
+        int dearest = (role == "Medic" ? MedicCasts : GuardCasts).Select(s => "WORK_USKILL_" + s).Where(key => WorkStuntLevel(key) > 0)
+            .Select(key => WorkStuntCatalog.Find(key) is { Active: true, Sea: false } cast ? cast.SpCost : 0).Where(cost => cost <= MaxSp).DefaultIfEmpty(0).Max();
+        if (Sp >= dearest) return;
+        int missing = MaxSp - Sp;
+        foreach (var potion in Items.Where(i => i.Value.Amount > 0 && Context.Data.SpOf(i.Value.Name) > 0).OrderBy(i => Math.Abs(Context.Data.SpOf(i.Value.Name) - missing)).Take(1).ToList())
+            UseItem(potion.Key);
+    }
+
     /// <summary>An escort catching up sails at most this much faster than her captain, and drops back as much slower.</summary>
     private const float EscortCatchUp = 0.25f;
 
@@ -153,19 +216,123 @@ public sealed partial class ClientSession
     /// <summary>Shot at in the last seconds, or firing.</summary>
     private bool SeaFighting => InCombat || _seaAutoFire != 0 || _seaAutoFirePlayer != null || AttackedAt != 0 && GameClock.TickCount64 - AttackedAt < 10000;
 
-    internal void UpdatePartyRole() => _partyTrainingAt = 0;
+    internal void UpdatePartyRole()
+    {
+        _partyTrainingAt = 0;
+        _noHealing = "";
+    }
+
+    private string _noHealing = "";
+
+    /// <summary>
+    /// A Medic who cannot heal says so once instead of silently doing nothing (round 8: a Royal Military Officer set to Medic; coordinator
+    /// 2026-12-31): the healing skills and the cabinets are the Armed Businessman's alone, and without a cabinet he cannot heal either. Said when the
+    /// part is given, also the one a bot gets by itself on joining, and again when the last cabinet is used.
+    /// </summary>
+    private void SayWhetherHeHeals(Team team, string role)
+    {
+        string why = role != "Medic" || CabinetStrength() > 0 ? "" : MayHeal ? "cabinet" : "profession";
+        if (why == _noHealing) return;
+        _noHealing = why;
+        if (why.Length == 0) return;
+        string line = why == "cabinet" ? $"{Name} has no Medicine Cabinet and cannot heal."
+            : $"{Name} is no Armed Businessman and cannot heal. Choose another Medic or take enough healing potions along.";
+        foreach (ClientSession member in team.Members.Where(m => !m.IsBot)) member.SystemMessage(line);
+    }
+
+    /// <summary>A Medic's Medicine Cabinets: how many he fills up to, below how many he buys again, at how many or fewer he says so, how much of his
+    /// silver one shopping may cost, and from how far he goes to the merchant [Reborn; coordinator 2026-12-31]. He uses one every 10 to 16
+    /// seconds while somebody is hurt, so the ten small ones he bought before were gone after two or three minutes.</summary>
+    public const int CabinetsFull = 50;
+    public const int CabinetsAgain = 25;
+    public const int CabinetsFew = 10;
+    public const int CabinetsPursePercent = 50;
+    public const float CabinetMerchantReach = 60f;
+
+    private bool _medicBegun, _fewSaid;
+    private int _shoppedIn;
+    private long _stockAt;
+
+    /// <summary>
+    /// A companion who is his captain's Medic and can heal keeps his cabinets filled in towns and ports: near a merchant who sells them he buys the
+    /// best kind he may use, once a visit. Is there no merchant near when he gets the part in a town, he says how many he has. Outside a
+    /// fight he says once when few are left. Bots without that part are never asked.
+    /// </summary>
+    private void StockCabinets(Team team, string role)
+    {
+        if (role != "Medic" || !MayHeal) { _medicBegun = _fewSaid = false; _shoppedIn = 0; return; }
+        long now = GameClock.TickCount64;
+        if (_medicBegun && now < _stockAt) return;
+        _stockAt = now + 5000;
+        bool begins = !_medicBegun;
+        _medicBegun = true;
+        if (_shoppedIn != Scene) _shoppedIn = 0;
+        if (Scene % 1000 is 1 or 2)
+        {
+            NpcDefinition? merchant = CabinetMerchant();
+            if (merchant != null && _shoppedIn == 0) BuyCabinets(merchant);
+            if (merchant == null && begins && UsableCabinets() is > 0 and int carried)
+            {
+                TellCaptain(team, $"Medicine Cabinets of {Name}: {carried}. An Alchemist or Items Store sells more.");
+                _fewSaid = carried <= CabinetsFew;
+            }
+        }
+        int left = UsableCabinets();
+        if (left > CabinetsFew) _fewSaid = false;
+        // without any he says that he cannot heal (SayWhetherHeHeals)
+        else if (left > 0 && !_fewSaid && !InCombat && !team.Leader.InCombat)
+        {
+            _fewSaid = true;
+            TellCaptain(team, $"{Name} is running out of Medicine Cabinets: {left} left.");
+        }
+    }
+
+    private int UsableCabinets() => Cabinets.Where(c => MeetsProfession(c)).Sum(c => Owned(c));
+
+    private NpcDefinition? CabinetMerchant()
+    {
+        if (Mover == null) return null;
+        (float x, float z) = Mover.Now();
+        return Context.Data.Npcs.Values.Where(n => n.Scene == Scene && n.Event.Length == 0 && n.Hidden.Length == 0 && n.Shop != null
+                && MathF.Sqrt((n.X - x) * (n.X - x) + (n.Z - z) * (n.Z - z)) <= CabinetMerchantReach && Cabinets.Any(c => OnShelf(n, c)))
+            .MinBy(n => (n.X - x) * (n.X - x) + (n.Z - z) * (n.Z - z));
+    }
+
+    private static bool OnShelf(NpcDefinition merchant, string name) => merchant.Shop!.Values.Any(shelf => shelf.Contains(name));
+
+    /// <summary>The best kind he may use of which half his silver pays all he wants, else the cheapest and as many as it pays; at the shop's price,
+    /// never so many that he could no longer run, and nothing is thrown away for them.</summary>
+    private void BuyCabinets(NpcDefinition merchant)
+    {
+        int wanted = UsableCabinets() is var carried && carried < CabinetsAgain ? CabinetsFull - carried : 0;
+        List<string> kinds = Cabinets.Where(c => MeetsProfession(c) && OnShelf(merchant, c)).Reverse().ToList();
+        if (wanted <= 0 || kinds.Count == 0) return;
+        long purse = Character.Money * (long)CabinetsPursePercent / 100;
+        RefreshLoad();
+        float room = Convert.ToSingle(Properties.GetValueOrDefault("LoadMax", 0f)) * Rule.Character.RunLoadPercent / 100f - Convert.ToSingle(Properties.GetValueOrDefault("Load", 0f));
+        foreach (string kind in kinds)
+        {
+            float weight = ItemCatalog.CarriedWeight(kind);
+            int count = weight > 0 ? Math.Min(wanted, (int)MathF.Floor(room / weight)) : wanted;
+            int price = Math.Max(1, ShopPrice(kind));
+            if (kind == kinds[^1]) count = (int)Math.Min(count, purse / price);
+            if (count <= 0 || (long)price * count > purse) continue;
+            if (!HasRoomFor(kind, count) || !ReceiveIntoBag(kind, Context.Data.PhotoOf(kind), count, "(medic supplies)")) return;
+            SetMoney(Character.Money - (long)price * count);
+            RefreshLoad();
+            _shoppedIn = Scene;
+            return;
+        }
+    }
+
+    private static void TellCaptain(Team team, FormattableString line)
+    {
+        foreach (ClientSession member in team.Members.Where(m => !m.IsBot)) member.SystemMessage(line.ToString(System.Globalization.CultureInfo.InvariantCulture));
+    }
 
     private void PrepareCompanion(string role)
     {
         if (role is not ("Medic" or "Guard")) return;
-        // A medic stocks small cabinets from the local shop at its listed price.
-        if (role == "Medic" && !AtSea && Scene % 1000 is 1 or 2 && Owned(Cabinets[0]) < 3 && MeetsProfession(Cabinets[0]))
-        {
-            int price = Math.Max(1, Context.Data.PriceOf(Cabinets[0]));
-            int count = (int)Math.Min(10, Money / price);
-            if (count > 0 && ReceiveIntoBag(Cabinets[0], Context.Data.PhotoOf(Cabinets[0]), count, "(medic supplies)"))
-                SetMoney(Money - price * count);
-        }
         if (Character.WorkRoute == 0) return;
         // Use the ordinary training path, respecting points, route and prerequisites.
         (string Key, int Rank)[] plan = role == "Guard"

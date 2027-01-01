@@ -727,7 +727,9 @@ public sealed class PopulationTests
         ClientSession seller = Locked(server, () => server.Context.World.FindPlayer(bot.Name)!);
         int sellerMoney = Locked(server, () => { seller.SetMoney(50); return seller.Money; });
         Say($"{bot.Name} opened a stall");
-        Assert.True(await WaitAsync(() => player.World.Players.Any(p => p.Name == bot.Name), TimeSpan.FromSeconds(10), player));
+        bool seen = await WaitAsync(() => player.World.Players.Any(p => p.Name == bot.Name), TimeSpan.FromSeconds(10), player);
+        Assert.True(seen, Locked(server, () => $"the stall of {bot.Name} is not seen: seller in {seller.Scene} copy {seller.Copy} at {seller.Mover?.Now()}, in the world {seller.InWorld}, stall open {seller.StallOpen}; "
+            + (server.Context.World.FindPlayer("Shopper") is { } s ? $"shopper in {s.Scene} copy {s.Copy} at {s.Mover?.Now()}" : "shopper gone") + $"; he sees {string.Join(", ", player.World.Players.Select(p => p.Name))}"));
         Entity stallOwner = player.World.Players.First(p => p.Name == bot.Name);
         lock (server.Context.World.Sync) server.Context.World.FindPlayer("Shopper")!.SetMoney(100_000);
         int paid = 0, sellerAt = 0, shopperBefore = Locked(server, () => server.Context.World.FindPlayer("Shopper")!.Money);
@@ -788,13 +790,14 @@ public sealed class PopulationTests
             me.StartStall(0, "Potions");
             Assert.True(me.StallOpen);
         }
-        int moneyBefore = Locked(server, () => server.Context.World.FindPlayer("Merchant")!.Money);
+        // without the silver of achievements: a sale can finish one
+        long moneyBefore = Locked(server, () => server.Context.World.FindPlayer("Merchant")!.MoneyWithoutAchievements());
         population.Advance(TimeSpan.FromMinutes(30), TimeSpan.FromMinutes(1));
         await WaitAsync(() => notices.Count > 0, TimeSpan.FromSeconds(3), player);
         var left = Locked(server, () =>
         {
             ClientSession me = server.Context.World.FindPlayer("Merchant")!;
-            return (Fair: me.Items.Values.Where(i => i.Name == fair).Sum(i => i.Amount), Dear: me.Items.Values.Where(i => i.Name == dear).Sum(i => i.Amount), me.Money);
+            return (Fair: me.Items.Values.Where(i => i.Name == fair).Sum(i => i.Amount), Dear: me.Items.Values.Where(i => i.Name == dear).Sum(i => i.Amount), Money: me.MoneyWithoutAchievements());
         });
         Say($"after 30 simulated minutes: {4 - left.Fair} of 4 fair potions sold, {4 - left.Dear} of 4 overpriced ones; silver {moneyBefore} -> {left.Money}; " +
             $"{population.Stalls.Purchases} purchase(s); notices: {string.Join(" | ", notices.Take(3))}");

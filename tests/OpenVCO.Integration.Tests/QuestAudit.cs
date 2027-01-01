@@ -513,7 +513,8 @@ public sealed class QuestAudit(ServerContext context, ClientSession session)
                 var (monster, fight) = fights.MaxBy(f => (f.Fight.Behind, f.Fight.Best));
                 // a foe that only the best gear beats is said too (coordinator 2026-12-30: whoever takes the quest must know before he accepts)
                 if (fight.Best < 50) AdviseFight(q, monster, AloneFrom(monster, level), level);
-                else if (fight.Behind < 50) AdviseFight(q, monster, AloneFrom(monster, level, ordinaryGear: true), level);
+                // a little over half is still close: said as well, and the link then leads to one that stands alone (64201: 54 %, beside a golem 16 %)
+                else if (fight.Behind < 60) AdviseFight(q, monster, AloneFrom(monster, level, ordinaryGear: true), level);
                 if (fight.Best < 50 || fight.Behind < 50)
                     Add(q, "fight", fight.Best < 50 ? "stop" : "hard", $"{monster.Name} (level {monster.Level}, {monster.Hp} HP, attack {monster.Attack}, scene {monster.Scene}{(CompanyOf(monster).Count is > 0 and int more ? $", {more} more beside it" : "")}) at weapon skill {level}: won {fight.Best} % in the best gear, {fight.Behind} % in gear ten levels older (worst: {fight.Worst}){(fight.Best < 50 ? AloneWords(monster, level) : "")}");
                 double each = Math.Max(SecondsOf(monster, fight, level) + InstanceBalanceTests.WalkPerPullSeconds, Wait(monster, land));

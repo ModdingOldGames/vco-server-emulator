@@ -38,6 +38,9 @@ namespace OpenVCO.Formats.I18n
             ("$Aboriginals$", "$Local people$"),
             ("$Aboriginal$", "$Local man$"),
             ("the Orientals write", "the Chinese write"),
+            // the English name of the stone that founds a colony is misspelled
+            ("Corerstone", "Cornerstone"),
+            ("Malta Denfended War", "Malta Defense War"),
             // the man of "The story of Jarolim": the English step texts give him a woman's name, the title, the ending and the Chinese file do not
             ("Caroline", "Jarolim"),
             ("Carolino", "Jarolim"),
@@ -100,6 +103,7 @@ namespace OpenVCO.Formats.I18n
         public static string Apply(string text)
         {
             if (text.IndexOf("borigin", StringComparison.Ordinal) < 0 && text.IndexOf("Orientals", StringComparison.Ordinal) < 0 && text.IndexOf("Carolin", StringComparison.Ordinal) < 0
+                && text.IndexOf("Corerstone", StringComparison.Ordinal) < 0 && text.IndexOf("Denfended", StringComparison.Ordinal) < 0
                 && text.IndexOf('土') < 0 && text.IndexOf('\u502d') < 0) return text;
             foreach ((string old, string ours) in Phrases)
             {

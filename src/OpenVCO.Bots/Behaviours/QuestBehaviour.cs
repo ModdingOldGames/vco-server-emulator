@@ -45,6 +45,8 @@ namespace OpenVCO.Bots.Behaviours
         // fights lost to a quest's prey (the bot driven off below 35 % HP): a side step the bot cannot win yet is set aside
         private readonly Dictionary<string, (int Lost, int Kills)> _lost = new Dictionary<string, (int, int)>(StringComparer.OrdinalIgnoreCase);
         private const int LossesBeforeSettingAside = 3;
+        /// <summary>The server asks a player before a task takes this much (ClientSession.AskSilverFrom); a bot never pays it.</summary>
+        private const int LargeFee = 100_000;
         private const double SetAsideSeconds = 1800;
         // buying a bring step's articles: the shop, the article, what was carried before the last purchase
         private AtlasNpc? _shop;
@@ -174,7 +176,7 @@ namespace OpenVCO.Bots.Behaviours
             // a step can take the bot to sea and other ports (a sea hunt, goods from another market): the way back may sail
             if (giver == null || c.Atlas.Route(c.See.SceneId, giver.Scene) == null) return false;
             // a story purchase takes its silver at the hand-in: only with the purse for it
-            if (q.Fee > 0 && c.See.Money < q.Fee) return false;
+            if (q.Fee > 0 && (c.See.Money < q.Fee || q.Fee >= LargeFee)) return false;
             switch (q.Kind)
             {
                 case "Talk":

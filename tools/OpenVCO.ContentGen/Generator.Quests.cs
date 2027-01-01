@@ -47,6 +47,8 @@ public sealed class QuestOut
     /// <summary>True when the player gets one of <see cref="RewardItems"/>, not all of them (0.70 NewTask "Choose one of the
     /// following weapons", "1 pig iron weapon for the corresponding profession").</summary>
     public bool? RewardChoice { get; set; }
+    /// <summary>QuestDefinition.RewardBuff: an effect of one hour (buffs.json).</summary>
+    public string? RewardBuff { get; set; }
     /// <summary>QuestDefinition.ItemsOnce: a repeatable task's articles the first time only.</summary>
     public bool? ItemsOnce { get; set; }
     /// <summary>QuestDefinition.Tip: half a sentence of advice on the task page.</summary>

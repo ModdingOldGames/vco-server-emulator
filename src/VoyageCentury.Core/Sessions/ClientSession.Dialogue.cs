@@ -160,7 +160,7 @@ public sealed partial class ClientSession
                 ShowNobility(target);
                 break;
             case DialogueAction.Trade when npc?.Shop != null:
-                OpenShop(npc.Shop);
+                OpenShop(npc.Shop, PromisedShelf(npc));
                 TellOutfitShelf(npc);
                 if (TalkPages) break; // the shop takes the window's place; its page would never be seen
                 Send(NpcMenuPacket(target,

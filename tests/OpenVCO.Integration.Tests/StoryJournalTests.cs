@@ -60,17 +60,21 @@ public sealed class StoryJournalTests
     public void Every_journal_step_of_a_story_is_a_step_with_its_journal_line()
     {
         var problems = new List<string>();
+        // a line of our own words has no key any more (quest-rewrites-reborn.json); its step carries the number of the line
+        using JsonDocument rewrites = JsonDocument.Parse(File.ReadAllText(Path.Combine(TestEnvironment.RepositoryRoot, "data", "game", "research-070", "quest-rewrites-reborn.json")));
+        HashSet<int> Own(string field) => rewrites.RootElement.GetProperty("Quests").EnumerateArray().Where(r => r.TryGetProperty(field, out _)).Select(r => r.GetProperty("Id").GetInt32()).ToHashSet();
+        (HashSet<int> ownLine, HashSet<int> ownEnding) = (Own("Journal"), Own("Ending"));
         foreach ((int story, List<int> keys, bool ending) in Table().Where(t => t.Keys.Count > 0))
         {
             List<QuestDefinition> chain = Chain(story);
             // the porcelain test of 543 waits in a step of its own, which has no line in task.ini
             chain.RemoveAll(q => q.WaitDays > 0 && q.JournalKey.Length == 0);
             keys.Remove(5430350);
-            List<int> got = chain.Select(q => int.TryParse(q.JournalKey.Replace("task:", ""), out int k) ? k : 0).ToList();
+            List<int> got = chain.Select(q => int.TryParse(q.JournalKey.Replace("task:", ""), out int k) ? k : ownLine.Contains(q.Id) ? q.Id : 0).ToList();
             if (!got.SequenceEqual(keys)) problems.Add($"{story}: chain {string.Join(",", got)} vs journal {string.Join(",", keys)}");
             foreach (QuestDefinition q in chain.Where(q => q.Journal.Length == 0)) problems.Add($"{q.Id}: no journal text");
             // 401-415 have no <story>9000 line in task.ini
-            if (ending && chain.Count > 0 && chain[^1].EndingKey.Length == 0) problems.Add($"{story}: last step without the ending");
+            if (ending && chain.Count > 0 && chain[^1].EndingKey.Length == 0 && !(ownEnding.Contains(chain[^1].Id) && chain[^1].Ending.Length > 0)) problems.Add($"{story}: last step without the ending");
         }
         Assert.True(problems.Count == 0, string.Join("; ", problems));
     }
@@ -168,6 +172,13 @@ public sealed class StoryJournalTests
                 Assert.True(s.Owned("IDName00004581") >= 1);
                 // the Voyage Log's "Finished stories" page lists 528 (Play cleared 516) with every journal line and the ending
                 object[] finished = s.FinishedStories();
+                // and every other story once its last step is done, also one whose last line is in our own words
+                List<QuestDefinition> lasts = Book.Quests.Where(q => q.Category == "Story" && q.Next == 0 && q.Journal.Length > 0).ToList();
+                List<QuestProgress> before = s.Character.CompletedQuests.ToList();
+                foreach (QuestDefinition q in lasts) if (before.All(p => p.Id != q.Id)) s.Character.CompletedQuests.Add(new QuestProgress { Id = q.Id });
+                Assert.Equal(lasts.Count, s.FinishedStories().Length);
+                s.Character.CompletedQuests.Clear();
+                s.Character.CompletedQuests.AddRange(before);
                 Assert.Single(finished);
                 string page = JsonSerializer.Serialize(finished[0]);
                 foreach (QuestDefinition q in Chain(528)) Assert.Contains(JsonSerializer.Serialize(s.QuestJournal(q)).Trim('"'), page);

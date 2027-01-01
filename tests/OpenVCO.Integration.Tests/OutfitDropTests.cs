@@ -12,6 +12,22 @@ public sealed class OutfitDropTests(ServerFixture fixture)
 {
     private GameplayData Gameplay => GameplayData.For(fixture.Server!.Settings);
 
+    /// <summary>The two that stand in several places since the monsters have BBO's numbers. The owner does not want loot lowered in return
+    /// (coordinator 2027-01-01), so the chance stays; every other one stands once, and more places or a higher chance need a new decision.</summary>
+    private static readonly Dictionary<(int Scene, string Monster), (int Places, int ChancePercent)> Several = new()
+    {
+        [(1508018, "Vampire Bat")] = (6, 2),
+        [(1505999, "Pirate King")] = (7, 5),
+    };
+
+    private static List<MonsterDefinition> Standing(GameData data, OutfitDrop drop)
+    {
+        List<MonsterDefinition> there = data.Monsters.Values.Where(m => m.Scene == drop.Scene && m.Name == drop.Monster).ToList();
+        if (!Several.TryGetValue((drop.Scene, drop.Monster), out (int Places, int ChancePercent) known)) Assert.Single(there);
+        else Assert.Equal(known, (there.Count, drop.ChancePercent));
+        return there;
+    }
+
     [Client070InstallFact]
     public void Every_piece_exists_for_a_boss_that_stands_there()
     {
@@ -20,8 +36,7 @@ public sealed class OutfitDropTests(ServerFixture fixture)
         Assert.Equal(4, outfits.Count);
         foreach (OutfitDrop drop in outfits)
         {
-            MonsterDefinition boss = Assert.Single(data.Monsters.Values, m => m.Scene == drop.Scene && m.Name == drop.Monster);
-            Assert.Same(drop, Gameplay.OutfitsOf(boss));
+            Assert.All(Standing(data, drop), boss => Assert.Same(drop, Gameplay.OutfitsOf(boss)));
             Assert.InRange(drop.ChancePercent, 1, 5);   // far under the weapons there (20-30 %): the quests of Verne stay the main way
             foreach (string piece in drop.Items)
             {
@@ -46,11 +61,11 @@ public sealed class OutfitDropTests(ServerFixture fixture)
         Assert.Equal(3, blades.Count);
         foreach (OutfitDrop drop in blades)
         {
-            MonsterDefinition pirate = Assert.Single(data.Monsters.Values, m => m.Scene == drop.Scene && m.Name == drop.Monster);
-            Assert.Same(drop, Gameplay.OutfitsOf(pirate));
+            List<MonsterDefinition> pirates = Standing(data, drop);
+            Assert.All(pirates, pirate => Assert.Same(drop, Gameplay.OutfitsOf(pirate)));
             Assert.InRange(drop.ChancePercent, 1, 5);
             Assert.All(drop.Items, blade => Assert.True(ClientSession.OneHandedBlade(blade), blade));
-            Assert.All(drop.Items, blade => Assert.InRange(ItemCatalog.Number(blade, "NeedSkillLevel"), 1, pirate.Level));
+            Assert.All(drop.Items, blade => Assert.InRange(ItemCatalog.Number(blade, "NeedSkillLevel"), 1, pirates.Min(pirate => pirate.Level)));
             foreach (bool female in new[] { false, true }) Assert.Equal(drop.Items, drop.For(female, 0));
         }
     }

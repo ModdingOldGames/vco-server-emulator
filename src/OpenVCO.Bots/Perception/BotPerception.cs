@@ -731,6 +731,8 @@ namespace OpenVCO.Bots.Perception
         }
 
         public int PartyFocus { get; private set; }
+        /// <summary>SP a captain's Medic keeps for his next healing (server, ClientSession.KeepSpForHealing); 0 for everybody else.</summary>
+        public int HealReserve { get; private set; }
         public bool FreeSailing { get; private set; }
         public Entity? PartyCaptain()
         {
@@ -751,6 +753,8 @@ namespace OpenVCO.Bots.Perception
             }
             else if (text.StartsWith("PartyFocus ", StringComparison.Ordinal) && int.TryParse(text.Substring(11), out int focus))
                 PartyFocus = focus;
+            else if (text.StartsWith("HealReserve ", StringComparison.Ordinal) && int.TryParse(text.Substring(12), out int keep))
+                HealReserve = keep;
             else if (text.StartsWith("PartyStatus ", StringComparison.Ordinal))
                 FreeSailing = text.Split(' ').ElementAtOrDefault(3) == "1";
             else if (text.StartsWith("ShowQBox ", StringComparison.Ordinal))

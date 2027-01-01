@@ -9,7 +9,7 @@
   {"Id":84901,"Items":{"IDName00004004":2},"Numbers":{"10":"2"},"Done":"The Fire Mermaid Figureheads are ready. The out-of-town merchant's order is filled."},
   {"Id":85302,"Items":{"IDName00000374":6},"Numbers":{"15":"6"},"Done":"The Light Giant Swords are all here. The army of the Ming is the stronger for them."},
   {"Id":84902,"Items":{"IDName00003564":10},"Numbers":{"15":"10"},"Done":"The Precise Harquebuses are all here. We can supply the pre-war materials asked of us."},
-  {"Id":76,"Items":{"IDName00003843":50,"IDName00003844":50,"CJ001272":50},"Done":"Superior cloth, all three kinds. As agreed, here is the tough Sailcloth."},
+  {"Id":76,"Items":{"IDName00003843":50,"IDName00003844":50,"CJ001272":50},"Done":"All three kinds, and every bolt without a flaw. Here is your silver, captain."},
   {"Id":84702,"Items":{"IDName00004004":1},"Offer":"We are a large port and keep marine goods ready for passing ships. Lately there are more ships than goods, so the guild is making figureheads in a hurry. Make a Fire Mermaid Figurehead for us!","Done":"A Fire Mermaid Figurehead, well made. The passing ships will have goods to buy."},
   {"Id":75303,"Items":{"IDName00004022":2},"Numbers":{"5":"2"}},
   {"Id":84402,"Items":{"IDName00004002":1},"Offer":"A good ship deserves a fine figurehead. We are a port of transit, and every guest should find here what he wants. Make a Fire Falcon Figurehead and bring it to me. You will be rewarded.","Done":"A Fire Falcon Figurehead. Every ship here would like such a fine one."},
@@ -18,5 +18,25 @@
   {"Id":240,"Items":{"IDName00004036":1},"Offer":"One Water Sea Horse Figurehead is wanted for a sailboat bound for Coquilhatville. Will you carve it?","Done":"A Water Sea Horse Figurehead. The Coquilhatville sailboat can sail at last."},
   {"Id":257,"Items":{"IDName00004038":2},"Numbers":{"5":"2"},"Done":"Water Lion Figureheads, well made. The Light Merchant Ships will carry them well."},
   {"Id":548,"Items":{"IDName00003824":50,"IDName00003827":50,"IDName00003828":50},"Done":"Pure Iron, Copper and Green Silver, all I needed. The sledges can be built again."}
+ ],
+ "RewardNote": "Articles the words of a task promise and no source row gave, and the effects of one hour behind its 'mystic gift' (Buff: buffs.json; BBO reward rows, VCO Almanac 1.09). Added to its rewards after every other quest pass.",
+ "Rewards": [
+  {"Id":213,"Items":{"IDName00004426":100}},
+  {"Id":84,"Items":{"propDJ3116":1}},
+  {"Id":85,"Items":{"propDJ3117":1}},
+  {"Id":252,"Items":{"IDName00004436":100}},
+  {"Id":591,"Items":{"propDJ3178":1,"propDJ3179":1},"Choice":true},
+  {"Id":214,"Items":{"IDName_call0010":1}},
+  {"Id":401,"Buff":"BF1005"},
+  {"Id":402,"Buff":"BF1007"},
+  {"Id":403,"Buff":"BF1009"},
+  {"Id":404,"Buff":"BF1009"},
+  {"Id":405,"Buff":"BF1009"},
+  {"Id":406,"Buff":"BF1009"},
+  {"Id":415,"Buff":"BF1006"},
+  {"Id":417,"Buff":"BF1010"},
+  {"Id":418,"Buff":"BF1010"},
+  {"Id":419,"Buff":"BF1010"},
+  {"Id":420,"Buff":"BF1010"}
  ]
 }

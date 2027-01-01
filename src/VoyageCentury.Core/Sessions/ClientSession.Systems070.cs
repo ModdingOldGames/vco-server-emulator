@@ -61,6 +61,8 @@ public sealed partial class ClientSession
         OpenWorkWindow();
         // after the route window, so the notice shows above it
         if (first) PointToProfessionMentor();
+        // both names: the choice window has the route's, the character window and the articles the profession's
+        if (first) return $"You chose {ProfessionOutfits.NameOf(route)} and follow the {WorkRoutes[route]} route. Spend your sea, land and crafting points on its special skills ({WorkStuntCatalog.Stunts.Count} known).";
         return $"You follow the {WorkRoutes[route]} route. Spend your sea, land and crafting points on its special skills ({WorkStuntCatalog.Stunts.Count} known).";
     }
 

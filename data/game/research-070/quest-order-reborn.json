@@ -4,6 +4,9 @@
   {"Id": 615, "Next": 0, "Why": "the errand 616 (5 Seafood) is the same as Verne's 750 and is retired; 617 waits for the voyages"},
   {"Id": 616, "Next": 0, "Why": "retired: the same 5 Seafood as 750"},
   {"Id": 617, "Prerequisites": [615, 756], "Why": "sinking 8 armed ships comes after the voyages 752-753 and after 756 has armed the ship"},
+  {"Id": 106, "Next": 108, "Why": "the lobster specimen of 107 is of no use after 106, which asks for it, and costs 10,000,000 silver; 107 is retired and 108 follows 106 (coordinator 2026-12-31)"},
+  {"Id": 107, "Next": 0, "Why": "the lobster specimen of 107 is of no use after 106, which asks for it, and costs 10,000,000 silver; 107 is retired and 108 follows 106 (coordinator 2026-12-31)"},
+  {"Id": 108, "Prerequisites": [106], "Why": "the lobster specimen of 107 is of no use after 106, which asks for it, and costs 10,000,000 silver; 107 is retired and 108 follows 106 (coordinator 2026-12-31)"},
   {"Id": 840, "MinLevel": 48, "Why": "the Skeletal Knight on the third floor of the maze is level 53 with 4,190 HP; its sisters 836, 838 and 841 ask for 43, 44 and 48, the 20 of NewTask.idres is out of line"},
   {"Id": 72403, "Prerequisites": [72402, 72404], "Why": "Bananas between two orders of Seafood"},
   {"Id": 72606, "Prerequisites": [72603], "Why": "Wheat between two orders of Olives"},
@@ -23,7 +26,9 @@
   {"Id": 119, "MinLevel": 91, "Why": "Dante cannot be beaten by a captain below 91; for a group (owner 2026-12-29)"},
   {"Id": 90150, "MinLevel": 91, "Why": "Harold VII cannot be beaten by a captain below 91; for a group (owner 2026-12-29)"},
   {"Id": 4030101, "MinLevel": 60, "Why": "the Viking Swordsmen are level 62 (owner 2026-12-29)"},
-  {"Id": 4080100, "MinLevel": 55, "Why": "the Minotaur; 841 asks for him at 48 with the same warning (owner 2026-12-29)"}
+  {"Id": 4080100, "MinLevel": 55, "Why": "the Minotaur; 841 asks for him at 48 with the same warning (owner 2026-12-29)"},
+  {"Id": 401, "MinLevel": 41, "Why": "the range of the original (VCO Almanac 1.09: skill between 40 and 51); it gives an hour of stronger cannons, which no shop has (coordinator 2026-12-31)"},
+  {"Id": 415, "MinLevel": 51, "Why": "the range of the original (VCO Almanac 1.09: skill between 50 and 61); it gives an hour of stronger cannons, which no shop has (coordinator 2026-12-31)"}
  ],
  "FoesNote": "Monsters that stand only for one quest: a captain of the quest's level alone, in gear ten levels older than he is, wins about seven of ten (owner 2026-12-29; FleetQuestFightTests). Apart: metres between any two and to all that attack, beyond sight (10) and stroll (7), so that whoever walks up to one fights one. They had the attack of a boss of 20 (Queen Bee 47); the common monsters of 20 hit with 13 to 18.",
  "Foes": [

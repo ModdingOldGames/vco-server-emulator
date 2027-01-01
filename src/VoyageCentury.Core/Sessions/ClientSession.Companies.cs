@@ -97,7 +97,7 @@ public sealed partial class ClientSession
         if (!any) return;
         foreach ((QuestDefinition quest, QuestProgress progress) in RecordedQuests().ToList())
             if (quest.Kind == QuestKind.Hear && StandingProgress(quest, progress) is int heard && heard > progress.Count)
-                SystemMessage(heard < quest.Count ? $"{QuestTitle(quest)}: {heard}/{quest.Count} heard." : StepDone(quest), SystemMessageKind.Prompt);
+                SystemMessage(heard < quest.Count ? $"{QuestTitle(quest)}: {heard}/{quest.Count} heard." : StepEnd(quest, progress), SystemMessageKind.Prompt);
         SendQuestState();
         Save();
     }
@@ -139,7 +139,7 @@ public sealed partial class ClientSession
             if (!Character.StoryChoices.Exists(word => word.StartsWith("exp-first-", StringComparison.Ordinal))) Character.StoryChoices.Add("exp-first-" + ending);
             Save();
             SendQuestState();
-            SystemMessage(StepDone(quest), SystemMessageKind.Prompt);
+            SystemMessage(StepEnd(quest, progress), SystemMessageKind.Prompt);
             Log.Info(Tag, $"{Name} ends expedition {expedition} ({ending}) for quest {quest.Id}");
         }
     }
@@ -173,6 +173,32 @@ public sealed partial class ClientSession
 
     /// <summary>What the captain is told when the last piece of a step is done.</summary>
     private string StepDone(QuestDefinition quest) => quest.OnTheSpot ? $"{QuestTitle(quest)}: done." : $"{QuestTitle(quest)}: done. Return for your reward.";
+
+    /// <summary>The same for a step that may ask for more than its kills or its visit: "done" only when nothing is missing, else what is
+    /// (742 "Delicious Seafood" wants a turtle and five Crab Pincers).</summary>
+    private string StepEnd(QuestDefinition quest, QuestProgress progress)
+    {
+        var missing = new List<(int Amount, string Name)>();
+        if (quest.Kind == QuestKind.Kill)
+            foreach (QuestItem item in quest.Requires)
+                if (Math.Max(1, item.Amount) - ArticlesHeld(quest, progress, item) is > 0 and int left) missing.Add((left, TaskArticleName(quest, item.Name)));
+        if (quest.Fee > Money) missing.Add((quest.Fee, "Silver coins"));
+        if (missing.Count == 0) return StepDone(quest);
+        (ObjectivePart amount, ObjectivePart names) = Listed(missing);
+        ObjectivePart line = Objective("{0}: still missing: {1} {2}.", Named(QuestTitle(quest)), amount, names);
+        return English ? line.English : line.Own;
+    }
+
+    /// <summary>An article came into the bag or the hold: a Kill step whose kills are done says so with its last piece.</summary>
+    private void TellLastPiece(string item, int amount)
+    {
+        foreach (QuestProgress progress in Character.Quests)
+        {
+            if (QuestBook.TaskOf(progress) is not { Kind: QuestKind.Kill } quest || progress.Count < quest.Count) continue;
+            if (quest.Requires.Find(asked => asked.Name == item) is not { } wanted || !QuestSatisfied(quest, progress)) continue;
+            if (ArticlesHeld(quest, progress, wanted) - amount < Math.Max(1, wanted.Amount)) SystemMessage(StepDone(quest), SystemMessageKind.Prompt);
+        }
+    }
 
     // ---- rewards ----------------------------------------------------------------------------------------------------------
 

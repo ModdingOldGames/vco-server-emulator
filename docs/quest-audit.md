@@ -17,11 +17,11 @@ The fights, prices and times are a model (BossFightSim, SeaBattleSim, the drop a
 | load | 0 | 0 | 0 | 0 | what he is handed at the start weighs more than his ship carries |
 | skill | 0 | 30 | 0 | 0 | an article needs a gathering or craft rank above the level of the quest |
 | source | 0 | 0 | 0 | 48 | an article has no source a captain of the quest's level has at once: where it comes from (stop: nowhere) |
-| silver | 0 | 66 | 0 | 60 | it costs more silver than he has by then |
+| silver | 0 | 59 | 0 | 60 | it costs more silver than he has by then |
 | time | 0 | 0 | 11 | 86 | it takes over 30 minutes (note) or over 3 hours (hard) |
 | repeat | 0 | 0 | 1 | 18 | the same task with the same target twice in a row in one chain |
-| text | 0 | 0 | 0 | 2 | two quests of one chain say the same |
-| twin | 0 | 0 | 0 | 85 | a quest asks what another quest of the same giver or beginner's line asks too |
+| text | 0 | 0 | 0 | 1 | two quests of one chain say the same |
+| twin | 0 | 0 | 0 | 83 | a quest asks what another quest of the same giver or beginner's line asks too |
 
 "said": it is so, and the offer and the Voyage Log say it.
 
@@ -133,16 +133,9 @@ The fights, prices and times are a model (BossFightSim, SeaBattleSim, the drop a
 | 990402 | The Treasure Fleet's Chart (3/7): The Nightmare Squadrons | 111 | ship | 8 x Ryukyu Nightmare Armed Ship: no warship beats Ryukyu Nightmare Armed Ship (hull 17420) half the time; his: level 10 |
 | 35 | Bestow of Forest | 1 | silver | costs 336,000 silver; the start and the line before it gave 1,000 |
 | 87 | Marish of Hurricane Island | 1 | silver | costs 12,500,000 silver; the start and the line before it gave 1,000 |
-| 93 | Male European-style star | 1 | silver | costs 3,000,000 silver; the start and the line before it gave 1,000 |
-| 94 | Female European-style star | 1 | silver | costs 3,000,000 silver; the start and the line before it gave 1,000 |
-| 131 | Costume Day | 1 | silver | costs 3,000,000 silver; the start and the line before it gave 1,000 |
-| 144 | The Imperial's New Clothes- Secret New Clothes | 1 | silver | costs 50,000,000 silver; the start and the line before it gave 1,000 |
 | 148 | The dawn of colony-Profits | 1 | silver | costs 25,000,000 silver; the start and the line before it gave 1,000 |
 | 150 | The dawn of colony-colony time | 1 | silver | costs 25,000,000 silver; the start and the line before it gave -24,999,000 |
 | 173 | World Expedition | 1 | silver | costs 50,000 silver; the start and the line before it gave 1,000 |
-| 429 | Purified Male White Dragon Armor | 1 | silver | costs 10,000,000 silver; the start and the line before it gave 1,000 |
-| 430 | Purified Female White Dragon Armor | 1 | silver | costs 10,000,000 silver; the start and the line before it gave 1,000 |
-| 432 | Purified Female White Dragon Helmet | 1 | silver | costs 10,000,000 silver; the start and the line before it gave 1,000 |
 | 537 | Production of Christmas Candle | 1 | silver | costs 800,000 silver; the start and the line before it gave 1,000 |
 | 697 | Help the Refugees | 1 | silver | costs 35,000,000 silver; the start and the line before it gave 1,000 |
 | 773 | The Silk Route to Riches 1 | 1 | silver | costs 100,000 silver; the start and the line before it gave 1,000 |

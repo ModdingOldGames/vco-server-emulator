@@ -78,7 +78,17 @@ public sealed class I18nTableTests(ITestOutputHelper output)
     [InlineData("Australian\u0003Aborigines\u0003are\u0003witness to", "Aboriginal\u0003Australians\u0003are\u0003witness to")]
     [InlineData("Oriental White Crane", "Oriental White Crane")]
     [InlineData("Every year local aboriginals hold a grand festival.", "Every year the local people hold a grand festival.")]
+    [InlineData("Malta Denfended War Daily Quest", "Malta Defense War Daily Quest")]
+    [InlineData("Corerstone", "Cornerstone")]
     public void Disparaging_words_of_the_files_are_replaced(string text, string ours) => Assert.Equal(ours, OpenVCO.Formats.I18n.TextFixes.Apply(text));
+
+    /// <summary>TextFixes.Apply looks for a few marks first and leaves a text without them alone: each wording must hold one of them.</summary>
+    [Fact]
+    public void Every_replaced_wording_is_reached()
+    {
+        var phrases = ((string Old, string New)[])typeof(OpenVCO.Formats.I18n.TextFixes).GetField("Phrases", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!.GetValue(null)!;
+        Assert.Equal([], phrases.Select(p => p.Old).Where(old => OpenVCO.Formats.I18n.TextFixes.Apply(old) == old));
+    }
 
     /// <summary>The goods a trader's window can show: those our data names, and the cargo of pirate ships, any trade good up to
     /// level 10 (ClientSession.SeaEncounters).</summary>

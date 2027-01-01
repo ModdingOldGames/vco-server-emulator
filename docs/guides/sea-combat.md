@@ -438,7 +438,7 @@ New sailors cost 20 silver each.
 ## Losing your ship
 
 Your ship is lost when her hull is gone, or when boarders beat your last healthy sailor. Once she has gone down, the
-**Return to Homeland** button takes you to the last port you visited.
+**Teleport Back** button takes you to the last port you visited.
 
 - Your ship is saved, with her hull at 1.
 - She keeps her cannons.

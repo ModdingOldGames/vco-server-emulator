@@ -94,7 +94,10 @@ namespace OpenVCO.Bots.Autopilot
     public sealed class FarmSettings
     {
         /// <summary>Fight only monsters within this distance (m) of the spot where farming started.</summary>
-        public float Radius { get; set; } = 40f;
+        public float Radius { get; set; } = DefaultRadius;
+        public const float DefaultRadius = 40f;
+        /// <summary>The captain left the radius as it was: with its circle empty the farm then looks a little further (FarmBehaviour.Further).</summary>
+        internal bool RadiusLeft => Math.Abs(Radius - DefaultRadius) < 0.01f;
         /// <summary>Highest monster level = own fighting level + this.</summary>
         public int LevelsAbove { get; set; } = 3;
         /// <summary>Lowest monster level = own fighting level - this; -1 = no lower limit.</summary>

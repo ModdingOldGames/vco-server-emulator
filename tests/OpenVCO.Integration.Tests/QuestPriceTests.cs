@@ -112,7 +112,9 @@ public sealed class QuestPriceTests(ServerFixture fixture, ITestOutputHelper out
         Assert.True(await c.Client.PumpUntilAsync(() => On(c, s => s.TalkPages), Wait), "no new window");
         Purse(c, 250_000);
         await AskAsync(c, () => c.Client.Interact(manager.Id));
-        Assert.Contains("this task takes 100,000 silver coins. Do you pay?", c.Asked[0].Text);
+        string gets = On(c, s => s.QuestReward(Book.Find(SilkRoute)!, own: true));
+        Assert.NotEmpty(gets);
+        Assert.EndsWith($": pay 100,000 silver? You get: {gets}.", c.Asked[0].Text);
         Assert.Contains(On(c, s => s.QuestTitle(Book.Find(SilkRoute)!)), c.Asked[0].Text);
         Assert.Equal((true, 250_000L), (Open(c, SilkRoute), Silver(c)));
 
@@ -237,9 +239,28 @@ public sealed class QuestPriceTests(ServerFixture fixture, ITestOutputHelper out
         Assert.Equal((1, true, 250_000L), (c.Asked.Count, Open(c, SilkRoute), Silver(c)));
     }
 
-    /// <summary>The population's bots say yes, as to every price.</summary>
+    /// <summary>Every question before a large sum says what the captain gets; the first payment for a colony has no reward of its own and
+    /// says where it leads.</summary>
     [ClientInstallFact]
-    public async Task A_bot_pays_and_gets_through()
+    public async Task Every_question_names_what_is_paid_for()
+    {
+        using Captain c = await JoinAsync("questpriceask");
+        foreach (QuestDefinition quest in Book.Quests.Where(q => q.Fee >= ClientSession.AskSilverFrom && !Book.IsHidden(q.Id)))
+        {
+            string asked = On(c, s => s.FeeQuestion(quest));
+            output.WriteLine($"{quest.Id} {asked}");
+            Assert.Contains($"{quest.Fee:N0} silver", asked);
+            Assert.DoesNotContain("nothing back", asked);
+        }
+        // no longer than the longest question seen whole in this window, a ship's name in it (90 letters)
+        Assert.All(new[] { 148, 150 }, id => Assert.InRange(On(c, s => s.FeeQuestion(Book.Find(id)!)).Length, 1, 90));
+        Assert.Contains("A step towards your own colony", On(c, s => s.FeeQuestion(Book.Find(148)!)));
+        Assert.Contains("1 Cornerstone", On(c, s => s.FeeQuestion(Book.Find(150)!)));
+    }
+
+    /// <summary>A bot is not asked and never hands over such a sum; its talk goes on.</summary>
+    [ClientInstallFact]
+    public async Task A_bot_never_pays_a_large_sum()
     {
         using Captain c = await JoinAsync("questpricebot");
         NpcDefinition manager = Person(SilkRoute);
@@ -249,9 +270,19 @@ public sealed class QuestPriceTests(ServerFixture fixture, ITestOutputHelper out
         var bot = (BotContext)Activator.CreateInstance(typeof(BotContext), BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public, null,
             ["payer", c.Client, new Random(1), (Action<string>)output.WriteLine, Atlas(), null], null)!;
         var reflex = new SocialReflex();
-        c.Client.Interact(manager.Id);
-        Assert.True(await c.Client.PumpUntilAsync(() => { reflex.Tick(bot); return Done(c, SilkRoute); }, Wait), "the bot is stuck at the question");
-        Assert.Equal((1, 150_000L + Book.Find(SilkRoute)!.Gold), (c.Asked.Count, Silver(c)));
+        On(c, s => s.IsBot = true);
+        try
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                int pages = c.Pages;
+                c.Client.Interact(manager.Id);
+                Assert.True(await c.Client.PumpUntilAsync(() => { reflex.Tick(bot); return c.Pages > pages; }, Wait), "no talk");
+                await c.Client.PumpUntilAsync(() => { reflex.Tick(bot); return false; }, TimeSpan.FromMilliseconds(500));
+            }
+            Assert.Equal((0, true, 250_000L), (c.Asked.Count, Open(c, SilkRoute), Silver(c)));
+        }
+        finally { On(c, s => s.IsBot = false); }
     }
 
     private static WorldAtlas Atlas() => WorldAtlas.Load(Path.Combine(TestEnvironment.RepositoryRoot, "data", "game"),

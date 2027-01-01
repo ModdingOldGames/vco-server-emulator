@@ -103,7 +103,10 @@ public sealed partial class ClientSession
     /// client prefixes "[Gain]" and finds the item picture by the bracketed name.
     /// </summary>
     private void AnnounceGain(string item, int amount)
-        => SystemMessage($"You receive {Math.Max(1, amount)} [{ItemLabel(item)}].", SystemMessageKind.Gain);
+    {
+        SystemMessage($"You receive {Math.Max(1, amount)} [{ItemLabel(item)}].", SystemMessageKind.Gain);
+        TellLastPiece(item, Math.Max(1, amount));
+    }
 
     // ------------------------------------------------------------------ gathering
 

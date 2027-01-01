@@ -140,6 +140,8 @@ public sealed class MonsterDensityTests
                 crowds[near.Count] = crowds.GetValueOrDefault(near.Count) + 1;
             }
             _output.WriteLine($"{scene} {plan.GetProperty("Name").GetString()}: {new_.Count} placed by spots; at most {crowds.Keys.DefaultIfEmpty(0).Max()} can come at one place; places by how many: " + string.Join(", ", crowds.Select(c => $"{c.Key}: {c.Value}")));
+            // Seville's ten wolves are BBO's number, but not its pack of seven: the suburb is for lower levels (coordinator 2026-12-31)
+            if (scene == 1012999 && crowds.Keys.DefaultIfEmpty(0).Max() > 4) wrong.Add($"{scene}: {crowds.Keys.Max()} can come at a captain at once");
         }
         Assert.True(wrong.Count == 0, string.Join('\n', wrong.Distinct().Take(60)));
     }

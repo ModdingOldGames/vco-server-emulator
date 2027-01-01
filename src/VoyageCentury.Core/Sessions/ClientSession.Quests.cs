@@ -64,11 +64,25 @@ public sealed partial class ClientSession
     public void SendProgress()
     {
         SendSkillState(clear: false);
+        List<QuestDefinition> withdrawn = [.. Character.Quests.Select(progress => QuestBook.Find(progress.Id)).OfType<QuestDefinition>().Where(QuestBook.Withdrawn).DistinctBy(quest => quest.Id)];
+        foreach (QuestDefinition quest in withdrawn) DropWithdrawn(quest);
         SendQuestState(clear: false);
+        foreach (QuestDefinition quest in withdrawn) TellWithdrawn(quest);
         SendDiscoveries(clear: false);
         if (!Properties.ContainsKey("SeeRw_ListNum")) SetKnownProperty("SeeRw_ListNum", 0);
         if (!Properties.ContainsKey("SeeMemoryNum")) SetKnownProperty("SeeMemoryNum", 0);
     }
+
+    /// <summary>An exchange that is no longer offered (QuestBook.Withdrawn) leaves the open tasks: it is not done, and nothing is taken for it.</summary>
+    private void DropWithdrawn(QuestDefinition quest)
+    {
+        Character.Quests.RemoveAll(progress => progress.Id == quest.Id);
+        if (Properties.Int("SeeRw_ListNum", 0) == quest.Id) WatchTask("SeeRw_ListNum", 0);
+        Log.Info(Tag, $"{Name}: quest {quest.Id} ({quest.Name}) is withdrawn and closed, nothing taken");
+    }
+
+    private void TellWithdrawn(QuestDefinition quest)
+        => SystemMessage($"{QuestTitle(quest)}: This exchange is no longer offered. You keep your silver and your articles.", SystemMessageKind.Prompt);
 
     public void SendQuestState(bool clear = true)
     {
@@ -313,6 +327,7 @@ public sealed partial class ClientSession
         if (quest.RewardTitle.Length > 0) parts.Add($"title: {ItemName(quest.RewardTitle)}");
         if (quest.Reputation > 0) parts.Add($"{quest.Reputation} reputation");
         if (quest.BagSlots > 0) parts.Add($"{quest.BagSlots} more slots in every bag tab");
+        if (Context.Data.Buffs.Find(quest.RewardBuff) is { } buff) parts.Add($"{BuffName(buff)} for one hour");
         parts.AddRange(CompanyRewards(quest));
         return DialogueText(own && !Text.IsEnglish ? string.Join(", ", parts.Select(Said)) : Join(parts));
     }
@@ -396,8 +411,9 @@ public sealed partial class ClientSession
             RecordFieldwork(killed.Scene, "wildlife");
             AllianceKill(killed.Name);
         }
-        CountKill(monsterId, killed?.Name ?? "");
+        // the trophy first: the kill then says "done", not that the trophy is missing
         if (killed != null) RollQuestDrops(killed);
+        CountKill(monsterId, killed?.Name ?? "");
     }
 
     /// <summary>The level a Level step counts: the total of all skill levels ("TOTAL") or the profession level.</summary>
@@ -420,7 +436,7 @@ public sealed partial class ClientSession
             bool reached = standing >= quest.Count && progress.Count < quest.Count;
             progress.Count = standing;
             ReportProgress(row, standing);
-            if (reached) SystemMessage($"{QuestTitle(quest)}: done. Return for your reward.", SystemMessageKind.Prompt);
+            if (reached) SystemMessage(StepEnd(quest, progress), SystemMessageKind.Prompt);
         }
         RefreshQuestMarks();
     }
@@ -497,7 +513,7 @@ public sealed partial class ClientSession
             if (quest.Kind != kind || progress.Count >= quest.Count || !NameMatches(quest.TargetName, ship)) continue;
             progress.Count++;
             ReportProgress(row, progress.Count);
-            SystemMessage(progress.Count >= quest.Count ? StepDone(quest)
+            SystemMessage(progress.Count >= quest.Count ? StepEnd(quest, progress)
                 : $"{progress.Count}/{quest.Count} ships taken: {QuestTitle(quest)}.", SystemMessageKind.Prompt);
             changed = true;
         }
@@ -578,7 +594,7 @@ public sealed partial class ClientSession
             if (quest.Kind != QuestKind.Learn || progress.Count >= quest.Count || (quest.TargetName.Length > 0 && quest.TargetName != key)) continue;
             progress.Count++;
             ReportProgress(row, progress.Count);
-            if (progress.Count >= quest.Count) SystemMessage($"{QuestTitle(quest)}: done. Return for your reward.", SystemMessageKind.Prompt);
+            if (progress.Count >= quest.Count) SystemMessage(StepEnd(quest, progress), SystemMessageKind.Prompt);
             changed = true;
         }
         if (!changed) return;
@@ -599,7 +615,7 @@ public sealed partial class ClientSession
             if (quest.Kind != QuestKind.Visit || progress.Count >= quest.Count || quest.Scene != scene) continue;
             progress.Count = quest.Count;
             ReportProgress(row, progress.Count);
-            SystemMessage(StepDone(quest), SystemMessageKind.Prompt);
+            SystemMessage(StepEnd(quest, progress), SystemMessageKind.Prompt);
             changed = true;
         }
         if (!changed) return;
@@ -663,7 +679,7 @@ public sealed partial class ClientSession
             progress.Count++;
             ReportProgress(row, progress.Count);
             if (progress.Count >= quest.Count)
-                SystemMessage(StepDone(quest), SystemMessageKind.Prompt);
+                SystemMessage(StepEnd(quest, progress), SystemMessageKind.Prompt);
         }
         Save();
         FinishOnTheSpot();
@@ -1046,7 +1062,8 @@ public sealed partial class ClientSession
         // a session in another language: the 0.70 text of the keys in that language (docs/i18n.md), its names translated too
         if (!English && ClientText.Resolve(key, Name, NameOfKey(Properties.Text("CityName", "")), ClientTextOf) is { } local)
             return DialogueText(local, localNames: true);
-        return DialogueText(ClientText.Resolve(key, Name, Context.Data.NameOf(Properties.Text("CityName", ""))) ?? fallback);
+        string line = ClientText.Resolve(key, Name, Context.Data.NameOf(Properties.Text("CityName", ""))) ?? fallback;
+        return DialogueText(English ? Localization.QuestWords.Correct(line, Name) : line); // another language looks the original line up
     }
 
     /// <summary>What the NPC says when the task is handed in.</summary>
@@ -1059,6 +1076,13 @@ public sealed partial class ClientSession
     /// room for the reward or he is asked about the sum first.</summary>
     private bool HandInQuest(QuestDefinition quest, QuestProgress progress, QuestItem? chosen, bool agreed = false)
     {
+        if (QuestBook.Withdrawn(quest))
+        {
+            DropWithdrawn(quest);
+            SendQuestState();
+            TellWithdrawn(quest);
+            return false;
+        }
         // ItemsOnce: the articles the first time only (a later hand-in of the daily pays its silver and EXP)
         IReadOnlyList<QuestItem> rewards = ItemsAlreadyGiven(quest) ? [] : QuestRewards.Granted(quest, RewardChooser(), chosen);
         if ((quest.MoveRequired > 0 || quest.Id == 127) && !RoomForAllianceItems(rewards)) return false;
@@ -1133,11 +1157,14 @@ public sealed partial class ClientSession
         }
         foreach (QuestItem reward in rewards)
         {
-            if (ReceiveUncapped(reward.Name, Context.Data.PhotoOf(reward.Name), Math.Max(1, reward.Amount), "(task reward)"))
+            // a pet comes in its whistle, and the whistle in a slot of its own: it waits there when the pet roster is full
+            if (PetBook.ByWhistle.GetValueOrDefault(reward.Name) is { Sea: false } species ? ReceiveWhistle(NewPet(species), "(task reward)")
+                : ReceiveUncapped(reward.Name, Context.Data.PhotoOf(reward.Name), Math.Max(1, reward.Amount), "(task reward)"))
                 AnnounceGain(reward.Name, reward.Amount);
             else
                 SystemMessage("Your bag is full: a task reward was lost.", SystemMessageKind.Prompt);
         }
+        GrantQuestBuff(quest);
         Save();
         if (quest.Next != 0 && QuestBook.Find(quest.Next) is { } next)
         {
@@ -1173,9 +1200,23 @@ public sealed partial class ClientSession
         return rewards.Select(item => item.Name).Where(name => !Unstackable(name)).Distinct().GroupBy(StackView).All(page =>
         {
             Dictionary<int, ItemStack> slots = OwnSlots(page.Key)!;
-            int needed = page.Count(name => !slots.Values.Any(stack => !emptied.Contains(stack) && Economy.ItemQuality.TakesMore(stack, name, FoundGoods.Is(name))));
+            int needed = page.Count(name => PetBook.ByWhistle.ContainsKey(name) || !slots.Values.Any(stack => !emptied.Contains(stack) && Economy.ItemQuality.TakesMore(stack, name, FoundGoods.Is(name))));
             return needed <= FreeSlotsIn(page.Key) + slots.Values.Count(emptied.Contains);
         });
+    }
+
+    private const int QuestBuffSeconds = 3600;
+
+    /// <summary>The effect a task gives for an hour of play. It never adds up with itself, nor with the lower or higher rank of the same
+    /// training ("Enhanced Sea Battle 1" and "2"): the higher one runs anew.</summary>
+    private void GrantQuestBuff(QuestDefinition quest)
+    {
+        if (Context.Data.Buffs.Find(quest.RewardBuff) is not { } buff) return;
+        static string Training(BuffDefinition of) => of.Title.TrimEnd(' ', '1', '2');
+        foreach (BuffDefinition other in _buffs.Values.Select(active => active.Definition).Where(d => d.Key != buff.Key && Training(d) == Training(buff)).ToList())
+            if (string.CompareOrdinal(other.Title, buff.Title) > 0) buff = other;
+            else RemoveBuff(other.Key);
+        if (ApplyBuff(buff.Key, QuestBuffSeconds, "task reward")) SystemMessage($"{BuffName(buff)}: {EffectText(buff.Text)}", SystemMessageKind.Gain);
     }
 
     /// <summary>What a "choose one" reward is picked by (QuestRewards): sex, profession, worn weapon, skill levels.</summary>

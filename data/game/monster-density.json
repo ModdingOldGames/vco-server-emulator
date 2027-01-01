@@ -765,10 +765,10 @@
    "Name": "Reykjavik Suburb",
    "Kinds": {
     "Wild Boar": 4,
-    "Killer Bee": 8,
+    "Killer Bee": 4,
     "Poison Stinger": 4,
-    "Pirate Swordsman": 8,
-    "Pirate Saberer": 8,
+    "Pirate Swordsman": 4,
+    "Pirate Saberer": 4,
     "Pirate Sharp Shooter": 5,
     "Skeletal Swordsman": 4,
     "Skeletal Axeman": 4,
@@ -827,19 +827,19 @@
    "Scene": 1011999,
    "Name": "Lisbon Suburb",
    "Kinds": {
-    "Bull Frog": 8,
+    "Bull Frog": 4,
     "Toad": 9,
     "Poisonous Frog": 4,
     "Tomb Raider Swordsman": 10,
     "Tomb Raider Axeman": 4,
     "Tomb Raider Musketeer": 4,
     "Grizzly Bear": 9,
-    "Brown Bear": 8,
-    "Black Bear": 8,
+    "Brown Bear": 4,
+    "Black Bear": 4,
     "Tomb Raider": 4,
-    "Jackal": 8,
+    "Jackal": 4,
     "Coyote": 1,
-    "Wild Wolf": 7
+    "Wild Wolf": 3
    },
    "Respawn": 1.25,
    "Gates": 60,
@@ -869,11 +869,12 @@
    "Scene": 1012999,
    "Name": "Seville Suburb",
    "Kinds": {
-    "Jackal": 15,
-    "Coyote": 14,
-    "Wild Wolf": 14
+    "Jackal": 11,
+    "Coyote": 6,
+    "Wild Wolf": 10
    },
    "Respawn": 2,
+   "AtOnce": 3,
    "Gates": 60,
    "People": 30,
    "Ways": 22,
@@ -881,6 +882,29 @@
    "Radius": 9,
    "Apart": 6,
    "Spots": {
+    "Coyote": [
+     [23, -149, 2],
+     [-15, -126, 1],
+     [65, -203, 1],
+     [71, -97, 1],
+     [-70, -177, 1]
+    ],
+    "Jackal": [
+     [19, 41, 2],
+     [-22, 69, 2],
+     [0, -173, 2],
+     [-54, 141, 1],
+     [-12, 110, 1],
+     [54, -237, 1],
+     [-55, 50, 1],
+     [-59, -3, 1]
+    ],
+    "Wild Wolf": [
+     [-21, 94, 7],
+     [46, 66, 1],
+     [0, 22, 1],
+     [49, 115, 1]
+    ],
     "Wolf Lord": [
      [62, 86, 1],
      [65, -144, 1],
@@ -913,9 +937,9 @@
    "Scene": 1018999,
    "Name": "Genoa Suburb",
    "Kinds": {
-    "Jackal": 20,
-    "Coyote": 20,
-    "Wild Wolf": 18
+    "Jackal": 16,
+    "Coyote": 8,
+    "Wild Wolf": 14
    },
    "Respawn": 1.5,
    "Gates": 60,
@@ -940,9 +964,9 @@
    "Scene": 1022999,
    "Name": "Venice Suburb",
    "Kinds": {
-    "Jackal": 18,
-    "Coyote": 21,
-    "Wild Wolf": 19
+    "Jackal": 14,
+    "Coyote": 13,
+    "Wild Wolf": 11
    },
    "Respawn": 3,
    "Gates": 60,
@@ -1041,12 +1065,12 @@
    "Scene": 1026999,
    "Name": "Istanbul Suburb",
    "Kinds": {
-    "Hare": 13,
-    "Pheasant": 14,
-    "Red Fox": 14,
-    "Hedgehog": 13,
-    "Goat": 14,
-    "Bellwether": 14,
+    "Hare": 5,
+    "Pheasant": 10,
+    "Red Fox": 10,
+    "Hedgehog": 5,
+    "Goat": 10,
+    "Bellwether": 10,
     "Reindeer": 10
    },
    "Respawn": 3,
@@ -1061,12 +1085,12 @@
    "Scene": 1030999,
    "Name": "Beirut Suburb",
    "Kinds": {
-    "Hare": 13,
+    "Hare": 5,
     "Pheasant": 10,
     "Red Fox": 10,
-    "Hedgehog": 13,
-    "Goat": 13,
-    "Bellwether": 14,
+    "Hedgehog": 5,
+    "Goat": 9,
+    "Bellwether": 6,
     "Reindeer": 10
    },
    "Respawn": 3,
@@ -1132,9 +1156,9 @@
    "Scene": 1033999,
    "Name": "Tripoli Suburb",
    "Kinds": {
-    "Jackal": 16,
-    "Coyote": 18,
-    "Wild Wolf": 14
+    "Jackal": 9,
+    "Coyote": 14,
+    "Wild Wolf": 10
    },
    "Respawn": 3,
    "Gates": 60,
@@ -1159,9 +1183,9 @@
    "Scene": 1034999,
    "Name": "Algiers Suburb",
    "Kinds": {
-    "Jackal": 17,
-    "Coyote": 18,
-    "Wild Wolf": 16
+    "Jackal": 15,
+    "Coyote": 10,
+    "Wild Wolf": 12
    },
    "Respawn": 2,
    "Gates": 60,
@@ -1184,9 +1208,9 @@
    "Scene": 1035999,
    "Name": "Stockholm Suburb",
    "Kinds": {
-    "Viking Swordsman": 8,
-    "Viking Axeman": 12,
-    "Viking Gunner": 8
+    "Viking Swordsman": 7,
+    "Viking Axeman": 4,
+    "Viking Gunner": 7
    },
    "Respawn": 1,
    "Gates": 60,
@@ -1201,8 +1225,8 @@
    "Name": "Madeira Suburb",
    "Kinds": {
     "Wild Boar": 4,
-    "Killer Bee": 8,
-    "Poison Stinger": 6
+    "Killer Bee": 4,
+    "Poison Stinger": 4
    },
    "Respawn": 1.25,
    "Gates": 60,
@@ -1216,9 +1240,9 @@
    "Scene": 1037999,
    "Name": "Las Palmas Suburb",
    "Kinds": {
-    "Wild Wolf": 12,
-    "Jackal": 11,
-    "Coyote": 9
+    "Wild Wolf": 8,
+    "Jackal": 7,
+    "Coyote": 5
    },
    "Respawn": 2.5,
    "Gates": 60,
@@ -1268,15 +1292,40 @@
    "Scene": 1043999,
    "Name": "Mogadishu Suburb",
    "Kinds": {
-    "Jackal": 14,
-    "Coyote": 16,
-    "Wild Wolf": 15
+    "Jackal": 12,
+    "Coyote": 5,
+    "Wild Wolf": 9
    },
    "Respawn": 1.5,
    "Gates": 60,
    "People": 30,
    "Ways": 22,
    "Spots": {
+    "Coyote": [
+     [44, 187, 2],
+     [-5, -110, 1],
+     [62, -199, 1],
+     [13, 172, 1]
+    ],
+    "Jackal": [
+     [-122, -61, 2],
+     [-182, -8, 2],
+     [54, 197, 2],
+     [32, -103, 1],
+     [39, -178, 1],
+     [60, -211, 1],
+     [82, -178, 1],
+     [-78, -53, 1],
+     [6, 221, 1]
+    ],
+    "Wild Wolf": [
+     [5, 155, 3],
+     [-82, -53, 2],
+     [56, -168, 1],
+     [-21, -100, 1],
+     [25, -133, 1],
+     [-95, -13, 1]
+    ],
     "Wolf Lord": [
      [34, -201, 1]
     ]
@@ -1308,13 +1357,13 @@
    "Name": "Bombay Suburb",
    "Kinds": {
     "Tomb Raider Swordsman": 5,
-    "Tomb Raider Axeman": 8,
-    "Tomb Raider Musketeer": 8,
-    "Jackal": 7,
+    "Tomb Raider Axeman": 4,
+    "Tomb Raider Musketeer": 4,
+    "Jackal": 3,
     "Coyote": 1,
     "Wild Boar": 5,
     "Syren Queen": 1,
-    "Phantom": 8,
+    "Phantom": 4,
     "Hedgehog": 5
    },
    "Respawn": 3,

@@ -155,6 +155,8 @@ public sealed class QuestDefinition
     /// <summary>0.70 "Choose one of the following weapons" / "one of them" / "1 pig iron weapon for the corresponding
     /// profession": the player gets one option, not every one (see <see cref="QuestRewards"/>).</summary>
     public bool RewardChoice { get; set; }
+    /// <summary>An effect that lasts one hour of play after the hand-in (buffs.json key); "" = none.</summary>
+    public string RewardBuff { get; set; } = "";
     /// <summary>A repeatable task whose articles are handed out the first time a character finishes it only; later hand-ins
     /// pay the same silver and EXP (owner 2026-12-23: no daily gear from a daily task).</summary>
     public bool ItemsOnce { get; set; }
@@ -478,6 +480,11 @@ public sealed class QuestBook
     private readonly Dictionary<int, string> _hidden = [];
 
     public bool IsHidden(int id) => _hidden.ContainsKey(id);
+
+    /// <summary>An exchange nobody is offered any more that takes silver and has no article to give (the Purified and Refined gear of
+    /// 151-158, 162-172 and 429-432, the festival clothes of 93, 94, 131 and 144, whose prize is no article of the game, and the
+    /// lobster specimen of 107): whoever still has it open keeps what he carries. WithdrawnExchangeTests holds the list.</summary>
+    public bool Withdrawn(QuestDefinition quest) => quest.Fee > 0 && quest.RewardItems.Count == 0 && IsHidden(quest.Id);
 
     public void Hide(IEnumerable<QuestProblem> problems)
     {

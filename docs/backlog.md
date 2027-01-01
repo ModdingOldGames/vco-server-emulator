@@ -17,6 +17,85 @@ Planned work that is decided but not yet scheduled into a build.
 11. **The pistol is weak up to level 40, two pistols most of all (measured 2026-12-30, PairTableTests).** One sword = 100: one pistol does 82 to 99 damage with 56 to 68 toughness at levels 10 to 40, two pistols 78 to 95 with 57 to 65. It comes from the pistol itself and its light armour, not from the second hand. Left as it is for now (docs/design/dual-wielding.md).
 12. **Bots with two weapons before 40:** decided for the next version, see "The version after the big one".
 13. **Closed: two axes striking together are overdriven for a moment (measured and heard 2026-12-31).** At full volume the mix is cut off for 8 to 13 ms in all, 1.1 ms at the longest. The owner listened to it in the film: "all sounds good and well timed". Not audible, nothing changes. Should it ever be heard: `OtherSide.SecondLoudness` 0.7 for a second hit of the same school leaves 2 to 3 ms by calculation.
+14. **The camera swings aside at house corners (seen in Istanbul City 2026-12-31).** The automatic path runs 0.3 m along a house and turns round its corner at -27.3 / 84.9. At -27.0 / 86.0, of a wanted 5 m, 1.1 to 1.4 m are free with the camera 5 to 45 degrees towards the house, and all 5 m straight behind the captain or on the other side. Idea: with less than 2.5 m free, on land outside mazes and rooms, the view swings to the nearest free angle, at most 20 degrees, eased, only while he runs with "camera follows behind" and the player has not turned the view in the last 1.2 s. Not in this version: it would act in every narrow street and needs its own testing. A second idea, a captain drawn see-through in towns while a wall presses the camera close to him (as in mazes), was written and taken out again (client 432fc484, reverted in 2e814c5b): only an eye can judge it.
+
+## Exchanges that gave nothing (branch quest-words-1231)
+
+- **Three more withdrawn (2026-12-31, done).** The Purified Warlock in Lisbon took 10,000,000 silver and a Pure Gold Mask for the Purified
+  White Dragon Armor (429, 430) and Helmet (432) and gave no armour: the prize is no article of the game. They are offered no longer, as
+  151-158 and 431 since the first quest check. Who still has one of them open keeps silver and articles: the task is closed at the next
+  login, with one line that says so, and no hand-in takes anything (`QuestBook.Withdrawn`, WithdrawnExchangeTests).
+- **Four clothes exchanges withdrawn too (2026-12-31, done).** The Greedy tailor's European-style dresses (93, 94: 3,000,000 silver each),
+  Rick's secret of the pirate's suit (131: 3,000,000) and the Imperial's New Clothes (144: 50,000,000): the original gives a costume that is
+  no article of our game. The same closing of open ones. The fishing judge's lobster specimen (107: 40 shrimp shells, 10,000,000) is
+  wanted by 106 alone, the step before it: withdrawn too, and 108 follows 106.
+- **The Rosemary Seeds of 213 are given (2026-12-31, done).** The words promised 100 and none came.
+- **The question before a large sum says what you get (2026-12-31, done).** From 100,000 silver, a hand-in names the sum and the reward
+  before the yes or no. Bots are not asked and never pay such a sum (QuestPriceTests).
+  *For the release notes:* "Before a task takes 100,000 silver or more, the question now also names what you get for it." and "The costume
+  tailors and the fishing judge no longer take millions for things they cannot give or nobody needs. Open tasks of this kind close by
+  themselves and you keep your silver."
+  *For the release notes:* "The Purified Warlock no longer takes 10 million silver for White Dragon gear he cannot give. If you still have
+  one of these exchanges open, it closes by itself and you keep your silver and your mask."
+
+## Quest gifts and quest texts (branch quest-gifts-1231, for the build after the eighth)
+
+- **Tasks give what their words promise (2026-12-31, done).** 84 and 85 give their ticket, 252 its articles, 591 one of the two letters, 214 a
+  hare in its whistle, which waits in the bag while the pet roster is full (QuestGiftTests).
+- **The "mystic gift" is a training effect of one hour of play (2026-12-31, done).** 401 to 406, 415 and 417 to 420, once a captain, at the
+  recorded sizes. It does not add up with itself or with a medicine for the same value: the stronger one counts. 401 is offered from level 41
+  and 415 from 51. *Still to do:* measure fights with +30 at 41 and 51.
+- **Quest texts repaired (2026-12-31, done).** 172 offers, reminders and endings that misled, broke off or promised what the task does not give.
+- **Misspelled words (2026-12-31, done).** 24 single words are put right in the English line that is shown (`QuestWords`); look-up and
+  translation still go by the original line.
+- **Quest 48 promises no ring in this version.** The ring and the jewels of 49 to 57 come back in the version after it, see the next section.
+  *For the release notes:* "Quest texts were corrected: they say what a task wants, and promise only what it gives." and "Several tasks now
+  hand over the ticket, letter, pet or one-hour training effect they always promised."
+
+## Trade Voucher jewellery comes back (version after the big one, not started)
+
+Owner's decision 2026-12-31: the old exchange jewellery comes back with its original values, in the version after the big one. This replaces
+the earlier decision that it stays retired, for quests 48 to 57 only. Nothing of it goes into the big version. The Points Exchanger's
+jewellery for Evidence of Hunt (437 to 474, 484) and the later steps 58 to 66 are not part of this decision.
+
+| Quest | Piece | Article key | Trade Vouchers | Needs Sea Battle | Values |
+|---|---|---|---:|---:|---|
+| 48 | Flying Tiger Ring | IDName_EspRes000103 | 300 | 61 | attack 5, hit 10, HP 50, critical 1 |
+| 49 | Skull Necklace | IDName_EspRes000104 | 480 | 71 | defence 20, dodge 10, HP 100, SP 60, load 20 |
+| 50 | Skull Amulet | IDName_EspRes000105 | 450 | 71 | defence 20, dodge 10, HP 100, ship evasion 1 |
+| 51 | Skull Ring | IDName_EspRes000106 | 500 | 71 | attack 10, hit 10, HP 80, critical 1 |
+| 52 | Devil Necklace | IDName_EspRes000107 | 680 | 81 | defence 30, dodge 15, HP 200, SP 70, load 30 |
+| 53 | Devil Amulet | IDName_EspRes000108 | 650 | 81 | defence 20, dodge 15, HP 150, SP 30, cannon hit 1, ship evasion 1 |
+| 54 | Devil Ring | IDName_EspRes000109 | 700 | 81 | attack 15, hit 10, HP 100, critical 1 |
+| 55 | Azrael Necklace | IDName_EspRes000110 | 980 | 91 | defence 40, dodge 20, HP 300, SP 80, load 40 |
+| 56 | Azrael Amulet | IDName_EspRes000111 | 950 | 91 | defence 40, dodge 20, HP 200, SP 40, cannon hit 1, ship evasion 2 |
+| 57 | Azrael Ring | IDName_EspRes000112 | 1,000 | 91 | attack 20, hit 10, HP 150, critical 1 |
+
+All of them are bound when picked up; both sources of 2007 and 2008 give 10,000 durability.
+
+*Sources:* values from the jewellery page of 52pk (2010-03-31, Chinese server, medium), rows 69 to 78 of
+data/game/research-070/items/jewellery_tables.csv, with an older table of 2007-02-20 in their notes. The VCO Almanac 1.09 (2008,
+data/game/research-070/almanac-109/jewellery.csv) confirms the vouchers and Sea Battle levels of all ten. Vouchers also stand in the
+0.70 task list.
+
+*Where the sources differ, to be settled first:*
+- The table of 2007 gives the rings critical 1 / 2 / 3 / 4 (Flying Tiger to Azrael), the page of 2010 gives all four 1.
+- For the Devil Amulet, 2007 has defence 30, 2010 has 20.
+- The almanac shows one row of values for all three pieces of a set, so it is no help for single pieces (Azrael Necklace HP 200, not 300).
+
+*To check when it is built:*
+- **Strength:** no piece may be stronger than the ceiling for its level without asking the owner first. Compare with the jewellery curve
+  (docs/gear-progression.md, section 4) and the caps for all worn gear (docs/buffs.md), alone and as a full set.
+- **No wear and no expiry:** the pieces do not wear out and have no time limit. The 10,000 durability above stays as the original value.
+- **Rewards:** 48 and 52 to 54 pay silver and EXP in our data today; they must give the piece instead. All ten
+  keys are names only so far: item data, pictures and six languages are needed, and the texts of the ten quests must match.
+- **Old saves:** whoever finished 48 for silver in the meantime must still be able to get the ring, and nobody may be stuck in the chain.
+- **Time:** a voucher drops from one land monster in four while the step is open: about 1,200 kills for the ring of 48 and 25,600 for the
+  nine jewels. Tell the owner these figures before anything is changed about them.
+- **Friendship:** the original lines ask for the Caribbean pirates' friendship (10 for the Devil pieces, 20 for the Azrael pieces); the
+  data does not ask for it today.
+- **Who can wear them:** the Armed Businessman cannot wear jewellery that needs bare hands (docs/design/quest-gaps.md); these need Sea Battle.
+- **Ledger:** each value gets its row in docs/values with its source, in the same commit.
 
 ## Board steps say what they want (branch board-steps)
 
@@ -377,3 +456,4 @@ With 1 minute to find a ship it is about 2.5 times as much, with 10 minutes abou
   with and without the wish (93 to 100 %).
 
   *To check when it is built:* how many hold two, by level; the bots' levelling against today; that captains near a strong player don't walk about with a weak practice weapon (not looked at yet).
+- **A bot beside you answers a hello in the public chat (open, 2026-12-31).** Today a bot answers with his own talkativeness, 20 to 90 %, and at most one within 15 m does. So a hello to somebody standing right beside the captain can stay without an answer. Wish: the bot right beside him answers nearly always. A private hello is always answered already.

@@ -254,7 +254,13 @@ public sealed partial class ClientSession
         return shelves;
     }
 
-    public void OpenShop(Dictionary<int, List<string>> stock)
+    /// <summary>The shelf an answer promises: the client opens the shop on the shelf that comes first. "Buy potions" is the one of the
+    /// potions, not the merchant's empty vessels (Codex, round 8); 0 = the first one with goods, as for clothes and weapons.</summary>
+    public static int PromisedShelf(NpcDefinition npc)
+        => npc.Options.Any(option => option.Action == OpenVCO.Protocol.DialogueAction.Trade && option.Text == "Buy potions") ? ViewId.ShopItem : 0;
+
+    /// <summary>Opens a shop; the shelf of view <paramref name="first"/> is sent before the others.</summary>
+    public void OpenShop(Dictionary<int, List<string>> stock, int first = 0)
     {
         // the beta 1.21 tables lack the starter clothes the Athens Tailor (npcs.json) sells
         if (ItemCatalog.Find(StarterClothes.European) == null)
@@ -265,7 +271,7 @@ public sealed partial class ClientSession
         SetHand(null);
         BotUnpacks();
         if (stock.ContainsKey(ViewId.TradeGoods) && !DrawsItemModels) StowTradeGoods();
-        foreach ((int view, List<string> goods) in stock)
+        foreach ((int view, List<string> goods) in stock.OrderBy(pair => pair.Key == first ? 0 : 1))
         {
             bool bourse = view == ViewId.TradeGoods;
             // a shelf of more than 18 articles (BBO live: the Beirut smith's 24 materials) gets a larger view; the client's

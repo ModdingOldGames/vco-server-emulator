@@ -13,7 +13,7 @@ public sealed partial class Generator
     /// </summary>
     private static readonly Dictionary<int, (float X, float Z)> LandmarkViews = new()
     {
-        [5000903] = (1242f, 1225f),
+        [5000903] = (1240f, 1220f),
         [5000911] = (-317f, -50f),
     };
 

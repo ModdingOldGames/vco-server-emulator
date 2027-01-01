@@ -690,10 +690,3 @@ Server: a second client sees the change; attack, skill, shot and duel start draw
 captain put away; the tool goes back after the work, but not after a fight in between; a bot in a town and in a fight; no message without a change. Client: `ClientChecks` for places and the reading of the files.
 
 Pictures: man and woman, coat and dress; one-handed, pair, two-handed, long gun; front, side and back; standing, walking and running; drawing and putting away as film.
-
-## Guide lines held back
-
-Until wear.man.json, wear.woman.json and the draw clips are delivered the client's Z key does nothing, so the player guides
-do not mention it: the section "Putting your weapons away" in guides/land-combat.md and the Z row of the key table in
-guides/getting-started.md were taken out (their translations stay in data/i18n/*/guides.json). Put them back with the delivery
-(git show of the commit "small-next: hold back the Z guide lines").

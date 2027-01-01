@@ -7,19 +7,7 @@ scene,place,monster,monster_level,x,z,attack_with_him,quest,quest_name,weapon_sk
 1007999,London Suburb,Viking Swordsman,62,61,96,0,5240200,Scimitar Pirate (2/2),1,Viking,30,5,5
 1007999,London Suburb,Viking Swordsman,62,61,96,0,63503,Vikings,51,Viking Swordsman,5,5,5
 1007999,London Suburb,Viking Swordsman,62,61,96,0,849,Special Event:Pirates' Nightmare,59,Viking,10,5,5
-1011999,Lisbon Suburb,Black Bear,32,-174.8,260.5,1,1074,Hard-won Goods,32,Black Bear,5,4,4
-1011999,Lisbon Suburb,Black Bear,32,-174.8,260.5,1,241,Fight against Bear (Falchion-playing),30,Black Bear,10,4,4
-1011999,Lisbon Suburb,Black Bear,32,-174.8,260.5,1,242,Fight against Bear (Sword-playing),30,Black Bear,10,4,4
-1011999,Lisbon Suburb,Black Bear,32,-174.8,260.5,1,243,Fight against Bear (Spearplay),30,Black Bear,10,4,4
-1011999,Lisbon Suburb,Black Bear,32,-174.8,260.5,1,244,Fight against Bear (Axe-playing),30,Black Bear,10,4,4
-1011999,Lisbon Suburb,Brown Bear,32,-78.2,85.8,1,1074,Hard-won Goods,32,Brown Bear,5,4,4
-1011999,Lisbon Suburb,Brown Bear,32,-78.2,85.8,1,241,Fight against Bear (Falchion-playing),30,Brown Bear,10,4,4
-1011999,Lisbon Suburb,Brown Bear,32,-78.2,85.8,1,242,Fight against Bear (Sword-playing),30,Brown Bear,10,4,4
-1011999,Lisbon Suburb,Brown Bear,32,-78.2,85.8,1,243,Fight against Bear (Spearplay),30,Brown Bear,10,4,4
-1011999,Lisbon Suburb,Brown Bear,32,-78.2,85.8,1,244,Fight against Bear (Axe-playing),30,Brown Bear,10,4,4
-1011999,Lisbon Suburb,Brown Bear,32,-78.2,85.8,1,812,Sharp Treasure Hunter,30,Brown Bear,7,4,4
-1011999,Lisbon Suburb,Brown Bear,32,-78.2,85.8,1,815,Unique Species,32,Brown Bear,10,4,4
-1011999,Lisbon Suburb,Coyote,15,-63.1,147,0,61101,Exploration in Ancient Castle,21,Coyote,3,1,119
+1011999,Lisbon Suburb,Coyote,15,-63.1,147,0,61101,Exploration in Ancient Castle,21,Coyote,3,1,106
 1011999,Lisbon Suburb,Grizzly Bear,32,-7.6,228.4,0,1074,Hard-won Goods,32,Grizzly Bear,5,8,8
 1011999,Lisbon Suburb,Grizzly Bear,32,-7.6,228.4,0,241,Fight against Bear (Falchion-playing),30,Grizzly Bear,10,8,8
 1011999,Lisbon Suburb,Grizzly Bear,32,-7.6,228.4,0,242,Fight against Bear (Sword-playing),30,Grizzly Bear,10,8,8
@@ -27,7 +15,7 @@ scene,place,monster,monster_level,x,z,attack_with_him,quest,quest_name,weapon_sk
 1011999,Lisbon Suburb,Grizzly Bear,32,-7.6,228.4,0,244,Fight against Bear (Axe-playing),30,Grizzly Bear,10,8,8
 1011999,Lisbon Suburb,Grizzly Bear,32,-7.6,228.4,0,63404,Mallorca Island,31,Grizzly Bear,5,8,8
 1011999,Lisbon Suburb,Grizzly Bear,32,-7.6,228.4,0,815,Unique Species,32,Grizzly Bear,10,8,8
-1011999,Lisbon Suburb,Jackal,15,-49.9,156.5,1,61101,Exploration in Ancient Castle,21,Jackal,3,8,141
+1011999,Lisbon Suburb,Jackal,15,-49.9,156.5,1,61101,Exploration in Ancient Castle,21,Jackal,3,4,135
 1011999,Lisbon Suburb,Toad,23,-201.5,181.7,0,222,Sicily Frog (Falchion),21,Toad,8,8,14
 1011999,Lisbon Suburb,Toad,23,-201.5,181.7,0,223,Sicily Frog (Sword),21,Toad,8,8,14
 1011999,Lisbon Suburb,Toad,23,-201.5,181.7,0,224,Sicily Frog (Gun),21,Toad,8,8,14
@@ -38,45 +26,45 @@ scene,place,monster,monster_level,x,z,attack_with_him,quest,quest_name,weapon_sk
 1011999,Lisbon Suburb,Tomb Raider Swordsman,26,111.1,102.8,0,1064,Cursed Ring,27,Tomb Raider,20,10,61
 1011999,Lisbon Suburb,Tomb Raider Swordsman,26,111.1,102.8,0,61603,The Pyramid,31,Tomb Raider Swordsman,3,10,30
 1011999,Lisbon Suburb,Tomb Raider Swordsman,26,111.1,102.8,0,800,Ares Warrior Alliance Prizes:Ghoul,20,Tomb Raider,10,10,61
-1011999,Lisbon Suburb,Wild Wolf,15,-36.9,18.7,1,61101,Exploration in Ancient Castle,21,Wild Wolf,3,7,133
-1012999,Seville Suburb,Coyote,15,148,169.4,1,1054,Lend a hand,18,Coyote,10,12,119
-1012999,Seville Suburb,Coyote,15,148,169.4,1,201,Threat from Wolves on Iberian Peninsula (Falchion-playing),13,Coyote,5,12,119
-1012999,Seville Suburb,Coyote,15,148,169.4,1,202,Threat from Wolves on Iberian Peninsula (Sword-playing),13,Coyote,5,12,119
-1012999,Seville Suburb,Coyote,15,148,169.4,1,203,Threat from Wolves on Iberian Peninsula (Spearplay),13,Coyote,5,12,119
-1012999,Seville Suburb,Coyote,15,148,169.4,1,204,Threat from Wolves on Iberian Peninsula (Axe-playing),13,Coyote,5,12,119
-1012999,Seville Suburb,Jackal,15,-50.1,139.4,0,1054,Lend a hand,18,Jackal,10,15,141
-1012999,Seville Suburb,Jackal,15,-50.1,139.4,0,201,Threat from Wolves on Iberian Peninsula (Falchion-playing),13,Jackal,5,15,141
-1012999,Seville Suburb,Jackal,15,-50.1,139.4,0,202,Threat from Wolves on Iberian Peninsula (Sword-playing),13,Jackal,5,15,141
-1012999,Seville Suburb,Jackal,15,-50.1,139.4,0,203,Threat from Wolves on Iberian Peninsula (Spearplay),13,Jackal,5,15,141
-1012999,Seville Suburb,Jackal,15,-50.1,139.4,0,204,Threat from Wolves on Iberian Peninsula (Axe-playing),13,Jackal,5,15,141
-1012999,Seville Suburb,Wild Wolf,15,-40.6,97.5,0,1054,Lend a hand,18,wild wolf,10,14,133
-1012999,Seville Suburb,Wild Wolf,15,-40.6,97.5,0,201,Threat from Wolves on Iberian Peninsula (Falchion-playing),13,Wild wolf,5,14,133
-1012999,Seville Suburb,Wild Wolf,15,-40.6,97.5,0,202,Threat from Wolves on Iberian Peninsula (Sword-playing),13,Wild wolf,5,14,133
-1012999,Seville Suburb,Wild Wolf,15,-40.6,97.5,0,203,Threat from Wolves on Iberian Peninsula (Spearplay),13,Wild wolf,5,14,133
-1012999,Seville Suburb,Wild Wolf,15,-40.6,97.5,0,204,Threat from Wolves on Iberian Peninsula (Axe-playing),13,Wild wolf,5,14,133
+1011999,Lisbon Suburb,Wild Wolf,15,-9.8,135.5,0,61101,Exploration in Ancient Castle,21,Wild Wolf,3,3,118
+1012999,Seville Suburb,Coyote,15,71.8,-97.3,0,1054,Lend a hand,18,Coyote,10,6,106
+1012999,Seville Suburb,Coyote,15,71.8,-97.3,0,201,Threat from Wolves on Iberian Peninsula (Falchion-playing),13,Coyote,5,6,106
+1012999,Seville Suburb,Coyote,15,71.8,-97.3,0,202,Threat from Wolves on Iberian Peninsula (Sword-playing),13,Coyote,5,6,106
+1012999,Seville Suburb,Coyote,15,71.8,-97.3,0,203,Threat from Wolves on Iberian Peninsula (Spearplay),13,Coyote,5,6,106
+1012999,Seville Suburb,Coyote,15,71.8,-97.3,0,204,Threat from Wolves on Iberian Peninsula (Axe-playing),13,Coyote,5,6,106
+1012999,Seville Suburb,Jackal,15,-54.2,114.8,0,1054,Lend a hand,18,Jackal,10,10,135
+1012999,Seville Suburb,Jackal,15,-54.2,114.8,0,201,Threat from Wolves on Iberian Peninsula (Falchion-playing),13,Jackal,5,10,135
+1012999,Seville Suburb,Jackal,15,-54.2,114.8,0,202,Threat from Wolves on Iberian Peninsula (Sword-playing),13,Jackal,5,10,135
+1012999,Seville Suburb,Jackal,15,-54.2,114.8,0,203,Threat from Wolves on Iberian Peninsula (Spearplay),13,Jackal,5,10,135
+1012999,Seville Suburb,Jackal,15,-54.2,114.8,0,204,Threat from Wolves on Iberian Peninsula (Axe-playing),13,Jackal,5,10,135
+1012999,Seville Suburb,Wild Wolf,15,-16.2,104.8,0,1054,Lend a hand,18,wild wolf,10,10,118
+1012999,Seville Suburb,Wild Wolf,15,-16.2,104.8,0,201,Threat from Wolves on Iberian Peninsula (Falchion-playing),13,Wild wolf,5,10,118
+1012999,Seville Suburb,Wild Wolf,15,-16.2,104.8,0,202,Threat from Wolves on Iberian Peninsula (Sword-playing),13,Wild wolf,5,10,118
+1012999,Seville Suburb,Wild Wolf,15,-16.2,104.8,0,203,Threat from Wolves on Iberian Peninsula (Spearplay),13,Wild wolf,5,10,118
+1012999,Seville Suburb,Wild Wolf,15,-16.2,104.8,0,204,Threat from Wolves on Iberian Peninsula (Axe-playing),13,Wild wolf,5,10,118
 1012999,Seville Suburb,Wolf Lord,15,61.8,86.8,0,1054,Lend a hand,18,Wolf Lord,1,3,35
 1012999,Seville Suburb,Wolf Lord,15,61.8,86.8,0,205,To kill the Wolf Lord of the wolves,13,Wolf Lord,1,3,35
-1018999,Genoa Suburb,Jackal,15,-104.9,-131.9,1,5040400,Great Footprints (5/18),1,Jackal,10,18,141
+1018999,Genoa Suburb,Jackal,15,-72.9,-47.4,0,5040400,Great Footprints (5/18),1,Jackal,10,14,135
 1018999,Genoa Suburb,Wolf Lord,15,-24.4,-78.7,0,61801,Kill off Wolf Lord,15,Wolf Lord,1,2,35
 1022999,Venice Suburb,Wolf Lord,15,-148.4,-40.6,0,62201,Kill Wolf Lord,15,Wolf Lord,1,2,35
 1024002,Athens Port,Crab,0,36.9,-8.9,0,62401,Collect Crab Pincers,1,Crab,8,34,72
 1024002,Athens Port,Turtle,0,8,-16.5,0,742,Delicious Seafood,3,Turtle,1,3,34
-1024999,Athens Suburb,Bellwether,10,161,-26.6,0,615,Hunting Bellwether,3,Bellwether,5,10,54
-1024999,Athens Suburb,Bellwether,10,161,-26.6,0,745,Warm Cloth,6,Bellwether,1,10,54
-1024999,Athens Suburb,Bellwether,10,161,-26.6,0,765,Hunt Goat(Repeatable),20,Bellwether,20,10,54
-1024999,Athens Suburb,Bellwether,10,161,-26.6,0,813,Findings Authentication,20,Bellwether,1,10,54
+1024999,Athens Suburb,Bellwether,10,161,-26.6,0,615,Hunting Bellwether,3,Bellwether,5,10,42
+1024999,Athens Suburb,Bellwether,10,161,-26.6,0,745,Warm Cloth,6,Bellwether,1,10,42
+1024999,Athens Suburb,Bellwether,10,161,-26.6,0,765,Hunt Goat(Repeatable),20,Bellwether,20,10,42
+1024999,Athens Suburb,Bellwether,10,161,-26.6,0,813,Findings Authentication,20,Bellwether,1,10,42
 1024999,Athens Suburb,Depressed Poet,10,-45,123.4,0,62409,Kill Depressed Poet,15,Depressed Poet,1,3,3
 1024999,Athens Suburb,Depressed Poet,10,-45,123.4,0,749,Defeat Depressed Poet,12,Depressed Poet,1,3,3
-1024999,Athens Suburb,Goat,10,181,-22.6,0,745,Warm Cloth,6,Goat,1,10,53
-1024999,Athens Suburb,Goat,10,181,-22.6,0,765,Hunt Goat(Repeatable),20,Goat,20,10,53
-1024999,Athens Suburb,Pheasant,1,262,-118,0,744,Go Hunting,5,Pheasant,10,10,52
-1024999,Athens Suburb,Red Fox,1,207,-96.6,0,15,Task of Hides,1,Red Fox,1,10,48
-1024999,Athens Suburb,Red Fox,1,207,-96.6,0,744,Go Hunting,5,Red Fox,10,10,48
+1024999,Athens Suburb,Goat,10,181,-22.6,0,745,Warm Cloth,6,Goat,1,10,45
+1024999,Athens Suburb,Goat,10,181,-22.6,0,765,Hunt Goat(Repeatable),20,Goat,20,10,45
+1024999,Athens Suburb,Pheasant,1,262,-118,0,744,Go Hunting,5,Pheasant,10,10,48
+1024999,Athens Suburb,Red Fox,1,207,-96.6,0,15,Task of Hides,1,Red Fox,1,10,44
+1024999,Athens Suburb,Red Fox,1,207,-96.6,0,744,Go Hunting,5,Red Fox,10,10,44
 1024999,Athens Suburb,Reindeer,10,115,39.4,0,62405,Find Pilose Antler,8,Reindeer,1,10,46
-1026999,Istanbul Suburb,Goat,10,58.9,-101.1,0,62603,Be a Slaughter,1,Goat,15,14,53
+1026999,Istanbul Suburb,Goat,10,58.9,-101.1,0,62603,Be a Slaughter,1,Goat,15,10,45
 1026999,Istanbul Suburb,Mad Blacksmith,10,-81.4,-10.8,0,62608,A Mad Blacksmith,15,Mad Blacksmith,1,2,2
 1030008,Beirut Cave,Beirut Smuggler,12,-66.1,-15.7,0,9620401,The Beirut Boat (1/2),10,Beirut Smuggler,6,7,7
-1030999,Beirut Suburb,Goat,10,-82.8,1.5,0,63004,Goat Hunting,1,Goat,10,13,53
+1030999,Beirut Suburb,Goat,10,-82.8,1.5,0,63004,Goat Hunting,1,Goat,10,9,45
 1030999,Beirut Suburb,Greedy Merchant,10,-475.7,-66.5,0,63008,Punish Profiteers,15,Greedy Merchant,1,2,2
 1032021,Pyramid Passage,Bewitched Mummy,29,76.9,72.3,1,1079,Greedy Hussein (Continued),34,Bewitch Mummies,5,2,2
 1032021,Pyramid Passage,Bewitched Mummy,29,76.9,72.3,1,801,Eternal of Life,21,Bewitch Mummies,20,2,2
@@ -93,13 +81,11 @@ scene,place,monster,monster_level,x,z,attack_with_him,quest,quest_name,weapon_sk
 1032022,Pyramid Top Level,Stinky Mummy,29,6.1,57.6,3,63501,Mummy,41,Stinky Mummy,5,7,7
 1032999,Alexander Suburb,Evil Alchemist,10,1016.1,1534.2,0,63208,Evil Alchemist,15,Evil Alchemist,1,2,2
 1033008,Tripoli Instance 8,Grave Robber,24,-30,41,0,9621602,Bones of Tripoli (2/4),25,Grave Robber,5,6,14
-1033999,Tripoli Suburb,Jackal,15,-225.7,-138.1,0,63301,Kill Jackals,15,Jackal,5,7,141
-1034999,Algiers Suburb,Coyote,15,-237.5,849,0,63401,Kill Coyotes,15,Coyote,5,8,119
+1033999,Tripoli Suburb,Jackal,15,-225.7,-138.1,0,63301,Kill Jackals,15,Jackal,5,8,135
+1034999,Algiers Suburb,Coyote,15,-237.5,849,0,63401,Kill Coyotes,15,Coyote,5,8,106
 1035999,Stockholm Suburb,Pirate,38,90.8,111.1,0,1057,Teach those pirates a lesson,22,Pirate,1,5,5
 1035999,Stockholm Suburb,Viking,40,45.8,108.1,0,1060,Challenge the Tough Pirates,24,Viking,1,1,1
-1036999,Madeira Suburb,Killer Bee,20,-231.6,1.6,1,226,Killer bee in Sicily,18,Killer Bee,15,5,41
-1036999,Madeira Suburb,Killer Bee,20,-231.6,1.6,1,61201,Sicilian Bee,21,Killer Bee,5,5,41
-1036999,Madeira Suburb,Poison Stinger,20,-286,-0.1,1,61201,Sicilian Bee,21,Poison Stinger,5,2,46
+1036999,Madeira Suburb,Killer Bee,20,-227.2,-79.9,0,61201,Sicilian Bee,21,Killer Bee,5,1,37
 1036999,Madeira Suburb,Queen Bee,20,-327.7,-89.5,0,61201,Sicilian Bee,21,Queen Bee,5,1,20
 1038020,Goree Island Dungeon,Goree Warden,38,46,44,0,9620901,Below Goree (1/2),36,Goree Warden,1,3,3
 1040999,Congo Jungle,Gorilla,68,-130.4,41,3,4060050,Practice of Exploration for treature[Cape Town] (1/2),1,Gorilla,3,12,12
@@ -107,7 +93,7 @@ scene,place,monster,monster_level,x,z,attack_with_him,quest,quest_name,weapon_sk
 1040999,Congo Jungle,King Kong,68,-231.4,-70.8,0,65602,King Kong,91,King Kong,3,1,1
 1040999,Congo Jungle,Rhinoceros,68,19,-34.4,3,64801,Hunt Rhinoceros,71,Rhinoceros,2,12,12
 1040999,Congo Jungle,Zebra,68,36.2,-91.3,3,64702,Strange Horses,71,Zebra,1,8,8
-1043999,Mogadishu Suburb,Jackal,15,204.5,227.7,3,84303,Body Building,50,Jackal,4,14,203
+1043999,Mogadishu Suburb,Jackal,15,54.5,196.5,1,84303,Body Building,50,Jackal,4,12,168
 1047999,Basra Suburb,Dart Goblin,71,-322.2,315.6,0,122,Costume Day,69,Dart Goblin,10,11,11
 1047999,Basra Suburb,Dart Goblin,71,-322.2,315.6,0,64701,Research on Savage,71,Dart Goblin,1,11,11
 1047999,Basra Suburb,Goblin Spearman,71,-344.6,313.9,0,64701,Research on Savage,71,Goblin Spearman,1,9,9
@@ -120,7 +106,7 @@ scene,place,monster,monster_level,x,z,attack_with_him,quest,quest_name,weapon_sk
 1048020,Inside Taj Mahal,Siren,80,116.3,-143.1,0,604,Do good during the New Year,80,Syren,10,16,16
 1048999,Bombay Suburb,Phantom,80,-284.4,-171.5,0,621,Slay Ghost,50,Phantom,1,2,18
 1048999,Bombay Suburb,Phantom,80,-350.6,-166.4,1,604,Do good during the New Year,80,Phantom,1,4,20
-1048999,Bombay Suburb,Phantom,80,-450.5,-68.4,3,877,The Adult Ceremony,90,Phantom,1,8,24
+1048999,Bombay Suburb,Phantom,80,-350.6,-166.4,1,877,The Adult Ceremony,90,Phantom,1,4,20
 1051999,Semarang Suburb,Animated Bronze Buddha,83,187.4,-350.2,3,64901,Borobudur,71,Animated Bronze Buddha,1,8,8
 1051999,Semarang Suburb,Animated Buddha Guard,83,475.1,277.9,0,64901,Borobudur,71,Animated Buddha Guard,1,1,1
 1051999,Semarang Suburb,Animated Golden Buddha,83,62.8,509.1,0,65002,Borobudur,71,Animated Golden Buddha,1,1,1
@@ -143,19 +129,19 @@ scene,place,monster,monster_level,x,z,attack_with_him,quest,quest_name,weapon_sk
 1058999,Beijing Suburb,Original Fox Devil,92,241.7,-605.7,0,6510102,Fox Spirit,71,Original Fox Devil,1,1,1
 1060999,Ulleung Suburb,Guarding Elftiger,64,23.3,-188.5,3,677,Super Bounty Hunting(Level 70),70,Guarding Elftiger,3,16,16
 1060999,Ulleung Suburb,Guarding Elftiger,64,23.3,-188.5,3,853,Rewards from Adventurers Alliance: Elf-tighter,64,Guarding Elftiger,3,16,16
-1501001,Sardinia,Bull Frog,23,9.1,-115,0,222,Sicily Frog (Falchion),21,Bullfrogs,8,1,10
-1501001,Sardinia,Bull Frog,23,9.1,-115,0,223,Sicily Frog (Sword),21,Bullfrogs,8,1,10
-1501001,Sardinia,Bull Frog,23,9.1,-115,0,224,Sicily Frog (Gun),21,Bullfrogs,8,1,10
-1501001,Sardinia,Bull Frog,23,9.1,-115,0,225,Sicily Frog (Axe),21,Bullfrogs,8,1,10
-1501001,Sardinia,Bull Frog,23,9.1,-115,0,803,What does the Tavern demands?,20,Bullfrogs,10,1,10
+1501001,Sardinia,Bull Frog,23,9.1,-115,0,222,Sicily Frog (Falchion),21,Bullfrogs,8,1,6
+1501001,Sardinia,Bull Frog,23,9.1,-115,0,223,Sicily Frog (Sword),21,Bullfrogs,8,1,6
+1501001,Sardinia,Bull Frog,23,9.1,-115,0,224,Sicily Frog (Gun),21,Bullfrogs,8,1,6
+1501001,Sardinia,Bull Frog,23,9.1,-115,0,225,Sicily Frog (Axe),21,Bullfrogs,8,1,6
+1501001,Sardinia,Bull Frog,23,9.1,-115,0,803,What does the Tavern demands?,20,Bullfrogs,10,1,6
 1501001,Sardinia,Poisonous Frog,23,8.1,-102.1,0,222,Sicily Frog (Falchion),21,Poisonous Frog,8,2,8
 1501001,Sardinia,Poisonous Frog,23,8.1,-102.1,0,223,Sicily Frog (Sword),21,Poisonous Frog,8,2,8
 1501001,Sardinia,Poisonous Frog,23,8.1,-102.1,0,224,Sicily Frog (Gun),21,Poisonous Frog,8,2,8
 1501001,Sardinia,Poisonous Frog,23,8.1,-102.1,0,225,Sicily Frog (Axe),21,Poisonous Frog,8,2,8
-1502001,Thassos Island,Coyote,15,-1050.2,-1667,0,761,Genoa is seeking help 1,18,Coyote,10,12,119
-1502001,Thassos Island,Wild Wolf,15,-1030.6,-1643.7,0,62408,Explorer's Difficult,15,Wild Wolf,2,10,133
-1502001,Thassos Island,Wild Wolf,15,-1030.6,-1643.7,0,62604,Eliminate Wild Wolves,1,Wild Wolf,2,10,133
-1502001,Thassos Island,Wild Wolf,15,-1030.6,-1643.7,0,761,Genoa is seeking help 1,18,Wild wolf,10,10,133
+1502001,Thassos Island,Coyote,15,-1050.2,-1667,0,761,Genoa is seeking help 1,18,Coyote,10,12,106
+1502001,Thassos Island,Wild Wolf,15,-1030.6,-1643.7,0,62408,Explorer's Difficult,15,Wild Wolf,2,10,118
+1502001,Thassos Island,Wild Wolf,15,-1030.6,-1643.7,0,62604,Eliminate Wild Wolves,1,Wild Wolf,2,10,118
+1502001,Thassos Island,Wild Wolf,15,-1030.6,-1643.7,0,761,Genoa is seeking help 1,18,Wild wolf,10,10,118
 1503001,Madagascar,White-eyed Tiger,74,-22.8,-291.6,0,65801,Tonic Wine,81,White-eyed tiger,1,4,4
 1503018,Madagascar Cave,Caveman Champion,77,-128,33.6,0,681,Going to the depth of Madagascar(Level 80),80,Caveman Champion,1,15,15
 1503018,Madagascar Cave,Caveman Champion,77,-128,33.6,0,861,Further exploration in Madagascar,72,Caveman Champion,10,15,15
@@ -192,21 +178,35 @@ scene,place,monster,monster_level,x,z,attack_with_him,quest,quest_name,weapon_sk
 1505007,Third Floor of Crete Maze,Minotaur,53,67.4,-60.7,0,64602,Legend of Crete,71,Minotaur,1,1,1
 1505007,Third Floor of Crete Maze,Minotaur,53,67.4,-60.7,0,668,Motivation Quest (Level 60),60,Minotaur,1,1,1
 1505007,Third Floor of Crete Maze,Minotaur,53,67.4,-60.7,0,841,Zeus' Avatar,48,Minotaur,1,1,1
-1505007,Third Floor of Crete Maze,Skeletal Archer,53,-120.7,56,0,839,Sould Enjailed,46,Skeletal Archer,15,12,12
-1505007,Third Floor of Crete Maze,Skeletal Axeman,53,-200.7,46,0,839,Sould Enjailed,46,Skeletal Axeman,15,6,6
+1505007,Third Floor of Crete Maze,Skeletal Archer,53,-120.7,56,0,839,Souls in Chains,46,Skeletal Archer,15,12,12
+1505007,Third Floor of Crete Maze,Skeletal Axeman,53,-200.7,46,0,839,Souls in Chains,46,Skeletal Axeman,15,6,6
 1505007,Third Floor of Crete Maze,Skeletal Knight,53,-120.7,20,0,840,Skeletal Knight's Block,48,Skeletal Knight,1,5,5
-1505007,Third Floor of Crete Maze,Skeletal Swordsman,53,-110.7,-84,1,839,Sould Enjailed,46,Skeletal Swordsman,15,7,7
+1505007,Third Floor of Crete Maze,Skeletal Swordsman,53,-110.7,-84,1,839,Souls in Chains,46,Skeletal Swordsman,15,7,7
 1505999,Crete Inland,Pirate King,44,-18,5,0,125,Costume Day,42,Pirate King,10,7,8
 1505999,Crete Inland,Pirate King,44,-18,5,0,135,Costume Day,42,Pirate King,10,7,8
 1505999,Crete Inland,Pirate Saberer,44,198.3,39.7,0,818,Pirates' Buddies,34,Pirate Saberer,15,19,21
 1505999,Crete Inland,Pirate Sharp Shooter,44,164.3,31.7,1,818,Pirates' Buddies,34,Pirate Sharp Shooter,15,13,16
 1505999,Crete Inland,Pirate Swordsman,44,168.3,35.7,1,818,Pirates' Buddies,34,Pirate Swordsman,15,24,26
-1506001,Cyprus Island,Wild Wolf,15,-355,22.4,0,63204,Kill Wild Wolves,1,Wild Wolf,2,6,133
-1507001,Lemnos Isle,Jackal,15,8.6,23.2,0,761,Genoa is seeking help 1,18,Jackal,10,16,141
+1506001,Cyprus Island,Wild Wolf,15,-355,22.4,0,63204,Kill Wild Wolves,1,Wild Wolf,2,6,118
+1507001,Lemnos Isle,Jackal,15,8.6,23.2,0,761,Genoa is seeking help 1,18,Jackal,10,16,135
 1507001,Lemnos Isle,Wolf Lord,15,69.5,-0.9,0,591,Self-revealing Letter,15,Wolf Lord,5,7,35
-1508001,Sicily Island Inland,Killer Bee,20,-259.9,1280.2,0,1070,Sicily Adventure Island,30,poisonous Stinging Bees,20,36,52
+1508001,Sicily Island Inland,Killer Bee,20,-259.9,1280.2,0,1070,Sicily Adventure Island,30,poisonous Stinging Bees,20,36,44
+1508001,Sicily Island Inland,Killer Bee,20,-259.9,1280.2,0,226,Killer bee in Sicily,18,Killer Bee,15,36,37
+1508001,Sicily Island Inland,Poison Stinger,20,-330.5,1364.4,0,61201,Sicilian Bee,21,Poison Stinger,5,44,44
 1508001,Sicily Island Inland,Wild Boar,20,-395.3,1370.1,0,227,Sicily Wild Boar,18,Wild Boar,15,52,63
 1508008,Sicily Caves,Mutant Frog,23,-65.3,-268.3,0,810,A member of Ares Warrior Alliance,20,Mutant Frog,1,1,1
+1508011,Mallorca Inland,Black Bear,32,-17.3,288.8,3,1074,Hard-won Goods,32,Black Bear,5,4,8
+1508011,Mallorca Inland,Black Bear,32,-17.3,288.8,3,241,Fight against Bear (Falchion-playing),30,Black Bear,10,4,8
+1508011,Mallorca Inland,Black Bear,32,-17.3,288.8,3,242,Fight against Bear (Sword-playing),30,Black Bear,10,4,8
+1508011,Mallorca Inland,Black Bear,32,-17.3,288.8,3,243,Fight against Bear (Spearplay),30,Black Bear,10,4,8
+1508011,Mallorca Inland,Black Bear,32,-17.3,288.8,3,244,Fight against Bear (Axe-playing),30,Black Bear,10,4,8
+1508011,Mallorca Inland,Brown Bear,32,104.2,130.5,3,1074,Hard-won Goods,32,Brown Bear,5,4,8
+1508011,Mallorca Inland,Brown Bear,32,104.2,130.5,3,241,Fight against Bear (Falchion-playing),30,Brown Bear,10,4,8
+1508011,Mallorca Inland,Brown Bear,32,104.2,130.5,3,242,Fight against Bear (Sword-playing),30,Brown Bear,10,4,8
+1508011,Mallorca Inland,Brown Bear,32,104.2,130.5,3,243,Fight against Bear (Spearplay),30,Brown Bear,10,4,8
+1508011,Mallorca Inland,Brown Bear,32,104.2,130.5,3,244,Fight against Bear (Axe-playing),30,Brown Bear,10,4,8
+1508011,Mallorca Inland,Brown Bear,32,104.2,130.5,3,812,Sharp Treasure Hunter,30,Brown Bear,7,4,8
+1508011,Mallorca Inland,Brown Bear,32,104.2,130.5,3,815,Unique Species,32,Brown Bear,10,4,8
 1508011,Mallorca Inland,Cannibal Champion,35,253.4,-145.8,2,120,Costume Day,33,Cannibal Champion,10,4,4
 1508011,Mallorca Inland,Cannibal Champion,35,253.4,-145.8,2,825,The Man-eater,38,Cannibal Champion,15,4,4
 1508011,Mallorca Inland,Cannibal Hero,35,-292.5,-285.1,0,825,The Man-eater,38,Cannibal Hero,1,1,1
@@ -249,7 +249,7 @@ scene,place,monster,monster_level,x,z,attack_with_him,quest,quest_name,weapon_sk
 1509011,Santa Maria Island,Armoured Sea Serpent,59,-859.2,83.7,0,1098,Kills Sea Serpents,43,Armoured Sea Serpent,10,12,12
 1509011,Santa Maria Island,Armoured Sea Serpent,59,-859.2,83.7,0,64002,Legend of Sea Serpents,61,Armoured Sea Serpent,2,12,12
 1509011,Santa Maria Island,Armoured Sea Serpent,59,-859.2,83.7,0,811,Songs across the Ocean,28,Armored Sea Serpents,8,9,9
-1509011,Santa Maria Island,Giant Lord,56,-748.6,149.9,1,64201,Legend of Stone Golems,61,Giant Lord,2,7,7
+1509011,Santa Maria Island,Giant Lord,56,-770.6,127.9,0,64201,Legend of Stone Golems,61,Giant Lord,2,5,5
 1509011,Santa Maria Island,Giant sea Serpent,69,-907,21.3,0,64202,Legend of Sea Serpents,61,Giant sea Serpent,2,2,2
 1509011,Santa Maria Island,Giant,56,-653.3,176.6,0,64101,Legend of Stone Golems,61,Giant,2,16,16
 1509011,Santa Maria Island,Giant,56,-653.3,176.6,0,675,Santa Maria Adventure Island Discovery(Level 70),70,Giant,10,16,16

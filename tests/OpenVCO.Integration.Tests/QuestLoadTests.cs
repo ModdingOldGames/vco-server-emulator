@@ -375,11 +375,17 @@ public sealed class QuestLoadTests(ServerFixture fixture, ITestOutputHelper outp
             QuestProgress progress = s.Character.Quests.Single(q => q.Id == WarmCloth);
             System.Text.Json.JsonElement Log() => System.Text.Json.JsonSerializer.SerializeToElement(typeof(ClientSession)
                 .GetMethod("JournalTask", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(s, [quest, progress]));
-            int[] Amounts() => Log().GetProperty("Articles").EnumerateArray().Select(a => a.GetProperty("Amount").GetInt32()).ToArray();
-            int[] goals = Log().GetProperty("Articles").EnumerateArray().Select(a => a.GetProperty("Goal").GetInt32()).ToArray();
+            // an article some creature carries is a link among the hunts, any other stays a plain line: each exactly once
+            System.Text.Json.JsonElement[] Rows()
+            {
+                System.Text.Json.JsonElement log = Log();
+                return [.. log.GetProperty("Hunts").EnumerateArray().Where(h => h.GetProperty("Errand").GetBoolean()), .. log.GetProperty("Articles").EnumerateArray()];
+            }
+            int[] Amounts() => Rows().Select(a => a.GetProperty("Amount").GetInt32()).ToArray();
+            int[] goals = Rows().Select(a => a.GetProperty("Goal").GetInt32()).ToArray();
             Assert.Equal(quest.Requires.Select(i => i.Amount), goals);
             Assert.All(Amounts(), n => Assert.Equal(0, n));
-            Assert.True(Log().GetProperty("Hunts").GetArrayLength() > 0, "no prey: the test proves nothing");
+            Assert.Contains(Log().GetProperty("Hunts").EnumerateArray(), h => !h.GetProperty("Errand").GetBoolean()); // else no prey: the test proves nothing
             for (int n = 0; n < 4; n++) Find(s, Wool);
             for (int n = 0; n < 2; n++) Find(s, FineWool);
             int[] before = Amounts();

@@ -79,7 +79,7 @@ lower than yours also costs you 5 % of the difference.
 - The victim loses 3 % of his reputation; then 5 % of what is left passes to the killer.
 - The victim drops one random item or material stack from his bag (never equipped gear or trade goods) to the killer.
 - Killing a Blue captain also lowers the killer's standing with the victim's nation by the victim's noble rank.
-- The victim cannot be revived on the spot; he must **Return to Homeland**.
+- The victim cannot be revived on the spot; he must click **Teleport Back**.
 - Killing a Blue captain raises the killer's notoriety as above.
 
 ## Bounties

@@ -188,6 +188,7 @@ public sealed partial class ClientSession
         if (quest.RewardTitle.Length > 0) said.Add($"title: {ItemName(quest.RewardTitle)}");
         if (quest.Reputation > 0) said.Add($"{quest.Reputation} reputation");
         if (quest.BagSlots > 0) said.Add($"{quest.BagSlots} more slots in every bag tab");
+        if (Context.Data.Buffs.Find(quest.RewardBuff) is { } buff) said.Add($"{BuffName(buff)} for one hour");
         said.AddRange(CompanyRewards(quest));
         return said.ConvertAll(line => DialogueText(line));
     }

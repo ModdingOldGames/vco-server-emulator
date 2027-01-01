@@ -329,7 +329,7 @@ public sealed partial class CodexBook
                 case "monster": MonsterPage(entry.Hit.Id, blocks); break;
                 case "npc": NpcPage(int.Parse(entry.Hit.Id, CultureInfo.InvariantCulture), blocks); break;
                 case "scene": ScenePage(entry.Hit.Id, blocks); break;
-                case "quest": QuestPage(int.Parse(entry.Hit.Id, CultureInfo.InvariantCulture), blocks); break;
+                case "quest": QuestPage(int.Parse(entry.Hit.Id, CultureInfo.InvariantCulture), blocks, markdown == null); break;
                 case "ship": ShipPage(int.Parse(entry.Hit.Id, CultureInfo.InvariantCulture), blocks); break;
                 case "skill": SkillPage(entry.Hit.Id, blocks, markdown == null); break;
                 case "pet": PetPage(entry.Hit.Id, blocks); break;

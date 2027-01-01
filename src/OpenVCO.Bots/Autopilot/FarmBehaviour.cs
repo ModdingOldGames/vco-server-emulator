@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using OpenVCO.Bots.Behaviours;
+using OpenVCO.Bots.Knowledge;
 using OpenVCO.Bots.Navigation;
 using OpenVCO.Client;
 using OpenVCO.Client.World;
@@ -74,7 +75,18 @@ namespace OpenVCO.Bots.Autopilot
         private bool _lockGiven;
 
         /// <summary>A farm that keeps to one kind says so: with other monsters in reach it looked as if it did not see them.</summary>
-        private string Waiting => _s.AttackLock && _lockName.Length > 0 ? $"Waiting for more {_lockName} (keeps to one kind of monster)" : "Waiting for monsters";
+        private string WaitingFor => _s.AttackLock && _lockName.Length > 0 ? $"Waiting for more {_lockName} (keeps to one kind of monster)" : "Waiting for monsters";
+
+        /// <summary>Seconds with nothing in reach after which the status names the way out.</summary>
+        public const double HintSeconds = 60;
+
+        /// <summary>After a while with nothing in reach the status says what the captain can do about it (not under the lock, which names its own reason).</summary>
+        private string Waiting(BotContext c)
+            => _idleSince >= 0 && c.Time - _idleSince >= HintSeconds && _lockName.Length == 0 && _s.Radius < 200f
+                ? "Waiting for monsters. You can widen the farming radius in the autopilot window." : WaitingFor;
+
+        /// <summary>Since when nothing was in reach; -1 = something is.</summary>
+        private double _idleSince = -1, _nextFurther;
 
         public (float X, float Z) Anchor { get; private set; }
         public int Kills { get; private set; }
@@ -109,6 +121,8 @@ namespace OpenVCO.Bots.Autopilot
             _skipGoods.Clear();
             _skipMonster.Clear();
             _homeward = false;
+            _idleSince = -1;
+            _nextFurther = 0;
             EndReason = "";
             if (!_s.AttackLock || !_lockGiven) { _lockModel = 0; _lockName = ""; }
             _lockGiven = false;
@@ -126,7 +140,8 @@ namespace OpenVCO.Bots.Autopilot
             _targetHp = -1;
             _knockOuts0 = c.See.KnockOuts;   // a knock-out while the player had the wheel is not the farm's
             _homeward = c.See.SceneId != _scene || c.See.AtSea;
-            Set(c, State.Seek, _homeward || c.See.DistanceTo(Anchor.X, Anchor.Z) > Math.Max(6f, _s.Radius * 0.4f) ? "Returning to the farming spot" : Waiting);
+            _idleSince = -1;
+            Set(c, State.Seek, _homeward || c.See.DistanceTo(Anchor.X, Anchor.Z) > Math.Max(6f, _s.Radius * 0.4f) ? "Returning to the farming spot" : WaitingFor);
             c.Log($"farm: resumed, anchor ({Anchor.X:F0}, {Anchor.Z:F0}) in {_scene}{(_homeward ? " (travelling back)" : "")}");
         }
 
@@ -234,7 +249,7 @@ namespace OpenVCO.Bots.Autopilot
             }
             if (_s.Loot && Loot(c)) return BehaviourResult.Running;
 
-            Entity? next = _s.ActiveAttack ? Pick(c) : null;
+            Entity? next = _s.ActiveAttack ? Pick(c) ?? Further(c) : null;
             if (next != null)
             {
                 Engage(c, next);
@@ -255,6 +270,7 @@ namespace OpenVCO.Bots.Autopilot
                 return BehaviourResult.Running;
             }
             // nothing to fight: back to the anchor and wait for respawns
+            if (_idleSince < 0) _idleSince = c.Time;
             if (c.See.DistanceTo(Anchor.X, Anchor.Z) > Math.Max(6f, _s.Radius * 0.4f))
             {
                 if (c.Nav.Update() != NavStatus.Moving) c.Nav.GoTo(Anchor.X, Anchor.Z, 3f);
@@ -263,7 +279,7 @@ namespace OpenVCO.Bots.Autopilot
             else
             {
                 c.Nav.Update();
-                Set(c, State.Seek, Waiting);
+                Set(c, State.Seek, Waiting(c));
             }
             return BehaviourResult.Running;
         }
@@ -275,6 +291,7 @@ namespace OpenVCO.Bots.Autopilot
 
         private void Engage(BotContext c, Entity t)
         {
+            _idleSince = -1;
             _target = t.Id;
             _lastAttackSent = 0;
             _targetHp = Health(t);
@@ -298,7 +315,7 @@ namespace OpenVCO.Bots.Autopilot
                 Set(c, State.Seek, "");
                 return BehaviourResult.Running;
             }
-            if (Distance(t.PositionAt(GameClient.Now), Anchor) > _s.Radius * 1.6f && t.Id != (c.See.Attacker?.Id ?? 0))
+            if (Distance(t.PositionAt(GameClient.Now), Anchor) > _s.Radius * ChaseBy && t.Id != (c.See.Attacker?.Id ?? 0))
             {
                 // chased too far from the spot
                 _skipMonster[t.Id] = c.Time + 60;
@@ -401,7 +418,8 @@ namespace OpenVCO.Bots.Autopilot
             {
                 if (e.Kind != ObjectKind.Goods || !e.Visible || PutDownByCaptain(e) || _skipGoods.Contains(e.Id)) continue;
                 (float x, float z) = e.PositionAt(GameClient.Now);
-                if (Distance((x, z), Anchor) > _s.Radius) continue;
+                // what a monster further out left lies beside the captain
+                if (Distance((x, z), Anchor) > _s.Radius && !(_s.RadiusLeft && c.See.DistanceTo(x, z) < 8f)) continue;
                 float d = c.See.DistanceTo(x, z);
                 if (d < bestD) { bestD = d; best = e; }
             }
@@ -414,7 +432,70 @@ namespace OpenVCO.Bots.Autopilot
         }
 
         /// <summary>The next monster by the settings, null when none qualifies.</summary>
-        public Entity? Pick(BotContext c)
+        public Entity? Pick(BotContext c) => Candidates(c, 0, _s.Radius).FirstOrDefault();
+
+        /// <summary>How much further than its circle a farm with the radius left at the default looks once the circle is empty: less than the
+        /// 1.6 times it chases a monster anyway.</summary>
+        public const float FurtherBy = 1.5f;
+        /// <summary>How much further than its circle it follows a monster before it lets go.</summary>
+        public const float ChaseBy = 1.6f;
+        /// <summary>Clearly too strong: this many times the health of the others of its level, or of the captain when there are none.</summary>
+        public const float StrongerThanOthers = 2.5f, StrongerThanCaptain = 3f;
+
+        /// <summary>
+        /// The circle is empty: a monster just outside it, for a captain who left the radius at the default (the monsters of the dungeons
+        /// stand singly, and an autopilot with nothing within 40 m stood idle beside them). Only where the whole way stays inside the
+        /// chase limit and clear of every exit, and never one that is clearly too strong for him.
+        /// </summary>
+        private Entity? Further(BotContext c)
+        {
+            if (!_s.RadiusLeft || c.Time < _nextFurther) return null;
+            _nextFurther = c.Time + 2;
+            NavGrid? grid = c.Nav.Grid;
+            if (grid == null) return null;
+            (float x, float z) = c.See.Position;
+            List<AtlasLink> exits = c.See.Atlas.LinksFrom(_scene).Where(l => l.Radius > 0f).ToList();
+            List<Entity> seen = c.See.Monsters.Where(Alive).ToList();
+            foreach (Entity m in Candidates(c, _s.Radius, _s.Radius * FurtherBy).Take(4))
+            {
+                if (TooStrong(m.Int("MaxHP"), seen.Where(o => o.Id != m.Id && o.Int("Level") == m.Int("Level")).Select(o => o.Int("MaxHP")), c.See.MaxHp)) continue;
+                (float X, float Z) at = m.PositionAt(GameClient.Now);
+                List<(float X, float Z)>? way = grid.FindPath(x, z, at.X, at.Z, 60000);
+                if (way == null) continue;
+                way.Insert(0, (x, z));
+                way.Add(at);
+                // the server walks up in a straight line where the ground is open, else we walk the way
+                if (StaysNear(way, Anchor, _s.Radius * ChaseBy) && !exits.Any(l => Passes(way, l.X, l.Z, l.Radius + 1f) || Passes(new[] { (x, z), at }, l.X, l.Z, l.Radius + 1f))) return m;
+            }
+            return null;
+        }
+
+        /// <summary>Clearly too strong: more health than the captain and at least two and a half times that of the ordinary monsters of its level
+        /// in sight (a boss or a leader); without any other of its level in sight, three times the captain's health.</summary>
+        public static bool TooStrong(int health, IEnumerable<int> othersOfItsLevel, int ownMaxHp)
+        {
+            if (health <= ownMaxHp) return false;
+            List<int> others = othersOfItsLevel.Where(h => h > 0).OrderBy(h => h).ToList();
+            return others.Count == 0 ? health > StrongerThanCaptain * ownMaxHp : health >= StrongerThanOthers * others[(others.Count - 1) / 2];
+        }
+
+        /// <summary>Every point of the way within reach of the spot.</summary>
+        public static bool StaysNear(IEnumerable<(float X, float Z)> way, (float X, float Z) spot, float reach) => way.All(p => Distance(p, spot) <= reach);
+
+        /// <summary>The way comes within a distance of a point.</summary>
+        public static bool Passes(IReadOnlyList<(float X, float Z)> way, float x, float z, float within)
+        {
+            for (int i = 0; i + 1 < way.Count; i++)
+            {
+                float dx = way[i + 1].X - way[i].X, dz = way[i + 1].Z - way[i].Z, length = dx * dx + dz * dz;
+                float part = length <= 0f ? 0f : Math.Max(0f, Math.Min(1f, ((x - way[i].X) * dx + (z - way[i].Z) * dz) / length));
+                if (Distance((way[i].X + part * dx, way[i].Z + part * dz), (x, z)) < within) return true;
+            }
+            return false;
+        }
+
+        /// <summary>The monsters that qualify by the settings between two distances from the spot, the first choice first.</summary>
+        private IEnumerable<Entity> Candidates(BotContext c, float from, float to)
         {
             (int min, int max) = LevelWindow(c);
             var players = c.See.Players.Where(p => p.Id != c.Self.Id).Select(p => p.PositionAt(GameClient.Now)).ToList();
@@ -427,17 +508,18 @@ namespace OpenVCO.Bots.Autopilot
                 int level = m.Int("Level");
                 if (level > max || level < min) continue;
                 (float mx, float mz) = m.PositionAt(GameClient.Now);
-                if (Distance((mx, mz), Anchor) > _s.Radius) continue;
+                float off = Distance((mx, mz), Anchor);
+                if (off > to || from > 0 && off <= from) continue;
                 if (_s.SkipTaken && players.Any(p => Distance(p, (mx, mz)) < 2.5f)) continue;
                 if (_s.AvoidGroups && monsters.Count(o => o.Id != m.Id && Distance(o.PositionAt(GameClient.Now), (mx, mz)) < _s.GroupRadius) >= Math.Max(1, _s.GroupSize - 1)) continue;
                 candidates.Add(m);
             }
             switch (_s.Priority)
             {
-                case TargetPriority.LowestLevel: return candidates.OrderBy(m => m.Int("Level")).ThenBy(c.See.DistanceTo).FirstOrDefault();
-                case TargetPriority.HighestLevel: return candidates.OrderByDescending(m => m.Int("Level")).ThenBy(c.See.DistanceTo).FirstOrDefault();
-                case TargetPriority.Weakest: return candidates.OrderBy(m => m.Int("MaxHP") > 0 ? m.Int("HP") * 1.0 / m.Int("MaxHP") : 1.0).ThenBy(c.See.DistanceTo).FirstOrDefault();
-                default: return candidates.OrderBy(c.See.DistanceTo).FirstOrDefault();
+                case TargetPriority.LowestLevel: return candidates.OrderBy(m => m.Int("Level")).ThenBy(c.See.DistanceTo);
+                case TargetPriority.HighestLevel: return candidates.OrderByDescending(m => m.Int("Level")).ThenBy(c.See.DistanceTo);
+                case TargetPriority.Weakest: return candidates.OrderBy(m => m.Int("MaxHP") > 0 ? m.Int("HP") * 1.0 / m.Int("MaxHP") : 1.0).ThenBy(c.See.DistanceTo);
+                default: return candidates.OrderBy(c.See.DistanceTo);
             }
         }
 

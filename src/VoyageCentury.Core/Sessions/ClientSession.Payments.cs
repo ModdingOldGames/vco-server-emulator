@@ -74,11 +74,39 @@ public sealed partial class ClientSession
         }
     }
 
+    /// <summary>The question names the sum and what he gets for it. A step without a reward of its own that leads to the Cornerstone
+    /// (148) says so.</summary>
+    public string FeeQuestion(QuestDefinition quest)
+    {
+        string reward = QuestReward(quest, own: true);
+        if (reward.Length > 0) return $"{QuestTitle(quest)}: pay {quest.Fee:N0} silver? You get: {reward}.";
+        return LeadsToCornerstone(quest)
+            ? $"{QuestTitle(quest)}: pay {quest.Fee:N0} silver? A step towards your own colony."
+            : $"{QuestTitle(quest)}: this task takes {quest.Fee:N0} silver coins and gives nothing back. Do you pay?";
+    }
+
+    private bool LeadsToCornerstone(QuestDefinition quest)
+    {
+        string stone = ColonyBook.Rules.Cornerstone;
+        if (stone.Length == 0) return false;
+        var seen = new HashSet<int> { quest.Id };
+        var steps = new Queue<QuestDefinition>([quest]);
+        while (steps.TryDequeue(out QuestDefinition? step))
+        {
+            if (step.RewardItems.Any(item => item.Name == stone)) return true;
+            foreach (QuestDefinition next in QuestBook.Quests.Where(q => q.Id == step.Next || q.Prerequisites.Contains(step.Id) || q.PrerequisiteAny.Contains(step.Id)))
+                if (seen.Add(next.Id)) steps.Enqueue(next);
+        }
+        return false;
+    }
+
     private void AskForFee(QuestDefinition quest, QuestItem? chosen)
     {
         (int id, int npc, int fee) = (quest.Id, quest.ReturnTo, quest.Fee);
+        // a bot never hands over such a sum
+        if (IsBot) { _feesDeclined.Add(id); return; }
         _feeAsked = id;
-        AskToPay($"{QuestTitle(quest)}: this task takes {fee:N0} silver coins. Do you pay?", () => PayFee(id, npc, fee, chosen), () =>
+        AskToPay(FeeQuestion(quest), () => PayFee(id, npc, fee, chosen), () =>
         {
             _feesDeclined.Add(id);
             if (BesidePerson(npc)) AskNextFee(npc);

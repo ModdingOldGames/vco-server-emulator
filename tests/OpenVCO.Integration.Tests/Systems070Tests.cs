@@ -218,10 +218,10 @@ public sealed class Systems070Tests
         int lot = OnServer(seller, s => Systems070Directory.Of(Context).Lots.Last(l => l.Seller.Equals("sysauctiona", StringComparison.OrdinalIgnoreCase)).Id);
         buyer.Command("AskPostSellSearch 0 " + Data.NameOf("NEW_004").Split(' ')[0]);
         await Pump(buyer);
-        OnServer(buyer, s => { s.SetMoney(50_000); return 0; });
+        long deeds = OnServer(buyer, s => { s.SetMoney(50_000); return s.AchievementSilver(); });
         buyer.Command("AskPostSellBuy 1 1");
         Assert.True(await HearAsync(buyer, "You buy 1"), "not bought");
-        Assert.Equal(40_000, OnServer(buyer, s => s.Money));
+        Assert.Equal(40_000, OnServer(buyer, s => s.Money - (s.AchievementSilver() - deeds))); // a purchase can finish an achievement, which pays at once
         Assert.Equal(bank + 9_500, OnServer(seller, s => s.Character.Bank));
         Assert.True(await HearAsync(seller, "sold for 10,000"));
     }

@@ -4,7 +4,7 @@ title: Getting started
 category: Basics
 order: 10
 related: [guide:professions, guide:skills, guide:character-stats, guide:land-combat, guide:sailing, guide:trading, quest:740]
-summary: Your first hour - making a character, choosing a profession, the quest windows, the Athens beach, your first voyage and your first trade.
+summary: Your first hour - making a character, choosing a profession, the quest windows, achievements, the Athens beach, your first voyage and your first trade.
 ---
 
 # Getting started
@@ -82,6 +82,7 @@ quest. Both bonuses are worked out from your profession level, so choosing later
 | Ctrl+E | E-book |
 | Ctrl+M | Map |
 | Ctrl+D | Swift Stride on or off |
+| Z | Put your weapons away or take them in hand |
 | Tab | Choose the nearest target, again for the next |
 | Ctrl+1 to Ctrl+5 | Chat: Normal, Private, City, Guild, Team |
 | F1-F12 | Shortcut bar |
@@ -143,15 +144,15 @@ Some steps of the storylines take time: a ship has to be built, or a letter answ
 Tick **Track task** to pin a quest's progress to your screen, or **Auto-track new tasks** to pin every new one.
 **Tracked only** hides the rest. **Abandon** drops a quest after you confirm (a few quests cannot be dropped; the first profession quest can). The same window also holds your exploration journal - see [[guide:exploration|Exploration]].
 
-### Achievements
+**Quest Guide (Ctrl+T)** suggests the next quests that suit you, on tabs Main, Branch, Daily and Events.
+
+![The Voyage Log with a tracked quest](shot:getting-started-voyage-log.png)
+
+## Achievements
 
 The **Achievements** page of the Voyage Log keeps your deeds: about two hundred of them, on land and at sea, in trade, in the workshop and in odd moments. Each one pays a little Vocation experience and silver at once, when it is done. There is nothing to collect. **Close to done** shows the five you have almost reached. No achievement runs out, and none needs another player.
 
 The **Odd moments** show only a name and a question mark until you have done them. In a fight the notice waits until the fight is over. If you do not want the box and the sound, untick **Show notices**; the line in the chat always comes. A captain from before this page is paid once for the deeds the save can prove, with at most half a level of experience.
-
-**Quest Guide (Ctrl+T)** suggests the next quests that suit you, on tabs Main, Branch, Daily and Events.
-
-![The Voyage Log with a tracked quest](shot:getting-started-voyage-log.png)
 
 ## The Profession Mentor chain
 
@@ -173,8 +174,8 @@ harmless, and good for your first few levels of Sword-playing. One exit of the p
 | Monster | Where | Level | HP | Attack | Defence | Kill EXP | Silver | Attacks first |
 |---|---|---|---|---|---|---|---|---|
 | [[monster:200\|Crab]] | [[scene:1024002\|Athens Port]] | 0 | 20 | 3 | 0 | 196 | 20-22 | no |
-| [[monster:102773\|Hare]] | [[scene:1024999\|Athens Suburb]] | 0 | 20 | 3 | 0 | 196 | 20-22 | no |
-| [[monster:102778\|Hedgehog]] | [[scene:1024999\|Athens Suburb]] | 0 | 20 | 3 | 0 | 196 | 20-22 | no |
+| [[monster:102685\|Hare]] | [[scene:1024999\|Athens Suburb]] | 0 | 20 | 3 | 0 | 196 | 20-22 | no |
+| [[monster:102690\|Hedgehog]] | [[scene:1024999\|Athens Suburb]] | 0 | 20 | 3 | 0 | 196 | 20-22 | no |
 | [[monster:205\|Turtle]] | [[scene:1024002\|Athens Port]] | 0 | 20 | 3 | 0 | 196 | 20-22 | no |
 | [[monster:210\|Pheasant]] | [[scene:1024999\|Athens Suburb]] | 1 | 35 | 5 | 2 | 330 | 40-47 | no |
 | [[monster:220\|Red Fox]] | [[scene:1024999\|Athens Suburb]] | 1 | 45 | 5 | 2 | 330 | 40-47 | no |

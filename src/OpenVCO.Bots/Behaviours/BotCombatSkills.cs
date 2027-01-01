@@ -398,7 +398,8 @@ namespace OpenVCO.Bots.Behaviours
             if (info.OffshoreOnly && c.See.SceneKind == SceneKind.Ocean) return false;
             if (info.Weapon.Length > 0 && info.Weapon != Weapon(c) && !(info.Weapon == "SKILL_SHOT" && Gear.OffHandPistol(c) != null) && info.Weapon != Gear.OffHandBladeSkill(c)) return false;
             if (info.Role == StuntRole.Area && (Gun(c) || Weapon(c) == "SKILL_HAND")) return false;
-            return Sp(c) - spReserve >= info.Sp;
+            // a captain's Medic keeps his next healing; below that he strikes and shoots as usual, without special skills
+            return Sp(c) - spReserve - (info.Sea ? 0 : c.See.HealReserve) >= info.Sp;
         }
 
         /// <summary>Uses a stunt now (UseUniqueSkill row): the server plays its clip, takes the SP and starts the cooldown.</summary>

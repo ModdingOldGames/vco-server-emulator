@@ -172,9 +172,9 @@ public sealed partial class ClientSession
         return true;
     }
 
-    /// <summary>The original's sowing line, a "[Lose]" notice (video reference, typo and spacing as shown) [high].</summary>
+    /// <summary>The sowing line, a "[Lose]" notice (video reference) [high]; our wording, the original's is misspelled.</summary>
     public static string SowMessage(string seed, int growSeconds)
-        => $"Succesfully planting [{seed}],please harvest the crops in {Math.Max(1, (growSeconds + 30) / 60)} minutes,or you cannot harvest overdue.";
+        => $"Successfully planted [{seed}]. Please harvest the crops in {Math.Max(1, (growSeconds + 30) / 60)} minutes, or they are overdue and lost.";
 
     /// <summary>The original's answer to a click on a plant that is not ripe yet, whoever owns it: whole minutes rounded up,
     /// no space before "minutes" ("needs another 1minutes" in the last minute; video reference) [high].</summary>

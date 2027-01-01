@@ -480,7 +480,7 @@ public sealed partial class CodexBook
         };
     }
 
-    private void QuestPage(int id, List<CodexBlock> b)
+    private void QuestPage(int id, List<CodexBlock> b, bool english)
     {
         QuestDefinition q = _quests.Find(id)!;
         if (q.MinLevel > 0) Kv(b, "Level", q.MinLevel + (q.MaxLevel > q.MinLevel ? "-" + q.MaxLevel : "+"));
@@ -493,7 +493,7 @@ public sealed partial class CodexBook
         H(b, "Objective");
         P(b, Objective(q));
         string offer = q.Offer is { Length: > 0 } o && o != "Will you help me?" ? Name(o) : "";
-        if (offer.Length > 0 && !offer.StartsWith("IDName", StringComparison.Ordinal)) Note(b, offer);
+        if (offer.Length > 0 && !offer.StartsWith("IDName", StringComparison.Ordinal)) Note(b, english ? Localization.QuestWords.Correct(offer) : offer);
         var rewards = new List<string>();
         if (q.Gold > 0) rewards.Add(N(q.Gold) + " silver");
         if (q.Experience > 0) rewards.Add(N(q.Experience) + " " + SkillName(q.Skill) + " EXP");
@@ -505,6 +505,7 @@ public sealed partial class CodexBook
         else if (choice.Count > 1) rewards.Add("one of: " + string.Join(", ", choice.Select(i => Math.Max(1, i.Amount) + " x " + ItemLink(i.Name))));
         if (q.Reputation > 0) rewards.Add(N(q.Reputation) + " reputation");
         if (q.RewardTitle.Length > 0) rewards.Add("title: " + Name(q.RewardTitle));
+        if (_data.Buffs.Find(q.RewardBuff) is { } buff) rewards.Add(buff.Title + " for one hour: " + buff.Text);
         if (rewards.Count > 0) { H(b, "Rewards"); foreach (string r in rewards) Li(b, r); }
         var needs = new List<string>();
         foreach (int pre in q.Prerequisites) if (QuestLink(pre) is { Length: > 0 } l) needs.Add("finish " + l);

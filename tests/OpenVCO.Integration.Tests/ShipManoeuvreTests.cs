@@ -232,7 +232,8 @@ public sealed class ShipManoeuvreTests
         Assert.True(seconds > 45f / speed + 1f, $"{seconds:F1} s: no turn");
         (float ex, float ez) = OnServer(() => s.Mover!.Now());
         Assert.True(MathF.Abs(ex - behind.Value.X) < 0.5f && MathF.Abs(ez - behind.Value.Z) < 0.5f, $"ended at ({ex:F1}, {ez:F1})");
-        Assert.Equal((ex, ez), (self.DestX, self.DestZ));
+        // "arrived" above is within 0.01 of the end: the last hundredth may still be sailed
+        Assert.True(MathF.Abs(ex - self.DestX) < 0.02f && MathF.Abs(ez - self.DestZ) < 0.02f, $"the server is at ({ex}, {ez}), the client expects ({self.DestX}, {self.DestZ})");
     }
 
     [Client070InstallFact]

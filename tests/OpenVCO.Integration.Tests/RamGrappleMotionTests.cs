@@ -361,14 +361,21 @@ public sealed class RamGrappleMotionTests
             return Heard(client, "rams your ship");
         }, TimeSpan.FromSeconds(90));
         (float speed, float step) = track.Worst(b: true);
+        // each step against the time it took: a busy PC looks seldom, and the next chord is sailed up to 0.12 s before the last one ends
+        float charge = ship.Definition.Speed * Math.Max(100, sea.Combat.Ai.RamChargeSpeedPercent) / 100f;
+        var steps = Enumerable.Range(1, track.Samples.Count - 1).Select(i => (Pause: track.Samples[i].T - track.Samples[i - 1].T,
+            Way: Distance(track.Samples[i].B, track.Samples[i - 1].B))).ToList();
+        (double Pause, float Way) leap = steps.MaxBy(s => s.Way - charge * (s.Pause + 0.15) * 1.1);
+        (double Pause, float Way) longest = steps.MaxBy(s => s.Way);
         bool off = await client.PumpUntilAsync(() => Water(session, ship) > 6f, TimeSpan.FromSeconds(15));
-        _output.WriteLine($"gap at the blow {gap:F1} (water {water:F1}), pirate worst {speed:F1}/s step {step:F2}, charges {OnServer(_ => sea.NpcCharges) - charges}");
+        _output.WriteLine($"gap at the blow {gap:F1} (water {water:F1}), pirate worst {speed:F1}/s (charge {charge:F1}) step {step:F2}, "
+            + $"largest step {longest.Way:F2} in {longest.Pause:F2} s, longest pause {steps.Max(s => s.Pause):F2} s, charges {OnServer(_ => sea.NpcCharges) - charges}");
         OnServer(_ => { sea.Despawn(ship.Definition.Id); return 0; });
         Assert.True(rammed, "the Armed ship never rammed");
         Assert.True(OnServer(_ => sea.NpcCharges) > charges, "no charge");
         Assert.InRange(water, -3f, 3f);
         Assert.True(off, "the rammer stayed at the target's side after the blow");
-        Assert.True(step <= 2.5f, $"the rammer jumped {step:F2} units");
+        Assert.True(leap.Way <= charge * (leap.Pause + 0.15) * 1.1 + 0.3, $"the rammer jumped {leap.Way:F2} units in {leap.Pause:F2} s (charge {charge:F1})");
     }
 
     [ClientInstallFact]
